@@ -4945,12 +4945,12 @@ test("a game built again after a conflict stays on the screen the address names,
   });
 });
 
-// D-288, D-282. Catches the rule panel of Programy kept as a
-// third area beside the list and the editor, or drawn outside the program panel, and an area of the
-// panel left standing while nothing is open.
-test("on Programy the list and the editor are the two areas, and an open group draws its panel inside the program panel, directly under its header", async () => {
+// D-288, D-282. Catches the editing of Programy kept as a
+// third area beside the list and the editor, or drawn outside the program panel or beside the list of
+// rules, and an area of the editing left standing while nothing is open.
+test("on Programy the list and the editor are the two areas, and an open group draws its editing inside the program panel, in place of the list of rules", async () => {
   // decision: D-282 "Each column of a screen is an area of its own"
-  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
+  // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await reloadedAt(held, "#/programy", twoPrograms());
@@ -4968,14 +4968,11 @@ test("on Programy the list and the editor are the two areas, and an open group d
     );
     await press(header);
     const panel = byClass(screen, "rule-panel")[0];
-    assert.ok(panel, "a group opens the panel");
-    assert.ok(
-      header.nextElementSibling.classList.contains("rule-list-panel"),
-      "the panel's item stands directly under the header",
-    );
-    assert.ok(
-      header.nextElementSibling.contains(panel),
-      "the panel stands in that item",
+    assert.ok(panel, "a group opens the editing");
+    assert.equal(
+      byClass(screen, "rule-list").length,
+      0,
+      "the list of rules is gone while it stands",
     );
     const areas = childrenOf(screen).filter((child) => shown(child));
     assert.deepEqual(
@@ -4989,9 +4986,9 @@ test("on Programy the list and the editor are the two areas, and an open group d
       "the panel is inside the program panel",
     );
 
-    await press(buttonLabelled(screen, "Zamknij okno"));
+    await press(buttonNamed(panel, "← Program"));
     assert.equal(byClass(screen, "rule-panel").length, 0, "closed");
-    assert.equal(byClass(screen, "rule-list-panel").length, 0);
+    assert.equal(byClass(screen, "rule-list").length, 1, "the list is back");
   });
 });
 

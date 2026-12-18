@@ -163,8 +163,9 @@ test("the rule whose action goes on stands as running while another rule wins, a
   });
 });
 
-// Catches the bar of the open row going with its background and the open row losing its place.
-test("an open row keeps its bar and its classes of state, which the stylesheet lets give way", async () => {
+// Catches the bar of a row going with its background once its editing has stood in place of the list
+// and closed, and a row left marked open when the list is back.
+test("a row whose editing has closed keeps its bar and its classes of state, none of them „open”", async () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   await withPage(async (page) => {
     const game = await wired(
@@ -172,9 +173,13 @@ test("an open row keeps its bar and its classes of state, which the stylesheet l
       sentWith(group(1, ALWAYS, [EAT, EXPLORE, WANDER])),
     );
     await inAct(() => rowOf(game.root, 7).click());
+    assert.equal(rowOf(game.root, 7), null, "the editing stands, no row does");
+    const done = [...game.root.querySelectorAll("button")].find(
+      (button) => button.textContent === "Gotowe",
+    );
+    await inAct(() => done.click());
     assert.deepEqual(classes(rowOf(game.root, 7)), [
       "bar-go",
-      "open",
       "rule-list-row",
       "winning",
     ]);

@@ -458,13 +458,14 @@ test("the screen draws the map run it was given, the copy of that map run in its
 });
 
 // D-311, D-282, D-288, D-346. Catches the
-// rule panel standing in the area under the drawing or in the world instead of in the program under
-// the header it changes, the tabs and their content leaving while it is open, the drawing leaving
-// with them, and „✕” changing the tab picked, whichever it was.
-test("an open rule panel stands in the program under its header, the tabs and their content and the drawing stay where they were, and „✕” leaves the tab picked as it was", async () => {
+// editing of a rule group standing in the area under the drawing or in the world instead of in the
+// program in place of its list, one that leaves the list standing beside it, the tabs and their
+// content leaving while it is open, the drawing leaving with them, and „← Program” changing the tab
+// picked, whichever it was.
+test("an open editing stands in the program in place of the list, the tabs and their content and the drawing stay where they were, and „← Program” leaves the tab picked as it was", async () => {
   // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
-  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
+  // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
   await withPage(async (page) => {
     const { screen } = await wiredScreen(page, pausedRun());
     const element = screen.element;
@@ -482,14 +483,15 @@ test("an open rule panel stands in the program under its header, the tabs and th
       const header = byClass(program, "rule-list-header").find(shown);
       await press(header);
       const panels = byClass(element, "rule-panel");
-      assert.equal(panels.length, 1, `${picked}: the panel is open`);
+      assert.equal(panels.length, 1, `${picked}: the editing is open`);
       assert.ok(
         byClass(program, "program-panel")[0].contains(panels[0]),
         "in the program panel",
       );
-      assert.ok(
-        header.nextElementSibling.contains(panels[0]),
-        "right under the header it changes",
+      assert.equal(
+        byClass(program, "rule-list").length,
+        0,
+        "in place of the list of rules",
       );
       assert.ok(shown(panels[0]));
       assert.equal(area.contains(panels[0]), false, "not in the tabs' area");
@@ -507,13 +509,14 @@ test("an open rule panel stands in the program under its header, the tabs and th
       assert.equal(Boolean(chronicle()), picked === "Kronika");
       assert.ok(drawing() && shown(drawing()), "the drawing stays");
 
-      await press(buttonLabelled(program, "Zamknij okno"));
+      await press(buttonNamed(panels[0], "← Program"));
       assert.equal(byClass(element, "rule-panel").length, 0);
+      assert.equal(byClass(program, "rule-list").length, 1, "the list is back");
       assert.ok(tabs(), `${picked}: the tabs stand`);
       assert.equal(
         tabNamed(tabs(), picked).getAttribute("aria-pressed"),
         "true",
-        `${picked}: „✕” changed no tab`,
+        `${picked}: „← Program” changed no tab`,
       );
       assert.equal(
         Boolean(table()),

@@ -141,7 +141,7 @@ const headerSwitchesOf = (element) =>
       button.textContent === SWITCH && button.closest(".rule-panel") === null,
   );
 
-/** The texts of the buttons in the top of a window. */
+/** The texts of the buttons in the bar at the top of an editing. */
 const topOf = (element) =>
   [...element.querySelectorAll(".rule-panel-top button")].map(
     (button) => button.textContent,
@@ -201,7 +201,7 @@ test("the header of the program holds the switch „Objaśnienia” on the scree
       setting,
     );
     for (const element of windows) {
-      assert.deepEqual(topOf(element), ["✕"]);
+      assert.deepEqual(topOf(element), ["← Program"]);
       assert.equal(headerSwitchesOf(element).length, 0);
       assert.equal(
         [...element.querySelectorAll("button")].some(
