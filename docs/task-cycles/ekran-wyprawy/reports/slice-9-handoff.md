@@ -1,0 +1,82 @@
+# Handoff — executor of Slice 9, task `ekran-wyprawy`
+
+The person who requested this cycle has delegated intermediate choices to the orchestrator; nothing the orchestrator answers is that person's approval. You never ask the human; questions go back to the orchestrator in your answer.
+
+- Worktree (work only here): `the task's worktree`, branch `task/ekran-wyprawy`; the base of your slice is the commit `git rev-parse HEAD` prints when you start (the orchestrator wrote it in the record). `.the-way` is at `389d57f1`.
+- You make: a slice. Method: read whole `.the-way/task-cycle/change/SKILL.md` and then `.the-way/task-cycle/change/slice.md` (variant "a slice, or the retry of a slice"); read the other files that method names only when the step that names them comes. You have no skill tool.
+- Your slice's section of the plan, the passages of the task its *Read* names, and the foundation entries, are below. You open neither the whole plan nor the whole task. The task binds where your section says less. Guideline files named in *Read* are read whole; code and tests by the ranges named, each file you change whole (a file the plan counts by ranges you read by those ranges and the part you change).
+- Report path: `.runs/task-cycles/ekran-wyprawy/reports/slice-9-report.md` (first line is your status). It is the input of the cycle's scripts (`task-cycle/remarks_check.py` reads it); the note on files named `report...` leaves that case open. If the harness refuses the write, return the report whole.
+- Your directory for working copies: `.runs/slice-9/`.
+- `cycle.md` and other files of the record directory (other agents' handoffs, reports) are not yours to read unless this handoff names them.
+- Commits: on the task branch, by path (`git add <paths>`, never `-A`, `.` or `-a`), messages in English in the repository's style (see `git log`), no push. Commit your work; leave a clean tree.
+- Do not run the product's full gate (`npm test` with no file, or `python -B .the-way/gate/...`) — it is the orchestrator's or CI's (WAY-160); run the focused checks your slice's *Checks* name, and report each with its command and exit code. The mock-up the plan cites lies outside the repository, read-only, at `the folder of the mock-ups in the author's notes` (`przejscie.html`), its line numbers as the plan gives them.
+- Your report holds your own-work check (WAY-164), **Other places that state what changed**, **Unread material**, **Searches not found or unclear**, the commands and exit codes of every check, for each failing test its result on your slice's base, and the working copies line.
+
+## Working copies (word for word)
+
+An agent of the cycle that makes a working copy to check something — a worktree of a commit, a
+clone, a script, a screenshot, a prepared input of a test — makes it in a directory of its own
+directly under the ignored `.runs/` of the task's worktree, the directory its handoff names; never
+in the system's temporary directory, in the scratch directory of a session or in the main checkout
+of the repository.
+
+Remove your copies by full path before returning and say in the report where each stood and that it was removed.
+
+## The walk
+
+This slice alters what a user sees in the running product and its Goal names a walk: run the product as `.the-way/task-cycle/change/walkthrough.md` gives (read that file whole at the walk; read only the sections of `.claude/skills/loop2-play/SKILL.md` you need to run the game on this computer and to operate it in a browser, after you have read the code). The full gate (`npm test` without a file, the whole `npm test`) is held back and is not run by you; the walk is not held back. Where the Playwright MCP is unavailable, use the Playwright CLI as `loop2-play` gives. Screenshots go where `.the-way/task-cycle/change/ui_check.md` says; none stays in `reports/`.
+
+## The foundation entries your slice reads, by identifier with the range as it stands now
+
+- Foundation entries, row 8 = D-335 (written by the foundation step, commit 33778b83)
+- Foundation entries, row 19 = D-334 (written by the foundation step, commit 33778b83)
+- D-334: `foundations/decisions.md:12321-12376` as it stands now
+- D-335: `foundations/decisions.md:12377-12447` as it stands now
+- D-336: `foundations/decisions.md:12448-12484` as it stands now
+
+(Entries marked "tied" were not edited because the current entry already states the part; read the current one.)
+
+## The passages of the task your *Read* names (copied word for word, each with its file as its address)
+
+#### `.runs/task-cycles/ekran-wyprawy/frozen-task.md:44-48` (To do, point 4), the look.
+
+   - Scena i oba wiersze stoją w jednej karcie, bez tytułu (makieta, linia 251).
+   - Na telefonie scena stoi w tej karcie cała przy obszarze strony 360 px: obecna D-349 podaje w *Verification* jako zgodną scenę „drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide”, więc odstęp karty nie zwęża miejsca sceny poniżej 336 px. Dziś (fakt kodu przy 13b1327b, nie wymaganie) scena sięga ramki obszaru świata (`src/browser/run-screen.css`, `.scene-place`: „In a page area 360 px wide the place is 360 - 2 × 8 (the page) - 2 × 1 (the area's frame) = 342 px and holds the whole picture of 336 px”); wiersze „Teraz / Potem” trzymają odstęp karty. Różnica od makiety: makieta daje karcie sceny odstęp 10 px (linia 251), który przy 360 px przyciąłby scenę o 14 px.
+   - Wiersz „Teraz” trzyma swoją stałą wysokość jak dziś (`src/browser/view/now-rows.tsx`, opis modułu: „in the computer layout it cuts a longer text, in the phone layout it wraps it inside that height”): na komputerze dłuższy tekst kończy się wielokropkiem, na telefonie łamie się w tej wysokości, która mieści dwie linie tekstu i pasek; numer reguły i minuty po prawej się nie kurczą. Cykl sprawdza w przeglądarce, że dwie linie i pasek mieszczą się na telefonie.
+   - Słowa „Teraz” i „Potem” stoją wielkimi literami z odstępem między literami, jak w makiecie (linia 76: `letter-spacing:.08em; text-transform:uppercase`), w rozmiarze 12 px, jak w makiecie (linia 76: `font-size:12px`) — ten rozmiar zadanie 1 daje już na tym ekranie filtrom kroniki (`wyglad_wspolny_loop2.md`, To do 4: „filtry kroniki jako zaokrąglone pigułki z tekstem 12 px”). W stronie zostają słowa „Teraz” i „Potem” zapisane zwykle. Odstęp liter jest rozmiarem w rozumieniu rzutowanej D-43, więc dostaje token w `src/browser/tokens.css` ze źródłem „wybór Mariusza z przeglądu makiet z 2026-12-11, `przejscie.html`, linia 76”, jak `running` w punkcie 5.
+   - Pasek „Teraz” ma grubość dwóch `--bar-width` (`calc(var(--bar-width) * 2)`, 4 px), jak rysuje go makieta (linia 81: `height:4px`); żadne zatwierdzone zdanie nie wiąże jego grubości. Pasek nad głową maga ma 6 px, `calc(var(--bar-width) * 3)`, dwie grubości paska warunku w nagłówku (punkt 1; Q10, droga d), więc jest grubszy od paska „Teraz”; dziś ma 4 px (`src/browser/run-screen.css`, `.scene-badge-bar`). Różnica od makiety uzgodniona zatwierdzoną definicją: makieta rysuje go 4 px (linia 74), a uzasadnienie D-513 (obecnej i rzutowanej; do zmiany definicji z 2026-12-17 — rzutowanej D-40) każe mu mieć dwie grubości paska w nagłówku, jak pasek wprawy drzewa (punkt 1). Końce obu są zaokrąglone, jak w makiecie (promień połowy grubości, te same linie), z tokenem promienia, jeśli rzutowana D-43 go wymaga (punkt 1). Pasek „Teraz” rośnie płynnie między odczytami zegara, jak pasek nad głową maga (rzutowana D-320: „Under the system's setting for reduced motion the bar jumps at the readings of the clock instead of filling smoothly between them”), a przy ustawieniu ograniczenia ruchu skacze przy odczytach — oba paski tej samej czynności stoją na ekranie naraz, więc nie mogą się rozjeżdżać.
+
+#### `.runs/task-cycles/ekran-wyprawy/frozen-task.md:43-48` To do, point 4
+
+4. Pod sceną, w jednym bloku z nią, stoi ramka „Teraz / Potem” (rzutowane D-334 i D-335; makieta, linie 75–81, 200–204 i 251): wiersz „Teraz” zaczyna się słowem „Teraz” w nowej roli `running`, ma po prawej numer reguły i minuty („reguła 2.1 · zostało 3 z 5 min”), a pod nimi pasek postępu czynności, wypełniony `running` na torze w `highlight`, rosnący z minutami czynności; wiersz trzyma jedną wysokość, a przy czekaniu, w walce i po końcu przejścia paska nie ma. Wiersz „Potem” zaczyna się słowem „Potem” w `positive`. „Czeka — pauza” z rzutowanej D-334 przychodzi z zadaniem 6, które daje wyprawę zaczynaną na pauzie.
+   - Scena i oba wiersze stoją w jednej karcie, bez tytułu (makieta, linia 251).
+   - Na telefonie scena stoi w tej karcie cała przy obszarze strony 360 px: obecna D-349 podaje w *Verification* jako zgodną scenę „drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide”, więc odstęp karty nie zwęża miejsca sceny poniżej 336 px. Dziś (fakt kodu przy 13b1327b, nie wymaganie) scena sięga ramki obszaru świata (`src/browser/run-screen.css`, `.scene-place`: „In a page area 360 px wide the place is 360 - 2 × 8 (the page) - 2 × 1 (the area's frame) = 342 px and holds the whole picture of 336 px”); wiersze „Teraz / Potem” trzymają odstęp karty. Różnica od makiety: makieta daje karcie sceny odstęp 10 px (linia 251), który przy 360 px przyciąłby scenę o 14 px.
+   - Wiersz „Teraz” trzyma swoją stałą wysokość jak dziś (`src/browser/view/now-rows.tsx`, opis modułu: „in the computer layout it cuts a longer text, in the phone layout it wraps it inside that height”): na komputerze dłuższy tekst kończy się wielokropkiem, na telefonie łamie się w tej wysokości, która mieści dwie linie tekstu i pasek; numer reguły i minuty po prawej się nie kurczą. Cykl sprawdza w przeglądarce, że dwie linie i pasek mieszczą się na telefonie.
+   - Słowa „Teraz” i „Potem” stoją wielkimi literami z odstępem między literami, jak w makiecie (linia 76: `letter-spacing:.08em; text-transform:uppercase`), w rozmiarze 12 px, jak w makiecie (linia 76: `font-size:12px`) — ten rozmiar zadanie 1 daje już na tym ekranie filtrom kroniki (`wyglad_wspolny_loop2.md`, To do 4: „filtry kroniki jako zaokrąglone pigułki z tekstem 12 px”). W stronie zostają słowa „Teraz” i „Potem” zapisane zwykle. Odstęp liter jest rozmiarem w rozumieniu rzutowanej D-43, więc dostaje token w `src/browser/tokens.css` ze źródłem „wybór Mariusza z przeglądu makiet z 2026-12-11, `przejscie.html`, linia 76”, jak `running` w punkcie 5.
+   - Pasek „Teraz” ma grubość dwóch `--bar-width` (`calc(var(--bar-width) * 2)`, 4 px), jak rysuje go makieta (linia 81: `height:4px`); żadne zatwierdzone zdanie nie wiąże jego grubości. Pasek nad głową maga ma 6 px, `calc(var(--bar-width) * 3)`, dwie grubości paska warunku w nagłówku (punkt 1; Q10, droga d), więc jest grubszy od paska „Teraz”; dziś ma 4 px (`src/browser/run-screen.css`, `.scene-badge-bar`). Różnica od makiety uzgodniona zatwierdzoną definicją: makieta rysuje go 4 px (linia 74), a uzasadnienie D-513 (obecnej i rzutowanej; do zmiany definicji z 2026-12-17 — rzutowanej D-40) każe mu mieć dwie grubości paska w nagłówku, jak pasek wprawy drzewa (punkt 1). Końce obu są zaokrąglone, jak w makiecie (promień połowy grubości, te same linie), z tokenem promienia, jeśli rzutowana D-43 go wymaga (punkt 1). Pasek „Teraz” rośnie płynnie między odczytami zegara, jak pasek nad głową maga (rzutowana D-320: „Under the system's setting for reduced motion the bar jumps at the readings of the clock instead of filling smoothly between them”), a przy ustawieniu ograniczenia ruchu skacze przy odczytach — oba paski tej samej czynności stoją na ekranie naraz, więc nie mogą się rozjeżdżać.
+
+#### `.runs/task-cycles/ekran-wyprawy/frozen-task.md:440-440` Settlements to record
+
+| 17 | Pasek postępu „Teraz” rośnie płynnie między odczytami zegara, jak pasek nad głową maga, a przy ustawieniu ograniczenia ruchu skacze przy odczytach. | sentence of D-334 | To do 4 (wyprowadzone przez refinera z rzutowanej D-320: „Under the system's setting for reduced motion the bar jumps at the readings of the clock instead of filling smoothly between them”; lista decyzji, pozycja 9 z werdyktem); w tabeli roboczej wiersz 19, przyjęty przez człowieka 2026-12-11 19:05 — doradca dnia w imieniu Mariusza — „wiersz 19 — przyjąć” (rozmowa doprecyzowania, tura 43) | cykl dałby paskowi „Teraz” skoki co odczyt zegara, a dwa paski tej samej czynności na ekranie rozjeżdżałyby się; zadanie 6, piszące całą D-334, zapisałoby ją bez tego zdania, a późniejsza zmiana paska „Teraz” mogłaby dać mu skoki, choć pasek nad głową maga dalej rośnie płynnie (D-320) |
+
+
+## Your section of the plan (copied word for word)
+
+### Slice 9 — the frame „Teraz / Potem”: the card, the word „Teraz” and the progress bar
+
+- **Goal:** `src/browser/view/world-area.tsx` puts the scene and the lines „Teraz” and „Potem” in one card with no title, the frame „Teraz / Potem” (To do 4); `src/browser/view/now-rows.tsx` begins the line „Teraz” with the word „Teraz”, written plainly in the page, in an element of its own, as „Potem” stands, and, while the character carries out an action, draws under the action and its minutes a progress bar, a track with its fill whose share, the minutes of the action passed of its minutes in all, it takes from what `nowAndNext` names, which `src/browser/view/now-lines.ts` gives with the line (invariant rule-state-from-pick); no bar while the character waits, in the minutes of an attack and after the end (Foundation entries, row 19). The look — the words in capitals, `running` and `positive`, the bar's thickness and its smooth growth, the one height — is Slice 20's. The selectors of `tests/view/world-area.test.mjs` that read the lines as children of the world area follow the card; the new cases stand in the new `tests/view/now-frame.test.mjs`, written first. Walk, as `.the-way/task-cycle/change/walkthrough.md` gives, in the game in Chrome at 1280 × 720 px and at 360 px with touch: the word and the bar by state; Slice 20 takes over the walk of `.runs/task-cycles/ekran-wyprawy/frozen-task.md:44-48` (To do, point 4), the look.
+- **Change:** `src/browser/view/world-area.tsx` · `src/browser/view/now-rows.tsx` · `src/browser/view/now-lines.ts` · `tests/view/world-area.test.mjs` · `tests/view/now-frame.test.mjs`
+- **Read:** `guidelines/styleguide-browser-view.md` · `guidelines/coding.md` · `guidelines/coding-browser-module.md` · `guidelines/testing.md` · `src/browser/AGENTS.md`
+  · `src/browser/sim/now-next.ts:18-36` · `tests/view/world-area.test.mjs:1-60` · `tests/view/world-area.test.mjs:160-335` · `tests/view/world-area.test.mjs:400-560`
+  · `.runs/task-cycles/ekran-wyprawy/frozen-task.md:43-48` To do, point 4 · `.runs/task-cycles/ekran-wyprawy/frozen-task.md:440-440` Settlements to record
+  · Foundation entries, row 19 · Foundation entries, row 8 · `foundations/decisions.md:12455-12490` D-336
+- **Model:** same — orchestrator raised it from `cheaper` at the plan review: a slice of the look or the behaviour of the screen reads about 120 000 tokens of guidelines and ranges of large stylesheets, and a failed retry would cost more than the class (WAY-229)
+- **Risk:** none
+- **Checks:** `npm test -- tests/view/now-frame.test.mjs` (written first) · `npm test -- tests/view/world-area.test.mjs` · `npm test -- tests/view/now-lines.test.mjs` · `npm test -- tests/view/run-screen.test.mjs` · `npm test -- tests/view/hints-run-screen.test.mjs` · `npx eslint src/browser/view/world-area.tsx src/browser/view/now-rows.tsx src/browser/view/now-lines.ts tests/view/world-area.test.mjs tests/view/now-frame.test.mjs` · `npx prettier --check src/browser/view/world-area.tsx src/browser/view/now-rows.tsx src/browser/view/now-lines.ts tests/view/world-area.test.mjs tests/view/now-frame.test.mjs` · `python -B .the-way/elements/common/foundation_check.py`
+- **Depends on:** Slice 8a · Foundation entries, row 19 · Foundation entries, row 8
+
+Rows of the task's *Settlements to record* that the section above names:
+- row 11 — Plakietka „potem” nie stoi nigdzie, dopóki reguła, którą nazywa „Potem”, leży w zwiniętej grupie: nagłówek grupy to „other row” tego wpisu; po rozwinięciu grupy plakietka stoi na wierszu reguły. — D-335
+- row 12 — Plakietka „teraz” nie stoi nigdzie, dopóki reguła, którą nazywa „Teraz”, leży w zwiniętej grupie: nagłówek grupy to „other row” tego wpisu; po rozwinięciu grupy plakietka stoi na wierszu reguły. — D-334
+- row 17 — Pasek postępu „Teraz” rośnie płynnie między odczytami zegara, jak pasek nad głową maga, a przy ustawieniu ograniczenia ruchu skacze przy odczytach. — D-334
+
