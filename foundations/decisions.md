@@ -7833,7 +7833,7 @@ paying at the end and the other spells at the start, which D-63 refused for the 
 ### D-178 — What does the body row show of a mage's nature energy?
 
 The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number,
-from game minute zero, in the role `text` at every value of the energy, zero included. Its cell
+from game minute zero, in the role `text-strong` at every value of the energy, zero included. Its cell
 stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the
 number at its right, under them a white bar, full at the cap of the energy (D-40), and on a click
 the explanation of the energy (D-450).
@@ -7843,7 +7843,8 @@ the explanation of the energy (D-450).
 - **Relations:** derives from D-125 · derives from D-337
 - **Verification:** tests: the body row ending with „Energia natury {n}”, from game minute zero,
   before „Energia natury poniżej” is discovered; the energy cut down to a whole number, 89.5 shown
-  as „Energia natury 89”; the number of the energy in `text` at 0, 90 and 100, never in `danger`;
+  as „Energia natury 89”; the number of the energy in `text-strong` at 0, 90 and 100, never in
+  `danger`;
   its cell standing as the other cells do, its name at the left and its number at its right, under
   them a bar in `text-strong` filled to its share of the cap, and a click on it opening the
   explanation of the energy.
@@ -7851,8 +7852,10 @@ the explanation of the energy (D-450).
 
 *Rationale:* the player reads the energy that opens and closes the spells beside the values of the
 body, as the game state holds it (D-125). Empty energy closes the spells and takes no health, so it
-threatens no loss of the character and stands in `text` (D-39). The body row showed temperature,
-satiety and health, the first two in `danger` below their thresholds, and the energy joins it cut
+threatens no loss of the character and never stands in `danger` (D-39); its number stands in
+`text-strong`, the value looked at first (D-40), as the number of every other value of the body row
+does out of its alarm, since the cards of the body row give each of their numbers that role. The
+body row showed temperature, satiety and health, the first two in `danger` below their thresholds, and the energy joins it cut
 down to a whole number as satiety and health are. Its cell takes the bar and the explanation the
 other cells have, so the row reads as one, and its fill is white, the colour of the energy among
 the colours of the values. Accepted with it: a longer body row, and a player who sees the energy before discovering

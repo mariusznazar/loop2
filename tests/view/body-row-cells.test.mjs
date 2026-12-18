@@ -167,7 +167,7 @@ const notesOf = (container) =>
 // card (To do 9), so no case here reads it. The thresholds are 35 °C, 30 % and 35 (D-337); the nature
 // energy is never in `danger` (D-178).
 test("only the number below its threshold stands in danger, health below 35 included", async () => {
-  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text` at every value of the energy, zero included"
+  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text-strong` at every value of the energy, zero included"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered"
   // decision: D-337 "The body row holds each of its values in a cell of its own"
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red"

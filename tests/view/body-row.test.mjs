@@ -329,7 +329,7 @@ test("a value is in alarm below its threshold: temperature below 35 °C, satiety
   assert.deepEqual(alarms(35, 30, 35, 0), [false, false, false, false]);
   assert.deepEqual(alarms(34.99, 29.99, 34.99, 0), [true, true, true, false]);
   assert.deepEqual(alarms(20, 0, 0, 0), [true, true, true, false]);
-  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text` at every value of the energy, zero included"
+  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text-strong` at every value of the energy, zero included"
   for (const energy of [0, 90, 100])
     assert.equal(alarms(37, 100, 100, energy)[3], false, `energy ${energy}`);
   // The health shown cut down, 34, is below 35 whenever the health is.
