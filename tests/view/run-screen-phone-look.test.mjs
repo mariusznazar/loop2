@@ -112,26 +112,24 @@ const ITEMS = {
 };
 
 /**
- * The shown parts of the column in the order a browser lays them out: the order of the document, moved
- * by the `order` the phone layout declares for each, a part declaring none standing at 0, and a tie kept
- * in the order of the document, as flex items are.
+ * The shown parts of the column in the order of the document, the order a screen reader reads and the
+ * keyboard walks, each with the `order` the phone layout declares for it, null where none: with none
+ * declared, a flex column lays its items out in the order of the document, so the eye sees that order too.
  */
-function visibleOrder(screen) {
-  const parts = [...screen.querySelectorAll(Object.values(ITEMS).join(","))]
+function documentOrder(screen) {
+  return [...screen.querySelectorAll(Object.values(ITEMS).join(","))]
     .filter(shown)
-    .map((element, place) => ({
-      name: Object.keys(ITEMS).find((name) => element.matches(ITEMS[name])),
-      place,
-      order: Number(declared(element, "order", PHONE) ?? 0),
-    }));
-  parts.sort((a, b) => a.order - b.order || a.place - b.place);
-  return parts.map((part) => part.name);
+    .map((element) => [
+      Object.keys(ITEMS).find((name) => element.matches(ITEMS[name])),
+      declared(element, "order", PHONE),
+    ]);
 }
 
 // D-515, D-282. Catches the three areas left side by side by the grid of the computer layout in the
 // phone layout, and a rule of the phone layout that reaches the computer layout.
-test("in the phone layout the areas are one flex column, and in the computer layout the grid of two columns stands as it was", async () => {
+test("in the phone layout the areas are one flex column, and in the computer layout the grid of two columns puts the world, its goods and the tabs in the left column and the program in the right one", async () => {
   // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika” and „Plecak”, whichever tab is picked."
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const areas = screen.querySelector(".run-screen-areas");
@@ -140,6 +138,23 @@ test("in the phone layout the areas are one flex column, and in the computer lay
       declared(areas, "grid-template-columns"),
       "706px minmax(0, 1fr)",
     );
+    // The goods stand in the document after the program, and the grid puts them under the world.
+    assert.equal(
+      declared(areas, "grid-template-areas"),
+      '"world program" "goods program" "tabs program"',
+    );
+    assert.equal(declared(areas, "grid-template-rows"), "auto auto 1fr");
+    for (const [selector, area] of [
+      [".run-world", "world"],
+      [".world-goods", "goods"],
+      [".run-tabs", "tabs"],
+      [".run-program", "program"],
+    ])
+      assert.equal(
+        declared(screen.querySelector(selector), "grid-area"),
+        area,
+        selector,
+      );
     assert.equal(declared(areas, "display", PHONE), "flex");
     assert.equal(declared(areas, "flex-direction", PHONE), "column");
     assert.equal(declared(areas, "align-items", PHONE), "stretch");
@@ -213,21 +228,28 @@ test("an area the window of the end hides stays hidden although it draws no box:
   });
 });
 
-// D-515, Slice 17's note. Catches the two cards of „Plecak” standing over the band and the bar, as the
-// order of the document puts them, and the table of „Plecak” standing before them.
-test("each tab shows its content after the bar in the order the player reads: the frame, the body row, the band, the bar, then the program, the chronicle, or the two cards and the table", async () => {
+// D-515, the human's remark on the request. Catches the two cards of „Plecak” standing in the document
+// before the band and the bar and moved after them by `order`, so that a screen reader reads them before
+// the bar of the tabs while the eye sees them after it; the table of „Plecak” standing before them; and
+// any part of the column moved by `order`, which parts the order the eye sees from the one the reader and
+// the keyboard follow.
+test("each tab shows its content after the bar in the order of the document, which the eye, the reader and the keyboard follow alike: the frame, the body row, the band, the bar, then the program, the chronicle, or the two cards and the table", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked"
   // decision: D-515 "The tabs hold one content at a time: „Program” the program, over which the window of a rule or a rule group takes the width of the screen (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const head = ["now-frame", "body-row", "band", "bar"];
-    assert.deepEqual(visibleOrder(screen), [...head, "program"]);
+    const unmoved = (names) => names.map((name) => [name, null]);
+    assert.deepEqual(documentOrder(screen), unmoved([...head, "program"]));
     await press(tabNamed(screen, "Kronika"));
-    assert.deepEqual(visibleOrder(screen), [...head, "chronicle"]);
+    assert.deepEqual(documentOrder(screen), unmoved([...head, "chronicle"]));
     await press(tabNamed(screen, "Plecak"));
-    assert.deepEqual(visibleOrder(screen), [...head, "goods", "table"]);
+    assert.deepEqual(
+      documentOrder(screen),
+      unmoved([...head, "goods", "table"]),
+    );
     await press(tabNamed(screen, "Program"));
-    assert.deepEqual(visibleOrder(screen), [...head, "program"]);
+    assert.deepEqual(documentOrder(screen), unmoved([...head, "program"]));
   });
 });
 
@@ -339,13 +361,9 @@ test("the frame is the card of the scene, the body row stands under it on the pa
       declared(bar, "border-bottom", PHONE),
       "var(--frame-width) solid var(--divider)",
     );
-    for (const selector of [
-      ".discovery-band",
-      ".run-program-place",
-      ".chronicle",
-      ".run-tabs-table",
-    ]) {
+    for (const selector of CONTENT_CARDS) {
       const card = screen.querySelector(selector);
+      assert.ok(card.classList.contains("card"), `${selector} is a card`);
       assert.equal(
         declared(card, "border", PHONE),
         "var(--frame-width) solid var(--divider)",
@@ -358,5 +376,62 @@ test("the frame is the card of the scene, the body row stands under it on the pa
       );
       assert.equal(declared(card, "color", PHONE), "var(--text)", selector);
     }
+  });
+});
+
+/** The parts of the column that the phone layout draws as cards of their own. */
+const CONTENT_CARDS = [
+  ".discovery-band",
+  ".run-program-place",
+  ".chronicle",
+  ".run-tabs-table",
+];
+
+/** The look of a card's box that a rule of the stylesheets may draw by hand. */
+const CARD_LOOK = ["background", "border", "border-radius", "padding"];
+
+// The human's remark on the request, styleguide rule "Section headings, group headings and cards".
+// Catches a part of the column drawn with a copy of the look of a card instead of the shared card: each
+// of the four takes its frame, background, corners and padding from `.card` alone, and no rule declares
+// them for the part itself; and a card standing in a card, in either layout: in the computer layout the
+// areas of the program and of the tabs are the cards and the four are none.
+test("in the phone layout the band, the place of the program, the chronicle and the table are the shared card, no rule draws their box by hand, and no card stands in a card in either layout", async () => {
+  await withPage(async (page) => {
+    const screen = await drawn(page, 360);
+    for (const selector of CONTENT_CARDS) {
+      const part = screen.querySelector(selector);
+      assert.ok(part.classList.contains("card"), `${selector} is a card`);
+      part.classList.remove("card");
+      for (const property of CARD_LOOK)
+        for (const media of [null, PHONE])
+          assert.equal(
+            declared(part, property, media),
+            null,
+            `${selector} ${property} ${media}`,
+          );
+      part.classList.add("card");
+    }
+    for (const name of ["run-program", "run-tabs"])
+      assert.ok(
+        !screen.querySelector(`.${name}`).classList.contains("card"),
+        `${name} draws no box in the phone layout and is no card`,
+      );
+    for (const card of screen.querySelectorAll(".card"))
+      assert.equal(card.parentElement.closest(".card"), null, card.className);
+  });
+  await withPage(async (page) => {
+    const screen = await drawn(page, 1300);
+    for (const name of ["run-program", "run-tabs"])
+      assert.ok(
+        screen.querySelector(`.${name}`).classList.contains("card"),
+        `${name} is a card in the computer layout`,
+      );
+    for (const selector of CONTENT_CARDS) {
+      const part = screen.querySelector(selector);
+      if (part !== null)
+        assert.ok(!part.classList.contains("card"), `${selector} is no card`);
+    }
+    for (const card of screen.querySelectorAll(".card"))
+      assert.equal(card.parentElement.closest(".card"), null, card.className);
   });
 });

@@ -70,9 +70,6 @@ async function draw(document, state, extra = {}) {
         createElement(WorldArea, {
           state: next,
           events: [],
-          hovered: null,
-          onHover: () => {},
-          onTap: () => {},
           onShowRule: () => {},
           onEffectEnd: () => {},
           ...extra,

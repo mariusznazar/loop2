@@ -194,9 +194,10 @@ const ChronicleView = memo(function ChronicleView({
   snapshot,
   combat,
   hidden,
-}: ListProps & { hidden: boolean }) {
+  card,
+}: ListProps & { hidden: boolean; card: boolean }) {
   return (
-    <div className="chronicle" hidden={hidden}>
+    <div className={card ? "chronicle card" : "chronicle"} hidden={hidden}>
       <div className="chronicle-filters">
         {FILTERS.map(([filter, text]) => (
           <ReactButton
@@ -220,9 +221,10 @@ const ChronicleView = memo(function ChronicleView({
 
 /**
  * The area under the drawing. In the computer layout: the tabs, and under the one picked the
- * chronicle or the table of revealed tiles, the other left out. In the phone layout: no tabs, and the
- * chronicle and the table both, each hidden while its tab of the phone is not picked. Each part
- * stands at one place in both layouts.
+ * chronicle or the table of revealed tiles, the other left out, in the card of the area. In the phone
+ * layout, where the area draws no box: no tabs, and the chronicle and the table both, each a card of its
+ * own (`.card`) and hidden while its tab of the phone is not picked. Each part stands at one place in both
+ * layouts.
  */
 export function TabsArea({
   state,
@@ -263,10 +265,14 @@ export function TabsArea({
           snapshot={snapshot}
           combat={state.run?.lastCombat ?? null}
           hidden={!chronicleShown}
+          card={phone}
         />
       ) : null}
       {phone || tableShown ? (
-        <div className="run-tabs-table" hidden={!tableShown}>
+        <div
+          className={phone ? "run-tabs-table card" : "run-tabs-table"}
+          hidden={!tableShown}
+        >
           <TileTable state={state} hovered={hovered} onHover={onHover} />
         </div>
       ) : null}

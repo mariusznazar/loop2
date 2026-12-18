@@ -18,6 +18,11 @@ export type DiscoveryBandProps = {
   state: GameState;
   /** „Wznów”: the one resumption the „Wznów” of the header makes too (D-122). */
   onResume: () => void;
+  /**
+   * Whether the band is a card of its own (`.card`): in the phone layout, where the area of the program
+   * round it draws no box; left out, it stands in that area's card.
+   */
+  card?: boolean;
 };
 
 /**
@@ -25,12 +30,16 @@ export type DiscoveryBandProps = {
  * game wrote, then „Wznów”. Nothing is drawn while the state holds no discovery, nor once the map
  * run has ended, in death or a completion: the end-of-run window then names that discovery (D-122).
  */
-export function DiscoveryBand({ state, onResume }: DiscoveryBandProps) {
+export function DiscoveryBand({
+  state,
+  onResume,
+  card = false,
+}: DiscoveryBandProps) {
   const text = discoveryBandText(state);
   if (text === null) return null;
   if (state.run !== null && mapRunEnded(state.run)) return null;
   return (
-    <div className="discovery-band">
+    <div className={card ? "discovery-band card" : "discovery-band"}>
       <p className="discovery-band-text">{text}</p>
       <ReactButton text="Wznów" variant="dense" onClick={() => onResume()} />
     </div>

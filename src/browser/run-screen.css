@@ -9,19 +9,21 @@
  */
 
 /*
- * The screen of a map run (D-311, D-282, D-280, D-349, D-396): under its header three areas of their
- * own, in the document in the order world, program, tabs. In the computer layout, a window 1280 px
- * wide or wider, they stand in two columns by named grid areas: on the left the world and, under it,
- * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the two
- * together. In the phone layout, a narrower window, what they hold stands in one column, by the blocks
- * `@media (width < 1280px)` after these rules and at the end of this file. The areas are not moved in the
- * document and not nested. The sizes are layout dimensions, which D-43 leaves out,
+ * The screen of a map run (D-311, D-282, D-280, D-349, D-396, D-515): under its header three areas of
+ * their own and the goods of the world, in the document in the order world, program, goods, tabs, the
+ * order the phone layout shows and a reader reads. In the computer layout, a window 1280 px wide or wider,
+ * they stand in two columns by named grid areas: on the left the world, under it its goods and under them
+ * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the three
+ * together. In the phone layout, a narrower window, what they hold stands in one column in the order of
+ * the document, by the blocks `@media (width < 1280px)` after these rules and at the end of this file. The
+ * sizes are layout dimensions, which D-43 leaves out,
  * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
  * px wide in the computer layout (D-349).
  *
- * The program and the area with the tabs are cards of a dense place (styles.css, `.card`, `.dense-place`),
- * and the gap between them is the gap of the cards, which `.card-stack` sets on the grid. The world is an
- * area with no box of its own, whose parts are the cards and the body row (below).
+ * In the computer layout the program and the area with the tabs are cards of a dense place (styles.css,
+ * `.card`, `.dense-place`), and the gap between them, as between the world and its goods, is the gap of the
+ * cards, which `.card-stack` sets on the grid. The world is an area with no box of its own, whose parts are
+ * the card of the scene and the body row (below), and its goods are two cards.
  *
  * - The left column is the scene's width with the padding and the frame of the card that holds it,
  *   2 × 16 px and 2 × 1 px: 672 + 34 = 706 px.
@@ -31,16 +33,17 @@
  *   The 320 px and the 526 px hold in a browser that draws no classic scrollbar. A media query counts
  *   a classic scrollbar of 15 to 17 px in the window's width, so with one the program is that much
  *   narrower: about 511 px in a window 1280 px wide.
- * - The rows are `auto` for the world and `1fr` for the tabs' area: the program, which spans both,
- *   adds the height it needs beyond the two to the second row alone, so the tabs' area stays
- *   directly under the world with the gap of the grid between them.
+ * - The rows are `auto` for the world and its goods and `1fr` for the tabs' area: the program, which
+ *   spans the three, adds the height it needs beyond them to the last row alone, so the goods and the
+ *   tabs' area stay directly under the world with the gap of the grid between them.
  */
 .run-screen-areas {
   display: grid;
   grid-template-columns: 706px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   grid-template-areas:
     "world program"
+    "goods program"
     "tabs program";
   align-items: start;
 }
@@ -51,9 +54,9 @@
 
 /*
  * The world draws no box of its own (D-311, D-334; styleguide rule "Section headings, group headings and
- * cards"): its parts are the card of the scene with „Teraz / Potem”, the body row on the page and the two
- * cards under it, as the mock-up draws them, so no card stands in another. The area keeps its class, which
- * the hints of the tutorial read as the area they lie in.
+ * cards"): its parts are the card of the scene with „Teraz / Potem” and the body row on the page, and its
+ * goods, two cards, stand under it by the grid, as the mock-up draws them, so no card stands in another. The
+ * area keeps its class, which the hints of the tutorial read as the area they lie in.
  */
 .screen-area.run-world {
   min-height: 0;
@@ -82,7 +85,7 @@
 /*
  * The area of the program is the box the window of a rule or of a rule group takes its width from: it
  * stands over the column of the program (`program-panel.css`, D-311). In the phone layout the area draws no
- * box, and the place of the program, which is a card across the width of the screen, is that box (the
+ * box, and the place of the program, a card of its own across the width of the screen, is that box (the
  * block at the end of this file).
  */
 .screen-area.run-program {
@@ -95,8 +98,9 @@
  * three areas and the world area draw no box (`display: contents`). The column is the box the bar of
  * the tabs sticks in, which keeps it at the top of the window while the content of any tab scrolls under
  * it; a bar inside the area of the program would keep it for the program alone. Nothing here scrolls to
- * the side, so the table of revealed tiles fits its box and has no scroll of its own. The order of the
- * document stands but for „Plecak”, whose `order` rules are at the end of this file.
+ * the side, so the table of revealed tiles fits its box and has no scroll of its own. The column shows its
+ * items in the order of the document, which is the order the player reads, the content of every tab after
+ * the bar, so no rule moves one by `order` and a screen reader and the keyboard follow what the eye sees.
  */
 @media (width < 1280px) {
   .run-screen-areas {
@@ -157,16 +161,12 @@
 }
 
 /*
- * The chronicle (D-343, D-46): the filter row and the list on `panel`, the list and its empty
+ * The chronicle (D-343, D-46): the filter row and the list on `panel`, of the card of its area in the
+ * computer layout and of its own card in the phone layout, the list and its empty
  * sentence in Geist Mono at the size the token file gives the chronicle. The filter buttons keep the
  * font of the shared button, in the shape and the look of the pill variant of styles.css. The row of
  * filters wraps to the lines the width of the area needs.
  */
-.chronicle {
-  background: var(--panel);
-  color: var(--text);
-}
-
 .chronicle-filters {
   display: flex;
   flex-wrap: wrap;
@@ -2341,18 +2341,20 @@
  * side by side, as the mock-up draws them (`przejscie.html` line 252), the backpack with the gear at the
  * left and the drawing at the right in a column of 220 px, a layout dimension D-43 leaves out, the cards
  * taking the rest, the two as tall as the taller, as the mock-up's grid has them. Each is a card of the
- * screen (`.card` of styles.css), standing on the page under the body row, apart from it by the gap of the
- * cards. The grid column of the cards is `minmax(0, 1fr)`, so that no badge or word widens it
+ * screen (`.card` of styles.css), standing on the page under the body row in the area `goods` of the grid
+ * of the screen, apart from it by the gap of the cards. The grid column of the cards is `minmax(0, 1fr)`,
+ * so that no badge or word widens it
  * and nothing scrolls to the side. The drawing is an image with a `viewBox` and `max-width: 100%`
  * (styles.css), so a drawing wider than the 186 px of the column (220 px less the padding and the frame,
  * 2 × 16 + 2 × 1) shrinks evenly with its tiles and icons, and a narrower one stands in the middle of its
- * card. In the phone layout, the content of the tab „Plecak”, the two cards stand one under the other.
+ * card. In the phone layout, the content of the tab „Plecak” after the bar of the tabs, the two cards stand
+ * one under the other.
  */
 .world-goods {
+  grid-area: goods;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
   gap: var(--space-m);
-  margin-top: var(--dense-card-gap);
 }
 
 .world-pack,
@@ -2405,43 +2407,15 @@
 }
 
 /*
- * The cards and the order of the one column of the phone layout (D-396, D-515, D-311, D-499, D-276). The
- * areas draw no box in this layout, so the cards that framed the program and the area with the tabs
- * are drawn by the items they held, each framed in `divider` on `panel` as the cards of a dense place.
- * The tree keeps the backpack with the gear and the drawing in the world area, over the band and the
- * bar, so `order` puts them after the bar as the content of „Plecak”. The place of the program is the
+ * The layers of the one column of the phone layout (D-396, D-515, D-311, D-276, D-482). The areas draw
+ * no box in this layout, so the screen gives the shared card (`.card` of styles.css) to the items they
+ * held: the band, the place of the program, the chronicle and the table. The place of the program is the
  * box the window of a rule takes its width from and a stacking context of its own, so that window
  * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
  * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
  * body row (D-482), which the document draws before it.
  */
 @media (width < 1280px) {
-  .world-goods {
-    order: 1;
-    margin-top: 0;
-  }
-
-  .run-program-place,
-  .chronicle {
-    order: 1;
-  }
-
-  .run-tabs-table {
-    order: 2;
-  }
-
-  .discovery-band,
-  .run-program-place,
-  .chronicle,
-  .run-tabs-table {
-    box-sizing: border-box;
-    padding: var(--dense-card-padding);
-    color: var(--text);
-    background: var(--panel);
-    border: var(--frame-width) solid var(--divider);
-    border-radius: var(--radius-card);
-  }
-
   .run-program-place {
     position: relative;
     isolation: isolate;

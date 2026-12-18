@@ -1,7 +1,7 @@
 // The look of the backpack, the gear and the drawing of the map on the screen of a map run (D-311, D-467,
 // D-499, D-396): the two cards side by side in a column of 220 px for the drawing, the badges breaking
 // into rows of their column, the three names of parts, the drawing shrinking evenly and the cards one
-// under the other on a phone. The world area is drawn on jsdom through tests/view/page-document.mjs (D-264)
+// under the other on a phone. The goods of the world are drawn on jsdom through tests/view/page-document.mjs (D-264)
 // with the game's stylesheets in the document, and a case reads the stylesheet's own rules for the
 // element it draws, outside any `@media` of a feature or inside the block of the phone layout: jsdom lays
 // nothing out, so what the player sees at 1280 px and at 360 px is the walk's (D-87, D-88; styleguide rule
@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
-import { WorldArea } from "../../dist/browser/view/world-area.js";
+import { WorldGoods } from "../../dist/browser/view/world-area.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
@@ -77,7 +77,7 @@ function wearing() {
   };
 }
 
-/** Draws the world area in a root of its own, under the game's stylesheets, and gives the container. */
+/** Draws the goods of the world in a root of their own, under the game's stylesheets, and gives the container. */
 async function draw(document, state) {
   const style = document.createElement("style");
   style.textContent = gameStylesheetText();
@@ -86,14 +86,12 @@ async function draw(document, state) {
   document.body.append(container);
   await inAct(() =>
     createRoot(container).render(
-      createElement(WorldArea, {
+      createElement(WorldGoods, {
         state,
-        events: [],
         hovered: null,
         onHover: () => {},
         onTap: () => {},
-        onShowRule: () => {},
-        onEffectEnd: () => {},
+        hidden: false,
       }),
     ),
   );

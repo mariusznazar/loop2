@@ -6,10 +6,10 @@
 // screen draws them. The look and the place of the cards are checked in the browser (D-88).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { createElement } from "react";
+import { Fragment, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
-import { WorldArea } from "../../dist/browser/view/world-area.js";
+import { WorldArea, WorldGoods } from "../../dist/browser/view/world-area.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
@@ -62,28 +62,35 @@ const toporekPiece = (worn) => ({
   wear: worn,
 });
 
-/** Draws the world area of the state in a root of its own and gives the container. */
+/** Draws the world area of the state and its goods in a root of their own and gives the container. */
 async function draw(document, state) {
   const container = document.createElement("div");
   document.body.append(container);
   await inAct(() =>
     createRoot(container).render(
-      createElement(WorldArea, {
-        state,
-        events: [],
-        hovered: null,
-        onHover: () => {},
-        onTap: () => {},
-        onShowRule: () => {},
-        onEffectEnd: () => {},
-      }),
+      createElement(
+        Fragment,
+        null,
+        createElement(WorldArea, {
+          state,
+          events: [],
+          onShowRule: () => {},
+          onEffectEnd: () => {},
+        }),
+        createElement(WorldGoods, {
+          state,
+          hovered: null,
+          onHover: () => {},
+          onTap: () => {},
+          hidden: false,
+        }),
+      ),
     ),
   );
   return container;
 }
 
-const goodsOf = (container) =>
-  container.querySelector(".world-area > .world-goods");
+const goodsOf = (container) => container.querySelector(".world-goods");
 const cardsOf = (container) => [...goodsOf(container).children];
 const namesOf = (card) =>
   [...card.querySelectorAll(".part-name")].map((name) => name.textContent);
@@ -241,18 +248,16 @@ test("the first card holds the backpack, the gear and then the lines below the b
   });
 });
 
-// Catches the goods standing above the body row or the explanation of an open cell, and the line of the
-// backpack left in the body row.
-test("the cards stand right under the body row, which holds no line of the backpack", async () => {
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
+// Catches the goods drawn inside the world area, where the phone layout would read them before the bar of
+// the tabs (the screen places them, run-screen.test.mjs), and the line of the backpack left in the body row.
+test("the world area ends with the body row, which holds no line of the backpack, and the cards stand in an element of their own", async () => {
   await withPage(async ({ document }) => {
     const container = await draw(document, holding({ backpack: { stick: 5 } }));
     const world = container.querySelector(".world-area");
     const names = [...world.children].map((part) => part.className);
-    assert.deepEqual(names, ["card now-frame", "body-row", "world-goods"]);
-    assert.equal(
-      world.querySelector(".body-row").nextElementSibling,
-      goodsOf(container),
-    );
+    assert.deepEqual(names, ["card now-frame", "body-row"]);
+    assert.ok(!world.querySelector(".body-row").textContent.includes("Plecak"));
+    assert.equal(world.querySelector(".world-goods"), null);
+    assert.ok(goodsOf(container).textContent.includes("Plecak 5/15"));
   });
 });

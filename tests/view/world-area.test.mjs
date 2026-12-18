@@ -1,7 +1,7 @@
 // The world area of the screen of a map run in React (D-311, D-19, D-70, D-147, D-185, D-186,
 // D-201, D-215, D-216, D-272, D-314) on jsdom through
-// tests/view/page-document.mjs (D-264): the scene, the rows, the body row with the backpack, the lines
-// between the backpack and the drawing, the drawing
+// tests/view/page-document.mjs (D-264): the scene, the rows, the body row, and the goods of the world with
+// the backpack, the lines between the backpack and the drawing, the drawing
 // and the line of a tile under it, and the table of revealed tiles that stands in another area
 // and shares the hovered tile with the drawing. Real events and the look are checked in the
 // browser (D-88), so a hover case here holds only what jsdom shows. Every comparison is of plain
@@ -25,7 +25,7 @@ import {
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { TileTable } from "../../dist/browser/view/tile-table.js";
-import { WorldArea } from "../../dist/browser/view/world-area.js";
+import { WorldArea, WorldGoods } from "../../dist/browser/view/world-area.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -165,8 +165,8 @@ const LINE_OF_1_0 = "(1, 0): patyk 12 · jagoda — · mech 6 · włókno —";
 const LINE_OF_1_1 = "(1, 1): patyk — · jagoda 0 · mech — · włókno 6";
 
 /**
- * The world area and the table of revealed tiles side by side holding one hovered key, as the screen
- * holds it for its two areas.
+ * The world area with its goods and the table of revealed tiles side by side holding one hovered key, as
+ * the screen holds it for the goods and the area of the table.
  */
 function Screen({ state }) {
   const [hovered, setHovered] = useState(null);
@@ -177,7 +177,8 @@ function Screen({ state }) {
     createElement(
       "div",
       { className: "world" },
-      createElement(WorldArea, shared),
+      createElement(WorldArea, { state }),
+      createElement(WorldGoods, { ...shared, hidden: false }),
     ),
     createElement(
       "div",
@@ -205,12 +206,13 @@ const partsOf = (container) =>
     part.textContent,
   ]);
 const classesOf = (container) => partsOf(container).map(([name]) => name);
-// The parts of the two cards of the world area, as [class, text] pairs in their order: those of the
-// card of the backpack and the gear, then those of the card of the drawing.
+// The parts of the two cards of the goods of the world, as [class, text] pairs in their order: those of
+// the card of the backpack and the gear, then those of the card of the drawing.
 const cardPartsOf = (container) =>
-  [...worldOf(container).querySelectorAll(".world-goods > section > *")].map(
-    (part) => [part.className, part.textContent],
-  );
+  [...container.querySelectorAll(".world-goods > section > *")].map((part) => [
+    part.className,
+    part.textContent,
+  ]);
 const cardClassesOf = (container) =>
   cardPartsOf(container).map(([name]) => name);
 const dispatch = (window, element, type, init = {}) =>
@@ -228,7 +230,7 @@ const rowOf = (container, key) =>
 // a paragraph of the last encounter standing in the world area, which the chronicle holds (D-147), a
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
-test("the world area stands from the top: the card of the scene, Teraz and Potem, the body row, then the element of two cards, the backpack, the gear and the lines below the backpack in the first, the drawing and the line of a tile in the second, and no line of the end and no paragraph of the last encounter", async () => {
+test("the world area stands from the top: the card of the scene, Teraz and Potem, then the body row, and its goods are the element of two cards, the backpack, the gear and the lines below the backpack in the first, the drawing and the line of a tile in the second, with no line of the end and no paragraph of the last encounter", async () => {
   // decision: D-215 "On the screen of a manual run of a map its character has already completed, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
@@ -247,11 +249,12 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
       practice: { exploration: 12 },
     });
     const { container, show } = await draw(document, going);
-    assert.deepEqual(classesOf(container), [
-      "card now-frame",
-      "body-row",
-      "world-goods",
-    ]);
+    assert.deepEqual(classesOf(container), ["card now-frame", "body-row"]);
+    assert.equal(
+      container.querySelectorAll(".world-goods").length,
+      1,
+      "the element of the two cards, which the screen places",
+    );
     assert.deepEqual(cardClassesOf(container), [
       "part-name",
       "item-badges",
@@ -594,7 +597,7 @@ test("the world area draws no paragraph of the last encounter, with a record of 
   await withPage(async ({ document }) => {
     const { container, show } = await draw(document, sent());
     const paragraph = () => container.querySelector(".combat-line");
-    const wordsOfWorld = () => worldOf(container).textContent;
+    const wordsOfWorld = () => container.querySelector(".world").textContent;
     assert.equal(paragraph(), null);
     await show(withRun(sent(), { lastCombat: WOLF }));
     assert.equal(paragraph(), null);
@@ -622,6 +625,7 @@ test("without a map run the world area and the table draw nothing", async () => 
   await withPage(async ({ document }) => {
     const { container } = await draw(document, newGame());
     assert.equal(container.querySelector(".world-area"), null);
+    assert.equal(container.querySelector(".world-goods"), null);
     assert.equal(container.querySelector(".tile-list"), null);
   });
 });

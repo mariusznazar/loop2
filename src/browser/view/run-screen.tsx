@@ -2,13 +2,15 @@
  * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
- * layout can rearrange, in a dense place (styles.css, `.dense-place`): the program and the area under
- * the drawing are cards (`.card`), and the world draws no box, its parts being cards, so that no card
- * stands in another. In this order in the document: the world, the program, the band of a discovery above the program panel,
- * and the area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
- * table of revealed tiles under the tab picked (D-311, D-346). The stylesheet puts the world and,
- * under it, the area with the tabs in the left column and the program in the right one, and one
- * under the other in a narrow window. A rule panel opens in the
+ * layout can rearrange, and the goods of the world, in a dense place (styles.css, `.dense-place`): in the
+ * computer layout the program and the area under the drawing are cards (`.card`), and the world draws no
+ * box, its parts being cards, so that no card stands in another. In this order in the document, the order
+ * the phone layout shows and a reader reads: the world, the program with the band of a discovery above the
+ * program panel, the goods of the world (the backpack with the gear and the drawing of the map), and the
+ * area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
+ * table of revealed tiles under the tab picked (D-311, D-346). The grid of the computer layout puts the
+ * world, the goods under it and the area with the tabs under them in the left column and the program in
+ * the right one. A rule panel opens in the
  * program panel, under its row (D-288), and changes neither the tabs nor the tab picked. The
  * question „Zapisać, odrzucić, wrócić?” of „Zakończ” is the program panel's: it stands inside the
  * panel, just above the heading of the copy, and the panel reads it from the state of the screen
@@ -36,7 +38,9 @@
  * The screen reads the layout of the page (page-layout.ts, D-396), which the page gives it; given none,
  * it stands in the computer layout. The same tree stands in both layouts (D-515): every part keeps its
  * place in it, the content of a tab not picked is `hidden` and not left out, so a change of the width
- * builds none of them anew, and the stylesheet arranges the tree for each layout. The picks of both
+ * builds none of them anew, and the stylesheet arranges the tree for each layout; the screen gives the
+ * class of the card by the layout, to the two areas in the computer layout and to the parts they hold in
+ * the phone layout, where the areas draw no box. The picks of both
  * layouts are the chronicle memory's, so each layout shows its own after a change of the width
  * (D-346). In the phone layout a click on „Teraz” or „Potem” that names a rule and „Zakończ” pick
  * „Program” first, so that the rule and the question stand in sight. Nothing runs when the module is
@@ -73,7 +77,7 @@ import {
   type RunScreenReading,
 } from "./run-screen-reading.js";
 import { TabsArea } from "./tabs-area.js";
-import { WorldArea } from "./world-area.js";
+import { WorldArea, WorldGoods } from "./world-area.js";
 
 /** The entries of „Ostatnie minuty” the screen asks its chronicle memory for (D-368). */
 const LAST_MINUTES = 4;
@@ -245,14 +249,15 @@ type RunScreenViewProps = {
 };
 
 /**
- * The screen: the header over the three areas. The areas stand from the first render, so the
- * program panel's element is in place before the panel first draws. The area with the tabs holds the
- * tabs and their content whenever the screen has a state, whether a rule is open in the program or not.
- * While the window stands over an ended map run the header and the three areas are `hidden`, not
- * left out, so that the program panel's element and what the areas hold stay where they are, the bar
- * of the tabs of the phone and the band of a discovery among them. In the phone layout the bar of the
- * tabs stands in the program's area, after the band, and the contents of the tabs not picked are
- * `hidden`; the parts stand at the same places in the tree in both layouts.
+ * The screen: the header over the three areas and the goods of the world. The areas stand from the first
+ * render, so the program panel's element is in place before the panel first draws. The area with the tabs
+ * holds the tabs and their content whenever the screen has a state, whether a rule is open in the program
+ * or not. While the window stands over an ended map run the header, the three areas and the goods are
+ * `hidden`, not left out, so that the program panel's element and what the areas hold stay where they
+ * are, the bar of the tabs of the phone and the band of a discovery among them. In the phone layout the bar
+ * of the tabs stands in the program's area, after the band, and before the content of every tab, and the
+ * contents of the tabs not picked are `hidden`; the parts stand at the same places in the tree in both
+ * layouts.
  */
 function RunScreenView({
   state,
@@ -289,9 +294,15 @@ function RunScreenView({
   const picks = useSyncExternalStore(chronicle.subscribe, chronicle.snapshot);
   // The tab picked in the phone layout; none in the computer layout, whose tabs the area under the
   // drawing holds.
-  const phoneTab = layout === "phone" ? picks.phoneTab : undefined;
+  const phone = layout === "phone";
+  const phoneTab = phone ? picks.phoneTab : undefined;
   const hiddenUnless = (tab: PhoneTab) =>
     phoneTab !== undefined && phoneTab !== tab;
+  // The areas of the program and of the tabs are cards in the computer layout; in the phone layout they
+  // draw no box, and each part they hold is a card of its own (styleguide rule "Section headings, group
+  // headings and cards": no card in a card).
+  const areaClass = (name: string) =>
+    phone ? `screen-area ${name}` : `screen-area card ${name}`;
 
   // The chronicle memory shows its pick of the layout in force and counts the new entries by it, so
   // the screen tells it the layout (D-346, D-515).
@@ -346,23 +357,20 @@ function RunScreenView({
             <WorldArea
               state={state}
               events={events}
-              hovered={marked}
-              onHover={setHovered}
-              onTap={setTapped}
               onShowRule={onShowRule}
               onEffectEnd={() => controls.effectEnded()}
               underNow={<HintStack tracker={tracker} hints={stacks.underNow} />}
               underCells={
                 <HintStack tracker={tracker} hints={stacks.underCells} />
               }
-              goodsHidden={hiddenUnless("backpack")}
             />
           )}
         </section>
-        <section className="screen-area card run-program" hidden={covering}>
+        <section className={areaClass("run-program")} hidden={covering}>
           {state === null ? null : (
             <DiscoveryBand
               state={state}
+              card={phone}
               onResume={() => controls.togglePause()}
             />
           )}
@@ -384,12 +392,21 @@ function RunScreenView({
             />
           )}
           <div
-            className="run-program-place"
+            className={phone ? "run-program-place card" : "run-program-place"}
             ref={panelPlace}
             hidden={hiddenUnless("program")}
           />
         </section>
-        <section className="screen-area card run-tabs" hidden={covering}>
+        {state === null ? null : (
+          <WorldGoods
+            state={state}
+            hovered={marked}
+            onHover={setHovered}
+            onTap={setTapped}
+            hidden={covering || hiddenUnless("backpack")}
+          />
+        )}
+        <section className={areaClass("run-tabs")} hidden={covering}>
           {state === null ? null : (
             <TabsArea
               state={state}
