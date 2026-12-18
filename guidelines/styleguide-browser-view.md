@@ -904,7 +904,7 @@ Jak układ telefonu się zapisuje:
   reguła. Nie ma na niego tokenu: CSS nie czyta własności niestandardowej w warunku `@media`,
   a D-43 próg zwalnia. Obszaru 360 px nie ma w żadnym arkuszu gry: stoi tylko w skillu `loop2-play`,
   w tej regule i w pudełku próbki plakietki przedmiotu na stronie wszystkich stanów
-  (`kitchen-sink.css`), które pokazuje ją przy szerokości obszaru telefonu.
+  (`src/browser/kitchen-sink/kitchen-sink.css`), które pokazuje ją przy szerokości obszaru telefonu.
 - Poza progiem 1280 px nie ma żadnego innego progu szerokości w regule `@media`, z jednym
   wyjątkiem: progiem, przy którym scena w układzie telefonu przechodzi na większy rozmiar (D-349). Warunek `prefers-reduced-motion` nie jest progiem szerokości.
   Warunek `hover: none` też nie jest progiem szerokości ani osobnym układem: bloki
