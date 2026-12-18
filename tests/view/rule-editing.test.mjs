@@ -636,7 +636,7 @@ test("„Usuń regułę” deletes the rule at once and closes the editing, the 
 });
 
 // Breaks: a deletion of the group that keeps its rules, asks first, or drops the focus on the page.
-test("„Usuń z regułami” deletes the group with its rules at once and closes the editing, the focus going to the header now in its place, else to „+ dodaj grupę”", async () => {
+test("„Usuń z regułami” deletes the group with its rules at once and closes the editing, the focus going to the header now in its place, else to „+ grupa”", async () => {
   // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout."
   // decision: D-303 "A program rule and a rule group are deleted at once, at the click, with no question."
   await withPage(async (page) => {
@@ -652,7 +652,7 @@ test("„Usuń z regułami” deletes the group with its rules at once and close
     assert.deepEqual(programOf(game).groups, []);
     assert.equal(
       page.document.activeElement,
-      buttonNamed(game.root, "+ dodaj grupę"),
+      buttonNamed(game.root, "+ grupa"),
     );
   });
 });

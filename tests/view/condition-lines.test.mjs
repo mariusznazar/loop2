@@ -4,7 +4,8 @@
 // run still at their rows (D-308). The contract of the markup these cases hold: the condition of a
 // row is the text of one element `.rule-condition`, that of a header of one `.rule-list-condition`,
 // with no line or column in it, and the row's action stands under it on a `.rule-line` of its own,
-// holding `.rule-arrow` and `.rule-action`. Where the sentence breaks on the screen is the browser
+// holding `.rule-arrow` and `.rule-action`; the time and the count stand in the column `.rule-side`
+// at the right of the row, after the sentence. Where the sentence breaks on the screen is the browser
 // check's (D-88). Every comparison is of plain data (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -269,12 +270,13 @@ test("the header of a group of several conditions keeps its name and draws its c
   });
 });
 
-// Catches the count of a rule drawn apart from its time, so that in a narrow row the two break onto
-// lines of their own; the time and the count put before the action or off the line of the action; the
-// number of a rule put into the text of its first line, so that a second line goes back under the
-// number; and the number of rules of a group or its count drawn apart from each other or before its
-// name.
-test("the number of a rule stands before its lines, its time and count together after its action on the action's line, and a group's number of rules and count together after its name", async () => {
+// Catches the count of a rule drawn apart from its time, so that the two stand in different columns;
+// the time and the count put before the action or left in the sentence, where a row whose data wraps
+// drops them under the action (they stand in the column `.rule-side` at the right of the row, as the
+// plaques do, tests/view/rule-plaques.test.mjs); the number of a rule put into the text of its first
+// line, so that a second line goes back under the number; and the number of rules of a group or its
+// count drawn apart from each other or before its name.
+test("the number of a rule stands before its sentence, its time and count together after its action in the column at the right of the row, and a group's number of rules and count together after its name", async () => {
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
   // decision: D-292 "In the program editor each rule group bears its number in the program, such as „2”, and each program rule the number of its group and its own number in that group, such as „2.1”."
   await withPage(async (page) => {
@@ -295,17 +297,20 @@ test("the number of a rule stands before its lines, its time and count together 
     );
     assert.ok(before(number, sentence), "the number stands before the lines");
 
-    const last = linesIn(row).at(-1);
-    const meta = last.querySelector(".rule-meta");
-    assert.ok(meta !== null, "the time and the count stand in one element");
+    const side = row.querySelector(".rule-side");
+    assert.ok(side !== null, "the time and the count stand in one column");
+    assert.ok(
+      !sentence.contains(side),
+      "the column is no part of the sentence",
+    );
     assert.deepEqual(
-      [...meta.children].map((part) => [part.className, part.textContent]),
+      [...side.children].map((part) => [part.className, part.textContent]),
       [
         ["rule-time", "20 min"],
         ["rule-count", "Wykonano 3×"],
       ],
     );
-    assert.ok(before(last.querySelector(".rule-action"), meta));
+    assert.ok(before(row.querySelector(".rule-action"), side));
 
     const title = headerOf(root, 1).querySelector(".rule-list-title");
     const groupMeta = title.querySelector(".rule-list-meta");

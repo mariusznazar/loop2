@@ -1324,63 +1324,69 @@ function layFramesOverRows(window) {
   };
 }
 
-/** A game whose program 1 holds three rules „Zawsze → Eksploruj”, with the character Ala in the team. */
-function gameWithThreeRules() {
-  const programmed = setProgram(
-    withEdgeSolved(newKnowingGame()),
-    programFromRules(ALWAYS_EXPLORE, ALWAYS_EXPLORE, ALWAYS_EXPLORE),
-  ).state;
-  return createCharacter(programmed, "Ala").state;
+/** One pointer event of a mouse at height `y` of the window, sent at `target` inside act. */
+function mouse(target, type, y) {
+  const { PointerEvent } = target.ownerDocument.defaultView;
+  const down = type === "pointerdown";
+  const up = type === "pointerup";
+  return inAct(() =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "mouse",
+        clientX: 40,
+        clientY: y,
+        button: down || up ? 0 : -1,
+        buttons: up ? 0 : 1,
+      }),
+    ),
+  );
 }
 
 // Catches the focus the rule list gives after its own edit left on a control that came to lie under a
-// frame, which holds it out of reach, so that it falls to the page: the edit brings hint 8, and the
-// grown stack covers the second row, where „↑” leaves the focus on the row above it and „Usuń” on the
-// row come to the place of the deleted one.
-for (const { way, start, press, covered } of [
-  {
-    way: "„↑”",
-    start: gameWithTwoRules,
-    press: (root) => rowOf(root, 2).querySelector('[aria-label="W górę"]'),
-    covered: 0,
-  },
-  {
-    way: "„Usuń”",
-    start: gameWithThreeRules,
-    press: (root) => buttonNamed(rowOf(root, 2), "Usuń"),
-    covered: 1,
-  },
-]) {
-  test(`${way} of a row that puts the focus on a control under a frame gives it to that frame's „✕”`, async () => {
-    await withPage(async (page) => {
-      layFramesOverRows(page.window);
-      const game = await wiredPanel(
-        page,
-        send(start(), SENT, REAL_MS).state,
-        "run",
-      );
-      const pressed = press(game.root);
-      assert.equal(
-        pressed.hasAttribute("inert"),
-        false,
-        "precondition: the button of the second row is in reach",
-      );
-      await click(pressed);
-      const row = game.root.querySelectorAll("[data-rule]")[covered];
-      assert.equal(
-        row.hasAttribute("inert"),
-        true,
-        "precondition: the row of the focus is out of reach",
-      );
-      assert.equal(
-        game.root.ownerDocument.activeElement ===
-          closeOf(framesOn(game.root)[covered]),
-        true,
-        "the focus stands on the „✕” of the frame over it",
-      );
-    });
+// frame, which holds it out of reach, so that it falls to the page: the drop of the second row above the
+// first brings hint 8, and the grown stack covers the first row, where the dropped rule's row now stands
+// and the focus goes to it. The boxes are those of `layFramesOverRows`: the rows stand 10–28, 30–48 and
+// 50–68 and the drag lands at the place whose edge lies nearest the pointer.
+test("a drop of a row that puts the focus on its row under a frame gives it to that frame's „✕”", async () => {
+  await withPage(async (page) => {
+    layFramesOverRows(page.window);
+    const game = await wiredPanel(
+      page,
+      send(gameWithTwoRules(), SENT, REAL_MS).state,
+      "run",
+    );
+    const dragged = rowOf(game.root, 2);
+    assert.equal(
+      dragged.hasAttribute("inert"),
+      false,
+      "precondition: the second row is in reach",
+    );
+    await mouse(dragged, "pointerdown", 39);
+    await mouse(dragged, "pointermove", 32);
+    await mouse(dragged, "pointermove", 11);
+    await mouse(dragged, "pointerup", 11);
+    const first = game.root.querySelectorAll("[data-rule]")[0];
+    assert.equal(
+      first.dataset.rule,
+      "2",
+      "precondition: the dropped rule stands first",
+    );
+    assert.equal(
+      first.hasAttribute("inert"),
+      true,
+      "precondition: the row of the focus is out of reach",
+    );
+    assert.equal(
+      game.root.ownerDocument.activeElement === closeOf(framesOn(game.root)[0]),
+      true,
+      "the focus stands on the „✕” of the frame over it",
+    );
   });
-}
+});
 
 // --- the editing in the area of the program of the screen of a map run ------------------------
 

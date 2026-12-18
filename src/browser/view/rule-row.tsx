@@ -2,7 +2,8 @@
  * The row of a rule and the header of a group in the list of rules (D-288, D-296, D-306), with the
  * parts only they draw; a press on either may become its drag (`rule-drag.ts`). It is kept apart from
  * `rule-list.tsx` so that the rows can change on their own, and it imports nothing from that file
- * (D-425): what both use is defined here.
+ * (D-425): what both use is defined here. A row and a header hold no button but the header's
+ * collapser, and none stands as open, since the editing takes the place of the list (D-288, D-308).
  */
 import type {
   CSSProperties,
@@ -13,28 +14,18 @@ import type {
 import { ACTIONS } from "../sim/data/actions.js";
 import type { RuleSigns } from "../sim/game.js";
 import { actionTarget } from "../sim/skills.js";
-import type {
-  GameState,
-  GroupId,
-  JoinedCondition,
-  Program,
-  RuleGroup,
-  RuleId,
-} from "../sim/types.js";
+import type { GameState, GroupId, RuleGroup, RuleId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   actionTime,
   countText,
-  groupArrows,
   groupNumber,
   groupSummary,
-  ruleArrows,
   ruleNumber,
   ruleSentence,
   type RuleField,
 } from "./program-editor.js";
 import type { RuleDrag } from "./rule-drag.js";
-import { conditionLines } from "./rule-sentence.js";
 
 /**
  * The row, or with a null rule the header of the group, a click or an addition asks to open. The
@@ -89,11 +80,11 @@ function clickedBare(event: MouseEvent<HTMLElement>): boolean {
 }
 
 /**
- * The text of a row or a header, „⠿” included, in an element of its own beside the buttons,
- * which a click on the text asks to open. The element takes the click itself, not the row that also
- * holds the buttons, because Chromium's touch adjustment gives a tap that lands near a button to that
- * button unless an element that takes clicks and holds no button lies under the finger, so a tap on
- * the text beside the buttons of the phone layout opens the rule and moves or deletes nothing
+ * The text of a row or a header, „⠿” included, in an element of its own beside the collapser of a
+ * header, which a click on the text asks to open. The element takes the click itself, not the header
+ * that also holds the collapser, because Chromium's touch adjustment gives a tap that lands near a
+ * button to that button unless an element that takes clicks and holds no button lies under the finger,
+ * so a tap on the text beside the collapser of the phone layout opens the group and folds nothing
  * (D-396, D-306, D-296). In the computer layout the stylesheet draws the element as if its parts stood
  * in the row itself (`display: contents`); in the phone layout it is a box over the whole line of the
  * text, to its right end.
@@ -118,60 +109,38 @@ function RowText({
 }
 
 /**
- * An empty element of a row or a header that a click asks to open, for the same reason as the text
- * (`RowText`): a gap before the arrows and between two buttons, the spacer between the arrows and the
- * other buttons, and, in a header, a cover behind its collapser, so that in the phone layout no part
- * of a header beside the collapser's touch field is bare, which Chromium's touch adjustment passes
- * over for a near button. The stylesheet draws none of them in the computer layout.
+ * An empty element of a header that a click asks to open, for the same reason as the text (`RowText`):
+ * a cover behind its collapser, so that in the phone layout no part of a header beside the collapser's
+ * touch field is bare, which Chromium's touch adjustment passes over for a near button. The stylesheet
+ * draws none of it in the computer layout.
  */
-function Gap({
-  onOpen,
-  spacer = false,
-}: {
-  onOpen: () => void;
-  spacer?: boolean;
-}) {
-  return (
-    <span
-      className={spacer ? "rule-list-gap rule-list-spacer" : "rule-list-gap"}
-      aria-hidden="true"
-      onClick={onOpen}
-    />
-  );
+function Gap({ onOpen }: { onOpen: () => void }) {
+  return <span className="rule-list-gap" aria-hidden="true" onClick={onOpen} />;
 }
 
 /** The rules the rows „Teraz” and „Potem” name, whose rows carry the plaques; null where none. */
 export type PlaqueRules = { now: RuleId | null; next: RuleId | null };
 
-/** The edits a row, a header or a group's actions ask of the list. */
+/** The edits a group's actions and its collapser ask of the list. */
 export type ListEdits = {
-  move: (group: RuleGroup, index: number, offset: -1 | 1) => void;
-  moveGroup: (index: number, offset: -1 | 1) => void;
-  remove: (group: RuleGroup, index: number) => void;
   add: (group: RuleGroup) => void;
   toggleFold: (id: GroupId) => void;
-  removeWholeGroup: (group: RuleGroup) => void;
 };
 
 /**
  * What the rows and the groups of one drawing of the list share: the props the page gave, the drag,
- * the references of the focus and of the rule panel, and the edits. It is made again at each
- * drawing, so a row reads the current program and never a stale one.
+ * the references of the focus, and the edits. It is made again at each drawing, so a row reads the
+ * current program and never a stale one.
  */
 export type ListParts = {
   state: GameState;
-  program: Program;
   counts: GameState["ruleCounts"];
   folded: readonly GroupId[];
-  open: { groupId: GroupId; ruleId: number | null } | null;
-  panel: ReactNode;
   signs: RuleSigns | null;
   plaques: PlaqueRules;
   drag: RuleDrag;
   /** The ref of a control the focus may need to reach, kept under its key while it stands. */
   track: (key: string) => (element: HTMLElement | null) => void;
-  /** The ref of the place the one rule panel is moved to. */
-  seatPanel: (place: HTMLElement | null) => void;
   onOpen: (target: RuleListTarget) => void;
   edits: ListEdits;
 };
@@ -190,70 +159,39 @@ function Grip() {
 }
 
 /**
- * The lists of a condition that stand set in, a column each, the whole condition counting as the first,
- * as many as the window sets in (`INDENTED_LEVELS` in `condition-field.tsx`): measured in a row at a
- * page area 360 px wide, the text of the fourth list keeps 140 px, which holds on one line the name of
- * every condition of the closed list but „Zostało mniej niż — ognisko”, and a fifth would keep 112 px,
- * too narrow for „Temperatura poniżej” (D-396). A deeper list stands in the columns of the one it is
- * in, its „(” opening its text.
+ * The column at the right of a row: the plaques „teraz” and „potem” where the row carries them, over its
+ * time and its count, one under the other, set to the right (D-334, D-335, D-93, D-293). It stands beside
+ * the sentence, not in it, so a sentence that breaks or an action with a long name never takes the
+ * plaques, the time or the count under it. Nothing is drawn where the row has none of the three.
  */
-const INDENTED_LISTS = 4;
-
-/**
- * A condition in lines (D-288): each line its columns — the word of a connective, „(” of a bracket or
- * nothing, a bracket's column with a line at its left — then its text (`conditionLines`).
- */
-function ConditionLines({ condition }: { condition: JoinedCondition }) {
-  return conditionLines(condition, INDENTED_LISTS).map((line, at) => (
-    <span className="rule-line" key={at}>
-      {line.cells.map((cell, place) => (
-        <span
-          className={cell === "(" ? "rule-line-cell opens" : "rule-line-cell"}
-          key={place}
-        >
-          {cell}
-        </span>
-      ))}
-      <span className="rule-line-text">{line.text}</span>
-    </span>
-  ));
-}
-
-/**
- * The sentence of a rule's row (D-288): its condition in lines, a condition of one row on one line,
- * and the action on the line under them, „→” in the column of the connectives' words, so the actions
- * of all rules stand in one column. A rule of one condition takes two lines rather than „Zapas poniżej
- * 8 szt. · Patyk → Zbierz — Patyk” on one, because at a page area 360 px wide such a line broke after
- * „→” and put the action under the condition from the left of its text anyway, so the phone layout gave
- * the two lines no taller a list, and the actions of every rule then read down one column. `action` is
- * the action with what stands after it: its reason, time and count. `plaques`, where the row carries
- * „teraz” or „potem”, stand between the condition and the line of the action, and the stylesheet puts
- * them at the right of the condition's first line, so a wrap of the line of the action, with its data,
- * never takes them under the action (D-334, D-335).
- */
-function RuleLines({
-  condition,
-  plaques,
-  action,
+function RuleSide({
+  plaqueWords,
+  time,
+  count,
 }: {
-  condition: JoinedCondition;
-  plaques: ReactNode;
-  action: ReactNode;
+  plaqueWords: string[];
+  time: string | null;
+  count: number | null;
 }) {
+  if (plaqueWords.length === 0 && time === null && count === null) return null;
   return (
-    <span
-      className={
-        plaques === null ? "rule-sentence" : "rule-sentence carries-plaques"
-      }
-    >
-      <span className="rule-condition">
-        <ConditionLines condition={condition} />
-      </span>
-      {plaques}
-      <span className="rule-line">
-        <span className="rule-line-cell rule-arrow">→</span>
-        <span className="rule-line-text rule-line-flow">{action}</span>
-      </span>
+    <span className="rule-side">
+      {plaqueWords.length === 0 ? null : (
+        <span className="rule-plaques">
+          {plaqueWords.map((word) => (
+            <span
+              className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
+              key={word}
+            >
+              {word}
+            </span>
+          ))}
+        </span>
+      )}
+      {time === null ? null : <span className="rule-time">{time}</span>}
+      {count === null ? null : (
+        <span className="rule-count">{countText(count)}</span>
+      )}
     </span>
   );
 }
@@ -263,14 +201,16 @@ type RowProps = {
   group: RuleGroup;
   groupIndex: number;
   index: number;
-  /** Whether the open panel stands under this row. */
-  panelHere: boolean;
 };
 
-/** The row of a rule and, where the open panel stands under it, the item that holds the panel. */
-function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
-  const { state, program, counts, open, signs, drag, track, onOpen, edits } =
-    parts;
+/**
+ * The row of a rule: its number in a column of its own, its sentence — the condition as one text that
+ * breaks with the width, and „→” with the action under it, the reason the rule cannot start after the
+ * action — and at the right its column (`RuleSide`). The bar at the left edge and the background say
+ * the state of the rule (D-308).
+ */
+function RuleRow({ parts, group, groupIndex, index }: RowProps) {
+  const { state, counts, signs, drag, track, onOpen } = parts;
   const each = group.rules[index];
   const plaqueWords = [
     parts.plaques.now === each.id ? "teraz" : null,
@@ -279,8 +219,6 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
   const sentence = ruleSentence(each);
   // The time of an action whose target gives it is that of the target, and no price stands in the row.
   const time = actionTime(state, each.action.kind, actionTarget(each.action));
-  const arrows = ruleArrows(program, group.id, index);
-  const isOpen = open?.groupId === group.id && open.ruleId === each.id;
   const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
   const judged = signs?.judgement.rules[each.id];
@@ -293,119 +231,58 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
           ? " running"
           : "";
   return (
-    <>
-      <li
-        className={`rule-list-row${isOpen ? " open" : ""}${standing}${
-          judged === undefined ? "" : ` bar-${judged.bar}`
-        }${lifted ? " lifted" : ""}`}
-        data-rule={each.id}
-        tabIndex={0}
-        aria-current={isOpen ? "true" : undefined}
-        ref={track(`rule:${each.id}:open`)}
-        onClick={(event) => {
-          if (clickedBare(event)) openRule();
-        }}
-        onKeyDown={(event) => {
-          if (!asksToOpen(event)) return;
-          event.preventDefault();
-          openRule();
-        }}
-        onPointerDown={(event) =>
-          drag.press(event, { kind: "rule", id: each.id })
-        }
-      >
-        <RowText onOpen={openRule}>
-          <Grip />
-          <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
-          <RuleLines
-            condition={each.condition}
-            plaques={
-              plaqueWords.length === 0 ? null : (
-                <span className="rule-plaques">
-                  {plaqueWords.map((word) => (
-                    <span
-                      className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
-                      key={word}
-                    >
-                      {word}
-                    </span>
-                  ))}
-                </span>
-              )
-            }
-            action={
-              <>
-                <span className="rule-action">
-                  <span
-                    className="icon-mask"
-                    aria-hidden="true"
-                    style={
-                      {
-                        "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
-                      } as CSSProperties
-                    }
-                  />
-                  {sentence.action}
-                </span>
-                {judged?.reason == null ? null : (
-                  <span className="rule-reason">{judged.reason}</span>
-                )}
-                {time === null && counts === null ? null : (
-                  <span className="rule-meta">
-                    {time === null ? null : (
-                      <span className="rule-time">{time}</span>
-                    )}
-                    {counts === null ? null : (
-                      <span className="rule-count">
-                        {countText(counts[each.id] ?? 0)}
-                      </span>
-                    )}
-                  </span>
-                )}
-              </>
-            }
-          />
-        </RowText>
-        <span className="rule-list-controls">
-          <Gap onOpen={openRule} />
-          <span className="rule-list-arrows">
-            <ReactButton
-              text="↑"
-              label="W górę"
-              variant="square"
-              disabled={!arrows.up}
-              buttonRef={track(`rule:${each.id}:up`)}
-              onClick={() => edits.move(group, index, -1)}
-            />
-            <Gap onOpen={openRule} />
-            <ReactButton
-              text="↓"
-              label="W dół"
-              variant="square"
-              disabled={!arrows.down}
-              buttonRef={track(`rule:${each.id}:down`)}
-              onClick={() => edits.move(group, index, 1)}
-            />
+    <li
+      className={`rule-list-row${standing}${
+        judged === undefined ? "" : ` bar-${judged.bar}`
+      }${lifted ? " lifted" : ""}`}
+      data-rule={each.id}
+      tabIndex={0}
+      ref={track(`rule:${each.id}:open`)}
+      onClick={(event) => {
+        if (clickedBare(event)) openRule();
+      }}
+      onKeyDown={(event) => {
+        if (!asksToOpen(event)) return;
+        event.preventDefault();
+        openRule();
+      }}
+      onPointerDown={(event) =>
+        drag.press(event, { kind: "rule", id: each.id })
+      }
+    >
+      <RowText onOpen={openRule}>
+        <Grip />
+        <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
+        <span className="rule-sentence">
+          <span className="rule-condition">{sentence.condition}</span>
+          <span className="rule-line">
+            <span className="rule-arrow">→</span>
+            <span className="rule-line-text rule-line-flow">
+              <span className="rule-action">
+                <span
+                  className="icon-mask"
+                  aria-hidden="true"
+                  style={
+                    {
+                      "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
+                    } as CSSProperties
+                  }
+                />
+                {sentence.action}
+              </span>
+              {judged?.reason == null ? null : (
+                <span className="rule-reason">{judged.reason}</span>
+              )}
+            </span>
           </span>
-          <Gap onOpen={openRule} spacer />
-          <ReactButton
-            text="Usuń"
-            kind="destructive"
-            variant="small"
-            buttonRef={track(`rule:${each.id}:remove`)}
-            onClick={() => edits.remove(group, index)}
-          />
         </span>
-      </li>
-      {panelHere ? (
-        // Not an item of the list of rules to assistive technology: the rules are counted without it.
-        <li
-          className="rule-list-panel"
-          role="presentation"
-          ref={parts.seatPanel}
+        <RuleSide
+          plaqueWords={plaqueWords}
+          time={time}
+          count={counts === null ? null : (counts[each.id] ?? 0)}
         />
-      ) : null}
-    </>
+      </RowText>
+    </li>
   );
 }
 
@@ -417,27 +294,20 @@ type GroupProps = {
 
 /**
  * The header of a group: its collapser, which alone folds and unfolds the group (D-500), „⠿”, its
- * name, condition and counts, the arrows that move the group one place (D-288), and the button that
- * removes it; a press on it outside its buttons may become the drag of the whole group. The collapser
- * stands first and has a touch field of its own, since the header around it folds nothing; the cover
- * behind it opens the group as its text does (D-296).
+ * number, name, counts and condition as one sentence under them; a press on it outside its collapser
+ * may become the drag of the whole group. The collapser stands first and has a touch field of its own,
+ * since the header around it folds nothing; the cover behind it opens the group as its text does (D-296).
  */
 function GroupHeader({ parts, group, groupIndex }: GroupProps) {
-  const { program, counts, folded, open, signs, drag, track, onOpen, edits } =
-    parts;
+  const { counts, folded, signs, drag, track, onOpen, edits } = parts;
   const summary = groupSummary(group, counts);
-  const arrows = groupArrows(program, groupIndex);
   const isFolded = folded.includes(group.id);
-  const isOpen = open?.groupId === group.id && open.ruleId === null;
   const openGroup = () => onOpen({ groupId: group.id, ruleId: null });
   const bar = signs?.judgement.groups[group.id];
   return (
     <div
-      className={`rule-list-header${isOpen ? " open" : ""}${
-        bar === undefined ? "" : ` bar-${bar}`
-      }`}
+      className={`rule-list-header${bar === undefined ? "" : ` bar-${bar}`}`}
       tabIndex={0}
-      aria-current={isOpen ? "true" : undefined}
       ref={track(`group:${group.id}:open`)}
       onClick={(event) => {
         if (clickedBare(event)) openGroup();
@@ -478,70 +348,27 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
               )}
             </span>
           </span>
-          <span className="rule-list-condition">
-            <ConditionLines condition={group.condition} />
-          </span>
+          <span className="rule-list-condition">{summary.condition}</span>
         </span>
       </RowText>
-      <span className="rule-list-controls">
-        <Gap onOpen={openGroup} />
-        <span className="rule-list-arrows">
-          <ReactButton
-            text="↑"
-            label="Grupa w górę"
-            variant="square"
-            disabled={!arrows.up}
-            buttonRef={track(`group:${group.id}:up`)}
-            onClick={() => edits.moveGroup(groupIndex, -1)}
-          />
-          <Gap onOpen={openGroup} />
-          <ReactButton
-            text="↓"
-            label="Grupa w dół"
-            variant="square"
-            disabled={!arrows.down}
-            buttonRef={track(`group:${group.id}:down`)}
-            onClick={() => edits.moveGroup(groupIndex, 1)}
-          />
-        </span>
-        <Gap onOpen={openGroup} spacer />
-        <ReactButton
-          text="✕"
-          label="Usuń grupę"
-          kind="destructive"
-          variant="square"
-          buttonRef={track(`group:${group.id}:remove`)}
-          onClick={() => edits.removeWholeGroup(group)}
-        />
-      </span>
     </div>
   );
 }
 
 /**
- * One group: its header, the place of the panel where it stands here, its rules and its „+ reguła”.
- * While the group is dragged, its header lifts alone and the whole group dims in its place.
+ * One group: its header, its rules and its „+ reguła”. While the group is dragged, its header lifts
+ * alone and the whole group dims in its place.
  */
 export function GroupSection({ parts, group, groupIndex }: GroupProps) {
-  const { folded, open, panel, drag, track, seatPanel, edits } = parts;
+  const { folded, drag, track, edits } = parts;
   const isFolded = folded.includes(group.id);
   const lifted = drag.dragged?.kind === "group" && drag.dragged.id === group.id;
-  // The panel stands under the open rule's row; under the header where the group's own is open, or
-  // where the rule's row is not drawn because the group is folded.
-  const panelOpenHere = panel !== null && open?.groupId === group.id;
-  const panelUnderRow =
-    panelOpenHere &&
-    !isFolded &&
-    group.rules.some((each) => each.id === open.ruleId);
   return (
     <section
       className={lifted ? "rule-list-group lifted" : "rule-list-group"}
       data-group={group.id}
     >
       <GroupHeader parts={parts} group={group} groupIndex={groupIndex} />
-      {panelOpenHere && !panelUnderRow ? (
-        <div className="rule-list-panel" ref={seatPanel} />
-      ) : null}
       {isFolded ? null : (
         <>
           {group.rules.length === 0 ? (
@@ -555,7 +382,6 @@ export function GroupSection({ parts, group, groupIndex }: GroupProps) {
                 group={group}
                 groupIndex={groupIndex}
                 index={index}
-                panelHere={panelUnderRow && open.ruleId === each.id}
               />
             ))}
           </ol>

@@ -252,10 +252,11 @@ test("the signs stand on the screen after a death and go with „Zakończ”", a
 });
 
 // Catches a reorder of the rules of the game's stylesheets that lets the pointer cover the state of
-// a row or the state cover the open row (D-308): of rules of equal weight the later wins, so the
-// pointer must come first, then the states, then the open row. The stylesheets are read in the
-// order the page links them, as the cascade reads them (D-421).
-test("the stylesheet puts the background under the pointer before the states, and the open row after them", () => {
+// a row (D-308): of rules of equal weight the later wins, so the pointer must come first, then the
+// states; and a rule that gives a row or a header a background or a colour of its own as an open one,
+// where the editing takes the place of the list and no row of the list is open. The stylesheets are
+// read in the order the page links them, as the cascade reads them (D-421).
+test("the stylesheet puts the background under the pointer before the states, and holds no rule of an open row or header", () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   const sheet = gameStylesheetText();
   const place = (selector) => {
@@ -267,6 +268,5 @@ test("the stylesheet puts the background under the pointer before the states, an
   };
   assert.ok(place(".rule-list-row:hover") < place(".rule-list-row.winning"));
   assert.ok(place(".rule-list-row:hover") < place(".rule-list-row.running"));
-  assert.ok(place(".rule-list-row.winning") < place(".rule-list-row.open"));
-  assert.ok(place(".rule-list-row.running") < place(".rule-list-row.open"));
+  assert.doesNotMatch(sheet, /\.rule-list-(row|header)\.open\b/);
 });

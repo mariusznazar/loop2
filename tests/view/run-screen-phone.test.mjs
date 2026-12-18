@@ -325,9 +325,14 @@ test("a screen given the layout of the page listens to the resize of the window 
     };
     try {
       setWidth(page.window, PHONE);
-      const { screen } = await phoneScreen(page, pausedRun());
+      const { screen, panel } = await phoneScreen(page, pausedRun());
       assert.ok(standing.size > 0, "the screen listens while it stands");
-      await inAct(() => screen.dispose());
+      // The program panel is a root of its own that the entry of the screen disposes with the screen,
+      // and its list of rules listens to the layout too.
+      await inAct(() => {
+        screen.dispose();
+        panel.dispose();
+      });
       assert.equal(standing.size, 0, "its dispose takes its listeners off");
     } finally {
       page.window.addEventListener = addEventListener;

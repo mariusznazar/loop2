@@ -54,6 +54,7 @@ import { RuleListView } from "./rule-list.js";
 import { RulePanelView } from "./rule-panel.js";
 import {
   endRunEditingHints,
+  useDescribed,
   useEditingHint,
   type EditingHintTracker,
 } from "./rule-editing.js";
@@ -372,6 +373,7 @@ export function ProgramPanelView({
   const key = shownValue(shown);
   const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
   const memory = useSyncExternalStore(folding.subscribe, folding.snapshot);
+  const described = useDescribed(descriptions);
   const list = useRef<HTMLSelectElement>(null);
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
@@ -502,8 +504,8 @@ export function ProgramPanelView({
             program={content.program}
             counts={content.counts}
             folded={folded}
-            open={null}
             signs={copyShown ? ruleSigns(state) : null}
+            legend={copyShown && described}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}
