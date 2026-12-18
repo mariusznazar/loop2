@@ -98,8 +98,9 @@ export type ProgramPanelControls = {
    */
   readonly hints?: PanelHints;
   /**
-   * The setting of the switch „Opisy” of the windows of a rule and of a rule group, one memory of the
-   * page for both panels (D-486). A panel given none draws no switch and no description in its cells.
+   * The setting of the switch „Objaśnienia” in the header of the program and of the descriptions in the
+   * cells of its windows, one memory of the page for both panels (D-486). A panel given none draws no
+   * switch and no description.
    */
   readonly descriptions?: DescriptionsSetting;
 };
@@ -372,7 +373,7 @@ type ProgramPanelViewProps = {
   endQuestion?: EndQuestionSource | null;
   /** The tracker of the hints of the tutorial; left out, the panel draws none. */
   hints?: PanelHints;
-  /** The setting of the switch „Opisy” of its windows; left out, none (D-486). */
+  /** The setting of the switch „Objaśnienia” in its header and of its windows; left out, none (D-486). */
   descriptions?: DescriptionsSetting;
 };
 
@@ -498,9 +499,10 @@ export function ProgramPanelView({
         onSaveName={saveName}
         onRemove={remove}
         onNameChange={changeName}
+        descriptions={descriptions}
       />
     ) : (
-      <ProgramsHead state={state} shown={shown} />
+      <ProgramsHead state={state} shown={shown} descriptions={descriptions} />
     );
 
   return (

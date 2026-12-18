@@ -514,8 +514,8 @@ type RulePanelViewProps = RulePanelHandlers &
     /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
     hint?: WindowHint;
     /**
-     * The setting of the switch „Opisy”, one for the windows of both program panels (D-486); left out,
-     * the window draws no switch and its cells no description.
+     * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
+     * (D-486), which the cells of the window read; left out, its cells show no description.
      */
     descriptions?: DescriptionsSetting;
   };
@@ -687,8 +687,6 @@ export function RulePanelView({
       <RuleWindowTop
         headingId={headingId}
         heading={ruleWindowHeading(groupIndex, group.name, index)}
-        descriptions={descriptions}
-        described={described}
         onClose={close}
       />
       {copy ? <p className="rule-panel-note">{COPY_NOTE}</p> : null}

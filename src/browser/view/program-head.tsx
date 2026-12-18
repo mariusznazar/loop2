@@ -20,7 +20,9 @@ import {
   ReactSelectList,
   type SelectOption,
 } from "./controls/react-select-list.js";
+import { ReactSwitch } from "./controls/react-switch.js";
 import { ReactTextField } from "./controls/react-text-field.js";
+import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { copyLacksSentence, EndQuestion } from "./end-question.js";
 import type { Naming } from "./program-naming.js";
 import {
@@ -30,9 +32,31 @@ import {
   type ShownProgram,
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
+import { useDescribed } from "./rule-window.js";
 
 /** What the copy's position reads after the program's name while the copy has unsaved changes. */
 const UNSAVED_MARK = " — niezapisane zmiany";
+
+/**
+ * The switch „Objaśnienia” of the header of the program (D-486, D-501), one setting for both screens:
+ * pressing it turns the descriptions of the cells of every window on or off and changes no rule. Left
+ * out, the header draws none.
+ */
+function DescriptionsSwitch({
+  descriptions,
+}: {
+  descriptions: DescriptionsSetting | undefined;
+}) {
+  const described = useDescribed(descriptions);
+  if (descriptions === undefined) return null;
+  return (
+    <ReactSwitch
+      label="Objaśnienia"
+      on={described}
+      onClick={() => descriptions.set(!described)}
+    />
+  );
+}
 
 /** The message under the name field for each name the name rule refuses (D-169). */
 export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
@@ -102,6 +126,8 @@ type RunHeadProps = {
   onSaveName: () => void;
   onRemove: () => void;
   onNameChange: (value: string) => void;
+  /** The setting of the switch „Objaśnienia” of the header; left out, the header draws none (D-486). */
+  descriptions?: DescriptionsSetting;
 };
 
 /**
@@ -131,6 +157,7 @@ export function RunHead({
   onSaveName,
   onRemove,
   onNameChange,
+  descriptions,
 }: RunHeadProps) {
   const run = state.run;
   const owner =
@@ -195,6 +222,7 @@ export function RunHead({
             />
           </>
         )}
+        <DescriptionsSwitch descriptions={descriptions} />
       </div>
       {endQuestion === null ? null : (
         <EndQuestionSlot state={state} source={endQuestion} />
@@ -283,9 +311,12 @@ export function RunHead({
 export function ProgramsHead({
   state,
   shown,
+  descriptions,
 }: {
   state: GameState;
   shown: ShownProgram;
+  /** The setting of the switch „Objaśnienia” of the header; left out, the header draws none (D-486). */
+  descriptions?: DescriptionsSetting;
 }) {
   const run = state.run;
   const saved =
@@ -298,6 +329,7 @@ export function ProgramsHead({
         <p className="program-run-note">{runNoteText(run)}</p>
       )}
       <h2 className="program-title">{saved.name}</h2>
+      <DescriptionsSwitch descriptions={descriptions} />
     </>
   );
 }

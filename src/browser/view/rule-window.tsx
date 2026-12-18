@@ -1,7 +1,7 @@
 /**
  * What makes the rule panel a window of a rule or of a rule group (D-288, D-296, D-306, D-44): the
- * heading that names the rule or the group with the name of its group, with the switch „Opisy” and „✕”
- * beside it (D-486), the sentence of what the
+ * heading that names the rule or the group with the name of its group, with „✕” beside it, the sentence
+ * of what the
  * condition of a group does, the bar of the phone layout with „↑”, „↓” and the deletion, the Hook
  * that keeps the rows the window lies over out of the reach of the keyboard and the mouse while it
  * stands, and the hint of the tutorial the window of a rule holds in its second place (D-482). The
@@ -24,7 +24,6 @@ import { mapRunEnded } from "../sim/run.js";
 import type { GameState, GroupId, Program } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { ReactSwitch } from "./controls/react-switch.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
   focusClearOfHints,
@@ -70,13 +69,13 @@ export function ruleWindowHeading(
     : `Reguła ${number}`;
 }
 
-/** The subscription of a window given no setting of the switch „Opisy”, which never changes. */
+/** The subscription of a panel given no setting of the switch „Objaśnienia”, which never changes. */
 function hearNothing(): () => void {
   return () => undefined;
 }
 
 /**
- * Whether the switch „Opisy” of the window stands on (D-486), read from the page's setting so that a
+ * Whether the switch „Objaśnienia” stands on (D-486), read from the page's setting so that a
  * change in one window shows in every other; false for a window given no setting.
  */
 export function useDescribed(
@@ -108,22 +107,16 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the window: its heading and, at its right end, the switch „Opisy” (D-486), where the page
- * gives the window its setting, and „✕”, which asks the window to close. The switch is the shared
- * switch of a setting (D-501); pressing it changes the setting alone, never the rule, the field open
- * or the window's place.
+ * The top of the window: its heading and, at its right end, „✕”, which asks the window to close. The
+ * switch „Objaśnienia” (D-486) stands in the header of the program, not here (`program-head.tsx`).
  */
 export function RuleWindowTop({
   headingId,
   heading,
-  descriptions,
-  described,
   onClose,
 }: {
   headingId: string;
   heading: string;
-  descriptions: DescriptionsSetting | undefined;
-  described: boolean;
   onClose: () => void;
 }) {
   return (
@@ -132,13 +125,6 @@ export function RuleWindowTop({
         {heading}
       </h3>
       <span className="rule-panel-top-controls">
-        {descriptions === undefined ? null : (
-          <ReactSwitch
-            label="Opisy"
-            on={described}
-            onClick={() => descriptions.set(!described)}
-          />
-        )}
         <ReactButton
           text="✕"
           label="Zamknij okno"
