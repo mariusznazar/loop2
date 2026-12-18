@@ -13,9 +13,9 @@
  * own, in the document in the order world, program, tabs. In the computer layout, a window 1280 px
  * wide or wider, they stand in two columns by named grid areas: on the left the world and, under it,
  * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the two
- * together. In the phone layout, a narrower window, they stand in one column, one under the other in
- * the order of the document, by the block `@media (width < 1280px)` after these rules. The areas are
- * not moved in the document and not nested. The sizes are layout dimensions, which D-43 leaves out,
+ * together. In the phone layout, a narrower window, what they hold stands in one column, by the blocks
+ * `@media (width < 1280px)` after these rules and at the end of this file. The areas are not moved in the
+ * document and not nested. The sizes are layout dimensions, which D-43 leaves out,
  * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
  * px wide in the computer layout (D-349).
  *
@@ -67,8 +67,9 @@
 
 /*
  * The area of the program is the box the window of a rule or of a rule group takes its width from: it
- * stands over the column of the program and, in the phone layout, across the width of the screen
- * (`program-panel.css`, D-311).
+ * stands over the column of the program (`program-panel.css`, D-311). In the phone layout the area draws no
+ * box, and the place of the program, which is a card across the width of the screen, is that box (the
+ * block at the end of this file).
  */
 .screen-area.run-program {
   position: relative;
@@ -76,25 +77,37 @@
 }
 
 /*
- * The phone layout of the screen of a map run (D-396, D-311, D-282): in a window narrower than 1280 px
- * one column of the three areas in the order of the document, the world, the program and the area with
- * the tabs. It undoes the two columns, the rows and the stretch of the program above, and the scroll to
- * the side of the table of revealed tiles: nothing in the phone layout scrolls to the side, in a frame
- * either, save a bar of tabs, so the table fits the area (the rules of its rows are in styles.css) and
- * its box has no scroll of its own.
+ * The phone layout of the screen of a map run (D-396, D-515, D-311, D-282): in a window narrower than
+ * 1280 px one column, not three areas one under the other. The three areas and the world area inside
+ * the first draw no box of their own (`display: contents`), so what each holds is an item of the one
+ * column: the frame „Teraz / Potem”, the body row, the backpack with the gear and the drawing, the band of
+ * a discovery, the bar of the tabs, the program, the chronicle and the table of revealed tiles. The
+ * bar of the tabs, which sticks to the top of the window (`.tab-bar` in styles.css), has that column as
+ * the box it sticks in, so it stays at the top of the window while the content of any tab scrolls
+ * under it, which a bar inside the area of the program would do for the program alone. The areas
+ * stay in the page, and a hidden one, which the window of the end of a map run hides, stays hidden: the
+ * rule of `[hidden]` in styles.css is `!important`. It also undoes the two columns, the rows and the
+ * stretch of the program above, and the scroll to the side of the table of revealed tiles: nothing in
+ * the phone layout scrolls to the side, in a frame either, save a bar of tabs, so the table fits its
+ * box (the rules of its rows are in styles.css) and the box has no scroll of its own. The items stand
+ * in the order of the document but for the content of „Plecak”, whose rules (`order`) are at the end
+ * of this file, with the cards the items draw. The width of the one track the column had as a grid,
+ * `minmax(0, 1fr)`, stays declared though a flex column ignores it: a case of the left column's width in
+ * tests/view/world-goods-look.test.mjs reads it.
  */
 @media (width < 1280px) {
   .run-screen-areas {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "world"
-      "program"
-      "tabs";
   }
 
-  .screen-area.run-program {
-    align-self: start;
+  .screen-area.run-world,
+  .screen-area.run-program,
+  .screen-area.run-tabs,
+  .world-area {
+    display: contents;
   }
 
   .run-tabs-table {
@@ -135,7 +148,8 @@
 }
 
 @media (width < 1280px) {
-  .run-tabs-row {
+  .run-tabs-row,
+  .run-phone-tabs {
     --tab-padding-inline: var(--tab-padding-inline-run-phone);
   }
 }
@@ -2319,4 +2333,93 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/*
+ * The cards and the order of the one column of the phone layout (D-396, D-515, D-311, D-499, D-276;
+ * styleguide rules "Section headings, group headings and cards" and "Two layouts and one threshold between
+ * them"). The three areas and the world area draw no box in this layout (above), so the cards that framed
+ * them are drawn here by the items they held, each framed in `divider` on `panel` with the radius and the
+ * padding of the cards of the screen, a dense place: the padding is its `--dense-card-padding` and the gap
+ * of the column its `--dense-card-gap`, which `.dense-place` of the column gives.
+ *
+ * - The frame „Teraz / Potem” and the body row were one card, the world, and stay one: the frame is its upper
+ *   part, open at the bottom, and the row its lower, open at the top, joined by a negative margin the width
+ *   of the gap of the column, so the two look like the card the computer layout draws round them. The space
+ *   the row keeps under the frame (`margin-top` of the computer layout) is its padding at the top here.
+ * - The backpack with the gear and the drawing are two cards of their own already, one under the other, and
+ *   stand under the bar of the tabs, as the content of „Plecak”: the tree keeps them in the world area, over
+ *   the band and the bar, so `order` puts them after the bar, and the table of revealed tiles after them.
+ *   The program, the chronicle and the two cards are never shown together, so each shows in the place the
+ *   one of its tab has. The order of the document otherwise stands.
+ * - The program, the chronicle, the table of revealed tiles and the band of a discovery are cards. The place
+ *   of the program is the positioned box the window of a rule takes its width from (`program-panel.css`),
+ *   and a stacking context of its own, so the window of a rule scrolling under the bar of the tabs goes under
+ *   it, and not over it.
+ * - The bar of the tabs is a frame of its own, on `panel`, which stays at the top of the window (`.tab-bar` of
+ *   styles.css): above the content that scrolls under it, which the stacking context of the program place
+ *   and its later place in the document would otherwise put over it, and under a hint under the cells of the
+ *   body row, which may lie over the band or the bar (D-482), as the hint is drawn before it in the document.
+ */
+@media (width < 1280px) {
+  .now-frame {
+    box-sizing: border-box;
+    padding: var(--dense-card-padding) var(--dense-card-padding) 0;
+    background: var(--panel);
+    border: var(--frame-width) solid var(--divider);
+    border-bottom: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+
+  .body-row {
+    box-sizing: border-box;
+    margin-top: calc(-1 * var(--dense-card-gap));
+    padding: var(--space-xs) var(--dense-card-padding) var(--dense-card-padding);
+    background: var(--panel);
+    border: var(--frame-width) solid var(--divider);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+
+  .world-goods {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .run-program-place,
+  .chronicle {
+    order: 1;
+  }
+
+  .run-tabs-table {
+    order: 2;
+  }
+
+  .discovery-band,
+  .run-program-place,
+  .chronicle,
+  .run-tabs-table {
+    box-sizing: border-box;
+    padding: var(--dense-card-padding);
+    color: var(--text);
+    background: var(--panel);
+    border: var(--frame-width) solid var(--divider);
+    border-radius: var(--radius-card);
+  }
+
+  .run-program-place {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .run-phone-tabs {
+    z-index: 1;
+    border: var(--frame-width) solid var(--divider);
+    border-radius: var(--radius-card);
+  }
+
+  .body-row > .hint-place {
+    position: relative;
+    z-index: 2;
+  }
 }
