@@ -71,12 +71,14 @@ export function ReactMoreMenu({ items, shut = false }: ReactMoreMenuProps) {
       if (inside !== null && event.composedPath().includes(inside)) return;
       setOpen(false);
       // A click has already moved the focus to the place it landed on, and it stays there. Where that
-      // place takes none, the focus is on the body or on a control of the menu, which is going, so it
-      // goes to „⋯”.
+      // place takes none, the focus is on the body, on a control of the menu, which is going, or on
+      // a container the page focuses only by its tabindex of -1, such as the screen's own, which a
+      // press on plain text inside it focuses; so it goes to „⋯”.
       const focused = document.activeElement;
       if (
         focused === null ||
         focused === document.body ||
+        focused.getAttribute("tabindex") === "-1" ||
         (inside !== null && inside.contains(focused))
       ) {
         button.current?.focus();

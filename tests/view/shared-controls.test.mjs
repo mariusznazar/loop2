@@ -4880,6 +4880,46 @@ test("a click outside the menu closes it: focus stays where the player clicked, 
   });
 });
 
+test("a click outside the menu on a place that takes no focus gives the focus to ⋯, and a focusable element outside keeps it", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    // A browser gives the focus to the screen's container, which the page focuses only by its
+    // tabindex of -1, when the player presses the plain text of the screen.
+    const screen = document.createElement("div");
+    screen.tabIndex = -1;
+    const plain = document.createElement("p");
+    plain.textContent = "Tekst ekranu";
+    screen.append(plain);
+    const outsideField = document.createElement("input");
+    document.body.append(screen, outsideField);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    screen.focus();
+    await press(plain);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      button,
+      "a place that takes no focus gives it back to ⋯",
+    );
+
+    await press(button);
+    outsideField.focus();
+    await press(outsideField);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      outsideField,
+      "a focusable element outside keeps the focus",
+    );
+  });
+});
+
 test("a second click on ⋯ closes the menu, and the focus goes to ⋯", async () => {
   // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
   await withPage(async ({ document }) => {
