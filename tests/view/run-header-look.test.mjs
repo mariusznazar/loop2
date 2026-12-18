@@ -211,6 +211,38 @@ test("the fill of a met requirement stands in positive, and that of an unmet one
   });
 });
 
+// Catches the requirement of the computer header left as words beside a fixed bar: as the mock-up draws
+// it (przejscie.html lines 56-60), each requirement is a column with its words over its bar, the
+// requirements side by side with a gap of `--space-s`, the group not narrower than 20em, and the bar
+// as wide as its column. The window's streak bar is no part of the group and keeps its own width.
+test("in the computer layout each requirement stands as a column of its words over its bar, the requirements side by side", async () => {
+  await withPage(async ({ document }) => {
+    const container = await draw(document, sent(), false);
+    const solving = container.querySelector(".run-header-solving");
+    const requirement = container.querySelector(".run-header-requirement");
+    assert.deepEqual(
+      {
+        solving: [
+          declared(solving, "flex-wrap"),
+          declared(solving, "gap"),
+          declared(solving, "min-width"),
+        ],
+        requirement: [
+          declared(requirement, "flex-direction"),
+          declared(requirement, "flex"),
+          declared(requirement, "gap"),
+        ],
+        track: declared(trackOf(container), "width"),
+      },
+      {
+        solving: ["nowrap", "var(--space-s)", "20em"],
+        requirement: ["column", "1 1 0px", "var(--space-2xs)"],
+        track: "auto",
+      },
+    );
+  });
+});
+
 // --- the switch of the pace -----------------------------------------------------------------------
 
 // Catches the button of the pace in force shown by another fill, such as `highlight` or `accent`, or by
@@ -282,7 +314,7 @@ test("in the phone layout the clock stands at the right of the first line, the b
         clock: ["auto", "0px"],
         solving: ["1 1 100%", "0px"],
         requirement: ["column", "1 1 0px"],
-        track: ["auto", "8em"],
+        track: ["auto", "auto"],
       },
     );
   });

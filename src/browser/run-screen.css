@@ -350,11 +350,19 @@
   margin-right: 0;
 }
 
+/*
+ * The requirements stand side by side as in the mock-up (przejscie.html lines 56-60 and 189-192): each
+ * a column with its words over its bar, a gap of `--space-s` between them and a group of at least 20em,
+ * 320 px at the size of the text. The bar takes the width of its column. The words keep the size of the
+ * text: the 12 px of the mock-up has no token yet. The rules are scoped to the group, so the bar of
+ * the longest streak in the end-of-run window, in the same classes, stays as it is.
+ */
 .run-header-solving {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-m);
+  gap: var(--space-s);
+  min-width: 20em;
   margin-right: auto;
 }
 
@@ -384,6 +392,18 @@
   border-radius: calc(var(--bar-width) * 0.75);
 }
 
+.run-header-solving .run-header-requirement {
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.run-header-solving .run-header-requirement-bar {
+  width: auto;
+}
+
 .run-header-requirement-fill {
   display: block;
   width: calc(var(--share) * 100%);
@@ -398,8 +418,8 @@
 /*
  * The header in the phone layout (D-515, D-396; the mock-up draws it in przejscie.html lines 150-162): three
  * lines. In the first, „← {imię postaci}” and the map's name with the clock at the right edge; in the
- * second, the bar of the solving condition across the whole width, each requirement with its words over
- * its bar and several side by side, as the mock-up draws them; in the third, „Pauza” or „Wznów”, the
+ * second, the bar of the solving condition across the whole width, the requirements as in the computer
+ * layout, words over a bar, side by side, with no minimum width; in the third, „Pauza” or „Wznów”, the
  * switch of the pace and „⋯” at the right edge. Every control of the third holds the touch target of 48 px
  * with its frame inside it (styles.css), so with the gaps of `--space-xs` the three stand in one row of a
  * page area 360 px wide: 48 + 5 × 48 + 48 + 2 × 4 = 344 px, the 360 px less the 2 × 8 px of the page, where
@@ -419,21 +439,8 @@
 
   .run-header-solving {
     flex: 1 1 100%;
-    flex-wrap: nowrap;
-    gap: var(--space-s);
-    margin-right: 0;
-  }
-
-  .run-header-solving .run-header-requirement {
-    flex: 1 1 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2xs);
     min-width: 0;
-  }
-
-  .run-header-solving .run-header-requirement-bar {
-    width: auto;
+    margin-right: 0;
   }
 
   /*
