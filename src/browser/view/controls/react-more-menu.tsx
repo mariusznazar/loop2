@@ -17,8 +17,8 @@ export type MoreMenuAction = {
   /** Drawn as a destructive button, for an action that drops work, such as „Zakończ”. */
   destructive?: boolean;
   /**
-   * Given true, the result of the pick takes the focus itself, as the question of D-173 does after
-   * „Zakończ”, so the button „⋯” does not take it back.
+   * Given true, the result of the pick may take the focus itself, as the question of D-173 does after
+   * „Zakończ”, so the button „⋯” takes it back only where the result took none.
    */
   takesFocus?: boolean;
   onPick: () => void;
@@ -105,6 +105,17 @@ export function ReactMoreMenu({ items, shut = false }: ReactMoreMenuProps) {
     setOpen(false);
     if (action.takesFocus !== true) button.current?.focus();
     action.onPick();
+    // An action whose result may take the focus does not always: „Zakończ” while its question stands,
+    // or after halt, asks nothing. The focus then stands on the action's button, which goes with the
+    // menu, or on the body, where that button has gone already; it goes to „⋯”, not to the page.
+    const focused = document.activeElement;
+    if (
+      focused === null ||
+      focused === document.body ||
+      container.current?.contains(focused) === true
+    ) {
+      button.current?.focus();
+    }
   }
 
   return (

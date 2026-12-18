@@ -380,6 +380,42 @@ test("„Restart” from the menu „⋯” restarts the map run, closes the men
   });
 });
 
+// D-501 (row 16), D-324. Catches „Zakończ” of the menu whose act asks nothing — a second „Zakończ”
+// while the question stands, which leaves the question as it was, and „Zakończ” after `halt()`, which
+// asks none — and leaves the focus on the body as the menu goes, since the action is marked as one
+// whose result takes the focus.
+test("„Zakończ” from the menu „⋯” whose result takes no focus — a second one while the question stands, and one after halt — leaves the focus on „⋯”", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  for (const [name, before] of [
+    [
+      "a second „Zakończ”",
+      async (root) => {
+        await fromMenu(root, "Zakończ");
+        assert.ok(questionOf(root), "precondition: the question stands");
+      },
+    ],
+    ["„Zakończ” after halt", async (_root, view) => view.halt()],
+  ])
+    await onPage(async ({ root }) => {
+      const { view } = await viewOf(renamed(going()));
+      await before(root, view);
+      const asked = questionOf(root);
+      // The keyboard's way: the focus on „⋯”, then on „Zakończ” of the open menu, which goes with it.
+      moreOf(root).focus();
+      await press(moreOf(root));
+      const end = buttonIn(headerOf(root), "Zakończ");
+      end.focus();
+      await press(end);
+      assert.equal(questionOf(root), asked, `${name}: the question as it was`);
+      assert.equal(moreOf(root).getAttribute("aria-expanded"), "false", name);
+      assert.ok(
+        pageDocument().activeElement === moreOf(root),
+        `${name}: the focus is on „⋯”`,
+      );
+      await inAct(() => view.dispose());
+    });
+});
+
 // D-368, D-62, D-515. Catches „Restart” of the window that looks for a „Restart” of the header, finds
 // none in the phone layout and leaves the focus on the body.
 test("„Restart” of the end-of-run window leaves the focus on „⋯” in the phone layout, and on „Restart” in the header of the computer", async () => {

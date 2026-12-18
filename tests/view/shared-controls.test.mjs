@@ -4979,6 +4979,28 @@ test("a pick of an action whose result takes the focus closes the menu and leave
   });
 });
 
+// Catches an action marked as one whose result takes the focus, whose result this time takes none —
+// „Zakończ” while its question stands already, or after halt — and leaves the focus on the body as its
+// button goes with the menu.
+test("a pick of an action whose result may take the focus, but takes none, gives the focus back to ⋯", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    const end = moreBlockOf(container).children[2];
+    end.focus();
+    await press(end);
+    assert.deepEqual(picks, ["end"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
 test("the screen closes the open menu from outside, and the menu stays closed until the player opens it again", async () => {
   // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
   await withPage(async ({ document }) => {

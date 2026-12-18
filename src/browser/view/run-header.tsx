@@ -79,8 +79,8 @@ export type RunHeaderProps = {
 /**
  * What the menu „⋯” holds in the phone layout, in this order: „Restart”, the warning of a cut trip
  * plan as a line of text where there is one, and „Zakończ”. „Restart” leaves the player on the
- * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself, as the question of
- * D-173 does (D-515).
+ * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself where it asks the
+ * question of D-173, and „⋯” takes it back where it asks none (D-515, D-501).
  */
 function menuItems(
   controls: RunHeaderControls,
