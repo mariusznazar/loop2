@@ -233,11 +233,16 @@ test("in the computer layout each requirement stands as a column of its words ov
           declared(requirement, "gap"),
         ],
         track: declared(trackOf(container), "width"),
+        words: declared(
+          container.querySelector(".run-header-requirement-text"),
+          "font-size",
+        ),
       },
       {
         solving: ["nowrap", "var(--space-s)", "20em"],
         requirement: ["column", "1 1 0px", "var(--space-2xs)"],
         track: "auto",
+        words: "var(--font-size-requirement)",
       },
     );
   });
