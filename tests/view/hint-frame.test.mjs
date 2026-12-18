@@ -1,12 +1,12 @@
 // The frame of a hint of the tutorial, the shared control ReactHints (D-482, D-44), on the document
 // imitation of tests/view/page-document.mjs (D-264). jsdom lays nothing out, so each case gives the
-// boxes itself, as tests/view/rule-window.test.mjs does; the look of the frame is the browser check's
-// (D-88). The frame counts as shown once a part of it stands on the screen, takes the controls of
-// its screen under its box out of reach while it stands, those before it in the page and those below
-// its area too, and a window of a rule lying over it takes the frame's close button out of reach only
-// where it covers the whole button, and nothing inside the window. A stack off the screen does
-// neither, a change of size is read with no new drawing, and the focus of a frame that goes stays on
-// a control.
+// boxes itself, as tests/view/hints-program-panel.test.mjs does; the look of the frame is the browser
+// check's (D-88). The frame counts as shown once a part of it stands on the screen and takes the
+// controls of its screen under its box out of reach while it stands, those before it in the page and
+// those below its area too, the editing of a rule that holds it included: the editing stands in place
+// of the list and never lies over a frame, so it is no exception to what the frame lies over. A stack
+// off the screen does neither, a change of size is read with no new drawing, and the focus of a frame
+// that goes stays on a control.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -19,7 +19,7 @@ const PROBES = {
   under: [160, 180],
   elsewhere: [400, 440],
   "other-area": [120, 160],
-  "in-over": [160, 190],
+  "in-editing": [160, 190],
 };
 
 // Made-up hints, as a screen gives them; each text is unique, so a case finds its frame's box by it.
@@ -30,7 +30,7 @@ const ALL_HINTS = [
   { id: "2", text: SECOND },
 ];
 
-/** The props of the control: the hints, the handlers that do nothing and no window over it, unless given. */
+/** The props of the control: the hints, the handlers that do nothing and no window over it, which the editing in place of the list never is, unless given. */
 function propsOf(overrides) {
   return {
     hints: ALL_HINTS,
@@ -46,8 +46,8 @@ const closeOfFrame = (text) => `close: ${text}`;
 
 /**
  * The box of `element` as `boxes` gives it: the box of a frame for the frame and every element inside
- * it, save a close button `boxes` gives a box of its own, the box `boxes.panel` for a window over the
- * frame, a probe's own box for a probe, and none, the zero box, for the rest of the page.
+ * it, save a close button `boxes` gives a box of its own, a probe's own box for a probe, and none, the
+ * zero box, for the rest of the page.
  */
 function boxOf(element, boxes) {
   const frame = element.closest(".hint");
@@ -56,7 +56,6 @@ function boxOf(element, boxes) {
     const own = element.matches("button") ? boxes[closeOfFrame(text)] : null;
     return own ?? boxes[text];
   }
-  if (element.matches(".rule-panel")) return boxes.panel;
   return boxes[element.dataset.probe] ?? PROBES[element.dataset.probe];
 }
 
@@ -102,13 +101,16 @@ function screen(document) {
   return { host };
 }
 
-/** A window of a rule as the screen puts it over the frame: a `.rule-panel` holding a control. */
-function windowOver(document, host) {
-  const panel = document.createElement("div");
-  panel.className = "rule-panel";
-  panel.append(probe(document, "in-over"));
-  host.after(panel);
-  return panel;
+/**
+ * The editing of a rule as the screen holds the stack of its hint: a `.rule-panel` that holds the
+ * frame's host, with a control of its own after it, which the frame lies over.
+ */
+function editingHolding(document, host) {
+  const editing = document.createElement("div");
+  editing.className = "rule-panel";
+  host.replaceWith(editing);
+  editing.append(host, probe(document, "in-editing"));
+  return editing;
 }
 
 /**
@@ -197,127 +199,31 @@ test("an element that holds the stack stays in reach, also where its box lies un
   });
 });
 
-// Breaks: a window over the frame that takes the controls inside it out of reach, which the player
-// must press to close it; a close button of a frame the window covers left in reach, which the
-// keyboard then reaches through the window; the frame's close button out of reach after the window
-// goes.
-test("with a window covering the frame, the frame's close button is out of reach and nothing inside the window is, and both are given back when the window goes", async () => {
-  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach; such a window over the frame leaves everything in the window in reach."
+// Breaks: the editing of a rule taken for a window lying over the frame, which leaves what it holds in
+// reach under the frame, or which takes the frame's own close button out of reach; the frame of the
+// editing that lies over a control of the editing and leaves it in reach.
+test("a frame the editing of a rule holds takes out of reach what of the editing lies under its box, as it does any control, and keeps its own close button in reach", async () => {
+  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach"
   await withPage(async ({ document, window }) => {
-    layOut(window, { [FIRST]: [150, 200], panel: [100, 300] });
+    layOut(window, { [FIRST]: [100, 200] });
     const { host } = screen(document);
-    const panel = windowOver(document, host);
-    const render = await mountHints(
-      host,
-      propsOf({ hints: [ALL_HINTS[0]], over: panel }),
-    );
+    const editing = editingHolding(document, host);
+    const render = await mountHints(host, propsOf({ hints: [ALL_HINTS[0]] }));
     assert.deepEqual(
       inertProbes(document),
-      ["before", "under"],
-      "the frame's own reach, and nothing inside the window",
+      ["before", "in-editing", "under"],
+      "the control of the editing under the frame's box is out of reach with the others",
     );
     assert.equal(
-      closeButton(document).hasAttribute("inert"),
-      true,
-      "the close button of a frame lying under the window",
-    );
-
-    panel.remove();
-    await render(propsOf({ hints: [ALL_HINTS[0]], over: null }));
-    assert.deepEqual(
-      inertProbes(document),
-      ["before", "under"],
-      "the frame's reach stays",
-    );
-    assert.equal(
-      closeButton(document).hasAttribute("inert"),
+      editing.hasAttribute("inert"),
       false,
-      "the close button in reach once the window goes",
+      "the editing itself stays",
     );
-  });
-});
+    assert.equal(closeButton(document).hasAttribute("inert"), false);
 
-// Breaks: a close button the player sees taken out of reach because the window lies over another part
-// of its frame, or over a part of the button alone; a button the window covers whole left in reach,
-// which the keyboard then reaches through the window.
-test("a window over a part of a frame takes the frame's close button out of reach only while it covers the whole of the button", async () => {
-  // decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach"
-  await withPage(async ({ document, window }) => {
-    const boxes = {
-      [FIRST]: [100, 200],
-      [closeOfFrame(FIRST)]: [110, 140],
-      panel: [150, 300],
-    };
-    layOut(window, boxes);
-    const { host } = screen(document);
-    const panel = windowOver(document, host);
-    const props = propsOf({ hints: [ALL_HINTS[0]], over: panel });
-    const render = await mountHints(host, props);
-    const outOfReach = async (box) => {
-      boxes.panel = box;
-      await render(props);
-      return closeButton(document).hasAttribute("inert");
-    };
-    assert.equal(
-      await outOfReach([150, 300]),
-      false,
-      "the window over the frame below the button",
-    );
-    assert.equal(
-      await outOfReach([125, 300]),
-      false,
-      "the window over the lower part of the button",
-    );
-    assert.equal(
-      await outOfReach([110, 300]),
-      true,
-      "the window over the whole button",
-    );
-    assert.equal(
-      await outOfReach([60, 125]),
-      false,
-      "the window over the upper part of the button",
-    );
-    assert.equal(
-      await outOfReach([60, 140]),
-      true,
-      "the window over the whole button again",
-    );
-  });
-});
-
-// Breaks: a frame counted as shown while the window covers its box whole, which spends the hint on a
-// moment in which the player did not see it; a frame that is never counted once a part of it lies
-// outside the window; a frame counted twice.
-test("a frame whose box lies whole under the window is not shown while it covers it, and counts as shown once a part of its box lies outside", async () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
-  await withPage(async ({ document, window }) => {
-    const boxes = {
-      [FIRST]: [150, 200],
-      [SECOND]: [400, 440],
-      panel: [100, 300],
-    };
-    layOut(window, boxes);
-    const { host } = screen(document);
-    const panel = windowOver(document, host);
-    const shown = [];
-    const onShown = (id) => shown.push(id);
-    const render = await mountHints(host, propsOf({ onShown, over: panel }));
-    assert.deepEqual(
-      shown,
-      ["2"],
-      "the frame lying whole under the window spends nothing",
-    );
-
-    boxes[FIRST] = [250, 350];
-    await render(propsOf({ onShown, over: panel }));
-    assert.deepEqual(
-      sorted(shown),
-      ["1", "2"],
-      "shown once a part lies outside",
-    );
-    await render(propsOf({ onShown, over: panel }));
-    assert.deepEqual(sorted(shown), ["1", "2"], "each hint once");
+    await press(closeButton(document));
+    await render(propsOf({ hints: [] }));
+    assert.deepEqual(inertProbes(document), [], "every control in reach again");
   });
 });
 
@@ -459,45 +365,6 @@ test("a stack that goes while its close button has the focus gives it to the con
     await inAct(() => closeButton(document).focus());
     await render(none);
     assert.equal(focused(), "before", "nothing under the place");
-  });
-});
-
-// Breaks: a stack under which a window opens within the act that draws it reporting its frames at
-// once, before the window covers them, and one that never reports them.
-test("a stack that counts in the next frame reports nothing as it is drawn, and in that frame the frames the window then covering it does not hide", async () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
-  await withPage(async ({ document, window }) => {
-    const frames = [];
-    window.requestAnimationFrame = (callback) => frames.push(callback);
-    window.cancelAnimationFrame = () => {};
-    layOut(window, {
-      [FIRST]: [150, 200],
-      [SECOND]: [400, 440],
-      panel: [100, 300],
-    });
-    const { host } = screen(document);
-    const shown = [];
-    const onShown = (id) => shown.push(id);
-    const drawn = { onShown, countsNextFrame: true };
-    const render = await mountHints(host, propsOf(drawn));
-    assert.deepEqual(shown, [], "nothing reported as drawn");
-    assert.deepEqual(
-      inertProbes(document),
-      ["before", "under", "elsewhere"],
-      "the reach is set at once",
-    );
-
-    const panel = windowOver(document, host);
-    await render(propsOf({ ...drawn, over: panel }));
-    assert.deepEqual(shown, [], "nothing reported before the frame");
-    await inAct(() => {
-      for (const callback of frames.splice(0)) callback();
-    });
-    assert.deepEqual(
-      shown,
-      ["2"],
-      "the frame the window covers whole has not stood",
-    );
   });
 });
 
