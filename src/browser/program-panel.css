@@ -634,11 +634,13 @@
  * lines 148–155). „⠿” beside the number of a row or a header, in `text-label` as the number, stands
  * under the pointer alone; it keeps its room hidden, so the text does not move when it shows. The place
  * of the dragged row, or of the whole dragged group, dims to 35 %, the mockup's `opacity:.35`. The
- * lifted copy of the row, or of the header alone for a group, follows the pointer over everything the
- * game draws, a block over the screen on `panel` framed in `accent` (D-40) with the corners of a control
- * and turned a little, as the mockup turns it; it casts no shadow, as no block over the screen but the
- * end window does, where the mockup draws one. Its left edge keeps the width and the colour of the
- * row's bar of state. The pointer takes the grabbing hand over the whole page while a drag stands.
+ * lifted copy of the row, or of the header alone for a group, follows the pointer over the list, under
+ * the line „tu wyląduje” alone, so the line stays in sight under it: a block over the screen on `panel`
+ * framed in `accent` (D-40) with the corners of a control and turned a little, as the mockup turns it;
+ * it casts no shadow, as no block over the screen but the end window does, where the mockup draws one.
+ * Its left edge keeps the width and the colour of the row's bar of state. The copy stands in the list's
+ * own layer, so the parts of the screen over the list, such as the held bar of tabs of the phone
+ * layout, stay over it too. The pointer takes the grabbing hand over the whole page while a drag stands.
  */
 .rule-grip {
   visibility: hidden;
@@ -657,7 +659,7 @@
 
 .rule-drag-lift {
   position: fixed;
-  z-index: 4;
+  z-index: 3;
   box-sizing: border-box;
   margin: 0;
   list-style: none;
@@ -685,7 +687,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 1;
+  z-index: 4;
   height: 0;
   color: var(--text-strong);
   border-top: var(--bar-width) solid currentColor;
@@ -1192,7 +1194,7 @@
 
   /*
    * „⠿” stands always, since no pointer hovers on a phone, dimmed to 60 %, the mockup's `opacity:.6`
-   * (`program.html`, line 150).
+   * (`program.html`, line 151).
    */
   .rule-grip {
     visibility: visible;

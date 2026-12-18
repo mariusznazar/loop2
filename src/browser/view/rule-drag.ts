@@ -49,10 +49,13 @@ export type RuleDrag = {
   swallowClick: (event: MouseEvent<HTMLElement>) => void;
   /** The list's context menu: a finger held on a row brings up no menu of the browser. */
   holdMenu: (event: MouseEvent<HTMLElement>) => void;
+  /** The element of the list the lifted copy stands in, which the list draws empty. */
+  layer: RefObject<HTMLDivElement | null>;
 };
 
-// The distances and the time of the task's mockup (`program.html`, lines 315–316): a mouse drags past
-// 5 px, a finger that moves past 8 px before the hold scrolls instead, and the hold takes 0.4 s.
+// The distances of the task's mockup (`program.html`, line 315): a mouse drags past 5 px, and a finger
+// that moves past 8 px before the hold scrolls instead. The hold takes the 0.4 s of D-288, where the
+// mockup waits 420 ms.
 const MOUSE_SLOP = 5;
 const TOUCH_SLOP = 8;
 const HOLD_MS = 400;
@@ -186,10 +189,16 @@ function scrollStep(top: number, bottom: number, height: number): number {
 /**
  * The copy of the pressed row or header that lifts over the list: no number of a rule or a group, no
  * stop of the keyboard and nothing for assistive technology, so nothing that reads the list finds it.
- * It stands in the page's body, where no frame of the screen clips or shifts it, at the left and width
- * of what it copies; the pointer's place in the window is no design value, so it is written in pixels.
+ * It stands in the list's own layer, `layer`, so that it takes the look of the list's rows and stays
+ * under the line „tu wyląduje”, which a copy in the page's body would cover wherever a part of the
+ * screen sets the list in a layer of its own; at the left and width of what it copies. The pointer's
+ * place in the window is no design value, so it is written in pixels.
  */
-function liftOf(source: HTMLElement, box: DOMRect): HTMLElement {
+function liftOf(
+  source: HTMLElement,
+  box: DOMRect,
+  layer: HTMLElement,
+): HTMLElement {
   const lift = source.cloneNode(true) as HTMLElement;
   for (const each of [lift, ...lift.querySelectorAll("*")])
     for (const name of ["data-rule", "data-group", "tabindex", "aria-current"])
@@ -199,13 +208,15 @@ function liftOf(source: HTMLElement, box: DOMRect): HTMLElement {
   lift.setAttribute("inert", "");
   lift.style.setProperty("left", `${box.left}px`);
   lift.style.setProperty("width", `${box.width}px`);
-  source.ownerDocument.body.append(lift);
+  layer.append(lift);
   return lift;
 }
 
 /** What one press of a row or a header needs from the Hook while it lasts. */
 type PressHooks = {
   root: HTMLElement;
+  /** The element the lifted copy stands in, which React draws empty. */
+  layer: HTMLElement;
   /** Draws the item in hand dimmed in its place once the press becomes a drag. */
   lifted: () => void;
   /** Draws the line where the drag would land. */
@@ -252,7 +263,7 @@ function followPress(
     timer = null;
     const box = source.getBoundingClientRect();
     held = {
-      lift: liftOf(source, box),
+      lift: liftOf(source, box, hooks.layer),
       offset: at.y - box.top,
       height: box.height,
       landing: null,
@@ -399,6 +410,7 @@ export function useRuleDrag({
   const holding = useRef(false);
   // The row or header whose drag ended last, whose click the browser may still send.
   const swallow = useRef<HTMLElement | null>(null);
+  const layer = useRef<HTMLDivElement>(null);
 
   // A press outlives the drawing it began in, so its drop reads the program and the commit drawn last.
   useLayoutEffect(() => {
@@ -429,9 +441,11 @@ export function useRuleDrag({
 
   function press(event: PointerEvent<HTMLElement>, what: Dragged): void {
     const list = root.current;
+    const place = layer.current;
     // A button in a row or a header, the collapser among them, takes its own press.
     if (
       list === null ||
+      place === null ||
       !event.isPrimary ||
       event.button !== 0 ||
       stopPress.current !== null ||
@@ -442,6 +456,7 @@ export function useRuleDrag({
     const source = event.currentTarget;
     stopPress.current = followPress(event.nativeEvent, source, what, {
       root: list,
+      layer: place,
       lifted: () => {
         holding.current = true;
         setDragged(what);
@@ -480,5 +495,5 @@ export function useRuleDrag({
     if (stopPress.current !== null) event.preventDefault();
   }
 
-  return { dragged, line, press, swallowClick, holdMenu };
+  return { dragged, line, press, swallowClick, holdMenu, layer };
 }

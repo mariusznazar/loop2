@@ -362,6 +362,8 @@ export function RuleListView({
           groupIndex={index}
         />
       ))}
+      {/* Drawn empty: the drag puts the lifted copy of a row or a header in it (`rule-drag.ts`). */}
+      <div className="rule-drag-layer" ref={drag.layer} />
       {drag.line === null ? null : <DropLine top={drag.line.top} />}
       <div className="rule-list-actions">
         <ReactButton
