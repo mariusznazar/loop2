@@ -990,7 +990,7 @@ test("a mage that walked left to the sticks bends facing right, toward them", as
 test("a gathering that ends with a piece more in the backpack sends the icon of the resource flying, on a plaque", async () => {
   // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // decision: D-365 "The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, as the icon in the badge over the mage's head does (D-320)."
+  // decision: D-365 "The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320)."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   await withPage(async (page) => {
     const { scene } = await reading(page, GATHER_STICK, {

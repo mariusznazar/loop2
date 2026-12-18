@@ -5178,9 +5178,9 @@ A block over the screen, a hint (D-482) or a rule's or group's window (D-288) am
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. tests: the block of a hint on `panel` with its text in `text` and its frame in `accent`, through the real stylesheet; the window of a rule framed in `accent` and casting no shadow, through the real stylesheet; the bar of the button of a cell of the body row on a track in `highlight` and its fill in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet; the switch of a setting in the roles of its states, off, on and disabled, changing its background alone under the pointer, through the real stylesheet; the window of the end of a run on `panel` framed in `accent`, casting the shadow of its own; the tile of the chest, the tile of a slot of the gear and the plaque of the resurrection on `highlight` framed in `control-border`, unchanged under the pointer and on a device that cannot hover, the pick of a slot on `highlight` with no frame, the field of the picture in the header card of the screen Postać on `highlight`, and the square of the icon in the details of an item on `highlight` framed in `divider`, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
-  - complies: the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`, and the cell chosen in a picker framed in `selected`, the tile of the character picked in the card „Wyślij na wyprawę” among them; the tab chosen in its group shown by a line in `accent` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; on `highlight` at rest and under the pointer alike, lighter than the card or the block they stand in, the tile of a character in the card „Wyślij na wyprawę”, the badge of an item framed in `divider` and the clock in the header of the screen of a map run with no frame; the button „4×” of the pace in force filled with `selected`, its text in `on-accent`.
-  - violates: the cell chosen in a picker framed in `accent`; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the badge of an item or the clock of the screen of a map run with no background of its own; the button in force of a switch of joined buttons filled with `selected`, its text in `text` or `text-strong`.
+- **Verification:** invariants: design-token-contrast. tests: the block of a hint on `panel` with its text in `text` and its frame in `accent`, through the real stylesheet; the window of a rule framed in `accent` and casting no shadow, through the real stylesheet; the bar of the button of a cell of the body row on a track in `highlight` and its fill in `text-strong`; the button of a cell of the body row keeping its background under the pointer and lightening its name to `text-strong` under the pointer and while its explanation stands open, a plain button taking `highlight`, through the real stylesheet; the switch of a setting in the roles of its states, off, on and disabled, changing its background alone under the pointer, through the real stylesheet; the window of the end of a run on `panel` framed in `accent`, casting the shadow of its own; the tile of the chest, the tile of a slot of the gear and the plaque of the resurrection on `highlight` framed in `control-border`, unchanged under the pointer and on a device that cannot hover, the pick of a slot on `highlight` with no frame, the field of the picture in the header card of the screen Postać on `highlight`, and the square of the icon in the details of an item on `highlight` framed in `divider`, through the real stylesheet; the tile of a character in the card „Wyślij na wyprawę” on `highlight` framed in `control-border`, unchanged under the pointer and on a device that cannot hover, and the badge of an item on `highlight` framed in `divider`, unchanged under the pointer, through the real stylesheet; the button in force of a switch of joined buttons filled with `selected` under its text in `on-accent`, the others with their text in `text`, the button in force keeping its fill and its text under the pointer, through the real stylesheet. An agent compares a change with the part no invariant and no test holds:
+  - complies: the date of a row written in `text-label`; the button chosen in a group framed in `selected` with its text in `text-strong`, and the cell chosen in a picker framed in `selected`, the tile of the character picked in the card „Wyślij na wyprawę” among them; the tab chosen in its group shown by a line in `accent` at its bottom, its text in `text-strong`; a button under the pointer on the background `highlight`, its frame and its text role unchanged; the row of the program rule that wins now on `rule-winning`; the bar of a program rule whose condition does not hold in `condition-unmet`; on `highlight` at rest and under the pointer alike, lighter than the block it stands in, the clock in the header of the screen of a map run with no frame.
+  - violates: the cell chosen in a picker framed in `accent`; the text of a disabled button written in `text-secondary`; the button chosen in a group shown by the background `highlight` alone; the row of the rule that wins now on `highlight`; `condition-unmet` used for the line between two sections; the clock of the screen of a map run with no background of its own.
 - **Origin:** none
 
 *Rationale:* Each neutral role answers one question a player asks of a grey on the screen, so a new label, frame or background takes the grey of its meaning rather than the one that looks nearest. Fewer greys later take either equal values for several roles or a change of this decision with a mechanical rename. The roles take warm tones, dark browns for the backgrounds and warm whites for the text, since cold greys made the game grey and gloomy to a new player; their meanings come from the greys of loop: the white of names and the near-white of numbers merge into `text-strong`, and `text-label` takes the grey of labels and the uses of loop's darkest grey for dates, while that grey's uses at things that cannot be used now go to `text-disabled`. A control has no background of its own, so the one under it shows, and its text is `text` where no decision gives it another role, as D-44, D-274 and D-276 do for kinds of a button and this decision does for the label of a switch of a setting; under the pointer it takes `highlight` and its frame stays. A thing set apart on its card — a tile of the chest or of a slot of the gear, the plaque of the resurrection, the pick of a slot, the field of the picture in the header card of the screen Postać, the square of an icon — stands on `highlight` always, lighter than the card or the block it stands in, as the mockups draw it, so that it reads as a thing of its own; a control among such things departs from a control with no background of its own and keeps its background and its frame under the pointer, since it already stands on the background a control takes there. Its frame keeps the meanings above, `control-border` where it can be clicked, while a thing that takes no click has the line of `divider` the mockups draw, or no frame. The field of the picture on the card on Siedziba keeps `panel`, as D-446 gives it. Accepted with it: such a control shows nothing under the pointer, the tile of the chest giving the name of its item there instead (D-503), and `highlight` stands at things that are neither marked nor under the pointer. A value chosen in a setting is shown by `selected`, not by the green of `positive`, which says that something works or is active, not that something is chosen; the tab the player is on, the current item of the menu and what stands open take `accent`, which leads the eye to where the player is, and a chosen button of the switch of the pace or a chosen cell is no such place, so it keeps the neutral role, as does the frame of a switch of a setting that is on, whose track takes `accent` as the decision on what `accent` means gives it (D-499). The rule that wins and the rule running are what the player looks for in a long program at a fast pace, so each has a background of its own, and the bar of a rule whose condition does not hold says that nothing is going on, so it keeps loop's dark grey. A frame or a bar at a text takes the colour of that text and is part of it, so the frame of an action of a section and the bar at a sentence, like the frame of a wrong field in the colour of its message, give no role of the kind text a use outside text, and the text of a secondary action in `text-secondary` is a note like any other. The words that join conditions, and a condition to its action, take the grey of labels, so that in the row of a program rule the word, the condition in `text` and the action in `text-strong` stand in three steps of lightness and the conditions and the action are read first; accepted with it: `text-label` stands at words that are no name of a field and no date. Accepted with it: the backgrounds of the two rules take the green and the blue of loop on the panel with their opacity lowered only as far as the text threshold needs, so they are paler than loop's and the margin over the threshold is small, a later change of the panel or of a label may call for a new value, and the dark bar has the same value as `highlight`, `divider` and `tile-edge` and is hardly visible on every row, so a rule whose condition does not hold looks almost like a rule with no bar, and on a marked row the bar looks like none. The bar of the button of a cell of the body row takes the dark track of loop's bars and of the bar of a requirement in the header, against which each coloured fill stands out by more than 3:1, while on the darker grey of the bar of practice the blue and the red of the scale of temperature (D-509) would fall below it. Accepted with it: a role of the kind text stands in a part of a drawing, the white fill of that bar. The button of a cell of the body row keeps its background under the pointer, since an empty track in `highlight` would vanish into it, and its name lightens instead, as the name of loop's open cell does. Accepted with it: the cell under the pointer and the open cell look the same, and the explanation under the row tells which one is open; an empty or nearly empty bar almost vanishes against the block. A block that lies over the screen stands on `panel` and takes `accent` for its frame, the colour that leads the player's eye, so that a hint of the tutorial and the window of a rule read as one kind of thing set apart from the screen, which a frame in `divider`, nearly the colour of `panel`, did not tell. The window of a rule casts no shadow: the rows under its lower edge stay in reach, and loop's shadow, laid on them, darkened their labels to about 2.3:1, below the threshold their text keeps (D-42). Accepted with it: the frame of a window and the main button of a screen share the amber, told apart by the fill of the button; a hint of the tutorial has no background of a hue of its own, so it stands out by its frame alone. The switch of a setting takes the colours its mockup draws from roles that already stand, so that it gives the whole of the mockup with no new roles, and its track, its knobs and its labels stay bound to the values of those roles, as the fill of the bar of a requirement stays bound to `text`. Accepted with it: four uses of roles beside their meanings — the track of a switch that is off in `text-disabled`, which says that this cannot be used now, though the switch works, its knob and its label while it is off in `text-secondary`, the colour of a note, and its knob while it is on in `on-accent`, the text of the main button —, its label outside `text`, the role of a control's text where no decision gives another, and a switch that cannot be used told from one that is off by its label alone. The button in force of a switch of joined buttons takes the fill its mockup draws, and on that light fill the light roles of text fall below the threshold of text while the dark text of the main button keeps it (D-42), so its text takes `on-accent`. Accepted with it: `on-accent` stands on two fills, the amber of the main button and the near white of `selected`, so its name no longer says where it stands.
@@ -5648,16 +5648,17 @@ The bar of tabs stays at the top of the window while the content under it scroll
   click switches; the look of a tab, the chosen one with its text in `text-strong` and a line in
   `accent` at its bottom and an unchosen one in `text-secondary`, and its counter under its name in
   `text-label`, in `accent` while it invites the player to act and in `text-disabled` while the tab
-  is locked; the bar of tabs staying at the top of the window on the surface it stands on and
+  is locked, and its description under its name in `text-secondary` on the chosen tab and the
+  others, read apart from the name and the counter, as „tabela odkrytych kafelków” under „Teren” of
+  the screen of a map run; the bar of tabs staying at the top of the window on the surface it stands on and
   scrolling its tabs sideways, whole, with no scrollbar, with a fade and a chevron at each edge
   beyond which tabs remain and with the chosen tab scrolled into view; Drużyna and Skrzynka of
   Siedziba and Wyposażenie and Umiejętności of Postać as two tabs each, the content of one shown at
   a time. For the absence of arrow keys and of the roles of tabs, the switch of the login card drawn
-  as tabs, the look of the switch of the pace, the description under the name of a tab, the tabs of
-  a map run in the phone layout and a further section of Siedziba, an agent compares a change with
-  the part no test holds:
-  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; Krainy, Co daje and Postęp of Mapy as three tabs at a page area 360 px wide too, the content of one shown at a time; „Cel”, „Teren” and „Co tu jest” of the page of a map as cards, „Teren” and „Co tu jest” side by side in the computer layout; „tabela odkrytych kafelków” in `text-secondary` under the name „Teren”; „Program”, „Kronika” and „Plecak” of a map run as three tabs at a page area 360 px wide, the content of one shown at a time
-  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; „Teren” and „Co tu jest” of the page of a map as two tabs; a description under the name of a tab in `text-label`, the colour of its counter
+  as tabs, the look of the switch of the pace, the tabs of a map run in the phone layout and a
+  further section of Siedziba, an agent compares a change with the part no test holds:
+  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; Krainy, Co daje and Postęp of Mapy as three tabs at a page area 360 px wide too, the content of one shown at a time; „Cel”, „Teren” and „Co tu jest” of the page of a map as cards, „Teren” and „Co tu jest” side by side in the computer layout; „Program”, „Kronika” and „Plecak” of a map run as three tabs at a page area 360 px wide, the content of one shown at a time
+  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; „Teren” and „Co tu jest” of the page of a map as two tabs
 - **Origin:** none
 
 *Rationale:* the switch and the button that sends the form both read „Zaloguj się”, so the switch takes a look that says it chooses rather than sends. Sections one under another left a screen with no order a new player could read — on Siedziba the team, the resurrections, the chest and the credits stood one below the other —, so the sections a player uses one at a time stand in tabs, a new section of a screen becomes one more tab rather than one more block lower down, and one bar in both layouts is learnt once. The line takes `accent`, which leads the eye to where the player is, rather than `selected`, which means a value chosen in a setting (D-40), or green, which means that something works or is active now. The tabs stand without frames: the chosen one in `text-strong` over a thick line in `accent`, the others in `text-secondary`, under the pointer on `highlight`, in `text-disabled` while the form waits for the server, with the line of the choice staying, and a thin line in `divider` runs under all of them. The counter tells what a section holds before the player opens it, and takes `accent` while it invites the player to act; a description under the name takes the role of a description (D-40), not the grey of a counter, since it counts nothing. The bar stays at the top while a long section scrolls, so the player changes section without scrolling back. A bar that does not fit the width of a phone scrolls sideways inside its frame while the page keeps the width of the window, and the fade and the chevron say that more tabs lie beyond the edge. A tab here names a look, not the tabs of WAI-ARIA: the requirements of accessibility the browser view keeps ask for no arrow keys, and a screen that needs them adds them. Accepted with it: a reader who knows the tabs of WAI-ARIA finds pressed buttons under that name; what a section in a tab holds shows only in its counter until the player opens it, also on a wide screen with room for every section at once; a description under the name of a tab counts nothing and never changes.
@@ -7860,7 +7861,7 @@ down to a whole number as satiety and health are. Its cell takes the bar and the
 other cells have, so the row reads as one, and its fill is white, the colour of the energy among
 the colours of the values. Accepted with it: a longer body row, and a player who sees the energy before discovering
 the condition on it.
-*Rejected:* the body row as it stood, with no nature energy.
+*Rejected:* the body row as it stood, with no nature energy; what was weighed for the role of its number is unknown.
 
 ### D-191 — How does a character skill grow?
 
@@ -11375,16 +11376,16 @@ shows as a rule outside the repertoire, with the reason „wygaszone na tej mapi
   once; a rule outside the repertoire unable to start with its reason whether or not its condition
   holds, and every rule of a rule group whose condition does not hold or lies outside the repertoire
   with its condition not holding and no reason; a rule with a discovered action of a skill the map
-  of the map run suppresses giving „wygaszone na tej mapie” as its reason. For the colours the marks
-  take and for the signs after a completion on the screen, an agent compares a change with the part
-  no invariant and no test holds:
-  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` with its
-    bar in `running` and an open row on `highlight`; the bar of a rule that can start in `positive`, of one that cannot in
-    `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the
-    screen after a completion until „Restart”
-  - violates: the row that wins now on `highlight` or on `rule-running`; the bar of a rule that can
-    start in `warning`; the bar of the running row in `positive` while another rule wins; the bar of a condition that does not hold in the colour of the text beside
-    it; the signs gone after a completion
+  of the map run suppresses giving „wygaszone na tej mapie” as its reason; the bar of the rule whose
+  action goes on, where another rule wins, in `running` whatever its condition, and the bar of every
+  other row and of the header of a rule group in `positive`, `warning` or `condition-unmet` as its
+  condition gives, through the real stylesheet. For the backgrounds the marks take and for the signs
+  after a completion on the screen, an agent compares a change with the part no invariant and no
+  test holds:
+  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` and an open
+    row on `highlight`; the same signs on the screen after a completion until „Restart”
+  - violates: the row that wins now on `highlight` or on `rule-running`; the signs gone after a
+    completion
 - **Origin:** none
 
 *Rationale:* the player does not know why rules the player expected to run do not run. Loop showed the
@@ -12166,8 +12167,9 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
   time as the player picks, „Kronika” picked at every send, and the window of a rule or a rule
   group opening in the program right under its row; the window closing as the question „Zapisać,
   odrzucić, wrócić?” appears, and a rule opened while the question stands opening its window; the
-  world from the top: the scene, „Teraz” and „Potem”, the body row, and under it the backpack and
-  the gear beside the drawing of the map and the line of a tile; a bar under each value of the body
+  world from the top: the scene with „Teraz” and „Potem” in one card, the body row as four cards,
+  and under it the backpack and the gear as badges at the left of the drawing of the map, which
+  stands in a column of its own on a computer and under them on a phone, and the line of a tile; a bar under each value of the body
   row and the explanation of a value open right under its cells and above the backpack; the header
   holding the character's name at its start, as the link „← {imię postaci}” to its screen Postać,
   the map's name, the clock, the bar of the solving condition, „Pauza” or „Wznów”, the pace, and
@@ -12181,25 +12183,19 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
   after a reload or a load and under reduced motion; the gear naming the main hand before the
   pockets, from a stick and two bandages to „nic”, the piece of a club in the main hand giving its
   blows left and its damage as one number beside its wear, and the backpack counting two clubs as
-  one kind. For the two columns, the frame „Teraz / Potem” in one block with the scene, the body row
-  as four cards, the backpack and the gear as badges beside the drawing of the map, the place of the
-  window under the menu bar and the width of the badges, an agent compares a change with the part
-  no invariant and no test holds:
+  one kind. For the two columns, the place of the window under the menu bar and the width of the
+  badges, an agent compares a change with the part no invariant and no test holds:
   - complies: on the screen of a map run of Las in a window 1280 px wide, the world and under it the
     area with the tabs in the left column and the program in the right column, the scene, „Teraz /
     Potem”, the body row, the backpack, the gear and the drawing of the map in sight together with
-    no tab; the scene and the frame „Teraz / Potem” in one card; the four values of the body row as
-    four cards, each with its bar; „5 × patyk” as a badge with the icon of the stick under „Plecak
-    5/15”, and „tłuk w ręku” as a badge under „Wyposażenie”, both beside the drawing of the map;
-    after a completion the window standing under the menu bar and the row of warnings, the menu bar
+    no tab; after a completion the window standing under the menu bar and the row of warnings, the menu bar
     in sight above it; the window of a rule standing over the column of the program with the world
     in sight beside it and the clock going on; the window of a rule open before a death standing as
     it was once the end-of-run window is closed; the badges of the gear with a club in the main hand
     breaking into rows within their column
   - violates: the program standing under the world in a window 1280 px wide; the tabs standing in
     the column of the program or in a third column of their own; the backpack, the gear or the
-    drawing of the map behind a tab in the computer layout; „Teraz” and „Potem” standing apart from
-    the scene, in a block of their own; the backpack or the gear as lines of text; the window
+    drawing of the map behind a tab in the computer layout; the window
     covering the menu bar or the row of warnings; the window of a rule standing over the world, or
     pausing the map run while it stands; „Zakończ” filled in `danger` or drawn as the main button; a
     badge of the gear crossing its column or scrolling the page to the side
@@ -12611,13 +12607,11 @@ run stays picked through the whole map run, through leaving its screen and comin
 - **Verification:** tests: the tab picked kept through leaving the screen for Siedziba and coming
   back, through „Restart”, through a rule panel opened and closed in the program and through the
   end-of-run window, the tab the page's memory holds being the one the area shows; „Kronika” picked
-  in the chronicle built after a load. For the two picks across a change of the width of the window,
-  an agent compares a change with the part no test holds:
-  - complies: „Teren” picked in a window 1300 px wide, the window narrowed to 1000 px showing
-    „Program” and widened again showing „Teren”; the counter of „Kronika” counting a new entry while
-    „Teren” stands picked in the computer layout
-  - violates: „Teren” turning into „Plecak” as the window narrows; „Kronika” standing picked again
-    as the window widens after „Teren” was picked
+  in the chronicle built after a load; the pick of the phone layout and that of the computer layout
+  each holding through results and „Restart”, one never moving the other, a change of the width
+  across 1280 px changing neither, each layout then showing its own, „Program” where the phone
+  layout has none yet, and the counter of „Kronika” counting while the chronicle is not shown in
+  the layout in force.
 - **Origin:** none
 
 *Rationale:* the area under the world keeps what the player chose to read through the map run and
@@ -12728,15 +12722,15 @@ The window scrolls in itself while its buttons — „Restart” with the warnin
   a completion of a map that opens another, each asking for its own act; „✕” and Escape pressed in
   the window closing it and uncovering the screen, whose header holds „Koniec przejścia”, which
   opens it again; the window opening again at every entry, after a link of the menu bar and after a
-  reload. For the menu bar, the place of the sections, the scrolling and the roles of the bar „Na co
-  poszedł czas”, an agent compares a change with the part no invariant and no test holds:
+  reload; the track of the bar „Na co poszedł czas” in `highlight` and each of its pieces in `text`,
+  through the real stylesheet. For the menu bar, the place of the sections and the scrolling, an
+  agent compares a change with the part no invariant and no test holds:
   - complies: after a completion of Las the menu bar and the row of warnings standing above the
     window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired
     the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at
-    the bottom of the window; the pieces of „Na co poszedł czas” in `text` on a track in `highlight`
+    the bottom of the window
   - violates: the window covering the menu bar; a section of why standing above the line of what
-    the end gave or cost; the buttons scrolling away with the sections; the pieces of „Na co poszedł
-    czas” each in a colour of its own, or in `positive`
+    the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
 
 *Rationale:* a lost map run teaches only when the game says why it was lost — without it the player guesses, in the stretch from the fifth to the thirtieth minute of play that a review of the game found the hardest — and a solved map reads as a win when its reward comes first. One line of the end, below „Teraz” and „Potem” in the world area, does not say how near the map run came to the map's condition, what happened in the last minutes, which rules did not fire or where the time went. The player's main complaint is that the player does not know why rules did not fire, and the window names the rules that never did. The sections, their rows and the buttons come from the end of the old Loop, the model of this window: there the end was a window over the whole screen with the header, with a title of the cause, a bar of the longest streak, a sentence accounting for the map run, the sections „Ostatnie minuty”, „Nie zadziałały ani razu”, „Na co poszedł czas” and „Wyprawa i teren”, buttons fixed at the bottom, „Otwarte: {mapa} →” after a win, and „✕” that closed the window and uncovered the program with its final counters. The old Loop's „Ostatnie minuty” took the last four entries of its journal, ending with the death, and it had no section for a fight. „Czeka” stands for waiting because it is the word the game uses for waiting in „Teraz” and in the chronicle, and there is no line „odłożyła” because the line „Do skrzynki” says the same (D-185). The end holds much to read, and a window gives it room, at the cost of hiding the screen it covers. A window over the screen puts the end where nothing that stood there before has to move, and the menu bar with the row of warnings stays above it, so a failed save (D-208) and a broken game (D-323) are seen while it stands. Its buttons stand fixed because they are the way on: in the old Loop the end stood under an open rule editor, so after a death with a rule open it started more than half way down the window and its buttons fell under the lower edge. „Restart” and „Zakończ” stand in the window and in the header as before, and the window covers the header, so one set of them shows at a time. „✕” with the button of the header let the player read the scene and the program with its counters that the window explains; the window opens again at every entry, so the explanation is not lost by leaving or by a reload. After a load everything but „Ostatnie minuty” comes back from the game state (D-212). The pieces of the bar „Na co poszedł czas” stand in `text`, a role of the kind text, though they are no text, as the fill of an unmet requirement in the header does (D-133), so that their colour is a use of the roles this window makes and not a departure from D-40. Accepted with it: the window hides the scene while it stands; it does not cover the whole page as the end of the old Loop does; a few new fields of the state of the map run and a bump of the version of the save (D-369); in „Ostatnie minuty” an attack does not stand among the other entries, though its paragraph gives the game minute of the attack; and after a load that section does not stand at all, since the chronicle then holds only that paragraph (D-339).
@@ -12778,20 +12772,18 @@ While the end-of-run window (D-368) stands, the header and the three areas of th
   a column, and the page going to its top when the window appears; the window taking the focus when
   it appears, also after a build, Escape read in the window and not on the document, the focus free
   to leave the window, which marks itself as no modal dialog, and „✕” and Escape moving the focus to
-  „Koniec przejścia” in the header. For the place, the size and the look of the window and for the
-  menu „⋯” closing as the window opens, an agent compares a change with the part no invariant and no
-  test holds:
+  „Koniec przejścia” in the header; a menu „⋯” open as the window opens standing closed after „✕”,
+  the focus on „Koniec przejścia”. For the place, the size and the look of the window, an agent
+  compares a change with the part no invariant and no test holds:
   - complies: after a death the window standing under the menu bar and the row of warnings, as wide
     as the content column of the screens, 1344 px at most in a window 1920 px wide and the width of the
     window in the phone layout at a page area 360 px wide; a window with many rules that never fired as tall as a
     part of the browser window, its middle part scrolling while „✕”, „Restart” and „Zakończ” stay
-    in sight; the menu „⋯” open at a death in the phone layout standing closed after „✕”, the focus
-    on „Koniec przejścia”
+    in sight
   - violates: the window wider or narrower than the content column of the screens in either
     layout; a dimmed
     backdrop; the window taller than the browser window, its buttons below the lower edge; the
-    buttons or the heading scrolling away with the sections; the menu „⋯” standing open again under
-    „⋯” after „✕”
+    buttons or the heading scrolling away with the sections
 - **Origin:** none
 
 *Rationale:* the window covers the screen of a map run from its header down, and the menu bar with the row of warnings under it stays above the window and works, so the player with the window open sees a failed save (D-208) and a broken game (D-323); a click on the menu bar leaves the screen of the map run, and on the return the window opens again. The height of the menu bar and of the row of warnings under it is not known to the stylesheet, so a window as a block in their place keeps its buttons in sight where a layer positioned over the screen would put them below the lower edge of a tall screen, and a screen left out of the drawing cannot be reached by the keyboard under the window. The window takes the focus so that Escape works at once; nothing traps it, since the menu bar above the window stays reachable (D-311); and Escape is read in the window because on the document it would meet the menu „Konto” (D-285) and the rule panel. The window covers the whole screen, so there is nothing to dim, and the file of design tokens holds no value for a backdrop. A menu „⋯” open at the end closes as the window opens, so that after „✕” the player reads the scene and the program with no menu over them, which is what „✕” is for (D-368). Accepted with it: the menu „⋯” does not stand again as it was, while the window of a rule does (D-311); the window does not cover the whole page as the end of the old Loop does; the covered screen, the scene included, is not seen while the window stands, so an effect of the end on the scene is seen before the window opens or after „✕”; a player who had scrolled the screen is at its top when the window opens, and the scroll is not kept after the window closes; a player of the keyboard whose focus stands outside the window, after a click on the page, finds that Escape closes nothing.
@@ -12863,8 +12855,8 @@ setting for reduced motion the cell does not shake and the text stands still and
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-04
 - **Verification:** tests: a click on the cell of temperature, satiety or nature energy opening
-  between the four cells and the backpack, in the flow of the row so that it moves the backpack
-  down, the explanation of its value, with its threshold, what
+  under the four cells, in the flow of the row so that it moves down what stands under the row,
+  the explanation of its value, with its threshold, what
   happens below it and how fast the value changes, from the game's data, a second click on that cell
   closing it, a click on another of those cells switching to its explanation, never two open at
   once; the fall of temperature in its explanation that of the character
@@ -12952,14 +12944,14 @@ In the phone layout (D-396) the screen of a map run has one column, in which the
 
 Under the name of each tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, and the pieces and the cap of the backpack under „Plecak”, as its heading gives them. The counter of „Kronika” is a part of the chronicle and lives with its entries in the memory of the page (D-339), neither in the game state, nor in the save, nor in the storage of the browser: a new entry while its tab is not shown raises it, showing the tab clears it, a send of the character and „Restart” clear it with the entries, it starts from zero after a reload of the page, and while it stands at zero nothing stands under the name of the tab.
 
-The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”. After the end of the map run „Koniec przejścia” stands in the header itself.
+The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”. After the end of the map run „Koniec przejścia” stands in the header itself.
 
 The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked, and „Zakończ” with the question of D-173 and a click on „Teraz” or „Potem” that names a rule (D-336) pick „Program” first, so that the question and the rule the click scrolls to stand in sight.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-282 · derives from D-396 · derives from D-122 · derives from D-173 · derives from D-336 · derives from D-339
-- **Verification:** tests: at a page area 360 px wide the scene with „Teraz / Potem” and the body row standing above the bar of the tabs, the band of a discovery above it too whichever tab is picked, and the tabs „Program”, „Kronika” and „Plecak” each holding its content alone; „Program” picked at a send, after a reload and after „Restart”, and the pick holding through leaving the screen and coming back; the counters under the tabs, the number of rule groups, „+{n}” for the entries gained while „Kronika” was not shown, nothing at zero and nothing in the save, and the pieces and the cap under „Plecak”; the header of the phone layout with „Pauza” or „Wznów” as its icon, the switch of the pace and the menu „⋯” holding „Restart”, the warning of a cut trip plan and „Zakończ”, and „Koniec przejścia” in the header after the end; „Zakończ” and a click on „Teraz” that names a rule picking „Program” before the question stands and before the program scrolls.
+- **Verification:** tests: at a page area 360 px wide the scene with „Teraz / Potem” and the body row standing above the bar of the tabs, the band of a discovery above it too whichever tab is picked, and the tabs „Program”, „Kronika” and „Plecak” each holding its content alone; „Program” picked at a send, after a reload and after „Restart”, and the pick holding through leaving the screen and coming back; the counters under the tabs, the number of rule groups, „+{n}” for the entries gained while „Kronika” was not shown, nothing at zero and nothing in the save, and the pieces and the cap under „Plecak”; the header of the phone layout with „Pauza” or „Wznów” as its sign, the switch of the pace and the menu „⋯” holding „Restart”, the warning of a cut trip plan and „Zakończ”, and „Koniec przejścia” in the header after the end; „Zakończ” and a click on „Teraz” that names a rule picking „Program” before the question stands and before the program scrolls.
 - **Origin:** none
 
 *Rationale:* in one column the world and the program stood one under the other, with the chronicle under the whole program, so the place of the chronicle depended on the length of the program and fell far down with several groups; the tabs give the program, the chronicle and the backpack one place each under the parts the player watches all the time. The scene, „Teraz / Potem” and the body row stand above the tabs whatever is picked, since they say what the character does and how it is, which the player needs while reading the program or the chronicle, and the character may die while the player looks at another tab. The table of revealed tiles stands under the drawing of the map in „Plecak”, so a tap on a tile marks its row in sight (D-19), and „Kronika” holds the chronicle alone, with no tabs inside a tab. The header keeps the controls of time in sight, the pause and the pace, and puts „Restart” and „Zakończ”, which the player uses seldom, behind „⋯”, so the header takes fewer lines on a narrow screen. „Program” is picked first, since the player reads and writes the program for most of a map run, and the pick holds as the pick of „Kronika” and „Teren” does in the computer layout (D-346). The band of a discovery stands above the tabs, since the map run stands paused until the player reads it and a band hidden in another tab would leave the player looking at a screen that stopped for no seen reason; the question of „Zakończ” and the rule a click on „Teraz” or „Potem” leads to stand in the program, so these acts pick „Program”, where the player then looks. The counters say from under each tab what waits in it, so the player sees new entries of the chronicle and a full backpack without opening the tab. The counter of „Kronika” lives with the entries it counts, so it never points at entries a reload has lost (D-339), and at zero it has nothing to count. Accepted with it: on a phone the program and the chronicle are not seen together, while the player reads them together to check why the character did what it did, so the player switches tabs; „Restart” and „Zakończ” take two taps; the tab „Plecak” holds the drawing and the table of the map besides the backpack, so its name does not say all it holds; the counter of „Kronika” needs to know which entries the player has seen; after a reload the chronicle gives the paragraph of the last encounter back (D-339) while „Program” stands picked and the counter of „Kronika” stands at zero, so the counter does not tell the player that the paragraph waits there, and a counter missing at zero looks the same as one that stopped working; the window of a rule takes the width of the screen and the scene is not in sight while it stands as the map run goes on, so the player closes the window to look, where before a scroll was enough.
@@ -13814,8 +13806,8 @@ The scene is a picture, not a control: a click on it does nothing and no pause s
 - **Based on:** none
 - **Relations:** derives from D-44
 - **Verification:** tests: a click on any part of the scene calling no control of the screen and
-  changing nothing the page shows; the scene holding no control, no text and nothing the keyboard
-  reaches. For a pause sign, an agent compares a change with the part no invariant and no test holds:
+  changing nothing the page shows; the scene holding no control, no text but the words of the badge
+  over the mage's head (D-320), and nothing the keyboard reaches. For a pause sign, an agent compares a change with the part no invariant and no test holds:
   - complies: the scene of a paused map run telling the pause by its grey alone
   - violates: a pause sign standing on the scene
 - **Origin:** none
@@ -13921,7 +13913,7 @@ While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it b
 
 When a gathering ends with a piece more in the backpack, the icon of the gathered resource, the one the game's data gives it and the drawing of the map shows, flies in an arc from the prop of the resource to the mage on a small plaque on a solid `panel` background, and vanishes at the mage. A resource with no prop sends it from under the mage's feet, and „Obchód” sends one icon for its whole result.
 
-The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, as the icon in the badge over the mage's head does (D-320).
+The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320).
 
 - **Scope:** browser-view
 - **Based on:** none

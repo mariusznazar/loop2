@@ -140,7 +140,7 @@ async function onCutMap(body) {
 // D-515, D-274. Catches a phone header that keeps the word beside the sign, a sign with no word as
 // the button's name, and a pause that no longer asks for the pause.
 test("in the phone layout „Pauza” and „Wznów” are drawn by their sign alone, named by their word for a reader of the screen, and still the main button that asks for the pause", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader"
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader"
   await withPage(async ({ document }) => {
     const running = sent();
     const { container, asked, show } = await draw(document, running);
@@ -184,7 +184,7 @@ test("a header not told it stands in the phone layout, or told it does not, stay
 // D-515, D-130. Catches a switch of the pace that the phone layout redraws or drops, and „Restart” or
 // „Zakończ” left in the row of the header beside „⋯”.
 test("in the phone layout the header holds the link, the map, the clock, the bar, „Pauza”, the switch of the pace and „⋯”, in that order, and „Restart”, the warning and „Zakończ” stand in no other place", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
     await onCutMap(async () => {
       const { container, asked } = await draw(document, withCutPlan(sent()));
@@ -215,7 +215,7 @@ test("in the phone layout the header holds the link, the map, the clock, the bar
 // D-515. Catches a menu that holds the warning as a button, a warning left out, the actions in another
 // order, and a warning drawn where there is none to give.
 test("the menu „⋯” holds „Restart”, the warning of a cut trip plan as a line of text in `warning`, and „Zakończ” destructive, in that order; with no cut plan it holds the two buttons", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
     await onCutMap(async () => {
       const cut = await draw(document, withCutPlan(sent()));
@@ -241,7 +241,7 @@ test("the menu „⋯” holds „Restart”, the warning of a cut trip plan as 
 
 // D-515, D-157. Catches a closed „⋯” that says by its look or its name that a warning waits in the menu.
 test("the closed „⋯” looks the same with the warning of a cut trip plan and without it", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
     await onCutMap(async () => {
       const cut = await draw(document, withCutPlan(sent()));
@@ -259,7 +259,7 @@ test("the closed „⋯” looks the same with the warning of a cut trip plan an
 // and a focus lost: „Restart” leaves the player on the screen, so the focus goes back to „⋯”, and
 // „Zakończ” has the question of D-173 take it.
 test("a pick of „Restart” asks for the restart, closes the menu and returns the focus to „⋯”; a pick of „Zakończ” asks for the end, closes the menu and leaves the focus to the question", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
     const question = document.createElement("button");
     question.textContent = "Odrzuć";
@@ -287,7 +287,7 @@ test("a pick of „Restart” asks for the restart, closes the menu and returns 
 
 // D-515. Catches a menu that pauses the map run or asks for anything on its opening.
 test("an open menu „⋯” asks for nothing and does not pause the map run", async () => {
-  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its icon alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+  // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
   await withPage(async ({ document }) => {
     const { container, asked } = await draw(document, sent());
     await press(moreButton(container));

@@ -254,7 +254,7 @@ for (const [layout, phone, media] of [
 
 // Catches the main button changing its width with its word („❚❚ Pauza” 90 px, „▶︎ Wznów” 98 px), which
 // moves the switch of the pace as the game is paused and resumed, and the 96 px of the mock-up written
-// as a length in place of its token; the phone layout keeps the touch target for the icon alone.
+// as a length in place of its token; the phone layout keeps the touch target for the sign alone.
 test("the main button of the header holds the least width of the mock-up, 96 px by its token, in the computer layout and the touch target in the phone layout", async () => {
   await withPage(async ({ document }) => {
     const container = await draw(document, sent(), false);
