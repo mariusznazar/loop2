@@ -209,11 +209,7 @@ size; change `const min = 48;` for another size. A link inside a running sentenc
 list too, and D-396 exempts it: it keeps the size of its text, while a link that stands by itself as
 a control holds the minimum. A line of the lists is
 a sign, not a verdict: the picture of the scene or a clipped element may show there, and a screenshot
-(section "Show a screenshot to the human") shows whether text crosses a border. On the screen of a
-map run at a page area 360 px wide the list holds `div.world-area "Czeka — …" content 330 > box 318`,
-named by the text of its first row: the 330 px are the place of the scene's picture, 342 px wide,
-which reaches into the side padding of the world area, while each text of the area ends inside it.
-On the screen Mapy the strip of a region longer than its frame stands on `contentWiderThanItsBox` as
+(section "Show a screenshot to the human") shows whether text crosses a border. On the screen Mapy the strip of a region longer than its frame stands on `contentWiderThanItsBox` as
 `div.region-scroll`, and its picture, path and circles beyond the window stand on `outsideTheWindow`:
 the strip scrolls sideways inside its own frame (D-331, D-396), so it is no fault while
 `scrollsToTheSide` is `false`. On the page of a map the bar at the bottom reaches over the side space of

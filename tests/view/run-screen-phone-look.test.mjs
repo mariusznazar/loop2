@@ -337,7 +337,7 @@ test("the bar of the tabs stands over the program column, which is a stacking co
 // D-311, D-499, D-396. Catches the frame „Teraz / Potem” drawn on no card, the body row fenced into the
 // card of the scene or framed as a card of its own, where the mock-up draws its cells on the page, a gap
 // between the two other than the column's, and the content cards drawn on no frame.
-test("the frame is the card of the scene, the body row stands under it on the page with no frame, apart by the gap of the column, and the program, the chronicle, the table and the band are cards of their own", async () => {
+test("the frame is the card of the scene, the body row stands under it on the page with no frame, apart by the gap of the column, the bar of the tabs is no card, and the program, the chronicle, the table and the band are cards of their own", async () => {
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const frame = screen.querySelector(".now-frame");
@@ -356,6 +356,18 @@ test("the frame is the card of the scene, the body row stands under it on the pa
     );
     // jsdom writes a zero out with a unit.
     assert.match(declared(row, "margin-top", PHONE) ?? "", /^0(px)?$/);
+    // The bar of the tabs is the shared bar on `panel` with its line under the tabs, no card, as the
+    // mock-up draws it.
+    const bar = screen.querySelector(".run-phone-tabs");
+    assert.equal(
+      declared(bar, "border", PHONE),
+      null,
+      "no frame round the bar",
+    );
+    assert.equal(
+      declared(bar, "border-bottom", PHONE),
+      "var(--frame-width) solid var(--divider)",
+    );
     for (const selector of [
       ".discovery-band",
       ".run-program-place",

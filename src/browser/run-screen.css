@@ -2442,7 +2442,8 @@
  *   of the program is the positioned box the window of a rule takes its width from (`program-panel.css`),
  *   and a stacking context of its own, so the window of a rule scrolling under the bar of the tabs goes under
  *   it, and not over it.
- * - The bar of the tabs is a frame of its own, on `panel`, which stays at the top of the window (`.tab-bar` of
+ * - The bar of the tabs stands on `panel` with the thin line of the shared bar under its tabs and no frame of its
+ *   own, as the mock-up draws it (`przejscie.html` line 121), and stays at the top of the window (`.tab-bar` of
  *   styles.css): above the content that scrolls under it, which the stacking context of the program place
  *   and its later place in the document would otherwise put over it, and under a hint under the cells of the
  *   body row, which may lie over the band or the bar (D-482), as the hint is drawn before it in the document.
@@ -2481,8 +2482,6 @@
 
   .run-phone-tabs {
     z-index: 1;
-    border: var(--frame-width) solid var(--divider);
-    border-radius: var(--radius-card);
   }
 
   .body-row > .hint-place {
