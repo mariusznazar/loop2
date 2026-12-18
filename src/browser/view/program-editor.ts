@@ -4,7 +4,11 @@ import {
   CONDITIONS,
   type ConditionDef,
 } from "../sim/data/conditions.js";
-import { itemTargets, takesItem } from "../sim/action-targets.js";
+import {
+  conditionTarget,
+  itemTargets,
+  takesItem,
+} from "../sim/action-targets.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
@@ -631,7 +635,7 @@ export function actionTargetPick(
 
 /**
  * The fields a condition stands in, in order: the number only where it takes one, a target only
- * where it names one; none for a list of conditions.
+ * where it names one (its kind's target in the data is not `none`); none for a list of conditions.
  */
 export function conditionFields(
   condition: JoinedCondition,
@@ -640,12 +644,9 @@ export function conditionFields(
   return [
     "condition",
     ...(conditionNumber(condition.kind) ? (["number"] as const) : []),
-    ...(condition.kind === "hereBelow" ||
-    condition.kind === "itemBelow" ||
-    condition.kind === "itemAtLeast" ||
-    condition.kind === "emptyPlace"
-      ? (["conditionTarget"] as const)
-      : []),
+    ...(conditionTarget(condition.kind) === "none"
+      ? []
+      : (["conditionTarget"] as const)),
   ];
 }
 
