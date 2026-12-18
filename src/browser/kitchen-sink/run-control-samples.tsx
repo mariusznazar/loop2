@@ -262,7 +262,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ["Zakładka niewybrana z opisem pod nazwą", tabDescriptionSample(false)],
   ["Zakładka wybrana z licznikiem i opisem", tabDescriptionSample(true)],
   ["Plakietka przedmiotu z samą nazwą", badgeSample("Patyk", false)],
-  ["Plakietka przedmiotu z liczbą", badgeSample("Patyk 3", false)],
+  ["Plakietka przedmiotu z liczbą", badgeSample("3 × Patyk", false)],
   [
     "Plakietka przedmiotu ze słowami zużycia",
     badgeSample("Tłuk — 14/20 ciosów", false),

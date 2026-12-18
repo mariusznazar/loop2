@@ -902,8 +902,9 @@ Jak układ telefonu się zapisuje:
   słowo `screen`, więc blok ze słowem `screen` obowiązywałby w testach przy każdej szerokości.
 - Próg 1280 px stoi w każdej regule `@media`, a jego źródłem jest komentarz D-396 przy niej i ta
   reguła. Nie ma na niego tokenu: CSS nie czyta własności niestandardowej w warunku `@media`,
-  a D-43 próg zwalnia. Obszaru 360 px nie ma w żadnym arkuszu: stoi tylko w skillu `loop2-play`
-  i w tej regule.
+  a D-43 próg zwalnia. Obszaru 360 px nie ma w żadnym arkuszu gry: stoi tylko w skillu `loop2-play`,
+  w tej regule i w pudełku próbki plakietki przedmiotu na stronie wszystkich stanów
+  (`kitchen-sink.css`), które pokazuje ją przy szerokości obszaru telefonu.
 - Poza progiem 1280 px nie ma żadnego innego progu szerokości w regule `@media`, z jednym
   wyjątkiem: progiem, przy którym scena w układzie telefonu przechodzi na większy rozmiar (D-349). Warunek `prefers-reduced-motion` nie jest progiem szerokości.
   Warunek `hover: none` też nie jest progiem szerokości ani osobnym układem: bloki

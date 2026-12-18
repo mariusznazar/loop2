@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newGear } from "../../dist/browser/sim/character.js";
-import { backpackBadges } from "../../dist/browser/view/body-row.js";
+import { backpackBadges } from "../../dist/browser/view/backpack-badges.js";
 import { gearBadges } from "../../dist/browser/view/gear-lines.js";
 
 const NO_PIECES = {

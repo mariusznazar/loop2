@@ -1025,11 +1025,6 @@
   overflow-wrap: anywhere;
 }
 
-.backpack-text {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 /*
  * A value below its threshold — temperature below 35 °C, satiety below 30 and health below 35 — has its
  * number in `danger`, and „marznie” and „głoduje” stand in `danger` too: the character may be lost

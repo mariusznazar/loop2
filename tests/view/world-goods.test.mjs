@@ -250,7 +250,6 @@ test("the cards stand right under the body row, which no longer holds a line of 
     const world = container.querySelector(".world-area");
     const names = [...world.children].map((part) => part.className);
     assert.deepEqual(names, ["card now-frame", "body-row", "world-goods"]);
-    assert.equal(world.querySelector(".backpack-text"), null);
     assert.equal(
       world.querySelector(".body-row").nextElementSibling,
       goodsOf(container),

@@ -10,6 +10,7 @@ import type { Gear, GearPieces, Wear } from "../sim/types.js";
 import { blowLimit, isCountedWeapon } from "../sim/wear.js";
 import { capitalized } from "./capitalized.js";
 import { countedName } from "./counted-name.js";
+import type { ItemBadge } from "./controls/react-item-badge.js";
 
 /**
  * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n}/{limit} ciosów”, as in
@@ -148,9 +149,6 @@ function gearEntries(character: {
   entries.push(...pocketEntries(gear, gearPieces));
   return entries;
 }
-
-/** The icon and the words of one badge of an item on the screen of a map run, in the backpack and in the gear (D-311). */
-export type ItemBadge = { icon: string; text: string };
 
 /**
  * The badges of the gear of a character of a map run (D-311, D-467): one for each entry of the line of

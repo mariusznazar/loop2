@@ -7,15 +7,10 @@
  */
 import { IconMask } from "./react-button.js";
 
-export function ReactItemBadge({
-  icon,
-  text,
-}: {
-  /** The file name of the icon in `assets/icons`, without the extension. */
-  icon: string;
-  /** The text beside the icon: the item's name and what the screen says of it. */
-  text: string;
-}) {
+/** The icon and the text of one badge of an item: the file name of the icon in `assets/icons`, without the extension, and the item's name with what the screen says of it. */
+export type ItemBadge = { icon: string; text: string };
+
+export function ReactItemBadge({ icon, text }: ItemBadge) {
   return (
     <span className="item-badge">
       <IconMask icon={icon} />
