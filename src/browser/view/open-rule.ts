@@ -1,14 +1,16 @@
 /**
- * The state of the open rule of the program panel (D-306, D-173): the row or header whose rule panel
- * stands open and the program shown it was opened under, held by the Hook `useOpenRule`. The rule
- * panel closes when another program is shown and when the question „Zapisać, odrzucić, wrócić?”
- * appears, follows its rule to the group that holds it now, closes with a rule that is gone, and
- * gives the focus back to the row or header at the commit after it is closed. Nothing runs when the
- * module is imported.
+ * The state of the open rule of the program panel (D-306, D-173): the row or header whose editing
+ * stands open in place of the list of rules (D-288) and the program shown it was opened under, held by
+ * the Hook `useOpenRule`. The editing closes when another program is shown and when the question
+ * „Zapisać, odrzucić, wrócić?” appears, follows its rule to the group that holds it now, closes with a
+ * rule that is gone, and after it is closed by the player gives the list back scrolled so that the row,
+ * or the header of its folded group, is in sight, with the focus on it (D-350). An editing that opens
+ * out of sight takes the top of the page (D-288). Nothing runs when the module is imported.
  */
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import type { Program } from "../sim/types.js";
 import { focusClearOfHints } from "./controls/react-hint.js";
+import { focusAfterDeletion } from "./rule-editing.js";
 import type { RuleListTarget } from "./rule-list.js";
 import type { RulePanelOpen } from "./rule-panel.js";
 import type { RunScreenSnapshot } from "./run-screen-state.js";
@@ -18,6 +20,9 @@ import type { RunScreenSnapshot } from "./run-screen-state.js";
  * pick it opened on, where one was asked for, as it is for a rule just added (D-124).
  */
 type OpenRule = { key: string; target: RulePanelOpen };
+
+/** The editing as the last drawing left it: the program it stood over, to find what a deletion took. */
+type Standing = { key: string; target: RulePanelOpen; program: Program };
 
 /** What the Hook needs of the panel that holds it. */
 type OpenRuleSource = {
@@ -30,6 +35,22 @@ type OpenRuleSource = {
   /** The area of the editing, in which the row or header takes the focus. */
   editing: RefObject<HTMLElement | null>;
 };
+
+/**
+ * Scrolls `element` into sight where the page can scroll it, `block` saying where it stands: the
+ * page of a test double may have no such method.
+ */
+function scrollInto(element: Element, block: ScrollLogicalPosition): void {
+  if (typeof element.scrollIntoView === "function")
+    element.scrollIntoView({ block });
+}
+
+/** Whether the top of `element` lies outside the window of the page. */
+function topOutOfSight(element: Element): boolean {
+  const height = element.ownerDocument.defaultView?.innerHeight ?? 0;
+  const { top } = element.getBoundingClientRect();
+  return top < 0 || top > height;
+}
 
 /** What the Hook gives the panel: the rule open now, and the acts that open and close it. */
 export type OpenRuleState = {
@@ -76,25 +97,7 @@ export function useOpenRule({
   // Set by what closes the rule panel, so the commit that follows moves the focus: a control that
   // leaves the page loses it.
   const focusClosed = useRef<RuleListTarget | null>(null);
-
-  useLayoutEffect(() => {
-    const closed = focusClosed.current;
-    if (closed !== null) {
-      focusClosed.current = null;
-      // The row of the rule is not drawn while its group is folded: the header of the group takes the focus then.
-      const row =
-        closed.ruleId === null
-          ? null
-          : editing.current?.querySelector(`[data-rule="${closed.ruleId}"]`);
-      const target =
-        row ??
-        editing.current?.querySelector(
-          `[data-group="${closed.groupId}"] .rule-list-header`,
-        );
-      // The row may lie under a frame of a hint, which holds it out of reach.
-      if (target instanceof HTMLElement) focusClearOfHints(target);
-    }
-  });
+  const standing = useRef<Standing | null>(null);
 
   // The open rule belongs to the program shown: another shown leaves it.
   let open = openState;
@@ -114,6 +117,64 @@ export function useOpenRule({
   // The open rule goes with its rule to the group that holds it now; a rule gone closes its panel.
   const followed = open === null ? null : holdingTarget(program, open.target);
   if (open !== null && followed === null) setOpen(null);
+
+  // After each drawing: an editing that opens with its top out of sight, where the list was scrolled
+  // far down, takes the top of the page, and one in sight leaves the page as it is; an editing that
+  // the player closed, or that a deletion closed, gives the list back with the focus on the row or
+  // header that takes its place, scrolled into sight (D-350).
+  useLayoutEffect(() => {
+    const before = standing.current;
+    standing.current =
+      followed === null ? null : { key, target: followed, program };
+    if (followed !== null) {
+      const top = editing.current?.querySelector(".rule-panel");
+      if (before === null && top != null && topOutOfSight(top))
+        scrollInto(top, "start");
+      return;
+    }
+    const area = editing.current;
+    const closed = focusClosed.current;
+    focusClosed.current = null;
+    if (area === null) return;
+    let target: Element | null = null;
+    if (closed !== null) {
+      // The row of the rule is not drawn while its group is folded: the header of the group takes the focus then.
+      target =
+        (closed.ruleId === null
+          ? null
+          : area.querySelector(`[data-rule="${closed.ruleId}"]`)) ??
+        area.querySelector(
+          `[data-group="${closed.groupId}"] .rule-list-header`,
+        );
+    } else if (
+      before !== null &&
+      before.key === key &&
+      holdingTarget(program, before.target) === null
+    ) {
+      const list = area.querySelector(".rule-list");
+      const { groupId, ruleId } = before.target;
+      const groups = before.program.groups;
+      const groupAt = groups.findIndex((group) => group.id === groupId);
+      const ruleAt =
+        ruleId === null
+          ? -1
+          : groups[groupAt].rules.findIndex((rule) => rule.id === ruleId);
+      if (list !== null)
+        target = focusAfterDeletion(
+          list,
+          program,
+          groupId,
+          ruleAt,
+          groupAt,
+          ruleId !== null,
+        );
+    }
+    if (target instanceof HTMLElement) {
+      scrollInto(target, "nearest");
+      // The row may lie under a frame of a hint, which holds it out of reach.
+      focusClearOfHints(target);
+    }
+  });
 
   return {
     followed,

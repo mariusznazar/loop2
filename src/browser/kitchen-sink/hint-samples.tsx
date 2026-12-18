@@ -36,7 +36,6 @@ function HintSample({
           hints={hints}
           onClose={ignore}
           onShown={ignore}
-          over={null}
         />
         <p className="hint-sample-under">
           Tekst pod ramką, zmyślony na tej stronie.

@@ -8,25 +8,20 @@
  * „Zakończ” (D-173), just above the heading of the copy, while the state of the screen Przejście
  * holds it: the page gives the panel that state and the answers of the question when it creates the
  * panel, and the panel reads the question from it as the screen reads the window (D-407); the panel
- * of Programy is given neither and never draws it. The panel holds the rule list, which draws the rule panel in place, under the row
- * or header it changes, the open rule a state of the panel. Where its controls carry the tracker of
- * the hints of the tutorial (D-482), the screen of a map run draws the stack of the hints of the
- * column of the program right under the copy's section, under a window of a rule or of a rule group
- * where one stands, and tells the tracker which stood and which the player closed; on either screen
- * the window of a rule holds the hint of its second place (`rule-editing.tsx`), and a window closed
- * onto a row under a frame gives the focus to the frame's „✕”. The panel asks the game for every
+ * of Programy is given neither and never draws it. The panel holds the rule list, or, while a rule or a
+ * rule group is open, the editing of it in place of the list (D-288), the open rule a state of the
+ * panel; while the editing stands the copy's section and the hints of the column stand none. Where its
+ * controls carry the tracker of the hints of the tutorial (D-482), the screen of a map run draws the
+ * stack of the hints of the column of the program right under the copy's section, and tells the
+ * tracker which stood and which the player closed; on either screen the editing holds the hint of its
+ * second place (`rule-editing.tsx`), and an editing closed onto a row under a frame gives the focus to
+ * the frame's „✕”. The panel asks the game for every
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
  * panels. Nothing runs when the module is imported.
  */
-import {
-  type RefObject,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { HINTS, type HintId } from "../sim/data/hints.js";
@@ -321,34 +316,16 @@ function columnHints(standing: readonly StandingHint[]): HintId[] {
 }
 
 /**
- * The editing of a rule or of a rule group standing among the elements of `area`, or null: read after
- * each drawing of the panel, since the rule list moves the editing into its place only then.
- */
-function useStandingEditing(
-  area: RefObject<HTMLElement | null>,
-): HTMLElement | null {
-  const [standing, setStanding] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const found =
-      area.current?.querySelector<HTMLElement>(".rule-panel") ?? null;
-    if (found !== standing) setStanding(found);
-  });
-  return standing;
-}
-
-/**
- * The stack of the hints of the column of the program, with their words from the data, under the
- * window `over` where one stands; nothing without a tracker. The stack stays drawn while it holds no
- * hint, so that it can give the focus its place as its last hint goes.
+ * The stack of the hints of the column of the program, with their words from the data; nothing without
+ * a tracker. The stack stays drawn while it holds no hint, so that it can give the focus its place as
+ * its last hint goes.
  */
 function ColumnHints({
   tracker,
   ids,
-  over,
 }: {
   tracker: PanelHints | undefined;
   ids: readonly HintId[];
-  over: HTMLElement | null;
 }) {
   if (tracker === undefined) return null;
   return (
@@ -356,8 +333,7 @@ function ColumnHints({
       hints={ids.map((id) => ({ id, text: HINTS[id].text }))}
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
-      over={over}
-      // „+ reguła” opens a window over the stack within the act whose edit draws it.
+      // „+ reguła” puts the editing in place of the list in the act whose edit draws the stack.
       countsNextFrame
     />
   );
@@ -381,7 +357,7 @@ type ProgramPanelViewProps = {
  * The panel drawn from the game state and the program shown. In `run` mode it holds the list
  * „Program:”, the actions of the list, the copy's section and the name field above the editor; in
  * `programs` mode the sentence of a waiting map run, the program's name and its trip plan. Both hold
- * the rule list, in which the rule panel opens under its row or header.
+ * the rule list, which the editing of a rule or of a group takes the place of while it is open.
  */
 export function ProgramPanelView({
   mode,
@@ -400,7 +376,6 @@ export function ProgramPanelView({
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const editing = useRef<HTMLDivElement>(null);
-  const standingEditing = useStandingEditing(editing);
   const run = state.run;
   const content = shownContent(state, shown);
   const { followed, openRule, closeRule } = useOpenRule({
@@ -452,6 +427,9 @@ export function ProgramPanelView({
     places: ["programColumn"],
   });
 
+  // The editing stands in place of the list (D-288): the copy's section, the hints of the column and
+  // the list go while it stands, and come back with the list (D-171, D-517).
+  const editingStands = followed !== null;
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
       ? shown.programId
@@ -478,13 +456,14 @@ export function ProgramPanelView({
         switchTo={switchTo}
         copyShown={copyShown}
         unsaved={unsaved}
+        editingStands={editingStands}
         endQuestion={endQuestion}
         hintStack={
           <ColumnHints
             tracker={hints}
-            // The stack stands under the copy's heading, so a saved program shown has none.
-            ids={copyShown ? columnHints(columnStanding) : []}
-            over={standingEditing}
+            // The stack stands under the copy's heading, so a saved program shown has none, and none
+            // stands while the editing does.
+            ids={copyShown && !editingStands ? columnHints(columnStanding) : []}
           />
         }
         naming={naming}
@@ -517,18 +496,19 @@ export function ProgramPanelView({
             onCommit={actions.edit}
           />
         ) : null}
-        <RuleListView
-          state={state}
-          program={content.program}
-          counts={content.counts}
-          folded={folded}
-          open={followed}
-          panel={rulePanel}
-          signs={copyShown ? ruleSigns(state) : null}
-          onCommit={actions.edit}
-          onOpen={openRule}
-          onFoldedChange={(groups) => folding.set(key, groups)}
-        />
+        {rulePanel ?? (
+          <RuleListView
+            state={state}
+            program={content.program}
+            counts={content.counts}
+            folded={folded}
+            open={null}
+            signs={copyShown ? ruleSigns(state) : null}
+            onCommit={actions.edit}
+            onOpen={openRule}
+            onFoldedChange={(groups) => folding.set(key, groups)}
+          />
+        )}
       </div>
     </>
   );

@@ -223,7 +223,6 @@ function HintStack({
       hints={hints.map(({ id }) => ({ id, text: HINTS[id].text }))}
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
-      over={null}
     />
   );
 }

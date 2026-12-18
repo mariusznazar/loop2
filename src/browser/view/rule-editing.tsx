@@ -3,8 +3,8 @@
  * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
  * section under its small heading, the bottom with the sentence of the copy, the deletion and
  * „Gotowe”, the confirmation of a field typed into before the editing closes, and the hint of the
- * tutorial the editing holds in its second place. The editing stands in the column, directly under
- * the row or the header that opened it, and lies over no row (`program-panel.css`). The rule panel
+ * tutorial the editing holds in its second place. The editing stands in the area of the program in
+ * place of the list of rules (`program-panel.tsx`, `program-panel.css`). The rule panel
  * (`rule-panel.tsx`) draws these parts, and the program panel holds the Hook of the hint. Nothing
  * runs when the module is imported.
  */
@@ -21,7 +21,7 @@ import type { GameState, GroupId, Program, ProgramRule } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
-import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
+import { ReactHints } from "./controls/react-hint.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, HintWindow } from "./hint-tracker.js";
 import {
@@ -158,8 +158,6 @@ type BottomProps = {
   ruleId: number | null;
   /** The program shown is the copy a map run carries out, whose change sets the streak to zero. */
   copy: boolean;
-  /** The editing's element, which the bottom reads the rule list from to give the focus after a deletion. */
-  own: RefObject<HTMLElement | null>;
   onCommit: (program: Program, move?: MoveHint) => void;
   /** „Gotowe”: asks the editing to close. */
   onDone: () => void;
@@ -169,9 +167,9 @@ type BottomProps = {
  * The element of the list that takes the focus once the rule or the group the editing was open on is
  * deleted (styleguide rule "Focus does not fall to the page"): the row now in the rule's place, else
  * the row before it, else the header of its group; for a group, the header of the group now in its
- * place, else of the group before it, else „+ dodaj grupę”.
+ * place, else of the group before it, else „+ dodaj grupę”. The page gives it once the list is back.
  */
-function focusAfterDeletion(
+export function focusAfterDeletion(
   list: Element,
   next: Program,
   groupId: GroupId,
@@ -205,15 +203,14 @@ function focusAfterDeletion(
 /**
  * The bottom of the editing, which scrolls with its content: the sentence of the copy where the
  * program shown is the copy (D-302), the destructive „Usuń regułę” or „Usuń z regułami”, which deletes
- * the rule or the group at once (D-303, D-507) and gives the focus to the list (`focusAfterDeletion`),
- * or to the „✕” of a frame of a hint lying over that element, and the main button „Gotowe” (D-274).
+ * the rule or the group at once (D-303, D-507), the editing closing with it, and the main button
+ * „Gotowe” (D-274).
  */
 export function RuleEditingBottom({
   program,
   groupId,
   ruleId,
   copy,
-  own,
   onCommit,
   onDone,
 }: BottomProps) {
@@ -226,16 +223,11 @@ export function RuleEditingBottom({
   const isRule = ruleId !== null;
 
   function remove(): void {
-    const list = own.current?.closest(".rule-list") ?? null;
     const next = isRule
       ? removeRule(program, groupId, ruleAt)
       : removeGroup(program, groupId);
     if (next === null) return;
     onCommit(next);
-    if (list === null) return;
-    const to = focusAfterDeletion(list, next, groupId, ruleAt, groupAt, isRule);
-    // The row may have come to lie under a frame of a hint, which holds it out of reach.
-    if (to !== null) focusClearOfHints(to);
   }
 
   return (
@@ -317,7 +309,6 @@ export function useEditingHint(
         hints={standing.map(({ id }) => ({ id, text: HINTS[id].text }))}
         onClose={(id) => tracker.closed(id as HintId)}
         onShown={(id) => tracker.stood(id as HintId)}
-        over={null}
       />
     ),
     picked(action) {

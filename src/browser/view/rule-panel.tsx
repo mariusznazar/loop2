@@ -1,7 +1,7 @@
 /**
  * The rule panel of the program editor in React, the editing of a rule or of a rule group (D-288,
- * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The rule list seats it directly under the
- * row or header it changes, in the column, over no row (`program-panel.css`); the parts that frame it
+ * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The program panel draws it in place of the
+ * list of rules (`program-panel.tsx`); the parts that frame it
  * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
  * sections, its bottom and its hint of the tutorial — are those of `rule-editing.tsx`. Where the page
  * gives it that hint (`hint`, D-482), the editing draws its frame right under the bar and tells it
@@ -586,7 +586,6 @@ export function RulePanelView({
         groupId={groupId}
         ruleId={open.ruleId}
         copy={copy}
-        own={own}
         onCommit={onCommit}
         onDone={close}
       />

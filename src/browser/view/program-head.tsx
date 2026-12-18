@@ -111,6 +111,8 @@ type RunHeadProps = {
   switchTo: ProgramId | null;
   copyShown: boolean;
   unsaved: boolean;
+  /** The editing of a rule or of a group stands in place of the list: the copy's section does not stand (D-171). */
+  editingStands: boolean;
   endQuestion: EndQuestionSource | null;
   /** The stack of the hints of the column of the program, drawn right under the copy's section. */
   hintStack: ReactNode;
@@ -132,9 +134,9 @@ type RunHeadProps = {
 
 /**
  * The head of the screen of a map run: the list „Program:” with the switch of the character, the
- * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons,
- * the name field where one is open, and under them the stack of the hints of the column, over the
- * editor. A component of its own, so that ProgramPanelView stays under
+ * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
+ * (not while the editing of a rule stands in place of the list), the name field where one is open, and
+ * under them the stack of the hints of the column, over the editor. A component of its own, so that ProgramPanelView stays under
  * the threshold of a function; it holds no state, and it asks for every change through its props.
  */
 export function RunHead({
@@ -143,6 +145,7 @@ export function RunHead({
   switchTo,
   copyShown,
   unsaved,
+  editingStands,
   endQuestion,
   hintStack,
   naming,
@@ -227,7 +230,7 @@ export function RunHead({
       {endQuestion === null ? null : (
         <EndQuestionSlot state={state} source={endQuestion} />
       )}
-      {copyShown && run ? (
+      {copyShown && run && !editingStands ? (
         <div className="copy-section">
           <h2 className="copy-heading">{copyProgramName(state)}</h2>
           {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}

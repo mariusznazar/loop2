@@ -91,10 +91,9 @@
 }
 
 /*
- * The place of the editing of a rule or of a rule group in the rule list (D-288, styleguide rule "The
- * window of a rule and of a rule group"): directly under the row of the rule it changes, as an item of
- * the list of rules, or directly under the header of the group it changes. The editing in it stands in
- * the flow of the column and moves the rows below it down.
+ * A leftover of the editing drawn in the rule list, under the row or the header it changed, which the
+ * editing in place of the list (D-288) no longer uses; the list's own code that draws it goes out with
+ * the rest of that leftover.
  */
 .rule-list-panel {
   list-style: none;
@@ -643,11 +642,11 @@
  * styleguide rules "The window of a rule and of a rule group" and "Program editor"): a block on
  * `panel` with its text in `text`, in a frame of `--frame-width` in `accent`, which sets it off from
  * the column it stands in, and with its corners of `--radius-window`. It casts no shadow, since it lies
- * over nothing: it stands in the flow of the column, under the row or the header that opened it, and
- * the rows below it stand under it (D-288). From the top: the bar, the sentence of the rule, the
+ * over nothing: it stands in the flow of the area of the program in place of the list of rules, the
+ * rows of the list not drawn while it stands (D-288). From the top: the bar, the sentence of the rule, the
  * sections, the bottom. The sentence of the copy, an explanation, is in `text-secondary`; the labels of
  * its fields and the time beside an action in `text-label`. One pick at a time stands open under the row
- * it was opened from, the names of its groups as pills over the cells of the pick cell control in a
+ * of the condition or of the action it was opened from, the names of its groups as pills over the cells of the pick cell control in a
  * grid of two columns, and in one in the phone layout (the block `@media (width < 1280px)` below,
  * D-290). Focus is the one :focus-visible rule of styles.css.
  */
