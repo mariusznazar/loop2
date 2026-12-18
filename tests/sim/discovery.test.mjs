@@ -1406,7 +1406,7 @@ function gatheringWith(held, understanding, body = HEALTHY_BODY) {
 test("the first game minute after which the backpack holds as many pieces as its height brings „Wyrzuć”, and a minute below that brings nothing", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat"
-  // decision: D-290 "„Wyrzuć” stands in the group Zbieranie, after „Obchód”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
   const cap = backpackCap(sentNew().run.character);
   const full = advanceMinutes(gatheringWith(cap - 1, KNOWN_BUT_DROP), 1);
   assert.equal(

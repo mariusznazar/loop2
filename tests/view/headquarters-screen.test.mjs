@@ -1746,7 +1746,7 @@ test("the foot of a card holds „Wybierz mapę →” at a character in the cam
 // "The screen Siedziba").
 test("a card whose character is in an earning loop or a manual map run has its frame and dot in positive, the dot before the line of what it does; a card in the camp has its frame in control-border and its dot in text-secondary", async () => {
   // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
-  // decision: D-42 "`control-border`, `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card on Siedziba of a character not at the camp, in `positive`, against `panel` and `highlight`, the colours it touches"
+  // decision: D-42 "`control-border`, the frame of a bracket of a condition (D-40), `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card on Siedziba of a character not at the camp, in `positive`, against `panel` and `highlight`, the colours it touches"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText().replaceAll(
@@ -2402,7 +2402,7 @@ test("„+ nowa postać” at the end of the cards opens in its place the field 
 // no `form` element, so the button takes the main kind of the shared button, while „Anuluj” beside it
 // stays the secondary action.
 test("„Załóż” of the open tile is the main button of its form, and „Anuluj” stays secondary", async () => {
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(1)));
     await press(addTile(page.root));

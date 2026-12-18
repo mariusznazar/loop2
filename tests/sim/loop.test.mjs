@@ -443,7 +443,7 @@ test("two earning loops from one state at one moment go the same map runs, ends 
 // chill, which the precondition shows; the earning loop's map run takes the same minutes and discovers
 // nothing.
 test("an earning loop's map run through the first chill leaves the Understanding, the programs and the counts as it found them, and its copy empty", () => {
-  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
   // decision: D-249 "A map run of an earning loop discovers nothing: the Understanding and the program stay as they stand, game time goes on, and the game writes no program rule at a discovery, and the player discovers what the character met in a manual map run"
   // decision: D-244 "The game opens no map of an earning loop's map run, so what the map-run view and the program editor show during a map run stands for a manual map run; the firing counts cover a manual map run, and the start of an earning loop leaves the counts a manual map run left as they were"
   let state = setProgram(newGame(), EMPTY).state;

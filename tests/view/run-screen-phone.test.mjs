@@ -400,7 +400,7 @@ test("in the phone layout the band of a discovery stands above the bar of the ta
 // cards or the table left out of „Plecak”, and a content built anew at a return to its tab, which
 // would lose the window of the chronicle's list and its scroll (D-382).
 test("each tab of the phone shows its content alone, and a content left and come back to is the same element, the chronicle's list included", async () => {
-  // decision: D-515 "The tabs hold one content at a time: „Program” the program, over which the window of a rule or a rule group takes the width of the screen (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
   await withPage(async (page) => {
     setWidth(page.window, PHONE);
     const game = await phoneScreen(page, exploringRun());

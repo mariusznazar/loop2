@@ -104,7 +104,7 @@ test("the spells' status words read as the combat record and the pick need them"
 });
 
 test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
     "gather",
@@ -121,7 +121,7 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
 });
 
 test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
     [

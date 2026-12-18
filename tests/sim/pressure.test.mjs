@@ -107,7 +107,7 @@ const SPLINT = {
 };
 
 test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and before „Załóż”, with the icon of „Opatrz” and a turn for its time", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.ok(Object.hasOwn(ACTIONS, "pressure"), "the data hold „Ucisk”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),

@@ -626,7 +626,7 @@ test("a rule with „Załóż” lies in the repertoire only where the Understan
 });
 
 test("„Załóż” ends the group „Żywność i walka” of the pick", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   const group = Object.keys(ACTIONS).filter(
     (id) => ACTIONS[id].group === "foodAndCombat",
   );

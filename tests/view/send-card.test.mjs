@@ -1174,7 +1174,7 @@ function holdFrames(window) {
 test("„Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included"
-  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   await withPage(async (page) => {
     const open = teamOf("Ala", "Bob");
     const { screen } = await mount(page, propsOf(open, "forest"));
@@ -2013,7 +2013,7 @@ const completedBy = (state, mapId, ...ids) => ({
 test("„Puść w pętlę” stands in the row of the buttons only while the picked character has completed the map itself, as the action of a section", async () => {
   // decision: D-490 "„Puść w pętlę” stands in the card „Wyślij na wyprawę” of the page of a map only while such a character is picked there."
   // decision: D-490 "A character runs an earning loop only on a map it has completed itself."
-  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   await withPage(async (page) => {
     const state = completedBy(teamOf("Ala", "Bob"), "forest", 1);
     const { screen } = await mount(page, propsOf(state, "forest"));

@@ -593,7 +593,7 @@ const MALLET = {
 // Catches an action put in another group, before „Wytwórz” or with another time or icon than the
 // data of the task give.
 test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts 10 game minutes, shows the icon auto-repair and takes the targets of the mark of repair", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-145 "Outside combat it repairs the item in the main hand, uses up one rope from the backpack, lasts 10 game minutes and gives back 10 blows of wear"
   assert.ok(Object.hasOwn(ACTIONS, "repair"), "the data hold „Napraw”");
   assert.deepEqual(

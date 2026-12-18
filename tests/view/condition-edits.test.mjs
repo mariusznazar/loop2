@@ -310,7 +310,7 @@ test("„Usuń nawias” changes nothing at the whole condition, at a row and at
 // than the one pair of parentheses taken off; a bracket beside other parts losing only its
 // parentheses rather than going with what it holds.
 test("„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses, its rows keeping the bracket's connective", () => {
-  // decision: D-288 "„Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
+  // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses."
   // „W nawias” of the one row undone: the row alone again.
   assert.deepEqual(
     rule(onRule(all(any(STICK)), withoutConditionBracket, [0])),
@@ -472,7 +472,7 @@ test("an edit of one row changes nothing at a list, at its own value and at an a
 // Catches an entry of the chronicle that drops a condition, a word of a connective or the
 // parentheses of a bracket, or that gives none for an edit that changes a row's place.
 test("the chronicle gives an edited condition of several in one string, with its words and brackets", () => {
-  // decision: D-288 "The chronicle gives the same sentence in one string."
+  // decision: D-288 "The sentence at the top of the editing and the chronicle give it in the same form."
   const before = programOf(STICK);
   assert.deepEqual(
     copyChangeTexts(before, stored(withConditionRow(before, 1, 0, [])), null),
