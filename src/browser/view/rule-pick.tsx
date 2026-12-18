@@ -10,11 +10,8 @@ import { conditionNumber } from "../sim/program.js";
 import type { Action, Condition } from "../sim/types.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
-import {
-  readNumberField,
-  type PickSection,
-  type RuleField,
-} from "./program-editor.js";
+import type { PickSection } from "./pick-cells.js";
+import { readNumberField, type RuleField } from "./program-editor.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {

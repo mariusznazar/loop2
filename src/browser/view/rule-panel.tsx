@@ -77,9 +77,9 @@ import {
   withConditionPlace,
   withConditionResource,
   withConditionValue,
-  type PickCell,
   type RuleField,
 } from "./program-editor.js";
+import type { PickCell } from "./pick-cells.js";
 import {
   FIELD_LABELS,
   type FieldPick,

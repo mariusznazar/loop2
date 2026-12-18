@@ -15,7 +15,7 @@ import { editorRepertoire, skillsOn } from "../sim/understanding.js";
 import type { Action, GameState, ItemId } from "../sim/types.js";
 
 import { countedName } from "./counted-name.js";
-import type { PickCell } from "./program-editor.js";
+import type { PickCell } from "./pick-cells.js";
 
 /** A resource or an item named in the player's words: its name from the data, capitalised. */
 export function targetName(name: string): string {
