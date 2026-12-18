@@ -716,6 +716,7 @@ test("a new game's panel lists „Program”, shows it, and „Usuń” is disab
 test("„Nowy program” shows „Program 2”, makes „Usuń” active, and the editor edits program 2", async () => {
   // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
+  // decision: D-304 "The button that adds a rule group reads „+ grupa” and stands under the rule groups, in the notation of „+ reguła”, at the foot of the list."
   await withPage(async (page) => {
     const game = await wiredPanel(page);
     await click(actionButton(game.root, "Nowy program"));
@@ -724,7 +725,12 @@ test("„Nowy program” shows „Program 2”, makes „Usuń” active, and th
     assert.equal(list.value, "2");
     assert.equal(actionButton(game.root, "Usuń").disabled, false);
 
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    assert.equal(
+      buttonNamed(game.root, "+ dodaj grupę"),
+      undefined,
+      "no button of the old name",
+    );
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 2]);
     assert.equal(groupCount(game.state.programs[1].program), 2);
     assert.equal(groupCount(game.state.programs[0].program), 1);
@@ -859,13 +865,13 @@ test("during a map run the copy stands first and is shown with counts; a saved p
     assert.deepEqual(counts(game.root), []);
 
     const copy = game.state.run.copy.program;
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 2]);
     assert.equal(game.state.run.copy.program, copy);
     assert.equal(groupCount(game.state.programs[1].program), 2);
 
     await pick(game.root, "copy");
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
     assert.equal(groupCount(game.state.run.copy.program), 2);
   });
@@ -880,70 +886,158 @@ function gameWithTwoRules() {
   return createCharacter(programmed, "Ala").state;
 }
 
-/** Sends a drag event of the browser's kind, with the data transfer a drag carries. */
-function drag(target, type) {
-  const { Event } = target.ownerDocument.defaultView;
-  const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "dataTransfer", {
-    value: { effectAllowed: "none", dropEffect: "none", setData() {} },
+const LIST_TOP = 100;
+const HEADER = 40;
+const ROW = 50;
+const EMPTY = 30;
+const ACTIONS = 40;
+
+/** Gives an element the box of a browser's layout, which jsdom does not lay out. */
+function box(element, top, height) {
+  Object.defineProperty(element, "getBoundingClientRect", {
+    value: () => ({
+      top,
+      bottom: top + height,
+      height,
+      left: 0,
+      right: 400,
+      width: 400,
+      x: 0,
+      y: top,
+    }),
   });
-  return inAct(() => target.dispatchEvent(event));
 }
 
-// D-348. The hint of a move, which rule or group the player moved,
-// travels from the list through the panel's edit to `editCopy`, since the copies before and after a
-// swap cannot tell it. Catches a panel that drops the hint on the way, one that names a neighbour,
-// a hint attached to an edit that moves nothing, and one that reaches the edit of a saved program.
-test("„↓” on a rule of the copy and the drop of a rule or a group reach editCopy with the hint of the move", async () => {
+/**
+ * Lays the groups, their headers, rows and actions of the list under `root` one under the other from
+ * `LIST_TOP` with no gap, as tests/view/rule-drag.test.mjs does: a header 40 high, a row 50, the line of an
+ * empty group 30, the actions of a group 40. A case lays out again after each redraw of the list.
+ */
+function layOut(root) {
+  let top = LIST_TOP;
+  for (const section of root.querySelectorAll("[data-group]")) {
+    const start = top;
+    for (const part of section.querySelectorAll(
+      ".rule-list-header, .rule-list-empty, [data-rule], .rule-list-actions",
+    )) {
+      const height = part.matches(".rule-list-header")
+        ? HEADER
+        : part.matches(".rule-list-empty")
+          ? EMPTY
+          : part.matches(".rule-list-actions")
+            ? ACTIONS
+            : ROW;
+      box(part, top, height);
+      top += height;
+    }
+    box(section, start, top - start);
+  }
+}
+
+/** One pointer event of a mouse at height `y` sent at `target`, inside act. */
+function pointer(target, type, y) {
+  const { PointerEvent } = target.ownerDocument.defaultView;
+  const down = type === "pointerdown";
+  const up = type === "pointerup";
+  return inAct(() =>
+    target.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "mouse",
+        clientX: 40,
+        clientY: y,
+        button: down || up ? 0 : -1,
+        buttons: up ? 0 : 1,
+      }),
+    ),
+  );
+}
+
+/**
+ * Drags the whole row or header `target` with the mouse from height `from` to height `to` and lets go
+ * there, with the click a browser sends after the release. The list is laid out first, and the target is
+ * the element a case just looked up, since a drop draws the list again.
+ */
+async function dragWhole(root, target, from, to) {
+  assert.ok(target, "what the case drags stands");
+  layOut(root);
+  await pointer(target, "pointerdown", from);
+  await pointer(target, "pointermove", from + 8);
+  await pointer(target, "pointermove", to);
+  await pointer(target, "pointerup", to);
+  await click(target);
+}
+
+// The centres of the row of the first rule and of the second, and of the header of the second group, in
+// the layout above: header 100–140, rows 140–190 and 190–240, actions 240–280, the header of a second
+// group 280–320. Far above and far below the list is where a drop lands at its nearest edge: before the
+// first row of another rule, or at the end of the group.
+const FIRST_ROW = 165;
+const SECOND_ROW = 215;
+const SECOND_HEADER = 300;
+const ABOVE = 0;
+const BELOW = 5000;
+
+// D-348. The hint of a move, which rule or group the player moved, travels from the list through the
+// panel's edit to `editCopy`, since the copies before and after a swap cannot tell it. Catches a panel
+// that drops the hint on the way, one that names a neighbour, a hint attached to an edit that moves
+// nothing, and one that reaches the edit of a saved program.
+test("the drag of a whole row or header of the copy reaches editCopy with the hint of the move", async () => {
   // decision: D-348 "The browser view describes an act of the player on the copy"
+  // decision: D-288 "Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group"
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
       send(gameWithTwoRules(), SENT, REAL_MS).state,
     );
-    await click(buttonNamed(rowOf(game.root, 1), "↓"));
+    const rulesOfCopy = () =>
+      game.state.run.copy.program.groups[0].rules.map((rule) => rule.id);
+    // Rule 1 dragged far below the list lands at the end of its group.
+    await dragWhole(game.root, rowOf(game.root, 1), FIRST_ROW, BELOW);
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
     assert.deepEqual(game.hints.at(-1), { kind: "rule", ruleId: 1 });
+    assert.deepEqual(rulesOfCopy(), [2, 1]);
 
-    // Rule 1 stands second now; dragged onto the upper half of the first row it goes first again.
-    await drag(rowOf(game.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(game.root, 2), "drop");
+    // Rule 1 stands second now; dragged far above the list it lands before the first row again.
+    await dragWhole(game.root, rowOf(game.root, 1), SECOND_ROW, ABOVE);
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
     assert.deepEqual(game.hints.at(-1), { kind: "rule", ruleId: 1 });
+    assert.deepEqual(rulesOfCopy(), [1, 2]);
 
     // A second group, added by the button, is no move; dragged before the first it is one.
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.equal(game.hints.at(-1), undefined);
-    await drag(
-      headerOf(game.root, 2).querySelector(".drag-handle"),
-      "dragstart",
-    );
-    await drag(game.root.querySelector('[data-group="1"]'), "drop");
+    await dragWhole(game.root, headerOf(game.root, 2), SECOND_HEADER, ABOVE);
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
     assert.deepEqual(game.hints.at(-1), { kind: "group", groupId: 2 });
     assert.deepEqual(
       game.state.run.copy.program.groups.map((group) => group.id),
       [2, 1],
     );
+    assert.equal(editingOf(game.root), null, "no drag opened an editing");
   });
 });
 
-test("an edit of a saved program, a move included, carries no hint", async () => {
+// Catches a hint that reaches the edit of a saved program, and a drag on Programy that edits nothing.
+test("the drag of a whole row of a saved program edits that program and carries no hint", async () => {
+  // decision: D-288 "Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithTwoRules());
     assert.equal(programList(game.root).value, "1");
-    await click(buttonNamed(rowOf(game.root, 1), "↓"));
+    const rulesOfProgram = () =>
+      game.state.programs[0].program.groups[0].rules.map((rule) => rule.id);
+    await dragWhole(game.root, rowOf(game.root, 1), FIRST_ROW, BELOW);
     assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
     assert.equal(game.hints.at(-1), undefined);
-    // The program is moved: rule 1 stands second.
-    assert.deepEqual(
-      game.state.programs[0].program.groups[0].rules.map((rule) => rule.id),
-      [2, 1],
-    );
-    await drag(rowOf(game.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(game.root, 2), "drop");
+    assert.deepEqual(rulesOfProgram(), [2, 1]);
+    await dragWhole(game.root, rowOf(game.root, 1), SECOND_ROW, ABOVE);
     assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
     assert.equal(game.hints.at(-1), undefined);
+    assert.deepEqual(rulesOfProgram(), [1, 2]);
+    assert.equal(editingOf(game.root), null, "no drag opened an editing");
   });
 });
 
@@ -957,7 +1051,7 @@ test("a panel whose first state holds a map run shows the copy, as after a load"
       send(gameWithRule(), SENT, REAL_MS).state,
     );
     assert.equal(programList(game.root).value, "copy");
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
   });
 });
@@ -1152,7 +1246,7 @@ test("the copy shows its heading; an edit of the copy brings „Niezapisane zmia
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, true, text);
 
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(copyTexts(game.root), ["Program", "Niezapisane zmiany."]);
     for (const text of SAVE_BUTTONS)
       assert.equal(copyButton(game.root, text).disabled, false, text);
@@ -1182,7 +1276,7 @@ test("uncommitted text in the copy's editor lands in the copy when the program s
 async function editedCopyGame(page) {
   const game = await wiredPanel(page, gameWithRule());
   await game.change(send(game.state, SENT, REAL_MS));
-  await click(buttonNamed(game.root, "+ dodaj grupę"));
+  await click(buttonNamed(game.root, "+ grupa"));
   return game;
 }
 
@@ -1225,7 +1319,7 @@ test("the line of a changed program stands with and without unsaved changes, and
     assert.deepEqual(copyTexts(game.root), ["Las", lacksPlain]);
     assert.equal(copyButton(game.root, "Zapisz w programie").disabled, true);
 
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(copyTexts(game.root), [
       "Las",
       "Niezapisane zmiany.",
@@ -1357,7 +1451,7 @@ test("„Zapisz jako nowy program” suggests „Program 3” beside „Program 
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     await click(copyButton(game.root, "Zapisz jako nowy program"));
     assert.equal(nameInput(game.root).value, "Program 3");
     await click(copyButton(game.root, "Zapisz jako nowy program"));
@@ -1475,7 +1569,7 @@ test("on the screen after a death the copy's buttons work and there is no switch
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     await game.change({
       state: {
         ...game.state,
@@ -1525,7 +1619,7 @@ test("the list holds the program the character plays at its top, once, marked wh
     assert.deepEqual(positions(list), ["Program 2", "Program"]);
     assert.equal(list.value, "copy");
 
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     const marked = ["Program 2 — niezapisane zmiany", "Program"];
     assert.deepEqual(positions(list), marked);
 
@@ -1567,7 +1661,7 @@ test("„Usuń” of the program shown, where the first of the list is the one t
   await withPage(async (page) => {
     const game = await wiredPanel(page, createProgram(gameWithRule()).state);
     await game.change(send(game.state, SENT, REAL_MS));
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     await pick(game.root, "2");
     await click(actionButton(game.root, "Usuń"));
 
@@ -1577,7 +1671,7 @@ test("„Usuń” of the program shown, where the first of the list is the one t
     assert.deepEqual(copyTexts(game.root), ["Program", "Niezapisane zmiany."]);
     assert.equal(actionButton(game.root, "Usuń"), undefined);
     assert.equal(page.document.activeElement, list);
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
   });
 });
@@ -1593,7 +1687,7 @@ test("showProgram of the panel of a map run shows the program the character play
     assert.deepEqual(copyTexts(game.root), []);
     await inAct(() => game.panel.showProgram(2));
     assert.deepEqual(copyTexts(game.root), ["Program 2"]);
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editCopy"]);
   });
 });
@@ -1609,7 +1703,7 @@ test("no word of the panel of a map run calls the program the character plays �
     assert.equal(word(), null, "unchanged");
     await game.change(editProgram(game.state, 1, programFromRules()));
     assert.equal(word(), null, "the saved program changed");
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.equal(word(), null, "unsaved changes and a changed program");
     await click(copyButton(game.root, "Zapisz jako nowy program"));
     assert.equal(word(), null, "the name field of a save as new");
@@ -1688,7 +1782,7 @@ for (const [stage, shape] of WAITING) {
       assert.deepEqual(counts(game.root), []);
 
       const copy = game.state.run.copy.program;
-      await click(buttonNamed(game.root, "+ dodaj grupę"));
+      await click(buttonNamed(game.root, "+ grupa"));
       assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
       assert.equal(game.state.run.copy.program, copy, "the copy is not edited");
       assert.equal(groupCount(game.state.programs[0].program), 2);
@@ -1743,17 +1837,17 @@ test("showProgram shows the saved program asked for and takes its edits; one gon
       game.root.querySelector(".program-title").textContent,
       "Program 3",
     );
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 3]);
     assert.equal(groupCount(game.state.programs[2].program), 2);
     assert.equal(groupCount(game.state.programs[0].program), 1);
 
     await game.change(deleteProgram(game.state, 3));
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
 
     await inAct(() => game.panel.showProgram(9));
-    await click(buttonNamed(game.root, "+ dodaj grupę"));
+    await click(buttonNamed(game.root, "+ grupa"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
   });
 });
