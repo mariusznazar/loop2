@@ -2,10 +2,27 @@
 // tests/view/program-panel.test.mjs builds it, with `hints`, the tracker of the hints (createHintTracker,
 // hint-tracker.ts), among its controls (Choice C6), on the document imitation of
 // tests/view/page-document.mjs (D-264). The frames are the shared control ReactHints; jsdom lays
-// nothing out, so a case that needs a frame under a window gives the boxes itself. A case holds which
+// nothing out, so a case that needs the boxes of a layout gives them itself. A case holds which
 // frames the panel draws and where, and which calls it makes to the tracker. Every comparison is of
 // plain data or of a handful of words (D-268).
-import { assert, inAct, withPage } from "./page-document.mjs";
+//
+// The cases of the editing stand against no code yet: Slice 21 puts the editing of a rule and of a rule
+// group in place of the list of rules (D-288, D-517), where they read it. The contract they hold it to,
+// beside the classes that stand today (`.rule-panel` for the editing, `.rule-list` for the list of
+// rules, `.copy-section` with its line `.copy-line` „Niezapisane zmiany.” for the section of the
+// copy, `.hint` for a frame, `.discovery-band` for the band of a discovery, `.program-panel` for the
+// panel in the area of the program of the screen of a map run):
+//   - while the editing stands the panel draws no frame of the hints of its column — of the
+//     discovery, of the order of the rules, of the campfire and of a change of the copy — and no
+//     frame of those is told to the tracker as stood; a frame inside the editing, the second place of
+//     the hint of the campfire (D-482), is no frame of the column;
+//   - once the editing closes the list stands again, and the hints whose moment still lasts stand with
+//     it, the hint of a change of the copy under the line „Niezapisane zmiany.”;
+//   - the editing is part of the program panel, so it stays in the tab „Program” of the phone layout,
+//     out of sight under another tab and under the end-of-run window, and as it was when it is shown
+//     again.
+// How the editing looks in the phone layout and on a real screen is the browser check's (D-88).
+import { assert, inAct, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
@@ -16,6 +33,7 @@ import {
   mapRunEnded,
   newGame,
   send,
+  setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { restoreHints } from "../../dist/browser/sim/hints.js";
@@ -29,11 +47,15 @@ import {
   saveCopyIntoProgram,
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
+import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { createHintTracker } from "../../dist/browser/view/hint-tracker.js";
+import { createPageLayout } from "../../dist/browser/view/page-layout.js";
 import {
   createFolding,
   createProgramPanel,
 } from "../../dist/browser/view/program-panel.js";
+import { createRunScreen } from "../../dist/browser/view/run-screen.js";
+import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -209,6 +231,13 @@ const frameOf = (root, id) =>
   framesOn(root).find((frame) => idOf(frame) === id) ?? null;
 /** The „✕” of a frame. */
 const closeOf = (frame) => buttonNamed(frame, "✕");
+/** The frames of the hints on `root` that stand outside the editing of a rule: those of the column. */
+const columnFramesOn = (root) =>
+  framesOn(root).filter((frame) => frame.closest(".rule-panel") === null);
+/** The ids of the frames of the column on `root`, sorted. */
+const columnIdsOn = (root) => columnFramesOn(root).map(idOf).sort();
+/** Whether `root` holds the list of rules. */
+const listStands = (root) => root.querySelector(".rule-list") !== null;
 
 /** Whether the tracker was told `name` of the hint `id`, from index `from` of the calls on. */
 const told = (game, name, id, from = 0) =>
@@ -329,8 +358,15 @@ const ACTION_GROUP_NAMES = [
 const openRule = (game, id) =>
   click(rowOf(game.root, id).querySelector(".rule-condition"));
 
-/** The window of a rule, or null while none stands. */
-const windowOf = (root) => root.querySelector(".rule-panel");
+/** The editing of a rule or a rule group, or null while none stands. */
+const editingOf = (root) => root.querySelector(".rule-panel");
+
+/** Closes the editing with „Gotowe”, which brings the list back. */
+async function closeEditing(game) {
+  await click(buttonNamed(editingOf(game.root), "Gotowe"));
+  assert.equal(editingOf(game.root), null, "precondition: the editing closed");
+  assert.equal(listStands(game.root), true, "precondition: the list is back");
+}
 
 /**
  * Picks `label` as the action of the open window of a rule. The window opens with no pick open, so the
@@ -338,39 +374,58 @@ const windowOf = (root) => root.querySelector(".rule-panel");
  * the group of `label` is clicked until the cell stands.
  */
 async function pickAction(game, label) {
-  const row = windowOf(game.root).querySelector(
+  const row = editingOf(game.root).querySelector(
     'button[aria-label^="Czynność"]',
   );
   if (row.getAttribute("aria-pressed") !== "true") await click(row);
-  const pills = [...windowOf(game.root).querySelectorAll("button")].filter(
+  const pills = [...editingOf(game.root).querySelectorAll("button")].filter(
     (button) =>
       !button.matches(".pick-cell") &&
       ACTION_GROUP_NAMES.includes(button.textContent),
   );
   for (const pill of pills) {
-    if (cellNamed(windowOf(game.root), label) !== undefined) break;
+    if (cellNamed(editingOf(game.root), label) !== undefined) break;
     await click(pill);
   }
-  await click(cellNamed(windowOf(game.root), label));
+  await click(cellNamed(editingOf(game.root), label));
 }
 
 // decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
 // Catches the stack of the copy's hints drawn anywhere else than under the copy's heading and its line,
-// or drawn after „sprawdzane od góry”, or the hints of the band drawn one by one, not as one stack, and
-// a hint whose words are not those of the data.
-test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data", async () => {
+// or drawn after „sprawdzane od góry”, or the hints of the band drawn one by one, not as one stack, a
+// hint whose words are not those of the data, the four hints standing or told as stood while the
+// editing of the new rule stands in place of the list, and one that does not come back with the list.
+test("hints 4, 7, 8 and 5 stand none while the editing stands, and once the list is back they stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data", async () => {
   await withPage(async (page) => {
+    layOut(page.window);
     const game = await wiredPanel(
       page,
       withCampfireBand(send(gameWithRule(), SENT, REAL_MS).state),
       "run",
     );
     await click(buttonNamed(game.root, "+ reguła"));
+    assert.ok(
+      editingOf(game.root),
+      "precondition: the editing of the new rule",
+    );
+    assert.deepEqual(
+      columnIdsOn(game.root),
+      [],
+      "no hint of the column stands while the editing does",
+    );
+    for (const id of ["campfire", "copyChange", "discovery", "ruleOrder"])
+      assert.equal(told(game, "stood", id), false, `${id} counts as shown`);
+
+    await closeEditing(game);
     assert.deepEqual(
       idsOn(game.root),
       ["campfire", "copyChange", "discovery", "ruleOrder"],
-      "the four hints stand",
+      "the four hints stand once the list is back",
     );
+    await framesDrawn(page.window);
+    for (const id of ["campfire", "copyChange", "discovery", "ruleOrder"])
+      assert.equal(told(game, "stood", id), true, `${id} counts as shown now`);
     const frames = framesOn(game.root);
     const stack = frames[0].parentElement;
     assert.equal(
@@ -382,6 +437,11 @@ test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, bef
       stack.previousElementSibling,
       game.root.querySelector(".copy-section"),
       "right under the copy's heading and its line with its buttons",
+    );
+    assert.equal(
+      game.root.querySelector(".copy-section .copy-line")?.textContent,
+      "Niezapisane zmiany.",
+      "the hint of a change of the copy stands at that line",
     );
     const order = inOrder(game.root);
     assert.ok(
@@ -408,9 +468,9 @@ test("hints 4, 7, 8 and 5 stand in one stack right under the copy's section, bef
 });
 
 // decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
-// Catches a panel, or its window of a rule, that reads the tracker only as the page draws it, so that
+// Catches a panel, or its editing of a rule, that reads the tracker only as the page draws it, so that
 // a change of the tracker with no new game state leaves a frame standing.
-test("the panel and its window of a rule draw a change of the tracker made with no drawing by the page", async () => {
+test("the panel and its editing of a rule draw a change of the tracker made with no drawing by the page", async () => {
   await withPage(async (page) => {
     const game = await wiredPanel(
       page,
@@ -424,14 +484,16 @@ test("the panel and its window of a rule draw a change of the tracker made with 
     await pickAction(game, LIGHT);
     assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
     await inAct(() => game.hints.ended("campfire"));
-    assert.equal(frameOf(game.root, "campfire"), null, "the window");
+    assert.equal(frameOf(game.root, "campfire"), null, "the editing");
   });
 });
 
 // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
-// Catches hint 8 left standing after the copy is saved, discarded or undone, and hint 8 that stands while
-// the copy equals its program, the same measure the „Niezapisane zmiany.” line uses.
-test("hint 8 stands while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change", async () => {
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches hint 8 left standing after the copy is saved, discarded or undone, hint 8 that stands while
+// the copy equals its program, the same measure the „Niezapisane zmiany.” line uses, and hint 8 that
+// stands while the editing that changed the copy is still open.
+test("hint 8 stands once the list is back while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change", async () => {
   // Hint 5 stands too at a second rule of the copy, so the case reads the frame of hint 8 alone.
   const addRule = (game) => click(buttonNamed(game.root, "+ reguła"));
   const ways = [
@@ -452,7 +514,11 @@ test("hint 8 stands while the copy differs from its program, and goes after „Z
         await openRule(game, 1);
         await pickAction(game, LIGHT);
       },
-      back: (game) => pickAction(game, EXPLORE),
+      back: async (game) => {
+        await openRule(game, 1);
+        await pickAction(game, EXPLORE);
+        await closeEditing(game);
+      },
     },
   ];
   for (const way of ways) {
@@ -468,6 +534,13 @@ test("hint 8 stands while the copy differs from its program, and goes after „Z
         "precondition: the copy is its program",
       );
       await way.change(game);
+      assert.ok(editingOf(game.root), "precondition: the editing stands");
+      assert.equal(
+        frameOf(game.root, "copyChange"),
+        null,
+        "no frame while the editing stands",
+      );
+      await closeEditing(game);
       assert.ok(frameOf(game.root, "copyChange"), "the copy differs");
       await way.back(game);
       assert.equal(
@@ -492,6 +565,7 @@ test("the name field that „Zapisz jako nowy program” opens stands before the
       "run",
     );
     await click(buttonNamed(game.root, "+ reguła"));
+    await closeEditing(game);
     assert.ok(
       frameOf(game.root, "copyChange"),
       "precondition: hint 8 stands at the copy's change",
@@ -513,9 +587,10 @@ test("the name field that „Zapisz jako nowy program” opens stands before the
 });
 
 // decision: D-482 "A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”."
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
 // Catches hint 5 counting the copy's rules per group only, leaving out the rule the game wrote at the first
-// chill, standing from the second rule the player adds but not from a copy that starts with two, and
-// standing on after the map run has ended.
+// chill, standing from the second rule the player adds but not from a copy that starts with two, standing
+// on after the map run has ended, and standing while the editing of the second rule stands.
 test("hint 5 stands from the copy's second rule, counted in all groups and with the rule the game wrote, to the end of the run", async () => {
   await withPage(async (page) => {
     const game = await wiredPanel(
@@ -529,9 +604,15 @@ test("hint 5 stands from the copy's second rule, counted in all groups and with 
       "precondition: one rule in the copy",
     );
     await click(buttonNamed(game.root, "+ reguła"));
+    assert.equal(
+      idsOn(game.root).includes("ruleOrder"),
+      false,
+      "hint 5 waits for the list while the editing of the second rule stands",
+    );
+    await closeEditing(game);
     assert.ok(
       idsOn(game.root).includes("ruleOrder"),
-      "hint 5 stands at the copy's second rule",
+      "hint 5 stands at the copy's second rule once the list is back",
     );
     await game.change(end(game.state));
     assert.deepEqual(idsOn(game.root), [], "gone at the end of the run");
@@ -564,6 +645,7 @@ test("hint 5 stands from the copy's second rule, counted in all groups and with 
       "precondition: the game's rule alone is no second rule",
     );
     await click(buttonNamed(game.root, "+ reguła"));
+    await closeEditing(game);
     assert.ok(
       idsOn(game.root).includes("ruleOrder"),
       "the rule the game wrote counts: hint 5 stands at the player's rule",
@@ -571,49 +653,48 @@ test("hint 5 stands from the copy's second rule, counted in all groups and with 
   });
 });
 
-// decision: D-482 "A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a part of what lies under it until its moment passes or the player closes it."
-// Catches a window of a rule drawn under the stack, or the stack not given to the frames as the window
-// over it, so that the „✕” of a frame covers the window's header and its cells, and the controls of the
-// window out of reach with them.
-test("a window of a rule opened under a new first rule while hint 8 begins lies over the stack: the frame's „✕” under it is out of reach, the window's controls are not, and the frame's „✕” is back once the window closes", async () => {
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// A window over a frame of a hint no longer happens: the editing stands in place of the list, so no
+// frame stands under it and nothing of it is out of reach. Catches a frame of the column drawn over the
+// editing of a rule, a control of the editing out of reach, and a „✕” of the frame that stays out of
+// reach once the list is back.
+test("the editing of a new first rule, while hint 8 begins, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back", async () => {
   await withPage(async (page) => {
     layOut(page.window);
     const game = await wiredPanel(page, freshRun(), "run");
     await click(buttonNamed(game.root, "+ reguła"));
-    assert.deepEqual(
-      idsOn(game.root),
-      ["copyChange"],
-      "precondition: hint 8 begins with the new rule",
-    );
-    const panel = windowOf(game.root);
-    assert.ok(panel, "precondition: the window of the new rule stands");
+    const panel = editingOf(game.root);
+    assert.ok(panel, "precondition: the editing of the new rule stands");
+    assert.deepEqual(idsOn(game.root), [], "no frame stands over the editing");
     assert.equal(
-      closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
-      true,
-      "the frame's „✕” under the window is out of reach",
-    );
-    assert.equal(
-      [...panel.querySelectorAll("button")].some((button) =>
-        button.hasAttribute("inert"),
-      ),
-      false,
-      "no control of the window is out of reach",
+      panel.querySelector("[inert]"),
+      null,
+      "no control of the editing is out of reach",
     );
 
     await click(buttonNamed(panel, "← Program"));
-    assert.equal(windowOf(game.root), null, "precondition: the window closed");
+    assert.equal(
+      editingOf(game.root),
+      null,
+      "precondition: the editing closed",
+    );
+    assert.deepEqual(
+      idsOn(game.root),
+      ["copyChange"],
+      "hint 8, begun with the new rule, stands once the list is back",
+    );
     assert.equal(
       closeOf(frameOf(game.root, "copyChange")).hasAttribute("inert"),
       false,
-      "the frame's „✕” is in reach once the window closes",
+      "the frame's „✕” is in reach",
     );
   });
 });
 
-// decision: D-482 "While the frame stands, what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach, save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out of reach; such a window over the frame leaves everything in the window in reach."
-// Catches the stack given the window of a rule alone as the window over it, so that under the window
-// of a rule group the „✕” of a frame it covers stays in reach of the keyboard, through the window.
-test("a window of a rule group lies over the stack: the „✕” of a frame it covers whole is out of reach, the window's controls are not, and the „✕” is back once the window closes", async () => {
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches the frame of hint 5 left over the editing of a rule group, which takes its „✕” out of reach of
+// the keyboard through the editing, and a frame whose „✕” stays out of reach once the list is back.
+test("the editing of a rule group, while hint 5 stands for the list, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back", async () => {
   await withPage(async (page) => {
     layOut(page.window);
     const game = await wiredPanel(
@@ -625,32 +706,32 @@ test("a window of a rule group lies over the stack: the „✕” of a frame it 
     assert.equal(
       close().hasAttribute("inert"),
       false,
-      "precondition: with no window the frame's „✕” is in reach",
+      "precondition: with the list standing the frame's „✕” is in reach",
     );
     await click(game.root.querySelector(".rule-list-name"));
-    const panel = windowOf(game.root);
+    const panel = editingOf(game.root);
     assert.match(
       panel?.textContent ?? "",
       /Grupa 1 /,
       "precondition: the editing of the group stands",
     );
-    assert.equal(
-      close().hasAttribute("inert"),
-      true,
-      "the frame's „✕” under the window is out of reach",
-    );
+    assert.deepEqual(idsOn(game.root), [], "no frame stands over the editing");
     assert.equal(
       panel.querySelector("[inert]"),
       null,
-      "no control of the window is out of reach",
+      "no control of the editing is out of reach",
     );
 
     await click(buttonNamed(panel, "← Program"));
-    assert.equal(windowOf(game.root), null, "precondition: the window closed");
+    assert.equal(
+      editingOf(game.root),
+      null,
+      "precondition: the editing closed",
+    );
     assert.equal(
       close().hasAttribute("inert"),
       false,
-      "the frame's „✕” is in reach once the window closes",
+      "the frame's „✕” is in reach once the list is back",
     );
   });
 });
@@ -696,10 +777,15 @@ test("once brought back, the pick of „Zapal — ognisko” in the editing of t
     await openRule(game, 1);
     await pickAction(game, LIGHT);
     const frame = frameOf(game.root, "campfire");
-    assert.ok(frame, "hint 7 stands in the window");
+    assert.ok(frame, "hint 7 stands in the editing");
     assert.ok(
-      windowOf(game.root).contains(frame),
-      "the frame stands inside the window",
+      editingOf(game.root).contains(frame),
+      "the frame stands inside the editing",
+    );
+    assert.deepEqual(
+      columnIdsOn(game.root),
+      [],
+      "no frame of the column stands beside it: the second place is the only one",
     );
     assert.equal(
       frame.parentElement.previousElementSibling,
@@ -762,7 +848,7 @@ for (const [label, kind] of [
       );
       const frame = frameOf(game.root, "campfire");
       assert.ok(frame, "hint 7 stands");
-      assert.ok(windowOf(game.root).contains(frame), "inside the window");
+      assert.ok(editingOf(game.root).contains(frame), "inside the window");
     });
   });
 }
@@ -824,7 +910,7 @@ for (const mode of ["run", "programs"]) {
         );
 
         const from = game.calls.length;
-        const panel = windowOf(game.root);
+        const panel = editingOf(game.root);
         if (close === "✕") await click(buttonNamed(panel, "← Program"));
         else if (close === "Escape")
           await key(panel.querySelector("button"), "Escape");
@@ -845,10 +931,11 @@ for (const mode of ["run", "programs"]) {
 }
 
 // decision: D-482 "A hint the player brings back returns at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, and the hint on the campfire, whose band of discovery does not come a second time, once brought back also stands in the window of a program rule at an action of crafting, lighting or feeding the campfire."
-// Catches the moment ended by a window that moves to another rule, a hint that goes with the old window
-// when the next window opens, and a tracker told of an end at that move.
+// Another rule opens only once the editing of this one has closed (D-288), so no editing moves to another
+// rule. Catches the moment of hint 7 left lasting by the close that lets the other rule open, and a frame
+// of hint 7 or a beginning told for the editing of the other rule, which no pick of the player began.
 for (const mode of ["run", "programs"]) {
-  test(`a window moving to another rule ends nothing of hint 7 (${mode})`, async () => {
+  test(`the editing of another rule opens after the close that ended hint 7, with no frame of it and no beginning told (${mode})`, async () => {
     await withPage(async (page) => {
       const start = restoreHints(
         mode === "run"
@@ -859,17 +946,30 @@ for (const mode of ["run", "programs"]) {
       await openRule(game, 1);
       await pickAction(game, LIGHT);
       assert.ok(frameOf(game.root, "campfire"), "precondition: hint 7 stands");
+      assert.equal(
+        rowOf(game.root, 2),
+        null,
+        "precondition: no row of the other rule stands to open it from",
+      );
 
       const from = game.calls.length;
-      await openRule(game, 2);
-      assert.ok(
-        frameOf(game.root, "campfire"),
-        "hint 7 stands in the window of the other rule",
-      );
+      await closeEditing(game);
       assert.equal(
         told(game, "ended", "campfire", from),
+        true,
+        "the close ends hint 7",
+      );
+      await openRule(game, 2);
+      assert.ok(editingOf(game.root), "the editing of the other rule stands");
+      assert.equal(
+        frameOf(game.root, "campfire"),
+        null,
+        "no frame of hint 7 in the editing of the other rule",
+      );
+      assert.equal(
+        told(game, "began", "campfire", from),
         false,
-        "the tracker is not told of an end at the move",
+        "no beginning told for it",
       );
     });
   });
@@ -886,7 +986,7 @@ test("a window opened on a rule that already holds „Zapal — ognisko” is no
       "run",
     );
     await openRule(game, 1);
-    assert.ok(windowOf(game.root), "precondition: the window stands");
+    assert.ok(editingOf(game.root), "precondition: the window stands");
     assert.equal(
       frameOf(game.root, "campfire"),
       null,
@@ -930,19 +1030,14 @@ test("hint 7 begun in a window of a rule on the screen of a map run ends when th
   });
 });
 
-/**
- * Gives the boxes of a layout in which the frames of the stack lie over the rows of rules, and a
- * window of a rule stands below both, over neither.
- */
+/** Gives the boxes of a layout in which the frames of the stack lie over the rows of rules. */
 function layRowsUnderFrames(window) {
   window.Element.prototype.getBoundingClientRect = function box() {
-    const [top, bottom] = this.closest(".rule-panel")
-      ? [100, 200]
-      : this.closest(".hint")
-        ? [10, 30]
-        : this.closest("[data-rule]")
-          ? [15, 25]
-          : [0, 0];
+    const [top, bottom] = this.closest(".hint")
+      ? [10, 30]
+      : this.closest("[data-rule]")
+        ? [15, 25]
+        : [0, 0];
     return {
       top,
       bottom,
@@ -963,10 +1058,12 @@ const framesDrawn = (window) =>
       ),
   );
 
-// Catches a window of a rule that gives back the reach of a row a frame holds out of reach, as it stands
-// or as it closes, and the focus given to that row, from which it falls to the page.
-for (const close of ["✕", "Escape", "deletion"]) {
-  test(`a window closed by ${close} onto a row under a frame leaves the row out of reach and gives the focus to the frame's „✕”`, async () => {
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches an editing that leaves a frame of the column standing while it stands, which no row stands
+// under, one that gives the row back in reach under a frame as it closes, and the focus given to that
+// row, from which it falls to the page.
+for (const close of ["Gotowe", "✕", "Escape", "deletion"]) {
+  test(`the editing closed by ${close} brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕”`, async () => {
     await withPage(async (page) => {
       layRowsUnderFrames(page.window);
       const game = await wiredPanel(
@@ -975,25 +1072,28 @@ for (const close of ["✕", "Escape", "deletion"]) {
         "run",
       );
       await click(buttonNamed(game.root, "+ reguła"));
+      const panel = editingOf(game.root);
+      assert.ok(panel, "precondition: the editing stands");
       assert.equal(
-        rowOf(game.root, 1).hasAttribute("inert"),
-        true,
-        "the row under the frames is out of reach while the window stands",
+        rowOf(game.root, 1),
+        null,
+        "no row stands under a frame while the editing stands",
       );
-      const panel = windowOf(game.root);
-      if (close === "✕") await click(buttonNamed(panel, "← Program"));
+      assert.deepEqual(framesOn(game.root), [], "no frame stands either");
+      if (close === "Gotowe") await click(buttonNamed(panel, "Gotowe"));
+      else if (close === "✕") await click(buttonNamed(panel, "← Program"));
       else if (close === "Escape")
         await key(panel.querySelector("button"), "Escape");
       else await click(buttonNamed(panel, "Usuń regułę"));
       assert.equal(
-        windowOf(game.root),
+        editingOf(game.root),
         null,
-        "precondition: the window closed",
+        "precondition: the editing closed",
       );
       assert.equal(
         rowOf(game.root, 1).hasAttribute("inert"),
         true,
-        "the row stays out of reach once the window closes",
+        "the row under the frame is out of reach once the list is back",
       );
       assert.equal(
         game.root.ownerDocument.activeElement ===
@@ -1006,27 +1106,77 @@ for (const close of ["✕", "Escape", "deletion"]) {
 }
 
 // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
-// Catches a frame told as stood by the drawing the edit of „+ reguła” makes before its window opens,
-// though the window covers it whole from the same act, and a frame never told once the window is gone.
-test("a frame that the window of „+ reguła” covers whole from the act that drew it is not told as stood, and is told once the window closes", async () => {
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches a frame told as stood by the drawing the edit of „+ reguła” makes before its editing opens, or
+// while the editing stands, though no frame stood, and a frame never told once the list is back.
+test("hint 8, begun by the edit of „+ reguła”, is not told as stood while its editing stands, and is told once the list is back", async () => {
   await withPage(async (page) => {
     layOut(page.window);
     const game = await wiredPanel(page, freshRun(), "run");
     await click(buttonNamed(game.root, "+ reguła"));
     await framesDrawn(page.window);
-    assert.ok(frameOf(game.root, "copyChange"), "precondition: hint 8 stands");
+    assert.ok(editingOf(game.root), "precondition: the editing stands");
+    assert.equal(
+      frameOf(game.root, "copyChange"),
+      null,
+      "no frame of hint 8 stands",
+    );
     assert.equal(
       told(game, "stood", "copyChange"),
       false,
-      "a frame covered whole has not stood",
+      "what never stood is not counted as shown",
     );
-    await click(buttonNamed(windowOf(game.root), "← Program"));
+    await click(buttonNamed(editingOf(game.root), "← Program"));
     await framesDrawn(page.window);
+    assert.ok(frameOf(game.root, "copyChange"), "the list is back with it");
     assert.equal(
       told(game, "stood", "copyChange"),
       true,
-      "uncovered, it has stood",
+      "once standing, it has stood",
     );
+  });
+});
+
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches a hint whose moment came and went during the editing counted as shown though it never stood,
+// one standing after the list is back when its moment is over, and a hint of a discovery that does not
+// come back at the next discovery.
+test("the band of a discovery that ends while the editing stands leaves hints 4 and 7 neither standing nor counted as shown once the list is back, and hint 4 stands and counts at the next discovery", async () => {
+  await withPage(async (page) => {
+    layOut(page.window);
+    const game = await wiredPanel(
+      page,
+      withCampfireBand(send(gameWithRule(), SENT, REAL_MS).state),
+      "run",
+    );
+    await openRule(game, 1);
+    await framesDrawn(page.window);
+    assert.deepEqual(
+      columnIdsOn(game.root),
+      [],
+      "precondition: no hint of the column stands while the editing does",
+    );
+    await game.change({
+      state: { ...game.state, discovery: null },
+      events: [],
+    });
+    await closeEditing(game);
+    await framesDrawn(page.window);
+    assert.deepEqual(
+      idsOn(game.root),
+      [],
+      "the moments are over: none stands once the list is back",
+    );
+    for (const id of ["discovery", "campfire"])
+      assert.equal(told(game, "stood", id), false, `${id} counts as shown`);
+
+    await game.change({
+      state: withCampfireBand(game.state),
+      events: [],
+    });
+    await framesDrawn(page.window);
+    assert.ok(frameOf(game.root, "discovery"), "hint 4 stands at the next one");
+    assert.equal(told(game, "stood", "discovery"), true, "and counts");
   });
 });
 
@@ -1083,7 +1233,7 @@ test("a window of the other screen neither shows hint 7 begun on the screen of a
       "no frame of hint 7 in the window of Programy",
     );
     const from = game.calls.length;
-    await click(buttonNamed(windowOf(game.onPrograms.root), "← Program"));
+    await click(buttonNamed(editingOf(game.onPrograms.root), "← Program"));
     assert.equal(
       told(game, "ended", "campfire", from),
       false,
@@ -1215,6 +1365,262 @@ for (const { way, start, press, covered } of [
         true,
         "the focus stands on the „✕” of the frame over it",
       );
+    });
+  });
+}
+
+// --- the editing in the area of the program of the screen of a map run ------------------------
+
+/** A page area of the phone layout, as a phone held upright gives it, and one of the computer layout. */
+const PHONE = 360;
+const COMPUTER = 1300;
+const STICK_BELOW = { kind: "itemBelow", item: "stick", value: 8 };
+const STICK_ROW = "Zapas poniżej 8 szt. · Patyk";
+
+/** Whether an element and every ancestor up to the page's body are shown. */
+function shown(element) {
+  for (let node = element; node; node = node.parentElement) {
+    if (node.hidden) return false;
+    if (node === element.ownerDocument.body) return true;
+  }
+  return false;
+}
+
+/**
+ * The screen of a map run built as the game view builds it, in a page area `width` px wide, with
+ * the program panel and the tracker of the hints among its controls: each control of the panel a
+ * real simulation call whose result the screen is given, and the state of the screen Przejście real.
+ */
+async function screenOver({ root, window }, start, width) {
+  Object.defineProperty(window, "innerWidth", {
+    value: width,
+    configurable: true,
+  });
+  const game = {
+    acts: [],
+    calls: [],
+    state: start,
+    chronicle: createChronicle(start),
+    apply(result) {
+      game.chronicle.record(result, game.state);
+      game.state = result.state;
+      game.screen.update(game.state, game.state.run, result.events);
+    },
+  };
+  game.screenState = createRunScreenState({
+    game: { get: () => game.state, halted: () => false },
+    reducedMotion: () => false,
+  });
+  const hints = recordedTracker(game);
+  const noop = () => undefined;
+  const controls = {
+    togglePause: noop,
+    setPace: noop,
+    restart: noop,
+    end: noop,
+    saveAndEnd: noop,
+    discardAndEnd: noop,
+    back: noop,
+    openWindow: () => game.screenState.openWindow(),
+    closeWindow: () => game.screenState.closeWindow(),
+    openMap: noop,
+    effectEnded: noop,
+    hints,
+  };
+  game.panel = createProgramPanel(
+    { ...controlsOver(game), hints },
+    "run",
+    undefined,
+    { state: game.screenState, answers: controls },
+  );
+  game.screen = await inAct(() =>
+    createRunScreen(
+      game.panel,
+      controls,
+      game.chronicle,
+      game.screenState,
+      createPageLayout(),
+    ),
+  );
+  root.append(game.screen.element);
+  await inAct(() => game.screen.update(game.state, game.state.run, []));
+  game.element = game.screen.element;
+  game.program = game.element.querySelector(".program-panel");
+  return game;
+}
+
+/** The tab button named `name`, its counter aside. */
+function tabNamed(screen, name) {
+  const tab = [...screen.querySelectorAll(".tabs button")].find(
+    (button) => button.firstChild.textContent === name,
+  );
+  assert.ok(tab, `the tab ${name} stands`);
+  return tab;
+}
+
+/** A paused manual map run of Ala's program 1, which holds the one rule „Zapas poniżej 8 szt. → Eksploruj”. */
+function pausedRunWithStickRule() {
+  const program = {
+    groups: [
+      {
+        id: 1,
+        name: "Program",
+        condition: { kind: "always" },
+        rules: [{ id: 1, condition: STICK_BELOW, action: { kind: "explore" } }],
+      },
+    ],
+    tripPlan: { take: [], bring: [] },
+    nextGroupId: 2,
+    nextRuleId: 2,
+  };
+  const programmed = setProgram(
+    withEdgeSolved(newKnowingGame()),
+    program,
+  ).state;
+  const sent = send(createCharacter(programmed, "Ala").state, SENT, REAL_MS);
+  return setPaused(sent.state, true).state;
+}
+
+/** The game stopped at the first chill, game minute 84, with its band of a discovery. */
+function firstChill() {
+  const sent = send(
+    createCharacter(withEdgeSolved(newGame()), "Ala").state,
+    SENT,
+    REAL_MS,
+  );
+  const state = advanceMinutes(sent.state, 100).state;
+  assert.equal(state.run.minute, 84, "precondition: the first chill");
+  assert.ok(state.discovery, "precondition: a discovery stands");
+  return state;
+}
+
+/** The map run of `state` ended in a completion in its game minute 480, its map solved. */
+const completedRun = (state) => ({
+  ...state,
+  paused: false,
+  solvedMaps: [...state.solvedMaps, state.run.mapId],
+  run: { ...state.run, minute: 480, completion: { minute: 480 } },
+});
+
+/**
+ * Opens the editing of rule 1 of the screen `game`, opens the pick of its condition and types 35 into
+ * its number without confirming it; gives the editing, the row of the condition and the number.
+ */
+async function openEditingWithPick(game) {
+  await click(rowOf(game.program, 1).querySelector(".rule-condition"));
+  const editing = editingOf(game.program);
+  assert.ok(editing, "precondition: the editing stands");
+  const row = buttonNamed(editing, STICK_ROW);
+  await click(row);
+  assert.equal(
+    row.getAttribute("aria-pressed"),
+    "true",
+    "precondition: the pick of the condition is open",
+  );
+  const number = editing.querySelector('input[type="number"]');
+  assert.ok(number, "precondition: the number stands in the pick");
+  await typeInto(number, "35");
+  return { editing, row, number };
+}
+
+// decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+// Catches the editing standing over the tab „Kronika”, the editing standing beside the list in the tab
+// „Program”, and a change of tab that builds the editing anew or closes it, which loses its pick and
+// its typed text.
+test("in the phone layout the editing stands in the tab „Program” in place of the list, and a change of tab and back leaves it open as it was, with its pick open and its typed text", async () => {
+  await withPage(async (page) => {
+    const game = await screenOver(page, pausedRunWithStickRule(), PHONE);
+    const { editing, row, number } = await openEditingWithPick(game);
+    assert.ok(shown(editing), "the editing is seen in the tab „Program”");
+    assert.equal(listStands(game.program), false, "in place of the list");
+
+    await click(tabNamed(game.element, "Kronika"));
+    assert.equal(shown(editing), false, "out of sight under „Kronika”");
+    assert.ok(editing.isConnected, "but in the page");
+
+    await click(tabNamed(game.element, "Program"));
+    assert.ok(shown(editing), "seen again under „Program”");
+    assert.ok(editingOf(game.program) === editing, "the same editing");
+    assert.equal(listStands(game.program), false, "still in place of the list");
+    assert.equal(row.getAttribute("aria-pressed"), "true", "its pick is open");
+    assert.equal(number.value, "35", "its typed text stands");
+  });
+});
+
+// decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked, and „Zakończ” with the question of D-173 and a click on „Teraz” or „Potem” that names a rule (D-336) pick „Program” first, so that the question and the rule the click scrolls to stand in sight."
+// decision: D-517 "While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171)."
+// Catches the band of a discovery drawn under the editing or taking it away, and the hints of the
+// column standing over the editing while the band does.
+for (const [layout, width] of [
+  ["phone", PHONE],
+  ["computer", COMPUTER],
+]) {
+  test(`the band of a discovery stands over the column of the program and the editing under it stays open, with no hint of the column standing, and the hints stand once the list is back (${layout})`, async () => {
+    await withPage(async (page) => {
+      const game = await screenOver(page, firstChill(), width);
+      const band = game.element.querySelector(".discovery-band");
+      assert.ok(band && shown(band), "precondition: the band stands");
+
+      await click(buttonNamed(game.program, "+ reguła"));
+      const editing = editingOf(game.program);
+      assert.ok(editing, "the editing of the new rule stands");
+      assert.ok(shown(band), "the band stands on");
+      assert.ok(
+        band.compareDocumentPosition(game.program) &
+          page.window.Node.DOCUMENT_POSITION_FOLLOWING,
+        "the band stands over the column of the program",
+      );
+      assert.ok(shown(editing), "the editing stands seen under it");
+      assert.equal(listStands(game.program), false, "in place of the list");
+      assert.deepEqual(
+        columnIdsOn(game.program),
+        [],
+        "no hint of the column stands over the editing",
+      );
+
+      await click(buttonNamed(editing, "Gotowe"));
+      assert.ok(
+        idsOn(game.program).includes("discovery"),
+        "the hint of the discovery stands once the list is back",
+      );
+    });
+  });
+}
+
+// decision: D-311 "The editing of a rule or a rule group belongs to the area of the program: it is not seen while the end-of-run window stands and stands again as it was once that window closes, and it closes when the question „Zapisać, odrzucić, wrócić?” of D-173 appears, so that the question is seen and takes the focus."
+// Catches the editing left in sight over the window of the end, and one that closes, or comes back
+// built anew without its pick and its typed text, when the window closes.
+for (const [layout, width] of [
+  ["phone", PHONE],
+  ["computer", COMPUTER],
+]) {
+  test(`the editing is not seen while the window of the end of the map run stands, and stands again as it was once that window closes (${layout})`, async () => {
+    await withPage(async (page) => {
+      const game = await screenOver(
+        page,
+        completedRun(pausedRunWithStickRule()),
+        width,
+      );
+      const { editing, row, number } = await openEditingWithPick(game);
+      assert.ok(shown(editing), "precondition: the editing is seen");
+
+      await inAct(() => game.screenState.entered());
+      assert.ok(
+        game.element.querySelector(".end-window"),
+        "precondition: the window of the end stands",
+      );
+      assert.equal(shown(editing), false, "the editing is not seen");
+
+      await inAct(() => game.screenState.closeWindow());
+      assert.ok(shown(editing), "the editing is seen again");
+      assert.ok(editingOf(game.program) === editing, "the same editing");
+      assert.equal(listStands(game.program), false, "in place of the list");
+      assert.equal(
+        row.getAttribute("aria-pressed"),
+        "true",
+        "its pick is open",
+      );
+      assert.equal(number.value, "35", "its typed text stands");
     });
   });
 }
