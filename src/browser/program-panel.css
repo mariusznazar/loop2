@@ -407,23 +407,10 @@
 }
 
 /*
- * The plaques „teraz” and „potem” of a row (D-334, D-335) as pills at the right of the row, over the
- * minutes and the count: the data of a row that carries one stands in two columns, the plaques across
- * both and at the right. The word and the frame take one colour, the frame as thick as every frame.
+ * The plaques „teraz” and „potem” of a row (D-334, D-335) as pills; where they stand in the row, the
+ * rules after those of the sentence below say. The word and the frame take one colour, the frame as thick
+ * as every frame.
  */
-.rule-meta:has(> .rule-plaques) {
-  display: inline-grid;
-  grid-template-columns: auto auto;
-  justify-content: end;
-}
-
-.rule-plaques {
-  grid-column: 1 / -1;
-  justify-self: end;
-  display: inline-flex;
-  gap: var(--space-xs);
-}
-
 .rule-plaque {
   padding: var(--rule-plaque-padding-block) var(--rule-plaque-padding-inline);
   border-width: var(--frame-width);
@@ -468,6 +455,36 @@
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
+}
+
+/*
+ * The plaques of a row stand at the right of the row, on the line of its first condition, over the line
+ * of the action with its minutes and its count, as the mock-up draws them (`przejscie.html` lines 108 and
+ * 116–118): the sentence of a row that carries one stands in two columns, its lines in the first and the
+ * plaques at the right of the second, the line of the action under both. Out of the line of the action, a
+ * wrap of that line with its data never takes them under the action at the left of the row.
+ */
+.rule-sentence.carries-plaques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-s);
+  align-items: baseline;
+}
+
+.rule-sentence.carries-plaques > .rule-condition {
+  grid-column: 1;
+}
+
+.rule-sentence.carries-plaques > .rule-line {
+  grid-column: 1 / -1;
+}
+
+.rule-plaques {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  gap: var(--space-xs);
 }
 
 .rule-line {

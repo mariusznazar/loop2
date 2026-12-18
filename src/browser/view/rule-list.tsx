@@ -338,20 +338,30 @@ function ConditionLines({ condition }: { condition: JoinedCondition }) {
  * 8 szt. · Patyk → Zbierz — Patyk” on one, because at a page area 360 px wide such a line broke after
  * „→” and put the action under the condition from the left of its text anyway, so the phone layout gave
  * the two lines no taller a list, and the actions of every rule then read down one column. `action` is
- * the action with what stands after it: its reason, time and count.
+ * the action with what stands after it: its reason, time and count. `plaques`, where the row carries
+ * „teraz” or „potem”, stand between the condition and the line of the action, and the stylesheet puts
+ * them at the right of the condition's first line, so a wrap of the line of the action, with its data,
+ * never takes them under the action (D-334, D-335).
  */
 function RuleLines({
   condition,
+  plaques,
   action,
 }: {
   condition: JoinedCondition;
+  plaques: ReactNode;
   action: ReactNode;
 }) {
   return (
-    <span className="rule-sentence">
+    <span
+      className={
+        plaques === null ? "rule-sentence" : "rule-sentence carries-plaques"
+      }
+    >
       <span className="rule-condition">
         <ConditionLines condition={condition} />
       </span>
+      {plaques}
       <span className="rule-line">
         <span className="rule-line-cell rule-arrow">→</span>
         <span className="rule-line-text rule-line-flow">{action}</span>
@@ -434,6 +444,20 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
           <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
           <RuleLines
             condition={each.condition}
+            plaques={
+              plaqueWords.length === 0 ? null : (
+                <span className="rule-plaques">
+                  {plaqueWords.map((word) => (
+                    <span
+                      className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
+                      key={word}
+                    >
+                      {word}
+                    </span>
+                  ))}
+                </span>
+              )
+            }
             action={
               <>
                 <span className="rule-action">
@@ -451,22 +475,8 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
                 {judged?.reason == null ? null : (
                   <span className="rule-reason">{judged.reason}</span>
                 )}
-                {time === null &&
-                counts === null &&
-                plaqueWords.length === 0 ? null : (
+                {time === null && counts === null ? null : (
                   <span className="rule-meta">
-                    {plaqueWords.length === 0 ? null : (
-                      <span className="rule-plaques">
-                        {plaqueWords.map((word) => (
-                          <span
-                            className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
-                            key={word}
-                          >
-                            {word}
-                          </span>
-                        ))}
-                      </span>
-                    )}
                     {time === null ? null : (
                       <span className="rule-time">{time}</span>
                     )}

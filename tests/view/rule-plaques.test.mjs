@@ -1,7 +1,7 @@
 // The plaques „teraz” and „potem” at the rows of the program of a map run (D-334, D-335), on jsdom
 // through tests/view/page-document.mjs: which row carries which plaque, that one row carries both in
-// the order of the rows „Teraz” and „Potem”, that a folded group draws none, and where no plaque
-// stands at all. The look of a plaque, its colour, frame and size, is the stylesheet's, which jsdom
+// the order of the rows „Teraz” and „Potem”, the place of the plaques in the sentence of their row, that a
+// folded group draws none, and where no plaque stands at all. The look of a plaque, its colour, frame and size, is the stylesheet's, which jsdom
 // does not judge (D-88). Every comparison is of plain data (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -133,6 +133,40 @@ test("a rule that both rows name carries both plaques, „teraz” before „pot
       "potem",
       "the plaques stand side by side in one line, „teraz” first",
     );
+  });
+});
+
+// Catches the plaques put back into the line of the action with its minutes and count, where a row whose
+// data wraps drops them onto a line of their own under the action, at the left of the row; and the mark
+// the stylesheet sets the column of the plaques by left off the sentence that carries them, or put on one
+// that carries none.
+test("the plaques stand in the sentence of their row after its condition and before the line of its action, which holds the minutes and the count and no plaque", async () => {
+  await withPage(async (page) => {
+    const game = await wired(
+      page,
+      sentWith(group(1, ALWAYS, [EAT, WANDER, EXPLORE])),
+    );
+    const plaques = rowOf(game.root, 8).querySelector(".rule-plaques");
+    assert.ok(plaques, "precondition: the row carries its plaques");
+    const sentence = plaques.parentElement;
+    assert.ok(sentence.classList.contains("rule-sentence"));
+    assert.ok(sentence.classList.contains("carries-plaques"));
+    assert.ok(
+      plaques.previousElementSibling.classList.contains("rule-condition"),
+    );
+    const actionLine = plaques.nextElementSibling;
+    assert.ok(
+      actionLine.querySelector(".rule-action"),
+      "the line of the action",
+    );
+    assert.ok(
+      actionLine.querySelector(".rule-meta"),
+      "the minutes stand there",
+    );
+    assert.equal(actionLine.querySelector(".rule-plaque"), null);
+    const bare = rowOf(game.root, 7).querySelector(".rule-sentence");
+    assert.equal(bare.querySelector(".rule-plaque"), null, "precondition");
+    assert.ok(!bare.classList.contains("carries-plaques"));
   });
 });
 
