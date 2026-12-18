@@ -1060,6 +1060,12 @@
  * picture is drawn with sharp pixels. The strip of a region whose every map is a padlock lies under the
  * darker layer; its padlocks and their conditions keep their full colours and the strip takes no
  * opacity, which would take the padlocks below the threshold of D-42 on their circles (D-149).
+ *
+ * The lower part of every picture lies under one more dark layer, the `::after` of the picture, as high as
+ * the token says and darkest at its foot: the names under the circles and the conditions under the
+ * padlocks stand on it, since no check measures the picture under a label and a light picture left a
+ * condition in `text-label` faint (D-272, D-42). The layer is a part of the picture, so the filter above
+ * darkens it too and nothing over the picture, circles and labels included, is darkened by it.
  */
 .region-picture {
   position: absolute;
@@ -1072,6 +1078,16 @@
 
 .region.locked-all .region-picture {
   filter: brightness(var(--realm-picture-brightness-locked));
+}
+
+.region-picture::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--realm-strip-shade-height);
+  background-image: linear-gradient(transparent, var(--realm-strip-shade) 50%);
 }
 
 /* The dashed path through the centres of the circles; the drawing is as high as the track and wider by the path's own width. */
