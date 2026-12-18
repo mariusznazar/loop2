@@ -1269,7 +1269,7 @@ tekstu, przy którym stoi.
 - **Good:** Paski kart wiersza ciała w `calc(var(--bar-width) * 3)` z promieniem połowy tej grubości.
 - **Bad:** Pasek „Na co poszedł czas” wysoki na `--space-s`; pasek najdłuższej passy w klasie innej niż pasek wymagania w nagłówku.
 
-Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości. Powód: jeden token trzyma stosunki pasków — pasek wprawy i nad głową dwa razy grubsze od paska w nagłówku (D-513), „Teraz” cieńszy, jak rysuje makieta.
+Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości; u paska wprawy drzewa jest to token `--radius-tree-bar`, 3 px, który zmiany `--bar-width` nie rusza. Powód: jeden token trzyma stosunki pasków — pasek wprawy i nad głową dwa razy grubsze od paska w nagłówku (D-513), „Teraz” cieńszy, jak rysuje makieta.
 
 ### A name typed by the player breaks in its row
 
