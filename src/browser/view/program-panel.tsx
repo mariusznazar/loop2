@@ -13,7 +13,7 @@
  * the hints of the tutorial (D-482), the screen of a map run draws the stack of the hints of the
  * column of the program right under the copy's section, under a window of a rule or of a rule group
  * where one stands, and tells the tracker which stood and which the player closed; on either screen
- * the window of a rule holds the hint of its second place (`rule-window.tsx`), and a window closed
+ * the window of a rule holds the hint of its second place (`rule-editing.tsx`), and a window closed
  * onto a row under a frame gives the focus to the frame's „✕”. The panel asks the game for every
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
@@ -58,10 +58,10 @@ import {
 import { RuleListView } from "./rule-list.js";
 import { RulePanelView } from "./rule-panel.js";
 import {
-  endRunWindowHints,
-  useWindowHint,
-  type WindowHintTracker,
-} from "./rule-window.js";
+  endRunEditingHints,
+  useEditingHint,
+  type EditingHintTracker,
+} from "./rule-editing.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
@@ -106,7 +106,7 @@ export type ProgramPanelControls = {
 };
 
 /** What the panel asks of the tracker of the hints. */
-type PanelHints = WindowHintTracker;
+type PanelHints = EditingHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
@@ -321,10 +321,10 @@ function columnHints(standing: readonly StandingHint[]): HintId[] {
 }
 
 /**
- * The window of a rule or of a rule group standing among the elements of `area`, or null: read after
- * each drawing of the panel, since the rule list moves the window into its place only then.
+ * The editing of a rule or of a rule group standing among the elements of `area`, or null: read after
+ * each drawing of the panel, since the rule list moves the editing into its place only then.
  */
-function useStandingWindow(
+function useStandingEditing(
   area: RefObject<HTMLElement | null>,
 ): HTMLElement | null {
   const [standing, setStanding] = useState<HTMLElement | null>(null);
@@ -400,7 +400,7 @@ export function ProgramPanelView({
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const editing = useRef<HTMLDivElement>(null);
-  const standingWindow = useStandingWindow(editing);
+  const standingEditing = useStandingEditing(editing);
   const run = state.run;
   const content = shownContent(state, shown);
   const { followed, openRule, closeRule } = useOpenRule({
@@ -441,7 +441,7 @@ export function ProgramPanelView({
       list.current?.focus();
   }
 
-  const windowHint = useWindowHint(
+  const editingHint = useEditingHint(
     hints,
     mode === "run",
     state,
@@ -465,7 +465,7 @@ export function ProgramPanelView({
         copy={copyShown}
         onCommit={actions.edit}
         onClose={closeRule}
-        hint={windowHint}
+        hint={editingHint}
         descriptions={descriptions}
       />
     ) : null;
@@ -484,7 +484,7 @@ export function ProgramPanelView({
             tracker={hints}
             // The stack stands under the copy's heading, so a saved program shown has none.
             ids={copyShown ? columnHints(columnStanding) : []}
-            over={standingWindow}
+            over={standingEditing}
           />
         }
         naming={naming}
@@ -647,7 +647,7 @@ export function createProgramPanel(
         (events.some((event) => event.kind === "mapRunEnded") ||
           (next.run !== null && mapRunEnded(next.run)))
       )
-        endRunWindowHints(controls.hints);
+        endRunEditingHints(controls.hints);
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };

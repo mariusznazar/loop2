@@ -3,7 +3,7 @@
  * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The rule list seats it directly under the
  * row or header it changes, in the column, over no row (`program-panel.css`); the parts that frame it
  * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
- * sections, its bottom and its hint of the tutorial — are those of `rule-window.tsx`. Where the page
+ * sections, its bottom and its hint of the tutorial — are those of `rule-editing.tsx`. Where the page
  * gives it that hint (`hint`, D-482), the editing draws its frame right under the bar and tells it
  * each pick of an action. The panel
  * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
@@ -86,8 +86,8 @@ import {
   editingCrumb,
   ruleAsSentence,
   useDescribed,
-  type WindowHint,
-} from "./rule-window.js";
+  type EditingHint,
+} from "./rule-editing.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -368,7 +368,7 @@ function usePendingFocus(
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
-    hint?: WindowHint;
+    hint?: EditingHint;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the window read; left out, its cells show no description.

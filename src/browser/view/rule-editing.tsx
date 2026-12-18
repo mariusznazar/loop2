@@ -253,13 +253,16 @@ export function RuleEditingBottom({
 }
 
 /** What an editing of a rule asks of the tracker of the hints. */
-export type WindowHintTracker = Pick<
+export type EditingHintTracker = Pick<
   HintTracker,
   "subscribe" | "standing" | "stood" | "closed" | "began" | "begunIn" | "ended"
 >;
 
 /** What an editing of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
-export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
+export type EditingHint = {
+  frame: ReactNode;
+  picked: (action: string) => void;
+};
 
 /**
  * Ends each moment that lasts in a window `which` takes, in a microtask, so outside any drawing,
@@ -267,7 +270,7 @@ export type WindowHint = { frame: ReactNode; picked: (action: string) => void };
  * memory of the page for both panels, holds the window each moment began in.
  */
 function endHeld(
-  tracker: WindowHintTracker,
+  tracker: EditingHintTracker,
   which: (window: HintWindow) => boolean,
 ): void {
   if (tracker.begunIn(which).length === 0) return;
@@ -276,8 +279,8 @@ function endHeld(
   });
 }
 
-/** Ends the moments begun in a window on the screen of a map run, at the end of that map run. */
-export function endRunWindowHints(tracker: WindowHintTracker): void {
+/** Ends the moments begun in an editing on the screen of a map run, at the end of that map run. */
+export function endRunEditingHints(tracker: EditingHintTracker): void {
   endHeld(tracker, (window) => window.run);
 }
 
@@ -288,12 +291,12 @@ const IDS = Object.keys(HINTS) as HintId[];
  * it, and it ends once no editing of a rule stands in the panel. On the screen of a map run it
  * neither begins nor stands once the map run has ended.
  */
-export function useWindowHint(
-  tracker: WindowHintTracker | undefined,
+export function useEditingHint(
+  tracker: EditingHintTracker | undefined,
   run: boolean,
   state: GameState,
   stands: boolean,
-): WindowHint | undefined {
+): EditingHint | undefined {
   const [panel] = useState(() => ({}));
   const runOver = run && (state.run === null || mapRunEnded(state.run));
   const inWindows = useStandingHints(tracker, {

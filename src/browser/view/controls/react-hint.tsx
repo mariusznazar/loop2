@@ -267,7 +267,7 @@ function useFocusKept(): (
  * Reads the stack again, by `measure`, whenever the size of its area, of its screen, of one of its
  * frames or of the window `over` changes with no drawing of the stack: a screen comes to be shown,
  * the page changes its width, a part under a frame grows. A change is read in the next frame, never in the watch's own
- * callback, as `useCoverBelow` in rule-window.tsx does.
+ * callback, which only asks the page for that frame (`useNextFrame` does the same for the count).
  */
 function useWatchedSizes(
   place: RefObject<HTMLDivElement | null>,

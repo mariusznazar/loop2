@@ -32,7 +32,7 @@ import {
   type ShownProgram,
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
-import { useDescribed } from "./rule-window.js";
+import { useDescribed } from "./rule-editing.js";
 
 /** What the copy's position reads after the program's name while the copy has unsaved changes. */
 const UNSAVED_MARK = " — niezapisane zmiany";
