@@ -15,20 +15,21 @@ bez odstępstw zgodnie z D-38.
 | ----------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
 | `page` | background | Tu jest gra. | `text` | D-40 · D-513 |
 | `panel` | background | To osobny, wydzielony blok, także taki, który leży nad ekranem. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 · D-509 |
-| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 |
+| `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale, jak plakietka przedmiotu; stoi też jako tor paska „Teraz”. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 · D-334 · D-501 |
 | `rule-winning`    | background | Ta reguła programu wygrywa teraz.                                                                                                                                                                                                                                                                                                                                            | `text`     | D-40     |
 | `rule-running`    | background | Czynność tej reguły programu trwa teraz.                                                                                                                                                                                                                                                                                                                                     | `text`     | D-40     |
 | `divider`         | other      | Tu kończy się jedna sekcja, a zaczyna następna; stoi też jako ramka pasa krainy i kółka kłódki, mapy jeszcze nieotwartej, na ekranie Mapy.                                                                                                                                                                                                                                  | —          | D-40 · D-149 |
 | `control-border`  | other      | To da się kliknąć albo wpisać, także kafelek postaci w karcie „Wyślij na wyprawę” na swoim stałym tle `highlight` i pierścień jego znaczka wyboru.                                                                                                                                                                                                                           | —          | D-40     |
 | `accent`          | other      | Tu działa gracz albo gra prowadzi tu jego wzrok: wypełnienie głównego przycisku, także „Wejdź jako {imię} →” i „Wejdź →”, i toru włączonego przełącznika ustawienia, tekst i ramka akcji sekcji, także „Oceń na 12 ziarnach” i „Puść w pętlę”, licznik pod nazwą zakładki, który zaprasza do działania, jak „{n} czeka” pod „Krainy”, linia pod wybraną zakładką i pod bieżącą pozycją paska menu, belka po lewej nagłówka sekcji, ramka albo belka tego, czego szczegóły stoją otwarte obok listy albo nad nią, ramka każdego bloku, który leży nad ekranem na `panel`, i, na ekranie Mapy, ramka i ikona albo „●” kółka mapy, która czeka, ramka karty „Wyślij na wyprawę”, kropka znaczka wyboru na kafelku wybranej postaci i linia u góry paska przypiętego do dołu ekranu w układzie telefonu. Jako tekst stoi na `page`, `panel` i `highlight`, a na obrazie tylko jako „● czeka” u dołu obrazu na górze strony mapy (D-272); poza tymi użyciami nie stoi nigdzie. | — | D-499 |
-| `on-accent`       | other      | Tekst głównego przycisku na jego wypełnieniu w `accent`; stoi też jako gałka włączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `accent`. | — | D-499 · D-40 · D-42 |
-| `selected`        | other      | To jest wartość wybrana w ustawieniu; w oknie reguły i oknie grupy także otwarty warunek, jego wybór i wybrana komórka; stoi też jako ramka włączonego przełącznika ustawienia i jako ramka wybranego kafelka postaci w karcie „Wyślij na wyprawę”. Zakładka, bieżąca pozycja paska menu i to, co stoi otwarte, biorą `accent`, nie tę rolę. | — | D-40 · D-499 |
+| `on-accent`       | other      | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`, z co najmniej 4,5:1; stoi też jako gałka włączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `accent`. | — | D-499 · D-40 · D-42 |
+| `selected`        | other      | To jest wartość wybrana w ustawieniu; w oknie reguły i oknie grupy także otwarty warunek, jego wybór i wybrana komórka; stoi też jako ramka włączonego przełącznika ustawienia, jako ramka wybranego kafelka postaci w karcie „Wyślij na wyprawę” i jako wypełnienie przycisku w mocy w przełączniku złączonych przycisków, na przykład tempa. Zakładka, bieżąca pozycja paska menu i to, co stoi otwarte, biorą `accent`, nie tę rolę. | — | D-40 · D-499 |
 | `condition-unmet` | other      | Warunek tej reguły programu albo grupy reguł nie jest spełniony; jest to pasek stanu, bez progu kontrastu.                                                                                                                                                                                                                                                                   | —          | D-40     |
-| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 |
+| `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-365 · D-512 · D-513 · D-43 · D-322 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
 | `text-secondary`  | text       | Opis, wyjaśnienie albo dopisek, także dopisek pod temperaturą i pod sytością w wierszu ciała, poza „marznie” i „głoduje”; stoi też jako nazwa niewybranej zakładki i niezaznaczonej pozycji paska menu oraz jako gałka i napis wyłączonego przełącznika ustawienia, choć gałka nie jest tekstem, z co najmniej 3:1 wobec toru w `text-disabled` (D-42). | — | D-40 · D-42 · D-276 · D-277 · D-447 |
 | `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-511 · D-276 · D-149 |
 | `text-disabled` | text | Tego teraz nie da się użyć. | — | D-40 · D-513 |
+| `running` | text | Ta czynność trwa teraz; stoi też jako wypełnienie paska „Teraz” i pasek biegnącej reguły. | — | D-334 · D-308 |
 | `positive` | text | To działa, jest w porządku albo jest teraz aktywne. | — | D-39 · D-510 · D-320 · D-133 · D-331 · D-447 · D-509 · D-246 |
 | `warning` | text | Uwaga: coś się nie wykona albo nie jest zapisane, także błędny wpis w polu. | — | D-39 · D-510 |
 | `danger` | text | Grozi utrata postaci, postępu albo danych. | — | D-39 · D-509 |
@@ -54,7 +55,7 @@ Where in code.
 
 ### Each role in its meaning
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513 · D-334 · D-308 · D-501
 - **Invariant:** none
 - **Good:** Komunikat o błędnym wpisie pod polem liczby napisany w `warning`.
 - **Bad:** Komunikat o błędnym wpisie w polu napisany w `danger`, bo wygląda groźniej.
@@ -67,7 +68,7 @@ zmiany plików `browser-view` czyta użyte role wobec ich decyzji.
 
 ### Every background with its text
 
-- **Decision:** D-38 · D-274 · D-499
+- **Decision:** D-38 · D-274 · D-499 · D-40 · D-42
 - **Invariant:** none
 - **Good:** Reguła panelu ustawia tło `var(--panel)` i kolor tekstu `var(--text)`, a reguła głównego przycisku tło `var(--accent)` i tekst `var(--on-accent)`.
 - **Bad:** Element dostaje tło `var(--highlight)`, a żadna jego reguła nie ustawia mu koloru tekstu z roli; wypełnienie `var(--accent)` z tekstem w `text-strong`.
@@ -79,17 +80,19 @@ chyba że ma już inną rolę tekstu. Element albo jego część z inną rolą t
 zachowuje ją na każdym z tych pięciu teł, bo każda rola rodzaju `text` stoi
 na wszystkich pięciu (D-39, D-40): przycisk niszczący ma tekst w `danger` także
 na `highlight` pod kursorem, a przycisk wybrany w grupie — w `text-strong`. Tak
-samo razem zapisuje się wypełnienie w `accent` i tekst na nim: element, który
-dostaje tło `accent` i niesie tekst, jak główny przycisk, dostaje kolor tekstu
-`on-accent` i żadnej innej roli (D-274, D-499). `accent` i `on-accent` są
+samo razem zapisuje się wypełnienie w `accent` albo `selected` i tekst na nim:
+element, który dostaje takie tło i niesie tekst, jak główny przycisk albo przycisk
+w mocy w przełączniku złączonych przycisków, dostaje kolor tekstu
+`on-accent` i żadnej innej roli (D-274, D-499, D-40). `accent`, `selected` i `on-accent` są
 w tabeli rodzaju `other`, bo trzymają inne pary niż tła i teksty wyżej:
 `accent` jako tekst stoi tylko na `page`, `panel` i `highlight`, a `on-accent`
-jako tekst tylko na `accent` (D-42). Tor włączonego przełącznika ustawienia
+jako tekst tylko na `accent` i na `selected` (D-42). Tor włączonego przełącznika ustawienia
 w `accent` nie niesie tekstu, a gałka w `on-accent` na nim nie jest tekstem.
 Wartości każdej pary trzyma w kodzie reguła Contrast of every pair. Przegląd
 zmiany tabeli Roles czyta każde tło z jego tekstem. Tor paska postępu nad głową
-postaci (`highlight`)
-nie ma tekstu i kod nie ustawia na nim żadnej roli tekstu. Tor paska wymagania
+postaci i tor paska „Teraz” (`highlight`)
+nie mają tekstu, a kod nie ustawia na nich żadnej roli tekstu; wypełnienie
+paska „Teraz” w `running` nie jest tekstem (D-334). Tor paska wymagania
 warunku mapy w nagłówku (`highlight`) też nie ma tekstu: jego wypełnienie
 w `text` nie jest tekstem, a nazwa i liczby wymagania stoją obok paska
 (D-133). Tor paska wprawy drzewa na ekranie Postać nie jest tłem: stoi
@@ -99,7 +102,7 @@ roli tekstu.
 
 ### No value in place of a design token
 
-- **Decision:** D-43 · D-46 · D-48 · D-349 · D-389 · D-445 · D-446 · D-272
+- **Decision:** D-43 · D-46 · D-48 · D-349 · D-389 · D-445 · D-446 · D-272 · D-322
 - **Invariant:** browser-view-token-values
 - **Good:** Odstęp w arkuszu stylów zapisany przez `var()` z tokenu skali odstępów.
 - **Bad:** Moduł TypeScript wpisuje do stylu elementu kolor zapisany szesnastkowo.
@@ -131,8 +134,8 @@ minimum i maksimum, rozmiary kolumn siatki układu — ani treść pliku ikony
 w `assets/icons/`. Ikona z `assets/icons/` jest rysowana jednym sposobem,
 maską: obok tekstu bierze kolor tego tekstu, więc szarzeje razem z wyszarzoną
 komórką i zmiana `text-strong` dochodzi do niej sama, a tam, gdzie obok niej nie
-ma tekstu — nad głową postaci, na plakietce ikony lecącej do maga, na każdej plakietce odkrycia w scenie
-i na rysunku mapy — stoi w `text-strong` (D-43).
+ma tekstu — na plakietce ikony lecącej do maga i na rysunku mapy — stoi w `text-strong` (D-43);
+tak samo na plakietce odkrycia w scenie (D-322). Ikona nad głową postaci ma słowa obok i bierze ich kolor.
 
 Czcionki interfejsu to Geist i Geist Mono z plików produktu (D-46): tekst gry
 idzie stosem Geist, kronika i zegar przejścia stosem Geist Mono.
@@ -145,8 +148,8 @@ Wyjątki ze sceny przepuszcza test `browser-view-token-values`, bo żaden z nich
 nie jest kolorem, nazwą czcionki ani wartością w `px`, `rem` lub `em` spoza
 wymiarów układu, a to test czyta: geometria i położenia obrazków stoją w TypeScripcie
 (`src/browser/view/scene.tsx`, `src/browser/view/scene-picture.ts`) jako procenty
-kadru; rozmiar ikony w plakietce jest wymiarem układu, który stoi w `src/browser/run-screen.css`,
-w rozmiarze własnym, niezależnym od rozmiaru sceny, więc ten sam przy obu rozmiarach sceny (D-349). Geometria obozu w Siedzibie — rozmiary jego obrazków, odstępy i położenia —
+kadru; rozmiar ikony na plakietce lotu do maga i na plakietce odkrycia jest wymiarem układu w `src/browser/run-screen.css`,
+w rozmiarze własnym, niezależnym od rozmiaru sceny, więc ten sam przy obu rozmiarach sceny (D-349); ikona plakietki przedmiotu czyta token `--item-badge-icon-size`. Geometria obozu w Siedzibie — rozmiary jego obrazków, odstępy i położenia —
 stoi w TypeScripcie (`src/browser/view/camp.tsx`, `src/browser/view/camp-picture.ts`) jako liczby pikseli
 obrazka razy rozmiar piksela obrazka, wpisane w style elementów, a jej liczby w danych gry, w
 `src/browser/sim/data/scene.ts`; arkusz stylów obozu nie wpisuje żadnej długości obrazka (D-349, D-389).
@@ -205,7 +208,7 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 
 ### Contrast of every pair
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-511 · D-512 · D-513 · D-334 · D-501
 - **Invariant:** design-token-contrast
 - **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
@@ -213,19 +216,22 @@ w nietypowy sposób łapie dopiero przegląd. Reguła trzyma kryterium WCAG 2.2
 Kontrast każdej pary liczy się z wartości pliku tokenów według definicji
 współczynnika kontrastu z WCAG 2.2 (D-42):
 
-- każda rola rodzaju `text` poza `text-disabled`, kolory sygnałowe także, ma
+- każda rola rodzaju `text` poza `text-disabled`, kolory sygnałowe i `running` także, ma
   co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning`
   i `rule-running`;
 - `accent` ma co najmniej 4,5:1 na `page`, `panel` i `highlight`, co trzyma
   każde jego użycie: tekst, linię, ramkę i wypełnienie (D-42);
 - `on-accent`, tekst na wypełnieniu głównego przycisku, ma co najmniej 4,5:1 na
-  `accent`; gałka włączonego przełącznika ustawienia w `on-accent` potrzebuje
+  `accent`, a jako napis przycisku w mocy w przełączniku złączonych przycisków
+  także na `selected`, jego wypełnieniu — para osobna (D-40, D-42); gałka włączonego przełącznika ustawienia w `on-accent` potrzebuje
   wobec toru w `accent` 3:1, co ta para już daje (D-40, D-42);
 - przełącznik ustawienia rozpoznaje się dla kryterium 1.4.11 po ramce, a jego
   stan po gałce wobec toru i, gdy jest włączony, po wypełnieniu toru w `accent`:
   gałka wyłączonego w `text-secondary` ma co najmniej 3:1 wobec toru
   w `text-disabled` — para osobna — a sam tor wyłączonego progu wobec tła nie ma
   (D-42);
+- wypełnienie paska „Teraz”, `running` na torze w `highlight`, nie dokłada pary
+  ani progu: D-334 wymaga co najmniej 3:1, a `running` ma już 4,5:1 na `highlight`;
 - wypełnienie paska postępu nad głową postaci, `positive` na torze w `highlight`,
   nie dokłada pary ani progu: D-320 wymaga dla niego co najmniej 3:1
   wobec toru, a `positive` ma już 4,5:1 na `highlight` z pierwszego
@@ -249,14 +255,14 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
   `highlight`, `rule-winning` i `rule-running`;
 - ramka bloku, który leży nad ekranem, w `accent` — ramki podpowiedzi
   samouczka, okna reguły i okna grupy, menu „Konto”, okna końca przejścia,
-  okienka i arkusza szczegółów przedmiotu, objaśnienia plakietki wskrzeszeń
-  i okna „Autorzy grafiki” — ma
+  okienka i arkusza szczegółów przedmiotu, objaśnienia plakietki wskrzeszeń,
+  okna „Autorzy grafiki” i menu „⋯” — ma
   co najmniej 3:1 wobec kolorów, których dotyka (D-40, D-42): na `page`, `panel`
   i `highlight` daje to para `accent`, a wierszy na `rule-winning`
   i `rule-running` pod dolną krawędzią okna reguły żadna para testu z `accent`
   nie wymienia, więc przy zmianie jednej z tych wartości sprawdza je przegląd.
-  Okienko i arkusz szczegółów przedmiotu, objaśnienie plakietki i okno „Autorzy
-  grafiki” nie rzucają cienia, a pod arkuszem na telefonie ekran nie jest
+  Okienko i arkusz szczegółów przedmiotu, objaśnienie plakietki, okno „Autorzy
+  grafiki” i menu „⋯” nie rzucają cienia, a pod arkuszem na telefonie ekran nie jest
   przyciemniony: blok, którego samouczek nie przyciemnia, odcina się od ekranu
   bursztynową ramką, tak samo jak menu „Konto”. To świadomy wyjątek od zasady, że
   od makiet odchodzi się tylko tam, gdzie wymusza to próg kontrastu: cień
@@ -302,7 +308,7 @@ z jego testem.
 
 ### States of shared controls
 
-- **Decision:** D-38 · D-44 · D-507 · D-514 · D-509 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42 · D-499 · D-500 · D-501 · D-296 · D-396 · D-217 · D-503 · D-505 · D-287
+- **Decision:** D-38 · D-44 · D-507 · D-514 · D-509 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42 · D-499 · D-500 · D-501 · D-296 · D-396 · D-217 · D-503 · D-505 · D-287 · D-130 · D-334
 - **Invariant:** none
 - **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; „✕” ramki podpowiedzi pod kursorem dostaje tło `highlight`, a ramka się nie zmienia; główny przycisk pod kursorem zachowuje wypełnienie i podkreśla tekst.
 - **Bad:** Lista wyboru bez pozycji, która na stronie wszystkich stanów nie ma ani próbki stanu pustego, ani powodu, że stan nie dotyczy; główny przycisk, który pod kursorem dostaje tło `highlight`.
@@ -386,8 +392,8 @@ Kontrolki odstępujące od tej listy stanów:
   „Zacznij od zera” (D-507, D-402) i „Zablokuj” na liście kont (D-411), oraz
   „Odrzuć” pytania „Zapisać, odrzucić, wrócić?” (D-173, D-507). „Restart” nim nie
   jest: to zwykły przycisk (D-507, D-311). Przycisk wybrany w grupie ma ramkę
-  w `selected` i tekst w `text-strong` (D-40); ten wygląd zachowują przyciski
-  tempa (D-276). Loading dotyczy zwykłego przycisku, który czeka na odpowiedź
+  w `selected` i tekst w `text-strong` (D-40); przyciski tempa go nie mają: stoją
+  w przełączniku złączonych przycisków, niżej (D-501). Loading dotyczy zwykłego przycisku, który czeka na odpowiedź
   serwera, i przycisku niszczącego „Zacznij od zera”, który czeka na odpowiedź na
   reset: jest wtedy wyłączony i zachowuje napis (D-44, D-402); przycisk wybrany
   w grupie nie czeka na serwer.
@@ -447,7 +453,9 @@ Kontrolki odstępujące od tej listy stanów:
   nazwę w `text-strong` o wadze `--font-weight-emphasis` i linię u dołu
   w `accent` o grubości `--bar-width`, niewybrana — nazwę w `text-secondary`.
   Pod nazwą zakładka może nieść licznik drobnym pismem (`--font-size-label`)
-  w `text-label`, a w `accent`, gdy licznik zaprasza do działania. Pod kursorem
+  w `text-label`, a w `accent`, gdy licznik zaprasza do działania, albo opis
+  w `text-secondary` (D-276). Zakładka ma tę samą wysokość z licznikiem pod nazwą i bez
+  niego, żeby pasek nie skakał, gdy licznik znika przy zerze. Pod kursorem
   tło `highlight`; wyłączona, gdy formularz czeka na serwer — tekst
   w `text-disabled`, a linia wyboru zostaje.
 - Pasek zakładek (D-276), wspólna kontrolka w `src/browser/view/controls/`, która
@@ -500,6 +508,37 @@ Kontrolki odstępujące od tej listy stanów:
   w `control-border`, tor i gałka jak w wyłączonym, bez `accent`. Error, empty
   i loading nie dotyczą: przełącznik nie ma wpisu ani listy i nie czeka na serwer.
   Powód odstępstwa: stan niesie gałka na torze, nie tylko napis i ramka.
+- Przełącznik złączonych przycisków (D-501, D-40), wspólna kontrolka
+  `src/browser/view/controls/react-joined-switch.tsx`, taka jak tempo (D-130): grupa
+  przycisków wariantu `pace` złączonych jedną ramką w `control-border`, z których
+  jeden jest w mocy, wybrany w grupie. Default — przycisk nie w mocy: tekst w `text`,
+  bez wypełnienia; w mocy: wypełnienie `selected` i napis w `on-accent`, nie w
+  `text-strong` ani `page`. Hover — przycisk nie w mocy dostaje tło `highlight`; w mocy
+  zostaje przy wypełnieniu i napisie, bo `highlight` zostawiłby ciemny napis nieczytelny.
+  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem.
+  Disabled — każdy napis w `text-disabled`, wypełnienie przycisku w mocy zostaje, żeby
+  wartość było widać. Error, empty i loading nie dotyczą: przełącznik nie ma wpisu ani
+  listy i nie czeka na serwer. 36 px wysokości w układzie komputera, a w układzie
+  telefonu każdy przycisk 48 × 48 px. Powód odstępstwa: stan niesie wypełnienie, nie
+  ramka przycisku; to nie zakładki (D-276).
+- `src/browser/view/controls/react-more-menu.tsx` — przycisk „⋯” z menu (D-501): zwykły
+  wspólny przycisk w stanach zwykłego przycisku, a zamknięty wygląda tak samo
+  z ostrzeżeniem w menu i bez niego; disabled nie dotyczy, bo ekran go nie wyłącza;
+  error, empty i loading nie dotyczą: nie ma wpisu ani listy, czynności daje ekran,
+  i nie czeka na serwer. Otwarte menu stoi pod „⋯”, równo z jego prawą krawędzią, na
+  `panel` z tekstem w `text`, w ramce w `accent` (D-40), bez cienia: kliknięcie poza
+  nim zamyka je i działa tam, gdzie padło, więc tekst pod menu zostaje pod ręką, a cień
+  zepchnąłby go poniżej progu D-42. Czynności są wspólnymi przyciskami, „Zakończ”
+  niszczącym, ostrzeżenie linią tekstu w `warning`. Otwieranie, zamykanie i fokus
+  mówi D-501. Powód odstępstwa:
+  stan niesie menu, nie sam przycisk.
+- `src/browser/view/controls/react-item-badge.tsx` — plakietka przedmiotu (D-501, D-40):
+  ikona przedmiotu rysowana maską i obok niej tekst, który daje ekran, jak nazwa
+  z liczbą albo słowa zużycia. Nic jej nie klika, więc nie jest przyciskiem. Default — stale na tle `highlight`, jako
+  rzecz wyodrębniona na swojej karcie, w ramce w `divider`, tekst i ikona w `text-strong`;
+  tekst dłuższy niż wiersz łamie się w niej, także w słowie, a plakietka rośnie w dół. Hover — bez zmiany. Visible focus,
+  disabled, error, empty i loading nie dotyczą: nic jej nie klika, nie ma wpisu ani
+  listy i nie czeka na serwer. Powód odstępstwa: nie jest kontrolką do kliknięcia.
 - `src/browser/view/controls/react-select-list.tsx`
   — lista wyboru: error nie
   dotyczy, bo lista podaje tylko poprawne pozycje; loading nie dotyczy, bo
@@ -538,7 +577,7 @@ Kontrolki odstępujące od tej listy stanów:
   zmienia ani tła, ani ramki (D-40), czym odchodzi od hover komórki w oknie reguły.
 - `src/browser/view/controls/react-button.tsx`
   — przycisk komórki wiersza ciała, rodzaj `value-cell` (D-44, D-337, D-450): default — bez
-  własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text`,
+  własnego tła, ramka w `control-border`, nazwa wartości w `text-label`, jej liczba w `text-strong`,
   dopisek w `text-secondary`; ramka komórki temperatury ma kolor tego, co działa na postać (D-337,
   D-509). Hover — nie tło `highlight`, jak u każdego innego przycisku, tylko
   nazwa wartości jaśnieje do `text-strong`, a tło i ramka zostają bez zmiany; tak samo wygląda
@@ -732,7 +771,7 @@ prawdziwość ocenia przegląd zmiany pliku tokenów.
 
 ### The kitchen-sink page
 
-- **Decision:** D-38 · D-44 · D-45 · D-222 · D-157 · D-269 · D-274 · D-276 · D-482 · D-486 · D-499 · D-500 · D-501 · D-503 · D-217
+- **Decision:** D-38 · D-44 · D-45 · D-222 · D-157 · D-269 · D-274 · D-276 · D-482 · D-486 · D-499 · D-500 · D-501 · D-503 · D-217 · D-130
 - **Invariant:** application-build-kitchen-sink
 - **Good:** Strona zbudowana komendą `npm run kitchen-sink` i podawana tylko na komputerze dewelopera.
 - **Bad:** Strona składa ręcznie stan gry i rysuje z niego mapę gry albo trafia do wyniku `npm run build`.
@@ -747,7 +786,11 @@ zakładkę wybraną i niewybraną, także z licznikiem (D-276), w `positive` (D-
 D-39), przerywany (D-44), jako kafel przedmiotu i jako przycisk objaśnienia
 (D-44, D-503, D-217), każdy w swoich stanach, i jako zwijak zwinięty i otwarty (D-500), pasek
 zakładek przewijany w bok (D-276), przełącznik ustawienia wyłączony (ustawienie
-nie działa), włączony i nieaktywny (nie da się go użyć) (D-501), komórkę wyboru
+nie działa), włączony i nieaktywny (nie da się go użyć) (D-501), przełącznik
+złączonych przycisków z każdym przyciskiem w mocy i nie w mocy, „⋯” z menu zamkniętym
+i otwartym, z ostrzeżeniem i bez, i plakietkę przedmiotu z samą nazwą, z liczbą, ze słowami
+zużycia i z napisem dłuższym niż wiersz przy 360 px, na `highlight` z ramką
+w `divider` (D-501, D-130), komórkę wyboru
 także z opisem pod nazwą (D-486), przycisk niszczący z ramką w `danger`
 w spoczynku, pod kursorem, przy fokusie i wyłączony, gdy czeka na serwer
 (D-44, D-402) — ramkę podpowiedzi samouczka (D-44, D-482) na `panel` z ramką
@@ -764,7 +807,7 @@ część menu „Konto” dla niepotwierdzonego adresu (D-157) z przyciskiem „
 ponownie” czekającym na serwer („Wysyłanie…”) i ze zdaniem odmowy obok
 przycisku, zbudowaną na stronie z postaci React wspólnych kontrolek (D-269)
 (wszystko z wartościami zmyślonymi, bez stanu gry), każdą rolę
-z tabeli Roles, `accent` i `on-accent` też, i próbki wyglądu kafelków w każdym stanie, narysowane rolami —
+z tabeli Roles, `accent`, `on-accent` i `running` też, i próbki wyglądu kafelków w każdym stanie, narysowane rolami —
 nigdy rysunek gry ze stanu gry (D-04, D-45). Nowa wspólna kontrolka, nowy stan
 albo nowa rola trafia na stronę w tej samej zmianie.
 
@@ -832,9 +875,9 @@ dwie kolumny strony mapy, lewa z „Cel”, „Teren”, „Co tu jest” i „O
 
 ### Two layouts and one threshold between them
 
-- **Decision:** D-396 · D-280 · D-282 · D-421 · D-43 · D-349
+- **Decision:** D-396 · D-280 · D-282 · D-421 · D-43 · D-349 · D-311 · D-276
 - **Invariant:** none
-- **Good:** Reguły układu telefonu ekranu Programy w bloku `@media (width < 1280px)` w arkuszu tego ekranu, z komentarzem „D-396”, po regułach układu komputera, które ten blok zmienia; ekran przejścia w układzie telefonu z trzema obszarami w jednej kolumnie — światem, programem i obszarem z zakładkami „Kronika” i „Teren” — w tej kolejności.
+- **Good:** Reguły układu telefonu ekranu Programy w bloku `@media (width < 1280px)` w arkuszu tego ekranu, z komentarzem „D-396”, po regułach układu komputera, które ten blok zmienia; ekran przejścia w układzie telefonu w jednej kolumnie — nagłówek, scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz.
 - **Bad:** `@media screen and (width < 1280px)`; `@media (max-width: 720px)` albo `@media (min-width: 1074px)` jako osobny wygląd; osobny układ dla okna węższego niż 1280 px, a szerszego niż telefon; reguła układu komputera przepisana tak, żeby pasowała do telefonu; obszar strony 360 px wpisany w arkusz; ekran z dwiema kolumnami obok siebie w układzie telefonu.
 
 Gra ma dwa układy i jeden próg między nimi (D-396). Okno, którego obszar strony ma 1280 px
@@ -889,8 +932,8 @@ Co układ telefonu robi z ekranem:
 - Tekst ma te same rozmiary w obu układach: treść, nagłówek sekcji, nazwy, napisy drobne
   i tytuł ekranu, który ma 24 px także w układzie telefonu. Układy różnią się wysokościami
   kontrolek (reguła Main button, secondary action and tab), nie pismem.
-- Obszary ekranu stoją w jednej kolumnie, jeden pod drugim (D-282): ekran przejścia — świat,
-  program i obszar z zakładkami „Kronika” i „Teren”, w tej kolejności (D-311); inny ekran, na
+- Obszary ekranu stoją w jednej kolumnie, jeden pod drugim (D-282): ekran przejścia — nagłówek,
+  scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz (D-311, D-276); inny ekran, na
   przykład Mapy, Wiedza albo Postać — w kolejności, w jakiej obszary stoją w układzie komputera, od
   lewej do prawej; zakładka „Wyposażenie” ekranu Postać, której dwie kolumny stoją w układzie
   komputera obok siebie, ma w układzie telefonu jedną kolumnę: ludzik z kafelkami pierwszy, a pod nim to,
@@ -1028,7 +1071,7 @@ them), więc zielony test nie zastępuje tego sprawdzenia.
 
 ### Main button, secondary action and tab
 
-- **Decision:** D-274 · D-275 · D-276 · D-277 · D-287 · D-311 · D-280 · D-281 · D-44 · D-39 · D-243 · D-329 · D-447 · D-499 · D-500 · D-501 · D-265 · D-396 · D-330 · D-27
+- **Decision:** D-274 · D-275 · D-276 · D-277 · D-287 · D-311 · D-280 · D-281 · D-44 · D-39 · D-243 · D-329 · D-447 · D-499 · D-500 · D-501 · D-265 · D-396 · D-330 · D-27 · D-130
 - **Invariant:** none
 - **Good:** „Zaloguj się” pod formularzem wypełniony `accent` z tekstem w `on-accent`; „Wybierz mapę →” w karcie nagłówka ekranu Postać w tym samym wyglądzie, 52 px wysokie z tekstem 17 px, a na karcie postaci w obozie w Siedzibie w tym samym wyglądzie w wysokości zwykłego przycisku; „Podejrzyj wyprawę” na karcie postaci w przejściu ręcznym zwykłym przyciskiem; „Kup” z tekstem i ramką w `accent`; „Wejdź jako Ala →” w karcie „Wyślij na wyprawę” przyciskiem głównym, a „Oceń na 12 ziarnach” i „Puść w pętlę” pod nim akcjami sekcji; „Restart” zwykłym przyciskiem; „Wróć do logowania” pod formularzem „Nie pamiętam hasła” zrobione wspólną akcją poboczną, a „Wyloguj” w menu „Konto” — zwykłym wspólnym przyciskiem; „Odbierz” przy wierszu raportu w Siedzibie przyciskiem w `positive`; „← Ala” na początku nagłówka ekranu przejścia jako odnośnik do `#/postac/1` w `text-strong`, bez podkreślenia, pod kursorem na `highlight`.
 - **Bad:** „Usuń” reguły programu narysowane jako podkreślony tekst albo formularz z dwoma przyciskami głównymi; „Kup” wypełniony `accent`; „Oceń na 12 ziarnach” albo „Puść w pętlę” w głównym wyglądzie; „Wejdź” przy każdej postaci karty; „Pauza” wysoka na 52 px; mały przycisk na ekranie Siedziby; „Wybierz mapę →” na karcie postaci w Siedzibie zwykłym przyciskiem albo akcją sekcji, a „Podejrzyj wyprawę” w wyglądzie przycisku głównego; „← Ala” w nagłówku ekranu przejścia jako przycisk albo w ramce wspólnego przycisku.
@@ -1105,7 +1148,7 @@ które rysuje makieta miejsca, w którym stoi:
   reguły i oknie grupy, także jako przycisk główny i akcja sekcji tam;
 - przycisk z samym znakiem to kwadrat 32 × 32 px;
 - zakładki mają 52 px na ekranach Siedziba, Mapy, Postać i Wiedza i 46 px na ekranie
-  przejścia, przyciski tempa 36 px z tekstem 13 px, przełącznik ustawienia 32 px,
+  przejścia, przycisk przełącznika tempa 36 px z tekstem 13 px, przełącznik ustawienia 32 px,
   a odnośnik „← Siedziba” 36 px;
 - zakładka ma szerokość swojej nazwy i boczny odstęp, który rysuje makieta jej
   ekranu: 28 px na Siedzibie, 20 px na ekranie Postać i 16 px na ekranie
@@ -1135,7 +1178,7 @@ które rysuje makieta miejsca, w którym stoi:
 
 W układzie telefonu każda kontrolka ma 48 px wysokości, także ta, którą makiety
 rysują niżej: mały przycisk, kwadrat ze znakiem (48 × 48 px), przełącznik
-ustawienia, przyciski tempa, zakładki ekranu przejścia, lista wyboru w kolumnie
+ustawienia, przyciski przełącznika tempa, każdy 48 × 48 px, zakładki ekranu przejścia, lista wyboru w kolumnie
 programu, przełącznik „wszystkie / którykolwiek” i filtry kroniki, które z pigułek
 stają się przyciskami, oraz wiersz warunku i komórka wyboru bez opisu. Mały
 przycisk ma tam wysokość zwykłego i różni się od niego tekstem i odstępami.
@@ -1157,23 +1200,24 @@ Zakładka, pasek menu i odnośnik w nagłówku:
   „Drużyna” i „Skrzynka” Siedziby, „Wyposażenie” i „Umiejętności” ekranu
   Postać oraz „Krainy”, „Co daje” i „Postęp” ekranu Mapy (D-276) oraz dwa przyciski
   „Kronika” i „Teren” nad treścią obszaru pod
-  światem na ekranie przejścia; otwarte okno reguły ich nie zastępuje (D-311). „Zakładka” znaczy
+  światem na ekranie przejścia, a w układzie telefonu „Program”, „Kronika” i „Plecak”
+  nad treścią (D-311, D-276); otwarte okno reguły ich nie zastępuje (D-311). „Zakładka” znaczy
   w wytycznych wygląd: element, atrybut `aria-pressed` i klawiatura zostają jak
   przy przycisku wybranym w grupie — Tab przechodzi przez każdą, Enter albo
   Spacja przełącza — bez strzałek i bez ról zakładek (`role="tab"`). Grupa
   zaznacza wybraną zakładkę jak wybrany przycisk (`selected` przycisku
   `ReactButton`), a zakładki stoją w pasku zakładek, który zostaje u góry okna,
   gdy treść się przewija, a gdy się nie mieści, przewija się w bok. Zakładka może
-  nieść pod nazwą licznik. Przyciski tempa (D-130) zostają przy wyglądzie
-  przycisku wybranego w grupie.
+  nieść pod nazwą licznik albo opis. Tempo (D-130) nie jest zakładkami: stoi
+  w przełączniku złączonych przycisków (D-501, D-276).
 - Pasek menu znaczy pozycję, na której jest gracz, tak jak wybraną zakładkę:
   tekst w `text-strong` i ta sama linia w `accent` u dołu (D-277) — nigdy
   zielenią, tłem ani ramką. Wygląd pozycji paska, menu „Konto” i pozycji listy
   programów podaje reguła Menu bar, the menu „Konto” and the list of programs.
 - „← {imię postaci}” na początku nagłówka ekranu przejścia (D-280, D-311) jest
   odnośnikiem do ekranu Postać tej postaci, nie przyciskiem: ma adres (D-281),
-  jak pozycja paska menu, a przyciskami nagłówka zostają „Pauza”, tempa,
-  „Restart” i „Zakończ”. Stoi w miejscu samego imienia i wygląda jak imię:
+  jak pozycja paska menu, a przyciskami nagłówka zostają „Pauza”, przełącznik tempa,
+  „Restart” i „Zakończ”, te dwa w układzie telefonu w menu „⋯” (D-501). Stoi w miejscu samego imienia i wygląda jak imię:
   w nagłówku drugiego stopnia, w `text-strong` (rola nazwy, D-40), w rozmiarze
   `--font-size-heading` i wadze `--font-weight-emphasis`, bez podkreślenia i bez
   ramki, strzałka w tym samym kolorze co imię; pod kursorem tło `highlight`,
@@ -1367,13 +1411,13 @@ Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „
 
 ### Section headings, group headings and cards
 
-- **Decision:** D-499 · D-40 · D-43 · D-180 · D-27 · D-500 · D-276 · D-287 · D-325 · D-327 · D-329 · D-331
+- **Decision:** D-499 · D-40 · D-43 · D-180 · D-27 · D-500 · D-276 · D-287 · D-325 · D-327 · D-329 · D-331 · D-311
 - **Invariant:** none
 - **Good:** Karta „Zrozumienie” z nagłówkiem sekcji w `text-strong` z belką w `accent`, obok niego „{n} poznanych rzeczy” w `text-secondary`, a w niej nagłówek grupy „Czynności · 18” bez belki, z „· 18” w `text-secondary`; nagłówek krainy „Las” z belką w `accent`, obok niego „2 z 5 rozwiązanych” w `text-secondary`, nad jej pasem w własnej ramce; „Cel”, „Teren” i „Co tu jest” strony mapy każdy w swojej karcie, obok siebie albo jeden pod drugim, a karta „Wyślij na wyprawę” z nagłówkiem sekcji w ramce `accent`.
-- **Bad:** Nagłówek sekcji w `text-label` albo bez belki; nagłówek grupy z belką albo we własnej karcie; karta w karcie, jak „Teren” obramowany wewnątrz karty „Cel”; pas krainy w karcie, która obejmuje jeszcze jego własną ramkę; „Program” w karcie „Wyślij na wyprawę” z belką jak nagłówek sekcji; belka w `accent` przy tytule ekranu albo przy „Autorzy grafiki”.
+- **Bad:** Nagłówek sekcji w `text-label` albo bez belki; nagłówek grupy z belką albo we własnej karcie; karta w karcie, jak „Teren” obramowany wewnątrz karty „Cel”; pas krainy w karcie, która obejmuje jeszcze jego własną ramkę; „Program” w karcie „Wyślij na wyprawę” z belką jak nagłówek sekcji; belka w `accent` przy tytule ekranu albo przy „Autorzy grafiki”; „Plecak {pieces}/{cap}” z belką jak nagłówek sekcji.
 
 Ekran dzieli się na sekcje, a sekcja bywa podzielona na grupy. Nagłówek
-sekcji, nagłówek grupy i tytuł wyglądają inaczej:
+sekcji, nagłówek grupy, nazwa części i tytuł wyglądają inaczej:
 
 - Nagłówek sekcji stoi w rozmiarze nagłówka sekcji, 18 px, w `text-strong`,
   z belką w `accent` po lewej o szerokości 4 px (D-499). Nagłówkami sekcji są
@@ -1395,6 +1439,9 @@ sekcji, nagłówek grupy i tytuł wyglądają inaczej:
   i nagłówki sekcji wyboru w oknie reguły i oknie grupy; tak samo wygląda napis
   „Koniec przejścia” nad tytułem okna końca przejścia. „sprawdzane od góry” nad
   listą reguł jest dopiskiem, nie nagłówkiem.
+- Nazwa części świata na ekranie przejścia — „Plecak {pieces}/{cap}”, „Wyposażenie”
+  i „Rysunek mapy” — to trzeci rodzaj napisu nad częścią ekranu: nad swoją częścią,
+  13 px w `text-label`, bez belki; nie jest nagłówkiem sekcji ani grupy (D-40, D-311).
 - Tytuł ekranu („Siedziba”, „Wiedza”, „Mapy”, „Panel właściciela”, imię na ekranie
   Postać), nazwa mapy na górze strony mapy, nazwa programu w edytorze, nagłówek
   formularza karty logowania i tytuł okna końca przejścia to tytuły, nie
