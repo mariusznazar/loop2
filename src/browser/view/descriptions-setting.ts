@@ -1,7 +1,8 @@
 /**
- * The setting of the switch „Opisy” of the window of a rule and of a rule group (D-486): one memory of
- * the page that both program panels read and change, kept in the browser's lasting storage so that it
- * lasts across reloads of the page. The stored value is data from outside the code, which anyone with
+ * The setting of the switch „Objaśnienia” in the header of the program (D-486): one memory of the page
+ * that both program panels read and change, kept in the browser's lasting storage so that it lasts
+ * across reloads of the page. The key keeps the name of the switch's old form, „Opisy”, so that a
+ * player who turned it off keeps it off. The stored value is data from outside the code, which anyone with
  * the browser can write, so the setting reads off only the one value it writes for off: every other
  * value, none, and a storage that refuses or throws read as on, the default, and no call of the storage
  * throws out of the setting. A write the storage refuses leaves the setting for the open page. The page
@@ -24,7 +25,7 @@ const OFF = "off";
 /** The value the setting writes for on. */
 const ON = "on";
 
-/** The setting of the switch „Opisy”, read by both program panels through `useSyncExternalStore`. */
+/** The setting of the switch „Objaśnienia”, read by both program panels through `useSyncExternalStore`. */
 export type DescriptionsSetting = {
   /** Whether the switch stands on, so that the cells of a pick show their descriptions; a stable value until a change. */
   on: () => boolean;

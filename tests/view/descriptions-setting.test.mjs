@@ -1,4 +1,4 @@
-// The setting of the switch „Opisy” (D-486), at its trust boundary: the one module that reads and writes
+// The setting of the switch „Objaśnienia” in the header of the program (D-486), at its trust boundary: the one module that reads and writes
 // it in the browser's lasting storage, under a key that anyone with the browser can write. The storage is
 // a stand-in the case gives: one backed by a map, one that refuses its writes, one whose every call
 // throws, and none. The key and the values written by hand below are the stored form of version 1 of
@@ -42,14 +42,14 @@ function brokenStorage() {
 
 // Catches a setting that starts off, or reads a missing value as off.
 test("with nothing stored the switch stands on", () => {
-  // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+  // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
   assert.equal(openDescriptionsSetting(mapStorage()).on(), true);
 });
 
 // Catches a setting that keeps a change for the open page alone, so a reload of the page forgets it, and
 // one that stores the switch under another key or in another form than it reads.
 test("a switch set off is read off by a setting opened anew on the same storage, and one set on again is read on", () => {
-  // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+  // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
   const storage = mapStorage();
   openDescriptionsSetting(storage).set(false);
   assert.deepEqual([...storage.held], [[KEY, "off"]]);
