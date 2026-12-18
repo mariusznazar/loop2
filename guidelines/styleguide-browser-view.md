@@ -1339,6 +1339,8 @@ Pasek:
 
 - po lewej stoi nazwa gry w `text-strong` (rola nazwy, D-40); na ekranach
   oczekiwania (D-262) stoi sama, bez pozycji i bez menu „Konto” (D-280);
+- w układzie telefonu nazwa i „Konto” stoją w pierwszej linii, „Konto” przy prawej krawędzi,
+  a pozycje pod nimi; łamane za pozycjami, „Konto” stawało przy 360 px w osobnej linii (D-396);
 - pozycje to „Siedziba”, „Mapy”, „Programy”, „Wiedza” i, poza ekranem przejścia, „Wróć do
   przejścia · {mapa} · minuta {m}”, bez ikon (D-280); każda jest odnośnikiem do
   ekranu (D-281), nie przyciskiem — przeciwnie niż akcja poboczna, która adresu
@@ -1462,7 +1464,8 @@ sekcji, nagłówek grupy, nazwa części i tytuł wyglądają inaczej:
   zwijak).
 
 Każda sekcja stoi jako karta: blok na tle `panel` z cienką ramką w `divider`
-i rogiem zaokrąglonym o promieniu 4 px, z nagłówkiem sekcji u góry. Odstęp
+i rogiem zaokrąglonym o promieniu 4 px, z nagłówkiem sekcji u góry, rysowany wspólną klasą `card`
+ze `src/browser/styles.css`, nigdy kopią jej wyglądu w arkuszu ekranu. Odstęp
 w karcie i odstęp między kartami zależą od miejsca i stoją w pliku tokenów.
 Kartami są też sekcje ekranów, których makiety nie rysują: karty logowania,
 listy kont i Programów. Części strony mapy — „Cel”, „Teren”, „Co tu jest”
@@ -1670,7 +1673,9 @@ Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obsza
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Oba układy stawiają jedno drzewo w jednej kolejności, a telefon przestawia je arkuszem; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: zmiana szerokości nie buduje części od nowa, więc ich stan zostaje.
+- Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
+- Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
+- Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
 - Warstwy sceny od dołu: las, rekwizyty, ognisko, kurz, wilk, mag z poświatą Otuliny (`::before`, za figurą), obłok szamotaniny, lot ikony, odcień, chłodna warstwa po śmierci z zimna, szron, drobinki światła, plakietki odkrycia, plakietka nad głową, ta w osobnym elemencie o polu i chodzie maga. Powód: odcień barwi to, co pod nim, a szron i plakietki zostają na własnych kolorach (D-320, D-322).
