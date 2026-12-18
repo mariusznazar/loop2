@@ -138,6 +138,19 @@ async function draw(document, chronicle, state, extra = {}) {
   return { container, show, hovers };
 }
 
+/** A tab of the bar by its name, the first text of the button; what stands under the name is not read. */
+const tabNamed = (root, name) =>
+  all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.classList.contains("tab") &&
+      element.firstChild?.textContent === name,
+  );
+const counterOf = (tab) =>
+  tab.querySelector(".tab-counter")?.textContent ?? null;
+const descriptionOf = (tab) =>
+  tab.querySelector(".tab-description")?.textContent ?? null;
+
 const rowsOf = (container) =>
   byClass(container, "chronicle-row").map((row) => ({
     minute: row.querySelector(".chronicle-minute")?.textContent,
@@ -193,7 +206,7 @@ test("the area under the drawing holds the tabs Kronika and Teren with Kronika p
     );
     assert.deepEqual(
       [...tabs.children].map((tab) => [
-        tab.textContent,
+        tab.firstChild.textContent,
         tab.className,
         tab.getAttribute("aria-pressed"),
       ]),
@@ -205,7 +218,7 @@ test("the area under the drawing holds the tabs Kronika and Teren with Kronika p
     assert.equal(byClass(container, "chronicle").length, 1);
     assert.equal(byClass(container, "tile-list").length, 0);
 
-    await press(buttonNamed(tabs, "Teren"));
+    await press(tabNamed(tabs, "Teren"));
     assert.equal(chronicle.snapshot().tab, "terrain");
     assert.equal(byClass(container, "chronicle").length, 0);
     assert.equal(byClass(container, "tile-list").length, 1);
@@ -214,7 +227,7 @@ test("the area under the drawing holds the tabs Kronika and Teren with Kronika p
       ["false", "true"],
     );
 
-    await press(buttonNamed(tabs, "Kronika"));
+    await press(tabNamed(tabs, "Kronika"));
     assert.equal(chronicle.snapshot().tab, "chronicle");
     assert.equal(byClass(container, "chronicle").length, 1);
     assert.equal(byClass(container, "tile-list").length, 0);
@@ -245,6 +258,78 @@ test("the table of revealed tiles scrolls to the side in a box of its own, and t
     const box = byClass(container, "tile-list")[0].parentElement;
     assert.equal(box.className, "run-tabs-table");
     assert.deepEqual(scrolling(box), ["auto"]);
+  });
+});
+
+// D-276, D-515. Catches a counter under „Kronika” that stands at zero, one that counts while the
+// chronicle is shown, one that does not grow with the entries gained while „Teren” is picked, one that
+// stays once „Kronika” is picked, and one in another wording than „+{n} nowe”.
+test("under Kronika stands „+{n} nowe” for the entries gained while Teren is picked, and nothing at zero or once Kronika is picked", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`"
+  // decision: D-515 "The counter of „Kronika” is a part of the chronicle and lives with its entries in the memory of the page (D-339), neither in the game state, nor in the save, nor in the storage of the browser: a new entry while its tab is not shown raises it, showing the tab clears it"
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const { chronicle, state } = sentChronicle();
+    const { container } = await draw(document, chronicle, state);
+    const tabs = byClass(container, "tabs")[0];
+    const explore = { kind: "explore" };
+
+    assert.equal(counterOf(tabNamed(tabs, "Kronika")), null, "none at zero");
+    await record(chronicle, state, [started(3, explore)]);
+    assert.equal(
+      counterOf(tabNamed(tabs, "Kronika")),
+      null,
+      "an entry while Kronika is shown",
+    );
+
+    await press(tabNamed(tabs, "Teren"));
+    await record(chronicle, state, [started(4, explore), started(5, explore)]);
+    assert.equal(counterOf(tabNamed(tabs, "Kronika")), "+2 nowe");
+    const counter = tabNamed(tabs, "Kronika").querySelector(".tab-counter");
+    assert.deepEqual(
+      declarationsOf(style.sheet, counter, "color"),
+      [{ media: null, value: "var(--text-label)" }],
+      "in text-label, not the accent that invites",
+    );
+
+    await record(chronicle, state, [started(6, explore)]);
+    assert.equal(counterOf(tabNamed(tabs, "Kronika")), "+3 nowe", "it grows");
+
+    await press(tabNamed(tabs, "Kronika"));
+    assert.equal(counterOf(tabNamed(tabs, "Kronika")), null, "gone once shown");
+    assert.equal(counterOf(tabNamed(tabs, "Teren")), null, "none under Teren");
+  });
+});
+
+// D-276 (the sentence the task adds). Catches a description missing under „Teren”, one under
+// „Kronika”, one in other words, one in the grey of the counters, and one that goes with the pick.
+test("under Teren stands the description „tabela odkrytych kafelków” in text-secondary, whichever tab is picked, and none under Kronika", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`"
+  await withPage(async ({ document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const { chronicle, state } = sentChronicle();
+    const { container } = await draw(document, chronicle, state);
+    const tabs = byClass(container, "tabs")[0];
+
+    for (const picked of ["Kronika", "Teren", "Kronika"]) {
+      await press(tabNamed(tabs, picked));
+      assert.equal(
+        descriptionOf(tabNamed(tabs, "Teren")),
+        "tabela odkrytych kafelków",
+        `${picked} picked`,
+      );
+      assert.equal(descriptionOf(tabNamed(tabs, "Kronika")), null);
+    }
+    const description = tabNamed(tabs, "Teren").querySelector(
+      ".tab-description",
+    );
+    assert.deepEqual(declarationsOf(style.sheet, description, "color"), [
+      { media: null, value: "var(--text-secondary)" },
+    ]);
   });
 });
 
@@ -284,7 +369,7 @@ test("the link between a hovered tile and its row of the table stands only while
     assert.equal(byClass(container, "tile-list").length, 0);
     assert.equal(byClass(container, "hovered").length, 0);
 
-    await press(buttonNamed(container, "Teren"));
+    await press(tabNamed(container, "Teren"));
     assert.deepEqual(
       hovers,
       [null],

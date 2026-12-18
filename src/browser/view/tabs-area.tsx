@@ -20,7 +20,10 @@
  * the chronicle, the content of „Kronika”, and the table, the last of „Plecak”, both in the page, each
  * `hidden` while its tab is not picked, so that the window of the list and its scroll stand at the
  * return (D-382). The chronicle keeps its place in the tree in both layouts, so a change of the width
- * does not build it anew. Nothing runs when the module is imported.
+ * does not build it anew. In the computer layout the bar of the area carries what the mockup draws
+ * under the names: under „Kronika” the count of the entries gained while it is not shown, which the
+ * chronicle memory keeps, and under „Teren” a standing description (D-276). Nothing runs when the
+ * module is imported.
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import type { GameState, LastCombat } from "../sim/types.js";
@@ -38,11 +41,28 @@ import { ReactTabBar } from "./controls/react-tab-bar.js";
 import type { Tab } from "./controls/react-tab-bar.js";
 import { TileTable } from "./tile-table.js";
 
-/** The tabs in the order they stand, with their words (D-311). */
-const TABS: readonly Tab<ChronicleTab>[] = [
-  { key: "chronicle", text: "Kronika" },
-  { key: "terrain", text: "Teren" },
-];
+/** The description under „Teren”: it counts nothing and never changes (D-276). */
+const TERRAIN_DESCRIPTION = "tabela odkrytych kafelków";
+
+/**
+ * The tabs of the computer layout in the order they stand, with their words and what stands under
+ * them (D-311, D-276): under „Kronika” „+{n} nowe”, the entries gained while „Teren” is picked, and
+ * nothing at zero; under „Teren” its description.
+ */
+function computerTabs(newEntries: number): Tab<ChronicleTab>[] {
+  return [
+    {
+      key: "chronicle",
+      text: "Kronika",
+      counter: newEntries === 0 ? undefined : { text: `+${newEntries} nowe` },
+    },
+    {
+      key: "terrain",
+      text: "Teren",
+      counter: { description: TERRAIN_DESCRIPTION },
+    },
+  ];
+}
 
 /** The filter buttons in the order they stand, with their words (D-343). */
 const FILTERS: readonly (readonly [ChronicleFilter, string])[] = [
@@ -227,7 +247,7 @@ export function TabsArea({
           className="run-tabs-row"
           dense
           onPanel
-          tabs={TABS}
+          tabs={computerTabs(snapshot.newEntries)}
           chosen={snapshot.tab}
           onPick={(tab) => {
             if (tab === snapshot.tab) return;
