@@ -176,6 +176,28 @@ const classed = (root, name) => [...root.querySelectorAll(`.${name}`)];
 const rowOf = (root, id) => root.querySelector(`[data-rule="${id}"]`);
 const headerOf = (root, id) =>
   root.querySelector(`[data-group="${id}"] .rule-list-header`);
+const editingOf = (root) => root.querySelector(".rule-panel");
+const listOf = (root) => root.querySelector(".rule-list");
+const crumbOf = (root) =>
+  root.querySelector(".rule-panel-crumb")?.textContent ?? null;
+const actionRowOf = (root) =>
+  editingOf(root).querySelector('button[aria-label^="Czynność"]');
+const conditionRowOf = (root) =>
+  editingOf(root).querySelector(".condition-body > .button");
+/** The name of the field whose pick stands open in the editing, or undefined where none does. */
+const openField = (root) =>
+  editingOf(root)
+    ?.querySelector(".rule-panel-pick")
+    ?.getAttribute("aria-label");
+
+/** A recorder of what the page scrolls: jsdom has no `scrollIntoView`, so the page gets one that notes it. */
+function recordScrolls(window) {
+  const scrolls = [];
+  window.Element.prototype.scrollIntoView = function scrollIntoView(options) {
+    scrolls.push({ element: this, options });
+  };
+  return scrolls;
+}
 
 /** Picks `value` on the list „Program:”, as a player does. */
 function pick(root, value) {
@@ -317,182 +339,177 @@ test("an edit of the trip plan on Programy goes to the program shown, and anothe
   });
 });
 
-// --- the rule panel under its row or header ------------------------------------------------------
-// D-282, D-288. Catches the panel standing anywhere but under its row or header, at the end of the
-// list or nowhere, a row that holds its own panel, a header that opens no panel, the focus left
-// outside the panel on opening, and a closed panel that takes no focus back to the row.
+// --- the editing of a rule in place of the list ---------------------------------------------------
+// D-288, D-306, D-296. Catches the editing standing anywhere but in place of the list, with rows of
+// the list in sight beside it, a header that opens no editing, the focus left outside the editing on
+// opening, and a closed editing that takes no focus back to its row or header.
 for (const mode of ["programs", "run"]) {
-  test(`the rule panel opens from a row and from a header under it (${mode}), takes the focus, and „✕” and Escape give it back to the row`, async () => {
-    // decision: D-288 "One program editor stands on Programy and on the screen of a map run"
-    // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
-    // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-    // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it"
-    // decision: D-296 "A click on the header of a rule group opens the window of the group with the group's name"
+  test(`the editing of a rule opens from a row and that of a group from a header, in place of the list (${mode}), takes the focus on „← Program”, and „← Program” and Escape give the list back with the focus on the row or the header`, async () => {
+    // decision: D-288 "One program editor stands on Programy and on the screen of a map run."
+    // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
+    // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
+    // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
+    // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition"
     await withPage(async (page) => {
       const game = await wiredPanel(page, gameWithRule(), mode);
       assert.equal(classed(game.root, "rule-panel").length, 0, "closed");
+      assert.ok(listOf(game.root), "the list stands");
       await click(rowOf(game.root, 1).querySelector(".rule-condition"));
       assert.equal(classed(game.root, "rule-panel").length, 1);
-      assert.ok(
-        rowOf(game.root, 1).nextElementSibling.contains(
-          game.root.querySelector(".rule-panel"),
-        ),
-        "the panel stands right under the row it changes",
-      );
-      assert.equal(
-        rowOf(game.root, 1).contains(game.root.querySelector(".rule-panel")),
-        false,
-        "and is no part of the row",
-      );
-      assert.equal(
-        game.root.querySelectorAll(".program-editor-layout, .with-panel")
-          .length,
-        0,
-        "no layout gives the panel a column of its own",
-      );
-      assert.equal(
-        game.root.querySelector(".rule-panel-heading").textContent,
-        "Reguła 1.1 w grupie „Program”",
-      );
-      assert.equal(rowOf(game.root, 1).getAttribute("aria-current"), "true");
-      assert.ok(
-        game.root
-          .querySelector(".rule-panel")
-          .contains(page.document.activeElement),
-        "the focus went into the panel",
-      );
-
-      await click(headerOf(game.root, 1));
-      assert.equal(
-        game.root.querySelector(".rule-panel-heading").textContent,
-        "Grupa 1 „Program”",
-      );
-      assert.ok(
-        game.root.querySelector('input[aria-label="Nazwa grupy"]'),
-        "the header's panel holds the group's name",
-      );
-      assert.equal(classed(game.root, "rule-panel").length, 1);
-      assert.ok(
-        headerOf(game.root, 1).nextElementSibling.contains(
-          game.root.querySelector(".rule-panel"),
-        ),
-        "the panel stands right under the header it changes",
-      );
-      assert.equal(rowOf(game.root, 1).getAttribute("aria-current"), null);
-
-      await click(buttonNamed(game.root.querySelector(".rule-panel"), "✕"));
-      assert.equal(classed(game.root, "rule-panel").length, 0, "closed by ✕");
+      assert.equal(listOf(game.root), null, "in place of the list");
+      assert.equal(rowOf(game.root, 1), null, "with no row in sight");
+      assert.equal(crumbOf(game.root), "Grupa 1 „Program” › Reguła 1.1");
       assert.equal(
         page.document.activeElement,
-        headerOf(game.root, 1),
-        "the focus went to the header",
+        buttonNamed(editingOf(game.root), "← Program"),
+        "the focus went to „← Program”",
       );
 
-      await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-      await key(game.root.querySelector(".rule-panel button"), "Escape");
-      assert.equal(classed(game.root, "rule-panel").length, 0, "closed by Esc");
+      await click(buttonNamed(editingOf(game.root), "← Program"));
+      assert.equal(editingOf(game.root), null, "closed by „← Program”");
+      assert.ok(listOf(game.root), "the list is back");
       assert.equal(page.document.activeElement, rowOf(game.root, 1));
+
+      await click(rowOf(game.root, 1).querySelector(".rule-condition"));
+      await key(buttonNamed(editingOf(game.root), "← Program"), "Escape");
+      assert.equal(editingOf(game.root), null, "closed by Esc");
+      assert.equal(page.document.activeElement, rowOf(game.root, 1));
+
+      await click(headerOf(game.root, 1));
+      assert.equal(crumbOf(game.root), "Grupa 1 „Program”");
+      assert.ok(
+        editingOf(game.root).querySelector('input[aria-label="Nazwa grupy"]'),
+        "the editing of a group holds the group's name",
+      );
+      assert.equal(listOf(game.root), null, "in place of the list");
+      assert.equal(headerOf(game.root, 1), null, "with no header in sight");
+      assert.equal(
+        page.document.activeElement,
+        buttonNamed(editingOf(game.root), "← Program"),
+      );
+      await click(buttonNamed(editingOf(game.root), "← Program"));
+      assert.equal(editingOf(game.root), null, "closed");
+      assert.equal(page.document.activeElement, headerOf(game.root, 1));
     });
   });
 }
 
-// D-288. A rule open in a group that is then folded has no
-// row drawn. Catches the panel vanishing with the row, and one left at the end of the list.
-test("a rule open in a group that gets folded keeps its panel under that group's header, and under its row again once unfolded", async () => {
-  // decision: D-350 "The window of a rule whose rule group is folded stands directly under the header of that group, where the row of the rule is not drawn"
-  // decision: D-350 "Folding or unfolding that group, or every group at once, closes no window and changes no field of it, and the window stands under the row again when the group unfolds"
+/**
+ * The panel of Programy and the panel of the screen of a map run, both on the one memory of the
+ * page's folding, as the page makes them: a group folded on the one is folded on the other.
+ */
+async function twoScreens(page, state) {
+  const folding = createFolding();
+  const programs = await wiredPanel(page, state, "programs", folding);
+  const run = await wiredPanel(page, programs.state, "run", folding);
+  return { programs, run };
+}
+
+// D-350. Folding stands on the list alone, and the other screen's list is where a group is folded
+// while the editing of the one stands. Catches the editing that the fold closes or changes, and a list
+// that comes back with the group unfolded, or with its header out of sight.
+test("a group folded on the other screen while its rule stands in the editing changes nothing of the editing, and the list comes back with the group folded and its header in sight", async () => {
+  // decision: D-350 "The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing."
+  // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight."
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule(), "programs");
-    await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    await click(game.root.querySelector('button[aria-label="Zwiń grupę"]'));
-    assert.equal(rowOf(game.root, 1), null, "the row is not drawn");
-    assert.equal(classed(game.root, "rule-panel").length, 1, "still open");
+    const scrolls = recordScrolls(page.window);
+    const { programs, run } = await twoScreens(page, gameWithRule());
+    await click(rowOf(programs.root, 1).querySelector(".rule-condition"));
+    await click(actionRowOf(programs.root));
+    const editing = editingOf(programs.root);
+    assert.ok(openField(programs.root), "precondition: the pick is open");
+
+    await click(run.root.querySelector('button[aria-label="Zwiń grupę"]'));
+    assert.equal(editingOf(programs.root), editing, "the same editing");
+    assert.equal(openField(programs.root), "Czynność", "on its field");
+    assert.equal(listOf(programs.root), null, "still no list");
+
+    scrolls.length = 0;
+    await click(buttonNamed(editing, "Gotowe"));
+    assert.equal(rowOf(programs.root, 1), null, "the group stays folded");
     assert.ok(
-      headerOf(game.root, 1).nextElementSibling.contains(
-        game.root.querySelector(".rule-panel"),
-      ),
-      "the panel stands right under the header",
+      scrolls.some((scroll) => scroll.element === headerOf(programs.root, 1)),
+      "its header is in sight",
     );
-    await click(game.root.querySelector('button[aria-label="Rozwiń grupę"]'));
-    assert.ok(
-      rowOf(game.root, 1).nextElementSibling.contains(
-        game.root.querySelector(".rule-panel"),
-      ),
-      "and right under the row once the group is unfolded",
-    );
+    assert.equal(page.document.activeElement, headerOf(programs.root, 1));
+    assert.deepEqual(programs.acts, [], "the program was not touched");
   });
 });
 
-// D-350. The panel under the header of a folded group gives the focus back to that header on
-// „✕” and Escape, since the row of its rule is not drawn. Catches the focus left on the page.
-for (const close of ["✕", "Escape"]) {
-  test(`${close} on a panel under a folded group's header gives the focus to that header`, async () => {
-    // decision: D-350 "The window of a rule whose rule group is folded stands directly under the header of that group, where the row of the rule is not drawn"
-    // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it"
+// D-350. The editing gives the focus back to the header of the folded group, since the row of its
+// rule is not drawn. Catches the focus left on the page.
+for (const [way, close] of [
+  ["„Gotowe”", (root) => click(buttonNamed(editingOf(root), "Gotowe"))],
+  ["„← Program”", (root) => click(buttonNamed(editingOf(root), "← Program"))],
+  [
+    "Escape",
+    (root) => key(buttonNamed(editingOf(root), "← Program"), "Escape"),
+  ],
+]) {
+  test(`${way} on the editing of a rule whose group was folded meanwhile gives the focus to the header of that group`, async () => {
+    // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight."
+    // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
     await withPage(async (page) => {
-      const game = await wiredPanel(page, gameWithRule(), "programs");
-      await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-      await click(game.root.querySelector('button[aria-label="Zwiń grupę"]'));
-      assert.equal(
-        rowOf(game.root, 1),
-        null,
-        "precondition: the row is not drawn",
-      );
-      assert.equal(
-        classed(game.root, "rule-panel").length,
-        1,
-        "precondition: still open",
-      );
-      const panel = game.root.querySelector(".rule-panel");
-      if (close === "✕") await click(buttonNamed(panel, "✕"));
-      else await key(panel, "Escape");
-      assert.equal(
-        classed(game.root, "rule-panel").length,
-        0,
-        `closed by ${close}`,
-      );
+      const { programs, run } = await twoScreens(page, gameWithRule());
+      await click(rowOf(programs.root, 1).querySelector(".rule-condition"));
+      await click(run.root.querySelector('button[aria-label="Zwiń grupę"]'));
+      assert.ok(editingOf(programs.root), "precondition: still open");
+      await close(programs.root);
+      assert.equal(editingOf(programs.root), null, `closed by ${way}`);
+      assert.equal(rowOf(programs.root, 1), null, "the group is folded");
       assert.equal(
         page.document.activeElement,
-        headerOf(game.root, 1),
+        headerOf(programs.root, 1),
         "the focus went to the header of the folded group",
       );
     });
   });
 }
 
-// D-124: a rule added by „+ reguła” opens its panel. Catches the new rule standing with no
-// panel, as the old editor left it.
-test("„+ reguła” adds the rule and opens its panel on the condition", async () => {
-  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the window of the rule on the condition"
+// D-124: a rule added by „+ reguła” puts its editing in place of the list. Catches the new rule
+// standing with no editing, with its pick of the condition folded, or with the list in sight.
+test("„+ reguła” adds the rule and puts its editing in place of the list with the pick of its condition open", async () => {
+  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288) with the pick of its condition open"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithRule(), "programs");
     await click(buttonNamed(game.root, "+ reguła"));
     assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
     assert.equal(game.state.programs[0].program.groups[0].rules.length, 2);
+    assert.equal(crumbOf(game.root), "Grupa 1 „Program” › Reguła 1.2");
+    assert.equal(listOf(game.root), null, "in place of the list");
+    const open = editingOf(game.root).querySelector(".condition-open");
+    assert.ok(open, "the pick of its condition stands open");
     assert.equal(
-      game.root.querySelector(".rule-panel-heading").textContent,
-      "Reguła 1.2 w grupie „Program”",
+      open.previousElementSibling.textContent,
+      "Zawsze",
+      "right under the row „Zawsze”",
     );
+    await click(buttonNamed(editingOf(game.root), "Gotowe"));
+    assert.ok(rowOf(game.root, 2), "the new rule stands in the list");
   });
 });
 
-// The open rule belongs to the program shown and the game's minutes pass behind it. Catches a panel
-// that follows a pick of another program to a rule that is not there, and one that a minute closes.
-test("the open rule stays through the game's minutes and goes when the program shown changes", async () => {
+// The open rule belongs to the program shown and the game's minutes pass behind it. Catches an
+// editing that follows a pick of another program to a rule that is not there, one that a minute
+// closes, and a list that does not stand under the program picked.
+test("the editing stays through the game's minutes and goes when the program shown changes", async () => {
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithTwoPrograms(), "run");
     await game.change(send(game.state, SENT, REAL_MS));
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
     await game.change(advanceMinutes(game.state, 3));
     assert.equal(classed(game.root, "rule-panel").length, 1, "still open");
+    assert.equal(listOf(game.root), null, "in place of the list");
     await pick(game.root, "2");
     assert.equal(classed(game.root, "rule-panel").length, 0, "another program");
+    assert.ok(listOf(game.root), "the list of that program stands");
     await pick(game.root, "copy");
     assert.equal(
       classed(game.root, "rule-panel").length,
       0,
       "not carried back",
     );
+    assert.ok(listOf(game.root), "the list of the copy stands");
   });
 });
 
@@ -819,7 +836,7 @@ test("„Usuń” of the shown program shows the first program of the list, and 
 // a pick changing the game state, and an edit reaching the wrong program.
 test("during a map run the copy stands first and is shown with counts; a saved program picked shows none and takes its own edits", async () => {
   // decision: D-166 "On the screen of a map run the program panel shows the copy, and its select list holds at its top the program the copy belongs to, under its name, or as „{program name} — niezapisane zmiany” while the copy has unsaved changes, and below it the player's other saved programs in the order of their list"
-  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
   // decision: D-174 "During a map run, picking a saved program on the program panel's list opens it for editing, and while the panel shows a saved program other than the program the copy belongs to, the button „Przełącz postać na ten program” stands under the list; its click switches the character to that program at once, and the panel shows the top position of its list again, now the program switched to"
   // decision: D-164 "A program can be edited at any time, and its saved change takes effect at the next manual map entry other than a map run restart, at the next switch to it during a manual map run or at the next start of an earning loop"
   await withPage(async (page) => {
@@ -1068,15 +1085,17 @@ function runWithNumber() {
 }
 
 // D-03: the screen of a map run changes up to five times a second beside fields in which the player
-// types. Catches a number typed into the panel of the copy that the redraws of the screen rewrite or
+// types. Catches a number typed into the editing of the copy that the redraws of the screen rewrite or
 // take the focus from.
-test("a number typed into the panel on the screen of a map run at 16× keeps its text, its cursor field and the focus over three seconds of redraws", async () => {
+test("a number typed into the editing on the screen of a map run at 16× keeps its text, its cursor field and the focus over three seconds of redraws", async () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number"
   await withPage(async (page) => {
     const game = await wiredPanel(page, runWithNumber());
     await game.change(setPace(game.state, 16));
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    const number = game.root.querySelector('input[aria-label="Liczba"]');
-    assert.ok(number, "the panel holds the number");
+    await click(conditionRowOf(game.root));
+    const number = editingOf(game.root).querySelector('input[type="number"]');
+    assert.ok(number, "the pick of the condition holds the number");
     await inAct(() => number.focus());
     await typeInto(number, "12");
     const minutes = game.state.run.minute;
@@ -1088,7 +1107,7 @@ test("a number typed into the panel on the screen of a map run at 16× keeps its
       "precondition: the game went on",
     );
     assert.equal(
-      game.root.querySelector('input[aria-label="Liczba"]'),
+      editingOf(game.root).querySelector('input[type="number"]'),
       number,
       "the same field",
     );
@@ -1101,38 +1120,6 @@ test("a number typed into the panel on the screen of a map run at 16× keeps its
       item: "stick",
       value: 12,
     });
-  });
-});
-
-// D-306: on Enter the panel moves the focus to a cell of the next pick during the key's own event,
-// and a browser then delivers the same Enter to that cell and picks it, so a field the player must
-// see is skipped. jsdom does not deliver that second press, so the case holds the cause: the keydown
-// of Enter is consumed. Catches the number's Enter left to the browser.
-test("Enter in the number field is consumed, so the press cannot reach the cell the focus moves to", async () => {
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  await withPage(async (page) => {
-    const game = await wiredPanel(page, runWithNumber());
-    await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    const number = game.root.querySelector('input[aria-label="Liczba"]');
-    await inAct(() => number.focus());
-    const { KeyboardEvent } = page.window;
-    let delivered = null;
-    await inAct(() => {
-      delivered = number.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          key: "Enter",
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
-    });
-    assert.equal(delivered, false, "the key press is consumed");
-    assert.ok(
-      game.root
-        .querySelector(".rule-panel")
-        .contains(page.document.activeElement),
-      "the panel moved on",
-    );
   });
 });
 
@@ -1343,7 +1330,7 @@ test("Enter in the name field saves the name as Zapisz does, for „Zmień nazw�
 // the field: the field stands in no `form` element, so „Zapisz” takes the main kind, small like the
 // other buttons of the column.
 test("Zapisz of the name field is the small main button of its form, for „Zmień nazwę” and for „Zapisz jako nowy program”", async () => {
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
   await withPage(async (page) => {
     const game = await wiredPanel(page);
     await click(actionButton(game.root, "Nowy program"));
@@ -1672,7 +1659,7 @@ const WAITING = [
 for (const [stage, shape] of WAITING) {
   test(`Programy beside a map run ${stage} shows the saved program, with the sentence above the editor and no list, copy or switch`, async () => {
     // decision: D-166 "That program is always a saved one, never the copy: while a manual map run goes on, or has ended and waits for „Restart” or „Zakończ”, „Zmiany tutaj nie dotykają przejścia na mapie {mapa}.” stands above the editor, and „Przełącz postać na ten program” stands on the screen of a map run alone"
-    // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+    // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
     await withPage(async (page) => {
       const started = send(gameWithRule(), SENT, REAL_MS).state;
       const game = await wiredPanel(page, shape(started), "programs");
@@ -1816,8 +1803,20 @@ function patrolBought() {
   return buyBranch(practised, 1, "patrol").state;
 }
 
-/** Whether the cell „Obchód” of the action pick stands, and may be picked; null where it stands not. */
-function patrolOffered(root) {
+/**
+ * Whether the cell „Obchód” of the pick of an action stands, and may be picked; null where it stands
+ * not. It opens the pick of the action and the group „Zbieranie”, which holds „Obchód”, where the
+ * editing has not either open.
+ */
+async function patrolOffered(root) {
+  if (actionRowOf(root).getAttribute("aria-pressed") !== "true")
+    await click(actionRowOf(root));
+  const group = [...editingOf(root).querySelectorAll("button")].find(
+    (button) =>
+      !button.matches(".pick-cell") && button.textContent === "Zbieranie",
+  );
+  assert.ok(group, "the group „Zbieranie” of the pick stands");
+  if (group.getAttribute("aria-pressed") !== "true") await click(group);
   const cell = [...root.querySelectorAll(".pick-cell")].find((each) =>
     each.textContent.startsWith("Obchód"),
   );
@@ -1829,22 +1828,20 @@ function patrolOffered(root) {
 // D-196. Catches the editor of Programy turning to the
 // archetype's offer when the map run is paused or has ended and waits for „Restart” or „Zakończ”,
 // the offer following the player's choice of a saved program instead of the map run's character,
-// and a branch of a teammate who is not in the map run opening an action.
+// and a branch of a teammate who is not in the map run opening an action. The editing stands open
+// through every change of the map run, in place of the list.
 test("the offer of Programy follows the character of the map run held by the game state, an ended one included, and goes with „Zakończ”", async () => {
   // decision: D-196 "Outside a map run the program editor offers the repertoire computed from the Understanding through the archetype’s predispositions; bought branches contribute no actions to that editor's offer"
   // decision: D-196 "During a map run, a manual map run that waits in a pause and one that has ended and waits for „Restart” or „Zakończ” included, both the copy editor and the saved-program editor of Programy use the repertoire of the map run's character, including the branches it had bought at the start of that map run"
   await withPage(async (page) => {
     const game = await wiredPanel(page, patrolBought(), "programs");
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    await click(
-      game.root.querySelector('button[aria-label="Czynność: Eksploruj"]'),
-    );
-    assert.equal(patrolOffered(game.root), false, "outside a run");
+    assert.equal(await patrolOffered(game.root), false, "outside a run");
 
     await game.change(send(game.state, SENT, REAL_MS));
-    assert.equal(patrolOffered(game.root), true, "Ala's run");
+    assert.equal(await patrolOffered(game.root), true, "Ala's run");
     await game.change(setPaused(game.state, true));
-    assert.equal(patrolOffered(game.root), true, "paused");
+    assert.equal(await patrolOffered(game.root), true, "paused");
     await game.change({
       state: {
         ...game.state,
@@ -1852,14 +1849,15 @@ test("the offer of Programy follows the character of the map run held by the gam
       },
       events: [],
     });
-    assert.equal(patrolOffered(game.root), true, "after a death");
+    assert.equal(await patrolOffered(game.root), true, "after a death");
     await game.change(end(game.state));
-    assert.equal(patrolOffered(game.root), false, "after „Zakończ”");
+    assert.equal(await patrolOffered(game.root), false, "after „Zakończ”");
 
     await game.change(
       send(game.state, { mapId: "forest", characterId: 2 }, REAL_MS),
     );
-    assert.equal(patrolOffered(game.root), false, "Ola's run");
+    assert.equal(await patrolOffered(game.root), false, "Ola's run");
+    assert.ok(editingOf(game.root), "the editing stood open throughout");
   });
 });
 
@@ -1873,12 +1871,10 @@ test("dispose() takes the panel out of the page", async () => {
   });
 });
 
-// --- the open rule panel across a fold and a move of its rule ------------------------------------
-// D-288, D-295. The panel stands under its
-// row, or under the header of a folded group; where it stands changes with a fold, and that is no
-// opening: the focus stays where the player put it and the panel keeps the field the player moved to.
-// A move of the open rule across a group border is the case of tests/view/rule-editor.test.mjs, since
-// the page leaves the panel closed there.
+// --- the open editing across a fold made on the other screen --------------------------------------
+// D-350, D-295. The list stands under no editing, so a group is folded or unfolded on the other
+// screen's list, and that is no opening: the editing keeps its field and the focus where the player
+// put them.
 
 /** A game whose program 1 holds two groups, rule 1 in the first and rule 2 in the second. */
 function gameWithTwoGroups() {
@@ -1895,169 +1891,85 @@ function gameWithTwoGroups() {
   return createCharacter(programmed, "Ala").state;
 }
 
-const foldButton = (root, groupId, label) =>
-  root.querySelector(`[data-group="${groupId}"] button[aria-label="${label}"]`);
-const openField = (root) =>
-  root
-    .querySelector(".rule-panel .rule-panel-pick")
-    ?.getAttribute("aria-label");
-
-// Catches the panel mounted anew at its new place after a fold: the focus goes into its grid and the
-// field goes back to the condition.
-test("folding and unfolding the group of the open rule leaves the focus on the fold button and the panel on its field", async () => {
-  // decision: D-350 "The window of a rule whose rule group is folded stands directly under the header of that group, where the row of the rule is not drawn"
-  // decision: D-350 "Folding or unfolding that group, or every group at once, closes no window and changes no field of it, and the window stands under the row again when the group unfolds"
+// Catches the editing mounted anew after a fold or an unfold made elsewhere: the focus lost, the
+// open pick folded, or the program touched.
+test("folding and unfolding the group of the open rule on the other screen leaves the editing, its open pick and the focus as they are", async () => {
+  // decision: D-350 "The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing."
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithRule(), "programs");
-    await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    await click(
-      game.root.querySelector('button[aria-label="Czynność: Eksploruj"]'),
-    );
-    assert.equal(openField(game.root), "Czynność", "precondition: the action");
-    const panel = game.root.querySelector(".rule-panel");
-
-    const fold = foldButton(game.root, 1, "Zwiń grupę");
-    await inAct(() => fold.focus());
-    await click(fold);
+    const { programs, run } = await twoScreens(page, gameWithRule());
+    await click(rowOf(programs.root, 1).querySelector(".rule-condition"));
+    await click(actionRowOf(programs.root));
     assert.equal(
-      rowOf(game.root, 1),
-      null,
-      "precondition: the group is folded",
+      openField(programs.root),
+      "Czynność",
+      "precondition: the pick",
     );
-    assert.equal(page.document.activeElement, fold, "the focus stays");
-    assert.equal(fold.getAttribute("aria-label"), "Rozwiń grupę");
-    assert.equal(
-      game.root.querySelector(".rule-panel"),
-      panel,
-      "the same panel",
-    );
-    assert.ok(
-      headerOf(game.root, 1).nextElementSibling.contains(panel),
-      "under the header",
-    );
-    assert.equal(openField(game.root), "Czynność");
+    const editing = editingOf(programs.root);
+    const focused = page.document.activeElement;
+    assert.ok(editing.contains(focused), "precondition: the focus is inside");
 
-    // Enter on the focused button unfolds the group, as a browser makes a click of it.
-    await key(page.document.activeElement, "Enter");
-    await click(page.document.activeElement);
-    assert.ok(rowOf(game.root, 1), "the group is unfolded");
-    assert.equal(page.document.activeElement, fold, "the focus stays");
-    assert.equal(game.root.querySelector(".rule-panel"), panel);
-    assert.ok(rowOf(game.root, 1).nextElementSibling.contains(panel));
-    assert.equal(openField(game.root), "Czynność");
-    assert.deepEqual(game.acts, [], "the program was not touched");
+    await click(run.root.querySelector('button[aria-label="Zwiń grupę"]'));
+    assert.equal(rowOf(run.root, 1), null, "precondition: folded there");
+    assert.equal(editingOf(programs.root), editing, "the same editing");
+    assert.equal(page.document.activeElement, focused, "the focus stays");
+    assert.equal(openField(programs.root), "Czynność");
+
+    await click(run.root.querySelector('button[aria-label="Rozwiń grupę"]'));
+    assert.ok(rowOf(run.root, 1), "precondition: unfolded there");
+    assert.equal(editingOf(programs.root), editing, "the same editing");
+    assert.equal(page.document.activeElement, focused, "the focus stays");
+    assert.equal(openField(programs.root), "Czynność");
+    assert.equal(listOf(programs.root), null, "and still no list");
+    assert.deepEqual(programs.acts, [], "the program was not touched");
   });
 });
 
-// Catches the same remount by „zwiń wszystkie” and „rozwiń wszystkie”.
-test("„zwiń wszystkie” and „rozwiń wszystkie” leave the focus on the button pressed and the panel on its field", async () => {
-  // decision: D-350 "Folding or unfolding that group, or every group at once, closes no window and changes no field of it, and the window stands under the row again when the group unfolds"
+// Catches the same remount by „zwiń wszystkie” and „rozwiń wszystkie” of the other screen.
+test("„zwiń wszystkie” and „rozwiń wszystkie” on the other screen leave the editing and its open pick as they are", async () => {
+  // decision: D-350 "The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing."
   await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithTwoGroups(), "programs");
-    await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    await click(
-      game.root.querySelector('button[aria-label="Czynność: Eksploruj"]'),
-    );
-    const panel = game.root.querySelector(".rule-panel");
+    const { programs, run } = await twoScreens(page, gameWithTwoGroups());
+    await click(rowOf(programs.root, 1).querySelector(".rule-condition"));
+    await click(actionRowOf(programs.root));
+    const editing = editingOf(programs.root);
+    const focused = page.document.activeElement;
     for (const [text, expected] of [
       ["zwiń wszystkie", "rozwiń wszystkie"],
       ["rozwiń wszystkie", "zwiń wszystkie"],
     ]) {
-      const button = buttonNamed(game.root, text);
-      await inAct(() => button.focus());
+      const button = buttonNamed(run.root, text);
       await click(button);
       assert.equal(button.textContent, expected);
-      assert.equal(page.document.activeElement, button, `after „${text}”`);
-      assert.equal(game.root.querySelector(".rule-panel"), panel);
-      assert.equal(openField(game.root), "Czynność");
+      assert.equal(editingOf(programs.root), editing, `after „${text}”`);
+      assert.equal(page.document.activeElement, focused, "the focus stays");
+      assert.equal(openField(programs.root), "Czynność");
     }
   });
 });
 
-// The player opens a rule: that is an opening, so the focus goes into the panel, and so again for
-// another rule in another group.
-test("opening a rule, and then a rule of another group, takes the focus into the panel each time", async () => {
-  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it"
+// The player opens a rule: that is an opening, so the focus goes to „← Program”, and so again for a
+// rule of another group once the list is back, since no other rule is in sight while one is written.
+test("opening a rule takes the focus to „← Program”, and a rule of another group opens only once the list is back, with the focus there again", async () => {
+  // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
+  // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithTwoGroups(), "programs");
     await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    const panel = game.root.querySelector(".rule-panel");
-    assert.ok(panel.contains(page.document.activeElement), "into the panel");
-    await click(rowOf(game.root, 2).querySelector(".rule-condition"));
-    assert.ok(
-      rowOf(game.root, 2).nextElementSibling.contains(
-        game.root.querySelector(".rule-panel"),
-      ),
-      "the panel stands under rule 2",
-    );
-    assert.ok(
-      game.root
-        .querySelector(".rule-panel")
-        .contains(page.document.activeElement),
-      "into the panel again",
-    );
-    assert.equal(openField(game.root), "Warunek", "on the condition");
-  });
-});
-
-// D-306. A rule moved across a group border by „↓” or by its handle keeps the panel open
-// under its new row on the field it had. Catches the panel closed at the border, or put back on the
-// condition with the focus taken into the grid.
-test("a rule moved across a group border by „↓” and by its handle keeps the panel open under its new row, on the same field", async () => {
-  // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it, as does deleting the rule, and closing it confirms a number typed as leaving the field does; moving the rule to another group, by an arrow of its row or of its window or by the handle, closes nothing, and the window stays open on the same field and goes with the rule to its new group"
-  await withPage(async (page) => {
-    const game = await wiredPanel(page, gameWithTwoGroups(), "programs");
-    await click(rowOf(game.root, 1).querySelector(".rule-condition"));
-    await click(
-      game.root.querySelector('button[aria-label="Czynność: Eksploruj"]'),
-    );
-    assert.equal(openField(game.root), "Czynność", "precondition: the action");
-
-    // Rule 1 is the last of group 1; „↓” moves it to the start of group 2.
-    await click(buttonNamed(rowOf(game.root, 1), "↓"));
-    assert.deepEqual(game.acts.at(-1), ["editProgram", 1]);
-    assert.deepEqual(
-      game.state.programs[0].program.groups.map((group) =>
-        group.rules.map((rule) => rule.id),
-      ),
-      [[], [1, 2]],
-      "precondition: rule 1 is first in group 2",
-    );
-    assert.ok(
-      rowOf(game.root, 1).nextElementSibling.contains(
-        game.root.querySelector(".rule-panel"),
-      ),
-      "the panel stands under rule 1's new row",
-    );
-    assert.equal(openField(game.root), "Czynność", "the same field after „↓”");
-    assert.ok(
-      rowOf(game.root, 1).contains(page.document.activeElement),
-      "the focus stays on the moved rule's arrow",
-    );
-
-    // By the handle: dragged back over group 1, which is empty now, the rule lands in it.
-    await drag(rowOf(game.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(game.root.querySelector('[data-group="1"]'), "dragover");
-    await drag(game.root.querySelector('[data-group="1"]'), "drop");
-    assert.deepEqual(
-      game.state.programs[0].program.groups.map((group) =>
-        group.rules.map((rule) => rule.id),
-      ),
-      [[1], [2]],
-      "precondition: rule 1 dropped into group 1",
-    );
-    assert.ok(
-      rowOf(game.root, 1).nextElementSibling.contains(
-        game.root.querySelector(".rule-panel"),
-      ),
-      "the panel stands under rule 1's row after the drag",
-    );
     assert.equal(
-      openField(game.root),
-      "Czynność",
-      "the same field after the drag",
+      page.document.activeElement,
+      buttonNamed(editingOf(game.root), "← Program"),
+      "into the editing",
     );
+    assert.equal(rowOf(game.root, 2), null, "no other rule is in sight");
+    await click(buttonNamed(editingOf(game.root), "Gotowe"));
+    assert.equal(page.document.activeElement, rowOf(game.root, 1));
+    await click(rowOf(game.root, 2).querySelector(".rule-condition"));
+    assert.equal(crumbOf(game.root), "Grupa 2 „Druga” › Reguła 2.1");
+    assert.equal(
+      page.document.activeElement,
+      buttonNamed(editingOf(game.root), "← Program"),
+      "into the editing again",
+    );
+    assert.equal(openField(game.root), undefined, "with no pick open");
   });
 });
