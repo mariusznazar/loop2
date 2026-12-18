@@ -281,8 +281,10 @@ header .failure-line {
  * area 360 px wide: the mage at the right edge ends on column 319 of 336 (`SCENE.rightEdgeX` in
  * src/browser/sim/data/scene.ts), so 304 px must stay. The card of the scene then holds 360 - 2 × 8 (the
  * page) - 2 × (12 + 1) (the card, of a dense place, and its frame) = 318 px; the place of the scene takes
- * the card's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
- * its items and „Konto” onto as many lines as the width needs.
+ * the card's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The
+ * menu bar puts its name and „Konto” on its first line, „Konto” at its right edge, and its items under the
+ * two, across the whole bar, wrapping onto as many lines as the width needs: wrapped after the items, as the
+ * computer layout's one line holds them, „Konto” broke onto a line of its own at a page area 360 px wide.
  */
 @media (width < 1280px) {
   body {
@@ -294,8 +296,24 @@ header .failure-line {
   }
 
   .menu-bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name account"
+      "items items";
     gap: var(--space-xs) var(--space-l);
+  }
+
+  .menu-bar-name {
+    grid-area: name;
+  }
+
+  .menu-bar-items {
+    grid-area: items;
+  }
+
+  .account-menu {
+    grid-area: account;
   }
 }
 
