@@ -7,9 +7,10 @@
  * header, or a rule just added, is a request to open the panel, handed to `onOpen`. Which groups are
  * folded comes in the props and a change goes out through `onFoldedChange`, so the list holds no
  * memory of its own about it (D-295). Rules move by „↑” and „↓”, across the border of a group too,
- * whole groups by „↑” and „↓” in their header (D-288), and rules and whole groups by their handle on
- * the browser's own drag (D-270), a drop line showing where they would land; the drag is the Hook of
- * `rule-drag.ts`. Where the control the focus goes to after an edit lies under a frame of a hint, the
+ * whole groups by „↑” and „↓” in their header, and rules and whole groups by a drag of their whole row
+ * or header on the pointer events (D-288, D-297, D-270), the line „tu wyląduje” showing where they
+ * would land; the drag is the Hook of `rule-drag.ts`, and the list draws its line over the rows, where
+ * it moves none of them. Where the control the focus goes to after an edit lies under a frame of a hint, the
  * focus goes to the frame's „✕” (`focusClearOfHints`). The program panel draws it as
  * `RuleListView` in its own tree. Nothing runs when the module is imported.
  *
@@ -45,7 +46,7 @@ import {
 } from "./program-editor.js";
 import { useRuleDrag } from "./rule-drag.js";
 import type { ListParts, PlaqueRules, RuleListTarget } from "./rule-row.js";
-import { DropLine, GroupSection } from "./rule-row.js";
+import { GroupSection } from "./rule-row.js";
 
 /** What the page gives the list; every call of `update` gives it whole. */
 export type RuleListProps = {
@@ -63,8 +64,8 @@ export type RuleListProps = {
    * The rule panel of the open row or header, for the list to draw in place (D-288): directly under
    * that row, or directly under the header of its group where the open rule is a group's own or sits
    * in a folded group, whose row is not drawn. It stands beside the row's item, never inside it, so a
-   * click, a key or a drag in the panel reaches no handler of the row, and the panel is no drop
-   * target: a rule dragged over it shows no drop line. Null or left out, the list draws none.
+   * click, a key or a press in the panel reaches no handler of the row. Null or left out, the list
+   * draws none.
    */
   panel?: ReactNode;
   /**
@@ -163,6 +164,19 @@ function ListTop({
   );
 }
 
+/**
+ * The line „tu wyląduje” where the drag in hand would land, `top` px under the top of the list. It
+ * stands over the rows rather than among them, so that it moves no row from under the pointer and the
+ * places of the list stay where the drag measured them.
+ */
+function DropLine({ top }: { top: number }) {
+  return (
+    <div className="drop-line" aria-hidden="true" style={{ top }}>
+      <span className="drop-line-label">tu wyląduje</span>
+    </div>
+  );
+}
+
 type RuleListViewProps = RuleListHandlers & RuleListProps;
 
 /** The list of groups and rules, with the drag, the fold and the edits of its rows. */
@@ -198,7 +212,7 @@ export function RuleListView({
     onCommit(next, move);
   }
 
-  const drag = useRuleDrag({ program, root, panelHost, commit });
+  const drag = useRuleDrag({ program, root, commit });
 
   // A control that holds focus and leaves (a moved rule's row, a deleted rule's button) loses it, so
   // the focus goes to the control the edit names once the new program is drawn.
@@ -328,42 +342,27 @@ export function RuleListView({
     panel !== null &&
     open !== null &&
     program.groups.some((group) => group.id === open.groupId);
-  const groupLine =
-    drag.landing?.kind === "group" ? drag.landing.beforeId : undefined;
-  const groupLanding = drag.landing?.kind === "group";
-  const children = program.groups.flatMap((group, index) => [
-    groupLanding && groupLine === group.id ? (
-      <div key={`line-${group.id}`}>
-        <DropLine drag={drag} />
-      </div>
-    ) : null,
-    <GroupSection
-      key={group.id}
-      parts={parts}
-      group={group}
-      groupIndex={index}
-    />,
-  ]);
-
   return (
     <div
       className="rule-list"
       ref={root}
-      onDragLeave={drag.leave}
-      onDragEnd={drag.clearDrag}
-      onDragOver={drag.overPanel}
+      onClickCapture={drag.swallowClick}
+      onContextMenu={drag.holdMenu}
     >
       <ListTop
         program={program}
         folded={folded}
         onFoldedChange={onFoldedChange}
       />
-      {children}
-      {groupLanding && groupLine === undefined ? (
-        <div>
-          <DropLine drag={drag} />
-        </div>
-      ) : null}
+      {program.groups.map((group, index) => (
+        <GroupSection
+          key={group.id}
+          parts={parts}
+          group={group}
+          groupIndex={index}
+        />
+      ))}
+      {drag.line === null ? null : <DropLine top={drag.line.top} />}
       <div className="rule-list-actions">
         <ReactButton
           text="+ dodaj grupę"

@@ -895,6 +895,7 @@ const ACTIONS = 40;
 /** Gives an element the box of a browser's layout, which jsdom does not lay out. */
 function box(element, top, height) {
   Object.defineProperty(element, "getBoundingClientRect", {
+    configurable: true,
     value: () => ({
       top,
       bottom: top + height,

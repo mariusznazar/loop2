@@ -1,7 +1,8 @@
 /**
  * The row of a rule and the header of a group in the list of rules (D-288, D-296, D-306), with the
- * drop line and the parts only they draw. It is kept apart from `rule-list.tsx` so that the rows can
- * change on their own, and it imports nothing from that file (D-425): what both use is defined here.
+ * parts only they draw; a press on either may become its drag (`rule-drag.ts`). It is kept apart from
+ * `rule-list.tsx` so that the rows can change on their own, and it imports nothing from that file
+ * (D-425): what both use is defined here.
  */
 import type {
   CSSProperties,
@@ -65,8 +66,9 @@ function asksToOpen(event: KeyboardEvent<HTMLElement>): boolean {
 }
 
 /**
- * Whether a click reached the row or header itself or its text, its handle included, not a button in
- * it. A drag by the handle gives no click, so a click on the handle opens as the text does (D-306, D-296).
+ * Whether a click reached the row or header itself or its text, „⠿” included, not a button in it. The
+ * list keeps the click a browser sends after a drag from reaching the row (`swallowClick` of
+ * `rule-drag.ts`), so a click here is one with no movement, which opens (D-306, D-296).
  */
 function clickedBody(event: MouseEvent<HTMLElement>): boolean {
   return !(event.target instanceof Element && event.target.closest("button"));
@@ -87,7 +89,7 @@ function clickedBare(event: MouseEvent<HTMLElement>): boolean {
 }
 
 /**
- * The text of a row or a header, its handle included, in an element of its own beside the buttons,
+ * The text of a row or a header, „⠿” included, in an element of its own beside the buttons,
  * which a click on the text asks to open. The element takes the click itself, not the row that also
  * holds the buttons, because Chromium's touch adjustment gives a tap that lands near a button to that
  * button unless an element that takes clicks and holds no button lies under the finger, so a tap on
@@ -175,27 +177,15 @@ export type ListParts = {
 };
 
 /**
- * The drop line, drawn where the drag in hand would land: an item of the list of rules where it stands
- * among rows, a block elsewhere. It takes the drag's events itself and keeps the landing it shows, so
- * the line, which moves the rows below it, does not move away from under a pointer standing still.
+ * „⠿” beside the number, which says that the whole line drags; the stylesheet shows it under the
+ * pointer, and in the phone layout, where no pointer hovers, always, dimmed. A sign, not a handle, so
+ * nothing reads it out.
  */
-export function DropLine({
-  drag,
-  item = false,
-}: {
-  drag: RuleDrag;
-  item?: boolean;
-}) {
-  const Line = item ? "li" : "div";
+function Grip() {
   return (
-    <Line
-      className="drop-line"
-      aria-hidden="true"
-      onDragOver={drag.overLine}
-      onDrop={drag.dropOnLine}
-    >
-      tu wyląduje
-    </Line>
+    <span className="rule-grip" aria-hidden="true">
+      ⠿
+    </span>
   );
 }
 
@@ -292,7 +282,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
   const arrows = ruleArrows(program, group.id, index);
   const isOpen = open?.groupId === group.id && open.ruleId === each.id;
   const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });
-  const target = { over: "row", group, index } as const;
+  const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
   const judged = signs?.judgement.rules[each.id];
   const standing =
     signs === null
@@ -307,7 +297,7 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
       <li
         className={`rule-list-row${isOpen ? " open" : ""}${standing}${
           judged === undefined ? "" : ` bar-${judged.bar}`
-        }`}
+        }${lifted ? " lifted" : ""}`}
         data-rule={each.id}
         tabIndex={0}
         aria-current={isOpen ? "true" : undefined}
@@ -320,25 +310,12 @@ function RuleRow({ parts, group, groupIndex, index, panelHere }: RowProps) {
           event.preventDefault();
           openRule();
         }}
-        onDragOver={(event) => drag.dragOver(event, target)}
-        onDrop={(event) => drag.drop(event, target)}
+        onPointerDown={(event) =>
+          drag.press(event, { kind: "rule", id: each.id })
+        }
       >
         <RowText onOpen={openRule}>
-          <span
-            className="drag-handle"
-            draggable
-            aria-hidden="true"
-            title="Przeciągnij regułę"
-            onDragStart={(event) =>
-              drag.startDrag(
-                event,
-                { kind: "rule", id: each.id },
-                event.currentTarget.closest("li"),
-              )
-            }
-          >
-            ⋮⋮
-          </span>
+          <Grip />
           <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
           <RuleLines
             condition={each.condition}
@@ -439,10 +416,11 @@ type GroupProps = {
 };
 
 /**
- * The header of a group: its collapser, which alone folds and unfolds the group (D-500), its handle,
+ * The header of a group: its collapser, which alone folds and unfolds the group (D-500), „⠿”, its
  * name, condition and counts, the arrows that move the group one place (D-288), and the button that
- * removes it. The collapser stands first and has a touch field of its own, since the header around it
- * folds nothing; the cover behind it opens the group as its text does (D-296).
+ * removes it; a press on it outside its buttons may become the drag of the whole group. The collapser
+ * stands first and has a touch field of its own, since the header around it folds nothing; the cover
+ * behind it opens the group as its text does (D-296).
  */
 function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const { program, counts, folded, open, signs, drag, track, onOpen, edits } =
@@ -469,6 +447,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         event.preventDefault();
         openGroup();
       }}
+      onPointerDown={(event) =>
+        drag.press(event, { kind: "group", id: group.id })
+      }
     >
       <span className="rule-list-fold">
         <Gap onOpen={openGroup} />
@@ -481,21 +462,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         />
       </span>
       <RowText onOpen={openGroup}>
-        <span
-          className="drag-handle"
-          draggable
-          aria-hidden="true"
-          title="Przeciągnij grupę"
-          onDragStart={(event) =>
-            drag.startDrag(
-              event,
-              { kind: "group", id: group.id },
-              event.currentTarget.closest("section"),
-            )
-          }
-        >
-          ⋮⋮
-        </span>
+        <Grip />
         <span className="rule-list-number">{groupNumber(groupIndex)}</span>
         <span className="rule-list-text">
           <span className="rule-list-title">
@@ -551,14 +518,14 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   );
 }
 
-/** One group: its header, the place of the panel where it stands here, its rules and its „+ reguła”. */
+/**
+ * One group: its header, the place of the panel where it stands here, its rules and its „+ reguła”.
+ * While the group is dragged, its header lifts alone and the whole group dims in its place.
+ */
 export function GroupSection({ parts, group, groupIndex }: GroupProps) {
   const { folded, open, panel, drag, track, seatPanel, edits } = parts;
-  const { landing } = drag;
   const isFolded = folded.includes(group.id);
-  const target = { over: "group", group } as const;
-  const lands = landing?.kind === "rule" && landing.groupId === group.id;
-  const lineAt = lands ? landing.beforeId : undefined;
+  const lifted = drag.dragged?.kind === "group" && drag.dragged.id === group.id;
   // The panel stands under the open rule's row; under the header where the group's own is open, or
   // where the rule's row is not drawn because the group is folded.
   const panelOpenHere = panel !== null && open?.groupId === group.id;
@@ -566,44 +533,31 @@ export function GroupSection({ parts, group, groupIndex }: GroupProps) {
     panelOpenHere &&
     !isFolded &&
     group.rules.some((each) => each.id === open.ruleId);
-  const rows = group.rules.flatMap((each, index) => [
-    lands && lineAt === each.id ? (
-      <DropLine key={`line-${each.id}`} drag={drag} item />
-    ) : null,
-    <RuleRow
-      key={each.id}
-      parts={parts}
-      group={group}
-      groupIndex={groupIndex}
-      index={index}
-      panelHere={panelUnderRow && open.ruleId === each.id}
-    />,
-  ]);
   return (
     <section
-      className="rule-list-group"
+      className={lifted ? "rule-list-group lifted" : "rule-list-group"}
       data-group={group.id}
-      onDragOver={(event) => drag.dragOver(event, target)}
-      onDrop={(event) => drag.drop(event, target)}
     >
       <GroupHeader parts={parts} group={group} groupIndex={groupIndex} />
       {panelOpenHere && !panelUnderRow ? (
         <div className="rule-list-panel" ref={seatPanel} />
       ) : null}
-      {isFolded ? (
-        lands ? (
-          <DropLine drag={drag} />
-        ) : null
-      ) : (
+      {isFolded ? null : (
         <>
           {group.rules.length === 0 ? (
             <p className="rule-list-empty">Pusta grupa — przepuszcza dalej.</p>
           ) : null}
           <ol className="rule-list-rules">
-            {rows}
-            {lands && lineAt === undefined ? (
-              <DropLine drag={drag} item />
-            ) : null}
+            {group.rules.map((each, index) => (
+              <RuleRow
+                key={each.id}
+                parts={parts}
+                group={group}
+                groupIndex={groupIndex}
+                index={index}
+                panelHere={panelUnderRow && open.ruleId === each.id}
+              />
+            ))}
           </ol>
           <div className="rule-list-actions">
             <ReactButton

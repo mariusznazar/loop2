@@ -249,8 +249,8 @@
  * header by one step of the spacing scale, their bars with them, a thin line in `divider` parting them,
  * and „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider space
  * before the line that begins the next. A row or a header that is open or under the pointer stands on
- * `highlight` with its text in `text`, the roles of its parts kept. Only the handle drags, which the
- * browser does by its own drag (D-270). The collapser of a group (D-500, the shared control of
+ * `highlight` with its text in `text`, the roles of its parts kept. The whole row or header drags, on
+ * the pointer events (D-288, D-297; the rules of the drag below). The collapser of a group (D-500, the shared control of
  * styles.css) stands first in its header, and it alone folds the group; the condition of the header
  * stands back by the collapser's width, under it, so that it starts where those of the rules do.
  *
@@ -280,6 +280,11 @@
   color: var(--text-label);
 }
 
+/* The list holds the line „tu wyląduje” of a drag, which stands over its rows (`.drop-line`). */
+.rule-list {
+  position: relative;
+}
+
 /*
  * The space after a group stands inside it, as its padding, so a rule dragged over it lands in that
  * group, and no strip between two groups belongs to neither.
@@ -290,8 +295,11 @@
 }
 
 /*
- * The handle, the number and the buttons stand on the first line of a row or a header of several
- * lines; the buttons at the right end of the row, the text breaking in its own column before them.
+ * „⠿”, the number and the buttons stand on the first line of a row or a header of several lines; the
+ * buttons at the right end of the row, the text breaking in its own column before them. The whole
+ * line drags, as the mockup draws it (`program.html`, line 147): its text is not selected under a
+ * pressed mouse, a held finger brings up no menu of the browser, and a finger scrolls the page up and
+ * down and zooms it, while the drag that a hold starts keeps the page still itself (`rule-drag.ts`).
  */
 .rule-list-header,
 .rule-list-row {
@@ -302,7 +310,10 @@
   padding: var(--space-xs);
   border-left: var(--bar-width) solid transparent;
   color: var(--text);
-  cursor: pointer;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y pinch-zoom;
 }
 
 .rule-list-header:hover,
@@ -618,23 +629,77 @@
   margin-top: var(--space-xs);
 }
 
-.drag-handle {
+/*
+ * The drag of a rule or a group (D-288, D-297; `rule-drag.ts`), as the mockup draws it (`program.html`,
+ * lines 148–155). „⠿” beside the number of a row or a header, in `text-label` as the number, stands
+ * under the pointer alone; it keeps its room hidden, so the text does not move when it shows. The place
+ * of the dragged row, or of the whole dragged group, dims to 35 %, the mockup's `opacity:.35`. The
+ * lifted copy of the row, or of the header alone for a group, follows the pointer over everything the
+ * game draws, a block over the screen on `panel` framed in `accent` (D-40) with the corners of a control
+ * and turned a little, as the mockup turns it; it casts no shadow, as no block over the screen but the
+ * end window does, where the mockup draws one. Its left edge keeps the width and the colour of the
+ * row's bar of state. The pointer takes the grabbing hand over the whole page while a drag stands.
+ */
+.rule-grip {
+  visibility: hidden;
   color: var(--text-label);
-  cursor: grab;
-  user-select: none;
+}
+
+.rule-list-header:hover .rule-grip,
+.rule-list-row:hover .rule-grip {
+  visibility: visible;
+}
+
+.rule-list-row.lifted,
+.rule-list-group.lifted {
+  opacity: 35%;
+}
+
+.rule-drag-lift {
+  position: fixed;
+  z-index: 4;
+  box-sizing: border-box;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+  color: var(--text);
+  background: var(--panel);
+  border: var(--frame-width) solid var(--accent);
+  border-left-width: var(--bar-width);
+  border-radius: var(--radius-control);
+  rotate: -1deg;
+}
+
+.rule-dragging,
+.rule-dragging * {
+  cursor: grabbing;
 }
 
 /*
- * The drop line, where the dragged rule or group would land: its text „tu wyląduje” in `text-strong`
- * and the line itself in the colour of that text (D-279). It stands in the flow of the list and takes
- * the drag's events where it lies under the pointer, keeping the landing it shows (`rule-list.tsx`), so
- * a pointer that the line, moving the rows below it, comes to lie over moves it nowhere.
+ * The line „tu wyląduje”, at the edge of the place where the dragged rule or group would land: the line
+ * in the colour of its text, `text-strong` (D-279), across the list, and the text at its right end,
+ * on the line's middle, on `panel` so that the row under it does not show through. It stands over the
+ * rows, not in their flow, so it moves none of them, and it takes no pointer.
  */
 .drop-line {
-  list-style: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 0;
   color: var(--text-strong);
-  font-size: var(--font-size-label);
   border-top: var(--bar-width) solid currentColor;
+  pointer-events: none;
+}
+
+.drop-line-label {
+  position: absolute;
+  right: 0;
+  translate: 0 -50%;
+  padding: 0 var(--space-xs);
+  font-size: var(--font-size-label);
+  color: var(--text-strong);
+  background: var(--panel);
 }
 
 /*
@@ -1108,7 +1173,7 @@
     gap: 0;
   }
 
-  /* The handle and the number stand on the first line of a row or a header of several lines. */
+  /* „⠿” and the number stand on the first line of a row or a header of several lines. */
   .rule-list-body {
     display: flex;
     flex-wrap: wrap;
@@ -1123,6 +1188,15 @@
   /* The buttons of a row and of a header, which stand in the window. */
   .rule-list-controls {
     display: none;
+  }
+
+  /*
+   * „⠿” stands always, since no pointer hovers on a phone, dimmed to 60 %, the mockup's `opacity:.6`
+   * (`program.html`, line 150).
+   */
+  .rule-grip {
+    visibility: visible;
+    opacity: 60%;
   }
 
   .rule-list-header .rule-list-body {
