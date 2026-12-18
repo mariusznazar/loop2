@@ -13,11 +13,13 @@ import {
 } from "../../dist/browser/sim/game.js";
 import {
   actionFieldValue,
-  actionPick,
   actionPriceText,
-  actionTargetPick,
   actionTime,
 } from "../../dist/browser/view/program-editor.js";
+import {
+  actionPickGroups,
+  actionTargetStep,
+} from "../../dist/browser/view/rule-picks.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -33,12 +35,16 @@ const NOT_BOUGHT = "gałąź niewykupiona";
 const NO_RUN = "wybierzesz w przejściu postaci, która ją kupiła";
 
 /** Every cell of a pick, flat, by its value. */
-function cellsOf(sections) {
+function cellsOf(groups) {
   return Object.fromEntries(
-    sections.flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
-    ),
+    groups.flatMap((group) => group.cells.map((cell) => [cell.value, cell])),
   );
+}
+
+/** The cells of the second step of an action's pick, or null where the action names no target (D-306). */
+function targetCells(state, held) {
+  const step = actionTargetStep(state, held);
+  return step.takesTarget ? step.cells : null;
 }
 
 /** A map run of the new character, which holds the Understanding of everything the data lists. */
@@ -65,9 +71,9 @@ function withPressureBought(state) {
 }
 
 test("„Ucisk” stands in „Żywność i walka” after the spells of combat and before „Załóż”, with the icon of „Opatrz”", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”"
-  const sections = actionPick(newKnowingGame(), EXPLORE);
-  const food = sections.find((section) => section.name === "Żywność i walka");
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  const groups = actionPickGroups(newKnowingGame(), EXPLORE);
+  const food = groups.find((group) => group.label === "Żywność i walka");
   assert.ok(food, "the group „Żywność i walka” is in the pick");
   const labels = food.cells.map((cell) => cell.label);
   const at = labels.indexOf("Odskocz");
@@ -88,17 +94,20 @@ test("„Ucisk” has no price at its cell, and its cell is picked once the bran
   // decision: D-363 "„Ucisk” with an item as the target is such an action too, its cell showing no price"
   const bought = withPressureBought(runningGame());
   assert.equal(actionPriceText(bought, "pressure"), null);
-  const cell = cellsOf(actionPick(bought, EXPLORE)).pressure;
+  const cell = cellsOf(actionPickGroups(bought, EXPLORE)).pressure;
   assert.deepEqual(
     [cell.label, cell.greyed, cell.reason],
     ["Ucisk", false, null],
   );
-  assert.equal(cellsOf(actionPick(bought, PRESSURE)).pressure.chosen, true);
+  assert.equal(
+    cellsOf(actionPickGroups(bought, PRESSURE)).pressure.chosen,
+    true,
+  );
 });
 
 test("at its target, „Ucisk” shows the bandage with its price: „Opatrunek (1 opatrunek)”", () => {
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
-  const targets = actionTargetPick(withPressureBought(runningGame()), PRESSURE);
+  const targets = targetCells(withPressureBought(runningGame()), PRESSURE);
   const bandage = targets.find((cell) => cell.value === "bandage");
   assert.ok(bandage, "the bandage is a target of „Ucisk”");
   assert.deepEqual(
@@ -126,9 +135,9 @@ test("the time of „Ucisk” is „tura”, in a map run and outside one", () =
 
 test("„Ucisk” stands greyed „gałąź niewykupiona” in a map run of a character without the branch, and „wybierzesz w przejściu postaci, która ją kupiła” with no map run", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason: a branch action the character of the map run has not bought, „gałąź niewykupiona”; such an action while the game holds no map run, „wybierzesz w przejściu postaci, która ją kupiła”"
-  const during = cellsOf(actionPick(runningGame(), EXPLORE)).pressure;
+  const during = cellsOf(actionPickGroups(runningGame(), EXPLORE)).pressure;
   assert.deepEqual([during.greyed, during.reason], [true, NOT_BOUGHT]);
-  const outside = cellsOf(actionPick(newKnowingGame(), EXPLORE)).pressure;
+  const outside = cellsOf(actionPickGroups(newKnowingGame(), EXPLORE)).pressure;
   assert.deepEqual([outside.greyed, outside.reason], [true, NO_RUN]);
 });
 

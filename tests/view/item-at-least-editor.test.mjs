@@ -1,21 +1,27 @@
 // The editor's rules of the condition „Mam co najmniej” (D-376, D-423, D-289, D-290), tested without a
-// browser: its start, its number, its targets, its greyed pick and its sentence. The pick and the rows
-// that draw them stand in program-editor.test.mjs and rule-editor.test.mjs.
+// browser: its start, its number, its targets, its greyed pick and its sentence. The pick is read from
+// rule-picks.ts, the sentences from rule-sentence.ts, and the rows that draw them stand in
+// program-editor.test.mjs and rule-editor.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import {
-  conditionFields,
-  conditionPick,
-  conditionSentence,
-  conditionTargetPick,
   offeredItems,
   readNumberField,
-  ruleSentence,
+} from "../../dist/browser/view/program-editor.js";
+import {
   withConditionItem,
   withConditionKind,
   withConditionValue,
-} from "../../dist/browser/view/program-editor.js";
+} from "../../dist/browser/view/condition-edits.js";
+import {
+  conditionSentence,
+  ruleSentence,
+} from "../../dist/browser/view/rule-sentence.js";
+import {
+  conditionPickGroups,
+  conditionTargetPick,
+} from "../../dist/browser/view/rule-picks.js";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 const LAS = ["stick", "berry", "moss", "fiber"];
@@ -52,11 +58,9 @@ function ruleCondition(program) {
 }
 
 /** Every cell of a pick, flat, by its value. */
-function cellsOf(sections) {
+function cellsOf(groups) {
   return Object.fromEntries(
-    sections.flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
-    ),
+    groups.flatMap((group) => group.cells.map((cell) => [cell.value, cell])),
   );
 }
 
@@ -175,43 +179,30 @@ test("the targets of „Mam co najmniej” are the backpack items the character 
   assert.equal(withConditionItem(atLeast, 1, 0, "stick"), null);
 });
 
-test("„Mam co najmniej” has a number and a target in its fields, as „Zapas poniżej” has", () => {
-  assert.deepEqual(
-    conditionFields({ kind: "itemAtLeast", item: "stick", value: 1 }),
-    ["condition", "number", "conditionTarget"],
-  );
-});
-
 test("with no target to point at, „Mam co najmniej” stands greyed: „nie znasz jeszcze celu”", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   // decision: D-289 "„Mam co najmniej” with no target to point at stands greyed with „nie znasz jeszcze celu”, as „Zapas poniżej” does."
-  const bare = cellsOf(conditionPick(knowing([]), ALWAYS));
+  const bare = cellsOf(conditionPickGroups(knowing([]), ALWAYS));
   assert.equal(bare.itemAtLeast.greyed, true);
   assert.equal(bare.itemAtLeast.reason, NO_TARGET);
-  const one = cellsOf(conditionPick(knowing(["stick"]), ALWAYS));
+  const one = cellsOf(conditionPickGroups(knowing(["stick"]), ALWAYS));
   assert.equal(one.itemAtLeast.greyed, false);
   assert.equal(one.itemAtLeast.reason, null);
 });
 
 test("„Mam co najmniej” stands in the pick right after „Zapas poniżej”", () => {
-  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Mam co najmniej, Tu leży"
-  const world = conditionPick(knowing(["stick"]), ALWAYS).find((section) =>
-    section.cells.some((cell) => cell.value === "itemBelow"),
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej"
+  const backpack = conditionPickGroups(knowing(["stick"]), ALWAYS).find(
+    (group) => group.label === "Plecak",
   );
   assert.deepEqual(
-    world.cells.map((cell) => cell.label),
-    [
-      "Zapas poniżej",
-      "Mam co najmniej",
-      "Tu leży mniej niż",
-      "Zostało mniej niż — ognisko",
-      "Z dala od — ognisko",
-    ],
+    backpack.cells.map((cell) => cell.label),
+    ["Zapas poniżej", "Mam co najmniej"],
   );
 });
 
 test("a row reads „Mam co najmniej 5 szt. · Patyk”, with the item as its target", () => {
-  // decision: D-288 "A rule's row reads as a sentence and the window of the rule changes it"
+  // decision: D-288 "A rule's row reads as a sentence"
   const condition = { kind: "itemAtLeast", item: "stick", value: 5 };
   assert.equal(conditionSentence(condition), "Mam co najmniej 5 szt. · Patyk");
   assert.deepEqual(

@@ -7,10 +7,12 @@ import { test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import {
   actionFieldValue,
-  actionPick,
   actionPriceText,
-  actionTargetPick,
 } from "../../dist/browser/view/program-editor.js";
+import {
+  actionPickGroups,
+  actionTargetStep,
+} from "../../dist/browser/view/rule-picks.js";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -23,19 +25,23 @@ const REPAIR = { kind: "repair", item: "club" };
 const STRIKE = { kind: "strike", item: "stick" };
 
 /** The cells of the group of the pick that bears `name`, by their labels. */
-function groupLabels(sections, name) {
-  const group = sections.find((section) => section.name === name);
+function groupLabels(groups, name) {
+  const group = groups.find((named) => named.label === name);
   assert.ok(group, `the group „${name}” is in the pick`);
   return group.cells.map((cell) => cell.label);
 }
 
 /** Every cell of a pick, flat, by its value. */
-function cellsOf(sections) {
+function cellsOf(groups) {
   return Object.fromEntries(
-    sections.flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
-    ),
+    groups.flatMap((group) => group.cells.map((cell) => [cell.value, cell])),
   );
+}
+
+/** The cells of the second step of an action's pick, or null where the action names no target (D-306). */
+function targetCells(state, held) {
+  const step = actionTargetStep(state, held);
+  return step.takesTarget ? step.cells : null;
 }
 
 /** A map run of the new character, which holds the Understanding of everything the data lists. */
@@ -62,19 +68,19 @@ function withRepairBought(state) {
 }
 
 test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, and „Uderz” stands in „Żywność i walka” after „Opatrz”, each as one cell", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
-  const sections = actionPick(newKnowingGame(), EXPLORE);
-  const crafting = groupLabels(sections, "Wytwarzanie");
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  const groups = actionPickGroups(newKnowingGame(), EXPLORE);
+  const crafting = groupLabels(groups, "Wytwarzanie");
   assert.equal(crafting[crafting.indexOf("Wytwórz") + 1], "Napraw");
   assert.deepEqual(crafting, ["Wytwórz", "Napraw"]);
-  const food = groupLabels(sections, "Żywność i walka");
+  const food = groupLabels(groups, "Żywność i walka");
   assert.equal(food[food.indexOf("Opatrz") + 1], "Uderz");
   assert.ok(
     !food.includes("Napraw"),
     "„Napraw” does not stand beside the strike",
   );
-  const labels = sections.flatMap((section) =>
-    section.cells.map((cell) => cell.label),
+  const labels = groups.flatMap((group) =>
+    group.cells.map((cell) => cell.label),
   );
   assert.equal(
     labels.filter((label) => label.startsWith("Uderz")).length,
@@ -92,17 +98,17 @@ test("„Napraw” has no price at its cell, and its cell is picked once the bra
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
   const bought = withRepairBought(runningGame());
   assert.equal(actionPriceText(bought, "repair"), null);
-  const cell = cellsOf(actionPick(bought, EXPLORE)).repair;
+  const cell = cellsOf(actionPickGroups(bought, EXPLORE)).repair;
   assert.deepEqual(
     [cell.label, cell.greyed, cell.reason],
     ["Napraw", false, null],
   );
-  assert.equal(cellsOf(actionPick(bought, REPAIR)).repair.chosen, true);
+  assert.equal(cellsOf(actionPickGroups(bought, REPAIR)).repair.chosen, true);
 });
 
 test("at its target, „Napraw” shows the club with its price, „Tłuk (1 sznur)”, and the stick, which has no mark of repair, is no target", () => {
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
-  const targets = actionTargetPick(withRepairBought(runningGame()), REPAIR);
+  const targets = targetCells(withRepairBought(runningGame()), REPAIR);
   const club = targets.find((cell) => cell.value === "club");
   assert.ok(club, "the club is a target of „Napraw”");
   assert.deepEqual(
@@ -126,17 +132,17 @@ test("the chosen „Napraw” shows its target and its price: „Napraw — Tłu
 
 test("„Uderz” has no price at its cell, and its targets are the weapons of the data, „Patyk”, „Tłuk”, „Kamienny nóż”, „Włócznia” and „Nóż z kła”, each with no price", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name, in the same text as the name, so that it takes the name's role and dims with a greyed cell"
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const state = newKnowingGame();
   assert.equal(actionPriceText(state, "strike"), null);
   assert.equal(actionPriceText(state, "strike", "stick"), null);
   assert.equal(actionPriceText(state, "strike", "club"), null);
-  const cell = cellsOf(actionPick(state, EXPLORE)).strike;
+  const cell = cellsOf(actionPickGroups(state, EXPLORE)).strike;
   assert.deepEqual(
     [cell.label, cell.greyed, cell.reason],
     ["Uderz", false, null],
   );
-  const targets = actionTargetPick(state, STRIKE);
+  const targets = targetCells(state, STRIKE);
   assert.deepEqual(
     targets.map((target) => [target.label, target.greyed]),
     [
