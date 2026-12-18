@@ -216,10 +216,11 @@ test("the condition is a frame on `highlight` with its edge in `divider`, and a 
 test("the top line of a list of two parts or more holds its switch of joined buttons and the line „muszą być spełnione naraz” or „wystarczy jeden” after it, and the line follows the chosen half", async () => {
   // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
-    await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
-      groupId: 1,
-      ruleId: 1,
-    });
+    const shown = await mountWindow(
+      page,
+      programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK),
+      { groupId: 1, ruleId: 1 },
+    );
     const top = topList(page.root);
     const [bracket] = bracketsOf(page.root);
     for (const list of [top, bracket]) {
@@ -254,7 +255,7 @@ test("the top line of a list of two parts or more holds its switch of joined but
         (button) => button.textContent === text,
       );
     await press(half(top, "którykolwiek"));
-    assert.equal(page.commits.length, 1);
+    assert.equal(shown.commits.length, 1);
     assert.equal(
       inTopLine(topList(page.root), ".condition-line").textContent,
       "wystarczy jeden",

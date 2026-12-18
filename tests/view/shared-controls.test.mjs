@@ -4924,6 +4924,49 @@ test("a click on ⋯ opens the menu, which holds its actions as buttons and its 
   });
 });
 
+// Breaks: a name the screen gives left unused, so every „⋯” of a list is read as „Więcej”; an action given
+// `disabled` that stays on, so a click on it picks.
+test("the button ⋯ takes the name the screen gives it, and an action given disabled stands off in the open menu and picks nothing", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const items = [
+      {
+        kind: "action",
+        key: "up",
+        text: "Przesuń w górę",
+        disabled: true,
+        onPick: () => picks.push("up"),
+      },
+      {
+        kind: "action",
+        key: "down",
+        text: "Przesuń w dół",
+        onPick: () => picks.push("down"),
+      },
+    ];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, {
+        items,
+        label: "Działania warunku: Zawsze",
+      }),
+    );
+    assert.equal(
+      moreButtonOf(container).getAttribute("aria-label"),
+      "Działania warunku: Zawsze",
+    );
+    await press(moreButtonOf(container));
+    const [up, down] = [...moreBlockOf(container).querySelectorAll("button")];
+    assert.deepEqual([up.disabled, down.disabled], [true, false]);
+    await press(up);
+    assert.deepEqual(picks, [], "a disabled action picks nothing");
+    assert.ok(moreBlockOf(container), "and leaves the menu open");
+    await press(down);
+    assert.deepEqual(picks, ["down"]);
+  });
+});
+
 // Breaks: the block the page of every state draws for the open menu parting from the block the menu
 // draws, so that a change of the menu's markup leaves the sample showing the old one.
 test("the block of the open menu drawn alone is the block the menu draws when it stands open", async () => {

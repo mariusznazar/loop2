@@ -10,7 +10,8 @@
  * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
  * row — the first in the order the sentence reads, into brackets, when the window opens, and the one
  * tapped or added by „+ warunek” or „+ nawias” after that; the field, which makes the edits of the list,
- * tells the window where the open row stands after „W nawias”, an arrow or a deletion.
+ * tells the window where the open row stands after „W nawias”, a move or a deletion, and where the
+ * copy of a map run is edited it is given the marks beside the conditions (D-300).
  *
  * The window opens with no pick open (D-306), and one pick stands open at a time, under the row the
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
@@ -31,6 +32,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { MoveHint } from "./chronicle-entries.js";
 import type { GearPlace } from "../sim/data/gear.js";
+import { ruleSigns } from "../sim/game.js";
 import type {
   Action,
   Condition,
@@ -381,6 +383,15 @@ export function RulePanelView({
     return null;
   if (open.ruleId !== null && rule === undefined) return null;
   const groupId = group.id;
+  // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
+  // the function that picks the rule gives them; a rule or group it passed over has none.
+  const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
+  const marks =
+    judged === undefined
+      ? undefined
+      : rule === undefined
+        ? judged.groups[groupId]
+        : judged.rules[rule.id];
 
   /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
   function openRow(path: ConditionPath): void {
@@ -485,6 +496,7 @@ export function RulePanelView({
         program={program}
         groupId={groupId}
         index={index}
+        marks={marks}
         onCommit={onCommit}
         onOpenRow={openRow}
         onPlaceRow={placeRow}
