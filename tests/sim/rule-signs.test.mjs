@@ -1502,3 +1502,14 @@ test("Teraz and Potem change nothing in the state they read", () => {
     assert.deepEqual(state, before);
   }
 });
+
+// Breaks: a forecast run again for each reader of one state, which the screen's rows „Teraz” and „Potem”
+// and the plaques of the program, both reading one state, would pay for twice at every reading of the
+// clock; and a forecast kept past the state it was run on.
+test("Teraz and Potem of one state are run once, and the next state is run anew", () => {
+  const state = underWay();
+  assert.equal(nowAndNext(state), nowAndNext(state));
+  const later = advanceMinutes(state, 1).state;
+  assert.notEqual(nowAndNext(later), nowAndNext(state));
+  assert.deepEqual(nowAndNext(later), nowAndNext(structuredClone(later)));
+});
