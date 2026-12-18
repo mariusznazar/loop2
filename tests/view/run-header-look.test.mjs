@@ -281,6 +281,19 @@ for (const [layout, phone, media] of [
   });
 }
 
+// Catches the main button changing its width with its word („❚❚ Pauza” 90 px, „▶︎ Wznów” 98 px), which
+// moves the switch of the pace as the game is paused and resumed, and the 96 px of the mock-up written
+// as a length in place of its token; the phone layout keeps the touch target for the icon alone.
+test("the main button of the header holds the least width of the mock-up, 96 px by its token, in the computer layout and the touch target in the phone layout", async () => {
+  await withPage(async ({ document }) => {
+    const container = await draw(document, sent(), false);
+    const main = container.querySelector(".run-header > button.main");
+    assert.equal(declared(main, "min-width"), "var(--main-button-min-width)");
+    assert.equal(tokenPixels("--main-button-min-width"), 96);
+    assert.equal(declared(main, "min-width", PHONE), "var(--touch-target-min)");
+  });
+});
+
 // --- the header of the phone layout ---------------------------------------------------------------
 
 // Catches the clock left beside the buttons instead of at the right edge of the first line, the bar of

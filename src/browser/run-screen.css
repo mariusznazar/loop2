@@ -271,6 +271,12 @@
   gap: var(--space-s);
 }
 
+/* The main button holds the least width of the mock-up, so that „Pauza” and „Wznów” keep the switch of
+ * the pace where it stands. The phone layout restates the touch target in its block below. */
+.run-header > .button.main {
+  min-width: var(--main-button-min-width);
+}
+
 /* The name of the character, typed by the player: a name with no space breaks inside the header
  * (styleguide rule "A name typed by the player breaks in its row"). `min-width: 0` lets the item of the
  * header shrink below its longest word, and `overflow-wrap: anywhere` breaks that word. */
@@ -463,6 +469,10 @@
    * parts of the screen drawn after the header in their layers (the hints stand at z-index 1 and 2 in
    * the column), so the layer of the container is above them: z-index 3.
    */
+  .run-header > .button.main {
+    min-width: var(--touch-target-min);
+  }
+
   .run-header .more-menu {
     z-index: 3;
     margin-left: auto;
