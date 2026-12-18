@@ -1,10 +1,11 @@
-// The rule list and the editing of a rule of the program editor (D-93, D-270, D-288 to D-306) on jsdom
-// through tests/view/page-document.mjs (D-264). jsdom shows which elements the list and the editing
-// build, what they hand the page and which element holds the focus; the real drag, the real focus ring
-// and the look are the browser check's (D-88), so a drag case here sends the events a drag sends. Where
-// the editing stands — in place of the list, folded and unfolded groups, the list coming back scrolled
-// to its row, the hints — tests/view/rule-editing-place.test.mjs and tests/view/program-panel.test.mjs
-// read; what the editing is made of, tests/view/rule-editing.test.mjs and tests/view/rule-pick-view.test.mjs.
+// The rule list and the editing of a rule of the program editor (D-93, D-288 to D-306) on jsdom through
+// tests/view/page-document.mjs (D-264). jsdom shows which elements the list and the editing build, what
+// they hand the page and which element holds the focus; the real focus ring and the look are the browser
+// check's (D-88). The drag of a whole row or header on the pointer events is tests/view/rule-drag.test.mjs's,
+// the legend of the colours of the rules tests/view/rule-legend.test.mjs's. Where the editing stands — in
+// place of the list, folded and unfolded groups, the list coming back scrolled to its row, the hints —
+// tests/view/rule-editing-place.test.mjs and tests/view/program-panel.test.mjs read; what the editing is
+// made of, tests/view/rule-editing.test.mjs and tests/view/rule-pick-view.test.mjs.
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -96,32 +97,11 @@ async function mount({ root }, program, extra = {}) {
   return { list, calls, props };
 }
 
-/** Sends a drag event of the browser's kind, with the data transfer a drag carries. */
-function drag(target, type, init = {}) {
-  const { Event } = target.ownerDocument.defaultView;
-  const { dataTransfer, ...rest } = init;
-  const event = new Event(type, { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "dataTransfer", {
-    value: {
-      effectAllowed: "none",
-      dropEffect: "none",
-      setData() {},
-      getData: () => "",
-      ...dataTransfer,
-    },
-  });
-  for (const [name, value] of Object.entries(rest)) {
-    Object.defineProperty(event, name, { value });
-  }
-  return inAct(() => target.dispatchEvent(event));
-}
-
 const rowOf = (root, id) => root.querySelector(`[data-rule="${id}"]`);
 const buttonIn = (element, text) =>
   [...element.querySelectorAll("button")].find(
     (button) => button.textContent === text,
   );
-const dropLines = (root) => [...root.querySelectorAll(".drop-line")];
 const idsOf = (program) =>
   program.groups.map((group) => group.rules.map((each) => each.id));
 
@@ -162,27 +142,203 @@ function runningGame() {
   ).state;
 }
 
-/** Gives an element a box, as a browser lays it out and jsdom does not. */
-function giveBox(element, top, height) {
-  Object.defineProperty(element, "getBoundingClientRect", {
-    value: () => ({ top, height }),
-  });
-}
-
 /** Draws the list again with the program an edit handed over, as the page does. */
 function showAgain(list, props, program, more = {}) {
   return inAct(() => list.update({ ...props, program, ...more }));
 }
 
+/** Sets the page area `width` px wide: 1280 and more is the computer layout, less the phone layout (D-396). */
+function areaOf({ window }, width) {
+  Object.defineProperty(window, "innerWidth", {
+    value: width,
+    configurable: true,
+  });
+}
+
+const LAYOUTS = [1280, 360];
+const ORDER_LINE =
+  "sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony";
+const HOLD_LINE = "Przytrzymaj regułę, żeby ją przenieść.";
+
+/** Whether `first` stands before `second` in the order of the page. */
+const before = (first, second) =>
+  (first.compareDocumentPosition(second) &
+    first.ownerDocument.defaultView.Node.DOCUMENT_POSITION_FOLLOWING) !==
+  0;
+
+/** The element of `element` whose whole text is `text`, the outermost one. */
+const lineOf = (element, text) =>
+  [...element.querySelectorAll("p, div, span, h3")].find(
+    (each) => each.textContent === text,
+  );
+
 // --- the heading, the headers and the rows -------------------------------------------------------
 
-test("the list stands under the heading „sprawdzane od góry”", async () => {
-  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+// Breaks: the old „sprawdzane od góry” left standing, or the new line cut to the order without the rule
+// that wins.
+test("the list stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and no longer under „sprawdzane od góry”", async () => {
+  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”"
   await withPage(async (page) => {
     await mount(page, twoGroups());
-    assert.equal(textIn(page.root, ".rule-list-heading"), "sprawdzane od góry");
+    assert.equal(textIn(page.root, ".rule-list-heading"), ORDER_LINE);
+    assert.doesNotMatch(page.root.textContent, /sprawdzane od góry/);
   });
 });
+
+// Breaks: the line on the screen of a map run alone, or on Programy alone, or one that stands under the
+// groups; a line that only the computer layout shows.
+for (const mode of ["programs", "run"]) {
+  for (const width of LAYOUTS) {
+    test(`on ${mode === "run" ? "the screen of a map run" : "Programy"}, at a page area ${width} px wide, the line stands over the groups`, async () => {
+      // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”"
+      await withPage(async (page) => {
+        areaOf(page, width);
+        const state =
+          mode === "run"
+            ? createProgram(runningGame()).state
+            : newKnowingGame();
+        const panel = await mountProgramPanel(page, state, mode);
+        const heading = panel.element.querySelector(".rule-list-heading");
+        assert.equal(heading?.textContent, ORDER_LINE);
+        assert.ok(before(heading, panel.element.querySelector("[data-group]")));
+        await inAct(() => panel.dispose());
+      });
+    });
+  }
+}
+
+// Breaks: a sentence that stands in the computer layout, or that is chosen by the kind of the pointer
+// instead of the layout (D-396), or one that stays over the editing; a sentence under the groups.
+test("on a phone, and only there, „Przytrzymaj regułę, żeby ją przenieść.” stands over the groups of the list, on both screens, and goes while the editing of a rule stands", async () => {
+  for (const [width, stands] of [
+    [360, true],
+    [1280, false],
+  ]) {
+    for (const mode of ["programs", "run"]) {
+      await withPage(async (page) => {
+        areaOf(page, width);
+        const state =
+          mode === "run"
+            ? createProgram(runningGame()).state
+            : newKnowingGame();
+        const panel = await mountProgramPanel(page, state, mode);
+        const line = lineOf(panel.element, HOLD_LINE);
+        assert.equal(line !== undefined, stands, `${mode} at ${width}`);
+        if (stands)
+          assert.ok(before(line, panel.element.querySelector("[data-group]")));
+        assert.equal(
+          panel.element.textContent.split(HOLD_LINE).length - 1,
+          stands ? 1 : 0,
+          "the sentence stands once, or not at all",
+        );
+        await inAct(() => panel.dispose());
+      });
+    }
+  }
+  await withPage(async (page) => {
+    areaOf(page, 360);
+    const game = await wiredRun(page, twoGroups());
+    assert.ok(lineOf(game.root, HOLD_LINE), "precondition: the list stands");
+    await press(rowOf(game.root, 2).querySelector(".rule-condition"));
+    assert.ok(panelOf(game.root), "precondition: the editing stands");
+    assert.equal(lineOf(game.root, HOLD_LINE), undefined);
+    await press(
+      [...panelOf(game.root).querySelectorAll("button")].find(
+        (button) => button.textContent === "Gotowe",
+      ),
+    );
+    assert.ok(
+      lineOf(game.root, HOLD_LINE),
+      "the sentence is back with the list",
+    );
+  });
+});
+
+// Breaks: a row whose number stands inside its sentence or after it, or that puts the plaques, the time
+// and the count in another order than the plaques over the time and the count, to the right of the
+// sentence and its action. The markup this holds is the one of tests/view/condition-lines.test.mjs
+// (`.rule-condition`, `.rule-action`), and the plaques, the time and the count in their own elements.
+test("a row stands as its number, its sentence with the action under it and, to the right of them, the plaques over the time and the count", async () => {
+  // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
+  await withPage(async (page) => {
+    const game = await wiredRun(page, twoGroups());
+    const plaques = game.root.querySelector(".rule-plaques");
+    assert.ok(plaques, "precondition: a row carries a plaque");
+    const row = plaques.closest("[data-rule]");
+    const names = [
+      ".rule-number",
+      ".rule-condition",
+      ".rule-action",
+      ".rule-plaques",
+      ".rule-time",
+      ".rule-count",
+    ];
+    const parts = names.map((name) => row.querySelector(name));
+    names.forEach((name, at) => assert.ok(parts[at], `${name} stands`));
+    for (let at = 1; at < parts.length; at += 1)
+      assert.ok(
+        before(parts[at - 1], parts[at]),
+        `${names[at - 1]} before ${names[at]}`,
+      );
+    assert.equal(
+      parts[1].contains(parts[0]) || parts[0].contains(parts[1]),
+      false,
+      "the number stands in a column of its own",
+    );
+  });
+});
+
+// Breaks: a condition of several in lines in the row or the header, in either layout; the action beside
+// the condition instead of under it; a bracket written without its round brackets.
+for (const width of LAYOUTS) {
+  test(`at a page area ${width} px wide the row and the header read a condition of several as one sentence, and the row has its action under it`, async () => {
+    // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
+    await withPage(async (page) => {
+      areaOf(page, width);
+      const joined = {
+        connective: "all",
+        parts: [
+          ZAPAS_8_PATYK,
+          {
+            connective: "any",
+            parts: [
+              { kind: "satietyBelow", value: 30 },
+              { kind: "temperatureBelow", value: 36.5 },
+            ],
+          },
+        ],
+      };
+      const shown = twoGroups();
+      shown.groups[0].condition = joined;
+      shown.groups[0].rules[0] = rule(1, joined, ZBIERZ_PATYK);
+      await mount(page, shown);
+      const sentence =
+        "Zapas poniżej 8 szt. · Patyk i (Sytość poniżej 30 % lub Temperatura poniżej 36,5 °C)";
+      const row = rowOf(page.root, 1);
+      assert.equal(textIn(row, ".rule-condition"), sentence);
+      assert.equal(
+        row.querySelector(
+          ".rule-condition .rule-line, .rule-condition .rule-line-cell",
+        ),
+        null,
+        "one piece of text, with no line or column in it",
+      );
+      assert.equal(textIn(row, ".rule-arrow"), "→");
+      assert.equal(textIn(row, ".rule-action"), "Zbierz — Patyk");
+      assert.ok(
+        before(
+          row.querySelector(".rule-condition"),
+          row.querySelector(".rule-arrow"),
+        ),
+        "the action stands under the condition",
+      );
+      assert.equal(
+        textIn(headerOf(page.root, 1), ".rule-list-condition"),
+        sentence,
+      );
+    });
+  });
+}
 
 test("a header shows its number, name, condition and number of rules, and a row its number, sentence and time", async () => {
   // decision: D-288 "A rule's row reads as a sentence"
@@ -282,7 +438,7 @@ test("the time of one execution: minutes, „tura” in combat, nothing for a mo
 });
 
 test("counts stand where the page gives them: a rule's „Wykonano n×” and a group's sum, and none where counts are null", async () => {
-  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
   // decision: D-93 "Before the game's first manual map run the rules show no counts; after a manual map run ends in death or in a completion its counts remain beside the copy's rules, and after „Zakończ” beside the rules of the program the copy belongs to"
   await withPage(async (page) => {
     await mount(page, twoGroups(), { counts: { 1: 3, 2: 0, 3: 18 } });
@@ -332,118 +488,60 @@ test("an empty group says „Pusta grupa — przepuszcza dalej.” and a group w
 
 // --- opening the editing ---------------------------------------------------------------------------
 
-test("a click on a row asks to open that rule, on a header that group, and a click on a button in the row asks nothing", async () => {
+test("a click on a row asks to open that rule, on a header that group, and a click on the collapser of a header asks only to fold the group", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
   // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout."
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
     await press(rowOf(page.root, 2).querySelector(".rule-condition"));
     await press(headerOf(page.root, 2).querySelector(".rule-list-name"));
-    await press(buttonIn(rowOf(page.root, 1), "↓"));
-    assert.deepEqual(
-      calls.filter((call) => call[0] === "open"),
-      [
-        ["open", { groupId: 1, ruleId: 2 }],
-        ["open", { groupId: 2, ruleId: null }],
-      ],
-    );
+    await press(collapserOf(page.root, 2));
+    assert.deepEqual(calls, [
+      ["open", { groupId: 1, ruleId: 2 }],
+      ["open", { groupId: 2, ruleId: null }],
+      ["folded", [2]],
+    ]);
   });
 });
 
-// Breaks: a click on the bare row, on a gap between its buttons or on its handle that asks nothing,
-// or one that asks twice; a click on a button that asks to open.
-test("a click anywhere on a row or a header outside its buttons — its bare area, a gap between buttons, its handle — asks once to open it", async () => {
+// Breaks: a click on a part of the row or of the header that asks nothing, or asks twice; the whole
+// line takes a click now that it holds no button, so a part that stays dead is a tap that does nothing.
+test("a click anywhere on a row or a header outside its collapser — its number, its sentence, its action, its time, its count, its bare area — asks once to open it", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
   // decision: D-296 "A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well."
   await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
+    const { calls } = await mount(page, twoGroups(), {
+      counts: { 1: 3, 2: 0, 3: 18 },
+    });
     const row = rowOf(page.root, 2);
     const header = headerOf(page.root, 2);
     await press(row);
-    await press(row.querySelector(".rule-list-controls"));
-    await press(row.querySelector(".rule-list-spacer"));
-    await press(row.querySelector(".rule-list-arrows .rule-list-gap"));
-    await press(row.querySelector(".drag-handle"));
+    for (const part of [
+      ".rule-number",
+      ".rule-condition",
+      ".rule-action",
+      ".rule-time",
+      ".rule-count",
+    ])
+      await press(row.querySelector(part));
     await press(header);
-    await press(header.querySelector(".rule-list-spacer"));
-    await press(header.querySelector(".drag-handle"));
-    await press(header.querySelector(".rule-list-fold .rule-list-gap"));
-    await press(collapserOf(page.root, 2));
-    assert.deepEqual(
-      calls.filter((call) => call[0] === "open"),
-      [
-        ...Array(5).fill(["open", { groupId: 1, ruleId: 2 }]),
-        ...Array(4).fill(["open", { groupId: 2, ruleId: null }]),
-      ],
-    );
+    for (const part of [
+      ".rule-list-number",
+      ".rule-list-name",
+      ".rule-list-size",
+      ".rule-list-condition",
+      ".rule-list-count",
+    ])
+      await press(header.querySelector(part));
+    assert.deepEqual(calls, [
+      ...Array(6).fill(["open", { groupId: 1, ruleId: 2 }]),
+      ...Array(6).fill(["open", { groupId: 2, ruleId: null }]),
+    ]);
   });
 });
 
-// Breaks: a part of a row outside its buttons that no element of its own covers — the text standing
-// straight in the row, or no element between and around the buttons — so Chromium's touch adjustment
-// gives a tap there to a near button, „Usuń” and „✕” among them; or the arrows not grouped apart from
-// the other buttons. jsdom lays nothing out: where the elements stand and where a tap goes are the
-// browser check's (D-88).
-test("a row and a header are covered outside their buttons by elements that take a click and hold no button: the text, a gap before the arrows and between two buttons, a spacer between the groups", async () => {
-  // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
-  // decision: D-306 "A tap or a click anywhere on a program rule's row outside its buttons opens the window of the rule, at the centre of the row, on its text and on its empty strip alike, and moves no rule."
-  // decision: D-296 "A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well."
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const partOf = (element) =>
-      element.nodeName === "BUTTON"
-        ? element.textContent
-        : element.classList.contains("rule-list-spacer")
-          ? "spacer"
-          : element.classList.contains("rule-list-gap")
-            ? "gap"
-            : element.className === "rule-list-arrows"
-              ? [...element.children].map(partOf)
-              : element.className;
-    const header = headerOf(page.root, 1);
-    const fold = header.firstElementChild;
-    assert.equal(fold.className, "rule-list-fold");
-    assert.deepEqual([...fold.children].map(partOf), ["gap", ""]);
-    assert.equal(fold.children[1], collapserOf(page.root, 1));
-    for (const [line, rest, before] of [
-      [rowOf(page.root, 1), ["Usuń"], []],
-      [header, ["✕"], ["rule-list-fold"]],
-    ]) {
-      const parts = [...line.children].map((child) => child.className);
-      assert.deepEqual(parts, [
-        ...before,
-        "rule-list-body",
-        "rule-list-controls",
-      ]);
-      const body = line.querySelector(".rule-list-body");
-      assert.equal(body.querySelectorAll("button").length, 0);
-      assert.ok(
-        body.querySelector(".rule-condition, .rule-list-condition"),
-        "the condition stands in the text",
-      );
-      const controls = line.querySelector(".rule-list-controls");
-      assert.deepEqual([...controls.children].map(partOf), [
-        "gap",
-        ["↑", "gap", "↓"],
-        "spacer",
-        ...rest,
-      ]);
-      // A click listener of its own on each cover is what makes it a target of a tap apart from the
-      // row, which holds the buttons too.
-      const covers = [body, ...line.querySelectorAll(".rule-list-gap")];
-      assert.ok(
-        covers.every(
-          (cover) =>
-            typeof cover.onclick === "function" &&
-            cover.querySelectorAll("button").length === 0,
-        ),
-        "each cover takes a click and holds no button",
-      );
-    }
-  });
-});
-
-test("Enter and Space on a row or a header ask to open it, and other keys do not", async () => {
+// Breaks: a keyboard that cannot open a row, or a collapser whose Enter also opens its group.
+test("Enter and Space on a row or a header ask to open it, and other keys and the keys of the collapser do not", async () => {
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
     const key = (target, name) => {
@@ -455,7 +553,7 @@ test("Enter and Space on a row or a header ask to open it, and other keys do not
     await key(rowOf(page.root, 1), "Enter");
     await key(headerOf(page.root, 1), " ");
     await key(rowOf(page.root, 1), "a");
-    await key(buttonIn(rowOf(page.root, 1), "↓"), "Enter");
+    await key(collapserOf(page.root, 1), "Enter");
     assert.deepEqual(calls, [
       ["open", { groupId: 1, ruleId: 1 }],
       ["open", { groupId: 1, ruleId: null }],
@@ -463,212 +561,96 @@ test("Enter and Space on a row or a header ask to open it, and other keys do not
   });
 });
 
-// --- the buttons of a row and of a group ---------------------------------------------------------
+// --- what a row and a header hold, and the buttons that add --------------------------------------
 
-test("a row has „↑”, „↓” and the destructive „Usuń”, and a header has „↑”, „↓” and the destructive „✕”", async () => {
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
-  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  // decision: D-296 "A click on the header of a rule group opens the window of the group with the group's name and condition. In the computer layout the group's „✕” stands in its header"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const row = rowOf(page.root, 1);
-    assert.deepEqual(
-      [...row.querySelectorAll("button")].map((button) => button.textContent),
-      ["↑", "↓", "Usuń"],
-    );
-    assert.ok(buttonIn(row, "Usuń").classList.contains("destructive"));
-    const header = headerOf(page.root, 1);
-    assert.ok(buttonIn(header, "↑"), "the header holds „↑”");
-    assert.ok(buttonIn(header, "↓"), "the header holds „↓”");
-    assert.ok(buttonIn(header, "✕").classList.contains("destructive"));
+// Breaks: an arrow, a „Usuń” or a „✕” left in a row or a header in either layout, the phone layout
+// included, or a button beside the collapser of a header.
+for (const width of LAYOUTS) {
+  test(`at a page area ${width} px wide a row holds no button and a header holds its collapser alone, and no arrow, no „Usuń” and no „✕” stands in the list`, async () => {
+    // decision: D-288 "Rows and headers hold no arrow and no deletion in any layout (D-297)."
+    // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+    await withPage(async (page) => {
+      areaOf(page, width);
+      await mount(page, threeGroups(), { counts: { 1: 3, 2: 0, 3: 18 } });
+      for (const row of page.root.querySelectorAll("[data-rule]"))
+        assert.deepEqual(
+          [...row.querySelectorAll("button")].map((button) => button.className),
+          [],
+          `row ${row.dataset.rule}`,
+        );
+      for (const id of [1, 2, 3])
+        assert.deepEqual(
+          [...headerOf(page.root, id).querySelectorAll("button")].map(
+            (button) => button.className,
+          ),
+          ["button collapser own-touch-field"],
+          `header ${id}`,
+        );
+      assert.doesNotMatch(page.root.textContent, /[↑↓✕]|Usuń/);
+      assert.equal(page.root.querySelector('[aria-label*="w górę"]'), null);
+      assert.equal(page.root.querySelector('[aria-label*="w dół"]'), null);
+    });
   });
-});
+}
 
-test("a header's „↑” is off on the first group and „↓” on the last, both on between them, folded or not", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  await withPage(async (page) => {
-    await mount(page, threeGroups());
-    const off = (id) =>
-      ["↑", "↓"].map(
-        (text) => buttonIn(headerOf(page.root, id), text).disabled,
-      );
-    assert.deepEqual(off(1), [true, false]);
-    assert.deepEqual(off(2), [false, false]);
-    assert.deepEqual(off(3), [false, true]);
-  });
-  await withPage(async (page) => {
-    await mount(page, threeGroups(), { folded: [2] });
-    const off = (id) =>
-      ["↑", "↓"].map(
-        (text) => buttonIn(headerOf(page.root, id), text).disabled,
-      );
-    assert.deepEqual(off(2), [false, false]);
-  });
-});
-
-test("the header's arrows carry the names of a group's move, and a single group has both off", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    assert.equal(
-      buttonIn(headerOf(page.root, 2), "↑").getAttribute("aria-label"),
-      "Grupa w górę",
-    );
-    assert.equal(
-      buttonIn(headerOf(page.root, 2), "↓").getAttribute("aria-label"),
-      "Grupa w dół",
-    );
-  });
-  await withPage(async (page) => {
-    const single = {
-      ...twoGroups(),
-      groups: [twoGroups().groups[0]],
-    };
-    await mount(page, single);
-    const off = ["↑", "↓"].map(
-      (text) => buttonIn(headerOf(page.root, 1), text).disabled,
-    );
-    assert.deepEqual(off, [true, true]);
-  });
-});
-
-test("„↓” on a group's header moves the group one place down and hands the group as the hint of the move", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups());
-    await press(buttonIn(headerOf(page.root, 1), "↓"));
-    assert.equal(calls.length, 1);
-    const [kind, next, move] = calls[0];
-    assert.equal(kind, "commit");
-    assert.deepEqual(
-      next.groups.map((group) => group.id),
-      [2, 1, 3],
-      "the first group swaps with the second",
-    );
-    assert.deepEqual(
-      idsOf(next),
-      [[3], [1, 2], []],
-      "each group keeps its rules",
-    );
-    assert.deepEqual(move, { kind: "group", groupId: 1 });
-  });
-});
-
-test("„↑” on a group's header moves it one place up and hands its identity as the hint", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups());
-    await press(buttonIn(headerOf(page.root, 2), "↑"));
-    assert.equal(calls.length, 1);
-    const [, next, move] = calls[0];
-    assert.deepEqual(
-      next.groups.map((group) => group.id),
-      [2, 1, 3],
-    );
-    assert.deepEqual(move, { kind: "group", groupId: 2 });
-  });
-});
-
-test("the arrows are off only where no group stands before (after) the rule's group, so „↑” on the first rule and „↓” on the last are off", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one; „↑” is disabled only where no rule group stands before the group of the rule and „↓” only where none stands after it"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const off = (id) =>
-      ["↑", "↓"].map((text) => buttonIn(rowOf(page.root, id), text).disabled);
-    assert.deepEqual(off(1), [true, false]);
-    // The last rule of the first group and the first of the second stand on the border of groups.
-    assert.deepEqual(off(2), [false, false]);
-    assert.deepEqual(off(3), [false, true]);
-  });
-});
-
-test("„↑” on the first rule of a group moves it to the end of the previous group", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one"
+// Breaks: a key that moves a rule or a group, whether the arrow alone or with Alt, on a row or on a
+// header, or one that opens an editing it was not asked to.
+test("no key moves a rule or a group: the arrow keys, alone and with Alt, on a row or a header commit nothing", async () => {
+  // decision: D-297 "No arrow and no key moves a program rule or a rule group: a rule moves within its group and across its edge only by a drag of its whole row, and a group by a drag of its whole header (D-288)."
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 3), "↑"));
-    assert.deepEqual(idsOf(calls[0][1]), [[1, 2, 3], []]);
+    const { Event } = page.window;
+    for (const target of [
+      rowOf(page.root, 1),
+      rowOf(page.root, 3),
+      headerOf(page.root, 1),
+      headerOf(page.root, 2),
+    ])
+      for (const name of ["ArrowUp", "ArrowDown"])
+        for (const alt of [false, true]) {
+          const event = new Event("keydown", {
+            bubbles: true,
+            cancelable: true,
+          });
+          Object.defineProperty(event, "key", { value: name });
+          Object.defineProperty(event, "altKey", { value: alt });
+          await inAct(() => target.dispatchEvent(event));
+        }
+    assert.deepEqual(calls, []);
   });
 });
 
-test("a „↓” inside a group swaps the rule with its neighbour", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
+// Breaks: a row that stands on `highlight` as open where the page calls its rule open, with a class or a
+// mark of its own, instead of in the colours of its state: the editing takes the place of the list, so
+// no row of the list is open (D-308).
+test("a row and a header stand in the colours of their state and never as open, whatever the page calls open", async () => {
+  // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning` and the rule whose action is being carried out, where it is another rule, on the background `rule-running`, and a row under the pointer keeps the background of its state."
   await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 1), "↓"));
-    assert.deepEqual(idsOf(calls[0][1]), [[2, 1], [3]]);
+    for (const open of [
+      { groupId: 1, ruleId: 2 },
+      { groupId: 2, ruleId: null },
+    ]) {
+      await mount(page, twoGroups(), { open });
+      for (const line of page.root.querySelectorAll(
+        "[data-rule], .rule-list-header",
+      )) {
+        assert.equal(line.classList.contains("open"), false, line.className);
+        assert.equal(line.getAttribute("aria-current"), null, line.className);
+      }
+    }
   });
 });
 
-// D-348. The chronicle names the rule or group the player moved from the hint the list hands over
-// with the edit, since a swap of two neighbours leaves the copies unable to tell which one moved.
-// Catches a move site that hands no hint, one that names the neighbour instead of the rule moved,
-// and a hint that names the wrong kind.
-test("„↑” and „↓” hand the identity of the rule moved as the hint of the edit, across a group border too", async () => {
-  // decision: D-348 "The browser view describes an act of the player on the copy"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 1), "↓"));
-    assert.deepEqual(idsOf(calls[0][1]), [[2, 1], [3]]);
-    assert.deepEqual(calls[0][2], { kind: "rule", ruleId: 1 });
-    await press(buttonIn(rowOf(page.root, 3), "↑"));
-    assert.deepEqual(idsOf(calls[1][1]), [[1, 2, 3], []]);
-    assert.deepEqual(calls[1][2], { kind: "rule", ruleId: 3 });
-  });
-});
-
-test("the drop of a rule hands the identity of the rule dragged as the hint, and the drop of a group that of the group", async () => {
-  // decision: D-348 "The browser view describes an act of the player on the copy"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups());
-    await drag(rowOf(page.root, 2).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 3), "drop");
-    assert.deepEqual(idsOf(calls[0][1]), [[1], [2, 3], []]);
-    assert.deepEqual(calls[0][2], { kind: "rule", ruleId: 2 });
-    await drag(
-      headerOf(page.root, 2).querySelector(".drag-handle"),
-      "dragstart",
-    );
-    await drag(sectionOf(page.root, 1), "drop");
-    assert.deepEqual(
-      calls[1][1].groups.map((group) => group.id),
-      [2, 1, 3],
-    );
-    assert.deepEqual(calls[1][2], { kind: "group", groupId: 2 });
-  });
-});
-
-test("an edit that moves nothing hands no hint: „Usuń”, „✕”, „+ reguła” and „+ dodaj grupę”", async () => {
+// Breaks: an edit that hands the page a hint of a move where nothing moved.
+test("an edit that moves nothing hands no hint: „+ reguła” and „+ grupa”", async () => {
   // decision: D-348 "The browser view describes an act of the player on the copy"
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 2), "Usuń"));
-    await press(buttonIn(headerOf(page.root, 2), "✕"));
     await press(buttonNamed(page.root, "+ reguła"));
-    await press(buttonNamed(page.root, "+ dodaj grupę"));
+    await press(buttonNamed(page.root, "+ grupa"));
     const commits = calls.filter((call) => call[0] === "commit");
-    assert.equal(commits.length, 4);
+    assert.equal(commits.length, 2);
     for (const commit of commits) assert.equal(commit[2], undefined);
-  });
-});
-
-test("„Usuń” of a rule and „✕” of a group delete at once, with no question", async () => {
-  // decision: D-303 "A program rule and a rule group are deleted at once, at the click, with no question"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 2), "Usuń"));
-    await press(buttonIn(headerOf(page.root, 2), "✕"));
-    assert.equal(calls.length, 2);
-    assert.deepEqual(idsOf(calls[0][1]), [[1], [3]]);
-    assert.deepEqual(
-      calls[1][1].groups.map((group) => group.id),
-      [1],
-    );
   });
 });
 
@@ -716,46 +698,80 @@ test("„+ reguła” is never disabled, in a new game or in a game whose Unders
   }
 });
 
-test("„+ dodaj grupę” appends an empty group with the next number", async () => {
-  // decision: D-304 "The button that adds a rule group reads „+ dodaj grupę”"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await press(buttonNamed(page.root, "+ dodaj grupę"));
-    assert.deepEqual(
-      calls[0][1].groups.map((group) => [group.id, group.rules.length]),
-      [
-        [1, 2],
-        [2, 1],
-        [3, 0],
-      ],
-    );
-    assert.equal(calls[0][1].nextGroupId, 4);
-  });
+// Breaks: „+ grupa” above the groups, beside the „+ reguła” of the last group, or hidden where the last
+// group is folded; a second one; a button that adds a group with the number of an old one.
+test("„+ grupa” stands once at the foot of the list, under the last group, also where that group is folded, and adds an empty group with the next number", async () => {
+  // decision: D-304 "The button that adds a rule group reads „+ grupa” and stands under the rule groups, in the notation of „+ reguła”, at the foot of the list."
+  for (const folded of [[], [2]]) {
+    await withPage(async (page) => {
+      const { calls } = await mount(page, twoGroups(), { folded });
+      const adds = [...page.root.querySelectorAll("button")].filter(
+        (button) => button.textContent === "+ grupa",
+      );
+      assert.equal(adds.length, 1);
+      const [add] = adds;
+      assert.equal(add.closest("[data-group]"), null, "in no group");
+      assert.ok(before(sectionOf(page.root, 2), add), "under the last group");
+      assert.equal(
+        [...page.root.querySelectorAll("button")].at(-1),
+        add,
+        "the last button of the list",
+      );
+      await press(add);
+      assert.deepEqual(
+        calls[0][1].groups.map((group) => [group.id, group.rules.length]),
+        [
+          [1, 2],
+          [2, 1],
+          [3, 0],
+        ],
+      );
+      assert.equal(calls[0][1].nextGroupId, 4);
+    });
+  }
 });
 
-test("the buttons of an old „Dodaj regułę” and „Dodaj grupę” are gone, and the group arrows of a header are named", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
-  // decision: D-304 "The button that adds a rule group reads „+ dodaj grupę”"
+// Breaks: the old names left on the list, or a button that is plain instead of an action of a section.
+test("„+ dodaj grupę”, „Dodaj grupę” and „Dodaj regułę” stand nowhere on the list", async () => {
+  // decision: D-304 "The button that adds a rule group reads „+ grupa” and stands under the rule groups, in the notation of „+ reguła”, at the foot of the list."
   await withPage(async (page) => {
     await mount(page, twoGroups());
     const names = allButtons(page.root);
-    assert.ok(!names.includes("Dodaj regułę"));
-    assert.ok(!names.includes("Dodaj grupę"));
-    assert.ok(page.root.querySelector('[aria-label="Grupa w górę"]'));
+    for (const old of ["+ dodaj grupę", "Dodaj grupę", "Dodaj regułę"])
+      assert.ok(!names.includes(old), old);
   });
 });
 
-test("arrow keys on a header commit nothing; a group moves by its „↑” and „↓” buttons", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line and by „↑” and „↓”, one place at a time as the arrows of a rule do, in every layout"
+// Breaks: „+ reguła” or „+ grupa” left plain, or a text button of the list in the full size.
+test("„+ reguła” and „+ grupa” are actions of a section, and every button of the list that carries a word is small", async () => {
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program"
   await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    const { Event } = page.window;
-    for (const name of ["ArrowUp", "ArrowDown"]) {
-      const event = new Event("keydown", { bubbles: true, cancelable: true });
-      Object.defineProperty(event, "key", { value: name });
-      await inAct(() => headerOf(page.root, 2).dispatchEvent(event));
-    }
-    assert.deepEqual(calls, []);
+    await mount(page, twoGroups());
+    const classesOf = (text) =>
+      [...page.root.querySelectorAll("button")]
+        .filter((button) => button.textContent === text)
+        .map((button) => button.className);
+    assert.deepEqual(classesOf("+ reguła"), [
+      "button action small",
+      "button action small",
+    ]);
+    assert.deepEqual(classesOf("+ grupa"), ["button action small"]);
+    assert.deepEqual(classesOf("zwiń wszystkie"), ["button small"]);
+    assert.deepEqual(classesOf("Usuń"), [], "no deletion in a row");
+  });
+});
+
+// --- the focus after an edit ---------------------------------------------------------------------
+
+test("after a rule is added the focus goes to its row, and after a group is added to its header", async () => {
+  await withPage(async (page) => {
+    const { list, calls, props } = await mount(page, twoGroups());
+    await press(buttonIn(sectionOf(page.root, 1), "+ reguła"));
+    await showAgain(list, props, calls[0][1]);
+    assert.equal(page.document.activeElement, rowOf(page.root, 4));
+    await press(buttonNamed(page.root, "+ grupa"));
+    await showAgain(list, props, calls[2][1]);
+    assert.equal(page.document.activeElement, headerOf(page.root, 3));
   });
 });
 
@@ -796,7 +812,7 @@ test("the collapser asks for the group folded or unfolded and nothing else, and 
 
 // Breaks: a fold drawn as a plain button with a sign, a collapser standing after the handle or
 // without its own touch field, or one that does not say whether its group stands open.
-test("the header of a group starts with its collapser, with a touch field of its own, saying whether the group stands open, and the list shows no „▸” or „▾”", async () => {
+test("the header of a group holds its collapser, with a touch field of its own, saying whether the group stands open, and the list shows no „▸” or „▾”", async () => {
   // decision: D-500 "Every tree, rule group, section or list of the browser view that folds is folded and unfolded by one kind of the shared button (D-44), the collapser"
   // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
   await withPage(async (page) => {
@@ -813,53 +829,15 @@ test("the header of a group starts with its collapser, with a touch field of its
       );
       assert.equal(collapser.getAttribute("aria-expanded"), expanded);
       assert.equal(collapser.getAttribute("aria-label"), name);
-      assert.equal(
-        headerOf(page.root, id).querySelector("button, .drag-handle"),
-        collapser,
-        "before the handle and every other button",
+      assert.deepEqual(
+        [
+          ...headerOf(page.root, id).querySelectorAll("button, .drag-handle"),
+        ].map((each) => each.className),
+        ["button collapser own-touch-field"],
+        "the only button of the header, and no handle beside it",
       );
     }
     assert.doesNotMatch(page.root.textContent, /[▸▾]/);
-  });
-});
-
-// Breaks: „+ reguła” or „+ dodaj grupę” left plain, or a text button of the list in the full size.
-test("„+ reguła” and „+ dodaj grupę” are actions of a section, and every button of the list that carries a word is small", async () => {
-  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const classesOf = (text) =>
-      [...page.root.querySelectorAll("button")]
-        .filter((button) => button.textContent === text)
-        .map((button) => button.className);
-    assert.deepEqual(classesOf("+ reguła"), [
-      "button action small",
-      "button action small",
-    ]);
-    assert.deepEqual(classesOf("+ dodaj grupę"), ["button action small"]);
-    assert.deepEqual(classesOf("zwiń wszystkie"), ["button small"]);
-    assert.deepEqual(
-      classesOf("Usuń"),
-      Array(3).fill("button destructive small"),
-    );
-  });
-});
-
-// Breaks: an arrow of a row or a header, or the „✕” of a header, drawn as a plain button wider than
-// it is high.
-test("every button of the list that carries a sign alone is a square", async () => {
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const classesOf = (text) =>
-      [...page.root.querySelectorAll("button")]
-        .filter((button) => button.textContent === text)
-        .map((button) => button.className);
-    assert.deepEqual(classesOf("↑"), Array(5).fill("button square"));
-    assert.deepEqual(classesOf("↓"), Array(5).fill("button square"));
-    assert.deepEqual(
-      classesOf("✕"),
-      Array(2).fill("button destructive square"),
-    );
   });
 });
 
@@ -948,433 +926,6 @@ test("the panel of Programy is a dense place too", async () => {
     const panel = await mountProgramPanel(page, newKnowingGame(), "programs");
     assert.ok(panel.element.classList.contains("dense-place"));
     await inAct(() => panel.dispose());
-  });
-});
-
-// --- the drag and the drop line ------------------------------------------------------------------
-
-test("only the handle is draggable, never the row or the header", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    assert.equal(rowOf(page.root, 1).draggable, false);
-    assert.equal(headerOf(page.root, 1).draggable, false);
-    assert.equal(
-      rowOf(page.root, 1).querySelector(".drag-handle").draggable,
-      true,
-    );
-    assert.equal(
-      headerOf(page.root, 1).querySelector(".drag-handle").draggable,
-      true,
-    );
-  });
-});
-
-test("the drop line stands once, with „tu wyląduje”, at the place a rule dragged over a row of another group would land", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 3), "dragover");
-    const lines = dropLines(page.root);
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].textContent, "tu wyląduje");
-    // Before the rule it is dragged over, inside that rule's group.
-    assert.equal(lines[0].nextElementSibling, rowOf(page.root, 3));
-    assert.equal(lines[0].closest("section"), sectionOf(page.root, 2));
-  });
-});
-
-test("a rule dropped between groups lands before the rule it was dropped on and the line leaves", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 3), "dragover");
-    await drag(rowOf(page.root, 3), "drop");
-    assert.equal(dropLines(page.root).length, 0);
-    assert.equal(calls.length, 1);
-    assert.deepEqual(idsOf(calls[0][1]), [[2], [1, 3]]);
-  });
-});
-
-test("the lower half of a row puts the rule after it, and a drop on the empty rest of a group puts it at the end", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    const handle = rowOf(page.root, 3).querySelector(".drag-handle");
-    giveBox(rowOf(page.root, 1), 0, 100);
-    await drag(handle, "dragstart");
-    await drag(rowOf(page.root, 1), "dragover", { clientY: 80 });
-    assert.equal(
-      dropLines(page.root)[0].nextElementSibling,
-      rowOf(page.root, 2),
-    );
-    await drag(rowOf(page.root, 1), "drop", { clientY: 80 });
-    assert.deepEqual(idsOf(calls[0][1]), [[1, 3, 2], []]);
-    await drag(handle, "dragstart");
-    await drag(headerOf(page.root, 1), "drop");
-    assert.deepEqual(idsOf(calls[1][1]), [[1, 2, 3], []]);
-  });
-});
-
-test("a rule dropped on a folded group lands at its end, the line stands under the header and the group stays folded", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-295 "A folded rule group shows its name, its condition and the number of its program rules, and a program rule dropped on it lands at its end while the group stays folded"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups(), { folded: [2] });
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(headerOf(page.root, 2), "dragover");
-    const lines = dropLines(page.root);
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].previousElementSibling, headerOf(page.root, 2));
-    await drag(headerOf(page.root, 2), "drop");
-    assert.equal(dropLines(page.root).length, 0);
-    assert.deepEqual(idsOf(calls[0][1]), [[2], [3, 1]]);
-    assert.equal(calls.filter((call) => call[0] === "folded").length, 0);
-  });
-});
-
-test("a rule dragged over its own place shows no line and a drop there changes nothing", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, twoGroups());
-    await drag(rowOf(page.root, 2).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 2), "dragover");
-    assert.equal(dropLines(page.root).length, 0);
-    await drag(rowOf(page.root, 2), "drop");
-    assert.deepEqual(calls, []);
-  });
-});
-
-test("the line is gone after a cancelled drag and after a drag that leaves the list, and stays while the drag moves inside it", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const handle = rowOf(page.root, 1).querySelector(".drag-handle");
-    // A cancelled drag ends on the source with the effect none.
-    await drag(handle, "dragstart");
-    await drag(rowOf(page.root, 3), "dragover");
-    assert.equal(dropLines(page.root).length, 1);
-    await drag(handle, "dragend", { dataTransfer: { dropEffect: "none" } });
-    assert.equal(dropLines(page.root).length, 0);
-    // Leaving the list for the page around it.
-    await drag(handle, "dragstart");
-    await drag(rowOf(page.root, 3), "dragover");
-    await drag(rowOf(page.root, 3), "dragleave", {
-      relatedTarget: page.document.body,
-    });
-    assert.equal(dropLines(page.root).length, 0);
-    // Moving from one row to another inside the list keeps it.
-    await drag(rowOf(page.root, 3), "dragover");
-    await drag(rowOf(page.root, 3), "dragleave", {
-      relatedTarget: rowOf(page.root, 2),
-    });
-    assert.equal(dropLines(page.root).length, 1);
-  });
-});
-
-test("a drag that ends where the list does not see it still takes the line away", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { list, props } = await mount(page, twoGroups());
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 3), "dragover");
-    // The source row left the page with an edit, so its dragend reaches no element of the list.
-    const smaller = twoGroups();
-    smaller.groups[0].rules = [smaller.groups[0].rules[1]];
-    await showAgain(list, props, smaller);
-    await drag(page.document.body, "dragend");
-    assert.equal(dropLines(page.root).length, 0);
-  });
-});
-
-test("a drag that is none of the list's — a file or a text — makes no line and is not accepted", async () => {
-  await withPage(async (page) => {
-    await mount(page, twoGroups());
-    const accepted = await drag(rowOf(page.root, 3), "dragover");
-    assert.equal(accepted, true);
-    assert.equal(dropLines(page.root).length, 0);
-  });
-});
-
-test("a group dragged by its handle shows the line between groups, and a drop puts it there", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups());
-    await drag(
-      headerOf(page.root, 2).querySelector(".drag-handle"),
-      "dragstart",
-    );
-    await drag(sectionOf(page.root, 1), "dragover");
-    const lines = dropLines(page.root);
-    assert.equal(lines.length, 1);
-    assert.equal(lines[0].textContent, "tu wyląduje");
-    assert.equal(
-      lines[0].parentElement.nextElementSibling,
-      sectionOf(page.root, 1),
-    );
-    await drag(sectionOf(page.root, 1), "drop");
-    assert.equal(dropLines(page.root).length, 0);
-    assert.deepEqual(
-      calls[0][1].groups.map((group) => group.id),
-      [2, 1, 3],
-    );
-  });
-});
-
-test("a group dragged to the lower half of the last group lands at the end, and over its own place shows no line", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups());
-    const handle = headerOf(page.root, 1).querySelector(".drag-handle");
-    giveBox(sectionOf(page.root, 3), 0, 100);
-    await drag(handle, "dragstart");
-    await drag(sectionOf(page.root, 3), "dragover", { clientY: 90 });
-    const lines = dropLines(page.root);
-    assert.equal(lines.length, 1);
-    assert.equal(
-      lines[0].parentElement.previousElementSibling,
-      sectionOf(page.root, 3),
-    );
-    await drag(sectionOf(page.root, 3), "drop", { clientY: 90 });
-    assert.deepEqual(
-      calls[0][1].groups.map((group) => group.id),
-      [2, 3, 1],
-    );
-    await drag(handle, "dragstart");
-    await drag(sectionOf(page.root, 1), "dragover");
-    assert.equal(dropLines(page.root).length, 0);
-  });
-});
-
-test("a group dragged over one of its rows is placed among the groups, never among rules", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    await mount(page, threeGroups());
-    await drag(
-      headerOf(page.root, 1).querySelector(".drag-handle"),
-      "dragstart",
-    );
-    await drag(rowOf(page.root, 3), "dragover");
-    const lines = dropLines(page.root);
-    // Before „Druga”, the group of that row, which is „Pierwsza”'s own place: nothing changes.
-    assert.equal(lines.length, 0);
-    giveBox(sectionOf(page.root, 2), 0, 100);
-    await drag(rowOf(page.root, 3), "dragover", { clientY: 90 });
-    assert.equal(dropLines(page.root).length, 1);
-    assert.equal(dropLines(page.root)[0].closest("ol"), null);
-  });
-});
-
-test("a group dragged by its handle can be dropped on a folded group too, before or after it", async () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, threeGroups(), { folded: [2] });
-    await drag(
-      headerOf(page.root, 3).querySelector(".drag-handle"),
-      "dragstart",
-    );
-    await drag(sectionOf(page.root, 2), "drop");
-    assert.deepEqual(
-      calls[0][1].groups.map((group) => group.id),
-      [1, 3, 2],
-    );
-  });
-});
-
-// The drop line stands in the flow of the list, so the line drawn at a pointer standing still moves the
-// rows under it and puts the line itself under the pointer: the browser then hands the next drag event
-// to the line. Catches a line that lets that event through to its group, which places the drag at the
-// end of the group and moves the line away, so that the row comes back under the pointer and the line
-// jumps back at the next event — the line blinking between two places with the pointer still — and a
-// line on which a drop lands nowhere.
-for (const [name, start, over, at, landed] of [
-  [
-    "a rule held at the border of two rows",
-    (root) => rowOf(root, 1).querySelector(".drag-handle"),
-    (root) => rowOf(root, 3),
-    (line, root) => line.nextElementSibling === rowOf(root, 3),
-    [[2], [1, 3], []],
-  ],
-  [
-    "a rule held at the border of a row and the end of its group",
-    (root) => rowOf(root, 3).querySelector(".drag-handle"),
-    (root) => rowOf(root, 2),
-    (line, root) =>
-      line.previousElementSibling === rowOf(root, 2) &&
-      line.nextElementSibling === null,
-    [[1, 2, 3], [], []],
-  ],
-  [
-    "a group held at the border of two groups",
-    (root) => headerOf(root, 3).querySelector(".drag-handle"),
-    (root) => sectionOf(root, 1),
-    (line, root) =>
-      line.parentElement.nextElementSibling === sectionOf(root, 1),
-    [3, 1, 2],
-  ],
-]) {
-  test(`${name}: the drag over the drop line keeps the line where it stands, and a drop on it lands there`, async () => {
-    // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-    await withPage(async (page) => {
-      const { calls } = await mount(page, threeGroups());
-      // The lower half of a row, where a row is laid out; jsdom lays out nothing.
-      giveBox(rowOf(page.root, 2), 0, 100);
-      await drag(start(page.root), "dragstart");
-      await drag(over(page.root), "dragover", { clientY: 90 });
-      const [line] = dropLines(page.root);
-      assert.ok(line, "precondition: the line stands");
-      assert.ok(at(line, page.root), "precondition: the line stands in place");
-      for (let event = 0; event < 4; event += 1) {
-        const accepted = await drag(dropLines(page.root)[0], "dragover");
-        assert.equal(accepted, false, "the line takes the drag");
-        assert.equal(dropLines(page.root).length, 1);
-        assert.ok(
-          at(dropLines(page.root)[0], page.root),
-          "the line stays in its place",
-        );
-      }
-      await drag(dropLines(page.root)[0], "drop");
-      assert.equal(dropLines(page.root).length, 0);
-      assert.equal(calls.length, 1);
-      const made = calls[0][1];
-      assert.deepEqual(
-        typeof landed[0] === "number"
-          ? made.groups.map((group) => group.id)
-          : idsOf(made),
-        landed,
-      );
-    });
-  });
-}
-
-// --- the focus after an edit ---------------------------------------------------------------------
-
-test("after „↓” across a group border the focus stands on the moved rule's „↓” in its new group", async () => {
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group"
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    const down = buttonIn(rowOf(page.root, 2), "↓");
-    await inAct(() => down.focus());
-    await press(down);
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(rowOf(page.root, 2), "↓"),
-    );
-    assert.equal(
-      rowOf(page.root, 2).closest("section"),
-      sectionOf(page.root, 2),
-    );
-  });
-});
-
-test("after „↑” across a group border the focus stands on the moved rule's „↑” in its new group", async () => {
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one"
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 3), "↑"));
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(rowOf(page.root, 3), "↑"),
-    );
-    assert.equal(
-      rowOf(page.root, 3).closest("section"),
-      sectionOf(page.root, 1),
-    );
-  });
-});
-
-test("a rule that reaches an end of the program, where its own arrow is off, takes the focus on the other arrow", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 2), "↑"));
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(rowOf(page.root, 2), "↓"),
-    );
-  });
-});
-
-test("a rule moved into a folded group leaves the focus on that group's header", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups(), {
-      folded: [2],
-    });
-    await press(buttonIn(rowOf(page.root, 2), "↓"));
-    await showAgain(list, props, calls[0][1], { folded: [2] });
-    assert.equal(rowOf(page.root, 2), null);
-    assert.equal(page.document.activeElement, headerOf(page.root, 2));
-  });
-});
-
-test("after „Usuń” the focus goes to the „Usuń” of the rule now in its place, and to „+ reguła” where none is left", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(rowOf(page.root, 1), "Usuń"));
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(rowOf(page.root, 2), "Usuń"),
-    );
-    await press(buttonIn(rowOf(page.root, 3), "Usuń"));
-    await showAgain(list, props, calls[1][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(sectionOf(page.root, 2), "+ reguła"),
-    );
-  });
-});
-
-test("after a rule is added the focus goes to its row, and after a group is added to its header", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(sectionOf(page.root, 1), "+ reguła"));
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(page.document.activeElement, rowOf(page.root, 4));
-    await press(buttonNamed(page.root, "+ dodaj grupę"));
-    await showAgain(list, props, calls[2][1]);
-    assert.equal(page.document.activeElement, headerOf(page.root, 3));
-  });
-});
-
-test("after „✕” the focus goes to the „✕” of the group now in its place, and to „+ dodaj grupę” after the last", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await press(buttonIn(headerOf(page.root, 1), "✕"));
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonIn(headerOf(page.root, 2), "✕"),
-    );
-    await press(buttonIn(headerOf(page.root, 2), "✕"));
-    await showAgain(list, props, calls[1][1]);
-    assert.equal(
-      page.document.activeElement,
-      buttonNamed(page.root, "+ dodaj grupę"),
-    );
-  });
-});
-
-test("after a drop the focus goes to the dropped rule's row, and to a folded group's header when the rule is out of sight", async () => {
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups());
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(rowOf(page.root, 3), "drop");
-    await showAgain(list, props, calls[0][1]);
-    assert.equal(page.document.activeElement, rowOf(page.root, 1));
-  });
-  await withPage(async (page) => {
-    const { list, calls, props } = await mount(page, twoGroups(), {
-      folded: [2],
-    });
-    await drag(rowOf(page.root, 1).querySelector(".drag-handle"), "dragstart");
-    await drag(headerOf(page.root, 2), "drop");
-    await showAgain(list, props, calls[0][1], { folded: [2] });
-    assert.equal(page.document.activeElement, headerOf(page.root, 2));
   });
 });
 
