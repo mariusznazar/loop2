@@ -334,31 +334,28 @@ test("the bar of the tabs stands over the program column, which is a stacking co
   });
 });
 
-// D-499, D-396. Catches the world card broken in two, a gap between the frame and the row, and the
-// content cards drawn on no frame.
-test("the frame and the body row are one card in two pieces joined across the gap of the column, and the program, the chronicle, the table and the band are cards of their own", async () => {
+// D-311, D-499, D-396. Catches the frame „Teraz / Potem” drawn on no card, the body row fenced into the
+// card of the scene or framed as a card of its own, where the mock-up draws its cells on the page, a gap
+// between the two other than the column's, and the content cards drawn on no frame.
+test("the frame is the card of the scene, the body row stands under it on the page with no frame, apart by the gap of the column, and the program, the chronicle, the table and the band are cards of their own", async () => {
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const frame = screen.querySelector(".now-frame");
     const row = screen.querySelector(".body-row");
-    assert.equal(declared(frame, "border-bottom", PHONE), "0px");
-    assert.equal(declared(row, "border-top", PHONE), "0px");
+    assert.ok(frame.classList.contains("card"), "the frame is a card");
+    assert.equal(
+      declared(frame, "border", PHONE),
+      "var(--frame-width) solid var(--divider)",
+    );
+    assert.equal(row.closest(".card"), null, "the row stands in no card");
+    for (const property of ["border", "background", "padding"])
+      assert.equal(declared(row, property, PHONE), null, `row ${property}`);
     assert.equal(
       declared(screen.querySelector(".run-screen-areas"), "gap", PHONE),
       "var(--dense-card-gap, var(--space-m))",
     );
-    assert.equal(
-      declared(row, "margin-top", PHONE),
-      "calc(-1 * var(--dense-card-gap))",
-    );
-    assert.equal(
-      declared(frame, "border-radius", PHONE),
-      "var(--radius-card) var(--radius-card) 0 0",
-    );
-    assert.equal(
-      declared(row, "border-radius", PHONE),
-      "0 0 var(--radius-card) var(--radius-card)",
-    );
+    // jsdom writes a zero out with a unit.
+    assert.match(declared(row, "margin-top", PHONE) ?? "", /^0(px)?$/);
     for (const selector of [
       ".discovery-band",
       ".run-program-place",

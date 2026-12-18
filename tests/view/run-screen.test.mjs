@@ -290,11 +290,12 @@ test("the header stands above three areas of their own in the order world, progr
   });
 });
 
-// Catches an area left as a plain block, an area without the spacing of a dense place — the
-// program's among them, which the dense place of the program panel inside it does not reach —, a gap
-// between the cards that a rule of the screen's stylesheet takes back from the cards' own, a padding
-// that a rule of an area takes back from the card's, and a card standing inside another.
-test("the areas world, program and tabs stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
+// Catches an area or a part of the world left as a plain block, a card without the spacing of a dense
+// place — the program's among them, which the dense place of the program panel inside it does not reach —,
+// a gap between the cards that a rule of the screen's stylesheet takes back from the cards' own, a padding
+// that a rule takes back from the card's, and a card standing inside another: the world is no card, and its
+// card of the scene and its two cards under the body row are.
+test("the areas program and tabs and the parts of the world stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -303,11 +304,22 @@ test("the areas world, program and tabs stand as cards of a dense place, set apa
     const areas = areasOf(screen.element);
     assert.deepEqual(
       areas.map((area) => area.classList.contains("card")),
-      [true, true, true],
+      [false, true, true],
     );
+    const worldCards = byClass(areas[0], "card");
     assert.deepEqual(
-      areas.map((area) => area.closest(".dense-place") !== null),
-      [true, true, true],
+      worldCards.map((card) =>
+        ["now-frame", "world-pack", "world-map"].find((name) =>
+          card.classList.contains(name),
+        ),
+      ),
+      ["now-frame", "world-pack", "world-map"],
+      "the cards of the world",
+    );
+    const cards = [...areas.slice(1), ...worldCards];
+    assert.ok(
+      cards.every((card) => card.closest(".dense-place") !== null),
+      "each card in a dense place",
     );
     const stack = areas[0].parentElement;
     assert.ok(stack.classList.contains("card-stack"), "a box of cards");
@@ -315,10 +327,11 @@ test("the areas world, program and tabs stand as cards of a dense place, set apa
       lastDeclared(page.document, stack, "gap"),
       /var\(--dense-card-gap/,
     );
-    for (const area of areas)
+    for (const card of cards)
       assert.match(
-        lastDeclared(page.document, area, "padding"),
+        lastDeclared(page.document, card, "padding"),
         /var\(--dense-card-padding/,
+        card.className,
       );
     assert.equal(
       byClass(screen.element, "card").filter(

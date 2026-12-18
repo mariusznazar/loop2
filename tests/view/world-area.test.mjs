@@ -248,7 +248,7 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
     });
     const { container, show } = await draw(document, going);
     assert.deepEqual(classesOf(container), [
-      "now-frame",
+      "card now-frame",
       "body-row",
       "world-goods",
     ]);
@@ -552,7 +552,7 @@ test("the scene is the picture of the forest at 672 × 304 px, with no text insi
     // The scene stands alone in its place, the first part of the card „Teraz / Potem”, which clips and
     // centres it and gives it no size: the frame keeps its picture's (D-349).
     const card = worldOf(container).firstElementChild;
-    assert.equal(card.className, "now-frame");
+    assert.equal(card.className, "card now-frame");
     const place = card.firstElementChild;
     assert.equal(place.className, "scene-place");
     assert.equal(place.children.length, 1);

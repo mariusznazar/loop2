@@ -2,8 +2,9 @@
  * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
- * layout can rearrange and a card of a dense place (styles.css, `.card`, `.dense-place`), in this
- * order in the document: the world, the program, the band of a discovery above the program panel,
+ * layout can rearrange, in a dense place (styles.css, `.dense-place`): the program and the area under
+ * the drawing are cards (`.card`), and the world draws no box, its parts being cards, so that no card
+ * stands in another. In this order in the document: the world, the program, the band of a discovery above the program panel,
  * and the area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
  * table of revealed tiles under the tab picked (D-311, D-346). The stylesheet puts the world and,
  * under it, the area with the tabs in the left column and the program in the right one, and one
@@ -343,7 +344,7 @@ function RunScreenView({
       )}
       <HintStack tracker={tracker} hints={covering ? [] : stacks.header} />
       <div className="run-screen-areas card-stack dense-place">
-        <section className="screen-area card run-world" hidden={covering}>
+        <section className="screen-area run-world" hidden={covering}>
           {state === null ? null : (
             <WorldArea
               state={state}

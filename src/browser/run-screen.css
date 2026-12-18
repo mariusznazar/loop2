@@ -19,11 +19,12 @@
  * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
  * px wide in the computer layout (D-349).
  *
- * The areas are cards of a dense place (styles.css, `.card`, `.dense-place`), and the gap between
- * them is the gap of the cards, which `.card-stack` sets on the grid.
+ * The program and the area with the tabs are cards of a dense place (styles.css, `.card`, `.dense-place`),
+ * and the gap between them is the gap of the cards, which `.card-stack` sets on the grid. The world is an
+ * area with no box of its own, whose parts are the cards and the body row (below).
  *
- * - The left column is the scene's width with the area's padding and frame, 2 × 16 px and 2 × 1 px:
- *   672 + 34 = 706 px.
+ * - The left column is the scene's width with the padding and the frame of the card that holds it,
+ *   2 × 16 px and 2 × 1 px: 672 + 34 = 706 px.
  * - The program takes the rest of the content, at least 320 px; with the gap of 16 px between the
  *   columns that is 622 px in content 1344 px wide, and in a window 1280 px wide, the content
  *   1248 px, 526 px. The rule panel opens in the program under its row and takes no column of its own.
@@ -46,6 +47,19 @@
 
 .run-world {
   grid-area: world;
+}
+
+/*
+ * The world draws no box of its own (D-311, D-334; styleguide rule "Section headings, group headings and
+ * cards"): its parts are the card of the scene with „Teraz / Potem”, the body row on the page and the two
+ * cards under it, as the mock-up draws them, so no card stands in another. The area keeps its class, which
+ * the hints of the tutorial read as the area they lie in.
+ */
+.screen-area.run-world {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .run-program {
@@ -91,16 +105,13 @@
  * the phone layout scrolls to the side, in a frame either, save a bar of tabs, so the table fits its
  * box (the rules of its rows are in styles.css) and the box has no scroll of its own. The items stand
  * in the order of the document but for the content of „Plecak”, whose rules (`order`) are at the end
- * of this file, with the cards the items draw. The width of the one track the column had as a grid,
- * `minmax(0, 1fr)`, stays declared though a flex column ignores it: a case of the left column's width in
- * tests/view/world-goods-look.test.mjs reads it.
+ * of this file, with the cards the items draw.
  */
 @media (width < 1280px) {
   .run-screen-areas {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .screen-area.run-world,
@@ -707,9 +718,8 @@
 }
 
 /*
- * The frame „Teraz / Potem” (D-334, D-335, D-349, D-396): the scene and the two rows in one block, the
- * first of the world, which is a card already (the card of `run-world`), with no title of its own and no
- * second card inside it. It is a grid of three columns, the word, the action and the number of the rule
+ * The frame „Teraz / Potem” (D-334, D-335, D-349, D-396): the scene and the two rows in one block, a card
+ * of its own (`.card` of styles.css), the first part of the world, with no title. It is a grid of three columns, the word, the action and the number of the rule
  * with the minutes, with `--now-frame-row-gap` between its lines and `--space-m` between its columns.
  * The place of the scene and each row span the three columns, and a row takes the frame's columns as its
  * own (`subgrid`), so the action of „Potem” stands under that of „Teraz”. The place of the scene keeps
@@ -935,11 +945,12 @@
 }
 
 /*
- * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44): the
- * four cells, then, while one stands open, the explanation of its value (D-450), then the line of the
- * backpack under them, with no bar. Each cell is the shared button of a cell, whose look stands in
- * styles.css: the name at the left and the number at the right on one line, the bar under them and the
- * note under the bar, which says the minutes a need lasts, in `text-secondary`.
+ * The row of the body under the card of „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44):
+ * the four cells, then, while one stands open, the explanation of its value (D-450). Each cell is the shared
+ * button of a cell, whose look stands in styles.css: the name at the left and the number at the right on
+ * one line, the bar under them and the note under the bar, which says the minutes a need lasts, in
+ * `text-secondary`. The row stands on the page with no card round it, as the mock-up draws it (D-311), apart
+ * from the card above it by the gap of the cards; in the phone layout the gap of the column sets it apart.
  *
  * The four cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
  * apart inside a pair and between the pairs. The layout decides how the pairs stand, as the mock-up
@@ -952,7 +963,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  margin-top: var(--space-xs);
+  margin-top: var(--dense-card-gap);
 }
 
 .body-cells {
@@ -972,6 +983,10 @@
 }
 
 @media (width < 1280px) {
+  .body-row {
+    margin-top: 0;
+  }
+
   .body-cells {
     flex-direction: column;
   }
@@ -1278,10 +1293,10 @@
 }
 
 /*
- * The place of the scene in the phone layout (D-396, D-349): it takes the side padding of the world
- * area, `--space-m` there (the padding of a card of a dense place, `.card` and `.dense-place` in
- * styles.css), so the scene may reach the area's frame before its sides are cropped. In a page area 360 px wide the place is
- * 360 - 2 × 8 (the page) - 2 × 1 (the area's frame) = 342 px and holds the whole picture of 336 px,
+ * The place of the scene in the phone layout (D-396, D-349): it takes the side padding of the card of the
+ * scene, `--space-m` there (the padding of a card of a dense place, `.card` and `.dense-place` in
+ * styles.css), so the scene may reach the card's frame before its sides are cropped. In a page area 360 px wide the place is
+ * 360 - 2 × 8 (the page) - 2 × 1 (the card's frame) = 342 px and holds the whole picture of 336 px,
  * 3 px to spare on each side: the creature that fights the mage at the berry bush, whose frame ends on
  * column 334 of 336, and the mage at the right edge, whose figure ends on column 319, stand whole.
  */
@@ -1956,7 +1971,7 @@
  * The smaller size of the scene (D-349, D-396): its picture once, 336 × 152 px, in a phone layout too
  * narrow for 672 px. This is the one threshold of width other than 1280 px, the window at which the
  * place of the scene holds 672 px: 672 + 2 × 8 (the page's side padding in the phone layout) + 2 × 1
- * (the frame of the world area) + 17 (the widest classic scrollbar, which a media query counts in the
+ * (the frame of the card of the scene) + 17 (the widest classic scrollbar, which a media query counts in the
  * window's width though the page loses it) = 707 px. A browser that draws no classic scrollbar, as a
  * phone does, could hold 672 px from 690 px and draws the smaller size between the two, so that no
  * classic scrollbar crops the larger scene: its creature at the berry bush has 2 px to spare at the
@@ -2343,9 +2358,9 @@
  * the phone layout, and no text crosses its frame"): the two parts of `world-goods` stand as two cards
  * side by side, as the mock-up draws them (`przejscie.html` line 252), the backpack with the gear at the
  * left and the drawing at the right in a column of 220 px, a layout dimension D-43 leaves out, the cards
- * taking the rest, the two as tall as the taller, as the mock-up's grid has them. Each card is a block framed in `divider` with the padding of the cards of the screen
- * and no card class, since the world is a card already, as the cells of the body row are bordered blocks
- * and no cards in it. The grid column of the cards is `minmax(0, 1fr)`, so that no badge or word widens it
+ * taking the rest, the two as tall as the taller, as the mock-up's grid has them. Each is a card of the
+ * screen (`.card` of styles.css), standing on the page under the body row, apart from it by the gap of the
+ * cards. The grid column of the cards is `minmax(0, 1fr)`, so that no badge or word widens it
  * and nothing scrolls to the side. The drawing is an image with a `viewBox` and `max-width: 100%`
  * (styles.css), so a drawing wider than the 186 px of the column (220 px less the padding and the frame,
  * 2 × 16 + 2 × 1) shrinks evenly with its tiles and icons, and a narrower one stands in the middle of its
@@ -2355,18 +2370,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 220px;
   gap: var(--space-m);
-  margin-top: var(--space-m);
+  margin-top: var(--dense-card-gap);
 }
 
 .world-pack,
 .world-map {
-  box-sizing: border-box;
   min-width: 0;
-  padding: var(--dense-card-padding);
-  color: var(--text);
-  background: var(--panel);
-  border: var(--frame-width) solid var(--divider);
-  border-radius: var(--radius-card);
 }
 
 @media (width < 1280px) {
@@ -2417,14 +2426,13 @@
  * The cards and the order of the one column of the phone layout (D-396, D-515, D-311, D-499, D-276;
  * styleguide rules "Section headings, group headings and cards" and "Two layouts and one threshold between
  * them"). The three areas and the world area draw no box in this layout (above), so the cards that framed
- * them are drawn here by the items they held, each framed in `divider` on `panel` with the radius and the
- * padding of the cards of the screen, a dense place: the padding is its `--dense-card-padding` and the gap
- * of the column its `--dense-card-gap`, which `.dense-place` of the column gives.
+ * the program and the area with the tabs are drawn here by the items they held, each framed in `divider` on
+ * `panel` with the radius and the padding of the cards of the screen, a dense place: the padding is its
+ * `--dense-card-padding` and the gap of the column its `--dense-card-gap`, which `.dense-place` of the
+ * column gives.
  *
- * - The frame „Teraz / Potem” and the body row were one card, the world, and stay one: the frame is its upper
- *   part, open at the bottom, and the row its lower, open at the top, joined by a negative margin the width
- *   of the gap of the column, so the two look like the card the computer layout draws round them. The space
- *   the row keeps under the frame (`margin-top` of the computer layout) is its padding at the top here.
+ * - The frame „Teraz / Potem” is the card of the scene in both layouts, and the body row stands under it on
+ *   the page with no card round it, as in the computer layout.
  * - The backpack with the gear and the drawing are two cards of their own already, one under the other, and
  *   stand under the bar of the tabs, as the content of „Plecak”: the tree keeps them in the world area, over
  *   the band and the bar, so `order` puts them after the bar, and the table of revealed tiles after them.
@@ -2440,25 +2448,6 @@
  *   body row, which may lie over the band or the bar (D-482), as the hint is drawn before it in the document.
  */
 @media (width < 1280px) {
-  .now-frame {
-    box-sizing: border-box;
-    padding: var(--dense-card-padding) var(--dense-card-padding) 0;
-    background: var(--panel);
-    border: var(--frame-width) solid var(--divider);
-    border-bottom: 0;
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
-  }
-
-  .body-row {
-    box-sizing: border-box;
-    margin-top: calc(-1 * var(--dense-card-gap));
-    padding: var(--space-xs) var(--dense-card-padding) var(--dense-card-padding);
-    background: var(--panel);
-    border: var(--frame-width) solid var(--divider);
-    border-top: 0;
-    border-radius: 0 0 var(--radius-card) var(--radius-card);
-  }
-
   .world-goods {
     order: 1;
     margin-top: 0;

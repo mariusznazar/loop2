@@ -142,7 +142,7 @@ test("the backpack with the gear stands at the left and the drawing at the right
     const goods = goodsOf(container);
     assert.deepEqual(
       cardsOf(container).map((card) => card.className),
-      ["world-pack", "world-map"],
+      ["card world-pack", "card world-map"],
       "precondition: the backpack with the gear first, the drawing second",
     );
     assert.equal(declared(goods, "display"), "grid");
@@ -167,12 +167,17 @@ test("the backpack with the gear stands at the left and the drawing at the right
 });
 
 // Catches a card with no frame or one in another role than the cards' `divider`, with the padding of a
-// card of another place than the one the world card gives, so the drawing in its column would not be the
-// 186 px the task counts, and a card that is no block.
+// card of another place than the one the cards of the screen take, so the drawing in its column would not
+// be the 186 px the task counts, a card that is no block, and a look of a card copied under another name in
+// place of the shared card.
 test("each of the two cards is a block framed in divider with the padding of the cards of the screen", async () => {
   await withPage(async ({ document }) => {
     const container = await draw(document, wearing());
     for (const card of cardsOf(container)) {
+      assert.ok(
+        card.classList.contains("card"),
+        `${card.className}: the shared card`,
+      );
       assert.equal(declared(card, "box-sizing"), "border-box", card.className);
       assert.equal(
         declared(card, "background"),
@@ -192,7 +197,7 @@ test("each of the two cards is a block framed in divider with the padding of the
       );
       assert.equal(
         declared(card, "padding"),
-        "var(--dense-card-padding)",
+        "var(--dense-card-padding, var(--card-padding))",
         card.className,
       );
     }
@@ -289,7 +294,8 @@ test("the drawing shrinks evenly to its column as an image with its viewBox, and
 });
 
 // Catches the left column of the screen changed by the slice: it stays the scene's width with the padding
-// and the frame of the area, and the program takes the rest.
+// and the frame of the card of the scene, and the program takes the rest. The one column of the phone is
+// a case of tests/view/run-screen-phone-look.test.mjs.
 test("the left column of the screen stays 706 px wide on a computer and the program takes the rest", async () => {
   await withPage(async ({ document }) => {
     await draw(document, wearing());
@@ -299,10 +305,6 @@ test("the left column of the screen stays 706 px wide on a computer and the prog
     assert.equal(
       declared(areas, "grid-template-columns"),
       "706px minmax(0, 1fr)",
-    );
-    assert.equal(
-      declared(areas, "grid-template-columns", PHONE),
-      "minmax(0, 1fr)",
     );
   });
 });

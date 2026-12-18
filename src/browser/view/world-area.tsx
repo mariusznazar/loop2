@@ -2,10 +2,10 @@
  * The world area of the screen of a map run in React (D-311, D-19, D-70, D-147, D-185, D-186, D-201,
  * D-215, D-216, D-272, D-314, D-316, D-320 to D-322, D-334, D-335, D-337, D-349): from the top the
  * frame „Teraz / Potem”, one card with no title that holds the scene and the rows „Teraz” and „Potem”
- * (D-334), the body row, each value in a
+ * (D-334), the body row on the page with no card round it, each value in a
  * cell of its own with the minutes its need lasts under temperature and satiety (D-337), and
- * under it one element of two parts (D-311, D-455), which carry no `card` class, since the world is a
- * card already and no card stands in another (styleguide, Section headings, group headings and cards): the first with the backpack and the gear as the
+ * under it one element of two cards (D-311, D-455); the world itself is no card, so no card stands in
+ * another (styleguide, Section headings, group headings and cards): the first card with the backpack and the gear as the
  * badges of their items, each under its heading, and under them the lines of a solved map, of the
  * practice and of the preview of the bring plan (D-186); the second with the drawing of the game map
  * and the line of a tile under it, each under the name of its part (D-499). Each part
@@ -119,7 +119,7 @@ export function WorldArea({
   const gear = gearBadges(run.character);
   return (
     <div className="world-area">
-      <div className="now-frame">
+      <div className="card now-frame">
         <div className="scene-place">
           <Scene
             state={state}
@@ -139,7 +139,7 @@ export function WorldArea({
         underCells={underCells}
       />
       <div className="world-goods" hidden={goodsHidden}>
-        <section className="world-pack">
+        <section className="card world-pack">
           <h3 className="part-name">{backpack.heading}</h3>
           <ItemBadges badges={backpack.badges} />
           <h3 className="part-name">Wyposażenie</h3>
@@ -164,7 +164,7 @@ export function WorldArea({
             <p className="trip-result">{trip.preview}</p>
           )}
         </section>
-        <section className="world-map">
+        <section className="card world-map">
           <h3 className="part-name">Rysunek mapy</h3>
           <div className="world-drawing">
             <TerrainDrawing
