@@ -68,7 +68,7 @@ export const HINTS = {
     moment: { kind: "copyWithoutRule" },
   },
   discovery: {
-    text: "Przy każdym odkryciu gra staje, żebyś mógł dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje zakładka „Teren”.",
+    text: "Przy każdym odkryciu gra staje, żebyś mógł dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „Teren”, a gdy jej nie ma, w zakładce „Plecak”.",
     place: { kind: "programColumn" },
     moment: { kind: "discoveryBand" },
   },
