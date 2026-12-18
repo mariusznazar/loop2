@@ -33,7 +33,8 @@ import {
   ReactMoreMenuBlock,
 } from "../../dist/browser/view/controls/react-more-menu.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
-import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import { ProgramsHead } from "../../dist/browser/view/program-head.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
 import { readTripCount } from "../../dist/browser/view/trip-editor.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -2273,7 +2274,9 @@ test("the frame of a shared control reads the frame its place gives and falls ba
     }
     assert.equal(
       frameOf(
-        joined.container.querySelector(".joined-switch > .button.pace.selected"),
+        joined.container.querySelector(
+          ".joined-switch > .button.pace.selected",
+        ),
       ),
       "var(--place-control-border, var(--control-border))",
       "the button in force",
@@ -3685,7 +3688,7 @@ test("in the phone layout a collapser with its own touch field takes touches ove
 
 // --- the switch of a setting (D-501) -----------------------------------------------------------
 
-const SWITCH_LABEL = "Opisy";
+const SWITCH_LABEL = "Objaśnienia";
 
 const settingSwitch = (props = {}) =>
   createElement(ReactSwitch, { label: SWITCH_LABEL, on: false, ...props });
@@ -3732,30 +3735,28 @@ test("a click on a switch of a setting reaches the screen's handler, and a disab
   });
 });
 
-// Breaks: a switch of the window of a rule that is still the button selected in its group, or one
-// that does not turn the setting.
+// Breaks: a switch of the header of the program that is the button selected in its group, one that
+// does not say the state of the setting, or one that does not turn the setting.
 for (const described of [true, false]) {
-  test(`the window of a rule holds „Opisy” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
+  test(`the header of the program holds „Objaśnienia” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
     // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486)"
     await withPage(async ({ document }) => {
       const set = [];
       const drawing = await drawn(
         document,
-        createElement(RuleWindowTop, {
-          headingId: "heading",
-          heading: "Reguła 1.1",
+        createElement(ProgramsHead, {
+          state: createCharacter(newGame(), "Ala").state,
+          shown: { kind: "saved", programId: 1 },
           descriptions: {
             on: () => described,
             set: (value) => set.push(value),
             subscribe: () => () => {},
           },
-          described,
-          onClose: () => {},
         }),
       );
       const button = drawing.container.querySelector(".setting-switch");
-      assert.ok(button, "the window holds the switch of a setting");
-      assert.equal(button.textContent, "Opisy");
+      assert.ok(button, "the header holds the switch of a setting");
+      assert.equal(button.textContent, SWITCH_LABEL);
       assert.equal(button.getAttribute("aria-pressed"), String(described));
       await press(button);
       assert.deepEqual(set, [!described]);
