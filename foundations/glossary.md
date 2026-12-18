@@ -368,7 +368,7 @@ An action of a section is a button of the middle of the three levels of a button
 
 ## switch of a setting
 
-A switch of a setting is a shared control of the browser view whose track fills with `accent` while the setting it turns is on, such as „Opisy”.
+A switch of a setting is a shared control of the browser view whose track fills with `accent` while the setting it turns is on, such as „Objaśnienia”.
 
 - **Not:** the switch of a character to another program (D-174) — „switch of the program” · the switch of the login card between signing in and creating an account (D-96) — „switch of the login card” · the switch of the pace of a map run (D-130) — „switch of the pace”
 
@@ -383,3 +383,9 @@ The page of a map is the screen Mapy under the address of one map, standing in p
 A badge of an item is a shared control of the browser view that carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear of a map run (D-311).
 
 - **Not:** the block of the scene over the mage's head that shows the current action and its progress (D-320) — „badge over the mage's head”
+
+## editing of a rule
+
+The editing of a rule, or of a rule group, is the view of the program editor that takes the place of the list of rules in the area of the program while one program rule or rule group is changed, from a click on its row or header until „Gotowe” or „← Program” brings back the list (D-288).
+
+- **Not:** none
