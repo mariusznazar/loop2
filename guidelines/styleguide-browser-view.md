@@ -94,7 +94,7 @@ postaci i tor paska „Teraz” (`highlight`)
 nie mają tekstu, a kod nie ustawia na nich żadnej roli tekstu; wypełnienie
 paska „Teraz” w `running` nie jest tekstem (D-334). Tor paska wymagania
 warunku mapy w nagłówku (`highlight`) też nie ma tekstu: jego wypełnienie
-w `text` nie jest tekstem, a nazwa i liczby wymagania stoją obok paska
+w `text` nie jest tekstem, a nazwa i liczby wymagania stoją nad paskiem
 (D-133). Tor paska wprawy drzewa na ekranie Postać nie jest tłem: stoi
 w `text-disabled`, a jego wypełnienie w `text`, i żadne z nich nie jest tekstem;
 poziom, liczby i punkty drzewa stoją obok paska (D-513, D-199). Ta reguła nie mówi, czy któryś z tych torów potrzebuje
@@ -1261,6 +1261,15 @@ karty „Wyślij na wyprawę” w `accent`: każda obejmuje kółko albo kartę,
 (D-499, D-331, D-149). Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
 tekstu, przy którym stoi.
 
+### Bars of the game
+
+- **Decision:** D-513
+- **Invariant:** none
+- **Good:** Paski kart wiersza ciała w `calc(var(--bar-width) * 3)` z promieniem połowy tej grubości.
+- **Bad:** Pasek „Na co poszedł czas” wysoki na `--space-s`; pasek najdłuższej passy w klasie innej niż pasek wymagania w nagłówku.
+
+Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości. Powód: jeden token trzyma stosunki pasków — pasek wprawy i nad głową dwa razy grubsze od paska w nagłówku (D-513), „Teraz” cieńszy, jak rysuje makieta.
+
 ### A name typed by the player breaks in its row
 
 - **Decision:** none
@@ -1578,7 +1587,6 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Komórki wyboru: każdy pasujący rodzaj liczony w sztukach z ikoną maską, nazwą i liczbą („4 × patyk”) i każdy pasujący egzemplarz osobno, z ikoną i słowami rodzaju, nie „2 × tłuk”; rodzaje w kolejności danych, egzemplarze w kolejności przybycia do skrzynki; komórka przenosi ten egzemplarz; nic spoza skrzynki; przy zajętym miejscu „Zdejmij” bez ikony. Powód: ikonę ma czynność programu (D-291), „Zdejmij” nią nie jest; kolejność daje D-474.
 - Wyszarzona komórka ma powód w `text-secondary`, „Zdejmij” powód „skrzynka pełna”; gdy nic nie pasuje, stoi „W skrzynce nie ma nic, co tu pasuje.” w `text-secondary`, przy zajętym miejscu z „Zdejmij”. Powód: gracz wie, czemu nie wybrać (D-289).
 - Wiersz drzewa: kolumny `36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto`, odstęp 14 px, 12 px nad i pod, linia `divider` pod nim; zwijak, nazwa w `text-strong`, „+{n} pkt czeka w pętli” w `text` drobnym, nie w `positive`, „poziom {p}” w `text-secondary`, pasek, „{wprawa} / {próg}” albo „najwyższy” w `text-secondary` drobnym, „{k} pkt” w `text-strong` tylko przy punktach; w telefonie `36px 1fr auto`, pasek pod nazwą na dwie ostatnie kolumny. Powód: „czeka w pętli” to treść, nie stan, który działa (D-39).
-- Pasek wprawy ma 6 px, `calc(var(--bar-width) * 3)`, promień 3 px, bez zieleni. Powód: jak pasek nad głową maga; tor i wypełnienie daje D-513.
 - Gałęzie stoją pod wierszem drzewa 38 px od lewej (telefon bez wcięcia), kafelki rzędu w kolumnach równej szerokości, wspólnych dla rzędów, i równej wysokości. Kafelek to blok w linii `divider`, nie kontrolka: nazwa `text-strong`, kropki „●” i „○” w `text` czytane „stopnie {r} z {m}”, opis `text-secondary`, „teraz {w} → po kupnie {w}” w `text` (pełna gałąź: samo „teraz”), „cena {c}” `text-secondary`, póki jest stopień, na dole „Kup” i „Cofnij”; słowa łamią się w kafelku. Powód: kafelek niesie dwa przyciski, sam nie jest klikany.
 - Rząd poza poziomem drzewa: „od poziomu {n}” w `text-secondary`, przerywane ramki, nazwa i kropki w `text-disabled`, opis, „teraz → po kupnie” i cena w `text-secondary`. Powód: `text-disabled` nie ma kontrastu do czytania (D-42), a gracz widzi, co otworzy poziom (D-494).
 - Gdy „Kup” albo „Cofnij” z fokusem samo się wyłącza, fokus przechodzi na drugi przycisk kafelka. Powód: reguła Focus does not fall to the page.
@@ -1652,16 +1660,42 @@ Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 
 ### The screen of a map run
 
-- **Decision:** D-311 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-125 · D-387 · D-455 · D-467 · D-471 · D-338 · D-343 · D-344 · D-46 · D-512 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499
+- **Decision:** D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga nad odcieniem, w swoich kolorach.
 - **Bad:** Szron pod odcieniem.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — nagłówek, obszary, ruch sceny, okno końca; scena `src/browser/view/scene.tsx`, wiersz ciała `src/browser/view/body-row-cells.tsx`; edytor `src/browser/view/rule-list.tsx`, okno reguły `src/browser/view/rule-window.tsx`, podpowiedź `src/browser/view/controls/react-hint.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ruch sceny, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene.tsx`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, okno reguły `src/browser/view/rule-window.tsx`, podpowiedź `src/browser/view/controls/react-hint.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
+- Oba układy stawiają jedno drzewo w jednej kolejności, a telefon przestawia je arkuszem; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: zmiana szerokości nie buduje części od nowa, więc ich stan zostaje.
+- W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
+- W telefonie miejsce sceny zabiera boczny odstęp karty świata, więc scena sięga ramki obszaru; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki obszaru i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
 - Warstwy sceny od dołu: las, rekwizyty, ognisko, kurz, wilk, mag z poświatą Otuliny (`::before`, za figurą), obłok szamotaniny, lot ikony, odcień, chłodna warstwa po śmierci z zimna, szron, drobinki światła, plakietki odkrycia, plakietka nad głową, ta w osobnym elemencie o polu i chodzie maga. Powód: odcień barwi to, co pod nim, a szron i plakietki zostają na własnych kolorach (D-320, D-322).
+- Odcień miesza się trybem `mix-blend-mode: color`; kolor to mieszanka tokenów `--scene-tint-*` w `oklch` w proporcji `--tint` z TypeScriptu, krycie liniowo z `--tint`; utrata passy daje warstwie nowy element od odcienia, jaki stał, a powrót przerwany wyjściem stoi na docelowym. Powód: żaden kolor nie jest składany w kodzie (D-43), a jasność obrazu zostaje.
+- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-tint-warm`, krycia `--scene-otulina-glow*`. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); jej kontrast ocenia człowiek (D-415).
+- Szron buduje CSS z pikseli sceny, maskami na czterech elementach, w tokenach `--scene-frost-*`; grubość i piksel daje TypeScript, obrys to piksel, który cieńsze wypełnienie zostawia przy wewnętrznym brzegu. Zmiana tokenów odcienia, która zmienia śnieg, wymaga nowego pomiaru `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu (D-271).
+- Schylenie zbierającego maga stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie. Powód: na niej mag stoi pod ograniczeniem ruchu (D-317).
+- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
+- Ostatni obraz chwili, gdy czas stoi, to styl bez animacji, a efekt to animacja, póki scena ma `data-moment-playing`; chwilę czyta się ze zdarzeń wywołania (D-04), a koniec z ostatniej albo anulowanej animacji. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
+- Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. Powód: tak rysuje makieta.
+- Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).
+- Alarm znaczą klasy `alarm`, `note-danger` i na skali `holds-marker`; pasek i kreska zmieniają się płynnie, a przy pierwszym rysowaniu i pod ograniczeniem ruchu od razu. Powód: wiersz nie skacze przy odczytach.
+- Ramkę komórki temperatury znaczą `frame-warming` i `frame-cooling`, w grubości ramki przycisku, bez ruchu. Powód: obwódka fokusu jest grubsza i odsunięta (D-47).
+- Objaśnienie to akapit przepływu w `text-secondary` w rozmiarze szczegółu, ze słowami z `bodyExplanation`; które stoi otwarte, jest stanem komponentu, nie gry ani zapisu, z `aria-expanded`. Powód: stan widoku żyje w jego komponencie (D-407).
+- Napis ciosu stoi nieruchomo w prawym dolnym rogu karty zdrowia, pod paskiem, w `danger`, i tylko gaśnie. Powód: unoszący się zasłoniłby koniec paska albo wszedł na sąsiada (D-396).
+- Ruch wiersza daje sam CSS: TypeScript znaczy `data-standing` i `data-blow`, a ograniczenie ruchu czyta reguła `@media (prefers-reduced-motion: …)`. Powód: D-04 pozwala czytać to ustawienie w TypeScripcie tylko scenie.
+- Filtry kroniki mają czcionkę wspólnego przycisku, a lista i pusta kronika Geist Mono (D-46), zdanie pustej w `text-secondary`. Powód: filtr to przycisk, nie wpis; pusta jak puste listy Map (D-325).
+- Okno końca rzuca cień, choć menu i okienka nad ekranem go nie mają. Powód: stoi w miejscu ekranu, więc cień nie przyciemnia niczego pod ręką, a pasek menu nad nim trzyma próg D-42 przy brzegu cienia.
+- Wysokość okna końca ogranicza `max-height` w `vh`, w telefonie w `svh`. Powód: okno otwiera się przy stronie u góry, z paskiem adresu telefonu.
+- W oknie końca tytuł stoi w `text-strong`, sekcje dzieli linia `divider`, numer reguły „Nie zadziałały ani razu” w `text-label`; odkrycie samym tekstem w `discovery` z belką w jego kolorze, bez przycisku. Powód: role D-39 i D-40; regułę z odkrycia gracz dopisuje przez „+ reguła” (D-124).
+- „Ostatnie minuty” i akapit ostatniego starcia stoją w Geist Mono, minuta w `text-label`, wpis w roli swojego rodzaju; reszta okna czcionką gry. Powód: to wpisy kroniki (D-46).
+- Kawałki paska „Na co poszedł czas” dzieli szczelina `--frame-width`, kawałek jest długi jak jego udział w minutach, a pod paskiem legenda w tej samej kolejności z nazwą i procentem w `text-label`. Powód: kawałki mają jeden kolor (D-368).
+- Przyciski okna końca to wspólne `ReactButton`, bez własnego `<button>`, czcionki i wyglądu; ostrzeżenie o przyciętym planie stoi obok „Restart” w `warning`. Powód: wygląd przycisku stoi we wspólnej kontrolce (D-44).
+- Korzeń okna końca to `section` z `role="dialog"`, `aria-labelledby` tytułu i `tabIndex` −1, który bierze fokus raz, przy otwarciu; część przewijana ma `tabIndex` 0; bez `aria-modal` i bez pułapki fokusu. Powód: Escape działa po kliknięciu w okno, klawiatura przewija część bez kontrolek, pasek menu zostaje osiągalny.
+- Strona wszystkich stanów nie ma próbki okna końca, tylko jego przyciski. Powód: treść okna to stan gry (D-45).
+- Układ telefonu świata — karty z otwartym objaśnieniem i napisem ciosu, plakietki plecaka i wyposażenia — sprawdza przy 360 px pomiar `.claude/skills/loop2-play/SKILL.md`. Powód: jsdom układu telefonu nie stosuje.
 
 ### The list of accounts
 
