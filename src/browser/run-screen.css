@@ -2245,13 +2245,78 @@
   }
 }
 
-.world-drawing {
+/*
+ * The backpack with the gear and the drawing of the map under the body row (D-311, D-455, D-467, D-499,
+ * D-396; styleguide rules "Section headings, group headings and cards" and "Nothing scrolls to the side in
+ * the phone layout, and no text crosses its frame"): the two parts of `world-goods` stand as two cards
+ * side by side, as the mock-up draws them (`przejscie.html` line 252), the backpack with the gear at the
+ * left and the drawing at the right in a column of 220 px, a layout dimension D-43 leaves out, the cards
+ * taking the rest, the two as tall as the taller, as the mock-up's grid has them. Each card is a block framed in `divider` with the padding of the cards of the screen
+ * and no card class, since the world is a card already, as the cells of the body row are bordered blocks
+ * and no cards in it. The grid column of the cards is `minmax(0, 1fr)`, so that no badge or word widens it
+ * and nothing scrolls to the side. The drawing is an image with a `viewBox` and `max-width: 100%`
+ * (styles.css), so a drawing wider than the 186 px of the column (220 px less the padding and the frame,
+ * 2 × 16 + 2 × 1) shrinks evenly with its tiles and icons, and a narrower one stands in the middle of its
+ * card. In the phone layout, the content of the tab „Plecak”, the two cards stand one under the other.
+ */
+.world-goods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--space-m);
   margin-top: var(--space-m);
+}
+
+.world-pack,
+.world-map {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--dense-card-padding);
+  color: var(--text);
+  background: var(--panel);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-card);
+}
+
+@media (width < 1280px) {
+  .world-goods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * The names of the parts (D-499, styles.css `.part-name`) stand over their parts with a step of the
+ * scale between, „Wyposażenie” apart from the badges of the backpack above it by one more. The badges of
+ * a part stand in a row that wraps, so a badge is never cut or scrolled to the side: its own rules
+ * (styles.css `.item-badge`) break its words inside it and let it grow down. „nic” of an empty gear is
+ * the content of a part and stands in `text`.
+ */
+.world-goods .part-name {
+  margin-bottom: var(--space-xs);
+}
+
+.world-goods .part-name:not(:first-child) {
+  margin-top: var(--space-m);
+}
+
+.item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--item-badge-gap);
+}
+
+.gear-nothing {
+  margin: 0;
+  color: var(--text);
+}
+
+.world-drawing .terrain-drawing {
+  margin-inline: auto;
 }
 
 .tile-line {
   margin: var(--space-xs) 0 0;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  text-align: center;
   overflow-wrap: anywhere;
 }
