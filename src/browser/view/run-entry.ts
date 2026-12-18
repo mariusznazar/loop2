@@ -283,7 +283,10 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
           if (active === null || active === document.body)
             runScreen.focusWindow();
         },
-        dispose: () => panel.dispose(),
+        dispose() {
+          runScreen.dispose();
+          panel.dispose();
+        },
       };
     },
   };

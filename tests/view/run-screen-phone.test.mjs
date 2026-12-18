@@ -309,6 +309,33 @@ test("the layout of the page is the phone below a page area of 1280 px and the c
   });
 });
 
+// Catches a screen that leaves the listener of the layout on the window when the game is rebuilt: the
+// screen has no other end than its `dispose`, so each rebuild of the game would leave one more.
+test("a screen given the layout of the page listens to the resize of the window while it stands, and its dispose takes its listeners off", async () => {
+  await withPage(async (page) => {
+    const standing = new Set();
+    const { addEventListener, removeEventListener } = page.window;
+    page.window.addEventListener = (type, listener, ...rest) => {
+      if (type === "resize") standing.add(listener);
+      return addEventListener.call(page.window, type, listener, ...rest);
+    };
+    page.window.removeEventListener = (type, listener, ...rest) => {
+      if (type === "resize") standing.delete(listener);
+      return removeEventListener.call(page.window, type, listener, ...rest);
+    };
+    try {
+      setWidth(page.window, PHONE);
+      const { screen } = await phoneScreen(page, pausedRun());
+      assert.ok(standing.size > 0, "the screen listens while it stands");
+      await inAct(() => screen.dispose());
+      assert.equal(standing.size, 0, "its dispose takes its listeners off");
+    } finally {
+      page.window.addEventListener = addEventListener;
+      page.window.removeEventListener = removeEventListener;
+    }
+  });
+});
+
 // Catches a screen given no layout that reads the page area itself: the tests of the computer layout
 // run in a window of jsdom 1024 px wide, narrower than the threshold.
 test("a screen given no layout of the page shows the computer layout, whatever the width of the window", async () => {

@@ -148,6 +148,8 @@ export type RunScreen = {
   focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
   focusWindow(): void;
+  /** Ends the screen's tree, so the listener of the layout leaves the window; the page calls it as the game is taken down. */
+  dispose(): void;
 };
 
 /** What the screen needs of the program panel of the screen of a map run. */
@@ -531,6 +533,9 @@ export function createRunScreen(
       if (opened === null) return;
       opened.focus();
       document.documentElement.scrollTop = 0;
+    },
+    dispose(): void {
+      root.unmount();
     },
   };
 }
