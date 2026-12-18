@@ -243,7 +243,7 @@ test("the first card holds the backpack, the gear and then the lines below the b
 
 // Catches the goods standing above the body row or the explanation of an open cell, and the line of the
 // backpack left in the body row.
-test("the cards stand right under the body row, which no longer holds a line of the backpack", async () => {
+test("the cards stand right under the body row, which holds no line of the backpack", async () => {
   // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async ({ document }) => {
     const container = await draw(document, holding({ backpack: { stick: 5 } }));

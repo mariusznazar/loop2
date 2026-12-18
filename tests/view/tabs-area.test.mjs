@@ -381,10 +381,10 @@ test("the link between a hovered tile and its row of the table stands only while
   });
 });
 
-// D-343, D-130. Catches a filter missing or renamed, the buttons in another order, Wszystko not
+// D-343. Catches a filter missing or renamed, the buttons in another order, Wszystko not
 // picked first, two buttons picked at once, the filters drawn as tabs, and a pick not told to the
 // memory.
-test("the filter row holds the seven buttons with Wszystko picked first, one picked at a time, in the look of the pace buttons", async () => {
+test("the filter row holds the seven buttons with Wszystko picked first, one picked at a time, as pills selected in their group", async () => {
   // decision: D-338 "The player filters it by these kinds in the area with the tabs under the world"
   // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
@@ -404,7 +404,7 @@ test("the filter row holds the seven buttons with Wszystko picked first, one pic
     assert.equal(
       buttonNamed(row, "Wszystko").className,
       "button filter-pill selected",
-      "a pill with the selected look of the pace buttons",
+      "a pill selected in its group",
     );
     assert.ok(
       [...row.children].every((button) =>

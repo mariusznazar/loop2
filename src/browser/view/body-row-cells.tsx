@@ -3,7 +3,7 @@
  * the body, each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
  * satiety. Each cell is the shared button of a cell. The
- * cells stand in two pairs, so that a row too narrow for four breaks into two rows of two
+ * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
  * (D-407). What the screen gives it for the place under the cells, its hints (D-482), stands right

@@ -1446,8 +1446,8 @@ a.button {
 
 /*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
- * greyed cell (D-291, D-43). Where no text stands beside it — the badge over the mage's head, the
- * drawing of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
+ * greyed cell (D-291, D-43). Where no text stands beside it — the plaques of the scene, the drawing
+ * of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
  * the element in `--icon`. The height is the line's, a layout dimension D-43 leaves out.
  */
 .icon-mask {

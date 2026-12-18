@@ -84,8 +84,8 @@ test("a backpack of two kinds gives one badge for each, „{n} × {nazwa}” wit
   });
 });
 
-// Catches the count dropped for one piece, as the line of the backpack drops nothing but a mockup
-// would, so that „1 × patyk” reads as the others do.
+// Catches the count dropped for one piece, as a mockup would drop it, so that „1 × patyk” reads as
+// the others do.
 test("one piece of a kind reads „1 × patyk”, the count written too", () => {
   // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count"
   assert.deepEqual(backpackBadges(carrying({ stick: 1 })).badges, [

@@ -42,8 +42,8 @@ function nameAndLeft(piece: Piece): string {
 
 /**
  * The words of the wear of a tool (D-467): „{Przedmiot} — {n}/{limit} użyć”, as in „Toporek — 24/30
- * użyć”. The line of the gear of a map run gives these alone, and `pieceWords` the shortening after
- * them. Pure.
+ * użyć”. The badge of a tool in the gear of a map run gives these alone, and `pieceWords` the
+ * shortening after them. Pure.
  */
 function usesWords(piece: Piece): string {
   return `${nameAndLeft(piece)} użyć`;
@@ -96,7 +96,7 @@ export function mainHandWords(
   return pieceWords(piece);
 }
 
-/** What one badge of the gear says and which item's icon it carries: the part of the line of the gear of one piece or kind. */
+/** What one badge of the gear says of one piece or kind, and which item's icon it carries. */
 type GearEntry = { item: ItemId; text: string };
 
 /**

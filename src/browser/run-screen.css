@@ -159,8 +159,8 @@
 /*
  * The chronicle (D-343, D-46): the filter row and the list on `panel`, the list and its empty
  * sentence in Geist Mono at the size the token file gives the chronicle. The filter buttons keep the
- * font of the shared button, whose look they take from the pace buttons, in the shape of the pill
- * variant of styles.css. The row of filters wraps to the lines the width of the area needs.
+ * font of the shared button, in the shape and the look of the pill variant of styles.css. The row of
+ * filters wraps to the lines the width of the area needs.
  */
 .chronicle {
   background: var(--panel);
@@ -1231,10 +1231,10 @@
 
 /*
  * The world area of the screen of a map run (D-311): the scene at the top, a picture drawn
- * pixel-sharp with nothing in it the keyboard or a click reaches and no text on it or over it
- * (D-272, D-321); under the lines the drawing of the map and the line of a tile under it, in `text` as
- * the numbers of a tile are content to read (D-19). The other parts keep the rules of their DOM
- * modules.
+ * pixel-sharp with nothing in it the keyboard or a click reaches and no text on it or over it but the
+ * words of the badge over the mage's head (D-272, D-321, D-320); in a card of its own the drawing of
+ * the map and the line of a tile under it, in `text` as the numbers of a tile are content to read
+ * (D-19). The other parts keep the rules of their DOM modules.
  *
  * The scene (D-316, D-320, D-322, D-349): the forest picture sets the frame's size, and every other
  * part lies over it at the place and size TypeScript gives as percentages of the frame, so the
