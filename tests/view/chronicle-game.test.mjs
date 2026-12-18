@@ -76,6 +76,15 @@ const buttonIn = (root, text) =>
     (element) => element.localName === "button" && element.textContent === text,
   );
 
+/** A tab of a bar by its name, the first text of the button; what stands under the name is not read. */
+const tabNamed = (root, name) =>
+  all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.classList.contains("tab") &&
+      element.firstChild?.textContent === name,
+  );
+
 /** The address of the page with a history of its own, as the page's tests build it. */
 function fakeAddress(hash) {
   const listeners = new Set();
@@ -141,7 +150,10 @@ const pressedIn = (container) =>
   [...container.querySelectorAll("button")]
     .filter((button) => button.getAttribute("aria-pressed") === "true")
     .map((button) => button.textContent);
-const tabsPressed = (root) => pressedIn(byClass(runScreenOf(root), "tabs")[0]);
+const tabsPressed = (root) =>
+  [...byClass(runScreenOf(root), "tabs")[0].querySelectorAll("button")]
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.firstChild.textContent);
 const filterPressed = (root) =>
   pressedIn(byClass(runScreenOf(root), "chronicle-filters")[0]);
 
@@ -193,12 +205,12 @@ test("the chronicle and the tab picked are there after Przejście, Siedziba and 
     assert.deepEqual(rowsOf(root), before, "the entries are still there");
     assert.deepEqual(tabsPressed(root), ["Kronika"]);
 
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
     await follow(address, "#/");
     await follow(address, RUN_ADDRESS);
     assert.deepEqual(tabsPressed(root), ["Teren"], "the tab picked stays");
     assert.equal(byClass(runScreenOf(root), "tile-list").length, 1);
-    await press(buttonIn(runScreenOf(root), "Kronika"));
+    await press(tabNamed(runScreenOf(root), "Kronika"));
     assert.deepEqual(rowsOf(root), before);
     await inAct(() => view.dispose());
   });
@@ -216,11 +228,11 @@ test("„Restart” starts the chronicle anew and keeps the tab and the filter p
     const before = rowsOf(root);
     assert.ok(before.length > 1, "precondition: more than one entry");
     await press(buttonIn(runScreenOf(root), "Czynności"));
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
 
     await press(buttonIn(byClass(root, "run-header")[0], "Restart"));
     assert.deepEqual(tabsPressed(root), ["Teren"], "the tab kept");
-    await press(buttonIn(runScreenOf(root), "Kronika"));
+    await press(tabNamed(runScreenOf(root), "Kronika"));
     assert.deepEqual(filterPressed(root), ["Czynności"], "the filter kept");
     const after = rowsOf(root);
     assert.ok(after.length < before.length, "the entries of the run before go");
@@ -243,7 +255,7 @@ test("„Zakończ” clears the chronicle and a new send starts with Kronika and
     const { view, address } = await viewOf(exploring());
     await played(page, view);
     await press(buttonIn(runScreenOf(root), "Czynności"));
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
 
     await press(buttonIn(byClass(root, "run-header")[0], "Zakończ"));
     await follow(address, "#/mapy/forest");

@@ -60,6 +60,15 @@ function buttonNamed(root, text) {
   );
 }
 
+/** A tab of a bar by its name, the first text of the button; what stands under the name is not read. */
+const tabNamed = (root, name) =>
+  all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.classList.contains("tab") &&
+      element.firstChild?.textContent === name,
+  );
+
 function buttonLabelled(root, label) {
   return all(root).find(
     (element) =>
@@ -439,7 +448,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
     assert.equal(byClass(element, "rule-panel").length, 0);
 
     for (const picked of ["Kronika", "Teren"]) {
-      await press(buttonNamed(tabs(), picked));
+      await press(tabNamed(tabs(), picked));
       const header = byClass(program, "rule-list-header").find(shown);
       await press(header);
       const panels = byClass(element, "rule-panel");
@@ -456,7 +465,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
       assert.equal(area.contains(panels[0]), false, "not in the tabs' area");
       assert.ok(tabs(), `${picked}: the tabs stand beside the open panel`);
       assert.equal(
-        buttonNamed(tabs(), picked).getAttribute("aria-pressed"),
+        tabNamed(tabs(), picked).getAttribute("aria-pressed"),
         "true",
         `${picked}: the tab picked is the one picked`,
       );
@@ -472,7 +481,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
       assert.equal(byClass(element, "rule-panel").length, 0);
       assert.ok(tabs(), `${picked}: the tabs stand`);
       assert.equal(
-        buttonNamed(tabs(), picked).getAttribute("aria-pressed"),
+        tabNamed(tabs(), picked).getAttribute("aria-pressed"),
         "true",
         `${picked}: „✕” changed no tab`,
       );
@@ -510,7 +519,7 @@ test("a hovered tile of the drawing marks its row in the table of the area under
     const { screen } = await wiredScreen(page, withTiles());
     const [world, , area] = areasOf(screen.element);
     // The table stands under „Teren”; under „Kronika” there is no row to link.
-    await press(buttonNamed(area, "Teren"));
+    await press(tabNamed(area, "Teren"));
     const markedRows = () =>
       [...area.querySelectorAll("tbody tr.hovered")].map((row) =>
         row.getAttribute("data-tile"),
@@ -579,7 +588,7 @@ async function tapScreen(page) {
     },
   });
   const [world, , area] = areasOf(screen.element);
-  await press(buttonNamed(area, "Teren"));
+  await press(tabNamed(area, "Teren"));
   return {
     world,
     area,
@@ -1106,7 +1115,7 @@ test("what the window covers stays in the tree and keeps its state: the tab pick
   await withPage(async (page) => {
     const game = await wiredScreen(page, completedRun(pausedRun()));
     const [, program, tabs] = areasOf(game.screen.element);
-    await press(buttonNamed(tabs, "Teren"));
+    await press(tabNamed(tabs, "Teren"));
     const panel = byClass(program, "program-panel")[0];
     await inAct(() => game.screenState.entered());
     assert.ok(panel.isConnected, "the panel's element stays in the screen");
@@ -1117,7 +1126,7 @@ test("what the window covers stays in the tree and keeps its state: the tab pick
         .flatMap((tabsRow) => [...tabsRow.querySelectorAll("button")])
         .some(
           (button) =>
-            button.textContent === "Teren" &&
+            button.firstChild?.textContent === "Teren" &&
             button.getAttribute("aria-pressed") === "true",
         ),
       "„Teren” is still the tab picked",
