@@ -419,6 +419,9 @@ test("after a death the sections of „why” stand in order: the last minutes, 
   // decision: D-368 "Each section of why stands only where it has content"
   // decision: D-368 "The bar „Na co poszedł czas” has its track in `highlight` and its pieces in `text`, a role of the kind text, though they are no text."
   await withPage(async ({ document }) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = gameStylesheetText();
+    document.head.append(sheet);
     const state = {
       ...sent([
         rule({ kind: "explore" }),
@@ -469,6 +472,20 @@ test("after a death the sections of „why” stand in order: the last minutes, 
     // The time: 30, 15 and 5 of 50 minutes are 60 %, 30 % and 10 %, the largest piece first.
     const pieces = container.querySelectorAll(".end-window-time-piece");
     assert.equal(pieces.length, 3);
+    // Through the real stylesheet: the track in `highlight` and every piece in `text`, none in a colour
+    // of its own or in `positive`.
+    assert.equal(
+      declared(
+        sheet,
+        container.querySelector(".end-window-time-bar"),
+        "background-color",
+      ),
+      "var(--highlight)",
+    );
+    assert.deepEqual(
+      [...pieces].map((piece) => declared(sheet, piece, "background-color")),
+      ["var(--text)", "var(--text)", "var(--text)"],
+    );
     const legend = [...container.querySelectorAll(".end-window-time-item")].map(
       (item) => [
         item.querySelector(".end-window-time-name").textContent,
@@ -489,6 +506,39 @@ test("after a death the sections of „why” stand in order: the last minutes, 
       "odsłonięto 5 z 16 kafelków",
       "w drodze 5 min",
     ]);
+  });
+});
+
+// Catches the bars of the window left at a thickness of their own: the bar of the longest streak is
+// of the class of the bar of the solving condition in the header, so it is as thick, 3 px, with ends
+// rounded by half of that, and the bar „Na co poszedł czas” is four bar widths high, 8 px, a multiple of
+// the one token of the bars of the game and not a step of the spacing scale.
+test("the bar of the longest streak is as thick as the bar of the header, and the bar of the time four bar widths high", async () => {
+  await withPage(async ({ document }) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = gameStylesheetText();
+    document.head.append(sheet);
+    const died = withRun(DIED, {
+      tiles: FIVE_REVEALED,
+      minutesByAction: minutes({ gather: 30, wait: 15, walkTo: 5 }),
+    });
+    const { container } = await draw(document, died, LAST_MINUTES);
+    const streak = container.querySelector(".run-header-requirement-bar");
+    const time = container.querySelector(".end-window-time-bar");
+    assert.ok(streak, "precondition: the bar of the longest streak stands");
+    assert.ok(time, "precondition: the bar of the time stands");
+    assert.deepEqual(
+      [
+        declared(sheet, streak, "height"),
+        declared(sheet, streak, "border-radius"),
+        declared(sheet, time, "height"),
+      ],
+      [
+        "calc(var(--bar-width) * 1.5)",
+        "calc(var(--bar-width) * 0.75)",
+        "calc(var(--bar-width) * 4)",
+      ],
+    );
   });
 });
 

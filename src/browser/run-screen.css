@@ -318,21 +318,33 @@
   color: var(--text-strong);
 }
 
+/*
+ * The clock stands on a plate of `highlight` with no frame, as the mock-up draws it (przejscie.html line
+ * 55, `.clock`), with the corners and the side padding of the tokens of the clock and `--space-xs` over
+ * and under; its text stays in `text`, the role the text of `highlight` takes (D-40).
+ */
 .run-header-clock {
   margin: 0;
   margin-right: auto;
+  padding: var(--space-xs) var(--clock-padding-inline);
   font-family: var(--font-family-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text);
+  background-color: var(--highlight);
+  border-radius: var(--radius-clock);
 }
 
 /*
  * The bar of the solving condition after the clock (D-133): one part for each requirement, its
  * name and numbers in `text`, then its bar, the track in `highlight` and the fill in `text` while
  * the requirement is not met, though the fill is no text (D-133); once met, the name, the numbers and
- * the fill are in `positive` (D-133). The bar's thickness is `--bar-width` and its length a layout
- * dimension (D-43); the fill is as long as the share the header gives in `--share`. The group
- * takes the space the clock gives up, so the buttons stay at the right edge.
+ * the fill are in `positive` (D-133). The bar is one and a half bar widths thick, 3 px, and its ends are
+ * rounded by half of that, the track clipping the fill to them; the mock-up draws it 6 px (przejscie.html
+ * line 58), and the bar over the mage's head and the bar of a tree stand twice as thick as the bar of the
+ * header (D-513). Its length is a layout dimension (D-43); the fill is as long as the share the header
+ * gives in `--share`. The end-of-run window draws the bar of its longest streak in the same class, so it
+ * is as thick (D-135, D-368). The group takes the space the clock gives up, so the buttons stay at the
+ * right edge.
  */
 .run-header-clock:has(+ .run-header-solving) {
   margin-right: 0;
@@ -366,8 +378,10 @@
 .run-header-requirement-bar {
   display: block;
   width: 8em;
-  height: var(--bar-width);
+  height: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
   background-color: var(--highlight);
+  border-radius: calc(var(--bar-width) * 0.75);
 }
 
 .run-header-requirement-fill {
@@ -379,6 +393,52 @@
 
 .run-header-requirement.positive .run-header-requirement-fill {
   background-color: var(--positive);
+}
+
+/*
+ * The header in the phone layout (D-515, D-396; the mock-up draws it in przejscie.html lines 150-162): three
+ * lines. In the first, „← {imię postaci}” and the map's name with the clock at the right edge; in the
+ * second, the bar of the solving condition across the whole width, each requirement with its words over
+ * its bar and several side by side, as the mock-up draws them; in the third, „Pauza” or „Wznów”, the
+ * switch of the pace and „⋯” at the right edge. Every control of the third holds the touch target of 48 px
+ * with its frame inside it (styles.css), so with the gaps of `--space-xs` the three stand in one row of a
+ * page area 360 px wide: 48 + 5 × 48 + 48 + 2 × 4 = 344 px, the 360 px less the 2 × 8 px of the page, where
+ * the gap of the mock-up, 8 px, would make 352 px and break the row. The gap between the lines stays
+ * `--space-s`. The rules stand after the ones of the computer layout they change and touch none of them.
+ */
+@media (width < 1280px) {
+  .run-header {
+    column-gap: var(--space-xs);
+    row-gap: var(--space-s);
+  }
+
+  .run-header-clock {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .run-header-solving {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    gap: var(--space-s);
+    margin-right: 0;
+  }
+
+  .run-header-solving .run-header-requirement {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2xs);
+    min-width: 0;
+  }
+
+  .run-header-solving .run-header-requirement-bar {
+    width: auto;
+  }
+
+  .run-header .more-menu {
+    margin-left: auto;
+  }
 }
 
 /*
@@ -460,7 +520,8 @@
  * which stay in sight while the middle scrolls. The last
  * minutes and the paragraph of the last encounter are chronicle text, so they stand in Geist Mono
  * (D-46) with the rows of the chronicle. The bar of time is a track in `highlight` with each piece
- * filled in `text` and a gap of `--frame-width` between pieces; a piece is as long as its share of
+ * filled in `text` (D-368) and a gap of `--frame-width` between pieces, four bar widths high, 8 px, as
+ * the bars of the game stand in a multiple of `--bar-width`; a piece is as long as its share of
  * the minutes, which the window gives in `--percent`.
  */
 .end-window {
@@ -579,7 +640,7 @@
 .end-window-time-bar {
   display: flex;
   gap: var(--frame-width);
-  height: var(--space-s);
+  height: calc(var(--bar-width) * 4);
   background-color: var(--highlight);
 }
 
