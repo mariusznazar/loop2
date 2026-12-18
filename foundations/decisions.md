@@ -5762,9 +5762,9 @@ The button „⋯” opens its menu on a click and from the keyboard, and closes
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44
-- **Verification:** tests: the switch of a setting a button with `aria-pressed` saying its state, its text the label alone, with a track and a knob hidden from the reader, drawn in the roles of D-40 off, on and disabled. For the switch of joined buttons, the button „⋯” with its menu and the badge of an item, an agent compares a change with the part no test holds:
-  - complies: „Opisy” of the window of a rule and of a rule group drawn as the shared switch of a setting, its track in `accent` while it is on; the pace drawn as the shared switch of joined buttons; „Restart” and „Zakończ” of the phone layout standing in the menu of the shared button „⋯”; the backpack and the gear of a map run drawn as shared badges of an item; the menu „⋯” closed by Escape with the focus back on „⋯”, and closed by „Restart” with the focus back on „⋯”
-  - violates: a switch of a setting, a switch of joined buttons, a menu „⋯” or a badge of the backpack made by one screen for itself; „Opisy” drawn as a button selected in its group; the menu „⋯” left open after „Restart”, or closed by Escape with the focus left on the body of the page
+- **Verification:** tests: the switch of a setting a button with `aria-pressed` saying its state, its text the label alone, with a track and a knob hidden from the reader, drawn in the roles of D-40 off, on and disabled; the switch of joined buttons with the button in force in `selected` and a locked switch asking for nothing; the badge of an item with its icon, its name and what the screen says of it; the button „⋯” opening its menu on a click and from the keyboard, closing it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu, with the focus returning as the sentence says. For the screens building from these controls, an agent compares a change with the part no test holds:
+  - complies: „Opisy” of the window of a rule and of a rule group drawn as the shared switch of a setting, its track in `accent` while it is on; the pace drawn as the shared switch of joined buttons; „Restart” and „Zakończ” of the phone layout standing in the menu of the shared button „⋯”; the backpack and the gear of a map run drawn as shared badges of an item
+  - violates: a switch of a setting, a switch of joined buttons, a menu „⋯” or a badge of the backpack made by one screen for itself; „Opisy” drawn as a button selected in its group
 - **Origin:** none
 
 *Rationale:* A switch of a setting, a switch of joined buttons, a button „⋯” and a badge of an item each stand on more than one screen or in more than one place, so each is a shared control, whose look stands with the shared controls, where the kitchen-sink page shows it (D-45), and whose focus, states and touch target are those of every shared control. The menu „⋯” opens, closes and gives the focus back as the menu „Konto” does (D-285), so that the menus of the game close alike and a screen that takes „⋯” does not settle it anew, and it closes at the pick of an action, since the result of each stands outside it. Accepted with it: four shared controls to keep, some of them used on one screen alone.
@@ -6043,9 +6043,9 @@ The player picks the pace with one switch of five joined buttons „1×”, „2
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-21 · derives from D-44 · derives from D-40
-- **Verification:** tests: the five buttons „1×”, „2×”, „4×”, „8×” and „16×” standing in that order right after „Pauza” in the header of the screen of a map run, a click on one asking for its pace, and the button of the pace in force pressed. For the shared control the switch is made with, for the five buttons drawn as one switch in both layouts and for the button of the pace in force in `selected`, an agent compares a change with the part no test holds:
-  - complies: the switch of the pace made with the shared switch of joined buttons; the five buttons joined in one switch right after „Pauza” in the header of the phone layout too; the button „4×” of the pace in force filled with `selected`
-  - violates: a pace switch that creates and styles `<button>` elements of its own, though it looks the same; five pace buttons standing apart with gaps between them; the button of the pace in force shown by a frame in `accent` or by the background `highlight` alone
+- **Verification:** tests: the five buttons „1×”, „2×”, „4×”, „8×” and „16×” standing in that order right after „Pauza” in the header of the screen of a map run, a click on one asking for its pace, and the button of the pace in force pressed; the five buttons joined in one switch whose frame is the buttons' own, in the computer layout and in the phone layout, and the button of the pace in force filled with `selected` under its text in `on-accent`, no other button filled with it. For the shared control the switch is made with, an agent compares a change with the part no test holds:
+  - complies: the switch of the pace made with the shared switch of joined buttons
+  - violates: a pace switch that creates and styles `<button>` elements of its own, though it looks the same
 - **Origin:** none
 
 *Rationale:* the pace stands where the player watches the map run, beside „Pauza”, the other
@@ -12334,29 +12334,19 @@ In the program of the screen of a map run, while the row „Teraz” names a rul
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-291 · derives from D-292
-- **Verification:** invariants: design-token-contrast · rule-state-from-pick. tests: the row „Teraz” right under the scene;
+- **Verification:** invariants: design-token-contrast · rule-state-from-pick. tests: the row „Teraz” right under the scene,
+  keeping one height with or without its bar; the word „Teraz” in `running`;
   while the character carries out an action, its icon, its words as the row of its program rule
   writes them and at the right the number of that rule as the editor numbers it with the minutes left
   of the minutes in all, such as „reguła 2.1 · zostało 3 z 5 min”, following the game minute, paused
-  or not; while the character waits „Czeka — żadna reguła nie pasuje” with no
-  rule and no minutes; in every minute of an attack, the minute of its resolution included,
+  or not; its progress bar, the fill in `running` on a track in `highlight`, filling smoothly between
+  the readings of the clock and jumping at each reading under the system's setting for reduced
+  motion; while the character waits „Czeka — żadna reguła nie pasuje” with no
+  rule, no minutes and no bar; in every minute of an attack, the minute of its resolution included,
   „Walczy z wilkiem” alone, and „Walczy z niedźwiedziem” alone at the bear; after a completion the map's completion text; after a death its cause in
   `text`, „Mag zamarzł”, „Mag umarł z głodu” or „Mag zginął w walce”, while the clock in the header
-  reads the game minute of the death. For the height of the row, the word „Teraz”, the progress bar
-  of the action and the plaque „teraz”, an agent compares a change with the part no invariant and no
-  test holds:
-  - complies: „Teraz” keeping one height whether it reads „Czeka — żadna reguła nie
-    pasuje”, „Zbierz — Patyk” with its rule, minutes and bar or „Mag zamarzł”, so what stands under it
-    keeps its place; the word „Teraz” in `running` before the icon, as „Potem” stands before its icon in its row;
-    the bar of „Zbierz — Patyk” filled in `running` on `highlight`, filling smoothly between the
-    readings of the clock and jumping at each reading under the system's setting for reduced motion;
-    the row of rule 2.1 carrying the plaque „teraz” framed in `running` while „Teraz” reads its
-    action, and no plaque „teraz” while rule 2.1 lies in a folded group
-  - violates: „Teraz” growing by the height of the bar as an action starts, moving „Potem” and the body row down;
-    the progress bar of „Teraz” filled in `positive`, the colour of the bar over the mage's head; a progress bar under „Czeka — żadna reguła nie pasuje”;
-    the bar of „Teraz” jumping at the readings of the clock while the bar over the mage's head fills
-    smoothly; the plaque „teraz” at a row other than that of the rule „Teraz” names, or on the
-    heading of a folded rule group
+  reads the game minute of the death; the plaque „teraz” framed in `running` at the row of the rule
+  „Teraz” names and at no other, none while that rule lies in a folded group.
 - **Origin:** none
 
 *Rationale:* the player reads what the character does in the words of the rule that makes it do
@@ -12404,21 +12394,16 @@ In the program of the screen of a map run, while the row „Potem” names a rul
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-308 · derives from D-309 · derives from D-291 · derives from D-292 · derives from D-22 · derives from D-20 · derives from D-118 · derives from D-334
 - **Verification:** invariants: rule-state-from-pick. tests: under „Teraz” the row „Potem” with its
-  word, the icon and the words of the rule the pick takes when the action under way ends, and at the
+  word in `positive`, the icon and the words of the rule the pick takes when the action under way ends, and at the
   right its number as the editor numbers it, such as „reguła 2.1”, the rule that wins now being
   another where the action changes the state; no rule picked, „żadna reguła nie pasuje — postać
   stanie” in `warning`; the row at once after a change of the program during the action; an attack,
   a discovery, a death or a completion up to the end minute giving the rule that wins now; in the
   minutes of an attack the combat rule the turn would choose; in the minute an attack resolves the
   rule of the action started then; after a death the rule that wins at the stopped game minute, the
-  row standing after a death and after a completion. For the word „Potem” and the plaque „potem”, an
-  agent compares a change with the part no invariant and no test holds:
-  - complies: the word „Potem” in `positive` at the start of its row; the row of rule 2.1 carrying the
-    plaque „potem” framed in `positive` while „Potem” reads „reguła 2.1”, the background
-    `rule-winning` standing on another row; no plaque „potem” while rule 2.1 lies in a folded group,
-    and the plaque at its row once the group is unfolded
-  - violates: the word „Potem” in `text-label`; the plaque „potem” at the row of the rule that wins
-    now while „Potem” names another rule; the plaque „potem” on the heading of a folded rule group
+  row standing after a death and after a completion; the plaque „potem” framed in `positive` at the
+  row of the rule „Potem” names and at no other, none while that rule lies in a folded group and the
+  plaque at its row once the group is unfolded.
 - **Origin:** none
 
 *Rationale:* beside what the character does, the player reads what the program does next, once the
@@ -12974,9 +12959,7 @@ The band of a discovery (D-122) stands above the tabs, under the body row, which
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-282 · derives from D-396 · derives from D-122 · derives from D-173 · derives from D-336 · derives from D-339
-- **Verification:** an agent compares a change with the decision:
-  - complies: at a page area 360 px wide, the scene, „Teraz / Potem” and the body row standing above the tabs while „Kronika” is picked; a tap on a tile of the drawing in „Plecak” marking its row in the table under it; „Restart” and „Zakończ” in the menu „⋯” and „Pauza” as its icon in the header; „Program” picked at a send, after a reload and after „Restart”, and „Kronika” still picked after a return from Siedziba; „3 grupy” under „Program”, „+2” under „Kronika” after two entries came while „Program” stood picked and nothing under it once „Kronika” is shown, and „7/15” under „Plecak”; the band of a discovery above the tabs while „Plecak” is picked; „Zakończ” and a click on „Teraz” that names rule 2.1 picking „Program” before the question stands and before the program scrolls
-  - violates: „Teraz / Potem” or the body row inside a tab; „Restart” or „Zakończ” in the header row in the phone layout; the program and the chronicle standing one under the other in the phone layout; the band of a discovery inside the tab „Program” alone; the question „Zapisać, odrzucić, wrócić?” asked while „Kronika” stays picked; the counter of „Kronika” kept in the save or in the storage of the browser, or reading „+0”
+- **Verification:** tests: at a page area 360 px wide the scene with „Teraz / Potem” and the body row standing above the bar of the tabs, the band of a discovery above it too whichever tab is picked, and the tabs „Program”, „Kronika” and „Plecak” each holding its content alone; „Program” picked at a send, after a reload and after „Restart”, and the pick holding through leaving the screen and coming back; the counters under the tabs, the number of rule groups, „+{n}” for the entries gained while „Kronika” was not shown, nothing at zero and nothing in the save, and the pieces and the cap under „Plecak”; the header of the phone layout with „Pauza” or „Wznów” as its icon, the switch of the pace and the menu „⋯” holding „Restart”, the warning of a cut trip plan and „Zakończ”, and „Koniec przejścia” in the header after the end; „Zakończ” and a click on „Teraz” that names a rule picking „Program” before the question stands and before the program scrolls.
 - **Origin:** none
 
 *Rationale:* in one column the world and the program stood one under the other, with the chronicle under the whole program, so the place of the chronicle depended on the length of the program and fell far down with several groups; the tabs give the program, the chronicle and the backpack one place each under the parts the player watches all the time. The scene, „Teraz / Potem” and the body row stand above the tabs whatever is picked, since they say what the character does and how it is, which the player needs while reading the program or the chronicle, and the character may die while the player looks at another tab. The table of revealed tiles stands under the drawing of the map in „Plecak”, so a tap on a tile marks its row in sight (D-19), and „Kronika” holds the chronicle alone, with no tabs inside a tab. The header keeps the controls of time in sight, the pause and the pace, and puts „Restart” and „Zakończ”, which the player uses seldom, behind „⋯”, so the header takes fewer lines on a narrow screen. „Program” is picked first, since the player reads and writes the program for most of a map run, and the pick holds as the pick of „Kronika” and „Teren” does in the computer layout (D-346). The band of a discovery stands above the tabs, since the map run stands paused until the player reads it and a band hidden in another tab would leave the player looking at a screen that stopped for no seen reason; the question of „Zakończ” and the rule a click on „Teraz” or „Potem” leads to stand in the program, so these acts pick „Program”, where the player then looks. The counters say from under each tab what waits in it, so the player sees new entries of the chronicle and a full backpack without opening the tab. The counter of „Kronika” lives with the entries it counts, so it never points at entries a reload has lost (D-339), and at zero it has nothing to count. Accepted with it: on a phone the program and the chronicle are not seen together, while the player reads them together to check why the character did what it did, so the player switches tabs; „Restart” and „Zakończ” take two taps; the tab „Plecak” holds the drawing and the table of the map besides the backpack, so its name does not say all it holds; the counter of „Kronika” needs to know which entries the player has seen; after a reload the chronicle gives the paragraph of the last encounter back (D-339) while „Program” stands picked and the counter of „Kronika” stands at zero, so the counter does not tell the player that the paragraph waits there, and a counter missing at zero looks the same as one that stopped working; the window of a rule takes the width of the screen and the scene is not in sight while it stands as the map run goes on, so the player closes the window to look, where before a scroll was enough.
@@ -13797,16 +13780,13 @@ The fill of the bar, in `positive`, a role of the kind text, though it is no tex
 - **Verification:** invariants: design-token-contrast. tests: the badge over the mage's head, walking with it, holding the icon of the
   current action, the one of its rule's row, as a mask, and the progress bar of that
   action, its fill as long as the progress and a new action's bar starting empty; the badge standing
-  at a pause and at a discovery; no badge while the character waits and in combat. For the words of
-  the action and its target beside the icon, the colours of the badge and the system's setting for
-  reduced motion, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage gathering a stick with the badge on `panel` over its head, the icon of
-    „Zbierz” and „Zbierz · patyk” in it in `text-strong` and beside them the bar in `positive` on `highlight`; „Eksploruj” alone beside the icon of an action with no target; the bar
-    jumping at each reading of the clock under the system's setting for reduced motion
-  - violates: the badge with no background of its own, its icon or its words standing straight on the trees; the
-    badge holding the icon of „Zbierz” alone, with no words beside it; the words standing in the badge in combat; the
-    fill of the bar in `text-strong` or `warning`; the icon in the badge written in `text`; a bar that fills smoothly under the system's
-    setting for reduced motion
+  at a pause and at a discovery; no badge while the character waits and in combat; the words of the
+  action and its target beside the icon, „Zbierz · patyk” and „Eksploruj” alone, in `text-strong`
+  at one size, and the bar's fill in `positive` on a track in `highlight`; the bar jumping at the
+  readings of the clock under the system's setting for reduced motion. For the background of the
+  badge, an agent compares a change with the part no invariant and no test holds:
+  - complies: the mage gathering a stick with the badge on `panel` over its head
+  - violates: the badge with no background of its own, its icon or its words standing straight on the trees
 - **Origin:** none
 
 *Rationale:* the badge sets the sign apart from the forest, where a light tree could hide an icon

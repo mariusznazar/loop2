@@ -204,6 +204,7 @@ test("each button of the switch is --pace-height high with --joined-button-paddi
 // Breaks: a frame drawn outside the buttons, which would put it beyond their 48 px; a line between
 // two buttons drawn twice; corners rounded in the middle of the switch or square at its ends.
 test("the frame of the switch is the buttons' own, its corners --radius-control at the two ends only, one line between two buttons and the right side closed by the last", async () => {
+  // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run, in the computer layout and in the phone layout, and the button of the pace in force stands in `selected`, as the value chosen in a setting (D-40)."
   await withStyledPage(async ({ document, draw }) => {
     const group = await draw(paceSwitch());
     const buttons = [...group.querySelectorAll("button")];
