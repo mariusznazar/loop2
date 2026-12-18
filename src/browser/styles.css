@@ -403,8 +403,10 @@ header .failure-line {
 
 /*
  * The shared controls of src/browser/view/controls/ in their states (styleguide rule "States of
- * shared controls", D-44): no background of their own, text in `text`, frame in `control-border`;
- * under the pointer the background `highlight` with frame and text role unchanged; focus by the
+ * shared controls", D-44): no background of their own, text in `text`, frame in `control-border`, or
+ * in the property `--place-control-border` where a place sets it (a control in a bracket of a condition,
+ * the place's own frame), which falls back to `control-border` where no place sets it, as the pick
+ * cell's fill reads `--pick-cell-fill`; under the pointer the background `highlight` with frame and text role unchanged; focus by the
  * one :focus-visible rule above; disabled text in `text-disabled`. Loading is the state of a
  * control that waits for a server: the button disabled under a changed text and the fields of its
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
@@ -425,7 +427,8 @@ header .failure-line {
   font: inherit;
   color: var(--text);
   background: transparent;
-  border: var(--frame-width) solid var(--control-border);
+  border: var(--frame-width) solid;
+  border-color: var(--place-control-border, var(--control-border));
   border-radius: var(--radius-control);
 }
 
@@ -1247,7 +1250,9 @@ a.button {
  * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
  * so that the value in force is still read. The height is that of the variant `pace`, and the phone
  * layout's block below gives each button the touch target. A button holding the focus stands over its
- * neighbours, so that its ring is not covered by the next one.
+ * neighbours, so that its ring is not covered by the next one. The frame of the line stands in the
+ * place's property `--place-control-border` too, falling back to `control-border`, as the frame of
+ * the plain button does (its shorthand reads it).
  */
 .joined-switch {
   display: inline-flex;
@@ -1274,7 +1279,7 @@ a.button {
 .joined-switch > .button.pace.selected {
   color: var(--on-accent);
   background: var(--selected);
-  border-color: var(--control-border);
+  border-color: var(--place-control-border, var(--control-border));
 }
 
 .joined-switch > .button.pace.selected:disabled {

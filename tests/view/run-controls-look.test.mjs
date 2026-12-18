@@ -121,12 +121,12 @@ test("the switch of joined buttons fills the button in force with selected under
     assert.deepEqual(lookOf(document, inForce), {
       colour: "var(--on-accent)",
       fill: "var(--selected)",
-      frame: "var(--control-border)",
+      frame: "var(--place-control-border, var(--control-border))",
     });
     assert.deepEqual(lookOf(document, one), {
       colour: "var(--text)",
       fill: "transparent",
-      frame: "var(--frame-width) solid var(--control-border)",
+      frame: "var(--place-control-border, var(--control-border))",
     });
   });
 });
@@ -143,12 +143,12 @@ test("under the pointer the button not in force takes highlight and the button i
     assert.deepEqual(lookOf(document, one), {
       colour: "var(--text)",
       fill: "var(--highlight)",
-      frame: "var(--frame-width) solid var(--control-border)",
+      frame: "var(--place-control-border, var(--control-border))",
     });
     assert.deepEqual(lookOf(document, inForce), {
       colour: "var(--on-accent)",
       fill: "var(--selected)",
-      frame: "var(--control-border)",
+      frame: "var(--place-control-border, var(--control-border))",
     });
   });
 });

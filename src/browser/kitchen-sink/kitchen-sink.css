@@ -412,3 +412,36 @@
   border-radius: var(--radius-control);
   background-color: var(--text-label);
 }
+
+/*
+ * The bracket of a condition, made up (D-40): its background `bracket` in its frame `bracket-border`,
+ * and the place's frame property `--place-control-border` set to that frame, which the shared controls
+ * inside read for their frames (styles.css). Its text stands in `text`, the role of text on that
+ * background; the name of each row stands in `text-secondary`.
+ */
+.sample-bracket {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+  padding: var(--space-m) var(--space-l);
+  color: var(--text);
+  background: var(--bracket);
+  border: var(--frame-width) solid var(--bracket-border);
+  --place-control-border: var(--bracket-border);
+}
+
+.sample-bracket-row,
+.sample-bracket-row > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.sample-bracket-name {
+  flex-basis: 100%;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
