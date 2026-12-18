@@ -127,33 +127,46 @@ export function ReactMoreMenu({ items, shut = false }: ReactMoreMenuProps) {
         buttonRef={button}
         onClick={toggle}
       />
-      {open ? (
-        <div className="more-menu-block">
-          {items.map((item) =>
-            item.kind === "line" ? (
-              <p
-                key={item.key}
-                className={
-                  item.warning === true
-                    ? "more-menu-line warning"
-                    : "more-menu-line"
-                }
-              >
-                {item.text}
-              </p>
-            ) : (
-              <ReactButton
-                key={item.key}
-                text={item.text}
-                kind={item.destructive === true ? "destructive" : undefined}
-                onClick={() => {
-                  pick(item);
-                }}
-              />
-            ),
-          )}
-        </div>
-      ) : null}
+      {open ? <ReactMoreMenuBlock items={items} onPick={pick} /> : null}
+    </div>
+  );
+}
+
+/**
+ * What an open menu draws: its lines and its actions in their order. The menu draws it through the
+ * pick that closes it; the page of every state (`kitchen-sink`) draws it with no pick, so its sample of
+ * the open menu stands from the same markup.
+ */
+export function ReactMoreMenuBlock({
+  items,
+  onPick,
+}: {
+  items: readonly MoreMenuItem[];
+  onPick?: (action: MoreMenuAction) => void;
+}) {
+  return (
+    <div className="more-menu-block">
+      {items.map((item) =>
+        item.kind === "line" ? (
+          <p
+            key={item.key}
+            className={
+              item.warning === true
+                ? "more-menu-line warning"
+                : "more-menu-line"
+            }
+          >
+            {item.text}
+          </p>
+        ) : (
+          <ReactButton
+            key={item.key}
+            text={item.text}
+            kind={item.destructive === true ? "destructive" : undefined}
+            onClick={onPick === undefined ? undefined : () => onPick(item)}
+          />
+        ),
+      )}
     </div>
   );
 }

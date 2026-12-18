@@ -16,7 +16,10 @@ import { RESOURCES } from "../sim/data/resources.js";
 import { ReactItemBadge } from "../view/controls/react-item-badge.js";
 import { ReactButton } from "../view/controls/react-button.js";
 import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
-import { ReactMoreMenu } from "../view/controls/react-more-menu.js";
+import {
+  ReactMoreMenu,
+  ReactMoreMenuBlock,
+} from "../view/controls/react-more-menu.js";
 import { ReactTabBar } from "../view/controls/react-tab-bar.js";
 import type { MoreMenuItem } from "../view/controls/react-more-menu.js";
 import { Forced, reason, Section } from "./sample-parts.js";
@@ -163,8 +166,8 @@ function moreClosedSample(warned: boolean) {
  * The menu „⋯” open. Its React form opens on a click and closes on a click outside it, so a second
  * open menu on the page would close the first at the click that opens it, and a sample that stood
  * open only until the next click would show nothing; the sample draws what the form draws when it
- * stands open, from the shared button, with the classes the stylesheet reads, as the part of the menu
- * „Konto” is drawn on this page (`account-samples.tsx`). The buttons do nothing.
+ * stands open: the shared button and the block of the menu, `ReactMoreMenuBlock`, which the form draws
+ * itself. The buttons do nothing.
  */
 function moreOpenSample(warned: boolean) {
   return (state: State): ReactNode => {
@@ -173,28 +176,7 @@ function moreOpenSample(warned: boolean) {
       <div className="sample-more-open">
         <div className="more-menu">
           <ReactButton text="⋯" label="Więcej" expanded={true} />
-          <div className="more-menu-block">
-            {moreItems(warned).map((item) =>
-              item.kind === "line" ? (
-                <p
-                  key={item.key}
-                  className={
-                    item.warning === true
-                      ? "more-menu-line warning"
-                      : "more-menu-line"
-                  }
-                >
-                  {item.text}
-                </p>
-              ) : (
-                <ReactButton
-                  key={item.key}
-                  text={item.text}
-                  kind={item.destructive === true ? "destructive" : undefined}
-                />
-              ),
-            )}
-          </div>
+          <ReactMoreMenuBlock items={moreItems(warned)} />
         </div>
       </div>
     );

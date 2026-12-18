@@ -28,7 +28,10 @@ import { ReactNumberField } from "../../dist/browser/view/controls/react-number-
 import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
 import { ReactJoinedSwitch } from "../../dist/browser/view/controls/react-joined-switch.js";
 import { ReactItemBadge } from "../../dist/browser/view/controls/react-item-badge.js";
-import { ReactMoreMenu } from "../../dist/browser/view/controls/react-more-menu.js";
+import {
+  ReactMoreMenu,
+  ReactMoreMenuBlock,
+} from "../../dist/browser/view/controls/react-more-menu.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
 import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
@@ -4814,6 +4817,24 @@ test("a click on ⋯ opens the menu, which holds its actions as buttons and its 
       "the warning line stands in warning and holds no button",
     );
     assert.equal(block.children[2].getAttribute("class"), "button destructive");
+  });
+});
+
+// Breaks: the block the page of every state draws for the open menu parting from the block the menu
+// draws, so that a change of the menu's markup leaves the sample showing the old one.
+test("the block of the open menu drawn alone is the block the menu draws when it stands open", async () => {
+  await withPage(async ({ document }) => {
+    const items = moreItems([]);
+    const menu = await drawn(document, createElement(ReactMoreMenu, { items }));
+    await press(moreButtonOf(menu.container));
+    const alone = await drawn(
+      document,
+      createElement(ReactMoreMenuBlock, { items }),
+    );
+    assert.equal(
+      moreBlockOf(alone.container).outerHTML,
+      moreBlockOf(menu.container).outerHTML,
+    );
   });
 });
 
