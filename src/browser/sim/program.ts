@@ -346,6 +346,28 @@ export function joinedConditionHolds(
     : condition.parts.some(holds);
 }
 
+/**
+ * The mark beside a condition of one or of several (D-300): `true` where a condition of the closed list
+ * holds now, `false` where it does not, and for a list the marks of its parts in its shape. Every part
+ * is marked, also one after a part that already decided its list, which `joinedConditionHolds` never
+ * reaches.
+ */
+export type JoinedMark = boolean | { parts: JoinedMark[] };
+
+/** The mark beside a condition of one or of several, each part judged as `joinedConditionHolds` judges it. */
+export function joinedConditionMark(
+  run: RunView,
+  condition: JoinedCondition,
+  context?: ConditionContext,
+): JoinedMark {
+  if ("kind" in condition) return conditionHolds(run, condition, context);
+  return {
+    parts: condition.parts.map((part) =>
+      joinedConditionMark(run, part, context),
+    ),
+  };
+}
+
 /** The tile a walk to a resource heads for: the nearest revealed tile holding some of it. */
 export function walkTarget(
   run: RunView,
@@ -829,6 +851,14 @@ export type ProgramJudgement = {
   rules: Record<RuleId, RuleJudgement>;
   /** The rule the pick takes: the first whose bar is `go`; null where none is. */
   winner: ProgramRule | null;
+  /**
+   * The mark beside each condition of each rule group and rule judged, in the shape of its condition
+   * (D-300); a rule or group the pick passes over has none.
+   */
+  marks: {
+    groups: Record<GroupId, JoinedMark>;
+    rules: Record<RuleId, JoinedMark>;
+  };
 };
 
 export type JudgeOptions = {
@@ -875,8 +905,9 @@ function judgeRule(
 /**
  * Judges the rule groups of a program in order, each only while its condition holds, and the rules
  * of each in order: the one function the pick, the combat pick and what the program shows beside its
- * rules all come from. The winner is the first rule whose bar is `go`. A rule in a group whose
- * condition does not hold is `unmet` with no reason. Inputs are not changed.
+ * rules all come from, and so are the marks beside their conditions (D-300). The winner is the first rule
+ * whose bar is `go`. A rule in a group whose condition does not hold is `unmet` with no reason. Inputs
+ * are not changed.
  */
 export function judgeProgram(
   run: RunView,
@@ -886,22 +917,28 @@ export function judgeProgram(
   const { reach, combat, throughWinner = false } = options;
   const groups: Record<GroupId, ConditionBar> = {};
   const rules: Record<RuleId, RuleJudgement> = {};
+  const groupMarks: Record<GroupId, JoinedMark> = {};
+  const ruleMarks: Record<RuleId, JoinedMark> = {};
   let winner: ProgramRule | null = null;
   for (const group of program.groups) {
     if (throughWinner && winner !== null) break;
+    groupMarks[group.id] = joinedConditionMark(run, group.condition, combat);
     const holds =
       (!reach ||
         joinedConditionInRepertoire(reach.repertoire, group.condition)) &&
       joinedConditionHolds(run, group.condition, combat);
     if (!holds) {
       groups[group.id] = "unmet";
-      for (const rule of group.rules)
+      for (const rule of group.rules) {
         rules[rule.id] = { bar: "unmet", reason: null };
+        ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
+      }
       continue;
     }
     let goes = false;
     for (const rule of group.rules) {
       if (throughWinner && winner !== null) break;
+      ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
       const judged = judgeRule(run, rule, options);
       rules[rule.id] = judged;
       if (judged.bar !== "go") continue;
@@ -910,7 +947,12 @@ export function judgeProgram(
     }
     groups[group.id] = goes ? "go" : "blocked";
   }
-  return { groups, rules, winner };
+  return {
+    groups,
+    rules,
+    winner,
+    marks: { groups: groupMarks, rules: ruleMarks },
+  };
 }
 
 /** The first feasible rule of the first qualifying group, both conditions holding; else a wait. */
