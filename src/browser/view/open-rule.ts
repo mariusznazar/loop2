@@ -11,7 +11,7 @@ import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import type { Program } from "../sim/types.js";
 import { focusClearOfHints } from "./controls/react-hint.js";
 import { focusAfterDeletion } from "./rule-editing.js";
-import type { RuleListTarget } from "./rule-list.js";
+import type { RuleListTarget } from "./rule-row.js";
 import type { RulePanelOpen } from "./rule-panel.js";
 import type { RunScreenSnapshot } from "./run-screen-state.js";
 
