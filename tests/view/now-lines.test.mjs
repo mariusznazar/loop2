@@ -57,7 +57,7 @@ const nextOf = (next, now = { kind: "wait" }) =>
 // header („Zbiera: patyk”) in place of the words of the rule's row, a missing icon, or minutes written
 // without "z" the whole.
 test("Teraz names an action under way with the icon of the action, the words of the rule's row and, at the right, the rule's number as the editor numbers it and the minutes", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   const row = nowOf({
     kind: "action",
@@ -87,7 +87,7 @@ test("Teraz names an action under way with the icon of the action, the words of 
 // Catches a number or the minutes left out of the right-hand text, or the rule that is gone from the
 // copy making the whole row fail: the copy can lose the rule while its action goes on.
 test("Teraz keeps the minutes of an action whose rule the copy no longer holds, and names no rule", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   const row = nowOf({
     kind: "action",
     ruleId: 99,
@@ -101,7 +101,7 @@ test("Teraz keeps the minutes of an action whose rule the copy no longer holds, 
 
 // Catches a wait with an icon, a rule or minutes beside it.
 test("Teraz names a wait by the words of the game and nothing at its right", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   assert.deepEqual(nowOf({ kind: "wait" }), {
     icon: null,
     text: "Czeka — żadna reguła nie pasuje",
@@ -113,7 +113,7 @@ test("Teraz names a wait by the words of the game and nothing at its right", () 
 // Catches an icon, a rule's number or minutes beside the fight, or the creature in the wrong case.
 test("Teraz in the minutes of an attack says the fight alone, with the creature in the case of „z”", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "wolf" }), {
     icon: null,
     text: "Walczy z wilkiem",
@@ -126,7 +126,7 @@ test("Teraz in the minutes of an attack says the fight alone, with the creature 
 // „niedźwiedź”), or a bear's form written into the view in place of the creature's data.
 test("Teraz in the minutes of an attack by a bear says „Walczy z niedźwiedziem”, the form of its data", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "bear" }), {
     icon: null,
     text: "Walczy z niedźwiedziem",
@@ -139,7 +139,7 @@ test("Teraz in the minutes of an attack by a bear says „Walczy z niedźwiedzie
 // field of its data.
 test("„Teraz” in the minutes of an attack by the fox says „Walczy z lisem”", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "fox" }), {
     icon: null,
     text: "Walczy z lisem",
@@ -172,7 +172,7 @@ test("Teraz in the minutes of an attack takes the form of „z” from the field
 // Catches a cause worded alike for two deaths, or a cause in a signal role (D-334: not `danger`).
 test("Teraz after a death says its cause in the role text, for each of the three causes", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
+  // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   const said = ["cold", "hunger", "combat"].map((cause) => {
     const row = nowOf({ kind: "death", cause });
     assert.equal(row.role, "text", cause);
@@ -190,7 +190,7 @@ test("Teraz after a death says its cause in the role text, for each of the three
 // Catches a completion text of the code and not of the map, or a completion not in `positive`.
 test("Teraz after a completion says the text of the map in the role positive", () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(
     nowOf({ kind: "completion", text: "Las — głębiej rozwiązany" }),
     {
@@ -205,7 +205,7 @@ test("Teraz after a completion says the text of the map in the role positive", (
 // Catches a label other than „Potem”, an icon of the target in place of the action, or a number that
 // does not follow the editor's.
 test("Potem names the rule with its icon, the words of its row and, at the right, its number", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   assert.equal(NEXT_LABEL, "Potem");
   assert.deepEqual(nextOf(NEXT_9), {
@@ -249,8 +249,8 @@ test("Potem does not depend on what Teraz says: after a death it still names the
 // Catches the verb alone („Wytwórz”) or the target's words of the data's key („bandage”) in the rows,
 // a price in brackets in them, or the icon of the target in place of the icon of the verb.
 test("Teraz and Potem name „Wytwórz” and „Opatrz” with their target in the words of the rule's row, with the icon of the verb and no price", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   assert.deepEqual(
     nowOf({

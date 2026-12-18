@@ -1,9 +1,10 @@
 // The explanation a click on a cell of the body row opens (D-450, D-337, D-407) in React, on jsdom
 // through tests/view/page-document.mjs (D-264): the cells of temperature, satiety, health and nature
 // energy are buttons; a click opens the explanation of its value right under the four cells and above
-// the backpack, a second click closes it, a click on another of those cells switches to its
+// what stands under the row, a second click closes it, a click on another of those cells switches to its
 // explanation, and at most one stands open. The helpers below are
-// copies of those at the head of tests/view/body-row-cells.test.mjs, so that this file stands alone.
+// copies of those at the head of tests/view/body-row-cells.test.mjs, save for the stand-in under the row,
+// so that this file stands alone.
 // The layouts and the look of the open cell are checked in the browser (D-87, D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -25,6 +26,15 @@ const SENT = { mapId: "forest", characterId: 1 };
 
 /** What the world area gives the row besides the run, at a reading with no blow: no events, 1×, going. */
 const STILL = { events: [], pace: 1, standing: "going" };
+/**
+ * What the world area puts under the row: the backpack's card, which the row no longer draws (To do 9).
+ * Here a stand-in placed right after the row, so that the cases read where an open explanation stands.
+ */
+const UNDER = createElement(
+  "p",
+  { className: "stand-in-under-row" },
+  "stand-in",
+);
 const entry = (item, count) => ({ item, count });
 const PLAN = { take: [entry("stick", 5)], bring: [entry("stick", 3)] };
 
@@ -58,7 +68,13 @@ async function draw(document, state) {
   const root = createRoot(container);
   const show = (next) =>
     inAct(() =>
-      root.render(createElement(BodyRowCells, { run: next.run, ...STILL })),
+      root.render(
+        createElement(BodyRowCells, {
+          run: next.run,
+          ...STILL,
+          underCells: UNDER,
+        }),
+      ),
     );
   await show(state);
   return { container, show };
@@ -90,8 +106,8 @@ const HEALTH_EXPLANATION =
 
 test("a click on the satiety cell opens its explanation under the four cells, and a second click closes it", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values and the minutes each need lasts, the explanation of a value right under its cells while the player has one open (D-450), the backpack and the lines below them"
-  // Breaks: the cell is no button, or its click opens nothing, or the explanation stands under the backpack.
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack"
+  // Breaks: the cell is no button, or its click opens nothing, or the explanation does not stand between the cells and what follows the row.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const satiety = cellsOf(container)[1];
@@ -111,7 +127,7 @@ test("a click on the satiety cell opens its explanation under the four cells, an
     );
     assert.equal(
       open.nextElementSibling,
-      container.querySelector(".backpack-text"),
+      container.querySelector(".stand-in-under-row"),
     );
     assert.equal(satiety.getAttribute("aria-expanded"), "true");
     // The open cell names its explanation, which has an id of its own on the page.
@@ -126,14 +142,14 @@ test("a click on the satiety cell opens its explanation under the four cells, an
   });
 });
 
-// Catches an explanation laid over the backpack in place of moving it down: one taken out of the flow
-// of the row by its rule — placed absolute or fixed, or floated — or a row that does not lay its parts
-// one under another. What this case holds is the stylesheet's rule and the place in the document; it
-// does not lay out the page, so the backpack's top moving down by the height of the explanation is
-// measured in the browser (D-87, D-88).
-test("an open explanation stands in the flow of the row, between the cells and the backpack, so it moves the backpack down", async () => {
+// Catches an explanation laid over what stands under the row in place of moving it down: one taken out
+// of the flow of the row by its rule — placed absolute or fixed, or floated — or a row that does not lay
+// its parts one under another. What this case holds is the stylesheet's rule and the place in the
+// document; it does not lay out the page, so what stands under the row moving down by the height of the
+// explanation is measured in the browser (D-87, D-88).
+test("an open explanation stands in the flow of the row, between the cells and what stands under it, so it moves that down", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it"
-  // Breaks: the explanation given `position: absolute`, `fixed` or a float, so that it lies over the backpack.
+  // Breaks: the explanation given `position: absolute`, `fixed` or a float, so that it lies over what stands under the row.
   await withPage(async ({ document, window }) => {
     const { container } = await draw(document, sent());
     await press(cellsOf(container)[1]);
@@ -142,7 +158,7 @@ test("an open explanation stands in the flow of the row, between the cells and t
     assert.equal(open.parentElement, row);
     assert.deepEqual(
       [...row.children].map((part) => part.getAttribute("class")),
-      ["body-cells", "body-explanation", "backpack-text"],
+      ["body-cells", "body-explanation", "stand-in-under-row"],
     );
     const rowStyle = window.getComputedStyle(row);
     assert.deepEqual(
@@ -193,7 +209,7 @@ test("a click on another cell switches the explanation, and at most one stands o
 test("a click on the health cell opens the explanation of health under the four cells, and a second click closes it", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation"
   // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
-  // Breaks: the health cell is no button, or its click opens nothing, or the explanation stands under the backpack.
+  // Breaks: the health cell is no button, or its click opens nothing, or the explanation does not stand between the cells and what follows the row.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const health = cellsOf(container)[2];
@@ -209,7 +225,7 @@ test("a click on the health cell opens the explanation of health under the four 
     );
     assert.equal(
       open.nextElementSibling,
-      container.querySelector(".backpack-text"),
+      container.querySelector(".stand-in-under-row"),
     );
     assert.equal(health.getAttribute("aria-expanded"), "true");
     assert.equal(health.getAttribute("aria-controls"), open.id);

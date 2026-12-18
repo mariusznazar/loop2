@@ -247,7 +247,7 @@ test("a map solved stays solved, once, through restart, end, send and a later de
 });
 
 test("restart after a completion keeps the seed and starts with a streak of 0 and no completion", () => {
-  // decision: D-132 "„Pauza” and the pace buttons are gone, and the player has „Restart” and „Zakończ” as after a character's death"
+  // decision: D-132 "„Pauza” and the switch of the pace are gone, and the player has „Restart” and „Zakończ” as after a character's death"
   const solved = advanceMinutes(oneShort(), 1).state;
   const restarted = restart(solved);
   assert.equal(restarted.state.run.seed, solved.run.seed);

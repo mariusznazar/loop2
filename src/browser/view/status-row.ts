@@ -119,7 +119,7 @@ export function discoveryText(discovery: Understanding): string {
 export type StatusRowControls = {
   /** „Pauza” or „Wznów”: pauses a running map run, resumes a paused one. */
   togglePause(): void;
-  /** A pace button: the player picks the pace; paused or not, the pause stays as it is. */
+  /** A button of the switch of the pace: the player picks the pace; paused or not, the pause stays as it is. */
   setPace(pace: Pace): void;
   restart(): void;
   end(): void;

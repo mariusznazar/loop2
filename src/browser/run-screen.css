@@ -9,43 +9,60 @@
  */
 
 /*
- * The screen of a map run (D-311, D-282, D-280, D-349, D-396): under its header three areas of their
- * own, in the document in the order world, program, tabs. In the computer layout, a window 1280 px
- * wide or wider, they stand in two columns by named grid areas: on the left the world and, under it,
- * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the two
- * together. In the phone layout, a narrower window, they stand in one column, one under the other in
- * the order of the document, by the block `@media (width < 1280px)` after these rules. The areas are
- * not moved in the document and not nested. The sizes are layout dimensions, which D-43 leaves out,
+ * The screen of a map run (D-311, D-282, D-280, D-349, D-396, D-515): under its header three areas of
+ * their own and the goods of the world, in the document in the order world, program, goods, tabs, the
+ * order the phone layout shows and a reader reads. In the computer layout, a window 1280 px wide or wider,
+ * they stand in two columns by named grid areas: on the left the world, under it its goods and under them
+ * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the three
+ * together. In the phone layout, a narrower window, what they hold stands in one column in the order of
+ * the document, by the blocks `@media (width < 1280px)` after these rules and at the end of this file. The
+ * sizes are layout dimensions, which D-43 leaves out,
  * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
  * px wide in the computer layout (D-349).
  *
- * The areas are cards of a dense place (styles.css, `.card`, `.dense-place`), and the gap between
- * them is the gap of the cards, which `.card-stack` sets on the grid.
+ * In the computer layout the program and the area with the tabs are cards of a dense place (styles.css,
+ * `.card`, `.dense-place`), and the gap between them, as between the world and its goods, is the gap of the
+ * cards, which `.card-stack` sets on the grid. The world is an area with no box of its own, whose parts are
+ * the card of the scene and the body row (below), and its goods are two cards.
  *
- * - The left column is the scene's width with the area's padding and frame, 2 × 16 px and 2 × 1 px:
- *   672 + 34 = 706 px.
+ * - The left column is the scene's width with the padding and the frame of the card that holds it,
+ *   2 × 16 px and 2 × 1 px: 672 + 34 = 706 px.
  * - The program takes the rest of the content, at least 320 px; with the gap of 16 px between the
  *   columns that is 622 px in content 1344 px wide, and in a window 1280 px wide, the content
  *   1248 px, 526 px. The rule panel opens in the program under its row and takes no column of its own.
  *   The 320 px and the 526 px hold in a browser that draws no classic scrollbar. A media query counts
  *   a classic scrollbar of 15 to 17 px in the window's width, so with one the program is that much
  *   narrower: about 511 px in a window 1280 px wide.
- * - The rows are `auto` for the world and `1fr` for the tabs' area: the program, which spans both,
- *   adds the height it needs beyond the two to the second row alone, so the tabs' area stays
- *   directly under the world with the gap of the grid between them.
+ * - The rows are `auto` for the world and its goods and `1fr` for the tabs' area: the program, which
+ *   spans the three, adds the height it needs beyond them to the last row alone, so the goods and the
+ *   tabs' area stay directly under the world with the gap of the grid between them.
  */
 .run-screen-areas {
   display: grid;
   grid-template-columns: 706px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto 1fr;
   grid-template-areas:
     "world program"
+    "goods program"
     "tabs program";
   align-items: start;
 }
 
 .run-world {
   grid-area: world;
+}
+
+/*
+ * The world draws no box of its own (D-311, D-334; styleguide rule "Section headings, group headings and
+ * cards"): its parts are the card of the scene with „Teraz / Potem” and the body row on the page, and its
+ * goods, two cards, stand under it by the grid, as the mock-up draws them, so no card stands in another. The
+ * area keeps its class, which the hints of the tutorial read as the area they lie in.
+ */
+.screen-area.run-world {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 
 .run-program {
@@ -67,8 +84,9 @@
 
 /*
  * The area of the program is the box the window of a rule or of a rule group takes its width from: it
- * stands over the column of the program and, in the phone layout, across the width of the screen
- * (`program-panel.css`, D-311).
+ * stands over the column of the program (`program-panel.css`, D-311). In the phone layout the area draws no
+ * box, and the place of the program, a card of its own across the width of the screen, is that box (the
+ * block at the end of this file).
  */
 .screen-area.run-program {
   position: relative;
@@ -76,25 +94,26 @@
 }
 
 /*
- * The phone layout of the screen of a map run (D-396, D-311, D-282): in a window narrower than 1280 px
- * one column of the three areas in the order of the document, the world, the program and the area with
- * the tabs. It undoes the two columns, the rows and the stretch of the program above, and the scroll to
- * the side of the table of revealed tiles: nothing in the phone layout scrolls to the side, in a frame
- * either, save a bar of tabs, so the table fits the area (the rules of its rows are in styles.css) and
- * its box has no scroll of its own.
+ * The phone layout of the screen of a map run (D-396, D-515, D-311, D-282): one column of items, so the
+ * three areas and the world area draw no box (`display: contents`). The column is the box the bar of
+ * the tabs sticks in, which keeps it at the top of the window while the content of any tab scrolls under
+ * it; a bar inside the area of the program would keep it for the program alone. Nothing here scrolls to
+ * the side, so the table of revealed tiles fits its box and has no scroll of its own. The column shows its
+ * items in the order of the document, which is the order the player reads, the content of every tab after
+ * the bar, so no rule moves one by `order` and a screen reader and the keyboard follow what the eye sees.
  */
 @media (width < 1280px) {
   .run-screen-areas {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas:
-      "world"
-      "program"
-      "tabs";
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .screen-area.run-program {
-    align-self: start;
+  .screen-area.run-world,
+  .screen-area.run-program,
+  .screen-area.run-tabs,
+  .world-area {
+    display: contents;
   }
 
   .run-tabs-table {
@@ -135,22 +154,19 @@
 }
 
 @media (width < 1280px) {
-  .run-tabs-row {
+  .run-tabs-row,
+  .run-phone-tabs {
     --tab-padding-inline: var(--tab-padding-inline-run-phone);
   }
 }
 
 /*
- * The chronicle (D-343, D-46): the filter row and the list on `panel`, the list and its empty
+ * The chronicle (D-343, D-46): the filter row and the list on `panel`, of the card of its area in the
+ * computer layout and of its own card in the phone layout, the list and its empty
  * sentence in Geist Mono at the size the token file gives the chronicle. The filter buttons keep the
- * font of the shared button, whose look they take from the pace buttons, in the shape of the pill
- * variant of styles.css. The row of filters wraps to the lines the width of the area needs.
+ * font of the shared button, in the shape and the look of the pill variant of styles.css. The row of
+ * filters wraps to the lines the width of the area needs.
  */
-.chronicle {
-  background: var(--panel);
-  color: var(--text);
-}
-
 .chronicle-filters {
   display: flex;
   flex-wrap: wrap;
@@ -246,6 +262,12 @@
   gap: var(--space-s);
 }
 
+/* The main button holds the least width of the mock-up, so that „Pauza” and „Wznów” keep the switch of
+ * the pace where it stands. The phone layout restates the touch target in its block below. */
+.run-header > .button.main {
+  min-width: var(--main-button-min-width);
+}
+
 /* The name of the character, typed by the player: a name with no space breaks inside the header
  * (styleguide rule "A name typed by the player breaks in its row"). `min-width: 0` lets the item of the
  * header shrink below its longest word, and `overflow-wrap: anywhere` breaks that word. */
@@ -304,31 +326,51 @@
   color: var(--text-strong);
 }
 
+/*
+ * The clock stands on a plate of `highlight` with no frame, as the mock-up draws it (przejscie.html line
+ * 55, `.clock`), with the corners and the side padding of the tokens of the clock and `--space-xs` over
+ * and under; its text stays in `text`, the role the text of `highlight` takes (D-40).
+ */
 .run-header-clock {
   margin: 0;
   margin-right: auto;
+  padding: var(--space-xs) var(--clock-padding-inline);
   font-family: var(--font-family-mono);
   font-variant-numeric: tabular-nums;
   color: var(--text);
+  background-color: var(--highlight);
+  border-radius: var(--radius-clock);
 }
 
 /*
  * The bar of the solving condition after the clock (D-133): one part for each requirement, its
  * name and numbers in `text`, then its bar, the track in `highlight` and the fill in `text` while
  * the requirement is not met, though the fill is no text (D-133); once met, the name, the numbers and
- * the fill are in `positive` (D-133). The bar's thickness is `--bar-width` and its length a layout
- * dimension (D-43); the fill is as long as the share the header gives in `--share`. The group
- * takes the space the clock gives up, so the buttons stay at the right edge.
+ * the fill are in `positive` (D-133). The bar is one and a half bar widths thick, 3 px, and its ends are
+ * rounded by half of that, the track clipping the fill to them; the mock-up draws it 6 px (przejscie.html
+ * line 58), and the bar over the mage's head and the bar of a tree stand twice as thick as the bar of the
+ * header (D-513). Its length is a layout dimension (D-43); the fill is as long as the share the header
+ * gives in `--share`. The end-of-run window draws the bar of its longest streak in the same class, so it
+ * is as thick (D-135, D-368). The group takes the space the clock gives up, so the buttons stay at the
+ * right edge.
  */
 .run-header-clock:has(+ .run-header-solving) {
   margin-right: 0;
 }
 
+/*
+ * The requirements stand side by side as in the mock-up (przejscie.html lines 56-60 and 189-192): each
+ * a column with its words over its bar, a gap of `--space-s` between them and a group of at least 20em,
+ * 320 px at the size of the text. The bar takes the width of its column. The words are
+ * in the size of the mock-up's, `--font-size-requirement`. The rules are scoped to the group, so the bar of
+ * the longest streak in the end-of-run window, in the same classes, stays as it is.
+ */
 .run-header-solving {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-m);
+  gap: var(--space-s);
+  min-width: 20em;
   margin-right: auto;
 }
 
@@ -352,8 +394,26 @@
 .run-header-requirement-bar {
   display: block;
   width: 8em;
-  height: var(--bar-width);
+  height: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
   background-color: var(--highlight);
+  border-radius: calc(var(--bar-width) * 0.75);
+}
+
+.run-header-solving .run-header-requirement {
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2xs);
+  min-width: 0;
+}
+
+.run-header-solving .run-header-requirement-bar {
+  width: auto;
+}
+
+.run-header-solving .run-header-requirement-text {
+  font-size: var(--font-size-requirement);
 }
 
 .run-header-requirement-fill {
@@ -365,6 +425,45 @@
 
 .run-header-requirement.positive .run-header-requirement-fill {
   background-color: var(--positive);
+}
+
+/*
+ * The header in the phone layout (D-515, D-396; przejscie.html lines 150-162): three lines, the clock at
+ * the right of the first, the bar of the solving condition across the second, „Pauza”, the switch of the
+ * pace and „⋯” in the third. Each control of the third holds the touch target of 48 px, so with gaps of
+ * `--space-xs` the row is 48 + 5 × 48 + 48 + 2 × 4 = 344 px, the page area of 360 px less the page's
+ * 2 × 8; the mock-up's gap of 8 px would make 352 px and break the row.
+ */
+@media (width < 1280px) {
+  .run-header {
+    column-gap: var(--space-xs);
+    row-gap: var(--space-s);
+  }
+
+  .run-header-clock {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .run-header-solving {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-right: 0;
+  }
+
+  /*
+   * „⋯” stands at the right edge, and its open menu lies over the hint of the tutorial and the other
+   * parts of the screen drawn after the header in their layers (the hints stand at z-index 1 and 2 in
+   * the column), so the layer of the container is above them: z-index 3.
+   */
+  .run-header > .button.main {
+    min-width: var(--touch-target-min);
+  }
+
+  .run-header .more-menu {
+    z-index: 3;
+    margin-left: auto;
+  }
 }
 
 /*
@@ -446,7 +545,8 @@
  * which stay in sight while the middle scrolls. The last
  * minutes and the paragraph of the last encounter are chronicle text, so they stand in Geist Mono
  * (D-46) with the rows of the chronicle. The bar of time is a track in `highlight` with each piece
- * filled in `text` and a gap of `--frame-width` between pieces; a piece is as long as its share of
+ * filled in `text` (D-368) and a gap of `--frame-width` between pieces, four bar widths high, 8 px, as
+ * the bars of the game stand in a multiple of `--bar-width`; a piece is as long as its share of
  * the minutes, which the window gives in `--percent`.
  */
 .end-window {
@@ -565,7 +665,7 @@
 .end-window-time-bar {
   display: flex;
   gap: var(--frame-width);
-  height: var(--space-s);
+  height: calc(var(--bar-width) * 4);
   background-color: var(--highlight);
 }
 
@@ -615,32 +715,115 @@
 }
 
 /*
- * The rows „Teraz” and „Potem” under the scene (D-334, D-335). „Teraz” has a fixed height of one line,
- * a layout dimension (D-43), and cuts a longer text instead of wrapping it, so a change of its text
- * moves nothing below it (the phone layout wraps it inside its height, below). The text stands in `text`, in `positive` after a completion and in `warning`
- * for „Potem” with no winning rule; the label „Potem” and the text at the right stand in `text-label`,
- * as the number and the time of a rule's row do. The icon of the action takes the colour of the text
- * beside it (D-291).
+ * The frame „Teraz / Potem” (D-334, D-335, D-349, D-396): the scene and the two rows in one block, a card
+ * of its own (`.card` of styles.css), the first part of the world, with no title. It is a grid of three columns, the word, the action and the number of the rule
+ * with the minutes, with `--now-frame-row-gap` between its lines and `--space-m` between its columns.
+ * The place of the scene and each row span the three columns, and a row takes the frame's columns as its
+ * own (`subgrid`), so the action of „Potem” stands under that of „Teraz”. The place of the scene keeps
+ * what its own rules below say of its width, so the padding of the card narrows the rows and not the
+ * scene; the 4 px under it, with the gap, make the 10 px between the scene and „Teraz” that the
+ * mock-up draws. The rows stand in rows of the grid of their own, and the stack of hints under „Teraz”,
+ * which takes no height, stands in the row of „Teraz” at its bottom edge, so it takes no row and no
+ * gap, and „Potem” does not move when a hint comes or goes (D-482).
+ */
+.now-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-m);
+  row-gap: var(--now-frame-row-gap);
+}
+
+.now-frame > * {
+  grid-column: 1 / -1;
+}
+
+.now-frame > .scene-place {
+  grid-row: 1;
+  margin-bottom: var(--space-xs);
+}
+
+.now-frame > .now-row,
+.now-frame > .hint-place {
+  grid-row: 2;
+}
+
+.now-frame > .hint-place {
+  align-self: end;
+}
+
+.now-frame > .next-row {
+  grid-row: 3;
+}
+
+/*
+ * The rows „Teraz” and „Potem” under the scene (D-334, D-335). „Teraz” has one height whatever it
+ * holds, a layout dimension (D-43): one line of the text and, under it, the room of its bar, which
+ * stays as a row of the row where the bar does not stand (a wait, a fight, the end), so a change of
+ * what it holds moves nothing below it. In the computer layout it cuts a longer text with an ellipsis,
+ * in the phone layout it wraps it inside its height, which holds two lines (below). The text stands in
+ * `text`, in `positive` after a completion and in `warning` for „Potem” with no winning rule; the text at
+ * the right, the number of the rule and the minutes, stands in `text-label` and shrinks no more than its
+ * words allow. The icon of the action takes the colour of the text beside it (D-291).
  */
 .now-row,
 .next-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  column-gap: var(--space-s);
-  margin-top: var(--space-xs);
   overflow: hidden;
   white-space: nowrap;
 }
 
 .now-row {
-  height: 1lh;
+  grid-template-rows: minmax(0, 1fr) calc(var(--bar-width) * 2);
+  row-gap: var(--now-frame-row-gap);
+  height: calc(1lh + var(--now-frame-row-gap) + var(--bar-width) * 2);
+}
+
+/*
+ * The words „Teraz” and „Potem” (D-334, D-335): written plainly in the page and drawn in capitals with
+ * their letters apart, at the size and the weight the mock-up gives them; „Teraz” in `running`, the
+ * colour of the action that runs now, and „Potem” in `positive`, the colour of a rule that can start.
+ */
+.now-label,
+.next-label {
+  grid-column: 1;
+  font-size: var(--font-size-now-word);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: var(--now-word-letter-spacing);
+  text-transform: uppercase;
+}
+
+.now-label {
+  color: var(--running);
+}
+
+.next-label {
+  color: var(--positive);
+}
+
+.now-right {
+  grid-column: 3;
+  color: var(--text-label);
+  white-space: nowrap;
+}
+
+.now-right-part {
+  white-space: nowrap;
+}
+
+/* A row with no number at the right gives its action the column of the number too. */
+.now-row:not(:has(.now-right)) > .now-main,
+.next-row:not(:has(.now-right)) > .now-main {
+  grid-column: 2 / -1;
 }
 
 /*
  * A row that names a rule of the copy has a tab stop and is a control (D-336): under the pointer it
  * stands on `highlight` with its text in `text`, as a control under the pointer does (D-40), and its
- * focus is the one :focus-visible rule of styles.css (D-47). The padding gives the background room round the
- * text, and the equal negative margin keeps the text where the rows without a rule have it.
+ * focus is the one :focus-visible rule of styles.css (D-47). The padding gives the background room round
+ * the text, and the equal negative margin keeps the text where the rows without a rule have it; the row's
+ * padding and margin are the same for both rows, so the columns they share stay aligned.
  */
 .now-row,
 .next-row {
@@ -659,15 +842,9 @@
   color: var(--text);
 }
 
-.next-label,
-.now-right {
-  flex: none;
-  color: var(--text-label);
-}
-
 .now-main {
+  grid-column: 2;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   column-gap: var(--space-xs);
   min-width: 0;
@@ -689,25 +866,54 @@
 }
 
 /*
- * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a
- * control, a tap on it scrolls the program, so it is at least `--touch-target-min` high, and its text,
- * which the flex row centres, stands in the middle of that height. Both rows hold the minimum whether
- * they name a rule or not, so that a row which gains or loses its rule does not move what is under it.
- * „Teraz” keeps its fixed height, now the minimum, and wraps a longer text inside it instead of cutting
- * it, so the player reads the whole rule that works now, as the minimum holds two lines of the text
- * and the row moves nothing below it; the rows are as wide as the world area, far over the minimum.
- * The sentence of „Potem” wraps too: at the size of the text of the phone layout the longest of them,
- * „żadna reguła nie pasuje — postać stanie …”, no longer fits one line, and the row, which has a
- * minimum height and no fixed one, grows by the line.
+ * The progress bar of „Teraz” (D-334): under the action and the minutes, in the room the row keeps
+ * for it, a track in `highlight` two widths of a bar thick with its ends rounded by one width, and
+ * its fill in `running` as long as the share the screen gives in `--progress`; the track clips the
+ * fill, so its ends are round too. It is thinner than the bar over the mage's head, which is three
+ * widths, as the mock-up draws them (D-513). Its growth is the bar over the head's (the motion rules
+ * below).
+ */
+.now-bar {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: block;
+  height: calc(var(--bar-width) * 2);
+  background: var(--highlight);
+  border-radius: var(--bar-width);
+  overflow: hidden;
+}
+
+.now-bar-fill {
+  display: block;
+  width: calc(var(--progress) * 100%);
+  height: 100%;
+  background: var(--running);
+}
+
+/*
+ * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a control,
+ * so it holds the touch target, and it grows by the line instead of cutting its text: the number of the
+ * rule and the minutes break at their separator into two lines, since on one line they would leave the
+ * action under 50 px in a page area 360 px wide. Both rows hold the minimum whether they name a rule or
+ * not, so a row that gains or loses its rule moves nothing under it.
  */
 @media (width < 1280px) {
   .now-row {
-    height: var(--touch-target-min);
+    height: max(
+      var(--touch-target-min),
+      calc(2lh + var(--now-frame-row-gap) + var(--bar-width) * 2)
+    );
   }
 
   .now-row .now-text,
   .next-row .now-text {
     white-space: normal;
+  }
+
+  .now-right {
+    width: min-content;
+    white-space: normal;
+    text-align: right;
   }
 
   .next-row {
@@ -729,30 +935,29 @@
 }
 
 /*
- * The row of the body under the rows „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44): the
- * four cells, then, while one stands open, the explanation of its value (D-450), then the line of the
- * backpack under them, with no bar. Each cell is the shared button of a cell, whose look stands in
- * styles.css: the name at the left and the number at the right on one line, the bar under them and the
- * note under the bar, which says the minutes a need lasts, in `text-secondary`.
+ * The row of the body under the card of „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44):
+ * the four cells, then, while one stands open, the explanation of its value (D-450). Each cell is the shared
+ * button of a cell, whose look stands in styles.css: the name at the left and the number at the right on
+ * one line, the bar under them and the note under the bar, which says the minutes a need lasts, in
+ * `text-secondary`. The row stands on the page with no card round it, as the mock-up draws it (D-311), apart
+ * from the card above it by the gap of the cards; in the phone layout the gap of the column sets it apart.
  *
- * The four cells stand in two pairs, temperature with satiety and health with nature energy. A cell is
- * never narrower than its parts laid out each on one line, the whole name and the number side by
- * side, so no text crosses its frame, and a pair never narrower than its two cells; where both pairs
- * do not fit side by side the second drops under the first and the row stands as two rows of two,
- * and where they fit, the four cells share the row evenly. No threshold of width decides it, so it
- * holds in both layouts, and the phone layout needs no rule of its own here: the touch target of the
- * four buttons is the one every `.button` holds there (D-396).
+ * The four cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
+ * apart inside a pair and between the pairs. The layout decides how the pairs stand, as the mock-up
+ * draws it (D-396): in the computer layout the two pairs side by side, so the four cells stand in one
+ * line and share it evenly, and in the phone layout the second pair under the first, so the four stand
+ * in two lines of two. The touch target of the four buttons in the phone layout is the one every
+ * `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  margin-top: var(--space-xs);
+  margin-top: var(--dense-card-gap);
 }
 
 .body-cells {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-s);
 }
 
@@ -764,7 +969,17 @@
 
 .body-cell-pair > * {
   flex: 1 1 0;
-  min-width: max-content;
+  min-width: 0;
+}
+
+@media (width < 1280px) {
+  .body-row {
+    margin-top: 0;
+  }
+
+  .body-cells {
+    flex-direction: column;
+  }
 }
 
 /*
@@ -788,11 +1003,6 @@
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
   overflow-wrap: anywhere;
-}
-
-.backpack-text {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
 }
 
 /*
@@ -1021,10 +1231,10 @@
 
 /*
  * The world area of the screen of a map run (D-311): the scene at the top, a picture drawn
- * pixel-sharp with nothing in it the keyboard or a click reaches and no text on it or over it
- * (D-272, D-321); under the lines the drawing of the map and the line of a tile under it, in `text` as
- * the numbers of a tile are content to read (D-19). The other parts keep the rules of their DOM
- * modules.
+ * pixel-sharp with nothing in it the keyboard or a click reaches and no text on it or over it but the
+ * words of the badge over the mage's head (D-272, D-321, D-320); in a card of its own the drawing of
+ * the map and the line of a tile under it, in `text` as the numbers of a tile are content to read
+ * (D-19). The other parts keep the rules of their DOM modules.
  *
  * The scene (D-316, D-320, D-322, D-349): the forest picture sets the frame's size, and every other
  * part lies over it at the place and size TypeScript gives as percentages of the frame, so the
@@ -1068,12 +1278,9 @@
 }
 
 /*
- * The place of the scene in the phone layout (D-396, D-349): it takes the side padding of the world
- * area, `--space-m` there (the padding of a card of a dense place, `.card` and `.dense-place` in
- * styles.css), so the scene may reach the area's frame before its sides are cropped. In a page area 360 px wide the place is
- * 360 - 2 × 8 (the page) - 2 × 1 (the area's frame) = 342 px and holds the whole picture of 336 px,
- * 3 px to spare on each side: the creature that fights the mage at the berry bush, whose frame ends on
- * column 334 of 336, and the mage at the right edge, whose figure ends on column 319, stand whole.
+ * The place of the scene in the phone layout (D-396, D-349) takes the side padding of the card of the
+ * scene, so the scene may reach the card's frame before its sides are cropped: at a page area 360 px wide
+ * the place is 342 px and holds the whole picture of 336 px.
  */
 @media (width < 1280px) {
   .scene-place {
@@ -1242,17 +1449,18 @@
 }
 
 /*
- * The badge over the mage's head (D-320): a solid `panel` with the icon of the action drawn as the
- * mask of `.icon-mask` in `text-strong`, though no text stands beside it, and under it the bar of
- * the progress, the fill in `positive` on a track in `highlight`. It is no part of the mage's element,
- * which lies under the tint of the light that the badge must stay clear of: its own element, the badge's
- * carrier, has the mage's box and walks with it (the walk's rules below name both). It sits just above
- * the head, at the middle of the mage's frame. Its sizes are its own and do not follow the scale of the
- * scene, so it is as legible over the scene at its picture's size as over the scene at twice it (D-349).
- * The icon's side is a layout dimension that D-43 leaves out, chosen by viewing the scene at its larger
- * size: 32 px, about two thirds of the width of the mage's figure, 25 pixels of the picture drawn at
- * twice its size; the padding and the gap are steps of the spacing scale, and the bar's thickness is
- * `--bar-width` doubled, `calc(var(--bar-width) * 2)`, at either size of the scene.
+ * The badge over the mage's head (D-320): a solid `panel` with, side by side, the icon of the action
+ * drawn as the mask of `.icon-mask` in `text-strong`, the words of the action and its target in
+ * `text-strong`, and the bar of the progress, its fill in `positive` on a track in `highlight`. It is no
+ * part of the mage's element, which lies under the tint of the light that the badge must stay clear of:
+ * its own element, the badge's carrier, has the mage's box and walks with it (the walk's rules below name
+ * both). It sits just above the head, at the middle of the mage's frame; where that would cut it at an
+ * edge of the frame TypeScript moves it inward. Its sizes are its own and do not follow the scale of the
+ * scene, so it is as legible over the scene at its picture's size as over the scene at twice it (D-349):
+ * no rule of a narrower window sets any of them. The words are drawn at `--font-size-scene-badge`, the
+ * icon is one line of them high, the bar is a layout dimension of 40 px wide as the mock-up draws it, and
+ * the padding and the gap are steps of the spacing scale. The bar is three widths of a bar thick, one
+ * more than the bar of „Teraz” under the scene, with its ends rounded by half that (D-513).
  */
 .scene-badge {
   position: absolute;
@@ -1261,21 +1469,28 @@
   width: fit-content;
   margin-inline: auto;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
   background: var(--panel);
   color: var(--text-strong);
+  font-size: var(--font-size-scene-badge);
 }
 
-.scene-badge .icon-mask {
-  height: 32px;
+.scene-badge-words {
+  font-size: var(--font-size-scene-badge);
+  color: var(--text-strong);
+  white-space: nowrap;
 }
 
 .scene-badge-bar {
+  flex: none;
   display: block;
-  height: calc(var(--bar-width) * 2);
+  width: 40px;
+  height: calc(var(--bar-width) * 3);
   background: var(--highlight);
+  border-radius: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
 }
 
 .scene-badge-fill {
@@ -1738,7 +1953,7 @@
  * The smaller size of the scene (D-349, D-396): its picture once, 336 × 152 px, in a phone layout too
  * narrow for 672 px. This is the one threshold of width other than 1280 px, the window at which the
  * place of the scene holds 672 px: 672 + 2 × 8 (the page's side padding in the phone layout) + 2 × 1
- * (the frame of the world area) + 17 (the widest classic scrollbar, which a media query counts in the
+ * (the frame of the card of the scene) + 17 (the widest classic scrollbar, which a media query counts in the
  * window's width though the page loses it) = 707 px. A browser that draws no classic scrollbar, as a
  * phone does, could hold 672 px from 690 px and draws the smaller size between the two, so that no
  * classic scrollbar crops the larger scene: its creature at the berry bush has 2 px to spare at the
@@ -1810,7 +2025,10 @@
  *   sheet. Each walk starts on a new element, so its animations start with it.
  * - The bar's fill follows each reading of the clock over the reading's interval, the 200 ms of
  *   `TICK_MS` in src/browser/view/clock.ts, while the scene goes on; a new action's bar is a new
- *   element and starts empty, so it never runs back from the last action's fill.
+ *   element and starts empty, so it never runs back from the last action's fill. The bar of „Teraz”
+ *   under the scene follows the readings by the same rule, in the world area whose scene goes on, so
+ *   the two bars of one action, which stand on the screen together, never part (D-334, D-320); under
+ *   the setting for reduced motion both jump at each reading.
  * - A loss of the streak while the map run goes on takes the tint of the light back to the cool one
  *   over 2 s (D-316; the source of the 2 s is named at the tint's rules): the layer's element is a new
  *   one that starts at the tint it showed, `--tint-start`, and ends at its own `--tint`, linear. It is
@@ -1979,12 +2197,14 @@
     animation-timing-function: steps(var(--rise));
   }
 
-  .scene[data-standing="going"] .scene-badge-fill {
+  .scene[data-standing="going"] .scene-badge-fill,
+  .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
     transition: width 200ms linear;
   }
 
   @starting-style {
-    .scene[data-standing="going"] .scene-badge-fill {
+    .scene[data-standing="going"] .scene-badge-fill,
+    .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
       width: 0;
     }
   }
@@ -2114,13 +2334,99 @@
   }
 }
 
-.world-drawing {
+/*
+ * The backpack with the gear and the drawing of the map under the body row (D-311, D-455, D-467, D-499,
+ * D-396; styleguide rules "Section headings, group headings and cards" and "Nothing scrolls to the side in
+ * the phone layout, and no text crosses its frame"): the two parts of `world-goods` stand as two cards
+ * side by side, as the mock-up draws them (`przejscie.html` line 252), the backpack with the gear at the
+ * left and the drawing at the right in a column of 220 px, a layout dimension D-43 leaves out, the cards
+ * taking the rest, the two as tall as the taller, as the mock-up's grid has them. Each is a card of the
+ * screen (`.card` of styles.css), standing on the page under the body row in the area `goods` of the grid
+ * of the screen, apart from it by the gap of the cards. The grid column of the cards is `minmax(0, 1fr)`,
+ * so that no badge or word widens it
+ * and nothing scrolls to the side. The drawing is an image with a `viewBox` and `max-width: 100%`
+ * (styles.css), so a drawing wider than the 186 px of the column (220 px less the padding and the frame,
+ * 2 × 16 + 2 × 1) shrinks evenly with its tiles and icons, and a narrower one stands in the middle of its
+ * card. In the phone layout, the content of the tab „Plecak” after the bar of the tabs, the two cards stand
+ * one under the other.
+ */
+.world-goods {
+  grid-area: goods;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--space-m);
+}
+
+.world-pack,
+.world-map {
+  min-width: 0;
+}
+
+@media (width < 1280px) {
+  .world-goods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/*
+ * The names of the parts (D-499, styles.css `.part-name`) stand over their parts with a step of the
+ * scale between, „Wyposażenie” apart from the badges of the backpack above it by one more. The badges of
+ * a part stand in a row that wraps, so a badge is never cut or scrolled to the side: its own rules
+ * (styles.css `.item-badge`) break its words inside it and let it grow down. „nic” of an empty gear is
+ * the content of a part and stands in `text`.
+ */
+.world-goods .part-name {
+  margin-bottom: var(--space-xs);
+}
+
+.world-goods .part-name:not(:first-child) {
   margin-top: var(--space-m);
+}
+
+.item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--item-badge-gap);
+}
+
+.gear-nothing {
+  margin: 0;
+  color: var(--text);
+}
+
+.world-drawing .terrain-drawing {
+  margin-inline: auto;
 }
 
 .tile-line {
   margin: var(--space-xs) 0 0;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  text-align: center;
   overflow-wrap: anywhere;
+}
+
+/*
+ * The layers of the one column of the phone layout (D-396, D-515, D-311, D-276, D-482). The areas draw
+ * no box in this layout, so the screen gives the shared card (`.card` of styles.css) to the items they
+ * held: the band, the place of the program, the chronicle and the table. The place of the program is the
+ * box the window of a rule takes its width from and a stacking context of its own, so that window
+ * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
+ * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
+ * body row (D-482), which the document draws before it.
+ */
+@media (width < 1280px) {
+  .run-program-place {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .run-phone-tabs {
+    z-index: 1;
+  }
+
+  .body-row > .hint-place {
+    position: relative;
+    z-index: 2;
+  }
 }

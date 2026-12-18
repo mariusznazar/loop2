@@ -2,12 +2,15 @@
  * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
- * layout can rearrange and a card of a dense place (styles.css, `.card`, `.dense-place`), in this
- * order in the document: the world, the program, the band of a discovery above the program panel,
- * and the area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
- * table of revealed tiles under the tab picked (D-311, D-346). The stylesheet puts the world and,
- * under it, the area with the tabs in the left column and the program in the right one, and one
- * under the other in a narrow window. A rule panel opens in the
+ * layout can rearrange, and the goods of the world, in a dense place (styles.css, `.dense-place`): in the
+ * computer layout the program and the area under the drawing are cards (`.card`), and the world draws no
+ * box, its parts being cards, so that no card stands in another. In this order in the document, the order
+ * the phone layout shows and a reader reads: the world, the program with the band of a discovery above the
+ * program panel, the goods of the world (the backpack with the gear and the drawing of the map), and the
+ * area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
+ * table of revealed tiles under the tab picked (D-311, D-346). The grid of the computer layout puts the
+ * world, the goods under it and the area with the tabs under them in the left column and the program in
+ * the right one. A rule panel opens in the
  * program panel, under its row (D-288), and changes neither the tabs nor the tab picked. The
  * question „Zapisać, odrzucić, wrócić?” of „Zakończ” is the program panel's: it stands inside the
  * panel, just above the heading of the copy, and the panel reads it from the state of the screen
@@ -30,21 +33,42 @@
  * to scroll to the rule the row names (D-336). The screen also draws the hints of the tutorial that
  * stand at its places, where its controls carry the tracker of the hints (D-482): under the header,
  * under „Teraz” and under the cells of the body row, and tells the tracker which stood and which
- * the player closed. Nothing runs when the module is imported.
+ * the player closed.
+ *
+ * The screen reads the layout of the page (page-layout.ts, D-396), which the page gives it; given none,
+ * it stands in the computer layout. The same tree stands in both layouts (D-515): every part keeps its
+ * place in it, the content of a tab not picked is `hidden` and not left out, so a change of the width
+ * builds none of them anew, and the stylesheet arranges the tree for each layout; the screen gives the
+ * class of the card by the layout, to the two areas in the computer layout and to the parts they hold in
+ * the phone layout, where the areas draw no box. The picks of both
+ * layouts are the chronicle memory's, so each layout shows its own after a change of the width
+ * (D-346). In the phone layout a click on „Teraz” or „Potem” that names a rule and „Zakończ” pick
+ * „Program” first, so that the rule and the question stand in sight. Nothing runs when the module is
+ * imported.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { HINTS, type HintId, type HintPlace } from "../sim/data/hints.js";
 import type { MapId } from "../sim/data/maps.js";
 import { mapRunEnded, type GameEvent } from "../sim/game.js";
+import { backpackCap, backpackCount } from "../sim/character.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
-import type { Chronicle } from "./chronicle.js";
+import type { Chronicle, PhoneTab } from "./chronicle.js";
 import { ReactHints } from "./controls/react-hint.js";
+import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
+import { countedName } from "./counted-name.js";
 import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { HintTracker, StandingHint } from "./hint-tracker.js";
+import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
 import { RunHeader, type RunHeaderControls } from "./run-header.js";
 import type { EndQuestionControls } from "./end-question.js";
@@ -53,10 +77,13 @@ import {
   type RunScreenReading,
 } from "./run-screen-reading.js";
 import { TabsArea } from "./tabs-area.js";
-import { WorldArea } from "./world-area.js";
+import { WorldArea, WorldGoods } from "./world-area.js";
 
 /** The entries of „Ostatnie minuty” the screen asks its chronicle memory for (D-368). */
 const LAST_MINUTES = 4;
+
+/** The forms of „grupa” the counter of „Program” declines by the count of the rule groups (D-515). */
+const GROUPS = { one: "grupa", few: "grupy", many: "grup" };
 
 /** The reading of a screen given no state of the screen Przejście: it holds no question and no window. */
 const NO_WINDOW: RunScreenReading = {
@@ -114,11 +141,14 @@ export type RunScreen = {
   focusQuestion(): void;
   /**
    * Moves keyboard focus to the header's button named `name` where it stands and is shown: after
-   * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”.
+   * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”, or to „⋯” in the phone
+   * layout, where „Restart” stands in its menu.
    */
   focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
   focusWindow(): void;
+  /** Ends the screen's tree, so the listener of the layout leaves the window; the page calls it as the game is taken down. */
+  dispose(): void;
 };
 
 /** What the screen needs of the program panel of the screen of a map run. */
@@ -126,6 +156,34 @@ export type RunScreenPanel = Pick<
   ProgramPanel,
   "element" | "update" | "scrollToRule"
 >;
+
+/**
+ * The tabs of the phone layout with their words and their counters (D-515): under „Program” the rule
+ * groups of the copy, declined by their count; under „Kronika” „+{n}”, the entries the chronicle gained
+ * while it was not shown, and nothing at zero; under „Plecak” the pieces and the cap of the backpack, as
+ * its heading „Plecak {pieces}/{cap}” gives them. Pure.
+ */
+function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
+  const groups = run.copy.program.groups.length;
+  const pieces = backpackCount(run.character.backpack);
+  return [
+    {
+      key: "program",
+      text: "Program",
+      counter: { text: `${groups} ${countedName(groups, GROUPS)}` },
+    },
+    {
+      key: "chronicle",
+      text: "Kronika",
+      counter: newEntries === 0 ? undefined : { text: `+${newEntries}` },
+    },
+    {
+      key: "backpack",
+      text: "Plecak",
+      counter: { text: `${pieces}/${backpackCap(run.character)}` },
+    },
+  ];
+}
 
 /**
  * The hints of `standing` that the screen of a map run draws, by the stack each lies in: under the
@@ -186,14 +244,20 @@ type RunScreenViewProps = {
   chronicle: Chronicle;
   /** A click on „Teraz” or „Potem”: the program panel scrolls to the rule the row names (D-336). */
   onShowRule: (ruleId: RuleId) => void;
+  /** The layout of the page, which the screen draws in and tells the chronicle memory (D-396, D-346). */
+  pageLayout: PageLayoutStore;
 };
 
 /**
- * The screen: the header over the three areas. The areas stand from the first render, so the
- * program panel's element is in place before the panel first draws. The area with the tabs holds the
- * tabs and their content whenever the screen has a state, whether a rule is open in the program or not.
- * While the window stands over an ended map run the header and the three areas are `hidden`, not
- * left out, so that the program panel's element and what the areas hold stay where they are.
+ * The screen: the header over the three areas and the goods of the world. The areas stand from the first
+ * render, so the program panel's element is in place before the panel first draws. The area with the tabs
+ * holds the tabs and their content whenever the screen has a state, whether a rule is open in the program
+ * or not. While the window stands over an ended map run the header, the three areas and the goods are
+ * `hidden`, not left out, so that the program panel's element and what the areas hold stay where they
+ * are, the bar of the tabs of the phone and the band of a discovery among them. In the phone layout the bar
+ * of the tabs stands in the program's area, after the band, and before the content of every tab, and the
+ * contents of the tabs not picked are `hidden`; the parts stand at the same places in the tree in both
+ * layouts.
  */
 function RunScreenView({
   state,
@@ -204,6 +268,7 @@ function RunScreenView({
   panelElement,
   chronicle,
   onShowRule,
+  pageLayout,
 }: RunScreenViewProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -222,6 +287,28 @@ function RunScreenView({
   });
   // The screen given no map run draws no hint.
   const stacks = hintStacks(state?.run ? standing : []);
+  const layout = useSyncExternalStore(
+    pageLayout.subscribe,
+    pageLayout.snapshot,
+  );
+  const picks = useSyncExternalStore(chronicle.subscribe, chronicle.snapshot);
+  // The tab picked in the phone layout; none in the computer layout, whose tabs the area under the
+  // drawing holds.
+  const phone = layout === "phone";
+  const phoneTab = phone ? picks.phoneTab : undefined;
+  const hiddenUnless = (tab: PhoneTab) =>
+    phoneTab !== undefined && phoneTab !== tab;
+  // The areas of the program and of the tabs are cards in the computer layout; in the phone layout they
+  // draw no box, and each part they hold is a card of its own (styleguide rule "Section headings, group
+  // headings and cards": no card in a card).
+  const areaClass = (name: string) =>
+    phone ? `screen-area ${name}` : `screen-area card ${name}`;
+
+  // The chronicle memory shows its pick of the layout in force and counts the new entries by it, so
+  // the screen tells it the layout (D-346, D-515).
+  useLayoutEffect(() => {
+    chronicle.setLayout(layout);
+  }, [chronicle, layout]);
 
   // The window takes the focus as it appears, which scrolls the page to its top edge, past the menu
   // bar of the page where the player had scrolled down the screen it covers now; the page goes to
@@ -256,18 +343,20 @@ function RunScreenView({
   return (
     <>
       {state === null ? null : (
-        <RunHeader state={state} controls={controls} windowOpen={covering} />
+        <RunHeader
+          state={state}
+          controls={controls}
+          windowOpen={covering}
+          phone={layout === "phone"}
+        />
       )}
       <HintStack tracker={tracker} hints={covering ? [] : stacks.header} />
       <div className="run-screen-areas card-stack dense-place">
-        <section className="screen-area card run-world" hidden={covering}>
+        <section className="screen-area run-world" hidden={covering}>
           {state === null ? null : (
             <WorldArea
               state={state}
               events={events}
-              hovered={marked}
-              onHover={setHovered}
-              onTap={setTapped}
               onShowRule={onShowRule}
               onEffectEnd={() => controls.effectEnded()}
               underNow={<HintStack tracker={tracker} hints={stacks.underNow} />}
@@ -277,22 +366,54 @@ function RunScreenView({
             />
           )}
         </section>
-        <section className="screen-area card run-program" hidden={covering}>
+        <section className={areaClass("run-program")} hidden={covering}>
           {state === null ? null : (
             <DiscoveryBand
               state={state}
+              card={phone}
               onResume={() => controls.togglePause()}
             />
           )}
-          <div className="run-program-place" ref={panelPlace} />
+          {phoneTab === undefined ||
+          state === null ||
+          state.run === null ? null : (
+            <ReactTabBar
+              className="run-phone-tabs"
+              dense
+              onPanel
+              tabs={phoneTabs(state.run, picks.newEntries)}
+              chosen={phoneTab}
+              onPick={(tab) => {
+                if (tab === phoneTab) return;
+                // The table goes out of sight, so the tile its row marked is no longer hovered.
+                if (phoneTab === "backpack") setHovered(null);
+                chronicle.pickPhoneTab(tab);
+              }}
+            />
+          )}
+          <div
+            className={phone ? "run-program-place card" : "run-program-place"}
+            ref={panelPlace}
+            hidden={hiddenUnless("program")}
+          />
         </section>
-        <section className="screen-area card run-tabs" hidden={covering}>
+        {state === null ? null : (
+          <WorldGoods
+            state={state}
+            hovered={marked}
+            onHover={setHovered}
+            onTap={setTapped}
+            hidden={covering || hiddenUnless("backpack")}
+          />
+        )}
+        <section className={areaClass("run-tabs")} hidden={covering}>
           {state === null ? null : (
             <TabsArea
               state={state}
               chronicle={chronicle}
               hovered={marked}
               onHover={setHovered}
+              phoneTab={phoneTab}
             />
           )}
         </section>
@@ -317,22 +438,53 @@ function RunScreenView({
  * przejścia” in the header. The chronicle memory is
  * the game view's: the area with the tabs reads it and tells it the tab and the filter picked, and
  * the game view records into it (D-339). `reading` is the state of the screen Przejście, which the
- * screen reads to show the window; given none, the screen shows none. The render is synchronous, so
- * the areas stand in the element when this returns.
+ * screen reads to show the window; given none, the screen shows none. `layout` is the layout of the
+ * page; given none, the screen stands in the computer layout whatever the width of the window. The
+ * render is synchronous, so the areas stand in the element when this returns.
  */
 export function createRunScreen(
   panel: RunScreenPanel,
   controls: RunScreenControls,
   chronicle: Chronicle,
   reading: RunScreenReading = NO_WINDOW,
+  layout: PageLayoutStore = COMPUTER_LAYOUT,
 ): RunScreen {
   const element = document.createElement("section");
   element.className = "screen run-screen";
   element.tabIndex = -1;
-  const onShowRule = (ruleId: RuleId) => panel.scrollToRule(ruleId);
   const root = createRoot(element);
 
+  /**
+   * In the phone layout, picks „Program” and draws the pick at once, before an act that shows a thing
+   * of the program: the rule a click on „Teraz” or „Potem” scrolls to, the question of „Zakończ”
+   * (D-515). Called from an event handler.
+   */
+  function programFirst(): void {
+    if (layout.snapshot() !== "phone") return;
+    flushSync(() => chronicle.pickPhoneTab("program"));
+  }
+  const onShowRule = (ruleId: RuleId) => {
+    programFirst();
+    panel.scrollToRule(ruleId);
+  };
+  const screenControls: RunScreenControls = {
+    ...controls,
+    end() {
+      programFirst();
+      controls.end();
+    },
+  };
+
   function focusHeaderButton(name: string): void {
+    // In the phone layout „Restart” is no header button but an action of the menu „⋯”, which has
+    // closed; the focus goes to the button that opens it (D-515, D-501).
+    const more = element.querySelector<HTMLButtonElement>(
+      ".run-header .more-menu > button",
+    );
+    if (name === "Restart" && more !== null) {
+      more.focus();
+      return;
+    }
     [...element.querySelectorAll<HTMLButtonElement>(".run-header button")]
       .find((button) => button.textContent === name)
       ?.focus();
@@ -344,8 +496,11 @@ export function createRunScreen(
       focusHeaderButton("Koniec przejścia");
     },
     restart: () => controls.restart(),
-    end: () => controls.end(),
-    openMap: (mapId) => controls.openMap(mapId),
+    end: () => screenControls.end(),
+    openMap(mapId) {
+      programFirst();
+      controls.openMap(mapId);
+    },
   };
 
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
@@ -354,12 +509,13 @@ export function createRunScreen(
         <RunScreenView
           state={state}
           events={events}
-          controls={controls}
+          controls={screenControls}
           reading={reading}
           windowControls={windowControls}
           panelElement={panel.element}
           chronicle={chronicle}
           onShowRule={onShowRule}
+          pageLayout={layout}
         />,
       );
     });
@@ -389,6 +545,9 @@ export function createRunScreen(
       if (opened === null) return;
       opened.focus();
       document.documentElement.scrollTop = 0;
+    },
+    dispose(): void {
+      root.unmount();
     },
   };
 }

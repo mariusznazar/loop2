@@ -26,6 +26,12 @@ import { ReactPickCell } from "../../dist/browser/view/controls/react-pick-cell.
 import { ReactSelectList } from "../../dist/browser/view/controls/react-select-list.js";
 import { ReactNumberField } from "../../dist/browser/view/controls/react-number-field.js";
 import { ReactSwitch } from "../../dist/browser/view/controls/react-switch.js";
+import { ReactJoinedSwitch } from "../../dist/browser/view/controls/react-joined-switch.js";
+import { ReactItemBadge } from "../../dist/browser/view/controls/react-item-badge.js";
+import {
+  ReactMoreMenu,
+  ReactMoreMenuBlock,
+} from "../../dist/browser/view/controls/react-more-menu.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
 import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
@@ -845,10 +851,12 @@ test("on a device whose pointer cannot hover a closed cell under the pointer kee
   });
 });
 
-// Breaks: a bar whose track is not `highlight` or is not twice `--bar-width` thick, a fill that does not
+// Breaks: a bar whose track is not `highlight` or is not three times `--bar-width` thick, a fill that does not
 // follow the share the screen gives or takes another role than the one it is given, and a disabled cell
-// whose name stays grey beside the disabled text of every other control.
-test("the stylesheets draw the bar of a cell on a track in highlight twice --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled", async () => {
+// whose name stays grey beside the disabled text of every other control. The thickness was twice
+// `--bar-width` until Settlements to record, row 14 (styleguide, written by Slice 27) made it three
+// times; this case changes with it (rule "Changing an existing test").
+test("the stylesheets draw the bar of a cell on a track in highlight three times --bar-width thick, its fill as long as the share given and in the role given, and a disabled cell in text-disabled", async () => {
   // decision: D-40 "The bar of the button of a cell of the body row (D-44) has its track in `highlight`, and its fill in `text-strong` stands white, though it is no text."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
@@ -884,7 +892,7 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
     );
     const bar = cell.querySelector(".value-cell-bar");
     assert.equal(computed(bar, "background-color"), "var(--highlight)");
-    assert.equal(computed(bar, "height"), "calc(var(--bar-width) * 2)");
+    assert.equal(computed(bar, "height"), "calc(var(--bar-width) * 3)");
     const locked = drawnElement(
       await drawn(
         document,
@@ -902,6 +910,45 @@ test("the stylesheets draw the bar of a cell on a track in highlight twice --bar
         part,
       );
     }
+  });
+});
+
+// Breaks: a card whose number is not `text-strong` at the size of the body, whose frame is not
+// `control-border`, whose padding or gap is the old one, whose bar is square. The card is To do 8 of the
+// task, with its look in Settlements to record, row 14 and the styleguide rules Slice 27 writes; the
+// frame is D-44's.
+test("the button of a cell of the body row is a card: its number in text-strong at the size of the body, its name in text-label, its frame in control-border with no background of its own, its padding and gap those of the card, and its bar's track rounded by half its thickness", async () => {
+  // decision: D-44 "Its frame stands in `control-border`, as that of the plain button does."
+  await withStyledPage(async ({ document, button }) => {
+    const card = await button({ kind: "value-cell", cell: CELL });
+    const look = lookOf(document, card);
+    assert.equal(look.frame, BASE_FRAME, "the frame in control-border");
+    assert.equal(look.fill, "transparent", "no background of its own");
+    assert.equal(
+      resolved(document, card, ["padding-top", "padding-block", "padding"]),
+      "var(--space-s)",
+      "the padding at the top and the bottom",
+    );
+    assert.equal(
+      resolved(document, card, ["padding-left", "padding-inline", "padding"]),
+      "var(--body-card-padding-inline)",
+      "the padding at the sides",
+    );
+    assert.equal(resolved(document, card, ["gap"]), "var(--body-card-gap)");
+    const number = card.querySelector(".value-cell-number");
+    assert.equal(resolved(document, number, ["color"]), "var(--text-strong)");
+    assert.equal(
+      resolved(document, number, ["font-size"]),
+      "var(--font-size-body)",
+    );
+    const name = card.querySelector(".value-cell-name");
+    assert.equal(resolved(document, name, ["color"]), "var(--text-label)");
+    const bar = card.querySelector(".value-cell-bar");
+    assert.equal(
+      resolved(document, bar, ["border-radius"]),
+      "calc(var(--bar-width) * 1.5)",
+      "the ends of the track, rounded by half its thickness",
+    );
   });
 });
 
@@ -952,8 +999,8 @@ test("the health cell is a button of the kind of a cell of the body row, framed 
     for (const [property, expected] of [
       ["border-width", "var(--frame-width)"],
       ["border-style", "solid"],
-      ["padding-top", "var(--space-2xs)"],
-      ["padding-left", "var(--space-s)"],
+      ["padding-top", "var(--space-s)"],
+      ["padding-left", "var(--body-card-padding-inline)"],
       ["display", "flex"],
       ["flex-direction", "column"],
     ]) {
@@ -1587,6 +1634,40 @@ test("a tab holds its counter under its name, in text-label, in accent while it 
       "var(--text-disabled)",
     );
     assert.equal((await tab({})).querySelector(".tab-counter"), null);
+  });
+});
+
+// Breaks: a picked filter pill whose text stays in `text-strong`, as a picked button of a group has it,
+// or whose frame is not `selected`; an unpicked one whose frame or text takes another role than
+// `control-border` and `text`. The pill is To do 11 of the task (D-343), its look Settlements to record
+// has no row for.
+test("a picked filter pill has its frame and its text in selected, and each other its frame in control-border and its text in text", async () => {
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time, the picked one with its frame and its text in `selected`"
+  await withStyledPage(async ({ document, button }) => {
+    const picked = lookOf(
+      document,
+      await button({
+        text: "Odkrycia",
+        variant: "filter-pill",
+        selected: true,
+      }),
+    );
+    assert.equal(
+      picked.colour,
+      "var(--selected)",
+      "the text of the picked one",
+    );
+    assert.equal(
+      picked.frame,
+      "var(--selected)",
+      "the frame of the picked one",
+    );
+    const other = lookOf(
+      document,
+      await button({ text: "Walka", variant: "filter-pill", selected: false }),
+    );
+    assert.equal(other.colour, "var(--text)", "the text of another one");
+    assert.equal(other.frame, "var(--control-border)", "its frame");
   });
 });
 
@@ -3551,7 +3632,7 @@ const settingSwitch = (props = {}) =>
 // Breaks: a switch drawn as a button selected in its group, one that says nothing of its state, one
 // whose text holds more than its label, or a track a reader of the screen hears.
 test("a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader", async () => {
-  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)."
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)"
   await withPage(async ({ document }) => {
     for (const on of [false, true]) {
       const button = drawnElement(await drawn(document, settingSwitch({ on })));
@@ -4415,3 +4496,578 @@ for (const [name, props] of [
     });
   });
 }
+
+// --- the switch of joined buttons (D-501, D-130) -----------------------------------------------
+
+const PACE_OPTIONS = [
+  { value: 1, text: "1×" },
+  { value: 2, text: "2×" },
+  { value: 4, text: "4×" },
+  { value: 8, text: "8×" },
+  { value: 16, text: "16×" },
+];
+
+test("the switch of joined buttons is one group named for its reader, of buttons of the variant pace, the one in force selected alone", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  await withPage(async ({ document }) => {
+    const group = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactJoinedSwitch, {
+          label: "Tempo",
+          options: PACE_OPTIONS,
+          value: 4,
+          onChoose: () => {},
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(group), {
+      role: "group",
+      "aria-label": "Tempo",
+      class: "joined-switch",
+    });
+    const buttons = [...group.querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => button.textContent),
+      ["1×", "2×", "4×", "8×", "16×"],
+    );
+    assert.deepEqual(
+      buttons.map((button) => button.getAttribute("aria-pressed")),
+      ["false", "false", "true", "false", "false"],
+    );
+    assert.deepEqual(attributesOf(buttons[2]), {
+      type: "button",
+      class: "button pace selected",
+      "aria-pressed": "true",
+    });
+    assert.deepEqual(attributesOf(buttons[0]), {
+      type: "button",
+      class: "button pace",
+      "aria-pressed": "false",
+    });
+  });
+});
+
+// Breaks: a click that asks for nothing, asks for the wrong value, or a selection that does not
+// follow the value the screen gives back.
+test("a click on a button of the switch asks the screen for its value, and the value the screen gives back moves the selection", async () => {
+  // decision: D-130 "The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run, in the computer layout and in the phone layout, and the button of the pace in force stands in `selected`, as the value chosen in a setting (D-40)."
+  await withPage(async ({ document }) => {
+    let value = 4;
+    const asked = [];
+    const render = () =>
+      createElement(ReactJoinedSwitch, {
+        label: "Tempo",
+        options: PACE_OPTIONS,
+        value,
+        onChoose: (chosen) => {
+          asked.push(chosen);
+          value = chosen;
+        },
+      });
+    const drawing = await drawn(document, render());
+    const buttons = [...drawing.container.querySelectorAll("button")];
+    await press(buttons[3]);
+    assert.deepEqual(asked, [8]);
+    await inAct(() => drawing.root.render(render()));
+    assert.deepEqual(
+      buttons.map((button) => button.getAttribute("aria-pressed")),
+      ["false", "false", "false", "true", "false"],
+    );
+  });
+});
+
+// Breaks: a locked switch whose buttons still answer a click, or one that loses its text when locked.
+test("a locked switch locks each of its buttons with its text kept, and a click on one asks for nothing", async () => {
+  await withPage(async ({ document }) => {
+    let clicks = 0;
+    const drawing = await drawn(
+      document,
+      createElement(ReactJoinedSwitch, {
+        label: "Tempo",
+        options: PACE_OPTIONS,
+        value: 4,
+        disabled: true,
+        onChoose: () => {
+          clicks += 1;
+        },
+      }),
+    );
+    const buttons = [...drawing.container.querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => button.disabled),
+      [true, true, true, true, true],
+    );
+    assert.equal(buttons[2].textContent, "4×");
+    await press(buttons[0]);
+    assert.equal(clicks, 0);
+  });
+});
+
+// --- the badge of an item (D-501) --------------------------------------------------------------
+
+test("the badge of an item is a span with no button and no stop of the keyboard, holding its icon as a mask hidden from a reader and the text the screen gives", async () => {
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  await withPage(async ({ document }) => {
+    const badge = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactItemBadge, {
+          icon: "stick",
+          text: "Patyk — 8/8 ciosów",
+        }),
+      ),
+    );
+    assert.equal(badge.nodeName, "SPAN");
+    assert.deepEqual(attributesOf(badge), { class: "item-badge" });
+    assert.equal(badge.querySelector("button"), null);
+    assert.equal(badge.children.length, 1, "the icon is the one element");
+    const icon = badge.firstElementChild;
+    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("aria-hidden"), "true");
+    assert.equal(
+      icon.style.getPropertyValue("--icon"),
+      'url("/icons/stick.svg")',
+    );
+    assert.equal(badge.textContent, "Patyk — 8/8 ciosów", "the text alone");
+  });
+});
+
+// --- the description under the name of a tab (D-276) -------------------------------------------
+
+test("a tab's description stands under its name in a span of its own, read apart from the name and from the counter by a space", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  await withPage(async ({ document }) => {
+    const alone = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Teren",
+          kind: "tab",
+          selected: false,
+          counter: { description: "tabela odkrytych kafelków" },
+        }),
+      ),
+    );
+    assert.equal(
+      alone.textContent,
+      "Teren tabela odkrytych kafelków",
+      "the description reads apart",
+    );
+    assert.equal(alone.querySelector(".tab-counter"), null);
+    assert.equal(
+      alone.querySelector(".tab-description").textContent,
+      "tabela odkrytych kafelków",
+    );
+    const both = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Kronika",
+          kind: "tab",
+          selected: false,
+          counter: { text: "+2 nowe", description: "dziennik wyprawy" },
+        }),
+      ),
+    );
+    assert.equal(
+      both.textContent,
+      "Kronika +2 nowe dziennik wyprawy",
+      "the counter comes before the description",
+    );
+  });
+});
+
+// Breaks: a description with no colour of its own, which takes the colour of its tab's state, so that a
+// chosen tab's description stands in `text-strong`.
+test("a tab's description stands in text-secondary, on the chosen tab and on the others", async () => {
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  await withStyledPage(async ({ document, button }) => {
+    for (const selected of [false, true]) {
+      const tab = await button({
+        text: "Teren",
+        kind: "tab",
+        selected,
+        counter: { description: "tabela odkrytych kafelków" },
+      });
+      assert.equal(
+        resolved(document, tab.querySelector(".tab-description"), ["color"]),
+        "var(--text-secondary)",
+        `selected ${selected}`,
+      );
+    }
+  });
+});
+
+// Breaks: a tab of the phone layout whose height is its minimum alone, so a tab with a counter under its
+// name grows beside one without it, and the bar of tabs jumps when the counter goes at zero. The height
+// is Settlements to record, row 2 (styleguide, written by Slice 26); no recorded decision holds it yet.
+test("a tab of the dense bar keeps one height in the phone layout, with a counter under its name and without", async () => {
+  await withStyledPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactTabBar, {
+        tabs: [
+          { key: "chronicle", text: "Kronika", counter: { text: "+2 nowe" } },
+          { key: "map", text: "Teren" },
+        ],
+        chosen: "map",
+        onPick: () => {},
+        dense: true,
+      }),
+    );
+    const [withCounter, without] = container.querySelectorAll(".button.tab");
+    const height = (tab) => resolved(document, tab, ["height"], [PHONE]);
+    assert.notEqual(height(withCounter), null, "the height with a counter");
+    assert.notEqual(height(withCounter), "auto", "a height, not the content's");
+    assert.equal(height(without), height(withCounter), "one height");
+  });
+});
+
+// --- the button „⋯” and its menu (D-501, D-285) ------------------------------------------------
+
+/** Presses a key on the document, as a browser sends it to the page. */
+function pressKey(document, key) {
+  const { KeyboardEvent } = document.defaultView;
+  return inAct(() => {
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+  });
+}
+
+/** The items a case gives the menu: two actions and a warning line between them. */
+function moreItems(picks, onEnd = () => {}) {
+  return [
+    {
+      kind: "action",
+      key: "restart",
+      text: "Restart",
+      onPick: () => picks.push("restart"),
+    },
+    {
+      kind: "line",
+      key: "cut",
+      text: "Plan wyprawy jest przycięty.",
+      warning: true,
+    },
+    {
+      kind: "action",
+      key: "end",
+      text: "Zakończ",
+      destructive: true,
+      takesFocus: true,
+      onPick: () => {
+        picks.push("end");
+        onEnd();
+      },
+    },
+  ];
+}
+
+const moreButtonOf = (container) => container.querySelector("button");
+const moreBlockOf = (container) => container.querySelector(".more-menu-block");
+
+test("the button ⋯ is a plain shared button named for a reader, saying by aria-expanded that its menu stands closed", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    assert.equal(
+      button.nodeName,
+      "BUTTON",
+      "a native button, so the keyboard reaches it",
+    );
+    assert.equal(button.textContent, "⋯");
+    assert.deepEqual(attributesOf(button), {
+      type: "button",
+      class: "button",
+      "aria-label": "Więcej",
+      "aria-expanded": "false",
+    });
+    assert.equal(moreBlockOf(container), null, "the menu stands closed");
+  });
+});
+
+test("a click on ⋯ opens the menu, which holds its actions as buttons and its lines as text, in their order", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    await press(moreButtonOf(container));
+    assert.equal(moreButtonOf(container).getAttribute("aria-expanded"), "true");
+    const block = moreBlockOf(container);
+    assert.deepEqual(
+      [...block.children].map((child) => child.nodeName),
+      ["BUTTON", "P", "BUTTON"],
+    );
+    assert.deepEqual(
+      [...block.children].map((child) => child.textContent),
+      ["Restart", "Plan wyprawy jest przycięty.", "Zakończ"],
+    );
+    assert.equal(block.children[0].getAttribute("class"), "button");
+    assert.equal(
+      block.children[1].getAttribute("class"),
+      "more-menu-line warning",
+      "the warning line stands in warning and holds no button",
+    );
+    assert.equal(block.children[2].getAttribute("class"), "button destructive");
+  });
+});
+
+// Breaks: the block the page of every state draws for the open menu parting from the block the menu
+// draws, so that a change of the menu's markup leaves the sample showing the old one.
+test("the block of the open menu drawn alone is the block the menu draws when it stands open", async () => {
+  await withPage(async ({ document }) => {
+    const items = moreItems([]);
+    const menu = await drawn(document, createElement(ReactMoreMenu, { items }));
+    await press(moreButtonOf(menu.container));
+    const alone = await drawn(
+      document,
+      createElement(ReactMoreMenuBlock, { items }),
+    );
+    assert.equal(
+      moreBlockOf(alone.container).outerHTML,
+      moreBlockOf(menu.container).outerHTML,
+    );
+  });
+});
+
+test("a click on a line of the menu leaves the menu open", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    await press(moreButtonOf(container));
+    await press(moreBlockOf(container).children[1]);
+    assert.equal(
+      moreButtonOf(container).getAttribute("aria-expanded"),
+      "true",
+      "a line is no action, so the click closes nothing",
+    );
+  });
+});
+
+test("Escape closes the open menu, and the focus goes back to ⋯", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    moreBlockOf(container).children[0].focus();
+    await pressKey(document, "Escape");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
+test("a click outside the menu closes it: focus stays where the player clicked, and on a bare background it goes to ⋯", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const outside = document.createElement("input");
+    document.body.append(outside);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    outside.focus();
+    await press(outside);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, outside, "focus stays on the field");
+
+    await press(button);
+    moreBlockOf(container).children[0].focus();
+    await press(document.body);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      button,
+      "a bare background takes no focus, so it goes to ⋯",
+    );
+  });
+});
+
+test("a click outside the menu on a place that takes no focus gives the focus to ⋯, and a focusable element outside keeps it", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    // A browser gives the focus to the screen's container, which the page focuses only by its
+    // tabindex of -1, when the player presses the plain text of the screen.
+    const screen = document.createElement("div");
+    screen.tabIndex = -1;
+    const plain = document.createElement("p");
+    plain.textContent = "Tekst ekranu";
+    screen.append(plain);
+    const outsideField = document.createElement("input");
+    document.body.append(screen, outsideField);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    screen.focus();
+    await press(plain);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      button,
+      "a place that takes no focus gives it back to ⋯",
+    );
+
+    await press(button);
+    outsideField.focus();
+    await press(outsideField);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      outsideField,
+      "a focusable element outside keeps the focus",
+    );
+  });
+});
+
+test("a second click on ⋯ closes the menu, and the focus goes to ⋯", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await press(button);
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    assert.equal(document.activeElement, button, "focus is on ⋯");
+  });
+});
+
+test("a pick of an action that leaves the player on the screen closes the menu, calls its handler once and gives the focus back to ⋯", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await press(moreBlockOf(container).children[0]);
+    assert.deepEqual(picks, ["restart"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
+test("a pick of an action whose result takes the focus closes the menu and leaves the focus where the result put it", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const question = document.createElement("button");
+    question.textContent = "Odrzuć";
+    document.body.append(question);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, {
+        items: moreItems(picks, () => question.focus()),
+      }),
+    );
+    await press(moreButtonOf(container));
+    await press(moreBlockOf(container).children[2]);
+    assert.deepEqual(picks, ["end"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(
+      document.activeElement,
+      question,
+      "the result of Zakończ takes the focus, so ⋯ does not",
+    );
+  });
+});
+
+// Catches an action marked as one whose result takes the focus, whose result this time takes none —
+// „Zakończ” while its question stands already, or after halt — and leaves the focus on the body as its
+// button goes with the menu.
+test("a pick of an action whose result may take the focus, but takes none, gives the focus back to ⋯", async () => {
+  // decision: D-501 "Focus returns as from the menu „Konto” (D-285), and after the pick of an action that leaves the player on the same screen, such as „Restart”, it returns to „⋯”, unless the result of the action takes the focus itself, as the question of D-173 after „Zakończ” does."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    const end = moreBlockOf(container).children[2];
+    end.focus();
+    await press(end);
+    assert.deepEqual(picks, ["end"], "the handler runs once");
+    assert.equal(moreBlockOf(container), null, "the menu closed");
+    assert.equal(document.activeElement, button, "focus is back on ⋯");
+  });
+});
+
+test("the screen closes the open menu from outside, and the menu stays closed until the player opens it again", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const { container, root } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems(picks) }),
+    );
+    const button = moreButtonOf(container);
+    await press(button);
+    await inAct(() =>
+      root.render(
+        createElement(ReactMoreMenu, { items: moreItems(picks), shut: true }),
+      ),
+    );
+    assert.equal(moreBlockOf(container), null, "the screen shut the menu");
+    assert.equal(button.getAttribute("aria-expanded"), "false");
+    await inAct(() =>
+      root.render(
+        createElement(ReactMoreMenu, { items: moreItems(picks), shut: false }),
+      ),
+    );
+    assert.equal(
+      moreBlockOf(container),
+      null,
+      "the menu does not stand open again by itself",
+    );
+    await press(button);
+    assert.notEqual(moreBlockOf(container), null, "a click opens it again");
+  });
+});
+
+test("a closed menu takes no focus: Escape and a click outside leave focus where it is", async () => {
+  // decision: D-285 "The menu „Konto” opens on a click and from the keyboard, and closes on Escape, on a click outside it and on a second click on „Konto”"
+  await withPage(async ({ document }) => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    field.focus();
+    await pressKey(document, "Escape");
+    assert.equal(document.activeElement, field, "Escape");
+    await press(field);
+    assert.equal(document.activeElement, field, "a click outside");
+    assert.equal(moreBlockOf(container), null);
+  });
+});

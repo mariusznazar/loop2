@@ -1,7 +1,7 @@
 // The world area of the screen of a map run in React (D-311, D-19, D-70, D-147, D-185, D-186,
 // D-201, D-215, D-216, D-272, D-314) on jsdom through
-// tests/view/page-document.mjs (D-264): the scene, the rows, the body row with the backpack, the lines
-// between the backpack and the drawing, the drawing
+// tests/view/page-document.mjs (D-264): the scene, the rows, the body row, and the goods of the world with
+// the backpack, the lines between the backpack and the drawing, the drawing
 // and the line of a tile under it, and the table of revealed tiles that stands in another area
 // and shares the hovered tile with the drawing. Real events and the look are checked in the
 // browser (D-88), so a hover case here holds only what jsdom shows. Every comparison is of plain
@@ -25,7 +25,7 @@ import {
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { TileTable } from "../../dist/browser/view/tile-table.js";
-import { WorldArea } from "../../dist/browser/view/world-area.js";
+import { WorldArea, WorldGoods } from "../../dist/browser/view/world-area.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -165,8 +165,8 @@ const LINE_OF_1_0 = "(1, 0): patyk 12 · jagoda — · mech 6 · włókno —";
 const LINE_OF_1_1 = "(1, 1): patyk — · jagoda 0 · mech — · włókno 6";
 
 /**
- * The world area and the table of revealed tiles side by side holding one hovered key, as the screen
- * holds it for its two areas.
+ * The world area with its goods and the table of revealed tiles side by side holding one hovered key, as
+ * the screen holds it for the goods and the area of the table.
  */
 function Screen({ state }) {
   const [hovered, setHovered] = useState(null);
@@ -177,7 +177,8 @@ function Screen({ state }) {
     createElement(
       "div",
       { className: "world" },
-      createElement(WorldArea, shared),
+      createElement(WorldArea, { state }),
+      createElement(WorldGoods, { ...shared, hidden: false }),
     ),
     createElement(
       "div",
@@ -205,6 +206,15 @@ const partsOf = (container) =>
     part.textContent,
   ]);
 const classesOf = (container) => partsOf(container).map(([name]) => name);
+// The parts of the two cards of the goods of the world, as [class, text] pairs in their order: those of
+// the card of the backpack and the gear, then those of the card of the drawing.
+const cardPartsOf = (container) =>
+  [...container.querySelectorAll(".world-goods > section > *")].map((part) => [
+    part.className,
+    part.textContent,
+  ]);
+const cardClassesOf = (container) =>
+  cardPartsOf(container).map(([name]) => name);
 const dispatch = (window, element, type, init = {}) =>
   inAct(() => {
     const Kind = type === "pointerout" ? window.MouseEvent : window.Event;
@@ -216,11 +226,11 @@ const tileOf = (container, key) =>
 const rowOf = (container, key) =>
   container.querySelector(`.tile-list tbody tr[data-tile="${key}"]`);
 
-// Catches a scene whose place is not the first part, „Teraz” and „Potem” anywhere but right under it,
+// Catches a card of the scene and the two rows that is not the first part, „Teraz” and „Potem” anywhere but right under the scene,
 // a paragraph of the last encounter standing in the world area, which the chronicle holds (D-147), a
 // part out of the order D-311 gives, or a line of the deposit or of a death's settlement standing in
 // the world area, which the window of the end holds (D-185, D-216, D-311).
-test("the world area stands from the top: the scene, Teraz, Potem, the body row, the lines between the backpack and the drawing, the drawing, the line of a tile, and no line of the end and no paragraph of the last encounter", async () => {
+test("the world area stands from the top: the card of the scene, Teraz and Potem, then the body row, and its goods are the element of two cards, the backpack, the gear and the lines below the backpack in the first, the drawing and the line of a tile in the second, with no line of the end and no paragraph of the last encounter", async () => {
   // decision: D-215 "On the screen of a manual run of a map its character has already completed, from game minute zero until „Restart” or „Zakończ”, below the body row and the backpack and above the line of the practice of the run (D-201), the line „Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.” stands in `text-secondary`"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
@@ -228,9 +238,9 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
   // decision: D-201 "Below the body row the map-run view shows a line in the role `text`, „Wprawa w tym przejściu: {umiejętność} +{n} · …”, listing the skills with positive practice gathered in that run"
   // decision: D-201 "Zero-valued skills and the line at zero are absent, and the positive line remains after death and completion until „Restart” or „Zakończ”"
   // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row"
+  // decision: D-334 "Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335)"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   await withPage(async ({ document }) => {
     // Going on, on a solved map: the solved line, the practice and the preview of the bring plan.
@@ -239,53 +249,59 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
       practice: { exploration: 12 },
     });
     const { container, show } = await draw(document, going);
-    assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
-      "body-row",
-      "backpack-text",
+    assert.deepEqual(classesOf(container), ["card now-frame", "body-row"]);
+    assert.equal(
+      container.querySelectorAll(".world-goods").length,
+      1,
+      "the element of the two cards, which the screen places",
+    );
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "trip-result",
       "run-practice unpaid",
       "trip-result",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
-    const parts = partsOf(container);
+    const parts = cardPartsOf(container);
     assert.ok(
       parts.every(([, text]) => !text.includes(WOLF_TEXT)),
       "the paragraph of the last encounter stands nowhere in the world area",
     );
     assert.equal(
-      parts[5][1],
+      parts[4][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     // The run pays no practice (D-189), so its line says what the practice is and that it does not
     // enter the skills (D-201).
     assert.equal(
-      parts[6][1],
+      parts[5][1],
       "Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: Eksploracja +12",
     );
     // A run going on on a solved map shows the preview of what it brings out, as any map run does (D-186,
     // D-189): the three sticks the bring list asks for.
-    assert.equal(parts[7][1], "Wyniesie: patyk 3");
+    assert.equal(parts[6][1], "Wyniesie: patyk 3");
 
     // Completed: no deposit line under „Potem” (D-185: the window holds it); the solved line stays,
     // and the preview is gone.
     await show(withRun(completed(solvedSent()), { lastCombat: WOLF }));
-    assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
-      "body-row",
-      "backpack-text",
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "trip-result",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
-    const ended = partsOf(container);
+    const ended = cardPartsOf(container);
     assert.equal(
-      ended[5][1],
+      ended[4][1],
       "Ta postać już rozwiązała tę mapę: to przejście nie płaci wprawy; zapas bierze ze skrzynki i wynosi do niej jak każde inne.",
     );
     assert.ok(
@@ -299,18 +315,18 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
     const usedUp = died(sent(), BALANCE.resurrectionUses);
     assert.equal(usedUp.run.deathSettlement.kind, "progressLost");
     await show(withRun(usedUp, { lastCombat: WOLF }));
-    assert.deepEqual(classesOf(container), [
-      "scene-place",
-      "now-row",
-      "next-row",
-      "body-row",
-      "backpack-text",
+    assert.deepEqual(cardClassesOf(container), [
+      "part-name",
+      "item-badges",
+      "part-name",
+      "gear-nothing",
       "run-practice",
+      "part-name",
       "world-drawing",
       "tile-line",
     ]);
     assert.ok(
-      partsOf(container).every(([, text]) => !/skrzeszeni/i.test(text)),
+      cardPartsOf(container).every(([, text]) => !/skrzeszeni/i.test(text)),
       "the settlement stands nowhere in the world area",
     );
 
@@ -322,77 +338,12 @@ test("the world area stands from the top: the scene, Teraz, Potem, the body row,
       assert.deepEqual(bare.run.deathSettlement, { kind: "noPractice" });
       await show(withRun(bare, { lastCombat: WOLF }));
       assert.ok(
-        partsOf(container).every(
+        cardPartsOf(container).every(
           ([, text]) => !/skrzeszeni|wprawy/i.test(text),
         ),
         "the line of a death with no practice stands nowhere in the world area",
       );
     }
-  });
-});
-
-// Catches the line of gear drawn anywhere but right under the backpack line, in another class or text than
-// the backpack's, or naming the pockets before the main hand, the line left off a map run, and the blows left
-// of the weapon in the main hand missing from it or read from other counts than the map run's (D-311, D-455, D-467).
-test("the line of gear stands right under the backpack line, in its class and text, naming the main hand first", async () => {
-  // decision: D-311 "Under the line of the backpack stands the line of the gear, in the same text as the line of the backpack, naming the main hand first and the pockets after it"
-  // decision: D-467 "On the screen of a map run it stands in the line of the gear at the piece of the main hand"
-  await withPage(async ({ document }) => {
-    const base = sent();
-    const held = withRun(base, {
-      character: {
-        ...base.run.character,
-        gear: {
-          ...base.run.character.gear,
-          mainHand: "stick",
-          pocket1: "bandage",
-          pocket2: "bandage",
-        },
-      },
-    });
-    const { container, show } = await draw(document, held);
-    const names = classesOf(container);
-    assert.equal(names[names.indexOf("body-row") + 1], "backpack-text");
-    const line = partsOf(container)[names.indexOf("backpack-text")];
-    assert.equal(
-      line[1],
-      "Wyposażenie: patyk w ręku (Patyk — 8/8 ciosów), 2 × opatrunek pod ręką",
-    );
-    assert.equal(
-      worldOf(container).querySelector(".body-row .backpack-text").textContent,
-      "Plecak 5/15: patyk 5",
-    );
-
-    // A club the map run has worn by 6 blows reads its blows left from the piece in the hand, and its damage
-    // beside them (D-467, D-471, D-311).
-    await show(
-      withRun(base, {
-        character: {
-          ...base.run.character,
-          gear: { ...base.run.character.gear, mainHand: "club" },
-          gearPieces: {
-            ...base.run.character.gearPieces,
-            mainHand: {
-              kind: "club",
-              numbers: { damage: 12, blows: 20 },
-              wear: 6,
-            },
-          },
-          wear: { ...base.run.character.wear, stick: 3 },
-        },
-      }),
-    );
-    assert.equal(
-      partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
-    );
-
-    // A character holding nothing, on the same screen.
-    await show(base);
-    assert.equal(
-      partsOf(container)[classesOf(container).indexOf("backpack-text")][1],
-      "Wyposażenie: nic",
-    );
   });
 });
 
@@ -406,8 +357,8 @@ function sentUnder(...rules) {
 }
 
 const rowsOf = (container) => ({
-  now: container.querySelector(".world-area > .now-row"),
-  next: container.querySelector(".world-area > .next-row"),
+  now: container.querySelector(".world-area > .now-frame > .now-row"),
+  next: container.querySelector(".world-area > .now-frame > .next-row"),
 });
 const textsOf = (row) => ({
   text: row.querySelector(".now-text").textContent,
@@ -416,11 +367,11 @@ const textsOf = (row) => ({
 });
 
 // Catches rows that name a rule other than the one under way and the one the pick takes when it ends, an icon of the
-// wrong file, minutes that do not follow the game minute, a label of Potem other than its word, or a
-// Teraz that grows a progress bar (D-334: none).
+// wrong file, minutes that do not follow the game minute, or a label of Potem other than its word; the
+// bar of Teraz has its cases in now-frame.test.mjs.
 test("Teraz and Potem name the action under way with its rule and minutes and the rule the pick takes when it ends, and follow the game minute", async () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   await withPage(async ({ document }) => {
     const rules = [
       { condition: ALWAYS, action: { kind: "explore" } },
@@ -441,28 +392,24 @@ test("Teraz and Potem name the action under way with its rule and minutes and th
       right: "reguła 1.2",
       icon: 'url("/icons/hiking.svg")',
     });
-    assert.equal(
-      now.querySelector("progress, [role='progressbar'], .bar"),
-      null,
-      "no progress bar in Teraz",
-    );
 
     // Five game minutes on: the minutes left fall, the rows stay the same elements in the same place.
     await show(advanceMinutes(started, 5).state);
     assert.equal(rowsOf(container).now, now);
     assert.equal(textsOf(now).right, "reguła 1.1 · zostało 15 z 20 min");
-    assert.deepEqual(classesOf(container).slice(0, 3), [
-      "scene-place",
-      "now-row",
-      "next-row",
-    ]);
+    assert.deepEqual(
+      [...container.querySelector(".now-frame").children].map(
+        (part) => part.className,
+      ),
+      ["scene-place", "now-row", "next-row"],
+    );
   });
 });
 
 // Catches a wait that names a rule or minutes, or Potem that keeps the rule of a condition that does
 // not hold; and the line of no winner in a role other than `warning` (D-335).
 test("Teraz says the wait alone, and Potem with no winning rule says the character will stand in the role warning", async () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   await withPage(async ({ document }) => {
     const never = { kind: "hereBelow", resource: r[0], value: 0 };
@@ -491,8 +438,8 @@ test("Teraz says the wait alone, and Potem with no winning rule says the charact
 test("after a death Teraz says its cause in the role text, after a completion the text of the map in positive, and Potem stays", async () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
-  // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
+  // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
   await withPage(async ({ document }) => {
     const rules = [{ condition: ALWAYS, action: { kind: "explore" } }];
@@ -527,7 +474,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
 // rule for the minutes of an attack when a combat rule would be chosen (D-335, D-309).
 test("in the minutes of an attack Teraz says the fight alone and Potem names the combat rule the turn would choose", async () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   await withPage(async ({ document }) => {
     const state = withRun(
@@ -565,7 +512,7 @@ test("a death that used a resurrection shows no line of its settlement and no de
     const used = died(sent(), 0);
     assert.equal(used.run.deathSettlement.kind, "resurrectionUsed");
     const { container } = await draw(document, used);
-    const lines = partsOf(container).filter(([name]) =>
+    const lines = cardPartsOf(container).filter(([name]) =>
       name.startsWith("trip-result"),
     );
     assert.deepEqual(lines, []);
@@ -605,10 +552,11 @@ test("the scene is the picture of the forest at 672 × 304 px, with no text insi
         "the frame is sized by its picture alone",
       );
     }
-    // The scene stands alone in its place, the first part of the world area, which clips and centres
-    // it and gives it no size: the frame keeps its picture's (D-349).
-    const world = worldOf(container);
-    const place = world.firstElementChild;
+    // The scene stands alone in its place, the first part of the card „Teraz / Potem”, which clips and
+    // centres it and gives it no size: the frame keeps its picture's (D-349).
+    const card = worldOf(container).firstElementChild;
+    assert.equal(card.className, "card now-frame");
+    const place = card.firstElementChild;
     assert.equal(place.className, "scene-place");
     assert.equal(place.children.length, 1);
     assert.equal(place.getAttribute("style"), null);
@@ -649,7 +597,7 @@ test("the world area draws no paragraph of the last encounter, with a record of 
   await withPage(async ({ document }) => {
     const { container, show } = await draw(document, sent());
     const paragraph = () => container.querySelector(".combat-line");
-    const wordsOfWorld = () => worldOf(container).textContent;
+    const wordsOfWorld = () => container.querySelector(".world").textContent;
     assert.equal(paragraph(), null);
     await show(withRun(sent(), { lastCombat: WOLF }));
     assert.equal(paragraph(), null);
@@ -677,6 +625,7 @@ test("without a map run the world area and the table draw nothing", async () => 
   await withPage(async ({ document }) => {
     const { container } = await draw(document, newGame());
     assert.equal(container.querySelector(".world-area"), null);
+    assert.equal(container.querySelector(".world-goods"), null);
     assert.equal(container.querySelector(".tile-list"), null);
   });
 });
@@ -749,7 +698,7 @@ test("a manual run of a map another character completed shows the plain line of 
 test("the icons of the drawing take the colour text-strong, the icon of a stock of 0 dimmed by depleted", async () => {
   // decision: D-512 "The icons of the drawing of the game map (D-19), which stand on `tile-revealed` (D-41), stand in `text-strong`, a role of the kind text, though they are no text and no text stands beside them"
   // decision: D-41 "`link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
     const frames = [...container.querySelectorAll(".terrain-drawing .icon")];
@@ -773,7 +722,7 @@ test("the icons of the drawing take the colour text-strong, the icon of a stock 
 // number. Dimmed icons are those of the stock 0 (D-41).
 test("the drawing has a tile per tile of the map run, the icons of the resources a revealed tile holds dimmed at a stock of 0, and no text", async () => {
   // decision: D-41 "In the browser view `character` means that here is the character and here it is going, the target of its current move told from its place by shape, a thin dashed line in place of a thick solid one, never by colour; `tile-hidden` means a place not yet known, `tile-revealed` a place known, whose icons say what lies there"
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, withTiles());
@@ -1142,7 +1091,7 @@ test("the fire cell of a tile with a campfire and a burning stick gives each tex
 
 // Catches a table that loses a column, a heading or the campfire's cell.
 test("the table has a column per resource of the map, a row per revealed tile with the stock, and the fire cell", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-19 "The drawing of the game map is a picture, not a control: its only interactions are hovering a tile and tapping it, each of which marks the tile's row in the list of revealed tiles, and the numbers of stock stand in that list"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered, and the backpack, the list of revealed tiles and the drawing of the game map show every item they hold"
   await withPage(async ({ document }) => {

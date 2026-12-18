@@ -16,11 +16,14 @@
  * of the page's sample of the focused state, its only other selector: whatever inside the wrapper
  * is none of the spans, the divisions and the options a control holds, none of the drawing of a
  * collapser's chevron, and none of the frame and the paragraphs round the „✕” of a hint's sample,
- * which is the control.
+ * which is the control. Of the buttons of the switch of joined buttons only the second keeps the ring,
+ * as the keyboard holds one button of the switch at a time.
  */
 :focus-visible,
 .sample-focus
-  :not(span):not(div):not(option):not(aside):not(p):not(svg):not(path) {
+  :not(span):not(div):not(option):not(aside):not(p):not(svg):not(path):not(
+    .joined-switch > .button:not(:nth-child(2))
+  ) {
   outline: var(--focus-width) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -35,6 +38,55 @@
 /* The sample of the collapser under the pointer: its row takes `highlight`, as styles.css draws it. */
 .sample-hover .collapser-row {
   background: var(--highlight);
+}
+
+/*
+ * The samples of the switch of joined buttons: the second button stands under the pointer or at the
+ * focus, never the one in force, which is the third; the rule above would give every button the
+ * background `highlight`, and the one in force keeps its fill `selected` under the pointer, as
+ * styles.css draws it. A button at the focus stands over its neighbours there too, so that the next
+ * one does not cover its ring.
+ */
+.sample-hover .joined-switch > .button {
+  background: transparent;
+}
+
+.sample-hover .joined-switch > .button.selected {
+  background: var(--selected);
+}
+
+.sample-hover .joined-switch > .button:nth-child(2) {
+  background: var(--highlight);
+}
+
+.sample-focus .joined-switch > .button {
+  position: relative;
+}
+
+/* The five switches of the sample of each button in force, one under another. */
+.sample-switch-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+}
+
+/*
+ * The sample of the open menu „⋯”: styles.css hangs the menu under the button out of the flow, so the
+ * sample keeps room under the button for it, and the button stands at the right of that room, where
+ * the game puts it, so the menu hangs level with its right edge.
+ */
+.sample-more-open {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-width: 280px;
+  min-height: 200px;
+}
+
+/* The box a badge stands in, as wide as the page area of the phone layout, 360 px. */
+.sample-badge-box {
+  width: 360px;
 }
 
 /*

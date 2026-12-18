@@ -1,4 +1,3 @@
-import { backpackCap, backpackCount } from "../sim/character.js";
 import {
   bodyMinute,
   needNotes,
@@ -7,7 +6,7 @@ import {
 } from "../sim/body.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
-import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
@@ -318,16 +317,4 @@ export function bodyExplanation(
       return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.`;
     }
   }
-}
-
-/**
- * The backpack's text: „Plecak {pieces}/{cap}”, then each item held with its pieces, in the
- * items' order in the data, names from the data. Pure.
- */
-export function backpackText(character: RunCharacter): string {
-  const head = `Plecak ${backpackCount(character.backpack)}/${backpackCap(character)}`;
-  const held = (Object.keys(ITEMS) as ItemId[])
-    .filter((id) => character.backpack[id] > 0)
-    .map((id) => `${ITEMS[id].name} ${character.backpack[id]}`);
-  return held.length > 0 ? `${head}: ${held.join(", ")}` : head;
 }

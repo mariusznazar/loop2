@@ -341,6 +341,16 @@
   border-left-color: var(--condition-unmet);
 }
 
+/*
+ * The bar of the row whose action is being carried out while another rule wins stands in `running`,
+ * whatever its condition (D-308, D-334), so the rule „Teraz” names reads at a glance as the one the
+ * plaque „teraz” stands at. It follows the bars of the conditions, since rules of equal weight go by
+ * their order, and the header of a group keeps the summary of its rules.
+ */
+.rule-list-row.running {
+  border-left-color: var(--running);
+}
+
 .rule-reason {
   color: var(--warning);
 }
@@ -397,6 +407,29 @@
 }
 
 /*
+ * The plaques „teraz” and „potem” of a row (D-334, D-335) as pills; where they stand in the row, the
+ * rules after those of the sentence below say. The word and the frame take one colour, the frame as thick
+ * as every frame.
+ */
+.rule-plaque {
+  padding: var(--rule-plaque-padding-block) var(--rule-plaque-padding-inline);
+  border-width: var(--frame-width);
+  border-style: solid;
+  border-color: currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-rule-plaque);
+  font-weight: var(--font-weight-emphasis);
+}
+
+.rule-plaque-now {
+  color: var(--running);
+}
+
+.rule-plaque-next {
+  color: var(--positive);
+}
+
+/*
  * The sentence of a row and the text of a header as a column of lines (D-288; `RuleLines` and
  * `ConditionLines` in `rule-list.tsx`), standing after the number, whose box is as wide in every row
  * and header, so the lines of every rule and group start at one place. A line is its columns, then its
@@ -422,6 +455,36 @@
   flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
+}
+
+/*
+ * The plaques of a row stand at the right of the row, on the line of its first condition, over the line
+ * of the action with its minutes and its count, as the mock-up draws them (`przejscie.html` lines 108 and
+ * 116–118): the sentence of a row that carries one stands in two columns, its lines in the first and the
+ * plaques at the right of the second, the line of the action under both. Out of the line of the action, a
+ * wrap of that line with its data never takes them under the action at the left of the row.
+ */
+.rule-sentence.carries-plaques {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-s);
+  align-items: baseline;
+}
+
+.rule-sentence.carries-plaques > .rule-condition {
+  grid-column: 1;
+}
+
+.rule-sentence.carries-plaques > .rule-line {
+  grid-column: 1 / -1;
+}
+
+.rule-plaques {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: inline-flex;
+  gap: var(--space-xs);
 }
 
 .rule-line {

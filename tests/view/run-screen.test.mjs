@@ -1,7 +1,8 @@
 // The screen of a map run in React (D-311, D-281, D-282, D-19, D-122) on jsdom through
 // tests/view/page-document.mjs (D-264): the header over three areas — the world, the program with
 // the band of a discovery above the program panel, and third the area under the drawing with the
-// tabs „Kronika” and „Teren” and the chronicle or the table of revealed tiles (D-346) — drawn from
+// tabs „Kronika” and „Teren” and the chronicle or the table of revealed tiles (D-346) — and the goods
+// of the world with the drawing, standing between the program and the area under the drawing, drawn from
 // the map run the screen is given, and the one hovered tile the screen holds for the drawing, its
 // line and the table. A rule panel opens in the program, under its row. The
 // screen is built here as the game view builds it, with a program panel of its own, a real state of
@@ -59,6 +60,15 @@ function buttonNamed(root, text) {
     (element) => element.localName === "button" && element.textContent === text,
   );
 }
+
+/** A tab of a bar by its name, the first text of the button; what stands under the name is not read. */
+const tabNamed = (root, name) =>
+  all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.classList.contains("tab") &&
+      element.firstChild?.textContent === name,
+  );
 
 function buttonLabelled(root, label) {
   return all(root).find(
@@ -161,6 +171,13 @@ function areasOf(screen) {
   return areas;
 }
 
+/** The goods of the world, the backpack with the gear and the drawing, which stand in no area. */
+function goodsOf(screen) {
+  const goods = screen.querySelectorAll(".world-goods");
+  assert.equal(goods.length, 1, "one element of the goods");
+  return goods[0];
+}
+
 /**
  * The last value the plain rules of the stylesheet in the page declare for `element` under
  * `property`, or null where none does: jsdom drops a declaration that holds `var()` from its
@@ -234,14 +251,16 @@ function withTiles() {
   };
 }
 
-// D-311, D-282. Catches the header standing inside an area, two areas drawn as
+// D-311, D-282, D-515. Catches the header standing inside an area, two areas drawn as
 // one block, the areas out of the order world, program, tabs, a part standing in another area: the
-// drawing beside the program, the program panel or the table in the world, and a host for the rule
-// panel standing in the screen, which the panel opening in the program no longer has.
-test("the header stands above three areas of their own in the order world, program and tabs, holding the world, the program panel and the tabs with the chronicle, and no host for the rule panel", async () => {
+// drawing in an area, beside the program or in the world, where the phone layout would read it before
+// the bar of the tabs, the goods of the world anywhere but between the program and the tabs, the program
+// panel or the table in the world, and a host for the rule panel standing in the screen, which the panel
+// opening in the program no longer has.
+test("the header stands above three areas of their own in the order world, program and tabs, holding the world, the program panel and the tabs with the chronicle, the goods of the world with the drawing standing between the program and the tabs, and no host for the rule panel", async () => {
   // decision: D-282 "Each column of a screen is an area of its own"
-  // decision: D-311 "The screen of a map run has two columns under one header"
-  // decision: D-311 "The header holds the character's name, the map's name, the clock"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
+  // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock"
   // decision: D-338 "The player filters it by these kinds in the area with the tabs under the world"
   await withPage(async (page) => {
     const { screen } = await wiredScreen(page, pausedRun());
@@ -266,7 +285,11 @@ test("the header stands above three areas of their own in the order world, progr
     const holding = (name) =>
       areas.map((area) => byClass(area, name).length > 0);
     assert.deepEqual(holding("world-area"), [true, false, false]);
-    assert.deepEqual(holding("terrain-drawing"), [true, false, false]);
+    assert.deepEqual(holding("terrain-drawing"), [false, false, false]);
+    const goods = goodsOf(element);
+    assert.ok(byClass(goods, "terrain-drawing").length > 0, "the drawing");
+    assert.equal(goods.previousElementSibling, areas[1], "after the program");
+    assert.equal(goods.nextElementSibling, areas[2], "before the tabs");
     assert.deepEqual(holding("program-panel"), [false, true, false]);
     assert.deepEqual(holding("tabs"), [false, false, true]);
     assert.deepEqual(holding("chronicle"), [false, false, true]);
@@ -281,11 +304,12 @@ test("the header stands above three areas of their own in the order world, progr
   });
 });
 
-// Catches an area left as a plain block, an area without the spacing of a dense place — the
-// program's among them, which the dense place of the program panel inside it does not reach —, a gap
-// between the cards that a rule of the screen's stylesheet takes back from the cards' own, a padding
-// that a rule of an area takes back from the card's, and a card standing inside another.
-test("the areas world, program and tabs stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
+// Catches an area or a part of the world left as a plain block, a card without the spacing of a dense
+// place — the program's among them, which the dense place of the program panel inside it does not reach —,
+// a gap between the cards that a rule of the screen's stylesheet takes back from the cards' own, a padding
+// that a rule takes back from the card's, and a card standing inside another: the world is no card, and its
+// card of the scene and its two cards under the body row are.
+test("the areas program and tabs and the parts of the world stand as cards of a dense place, set apart by the gap of the cards, with no card inside another", async () => {
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -294,11 +318,25 @@ test("the areas world, program and tabs stand as cards of a dense place, set apa
     const areas = areasOf(screen.element);
     assert.deepEqual(
       areas.map((area) => area.classList.contains("card")),
-      [true, true, true],
+      [false, true, true],
     );
+    const worldCards = [
+      ...byClass(areas[0], "card"),
+      ...byClass(goodsOf(screen.element), "card"),
+    ];
     assert.deepEqual(
-      areas.map((area) => area.closest(".dense-place") !== null),
-      [true, true, true],
+      worldCards.map((card) =>
+        ["now-frame", "world-pack", "world-map"].find((name) =>
+          card.classList.contains(name),
+        ),
+      ),
+      ["now-frame", "world-pack", "world-map"],
+      "the cards of the world and of its goods",
+    );
+    const cards = [...areas.slice(1), ...worldCards];
+    assert.ok(
+      cards.every((card) => card.closest(".dense-place") !== null),
+      "each card in a dense place",
     );
     const stack = areas[0].parentElement;
     assert.ok(stack.classList.contains("card-stack"), "a box of cards");
@@ -306,10 +344,11 @@ test("the areas world, program and tabs stand as cards of a dense place, set apa
       lastDeclared(page.document, stack, "gap"),
       /var\(--dense-card-gap/,
     );
-    for (const area of areas)
+    for (const card of cards)
       assert.match(
-        lastDeclared(page.document, area, "padding"),
+        lastDeclared(page.document, card, "padding"),
         /var\(--dense-card-padding/,
+        card.className,
       );
     assert.equal(
       byClass(screen.element, "card").filter(
@@ -423,14 +462,14 @@ test("the screen draws the map run it was given, the copy of that map run in its
 // the header it changes, the tabs and their content leaving while it is open, the drawing leaving
 // with them, and „✕” changing the tab picked, whichever it was.
 test("an open rule panel stands in the program under its header, the tabs and their content and the drawing stay where they were, and „✕” leaves the tab picked as it was", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   await withPage(async (page) => {
     const { screen } = await wiredScreen(page, pausedRun());
     const element = screen.element;
-    const [world, program, area] = areasOf(element);
-    const drawing = () => byClass(world, "terrain-drawing")[0];
+    const [, program, area] = areasOf(element);
+    const drawing = () => byClass(goodsOf(element), "terrain-drawing")[0];
     const tabs = () => byClass(area, "tabs").find(shown);
     const table = () => byClass(area, "tile-list").find(shown);
     const chronicle = () => byClass(area, "chronicle").find(shown);
@@ -439,7 +478,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
     assert.equal(byClass(element, "rule-panel").length, 0);
 
     for (const picked of ["Kronika", "Teren"]) {
-      await press(buttonNamed(tabs(), picked));
+      await press(tabNamed(tabs(), picked));
       const header = byClass(program, "rule-list-header").find(shown);
       await press(header);
       const panels = byClass(element, "rule-panel");
@@ -456,7 +495,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
       assert.equal(area.contains(panels[0]), false, "not in the tabs' area");
       assert.ok(tabs(), `${picked}: the tabs stand beside the open panel`);
       assert.equal(
-        buttonNamed(tabs(), picked).getAttribute("aria-pressed"),
+        tabNamed(tabs(), picked).getAttribute("aria-pressed"),
         "true",
         `${picked}: the tab picked is the one picked`,
       );
@@ -472,7 +511,7 @@ test("an open rule panel stands in the program under its header, the tabs and th
       assert.equal(byClass(element, "rule-panel").length, 0);
       assert.ok(tabs(), `${picked}: the tabs stand`);
       assert.equal(
-        buttonNamed(tabs(), picked).getAttribute("aria-pressed"),
+        tabNamed(tabs(), picked).getAttribute("aria-pressed"),
         "true",
         `${picked}: „✕” changed no tab`,
       );
@@ -508,9 +547,10 @@ test("a hovered tile of the drawing marks its row in the table of the area under
   // decision: D-19 "The drawing of the game map is a picture, not a control: its only interactions are hovering a tile"
   await withPage(async (page) => {
     const { screen } = await wiredScreen(page, withTiles());
-    const [world, , area] = areasOf(screen.element);
+    const [, , area] = areasOf(screen.element);
+    const world = goodsOf(screen.element);
     // The table stands under „Teren”; under „Kronika” there is no row to link.
-    await press(buttonNamed(area, "Teren"));
+    await press(tabNamed(area, "Teren"));
     const markedRows = () =>
       [...area.querySelectorAll("tbody tr.hovered")].map((row) =>
         row.getAttribute("data-tile"),
@@ -578,8 +618,9 @@ async function tapScreen(page) {
       tiles: [...start.run.tiles, tile(2, 1, false, {})],
     },
   });
-  const [world, , area] = areasOf(screen.element);
-  await press(buttonNamed(area, "Teren"));
+  const [, , area] = areasOf(screen.element);
+  const world = goodsOf(screen.element);
+  await press(tabNamed(area, "Teren"));
   return {
     world,
     area,
@@ -1058,11 +1099,16 @@ function expectWindowIn(screen) {
   return opened;
 }
 const headerIn = (screen) => byClass(screen.element, "run-header")[0];
-/** Whether the header and each of the three areas are `hidden` (true) or none is (false). */
+/**
+ * Whether the header, each of the three areas and the goods of the world, which stand in no area, are
+ * `hidden` (true) or none is (false).
+ */
 function coveredState(screen) {
-  const states = [headerIn(screen), ...areasOf(screen.element)].map(
-    (element) => element.hidden,
-  );
+  const states = [
+    headerIn(screen),
+    ...areasOf(screen.element),
+    goodsOf(screen.element),
+  ].map((element) => element.hidden);
   if (states.every((hidden) => hidden)) return true;
   if (states.every((hidden) => !hidden)) return false;
   assert.fail(`the header and the areas differ in being hidden: ${states}`);
@@ -1106,7 +1152,7 @@ test("what the window covers stays in the tree and keeps its state: the tab pick
   await withPage(async (page) => {
     const game = await wiredScreen(page, completedRun(pausedRun()));
     const [, program, tabs] = areasOf(game.screen.element);
-    await press(buttonNamed(tabs, "Teren"));
+    await press(tabNamed(tabs, "Teren"));
     const panel = byClass(program, "program-panel")[0];
     await inAct(() => game.screenState.entered());
     assert.ok(panel.isConnected, "the panel's element stays in the screen");
@@ -1117,7 +1163,7 @@ test("what the window covers stays in the tree and keeps its state: the tab pick
         .flatMap((tabsRow) => [...tabsRow.querySelectorAll("button")])
         .some(
           (button) =>
-            button.textContent === "Teren" &&
+            button.firstChild?.textContent === "Teren" &&
             button.getAttribute("aria-pressed") === "true",
         ),
       "„Teren” is still the tab picked",

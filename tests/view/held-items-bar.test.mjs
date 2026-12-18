@@ -208,7 +208,7 @@ test("the item's name comes from its data with a capital first letter, whichever
 
 // D-455: a piece in the gear is no piece of the backpack. Catches the gear counted in the numbers.
 test("a piece in the gear is not in the numbers of the bar", async () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run"
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
   await onMapAsking(
     "forest",
     { backpackItem: { item: "stick", count: 5 } },

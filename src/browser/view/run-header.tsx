@@ -2,10 +2,11 @@
  * The header of the screen of a map run in React (D-311, D-280, D-130, D-132, D-62, D-188, D-122,
  * D-44, D-46, D-133, D-274, D-368): the character's name as the link „← {imię postaci}” to its screen
  * Postać, the map's name and after them the clock, the bar of
- * the solving condition, „Pauza” or „Wznów”, the five pace buttons, after the end of the map run
- * „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in this order.
- * „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of a dense
- * place, the pace buttons in their own size.
+ * the solving condition, „Pauza” or „Wznów” with its sign before it, the switch of the pace, after the end
+ * of the map run „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in
+ * this order; in the phone layout the sign alone, and „Restart”, the warning and „Zakończ” in the
+ * menu „⋯” after „Koniec przejścia” (D-515, D-370). „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
+ * a dense place, the pace buttons of the switch in their own size.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
@@ -20,6 +21,11 @@ import { solvingRequirements } from "../sim/run.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
+import {
+  ReactMoreMenu,
+  type MoreMenuItem,
+} from "./controls/react-more-menu.js";
 import { screenAddress } from "./screen-address.js";
 import {
   clockText,
@@ -29,6 +35,20 @@ import {
   type StatusRowControls,
 } from "./status-row.js";
 import { tripWarning } from "./trip-lines.js";
+
+/**
+ * The signs before the word of the main button, as text like „✕”, „↑” and „↓” (D-311). „▶” is followed
+ * by U+FE0E, the selector of the text look, so that a phone's browser does not draw it as a coloured
+ * emoji.
+ */
+const PAUSE_SIGN = "\u275a\u275a";
+const RESUME_SIGN = "\u25b6\ufe0e";
+
+/** The five buttons of the switch of the pace, in the order of the data (D-130). */
+const PACE_OPTIONS = BALANCE.paces.map((pace) => ({
+  value: pace,
+  text: `${pace}×`,
+}));
 
 /** What the header's buttons ask for: the status row's, and the opening of the end-of-run window. */
 export type RunHeaderControls = StatusRowControls & {
@@ -48,7 +68,51 @@ export type RunHeaderProps = {
    * the button. A map run that goes on has neither (D-311, D-368).
    */
   windowOpen: boolean;
+  /**
+   * Whether the screen stands in the phone layout (D-515): „Pauza” and „Wznów” are drawn by their
+   * sign alone, and „Restart”, the warning of a cut trip plan and „Zakończ” stand in the menu „⋯”.
+   * Left out, the header is the one of the computer layout.
+   */
+  phone?: boolean;
 };
+
+/**
+ * What the menu „⋯” holds in the phone layout, in this order: „Restart”, the warning of a cut trip
+ * plan as a line of text where there is one, and „Zakończ”. „Restart” leaves the player on the
+ * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself where it asks the
+ * question of D-173, and „⋯” takes it back where it asks none (D-515, D-501).
+ */
+function menuItems(
+  controls: RunHeaderControls,
+  warning: string | null,
+): MoreMenuItem[] {
+  return [
+    {
+      kind: "action",
+      key: "restart",
+      text: "Restart",
+      onPick: () => controls.restart(),
+    },
+    ...(warning === null
+      ? []
+      : [
+          {
+            kind: "line" as const,
+            key: "trip-warning",
+            text: warning,
+            warning: true,
+          },
+        ]),
+    {
+      kind: "action",
+      key: "end",
+      text: "Zakończ",
+      destructive: true,
+      takesFocus: true,
+      onPick: () => controls.end(),
+    },
+  ];
+}
 
 /**
  * The header: the name of the character of the map run, found in the team by the map run's
@@ -58,12 +122,17 @@ export type RunHeaderProps = {
  * nothing of the character's action (that is „Teraz”'s, D-334), the bar of the solving condition
  * and the buttons. After the end of the map run, in death or a completion, the clock stands at the
  * game minute of the end in the role `text`, the bar stands too, at the stopped minute and with
- * the streak as it stands then (D-133, D-135), „Pauza” and the pace buttons are not drawn, and
+ * the streak as it stands then (D-133, D-135), „Pauza” and the switch of the pace are not drawn, and
  * „Restart” and „Zakończ” stay; „Koniec przejścia” stands before „Restart” while the window of the
  * end is closed, and while it stands the header is `hidden`, so that the window covers the screen
  * (D-311, D-368).
  */
-export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
+export function RunHeader({
+  state,
+  controls,
+  windowOpen,
+  phone = false,
+}: RunHeaderProps) {
   const run = state.run;
   if (run === null) return null;
   const ended = mapRunEnded(run);
@@ -72,6 +141,7 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
   );
   const map = MAPS[run.mapId];
   const pause = pauseLabel(state);
+  const sign = state.paused ? RESUME_SIGN : PAUSE_SIGN;
   const requirements = solvingRequirements(run, map);
   const warning = tripWarning(
     run.copy.program.tripPlan,
@@ -125,23 +195,21 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
       )}
       {pause === null ? null : (
         <ReactButton
-          text={pause}
+          text={phone ? sign : `${sign} ${pause}`}
+          label={pause}
           kind="main"
           variant="dense"
           onClick={() => controls.togglePause()}
         />
       )}
-      {pause === null
-        ? null
-        : BALANCE.paces.map((pace) => (
-            <ReactButton
-              key={pace}
-              text={`${pace}×`}
-              variant="pace"
-              selected={pace === state.pace}
-              onClick={() => controls.setPace(pace)}
-            />
-          ))}
+      {pause === null ? null : (
+        <ReactJoinedSwitch
+          label="Tempo"
+          options={PACE_OPTIONS}
+          value={state.pace}
+          onChoose={(pace) => controls.setPace(pace)}
+        />
+      )}
       {ended && !windowOpen ? (
         <ReactButton
           text="Koniec przejścia"
@@ -149,18 +217,27 @@ export function RunHeader({ state, controls, windowOpen }: RunHeaderProps) {
           onClick={() => controls.openWindow()}
         />
       ) : null}
-      <ReactButton
-        text="Restart"
-        variant="dense"
-        onClick={() => controls.restart()}
-      />
-      {warning === null ? null : <p className="trip-warning">{warning}</p>}
-      <ReactButton
-        text="Zakończ"
-        kind="destructive"
-        variant="dense"
-        onClick={() => controls.end()}
-      />
+      {phone ? (
+        <ReactMoreMenu
+          items={menuItems(controls, warning)}
+          shut={ended && windowOpen}
+        />
+      ) : (
+        <>
+          <ReactButton
+            text="Restart"
+            variant="dense"
+            onClick={() => controls.restart()}
+          />
+          {warning === null ? null : <p className="trip-warning">{warning}</p>}
+          <ReactButton
+            text="Zakończ"
+            kind="destructive"
+            variant="dense"
+            onClick={() => controls.end()}
+          />
+        </>
+      )}
     </div>
   );
 }

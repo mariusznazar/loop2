@@ -279,10 +279,12 @@ header .failure-line {
  * padding of the page and that of an area are the steps of the spacing scale chosen so that the scene of a
  * map run, whose picture is 336 px wide (D-349), loses at most 32 px of it to its crop in a window with a page
  * area 360 px wide: the mage at the right edge ends on column 319 of 336 (`SCENE.rightEdgeX` in
- * src/browser/sim/data/scene.ts), so 304 px must stay. The world area then holds 360 - 2 × 8 (the page) -
- * 2 × (12 + 1) (the area, a card of a dense place, and its frame) = 318 px; the place of the scene takes
- * the area's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The menu bar wraps its name,
- * its items and „Konto” onto as many lines as the width needs.
+ * src/browser/sim/data/scene.ts), so 304 px must stay. The card of the scene then holds 360 - 2 × 8 (the
+ * page) - 2 × (12 + 1) (the card, of a dense place, and its frame) = 318 px; the place of the scene takes
+ * the card's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The
+ * menu bar puts its name and „Konto” on its first line, „Konto” at its right edge, and its items under the
+ * two, across the whole bar, wrapping onto as many lines as the width needs: wrapped after the items, as the
+ * computer layout's one line holds them, „Konto” broke onto a line of its own at a page area 360 px wide.
  */
 @media (width < 1280px) {
   body {
@@ -294,8 +296,24 @@ header .failure-line {
   }
 
   .menu-bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name account"
+      "items items";
     gap: var(--space-xs) var(--space-l);
+  }
+
+  .menu-bar-name {
+    grid-area: name;
+  }
+
+  .menu-bar-items {
+    grid-area: items;
+  }
+
+  .account-menu {
+    grid-area: account;
   }
 }
 
@@ -350,7 +368,9 @@ header .failure-line {
 /*
  * The headings (D-499): that of a section in the size of a section's heading in `text-strong` with a
  * belt of `accent` at its left; that of a group within a section in `text-strong` in the size of the
- * content, with no belt and no card, its count in `text-secondary`. A screen gives the margins its
+ * content, with no belt and no card, its count in `text-secondary`; and the name of a part of a
+ * screen, the third kind of heading over a part, in `text-label` in the size of a label, with no belt
+ * (the pack, the gear and the drawing of the map of a map run). A screen gives the margins its
  * layout asks beyond these.
  */
 .section-heading {
@@ -372,6 +392,13 @@ header .failure-line {
 .group-heading-count {
   font-weight: var(--font-weight-body);
   color: var(--text-secondary);
+}
+
+.part-name {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-label);
 }
 
 /*
@@ -529,8 +556,9 @@ a.button {
  * of the bar's width, the others by text in `text-secondary`; the line's place is kept in the others
  * by a transparent line. Under the pointer it gets the background `highlight`, while the form waits
  * its text is in `text-disabled` and the line of the choice stays. Under its name a tab may hold a
- * counter in `text-label`, or in `accent` while the counter invites the player to act (D-276). The
- * tabs stand in the bar of tabs, below.
+ * counter in `text-label`, or in `accent` while the counter invites the player to act, and a
+ * description in `text-secondary`, on the tab chosen and on the others alike (D-276). The tabs stand
+ * in the bar of tabs, below.
  */
 .button.tab {
   color: var(--text-secondary);
@@ -556,7 +584,15 @@ a.button {
   color: var(--accent);
 }
 
-.button.tab:disabled .tab-counter {
+.tab-description {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-body);
+  color: var(--text-secondary);
+}
+
+.button.tab:disabled .tab-counter,
+.button.tab:disabled .tab-description {
   color: var(--text-disabled);
 }
 
@@ -691,22 +727,25 @@ a.button {
  * no background `highlight`, which every other button takes, since the track of its bar stands in that
  * colour and an empty bar would vanish into it; its name lightens to `text-strong` instead, under the
  * pointer and while the explanation of its value stands open, so the cell under the pointer and the
- * open cell look alike (D-40). The bar is twice `--bar-width` thick, as the bar of practice of a
- * tree, on a track in `highlight`, its fill as long as the share the screen gives in `--share` and in
- * the role it names; the length of a track is a layout dimension, which D-43 leaves out. A value that
- * stands on a scale of its own, temperature, has the scale the screen draws in place of the track.
+ * open cell look alike (D-40). The button is a card: its padding and the gap between its parts are
+ * those of a card of the body row, and its number stands in `text-strong` at the size of the body,
+ * since the number is the value looked at first (D-40). The bar is three times `--bar-width` thick, as
+ * the bar of practice of a tree, with its ends rounded by half that thickness, on a track in
+ * `highlight`, its fill as long as the share the screen gives in `--share` and in the role it names;
+ * the length of a track is a layout dimension, which D-43 leaves out. A value that stands on a scale
+ * of its own, temperature, has the scale the screen draws in place of the track.
  */
 .button.value-cell {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2xs);
+  gap: var(--body-card-gap);
   border-style: solid;
   border-width: var(--frame-width);
-  padding-top: var(--space-2xs);
-  padding-bottom: var(--space-2xs);
-  padding-left: var(--space-s);
-  padding-right: var(--space-s);
+  padding-top: var(--space-s);
+  padding-bottom: var(--space-s);
+  padding-left: var(--body-card-padding-inline);
+  padding-right: var(--body-card-padding-inline);
   text-align: left;
 }
 
@@ -726,17 +765,19 @@ a.button {
 .value-cell-number {
   font-size: var(--font-size-body);
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  color: var(--text-strong);
 }
 
 .value-cell-bar,
 .value-cell-scale {
   display: block;
-  height: calc(var(--bar-width) * 2);
+  height: calc(var(--bar-width) * 3);
 }
 
 .value-cell-bar {
   background-color: var(--highlight);
+  border-radius: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
 }
 
 .value-cell-fill {
@@ -1164,7 +1205,8 @@ a.button {
  * The variants of size a place gives a button or a select list, as classes the screen asks the shared
  * control for, so the control knows no screen (D-395): the small button; the narrower side padding of
  * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
- * detail and with that padding; a button of a sign alone as a square; the „✕” of a block
+ * detail and with that padding, which the buttons of the switch of joined buttons below replace by
+ * their own padding and the size of a label; a button of a sign alone as a square; the „✕” of a block
  * over the screen, with no frame and no side padding, at least as wide as high; the pills of the switch of the connective and
  * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
  * and the larger main button. In the phone layout the block below gives each of them the touch
@@ -1191,6 +1233,56 @@ a.button {
   padding-left: var(--button-padding-dense);
   padding-right: var(--button-padding-dense);
   font-size: var(--font-size-detail);
+}
+
+/*
+ * The switch of joined buttons (D-501, D-130, D-40), the buttons of the variant `pace` in a group: the
+ * frame and the lines between the buttons are the buttons' own, each button keeping its frame inside
+ * its box, so that a button holds its touch target with its frame in the phone layout. Each carries
+ * its left line, which is the line between two or the left side of the switch, the first and the last
+ * round the corners of the switch, and the last closes its right side. Every line stands in
+ * `control-border`, the button in force too. The button not in force has its text in `text` and takes
+ * `highlight` under the pointer; the button in force is filled with `selected` under its text in
+ * `on-accent`, and under the pointer keeps both, since the rule of the pointer is the weaker one and
+ * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
+ * so that the value in force is still read. The height is that of the variant `pace`, and the phone
+ * layout's block below gives each button the touch target. A button holding the focus stands over its
+ * neighbours, so that its ring is not covered by the next one.
+ */
+.joined-switch {
+  display: inline-flex;
+}
+
+.joined-switch > .button.pace {
+  padding-inline: var(--joined-button-padding-inline);
+  font-size: var(--font-size-label);
+  border-radius: 0;
+  border-right-width: 0;
+}
+
+.joined-switch > .button.pace:first-child {
+  border-top-left-radius: var(--radius-control);
+  border-bottom-left-radius: var(--radius-control);
+}
+
+.joined-switch > .button.pace:last-child {
+  border-right-width: var(--frame-width);
+  border-top-right-radius: var(--radius-control);
+  border-bottom-right-radius: var(--radius-control);
+}
+
+.joined-switch > .button.pace.selected {
+  color: var(--on-accent);
+  background: var(--selected);
+  border-color: var(--control-border);
+}
+
+.joined-switch > .button.pace.selected:disabled {
+  color: var(--text-disabled);
+}
+
+.joined-switch > .button.pace:focus-visible {
+  position: relative;
 }
 
 .button.square {
@@ -1226,6 +1318,24 @@ a.button {
 
 .button.filter-pill {
   padding: var(--space-2xs) var(--pill-padding-inline);
+}
+
+/*
+ * The pill: its frame in `control-border` and its text in `text`, as the plain button's, and the one
+ * picked, one at a time, with its frame and its text in `selected`, not in the look of the switch of
+ * joined buttons (D-343, D-40). The frame is named here so that the pill that is picked names its own
+ * beside it.
+ */
+.button.filter-pill {
+  border-color: var(--control-border);
+}
+
+.button.filter-pill.selected {
+  border-color: var(--selected);
+}
+
+.button.filter-pill.selected:not(:disabled) {
+  color: var(--selected);
 }
 
 .button.large {
@@ -1354,8 +1464,8 @@ a.button {
 
 /*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
- * greyed cell (D-291, D-43). Where no text stands beside it — the badge over the mage's head, the
- * drawing of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
+ * greyed cell (D-291, D-43). Where no text stands beside it — the plaques of the scene, the drawing
+ * of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
  * the element in `--icon`. The height is the line's, a layout dimension D-43 leaves out.
  */
 .icon-mask {
@@ -1365,6 +1475,80 @@ a.button {
   background-color: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
+}
+
+/*
+ * The badge of an item (D-501, D-40): its icon and a text of the screen beside it, always on
+ * `highlight`, lighter than the card it stands on, framed in `divider`, with its text in
+ * `text-strong` and its icon drawn in the colour of that text. Nothing clicks it, so nothing of it
+ * changes under the pointer, and no rule of the pointer is written for it. A text longer than the
+ * line breaks inside the badge, even a word that is longer, and the badge grows down: it is no wider
+ * than the box it stands in, and no ellipsis, clip or fixed height cuts the wear a player reads.
+ */
+.item-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--item-badge-gap);
+  max-width: 100%;
+  padding: var(--space-xs) var(--space-s);
+  font-size: var(--font-size-label);
+  color: var(--text-strong);
+  background: var(--highlight);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-item-badge);
+  overflow-wrap: anywhere;
+}
+
+.item-badge .icon-mask {
+  width: var(--item-badge-icon-size);
+  height: var(--item-badge-icon-size);
+}
+
+/*
+ * The button „⋯” with its menu (D-501): ⋯ is a plain shared button, so its own rules are the ones of
+ * `.button`, and the container only holds the place the open menu hangs from. The open menu is a block
+ * over the screen as the menu „Konto” is (`.account-menu-block`): under „⋯” and level with its right edge,
+ * as wide as its longest item and no wider than the window, on `panel` with its text in `text`, framed
+ * in `accent`, corners `--radius-block`, no shadow (D-40), since a click outside it closes it and acts
+ * where it lands, so the text under it stays in reach and a shadow would darken it below the threshold
+ * of D-42. Its actions are shared buttons, so each holds the touch target of the phone layout by the
+ * `.button` rule there.
+ */
+.more-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.more-menu-block {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--space-l));
+  padding: var(--space-m) var(--space-l);
+  border-radius: var(--radius-block);
+  background: var(--panel);
+  color: var(--text);
+  border: var(--frame-width) solid var(--accent);
+}
+
+/* A line of text of the menu breaks inside it, even a word longer than the menu is wide. */
+.more-menu-line {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+/* The warning of a cut trip plan, the sentence `trip-warning` draws on the screens (D-39). */
+.more-menu-line.warning {
+  color: var(--warning);
 }
 
 .select-list option {
@@ -1460,6 +1644,16 @@ a.button {
   .tabs > .button.tab {
     flex: 1 0 0%;
     min-width: max-content;
+  }
+
+  /*
+   * A tab keeps one height with a counter under its name and without it, so the bar does not jump when
+   * the counter of „Kronika” goes at zero: the height is the touch target's, which a name with a
+   * counter under it fits.
+   */
+  .tabs > .button.tab,
+  .tab-bar.dense .button.tab {
+    height: var(--touch-target-min);
   }
 
   /* The width of the „✕” in the computer layout is its own, so the minimum is given again here. */

@@ -3,7 +3,7 @@
  * D-147, D-276, D-130, D-46, D-382, D-383): the tabs „Kronika” and „Teren” — the shared bar of tabs,
  * which stays at the top of the window — and under the one picked either the chronicle or the table
  * of revealed tiles. The chronicle is a row of the seven filter buttons, shared buttons selected in
- * their group as the pace buttons are, drawn as small rounded pills, and under it the list of the entries of the filter, newest
+ * their group, drawn as small rounded pills, and under it the list of the entries of the filter, newest
  * first, each row the game minute alone in a column and the entry's text in the role of its kind.
  * The paragraph of the last encounter stands among the entries at the place the chronicle memory
  * keeps for it, composed here from the `lastCombat` of the game state drawn, again only when that
@@ -13,8 +13,17 @@
  *
  * The picked tab and filter are the chronicle memory's, not the area's: a click tells the memory, and
  * the area reads the memory as an external store, so the pick outlives the area (D-346, D-383). A
- * rule panel opened in the program leaves the area as it is. Nothing runs when the module is
- * imported.
+ * rule panel opened in the program leaves the area as it is.
+ *
+ * In the phone layout the screen draws the bar of the tabs „Program”, „Kronika” and „Plecak” itself
+ * and gives the area the tab picked there (D-515): the area then draws no bar of its own, and holds
+ * the chronicle, the content of „Kronika”, and the table, the last of „Plecak”, both in the page, each
+ * `hidden` while its tab is not picked, so that the window of the list and its scroll stand at the
+ * return (D-382). The chronicle keeps its place in the tree in both layouts, so a change of the width
+ * does not build it anew. In the computer layout the bar of the area carries what the mockup draws
+ * under the names: under „Kronika” the count of the entries gained while it is not shown, which the
+ * chronicle memory keeps, and under „Teren” a standing description (D-276). Nothing runs when the
+ * module is imported.
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import type { GameState, LastCombat } from "../sim/types.js";
@@ -23,6 +32,7 @@ import type {
   ChronicleFilter,
   ChronicleSnapshot,
   ChronicleTab,
+  PhoneTab,
 } from "./chronicle.js";
 import type { ChronicleRole } from "./chronicle-entries.js";
 import { combatText } from "./combat-line.js";
@@ -31,11 +41,28 @@ import { ReactTabBar } from "./controls/react-tab-bar.js";
 import type { Tab } from "./controls/react-tab-bar.js";
 import { TileTable } from "./tile-table.js";
 
-/** The tabs in the order they stand, with their words (D-311). */
-const TABS: readonly Tab<ChronicleTab>[] = [
-  { key: "chronicle", text: "Kronika" },
-  { key: "terrain", text: "Teren" },
-];
+/** The description under „Teren”: it counts nothing and never changes (D-276). */
+const TERRAIN_DESCRIPTION = "tabela odkrytych kafelków";
+
+/**
+ * The tabs of the computer layout in the order they stand, with their words and what stands under
+ * them (D-311, D-276): under „Kronika” „+{n} nowe”, the entries gained while „Teren” is picked, and
+ * nothing at zero; under „Teren” its description.
+ */
+function computerTabs(newEntries: number): Tab<ChronicleTab>[] {
+  return [
+    {
+      key: "chronicle",
+      text: "Kronika",
+      counter: newEntries === 0 ? undefined : { text: `+${newEntries} nowe` },
+    },
+    {
+      key: "terrain",
+      text: "Teren",
+      counter: { description: TERRAIN_DESCRIPTION },
+    },
+  ];
+}
 
 /** The filter buttons in the order they stand, with their words (D-343). */
 const FILTERS: readonly (readonly [ChronicleFilter, string])[] = [
@@ -67,6 +94,11 @@ export type TabsAreaProps = {
   hovered: string | null;
   /** Called with the key of the row under the pointer, or null when none is under it. */
   onHover: (key: string | null) => void;
+  /**
+   * The tab picked in the bar of the phone layout, which the screen draws; left out, the area stands
+   * in the computer layout with its own tabs „Kronika” and „Teren” (D-515, D-346).
+   */
+  phoneTab?: PhoneTab;
 };
 
 type RowProps = {
@@ -153,16 +185,19 @@ function ChronicleList({ chronicle, snapshot, combat }: ListProps) {
 }
 
 /**
- * The chronicle: the filter row and the list under it. It is drawn again only when the memory, the
- * tab or filter picked or the encounter changed, not at each reading of the clock.
+ * The chronicle: the filter row and the list under it, `hidden` where its tab is not shown. It is
+ * drawn again only when the memory, the tab or filter picked or the encounter changed, not at each
+ * reading of the clock.
  */
 const ChronicleView = memo(function ChronicleView({
   chronicle,
   snapshot,
   combat,
-}: ListProps) {
+  hidden,
+  card,
+}: ListProps & { hidden: boolean; card: boolean }) {
   return (
-    <div className="chronicle">
+    <div className={card ? "chronicle card" : "chronicle"} hidden={hidden}>
       <div className="chronicle-filters">
         {FILTERS.map(([filter, text]) => (
           <ReactButton
@@ -184,43 +219,63 @@ const ChronicleView = memo(function ChronicleView({
   );
 });
 
-/** The area under the drawing: the tabs, and under the one picked the chronicle or the table of revealed tiles. */
+/**
+ * The area under the drawing. In the computer layout: the tabs, and under the one picked the
+ * chronicle or the table of revealed tiles, the other left out, in the card of the area. In the phone
+ * layout, where the area draws no box: no tabs, and the chronicle and the table both, each a card of its
+ * own (`.card`) and hidden while its tab of the phone is not picked. Each part stands at one place in both
+ * layouts.
+ */
 export function TabsArea({
   state,
   chronicle,
   hovered,
   onHover,
+  phoneTab,
 }: TabsAreaProps) {
   const snapshot = useSyncExternalStore(
     chronicle.subscribe,
     chronicle.snapshot,
   );
+  const phone = phoneTab !== undefined;
+  const chronicleShown = phone
+    ? phoneTab === "chronicle"
+    : snapshot.tab === "chronicle";
+  const tableShown = phone ? phoneTab === "backpack" : !chronicleShown;
   return (
     <>
-      <ReactTabBar
-        className="run-tabs-row"
-        dense
-        onPanel
-        tabs={TABS}
-        chosen={snapshot.tab}
-        onPick={(tab) => {
-          if (tab === snapshot.tab) return;
-          // The table leaves, so the tile its row marked is no longer hovered.
-          onHover(null);
-          chronicle.pickTab(tab);
-        }}
-      />
-      {snapshot.tab === "chronicle" ? (
+      {phone ? null : (
+        <ReactTabBar
+          className="run-tabs-row"
+          dense
+          onPanel
+          tabs={computerTabs(snapshot.newEntries)}
+          chosen={snapshot.tab}
+          onPick={(tab) => {
+            if (tab === snapshot.tab) return;
+            // The table leaves, so the tile its row marked is no longer hovered.
+            onHover(null);
+            chronicle.pickTab(tab);
+          }}
+        />
+      )}
+      {phone || chronicleShown ? (
         <ChronicleView
           chronicle={chronicle}
           snapshot={snapshot}
           combat={state.run?.lastCombat ?? null}
+          hidden={!chronicleShown}
+          card={phone}
         />
-      ) : (
-        <div className="run-tabs-table">
+      ) : null}
+      {phone || tableShown ? (
+        <div
+          className={phone ? "run-tabs-table card" : "run-tabs-table"}
+          hidden={!tableShown}
+        >
           <TileTable state={state} hovered={hovered} onHover={onHover} />
         </div>
-      )}
+      ) : null}
     </>
   );
 }

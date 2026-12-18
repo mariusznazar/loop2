@@ -241,7 +241,7 @@ test("the plural of the number of rules follows Polish: 0 and 5 reguł, 1 reguł
 });
 
 test("the action's icon stands in a mask whose file is the action's own, and the sentence has the arrow between condition and action", async () => {
-  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — in the badge over the mage's head, on the plaque of the icon flying to the mage and in the drawing of the map — from `text-strong`"
+  // decision: D-43 "None is `0`, a percentage, a size in `fr`, `vw` or `vh`, a keyword such as `transparent`, `currentColor`, `inherit` or `none`, a screen-width threshold of an `@media` rule, the geometry of the terrain drawing or of the scene computed in TypeScript, the frames and positions of a sprite, the `width` and `height` attributes of an image, a layout dimension — a width or height with its minimum and maximum, or the sizes of the columns of a layout grid — or the content of an icon file in `assets/icons/`, which is drawn as a mask and takes its colour from the text beside it or, where no text stands beside it — on the plaque of the icon flying to the mage and in the drawing of the map among them — from `text-strong`"
   // decision: D-288 "A rule's row reads as a sentence"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
@@ -2318,7 +2318,7 @@ const probeIn = (root) => root.querySelector(".probe-panel");
 
 // Catches the panel standing beside the list or at its end, and the panel inside the row's own item.
 test("a list given a panel draws it right after the open row and never inside the row's item", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   await withPage(async (page) => {
     await mount(page, twoGroups(), {
@@ -2342,7 +2342,7 @@ test("a list given a panel draws it right after the open row and never inside th
 
 // Catches a header whose panel stands under its rules and a header of a group other than the open one.
 test("a list given a panel draws it right after the open header, above the rules of that group", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
   // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
   await withPage(async (page) => {
     await mount(page, twoGroups(), {

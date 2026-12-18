@@ -37,6 +37,11 @@ const handClock = (now) => ({
  */
 async function onPage(body) {
   await withPage(async ({ root }) => {
+    // The window of jsdom is 1024 px wide, the phone layout; these cases drive the computer layout.
+    Object.defineProperty(globalThis.window, "innerWidth", {
+      value: 1280,
+      configurable: true,
+    });
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
     const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
@@ -69,6 +74,15 @@ const pageDocument = () => globalThis.document;
 const buttonIn = (root, text) =>
   all(root).find(
     (element) => element.localName === "button" && element.textContent === text,
+  );
+
+/** A tab of a bar by its name, the first text of the button; what stands under the name is not read. */
+const tabNamed = (root, name) =>
+  all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.classList.contains("tab") &&
+      element.firstChild?.textContent === name,
   );
 
 /** The address of the page with a history of its own, as the page's tests build it. */
@@ -136,7 +150,10 @@ const pressedIn = (container) =>
   [...container.querySelectorAll("button")]
     .filter((button) => button.getAttribute("aria-pressed") === "true")
     .map((button) => button.textContent);
-const tabsPressed = (root) => pressedIn(byClass(runScreenOf(root), "tabs")[0]);
+const tabsPressed = (root) =>
+  [...byClass(runScreenOf(root), "tabs")[0].querySelectorAll("button")]
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.firstChild.textContent);
 const filterPressed = (root) =>
   pressedIn(byClass(runScreenOf(root), "chronicle-filters")[0]);
 
@@ -188,12 +205,12 @@ test("the chronicle and the tab picked are there after Przejście, Siedziba and 
     assert.deepEqual(rowsOf(root), before, "the entries are still there");
     assert.deepEqual(tabsPressed(root), ["Kronika"]);
 
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
     await follow(address, "#/");
     await follow(address, RUN_ADDRESS);
     assert.deepEqual(tabsPressed(root), ["Teren"], "the tab picked stays");
     assert.equal(byClass(runScreenOf(root), "tile-list").length, 1);
-    await press(buttonIn(runScreenOf(root), "Kronika"));
+    await press(tabNamed(runScreenOf(root), "Kronika"));
     assert.deepEqual(rowsOf(root), before);
     await inAct(() => view.dispose());
   });
@@ -211,11 +228,11 @@ test("„Restart” starts the chronicle anew and keeps the tab and the filter p
     const before = rowsOf(root);
     assert.ok(before.length > 1, "precondition: more than one entry");
     await press(buttonIn(runScreenOf(root), "Czynności"));
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
 
     await press(buttonIn(byClass(root, "run-header")[0], "Restart"));
     assert.deepEqual(tabsPressed(root), ["Teren"], "the tab kept");
-    await press(buttonIn(runScreenOf(root), "Kronika"));
+    await press(tabNamed(runScreenOf(root), "Kronika"));
     assert.deepEqual(filterPressed(root), ["Czynności"], "the filter kept");
     const after = rowsOf(root);
     assert.ok(after.length < before.length, "the entries of the run before go");
@@ -230,15 +247,15 @@ test("„Restart” starts the chronicle anew and keeps the tab and the filter p
 // D-343, D-346, D-383. Catches the entries of an ended map run carried over to the next one, and
 // the tab and the filter of the ended one kept after a send.
 test("„Zakończ” clears the chronicle and a new send starts with Kronika and Wszystko picked", async () => {
-  // decision: D-311 "The screen of a map run has two columns under one header"
-  // decision: D-343 "Over the list of the chronicle stands a row of filter buttons"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
+  // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-383 "The filter the player picks above the list of the chronicle stays picked"
   await onPage(async (page) => {
     const { root } = page;
     const { view, address } = await viewOf(exploring());
     await played(page, view);
     await press(buttonIn(runScreenOf(root), "Czynności"));
-    await press(buttonIn(runScreenOf(root), "Teren"));
+    await press(tabNamed(runScreenOf(root), "Teren"));
 
     await press(buttonIn(byClass(root, "run-header")[0], "Zakończ"));
     await follow(address, "#/mapy/forest");

@@ -145,7 +145,7 @@ test("pieces that come into the backpack after the streak was reached complete t
 });
 
 test("a piece in the gear is not counted: 2 sticks in the backpack and 1 in the main hand do not meet 3 sticks", () => {
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no line of the backpack on the screen of a map run"
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
   const map = mapAsking({ backpackItem: { item: "stick", count: 3 } });
   const gear = { mainHand: "stick" };

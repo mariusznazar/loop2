@@ -2,7 +2,8 @@
  * The scene of the world area of the screen of a map run (D-316 to D-322, D-272, D-43, D-04): over
  * the forest of D-314 the props, the campfire while one stands on the character's tile, the mage
  * with its idle and run sheets and, over its head, the badge — the icon of the current action drawn
- * as the mask of `.icon-mask` and under it the bar of the action's progress. Its files, places and
+ * as the mask of `.icon-mask`, the words of the action and the bar of its progress, kept whole inside
+ * the frame where the mage stands near its edge. Its files, places and
  * frame counts come from `sceneDrawing`, the view names none. A place and a size are percentages of
  * the frame and a frame count a custom property, so the stylesheet holds no length of a sprite and
  * the scene is right at either of its two sizes, once and twice its picture (D-349). The small
@@ -56,11 +57,12 @@
  * runs, which a browser cancels the animations of, stands on the last image too.
  *
  * The scene is a picture: no element of it takes the keyboard or a click, it is hidden from assistive
- * technology and no text or sign stands on it (D-321, D-272, D-44). Nothing runs when the module is
+ * technology and no text or sign stands on it but the words of the badge over the mage's head (D-321,
+ * D-272, D-44, D-320). Nothing runs when the module is
  * imported.
  */
-import { useLayoutEffect, useRef, useState } from "react";
-import type { AnimationEvent, CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { AnimationEvent, CSSProperties, RefObject } from "react";
 import type { GameEvent } from "../sim/game.js";
 import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
 import type { GameState } from "../sim/types.js";
@@ -165,14 +167,66 @@ export function Sheet({
   );
 }
 
-/** The badge over the mage's head: the icon of the action in `text-strong` and the progress bar. */
+/**
+ * How far a box `width` wide whose left edge stands at `left` in a frame `frame` wide must move to lie
+ * inside it: to the right by what it overhangs on the left, to the left by what it overhangs on the
+ * right, and not at all where it lies inside.
+ */
+function inwardShift(left: number, width: number, frame: number): number {
+  if (left < 0) return -left;
+  const overhang = left + width - frame;
+  return overhang > 0 ? -overhang : 0;
+}
+
+/**
+ * Moves the badge inward where its place over the mage would cut it at the edge of the frame, so its
+ * words are read where the player looks (D-320). The place is read from the layout, which a walk's
+ * animation does not move: the badge's left edge inside its carrier plus the carrier's in the frame,
+ * and the move is the badge's own `translate`, which nothing else of the scene sets.
+ */
+function keepInFrame(badge: HTMLElement | null): void {
+  const carrier = badge?.parentElement;
+  const frame = carrier?.parentElement;
+  if (!badge || !carrier || !frame) return;
+  const shift = inwardShift(
+    carrier.offsetLeft + badge.offsetLeft,
+    badge.offsetWidth,
+    frame.clientWidth,
+  );
+  if (shift === 0) badge.style.removeProperty("translate");
+  else badge.style.setProperty("translate", `${shift}px 0`);
+}
+
+/**
+ * Keeps the badge of `ref` inside the frame: after every commit, as the words and the place of the mage
+ * change, and where the window is resized, which changes the frame and the carrier's place in it while
+ * the clock may stand.
+ */
+function useKeptInFrame(ref: RefObject<HTMLElement | null>): void {
+  useLayoutEffect(() => keepInFrame(ref.current));
+  useEffect(() => {
+    const view = ref.current?.ownerDocument.defaultView;
+    if (!view) return;
+    const place = () => keepInFrame(ref.current);
+    view.addEventListener("resize", place);
+    return () => view.removeEventListener("resize", place);
+  }, [ref]);
+}
+
+/**
+ * The badge over the mage's head: the icon of the action, its words and the progress bar side by side,
+ * the icon in `text-strong` as a mask, and the whole of it inside the frame of the scene.
+ */
 function Badge({ badge }: { badge: NonNullable<SceneDrawing["badge"]> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useKeptInFrame(ref);
   return (
-    <div className="scene-badge">
+    <div ref={ref} className="scene-badge">
       <span
         className="icon-mask"
         style={{ "--icon": `url("${badge.href}")` } as CSSProperties}
       />
+      <span className="scene-badge-words">{badge.words}</span>
       <span className="scene-badge-bar">
         <span
           className="scene-badge-fill"

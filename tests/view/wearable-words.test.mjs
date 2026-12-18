@@ -7,7 +7,7 @@ import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
-import { gearLine, pieceWords } from "../../dist/browser/view/gear-lines.js";
+import { pieceWords } from "../../dist/browser/view/gear-lines.js";
 import { createHeadquarters } from "../../dist/browser/view/headquarters.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
@@ -323,18 +323,4 @@ test("the tiles of the chest of Siedziba name a cap, two tunics and a shield wit
       ["patyk: 3", CAP_WORDS, SECOND_TUNIC_WORDS, TUNIC_WORDS, SHIELD_WORDS],
     );
   });
-});
-
-// Catches the worn clothing or the shield added to the line of the gear of a map run, which names the
-// main hand and the pockets alone.
-test("the line of the gear of a map run names the main hand and the pockets, and none of what the character wears", () => {
-  const worn = {
-    ...DRESSED,
-    gear: { ...DRESSED.gear, pocket1: "bandage" },
-    wear: { stick: 0 },
-  };
-  assert.equal(
-    gearLine(worn),
-    `Wyposażenie: tłuk w ręku (${CLUB_WORDS}), opatrunek pod ręką`,
-  );
 });

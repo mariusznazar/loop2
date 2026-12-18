@@ -26,6 +26,7 @@ import {
 } from "../sim/programs.js";
 import type { GameState, MapId } from "../sim/types.js";
 import type { Chronicle } from "./chronicle.js";
+import { createPageLayout } from "./page-layout.js";
 import {
   createProgramPanel,
   type Folding,
@@ -131,7 +132,8 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
           store.act((take) => take(setPace(store.get(), pace)));
         },
         // „Restart” of the window closes it with the map run it covers; the focus then goes where
-        // the header's „Restart” leaves it, on that button (D-62, D-368).
+        // the header's „Restart” leaves it, on that button, or on „⋯” where the menu holds it (D-62,
+        // D-368, D-515).
         restart() {
           store.act((take) => {
             const fromWindow = screenState.windowShown();
@@ -236,6 +238,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
         controls,
         options.chronicle,
         screenState,
+        createPageLayout(),
       );
       if (port.current().kind === "run") screenState.entered();
       /** Whether the player is on this screen: set when it is placed, cleared when it is left. */
@@ -280,7 +283,10 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
           if (active === null || active === document.body)
             runScreen.focusWindow();
         },
-        dispose: () => panel.dispose(),
+        dispose() {
+          runScreen.dispose();
+          panel.dispose();
+        },
       };
     },
   };

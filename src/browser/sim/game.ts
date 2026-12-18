@@ -268,11 +268,17 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * started in that minute.
  */
 export function nowAndNext(state: GameState): NowAndNext | null {
-  const run = state.run;
-  const signs = ruleSigns(state);
-  if (!run || !signs) return null;
-  return { now: nowLine(run), next: nextLine(state, run, signs) };
+  const known = forecasts.get(state);
+  if (known !== undefined) return known;
+  const [run, signs] = [state.run, ruleSigns(state)];
+  const next = run && signs ? nextLine(state, run, signs) : null;
+  const lines = run && next ? { now: nowLine(run), next } : null;
+  forecasts.set(state, lines);
+  return lines;
 }
+
+/** The lines of each state read, run once: a state is never changed in place (the rows and the plaques read one state). */
+const forecasts = new WeakMap<GameState, NowAndNext | null>();
 
 /** What „Potem” names, as `nowAndNext` gives it: the forecast of the pick, or the winner now. */
 function nextLine(

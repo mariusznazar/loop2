@@ -1,8 +1,8 @@
 // The body row of the screen of a map run (D-337, D-178, D-125, D-39, D-40, D-44) in React, on jsdom
 // through tests/view/page-document.mjs (D-264): each value in a cell of its own, its name at the left and
 // its number at the right, a bar or the scale of temperature under them and the note under the bar,
-// the thresholds that stand a number in danger, the frame of the temperature cell, and the backpack's
-// line under the cells. The row is drawn alone, by the component BodyRowCells of its own file, with
+// the thresholds that stand a number in danger and the frame of the temperature cell. The row is drawn
+// alone, by the component BodyRowCells of its own file, with
 // the game's stylesheets in the document, and the cases read its cells. jsdom resolves the cascade
 // and not a custom property, so a colour reads as the token its rule lands on; the layouts, the
 // motion and the look are checked in the browser (D-87, D-88). Every comparison is of plain data or of
@@ -162,27 +162,21 @@ const notesOf = (container) =>
     return [note.textContent, colour === "var(--danger)"];
   });
 
-// Catches a number in `danger` that is not below its threshold, or one below it that is not, the
-// threshold of health at 35 left out or reached by nature energy, and a backpack that loses its line.
-// The thresholds are 35 °C, 30 % and 35 (D-337); the nature energy is never in `danger` (D-178).
-test("only the number below its threshold stands in danger, health below 35 included, and the backpack reads its pieces of the cap", async () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together"
-  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text` at every value of the energy, zero included"
+// Catches a number in `danger` that is not below its threshold, or one below it that is not, and the
+// threshold of health at 35 left out or reached by nature energy. The backpack left the row for its
+// card (To do 9), so no case here reads it. The thresholds are 35 °C, 30 % and 35 (D-337); the nature
+// energy is never in `danger` (D-178).
+test("only the number below its threshold stands in danger, health below 35 included", async () => {
+  // decision: D-178 "The body row ends with „Energia natury {n}”, the mage's nature energy cut down to a whole number, from game minute zero, in the role `text-strong` at every value of the energy, zero included"
   // decision: D-125 "The body row, the backpack, the list of revealed tiles and the drawing of the game map show what the game state holds, whatever the Understanding holds: the body row shows satiety before the condition „Sytość poniżej” is discovered"
   // decision: D-337 "The body row holds each of its values in a cell of its own"
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red"
   // decision: D-509 "`danger` also stands as the number of a value of the body row below its threshold, health below 35 included"
   await withPage(async ({ document, window }) => {
     const base = sent();
-    const character = {
-      ...base.run.character,
-      traits: { ...base.run.character.traits, carryingCapacity: 15 },
-      backpack: { ...base.run.character.backpack, stick: 5, berry: 2 },
-    };
     const cold = withRun(base, {
       body: { temperature: 34.99, satiety: 82, health: 35 },
       natureEnergy: 90,
-      character,
     });
     const { container, show } = await draw(document, cold);
     assert.deepEqual(partsOf(container, ".value-cell-name"), [
@@ -198,17 +192,13 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "90",
     ]);
     const DANGER = "var(--danger)";
-    const TEXT = "var(--text)";
+    const STRONG = "var(--text-strong)";
     assert.deepEqual(numberColours(container, window), [
       DANGER,
-      TEXT,
-      TEXT,
-      TEXT,
+      STRONG,
+      STRONG,
+      STRONG,
     ]);
-    assert.equal(
-      container.querySelector(".backpack-text").textContent,
-      "Plecak 7/15: patyk 5, jagoda 2",
-    );
     // D-337: each value stands in a cell of its own, and no separator stands between the cells.
     assert.equal(cellsOf(container).length, 4);
     assert.equal(
@@ -221,10 +211,6 @@ test("only the number below its threshold stands in danger, health below 35 incl
       withRun(base, {
         body: { temperature: 36.2, satiety: 12, health: 34.9 },
         natureEnergy: 0,
-        character: {
-          ...character,
-          backpack: { ...character.backpack, stick: 0, berry: 0 },
-        },
       }),
     );
     assert.deepEqual(partsOf(container, ".value-cell-number"), [
@@ -234,17 +220,13 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "0",
     ]);
     assert.deepEqual(numberColours(container, window), [
-      TEXT,
+      STRONG,
       DANGER,
       DANGER,
-      TEXT,
+      STRONG,
     ]);
-    assert.equal(
-      container.querySelector(".backpack-text").textContent,
-      "Plecak 0/15",
-    );
 
-    // Nature energy full, at its cap of 100: its number still in `text`, as at 0 and 90 (D-178).
+    // Nature energy full, at its cap of 100: its number still in `text-strong`, as at 0 and 90 (D-178).
     await show(
       withRun(base, {
         body: { temperature: 37, satiety: 100, health: 100 },
@@ -258,17 +240,17 @@ test("only the number below its threshold stands in danger, health below 35 incl
       "100",
     ]);
     assert.deepEqual(numberColours(container, window), [
-      TEXT,
-      TEXT,
-      TEXT,
-      TEXT,
+      STRONG,
+      STRONG,
+      STRONG,
+      STRONG,
     ]);
   });
 });
 
 // Catches a cell whose name and number run together or stand in another order, a bar over the
-// numbers or under the note, a scale in place of a bar or the other way round, a bar under the
-// backpack, and a cell of temperature, satiety, health or nature energy that is no button. The frame
+// numbers or under the note, a scale in place of a bar or the other way round, and a cell of
+// temperature, satiety, health or nature energy that is no button. The frame
 // and the aria-expanded of the health cell are cases of tests/view/shared-controls.test.mjs.
 test("each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; all four are buttons", async () => {
   // decision: D-337 "Each of the four values — temperature, satiety, health and nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar, while the backpack stays a line with no bar"
@@ -276,7 +258,7 @@ test("each cell holds its name and number on one line, the bar or the scale unde
   // decision: D-509 "The cells of temperature, satiety, health and nature energy are buttons of the kind of a cell of the body row (D-44)."
   // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row"
   // decision: D-178 "Its cell stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the number at its right, under them a white bar"
-  // decision: D-311 "The world holds, from the top, the scene, „Teraz” and „Potem”, the body row with a bar under each of its values"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const cells = cellsOf(container);
@@ -303,10 +285,6 @@ test("each cell holds its name and number on one line, the bar or the scale unde
       ),
       Array(4).fill(["value-cell-name", "value-cell-number"]),
     );
-    // The backpack is a line with no bar.
-    const backpack = container.querySelector(".backpack-text");
-    assert.equal(backpack.tagName, "P");
-    assert.equal(backpack.children.length, 0);
   });
 });
 

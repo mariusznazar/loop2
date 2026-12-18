@@ -928,7 +928,7 @@ test("no map run, nothing for Teraz and Potem to name", () => {
 });
 
 test("Teraz names the action under way with its rule, the minutes left and the minutes in all, as at the start of a map run", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
   assert.deepEqual(nowAndNext(started).now, {
     kind: "action",
@@ -949,7 +949,7 @@ test("Teraz names the action under way with its rule, the minutes left and the m
 });
 
 test("Teraz reads 3 of 5 minutes at game minute 12 of an action from 10 to 15, paused or not", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   const expected = {
     kind: "action",
     ruleId: 7,
@@ -962,7 +962,7 @@ test("Teraz reads 3 of 5 minutes at game minute 12 of an action from 10 to 15, p
 });
 
 test("an action picked in the minute the last one ended has all its minutes left, and one fewer a minute later", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action"
   // Explore takes 20 game minutes and reveals the tile, which turns the rule below it, wander, on.
   const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
   const picked = advanceMinutes(started, 20).state;
@@ -979,7 +979,7 @@ test("an action picked in the minute the last one ended has all its minutes left
 });
 
 test("Teraz names a wait without a rule or minutes, and Potem names no rule", () => {
-  // decision: D-334 "Under the scene of the screen of a map run the row „Teraz”"
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   const waiting = sentWith([
     group(1, ALWAYS, [rule(7, NEVER, act("explore"))]),
@@ -993,7 +993,7 @@ test("Teraz names a wait without a rule or minutes, and Potem names no rule", ()
 
 test("Teraz names the creature fought in every minute of an attack, the minute of the attack and the minute of the resolution included, though an ordinary action starts in the latter", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   let state = fighting(KICK_OR_WANDER);
   assert.equal(state.run.minute, 181, "precondition: the minute of the attack");
   for (let minute = 181; minute <= 185; minute += 1) {
@@ -1026,7 +1026,7 @@ test("Teraz names the creature fought in every minute of an attack, the minute o
 
 test("Teraz names the cause of a death of cold, of hunger and in combat", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
+  // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   assert.deepEqual(nowAndNext(diedOfCold()).now, {
     kind: "death",
     cause: "cold",
@@ -1059,7 +1059,7 @@ test("Teraz names the cause of a death of cold, of hunger and in combat", () => 
 
 test("a death after an encounter names its cause, not the fight", () => {
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "After a character's death it reads the cause of the death in the role `text`"
+  // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   const state = fighting(KICK_OR_WANDER);
   const resolved = advanceMinutes(state, 5).state;
   const later = {
@@ -1081,7 +1081,7 @@ test("a death after an encounter names its cause, not the fight", () => {
 test("Teraz names the completion with the text of the map, also while an action goes on and in a resolution minute", () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
   // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
-  // decision: D-334 "In the minutes of an attack it holds „Walczy z wilkiem” alone"
+  // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   const started = sentWith([group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])]);
   const completed = {
     ...started,
@@ -1142,7 +1142,7 @@ test("Teraz names the completion with the text of the map, also while an action 
 });
 
 test("Potem names the rule the pick takes when the action under way ends, which differs from the rule that wins now", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   // Explore takes 20 game minutes and reveals the tile, which turns the rule below it, wander, on: the
   // rule that wins now is explore, the rule the pick takes at minute 20 is wander.
   const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE, WANDER_RULE])]);
@@ -1169,7 +1169,7 @@ test("Potem names no rule where the pick at the end of the action finds none, wh
 });
 
 test("a change of the program during the action changes Potem at once, and Teraz stays with the rule that started", () => {
-  // decision: D-335 "Under „Teraz” the row „Potem” holds the word „Potem”, the icon and the action of the program rule that the game picks when the action under way ends"
+  // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
   const started = sentWith([group(1, ALWAYS, [EXPLORE_RULE])]);
   assert.deepEqual(nowAndNext(started).next, { kind: "none" }, "precondition");
   const edited = setProgram(
@@ -1501,4 +1501,15 @@ test("Teraz and Potem change nothing in the state they read", () => {
     nowAndNext(state);
     assert.deepEqual(state, before);
   }
+});
+
+// Breaks: a forecast run again for each reader of one state, which the screen's rows „Teraz” and „Potem”
+// and the plaques of the program, both reading one state, would pay for twice at every reading of the
+// clock; and a forecast kept past the state it was run on.
+test("Teraz and Potem of one state are run once, and the next state is run anew", () => {
+  const state = underWay();
+  assert.equal(nowAndNext(state), nowAndNext(state));
+  const later = advanceMinutes(state, 1).state;
+  assert.notEqual(nowAndNext(later), nowAndNext(state));
+  assert.deepEqual(nowAndNext(later), nowAndNext(structuredClone(later)));
 });
