@@ -91,21 +91,12 @@
 }
 
 /*
- * The phone layout of the screen of a map run (D-396, D-515, D-311, D-282): in a window narrower than
- * 1280 px one column, not three areas one under the other. The three areas and the world area inside
- * the first draw no box of their own (`display: contents`), so what each holds is an item of the one
- * column: the frame „Teraz / Potem”, the body row, the backpack with the gear and the drawing, the band of
- * a discovery, the bar of the tabs, the program, the chronicle and the table of revealed tiles. The
- * bar of the tabs, which sticks to the top of the window (`.tab-bar` in styles.css), has that column as
- * the box it sticks in, so it stays at the top of the window while the content of any tab scrolls
- * under it, which a bar inside the area of the program would do for the program alone. The areas
- * stay in the page, and a hidden one, which the window of the end of a map run hides, stays hidden: the
- * rule of `[hidden]` in styles.css is `!important`. It also undoes the two columns, the rows and the
- * stretch of the program above, and the scroll to the side of the table of revealed tiles: nothing in
- * the phone layout scrolls to the side, in a frame either, save a bar of tabs, so the table fits its
- * box (the rules of its rows are in styles.css) and the box has no scroll of its own. The items stand
- * in the order of the document but for the content of „Plecak”, whose rules (`order`) are at the end
- * of this file, with the cards the items draw.
+ * The phone layout of the screen of a map run (D-396, D-515, D-311, D-282): one column of items, so the
+ * three areas and the world area draw no box (`display: contents`). The column is the box the bar of
+ * the tabs sticks in, which keeps it at the top of the window while the content of any tab scrolls under
+ * it; a bar inside the area of the program would keep it for the program alone. Nothing here scrolls to
+ * the side, so the table of revealed tiles fits its box and has no scroll of its own. The order of the
+ * document stands but for „Plecak”, whose `order` rules are at the end of this file.
  */
 @media (width < 1280px) {
   .run-screen-areas {
@@ -437,15 +428,11 @@
 }
 
 /*
- * The header in the phone layout (D-515, D-396; the mock-up draws it in przejscie.html lines 150-162): three
- * lines. In the first, „← {imię postaci}” and the map's name with the clock at the right edge; in the
- * second, the bar of the solving condition across the whole width, the requirements as in the computer
- * layout, words over a bar, side by side, with no minimum width; in the third, „Pauza” or „Wznów”, the
- * switch of the pace and „⋯” at the right edge. Every control of the third holds the touch target of 48 px
- * with its frame inside it (styles.css), so with the gaps of `--space-xs` the three stand in one row of a
- * page area 360 px wide: 48 + 5 × 48 + 48 + 2 × 4 = 344 px, the 360 px less the 2 × 8 px of the page, where
- * the gap of the mock-up, 8 px, would make 352 px and break the row. The gap between the lines stays
- * `--space-s`. The rules stand after the ones of the computer layout they change and touch none of them.
+ * The header in the phone layout (D-515, D-396; przejscie.html lines 150-162): three lines, the clock at
+ * the right of the first, the bar of the solving condition across the second, „Pauza”, the switch of the
+ * pace and „⋯” in the third. Each control of the third holds the touch target of 48 px, so with gaps of
+ * `--space-xs` the row is 48 + 5 × 48 + 48 + 2 × 4 = 344 px, the page area of 360 px less the page's
+ * 2 × 8; the mock-up's gap of 8 px would make 352 px and break the row.
  */
 @media (width < 1280px) {
   .run-header {
@@ -904,18 +891,11 @@
 }
 
 /*
- * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a
- * control, a tap on it scrolls the program, so it is at least `--touch-target-min` high, and its text,
- * which the grid centres, stands in the middle of the room above the bar. „Teraz” keeps its one height,
- * now two lines of the text, the gap and the bar, or the touch target where that is more, and wraps a
- * longer text inside it instead of cutting it, so the player reads the whole rule that works now. The
- * number of the rule and the minutes do not shrink: the text at the right breaks at the separator
- * between them into two lines, each part whole, because on one line it would leave the action under
- * 50 px in a page area 360 px wide. The sentence of „Potem” wraps too: at the size of the
- * text of the phone layout the longest of them, „żadna reguła nie pasuje — postać stanie …”, no longer
- * fits one line, and the row, which has a minimum height and no fixed one, grows by the line. Both rows
- * hold the minimum whether they name a rule or not, so that a row which gains or loses its rule does not
- * move what is under it.
+ * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a control,
+ * so it holds the touch target, and it grows by the line instead of cutting its text: the number of the
+ * rule and the minutes break at their separator into two lines, since on one line they would leave the
+ * action under 50 px in a page area 360 px wide. Both rows hold the minimum whether they name a rule or
+ * not, so a row that gains or loses its rule moves nothing under it.
  */
 @media (width < 1280px) {
   .now-row {
@@ -1298,12 +1278,9 @@
 }
 
 /*
- * The place of the scene in the phone layout (D-396, D-349): it takes the side padding of the card of the
- * scene, `--space-m` there (the padding of a card of a dense place, `.card` and `.dense-place` in
- * styles.css), so the scene may reach the card's frame before its sides are cropped. In a page area 360 px wide the place is
- * 360 - 2 × 8 (the page) - 2 × 1 (the card's frame) = 342 px and holds the whole picture of 336 px,
- * 3 px to spare on each side: the creature that fights the mage at the berry bush, whose frame ends on
- * column 334 of 336, and the mage at the right edge, whose figure ends on column 319, stand whole.
+ * The place of the scene in the phone layout (D-396, D-349) takes the side padding of the card of the
+ * scene, so the scene may reach the card's frame before its sides are cropped: at a page area 360 px wide
+ * the place is 342 px and holds the whole picture of 336 px.
  */
 @media (width < 1280px) {
   .scene-place {
@@ -2428,30 +2405,15 @@
 }
 
 /*
- * The cards and the order of the one column of the phone layout (D-396, D-515, D-311, D-499, D-276;
- * styleguide rules "Section headings, group headings and cards" and "Two layouts and one threshold between
- * them"). The three areas and the world area draw no box in this layout (above), so the cards that framed
- * the program and the area with the tabs are drawn here by the items they held, each framed in `divider` on
- * `panel` with the radius and the padding of the cards of the screen, a dense place: the padding is its
- * `--dense-card-padding` and the gap of the column its `--dense-card-gap`, which `.dense-place` of the
- * column gives.
- *
- * - The frame „Teraz / Potem” is the card of the scene in both layouts, and the body row stands under it on
- *   the page with no card round it, as in the computer layout.
- * - The backpack with the gear and the drawing are two cards of their own already, one under the other, and
- *   stand under the bar of the tabs, as the content of „Plecak”: the tree keeps them in the world area, over
- *   the band and the bar, so `order` puts them after the bar, and the table of revealed tiles after them.
- *   The program, the chronicle and the two cards are never shown together, so each shows in the place the
- *   one of its tab has. The order of the document otherwise stands.
- * - The program, the chronicle, the table of revealed tiles and the band of a discovery are cards. The place
- *   of the program is the positioned box the window of a rule takes its width from (`program-panel.css`),
- *   and a stacking context of its own, so the window of a rule scrolling under the bar of the tabs goes under
- *   it, and not over it.
- * - The bar of the tabs stands on `panel` with the thin line of the shared bar under its tabs and no frame of its
- *   own, as the mock-up draws it (`przejscie.html` line 121), and stays at the top of the window (`.tab-bar` of
- *   styles.css): above the content that scrolls under it, which the stacking context of the program place
- *   and its later place in the document would otherwise put over it, and under a hint under the cells of the
- *   body row, which may lie over the band or the bar (D-482), as the hint is drawn before it in the document.
+ * The cards and the order of the one column of the phone layout (D-396, D-515, D-311, D-499, D-276). The
+ * areas draw no box in this layout, so the cards that framed the program and the area with the tabs
+ * are drawn by the items they held, each framed in `divider` on `panel` as the cards of a dense place.
+ * The tree keeps the backpack with the gear and the drawing in the world area, over the band and the
+ * bar, so `order` puts them after the bar as the content of „Plecak”. The place of the program is the
+ * box the window of a rule takes its width from and a stacking context of its own, so that window
+ * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
+ * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
+ * body row (D-482), which the document draws before it.
  */
 @media (width < 1280px) {
   .world-goods {

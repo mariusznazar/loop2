@@ -34,18 +34,13 @@
  * the player closed.
  *
  * The screen reads the layout of the page (page-layout.ts, D-396), which the page gives it; given none,
- * it stands in the computer layout. In the phone layout (D-515) the same tree stands: the header, told
- * the layout, puts „Restart” and „Zakończ” under „⋯”; the program's area holds, under the band of a
- * discovery, the bar of the tabs „Program”, „Kronika” and „Plecak”, the shared bar of tabs, over the
- * program panel's place; the area under the drawing draws no bar of its own; and the content of each
- * tab — the program panel, the chronicle, and the two parts under the body row with the table of
- * revealed tiles — stays in the page, `hidden` while its tab is not picked. Every part keeps its place
- * in the tree in both layouts, so a change of the width builds none of them anew, and the stylesheet
- * arranges the tree for each layout. The picks of both layouts are the chronicle memory's, which the
- * screen tells the layout in force, so each layout shows its own pick after a change of the width
+ * it stands in the computer layout. The same tree stands in both layouts (D-515): every part keeps its
+ * place in it, the content of a tab not picked is `hidden` and not left out, so a change of the width
+ * builds none of them anew, and the stylesheet arranges the tree for each layout. The picks of both
+ * layouts are the chronicle memory's, so each layout shows its own after a change of the width
  * (D-346). In the phone layout a click on „Teraz” or „Potem” that names a rule and „Zakończ” pick
- * „Program” first, so that the rule and the question stand in sight (D-515). Nothing runs when the
- * module is imported.
+ * „Program” first, so that the rule and the question stand in sight. Nothing runs when the module is
+ * imported.
  */
 import {
   useEffect,
