@@ -436,7 +436,13 @@
     width: auto;
   }
 
+  /*
+   * „⋯” stands at the right edge, and its open menu lies over the hint of the tutorial and the other
+   * parts of the screen drawn after the header in their layers (the hints stand at z-index 1 and 2 in
+   * the column), so the layer of the container is above them: z-index 3.
+   */
   .run-header .more-menu {
+    z-index: 3;
     margin-left: auto;
   }
 }
