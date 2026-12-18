@@ -10,12 +10,18 @@
  * layout it cuts a longer text, in the phone layout it wraps it inside that height. Nothing runs when
  * the module is imported.
  */
-import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
+import {
+  Fragment,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { nowAndNext } from "../sim/game.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
 import {
   NEXT_LABEL,
   NOW_LABEL,
+  PART_SEPARATOR,
   nowProgress,
   nowRows,
   type NextRow,
@@ -45,16 +51,35 @@ function RowParts({ row }: { row: NowRow | NextRow }) {
           {row.text}
         </span>
       </span>
-      {row.right === null ? null : (
-        <span className="now-right">{row.right}</span>
-      )}
+      {row.right === null ? null : <RightText text={row.right} />}
     </>
+  );
+}
+
+/**
+ * The text at the right of a row, each of its parts, the number of the rule and the minutes, in an
+ * element that does not break inside, so that a narrow row, the phone layout, breaks the text at the
+ * separator between them and keeps each part whole (the stylesheet). The text of the row stays the
+ * one string `nowRows` gives.
+ */
+function RightText({ text }: { text: string }) {
+  return (
+    <span className="now-right">
+      {text.split(PART_SEPARATOR).map((part, index) => (
+        <Fragment key={index}>
+          {index === 0 ? null : PART_SEPARATOR}
+          <span className="now-right-part">{part}</span>
+        </Fragment>
+      ))}
+    </span>
   );
 }
 
 /**
  * The progress bar of an action under way: a track with its fill, whose share of the track is the
  * `--progress` the stylesheet reads, from 0 to 1 (D-334). The minutes beside it say the same in words.
+ * The row keys it by the start minute of the action, as the scene keys the badge over the mage's head,
+ * so a new action's bar is a new element that starts empty and never runs back from the last fill.
  */
 function ActionBar({ progress }: { progress: number }) {
   return (
@@ -132,7 +157,7 @@ export function NowRows({
   if (run === null || lines === null) return null;
   const program = run.copy.program;
   const rows = nowRows(lines, program);
-  const progress = nowProgress(lines.now);
+  const progress = nowProgress(lines.now, state.realMsCarry);
   return (
     <>
       <RuleRow
@@ -143,7 +168,9 @@ export function NowRows({
       >
         <span className="now-label">{NOW_LABEL}</span>
         <RowParts row={rows.now} />
-        {progress === null ? null : <ActionBar progress={progress} />}
+        {progress === null ? null : (
+          <ActionBar key={run.current?.startMinute} progress={progress} />
+        )}
       </RuleRow>
       {underNow}
       <RuleRow

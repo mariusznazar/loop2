@@ -28,8 +28,8 @@ const DEATH_TEXTS: Record<DeathCause, string> = {
 export function deathText(cause: DeathCause): string {
   return DEATH_TEXTS[cause];
 }
-/** Between the parts at the right of a row. */
-const SEPARATOR = " · ";
+/** Between the parts at the right of a row; the row draws each part whole, so a narrow row breaks at it. */
+export const PART_SEPARATOR = " · ";
 
 /**
  * What the row „Teraz” draws: the file name of an icon of `assets/icons/` or null for none, the text,
@@ -64,7 +64,7 @@ function ruleLabel(program: Program, ruleId: RuleId): string | null {
 
 function joined(parts: (string | null)[]): string | null {
   const present = parts.filter((part): part is string => part !== null);
-  return present.length === 0 ? null : present.join(SEPARATOR);
+  return present.length === 0 ? null : present.join(PART_SEPARATOR);
 }
 
 function iconOf(action: Action): string {
@@ -137,11 +137,14 @@ export function nowRows(lines: NowAndNext, program: Program): NowRows {
 
 /**
  * The share the progress bar of „Teraz” fills, from 0 to 1: the game minutes of the action under way
- * that have passed of its minutes in all (D-334). Null for every line but an action, so a wait, a
- * fight, a death and a completion carry no bar. Pure.
+ * that have passed of its minutes in all, and the fraction of a minute that `carryMs`, the real time
+ * the clock has carried since the last whole minute (`realMsCarry` of the game state, 1000 for a
+ * minute), holds, so the bar fills as the bar over the mage's head does and the two bars of one action
+ * never part (D-334, D-320). Null for every line but an action, so a wait, a fight, a death and a
+ * completion carry no bar. Pure.
  */
-export function nowProgress(line: NowLine): number | null {
+export function nowProgress(line: NowLine, carryMs = 0): number | null {
   if (line.kind !== "action") return null;
-  const passed = line.minutes - line.minutesLeft;
+  const passed = line.minutes - line.minutesLeft + carryMs / 1000;
   return Math.min(1, Math.max(0, passed / line.minutes));
 }

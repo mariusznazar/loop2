@@ -615,32 +615,116 @@
 }
 
 /*
- * The rows „Teraz” and „Potem” under the scene (D-334, D-335). „Teraz” has a fixed height of one line,
- * a layout dimension (D-43), and cuts a longer text instead of wrapping it, so a change of its text
- * moves nothing below it (the phone layout wraps it inside its height, below). The text stands in `text`, in `positive` after a completion and in `warning`
- * for „Potem” with no winning rule; the label „Potem” and the text at the right stand in `text-label`,
- * as the number and the time of a rule's row do. The icon of the action takes the colour of the text
- * beside it (D-291).
+ * The frame „Teraz / Potem” (D-334, D-335, D-349, D-396): the scene and the two rows in one block, the
+ * first of the world, which is a card already (the card of `run-world`), with no title of its own and no
+ * second card inside it. It is a grid of three columns, the word, the action and the number of the rule
+ * with the minutes, with `--now-frame-row-gap` between its lines and `--space-m` between its columns.
+ * The place of the scene and each row span the three columns, and a row takes the frame's columns as its
+ * own (`subgrid`), so the action of „Potem” stands under that of „Teraz”. The place of the scene keeps
+ * what its own rules below say of its width, so the padding of the card narrows the rows and not the
+ * scene; the 4 px under it, with the gap, make the 10 px between the scene and „Teraz” that the
+ * mock-up draws. The rows stand in rows of the grid of their own, and the stack of hints under „Teraz”,
+ * which takes no height, stands in the row of „Teraz” at its bottom edge, so it takes no row and no
+ * gap, and „Potem” does not move when a hint comes or goes (D-482).
+ */
+.now-frame {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-m);
+  row-gap: var(--now-frame-row-gap);
+}
+
+.now-frame > * {
+  grid-column: 1 / -1;
+}
+
+.now-frame > .scene-place {
+  grid-row: 1;
+  margin-bottom: var(--space-xs);
+}
+
+.now-frame > .now-row,
+.now-frame > .hint-place {
+  grid-row: 2;
+}
+
+.now-frame > .hint-place {
+  align-self: end;
+}
+
+.now-frame > .next-row {
+  grid-row: 3;
+}
+
+/*
+ * The rows „Teraz” and „Potem” under the scene (D-334, D-335). „Teraz” has one height whatever it
+ * holds, a layout dimension (D-43): one line of the text and, under it, the room of its bar, which
+ * stays as a row of the row where the bar does not stand (a wait, a fight, the end), so a change of
+ * what it holds moves nothing below it. In the computer layout it cuts a longer text with an ellipsis,
+ * in the phone layout it wraps it inside its height, which holds two lines (below). The text stands in
+ * `text`, in `positive` after a completion and in `warning` for „Potem” with no winning rule; the text at
+ * the right, the number of the rule and the minutes, stands in `text-label` and shrinks no more than its
+ * words allow. The icon of the action takes the colour of the text beside it (D-291).
  */
 .now-row,
 .next-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: center;
-  column-gap: var(--space-s);
-  margin-top: var(--space-xs);
   overflow: hidden;
   white-space: nowrap;
 }
 
 .now-row {
-  height: 1lh;
+  grid-template-rows: minmax(0, 1fr) calc(var(--bar-width) * 2);
+  row-gap: var(--now-frame-row-gap);
+  height: calc(1lh + var(--now-frame-row-gap) + var(--bar-width) * 2);
+}
+
+/*
+ * The words „Teraz” and „Potem” (D-334, D-335): written plainly in the page and drawn in capitals with
+ * their letters apart, at the size and the weight the mock-up gives them; „Teraz” in `running`, the
+ * colour of the action that runs now, and „Potem” in `positive`, the colour of a rule that can start.
+ */
+.now-label,
+.next-label {
+  grid-column: 1;
+  font-size: var(--font-size-now-word);
+  font-weight: var(--font-weight-emphasis);
+  letter-spacing: var(--now-word-letter-spacing);
+  text-transform: uppercase;
+}
+
+.now-label {
+  color: var(--running);
+}
+
+.next-label {
+  color: var(--positive);
+}
+
+.now-right {
+  grid-column: 3;
+  color: var(--text-label);
+  white-space: nowrap;
+}
+
+.now-right-part {
+  white-space: nowrap;
+}
+
+/* A row with no number at the right gives its action the column of the number too. */
+.now-row:not(:has(.now-right)) > .now-main,
+.next-row:not(:has(.now-right)) > .now-main {
+  grid-column: 2 / -1;
 }
 
 /*
  * A row that names a rule of the copy has a tab stop and is a control (D-336): under the pointer it
  * stands on `highlight` with its text in `text`, as a control under the pointer does (D-40), and its
- * focus is the one :focus-visible rule of styles.css (D-47). The padding gives the background room round the
- * text, and the equal negative margin keeps the text where the rows without a rule have it.
+ * focus is the one :focus-visible rule of styles.css (D-47). The padding gives the background room round
+ * the text, and the equal negative margin keeps the text where the rows without a rule have it; the row's
+ * padding and margin are the same for both rows, so the columns they share stay aligned.
  */
 .now-row,
 .next-row {
@@ -659,15 +743,9 @@
   color: var(--text);
 }
 
-.next-label,
-.now-right {
-  flex: none;
-  color: var(--text-label);
-}
-
 .now-main {
+  grid-column: 2;
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   column-gap: var(--space-xs);
   min-width: 0;
@@ -689,25 +767,61 @@
 }
 
 /*
+ * The progress bar of „Teraz” (D-334): under the action and the minutes, in the room the row keeps
+ * for it, a track in `highlight` two widths of a bar thick with its ends rounded by one width, and
+ * its fill in `running` as long as the share the screen gives in `--progress`; the track clips the
+ * fill, so its ends are round too. It is thinner than the bar over the mage's head, which is three
+ * widths, as the mock-up draws them (D-513). Its growth is the bar over the head's (the motion rules
+ * below).
+ */
+.now-bar {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: block;
+  height: calc(var(--bar-width) * 2);
+  background: var(--highlight);
+  border-radius: var(--bar-width);
+  overflow: hidden;
+}
+
+.now-bar-fill {
+  display: block;
+  width: calc(var(--progress) * 100%);
+  height: 100%;
+  background: var(--running);
+}
+
+/*
  * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a
  * control, a tap on it scrolls the program, so it is at least `--touch-target-min` high, and its text,
- * which the flex row centres, stands in the middle of that height. Both rows hold the minimum whether
- * they name a rule or not, so that a row which gains or loses its rule does not move what is under it.
- * „Teraz” keeps its fixed height, now the minimum, and wraps a longer text inside it instead of cutting
- * it, so the player reads the whole rule that works now, as the minimum holds two lines of the text
- * and the row moves nothing below it; the rows are as wide as the world area, far over the minimum.
- * The sentence of „Potem” wraps too: at the size of the text of the phone layout the longest of them,
- * „żadna reguła nie pasuje — postać stanie …”, no longer fits one line, and the row, which has a
- * minimum height and no fixed one, grows by the line.
+ * which the grid centres, stands in the middle of the room above the bar. „Teraz” keeps its one height,
+ * now two lines of the text, the gap and the bar, or the touch target where that is more, and wraps a
+ * longer text inside it instead of cutting it, so the player reads the whole rule that works now. The
+ * number of the rule and the minutes do not shrink: the text at the right breaks at the separator
+ * between them into two lines, each part whole, because on one line it would leave the action under
+ * 50 px in a page area 360 px wide. The sentence of „Potem” wraps too: at the size of the
+ * text of the phone layout the longest of them, „żadna reguła nie pasuje — postać stanie …”, no longer
+ * fits one line, and the row, which has a minimum height and no fixed one, grows by the line. Both rows
+ * hold the minimum whether they name a rule or not, so that a row which gains or loses its rule does not
+ * move what is under it.
  */
 @media (width < 1280px) {
   .now-row {
-    height: var(--touch-target-min);
+    height: max(
+      var(--touch-target-min),
+      calc(2lh + var(--now-frame-row-gap) + var(--bar-width) * 2)
+    );
   }
 
   .now-row .now-text,
   .next-row .now-text {
     white-space: normal;
+  }
+
+  .now-right {
+    width: min-content;
+    white-space: normal;
+    text-align: right;
   }
 
   .next-row {
@@ -735,13 +849,12 @@
  * styles.css: the name at the left and the number at the right on one line, the bar under them and the
  * note under the bar, which says the minutes a need lasts, in `text-secondary`.
  *
- * The four cells stand in two pairs, temperature with satiety and health with nature energy. A cell is
- * never narrower than its parts laid out each on one line, the whole name and the number side by
- * side, so no text crosses its frame, and a pair never narrower than its two cells; where both pairs
- * do not fit side by side the second drops under the first and the row stands as two rows of two,
- * and where they fit, the four cells share the row evenly. No threshold of width decides it, so it
- * holds in both layouts, and the phone layout needs no rule of its own here: the touch target of the
- * four buttons is the one every `.button` holds there (D-396).
+ * The four cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
+ * apart inside a pair and between the pairs. The layout decides how the pairs stand, as the mock-up
+ * draws it (D-396): in the computer layout the two pairs side by side, so the four cells stand in one
+ * line and share it evenly, and in the phone layout the second pair under the first, so the four stand
+ * in two lines of two. The touch target of the four buttons in the phone layout is the one every
+ * `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -752,7 +865,6 @@
 
 .body-cells {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-s);
 }
 
@@ -764,7 +876,13 @@
 
 .body-cell-pair > * {
   flex: 1 1 0;
-  min-width: max-content;
+  min-width: 0;
+}
+
+@media (width < 1280px) {
+  .body-cells {
+    flex-direction: column;
+  }
 }
 
 /*
@@ -1242,17 +1360,18 @@
 }
 
 /*
- * The badge over the mage's head (D-320): a solid `panel` with the icon of the action drawn as the
- * mask of `.icon-mask` in `text-strong`, though no text stands beside it, and under it the bar of
- * the progress, the fill in `positive` on a track in `highlight`. It is no part of the mage's element,
- * which lies under the tint of the light that the badge must stay clear of: its own element, the badge's
- * carrier, has the mage's box and walks with it (the walk's rules below name both). It sits just above
- * the head, at the middle of the mage's frame. Its sizes are its own and do not follow the scale of the
- * scene, so it is as legible over the scene at its picture's size as over the scene at twice it (D-349).
- * The icon's side is a layout dimension that D-43 leaves out, chosen by viewing the scene at its larger
- * size: 32 px, about two thirds of the width of the mage's figure, 25 pixels of the picture drawn at
- * twice its size; the padding and the gap are steps of the spacing scale, and the bar's thickness is
- * `--bar-width` doubled, `calc(var(--bar-width) * 2)`, at either size of the scene.
+ * The badge over the mage's head (D-320): a solid `panel` with, side by side, the icon of the action
+ * drawn as the mask of `.icon-mask` in `text-strong`, the words of the action and its target in
+ * `text-strong`, and the bar of the progress, its fill in `positive` on a track in `highlight`. It is no
+ * part of the mage's element, which lies under the tint of the light that the badge must stay clear of:
+ * its own element, the badge's carrier, has the mage's box and walks with it (the walk's rules below name
+ * both). It sits just above the head, at the middle of the mage's frame; where that would cut it at an
+ * edge of the frame TypeScript moves it inward. Its sizes are its own and do not follow the scale of the
+ * scene, so it is as legible over the scene at its picture's size as over the scene at twice it (D-349):
+ * no rule of a narrower window sets any of them. The words are drawn at `--font-size-scene-badge`, the
+ * icon is one line of them high, the bar is a layout dimension of 40 px wide as the mock-up draws it, and
+ * the padding and the gap are steps of the spacing scale. The bar is three widths of a bar thick, one
+ * more than the bar of „Teraz” under the scene, with its ends rounded by half that (D-513).
  */
 .scene-badge {
   position: absolute;
@@ -1261,21 +1380,28 @@
   width: fit-content;
   margin-inline: auto;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  padding: var(--space-xs);
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
   background: var(--panel);
   color: var(--text-strong);
+  font-size: var(--font-size-scene-badge);
 }
 
-.scene-badge .icon-mask {
-  height: 32px;
+.scene-badge-words {
+  font-size: var(--font-size-scene-badge);
+  color: var(--text-strong);
+  white-space: nowrap;
 }
 
 .scene-badge-bar {
+  flex: none;
   display: block;
-  height: calc(var(--bar-width) * 2);
+  width: 40px;
+  height: calc(var(--bar-width) * 3);
   background: var(--highlight);
+  border-radius: calc(var(--bar-width) * 1.5);
+  overflow: hidden;
 }
 
 .scene-badge-fill {
@@ -1810,7 +1936,10 @@
  *   sheet. Each walk starts on a new element, so its animations start with it.
  * - The bar's fill follows each reading of the clock over the reading's interval, the 200 ms of
  *   `TICK_MS` in src/browser/view/clock.ts, while the scene goes on; a new action's bar is a new
- *   element and starts empty, so it never runs back from the last action's fill.
+ *   element and starts empty, so it never runs back from the last action's fill. The bar of „Teraz”
+ *   under the scene follows the readings by the same rule, in the world area whose scene goes on, so
+ *   the two bars of one action, which stand on the screen together, never part (D-334, D-320); under
+ *   the setting for reduced motion both jump at each reading.
  * - A loss of the streak while the map run goes on takes the tint of the light back to the cool one
  *   over 2 s (D-316; the source of the 2 s is named at the tint's rules): the layer's element is a new
  *   one that starts at the tint it showed, `--tint-start`, and ends at its own `--tint`, linear. It is
@@ -1979,12 +2108,14 @@
     animation-timing-function: steps(var(--rise));
   }
 
-  .scene[data-standing="going"] .scene-badge-fill {
+  .scene[data-standing="going"] .scene-badge-fill,
+  .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
     transition: width 200ms linear;
   }
 
   @starting-style {
-    .scene[data-standing="going"] .scene-badge-fill {
+    .scene[data-standing="going"] .scene-badge-fill,
+    .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
       width: 0;
     }
   }
