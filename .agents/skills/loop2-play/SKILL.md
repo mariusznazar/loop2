@@ -142,7 +142,8 @@ anywhere; after a tap on a button read the page with `eval` or `snapshot`.
 plain `tap` on its polygon waits until it times out, since the icon at the middle of the tile
 intercepts the touch. Force the tap: the touch then reaches the icon, and the drawing finds the
 tile by its `data-tile` ancestor, as it does for a finger. Only a revealed tile marks its row, and
-the row is in the table under the tab „Teren”, so pick that tab first (D-19, D-311):
+the row is in the table under the tab „Teren”, in the phone layout under „Plecak”, so pick that
+tab first (D-19, D-311, D-515):
 
 ```sh
 playwright-cli --raw run-code "async (page) => { await page.locator('.terrain-drawing [data-tile=\"1,0\"] polygon').tap({ force: true }); }"
@@ -338,9 +339,9 @@ fi
 
 The chronicle stands on the screen of a manual map run; „Wróć do przejścia” in the bar leads there
 with no reload. The list draws the newest entries and more at each scroll near its end, so this
-picks the tab „Kronika” and the filter „Wszystko” and scrolls until no entry is added. It does so
-also under the end-of-run window, which „✕” cannot close after an error. A page with no chronicle,
-as in an earning loop, says so in the file.
+picks the tab „Kronika”, by its name before its counter, and the filter „Wszystko” and scrolls
+until no entry is added. It does so also under the end-of-run window, which „✕” cannot close after
+an error. A page with no chronicle, as in an earning loop, says so in the file.
 
 ```sh
 cat > .playwright-cli/chronicle.js <<'EOF'
@@ -350,7 +351,7 @@ async (page) =>
       new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
     const press = async (text) => {
       [...document.querySelectorAll("button")]
-        .find((button) => button.textContent === text)
+        .find((button) => button.firstChild?.textContent === text)
         ?.click();
       await painted();
     };
