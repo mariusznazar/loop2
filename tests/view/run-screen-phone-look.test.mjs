@@ -7,6 +7,7 @@
 // scrolls, and the overlaps of its layers are the walk's (D-87, D-88; styleguide rule "A change is checked
 // in both layouts"). Every comparison is of plain data or of a handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { declared } from "./stylesheet-rules.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import {
@@ -78,36 +79,6 @@ async function drawn({ window, document, root }, width) {
   root.append(screen.element);
   await inAct(() => screen.update(state, state.run, []));
   return screen.element;
-}
-
-/**
- * The rules of the game's stylesheet that hold under `media`, in the order the cascade reads them:
- * those outside any `@media` of a feature (null), or those outside it followed by those inside the
- * block `media` names, which come later in the sheet and so override.
- */
-function rulesUnder(document, media) {
-  const held = [];
-  const inside = [];
-  for (const rule of document.styleSheets[0].cssRules) {
-    if (rule.selectorText !== undefined) held.push(rule);
-    else if (rule.media?.mediaText === media) inside.push(...rule.cssRules);
-  }
-  return media === null ? held : [...held, ...inside];
-}
-
-/**
- * The value the last rule that matches `element` and declares `property` gives it under `media`, with
- * its white space collapsed, or null where no rule does.
- */
-function declared(element, property, media = null) {
-  let value = null;
-  for (const rule of rulesUnder(element.ownerDocument, media)) {
-    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
-      continue;
-    const text = rule.style.getPropertyValue(property);
-    if (text !== "") value = text.replace(/\s+/g, " ").trim();
-  }
-  return value;
 }
 
 /** Whether an element and every ancestor up to the page's body are shown. */
