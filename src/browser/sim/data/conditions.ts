@@ -12,6 +12,10 @@ export type ConditionDef = {
   section: ConditionSectionId;
   /** Its place in that section, counted up from 1; the pick sets the section's conditions by it. */
   place: number;
+  /** The group of the pick the condition stands in; a new condition names one. */
+  group: ConditionGroupId;
+  /** What the condition points at, read through `conditionTarget` in action-targets.ts. */
+  target: ConditionTarget;
   unit?: string;
   /**
    * Present only for a condition that takes a number: the number a new condition starts with,
@@ -44,6 +48,25 @@ export const CONDITION_SECTIONS = [
 
 export type ConditionSectionId = (typeof CONDITION_SECTIONS)[number];
 
+/**
+ * The groups the program editor's pick sets the conditions in, in the order it shows them (D-290);
+ * a line of the pick parts them by name, not by a section.
+ */
+export const CONDITION_GROUPS = {
+  body: { label: "Ciało" },
+  backpack: { label: "Plecak" },
+  terrain: { label: "Teren" },
+  other: { label: "Inne" },
+} as const satisfies Record<string, { label: string }>;
+
+export type ConditionGroupId = keyof typeof CONDITION_GROUPS;
+
+/**
+ * What a condition points at: a resource of the map, an item of the backpack, a place of the gear
+ * the player picks, or nothing.
+ */
+export type ConditionTarget = "resource" | "item" | "gear" | "none";
+
 export type ConnectiveDef = {
   /** The label of its half of the switch of a list of conditions. */
   label: string;
@@ -70,12 +93,16 @@ export type ConnectiveId = keyof typeof CONNECTIVES;
 export const CONDITIONS = {
   always: {
     label: "Zawsze",
+    group: "other",
+    target: "none",
     description: "Spełniony zawsze.",
     section: "start",
     place: 1,
   },
   hereBelow: {
     label: "Tu leży mniej niż",
+    group: "terrain",
+    target: "resource",
     description:
       "Spełniony, gdy na kafelku postaci leży mniej sztuk zasobu, niż podano.",
     section: "world",
@@ -89,6 +116,8 @@ export const CONDITIONS = {
   },
   temperatureBelow: {
     label: "Temperatura poniżej",
+    group: "body",
+    target: "none",
     description: "Spełniony, gdy ciało postaci jest chłodniejsze, niż podano.",
     section: "body",
     place: 1,
@@ -101,6 +130,8 @@ export const CONDITIONS = {
   },
   satietyBelow: {
     label: "Sytość poniżej",
+    group: "body",
+    target: "none",
     description: "Spełniony, gdy sytość postaci spadła poniżej podanej.",
     section: "body",
     place: 2,
@@ -113,6 +144,8 @@ export const CONDITIONS = {
   },
   natureEnergyBelow: {
     label: "Energia natury poniżej",
+    group: "body",
+    target: "none",
     description: "Spełniony, gdy postać ma mniej energii natury, niż podano.",
     section: "body",
     place: 4,
@@ -125,6 +158,8 @@ export const CONDITIONS = {
   },
   itemBelow: {
     label: "Zapas poniżej",
+    group: "backpack",
+    target: "item",
     description:
       "Spełniony, gdy w plecaku jest mniej sztuk przedmiotu, niż podano.",
     section: "world",
@@ -139,6 +174,8 @@ export const CONDITIONS = {
   },
   itemAtLeast: {
     label: "Mam co najmniej",
+    group: "backpack",
+    target: "item",
     description:
       "Spełniony, gdy w plecaku jest co najmniej tyle sztuk przedmiotu, ile podano.",
     section: "world",
@@ -153,6 +190,8 @@ export const CONDITIONS = {
   },
   campfireLeftBelow: {
     label: "Zostało mniej niż — ognisko",
+    group: "terrain",
+    target: "none",
     description:
       "Spełniony, gdy najbliższemu ognisku zostało mniej minut palenia, niż podano.",
     section: "world",
@@ -166,6 +205,8 @@ export const CONDITIONS = {
   },
   healthBelow: {
     label: "Zdrowie poniżej",
+    group: "body",
+    target: "none",
     description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
     section: "body",
     place: 3,
@@ -178,6 +219,8 @@ export const CONDITIONS = {
   },
   opponentHealthBelow: {
     label: "Przeciwnik ma poniżej",
+    group: "other",
+    target: "none",
     description:
       "Spełniony w walce, gdy stworzenie ma mniej zdrowia, niż podano.",
     section: "opponent",
@@ -191,6 +234,8 @@ export const CONDITIONS = {
   },
   awayFromCampfire: {
     label: "Z dala od — ognisko",
+    group: "terrain",
+    target: "none",
     description: "Spełniony, gdy na kafelku postaci nie stoi ognisko.",
     section: "world",
     place: 5,
@@ -198,6 +243,8 @@ export const CONDITIONS = {
   },
   emptyPlace: {
     label: "Puste",
+    group: "body",
+    target: "gear",
     description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
     section: "body",
     place: 5,

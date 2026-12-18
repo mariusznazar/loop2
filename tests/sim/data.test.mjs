@@ -683,6 +683,7 @@ test("actions carry their labels, status texts and the fixed explore duration", 
   });
   assert.deepEqual(withoutDescription(ACTIONS.walkTo), {
     label: "Idź",
+    question: "Dokąd iść?",
     group: "move",
     status: "Idzie po",
     minutes: null,
@@ -693,7 +694,7 @@ test("actions carry their labels, status texts and the fixed explore duration", 
 });
 
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
-  // decision: D-290 "„Wyrzuć” stands in the group Zbieranie, after „Obchód”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute"
   // decision: D-363 "„Wyrzuć” with an item as the target is an action whose price its target gives too"
@@ -724,6 +725,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   assert.deepEqual(withoutDescription(ACTIONS.strike), {
     label: "Uderz",
+    question: "Czym uderzyć?",
     group: "foodAndCombat",
     status: "Uderza",
     minutes: null,
@@ -802,11 +804,11 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
   });
 });
 
-// D-290: the group of each action and the section and place of each condition in the pick of the
-// rule panel, written out in the order the pick shows them.
-test("each action names its group and each condition its section and place in the pick", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
-  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line"
+// D-290: the group of each action and the group of each condition in the pick of the rule panel,
+// written out in the order the pick shows them.
+test("each action names its group and each condition its group in the pick", () => {
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
     [
@@ -839,25 +841,22 @@ test("each action names its group and each condition its section and place in th
     ],
   );
   const written = {
-    always: ["start", 1],
-    temperatureBelow: ["body", 1],
-    satietyBelow: ["body", 2],
-    healthBelow: ["body", 3],
-    natureEnergyBelow: ["body", 4],
-    itemBelow: ["world", 1],
-    itemAtLeast: ["world", 2],
-    hereBelow: ["world", 3],
-    campfireLeftBelow: ["world", 4],
-    awayFromCampfire: ["world", 5],
-    emptyPlace: ["body", 5],
-    opponentHealthBelow: ["opponent", 1],
+    always: "other",
+    temperatureBelow: "body",
+    satietyBelow: "body",
+    healthBelow: "body",
+    natureEnergyBelow: "body",
+    itemBelow: "backpack",
+    itemAtLeast: "backpack",
+    hereBelow: "terrain",
+    campfireLeftBelow: "terrain",
+    awayFromCampfire: "terrain",
+    emptyPlace: "body",
+    opponentHealthBelow: "other",
   };
   assert.deepEqual(
     Object.fromEntries(
-      Object.entries(CONDITIONS).map(([id, def]) => [
-        id,
-        [def.section, def.place],
-      ]),
+      Object.entries(CONDITIONS).map(([id, def]) => [id, def.group]),
     ),
     written,
   );
@@ -869,6 +868,8 @@ test("conditions carry labels and the value range of hereBelow", () => {
   assert.equal(CONDITIONS.always.label, "Zawsze");
   assert.deepEqual(withoutDescription(CONDITIONS.hereBelow), {
     label: "Tu leży mniej niż",
+    group: "terrain",
+    target: "resource",
     section: "world",
     place: 3,
     revealedBy: { kind: "explored" },
@@ -914,6 +915,8 @@ test("health conditions use the approved thresholds and are revealed by an attac
   // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   assert.deepEqual(withoutDescription(CONDITIONS.healthBelow), {
     label: "Zdrowie poniżej",
+    group: "body",
+    target: "none",
     section: "body",
     place: 3,
     revealedBy: { kind: "attacked", creature: "wolf" },
@@ -925,6 +928,8 @@ test("health conditions use the approved thresholds and are revealed by an attac
   });
   assert.deepEqual(withoutDescription(CONDITIONS.opponentHealthBelow), {
     label: "Przeciwnik ma poniżej",
+    group: "other",
+    target: "none",
     section: "opponent",
     place: 1,
     revealedBy: { kind: "attacked", creature: "wolf" },

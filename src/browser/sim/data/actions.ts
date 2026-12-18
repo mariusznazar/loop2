@@ -45,6 +45,11 @@ export type ActionDef = {
    */
   itemTargets?: { property: TargetProperty };
   /**
+   * Present for an action that takes a target, an item or a resource: the question step 2 of the pick
+   * puts above its cells, such as „Co zebrać?”. Absent for an action that takes no target.
+   */
+  question?: string;
+  /**
    * The event that reveals the action to the player; absent for an action the Understanding holds
    * from the start of a new game.
    */
@@ -138,6 +143,7 @@ export const ACTIONS = {
   },
   walkTo: {
     label: "Idź",
+    question: "Dokąd iść?",
     group: "move",
     status: "Idzie po",
     minutes: null,
@@ -159,6 +165,7 @@ export const ACTIONS = {
   },
   gather: {
     label: "Zbierz",
+    question: "Co zebrać?",
     group: "gather",
     status: "Zbiera",
     minutes: 10,
@@ -170,6 +177,7 @@ export const ACTIONS = {
   },
   patrol: {
     label: "Obchód",
+    question: "Co zebrać obchodem?",
     group: "gather",
     status: "Robi obchód po",
     minutes: 40,
@@ -183,6 +191,7 @@ export const ACTIONS = {
   // piece of its target out of the backpack, which is lost (D-484).
   drop: {
     label: "Wyrzuć",
+    question: "Co wyrzucić?",
     group: "gather",
     status: "Wyrzuca",
     minutes: 1,
@@ -218,6 +227,7 @@ export const ACTIONS = {
   // „Zapal” takes the targets of the items that can be lit, and uses up a piece of its target.
   lightItem: {
     label: "Zapal",
+    question: "Co zapalić?",
     group: "fire",
     status: "Zapala",
     minutes: 5,
@@ -232,6 +242,7 @@ export const ACTIONS = {
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
     label: "Zasil",
+    question: "Czym zasilić?",
     group: "fire",
     status: "Zasila",
     minutes: 5,
@@ -246,6 +257,7 @@ export const ACTIONS = {
   // minutes from the food row of that target (D-387).
   eat: {
     label: "Zjedz",
+    question: "Co zjeść?",
     group: "foodAndCombat",
     status: "Je",
     minutes: { fromTarget: "food" },
@@ -258,6 +270,7 @@ export const ACTIONS = {
   // „Opatrz” takes the targets of the items that hold a healing property and its own minutes.
   tend: {
     label: "Opatrz",
+    question: "Czym opatrzyć?",
     group: "foodAndCombat",
     status: "Opatruje",
     minutes: 10,
@@ -272,6 +285,7 @@ export const ACTIONS = {
   // with the piece of its target that the main hand holds, for the damage that property gives.
   strike: {
     label: "Uderz",
+    question: "Czym uderzyć?",
     group: "foodAndCombat",
     status: "Uderza",
     minutes: null,
@@ -347,6 +361,7 @@ export const ACTIONS = {
   // turn of combat uses up a piece of its target from a pocket of the belt.
   pressure: {
     label: "Ucisk",
+    question: "Czym ucisnąć ranę?",
     group: "foodAndCombat",
     status: "Uciska ranę",
     minutes: null,
@@ -361,6 +376,7 @@ export const ACTIONS = {
   // „Załóż” takes the targets of the items whose row names a place of the gear, and uses nothing up.
   equip: {
     label: "Załóż",
+    question: "Co założyć?",
     group: "foodAndCombat",
     status: "Zakłada",
     minutes: 1,
@@ -376,6 +392,7 @@ export const ACTIONS = {
   // is revealed by the first piece of an item a recipe uses to enter the backpack.
   craft: {
     label: "Wytwórz",
+    question: "Co wytworzyć?",
     group: "crafting",
     status: "Wytwarza",
     minutes: { fromTarget: "recipe" },
@@ -389,6 +406,7 @@ export const ACTIONS = {
   // back the blows that mark names, using up the piece it names (D-145).
   repair: {
     label: "Napraw",
+    question: "Co naprawić?",
     group: "crafting",
     status: "Naprawia",
     minutes: 10,
@@ -414,6 +432,7 @@ export const ACTIONS = {
   },
   sense: {
     label: "Wyczuj",
+    question: "Co wyczuć?",
     group: "spells",
     status: "Wyczuwa",
     minutes: 5,
@@ -426,6 +445,7 @@ export const ACTIONS = {
   },
   renew: {
     label: "Odnów",
+    question: "Co odnowić?",
     group: "spells",
     status: "Odnawia",
     minutes: 10,

@@ -142,6 +142,8 @@ test("the data row of „Mam co najmniej” takes the place after „Zapas poni�
   assert.equal(description, DESCRIPTION_SENTENCE);
   assert.deepEqual(row, {
     label: "Mam co najmniej",
+    group: "backpack",
+    target: "item",
     section: "world",
     place: 2,
     revealedBy: { kind: "ingredientCollected" },
