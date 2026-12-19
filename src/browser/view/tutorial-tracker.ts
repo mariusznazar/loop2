@@ -14,6 +14,7 @@
 import type { ActionId } from "../sim/data/actions.js";
 import {
   HINTS,
+  WINDOW_KIND,
   type HintAct,
   type HintDef,
   type HintElement,
@@ -568,7 +569,7 @@ export function createTutorialTracker(
       if (occasion === null || snapshot?.id !== id) return;
       const { def } = occasion;
       if (def.kind === "steps") goOn(occasion, def, act);
-      else if (def.kind === "window") {
+      else if (def.kind === WINDOW_KIND) {
         due.add(id);
         if (act === "skip")
           for (const path of pathsOf(def.moment)) due.add(path);

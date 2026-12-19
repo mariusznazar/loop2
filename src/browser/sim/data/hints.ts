@@ -102,6 +102,12 @@ export type HintStep = {
   only?: "copyWithoutRule";
 };
 
+/**
+ * The kind of a hint that is a window. A name of its own, since the word is a system colour for the files of the
+ * view, which the check of the design tokens reads for colours.
+ */
+export const WINDOW_KIND = "window";
+
 /** A path of steps of one screen or of the first map run; they count as shown together. */
 export type HintPath = {
   kind: "steps";

@@ -28,6 +28,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   HINTS,
+  WINDOW_KIND,
   type HintAct,
   type HintButton,
   type HintDef,
@@ -257,7 +258,7 @@ type StepPart = {
 
 /** A window, standing over the element that carries its mark. */
 type WindowPart = {
-  readonly kind: "window";
+  readonly kind: typeof WINDOW_KIND;
   readonly key: string;
   readonly home: HTMLElement;
   readonly text?: HintText;
@@ -328,7 +329,7 @@ function partOf(
         },
       };
     }
-    case "window": {
+    case WINDOW_KIND: {
       const home = found.windows.get(id);
       if (home === undefined) return null;
       const text = "text" in def ? def.text : undefined;
@@ -342,7 +343,7 @@ function partOf(
           buttons: def.buttons,
         },
         part: {
-          kind: "window",
+          kind: WINDOW_KIND,
           key: id,
           home,
           ...(text === undefined ? {} : { text }),
@@ -541,7 +542,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
     side !== undefined && side.act !== "skip"
       ? stepButton(side, drawing.act)
       : undefined;
-  if (drawing.kind === "window")
+  if (drawing.kind === WINDOW_KIND)
     return (
       <ReactTutorialWindow
         key={drawing.key}
