@@ -45,13 +45,6 @@ export type StandingHint = {
 
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */
 export type TutorialFacts = {
-  /**
-   * The screen of a first visit whose visit goes on and at which its steps can stand (D-520), as a
-   * reporter that knows it says so; null otherwise. The visits of the game's screens need no report:
-   * the registry of the screens tells the tracker of each change of screen (`moved`), and the
-   * tracker reads from it and from the game state when the steps of a visit can stand.
-   */
-  readonly visit: HintScreen | null;
   /** An entry to the screen Postać on which the tab „Umiejętności” stands goes on (D-523). */
   readonly skillsEntry: boolean;
   /** An editing of a program rule or of a rule group in which a bracket stands is open (D-524). */
@@ -161,7 +154,6 @@ const ENTRY_MOMENTS: ReadonlySet<HintMoment["kind"]> = new Set([
 ]);
 
 const NO_FACTS: TutorialFacts = {
-  visit: null,
   skillsEntry: false,
   bracketEditing: false,
   pickedAction: null,
@@ -254,17 +246,26 @@ function visitLets(
 }
 
 /**
- * Whether the state the game is built from holds a first map run whose steps a reload left in their
- * middle: a map run goes on, its window counts as shown and its steps do not. Nothing else leaves them
- * so, since the steps keep everything out of reach and the map run paused until their last step, so
- * they stand again, from step 1, while that map run goes on.
+ * Whether the state the game is built from holds a first map run whose window or steps a reload left
+ * standing: a map run goes on and its steps do not count as shown, while its window does, or while
+ * the map run stands paused at its first game minute. Nothing else leaves them so, since the window
+ * and the steps keep everything out of reach and the map run paused until their last step, so the
+ * steps stand again from step 1, after the window where it does not count, while that map run goes
+ * on. A map run during which the hints were brought back is taken only where it still stands paused
+ * at its first game minute, which a first map run alone does unless the player paused at once.
  */
 function leftByReload(state: GameState): boolean {
   const { shown } = state.hints;
+  if (
+    state.run === null ||
+    !mapRunGoesOn(state) ||
+    shown.includes("firstRunSteps")
+  )
+    return false;
+  // A reload under the window, which counts at its button, leaves neither counted: the map run then
+  // still stands paused at its first game minute, as the first map run begins (D-519).
   return (
-    mapRunGoesOn(state) &&
-    shown.includes("firstRunWindow") &&
-    !shown.includes("firstRunSteps")
+    shown.includes("firstRunWindow") || (state.paused && state.run.minute === 0)
   );
 }
 
@@ -297,9 +298,11 @@ function momentLasts(
   if (held !== null) return held;
   switch (moment.kind) {
     case "visit":
-      return (
-        facts.visit === moment.screen ||
-        visitLets(moment.screen, place, state, memory.begun.has(occasion.key))
+      return visitLets(
+        moment.screen,
+        place,
+        state,
+        memory.begun.has(occasion.key),
       );
     case "skillsTab":
       return facts.skillsEntry;

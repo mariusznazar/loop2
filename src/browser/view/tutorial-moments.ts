@@ -5,7 +5,8 @@
  * them is a moment of a manual map run that has not ended, so none holds on the screen of an ended one.
  * The moments of the visits, of the first map run, of the entry to Postać with the tab „Umiejętności”
  * and of a bracket in an editing are not the game state's: the tracker (`tutorial-tracker.ts`) takes
- * them from the store and from what the screens report. Pure; nothing runs when the module is imported.
+ * the visits from the registry of the screens, the first map run from the store, and the entry and the
+ * editing from what the screens report. Pure; nothing runs when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
