@@ -1,1 +1,0 @@
-programs 360 x 740 false ["button.button \"Zwiń grupę\" content 43 > box 38","button.button \"Zwiń grupę\" content 43 > box 38","button.button \"Zwiń grupę\" content 43 > box 38"] [] ["button.button \"Plan wyprawy: pusty\" 40 x 40","button.button \"Zwiń grupę\" 40 x 40","button.button \"Zwiń grupę\" 40 x 40","button.button \"Zwiń grupę\" 40 x 40"]

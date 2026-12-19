@@ -1,1 +1,0 @@
-"{\n \"start\": \"3:1,2,3,5 | 1: | 2:4\",\n \"boxes\": {\n  \"r\": 535,\n  \"t\": -126\n },\n \"during\": {\n  \"scrollY\": 991,\n  \"lift\": -108,\n  \"line\": 183,\n  \"labelOnTop\": false\n },\n \"scrollMoved\": -256,\n \"after\": \"3:4,1,2,3,5 | 1: | 2:\",\n \"editing\": false\n}"
