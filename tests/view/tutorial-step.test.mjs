@@ -17,6 +17,7 @@ import {
   standingScroll,
   stepPlace,
 } from "../../dist/browser/view/controls/react-tutorial-step.js";
+import { createMenuBar } from "../../dist/browser/view/menu-bar.js";
 
 // --- the place of the frame, from rectangles ------------------------------------------------------
 
@@ -130,10 +131,11 @@ test("in the phone layout a frame with no room under its element sticks to the b
 // Catches a frame laid on the menu bar or the row of warnings under it where the element stands near the top of the
 // page and no room under it is left in the window.
 test("a frame that would lie on the header of the page stands under its element, out of the window, rather than on the header", () => {
-  // Under: 600 + 12 + 150 = 762 > 720; above: 230 - 12 - 150 = 68, on the header down to 100.
+  // Under: 600 + 12 + 150 = 762 > 720; above: 230 - 12 - 150 = 68, on the header down to 100; no room at either side
+  // (1100 + 12 + 380 > 1272, 100 - 12 - 380 < 8).
   assert.deepEqual(
     stepPlace({
-      element: { left: 100, top: 230, right: 500, bottom: 600 },
+      element: { left: 100, top: 230, right: 1100, bottom: 600 },
       size: FRAME,
       area: COMPUTER_AREA,
       keepClear: [{ left: 0, top: 0, right: 1280, bottom: 100 }],
@@ -146,10 +148,10 @@ test("a frame that would lie on the header of the page stands under its element,
 // Catches a frame set above its element across the top edge of the window, where it stands in the window under
 // the element no better, rather than under it, where it moves with the element into sight.
 test("a frame that would cross the top edge of the window above its element stands under it, out of the window", () => {
-  // Under: 650 + 12 + 150 = 812 > 720; above: 50 - 12 - 150 = -112.
+  // Under: 650 + 12 + 150 = 812 > 720; above: 50 - 12 - 150 = -112; no room at either side.
   assert.deepEqual(
     stepPlace({
-      element: { left: 100, top: 50, right: 500, bottom: 650 },
+      element: { left: 100, top: 50, right: 1100, bottom: 650 },
       size: FRAME,
       area: COMPUTER_AREA,
       keepClear: [],
@@ -732,9 +734,9 @@ test("the frame keeps off the header of the page, which holds the menu bar and t
     document.body.prepend(header);
     measured(header, { left: 0, top: 0, right: 1400, bottom: 100 });
     await drawStep(document, {
-      rect: { left: 100, top: 230, right: 500, bottom: 600 },
+      rect: { left: 100, top: 230, right: 1100, bottom: 600 },
     });
-    // Above would be 68, on the header; under is 612, out of the window.
+    // Above would be 68, on the header, and neither side has room; under is 612, out of the window.
     assert.equal(frameOf(document).style.top, "612px");
   });
 });
@@ -816,6 +818,79 @@ test("a step of a later moment scrolls the page only where its element stands wh
     await scrollsAt({ left: 200, top: 900, right: 600, bottom: 980 }),
     [{ top: 180 }],
   );
+});
+
+// Catches a step of a later moment whose element stands partly in the window while its frame has no place in it, left
+// so that the player has to scroll to find „Rozumiem”.
+test("a step of a later moment whose frame has no place in the window as the page stands scrolls the least that brings it in", async () => {
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800, scrollY: 300 });
+    pageHeight(window, 3000);
+    frameSize(window, FRAME);
+    const scrolls = recordScrolls(window);
+    // The element across the window from 150 to 900, its bottom 100 px under the window: under it the frame would
+    // stand from 912, above it from 150 - 12 - 150 = -12, and neither side has room. A scroll 12 px up stands the frame
+    // above the element from 0; under it the frame would need 262 px down (900 - 262 + 12 + 150 = 800).
+    await drawStep(document, {
+      rect: { left: 8, top: 150, right: 1392, bottom: 900 },
+      props: { later: true },
+    });
+    assert.deepEqual(scrolls, [{ top: 288 }]);
+  });
+});
+
+// Catches a step of a later moment whose frame lies on the open menu „Konto”, or whose dimming lies over that menu, so
+// that „Wyloguj” no longer answers a click while the step stands (fix after „Pokaż podpowiedzi od nowa”, D-528).
+test("a step of a later moment keeps its frame off the open menu „Konto”, which stands over the dimming", async () => {
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1280, height: 720 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const header = document.createElement("header");
+    document.body.prepend(header);
+    measured(header, { left: 0, top: 0, right: 1280, bottom: 60 });
+    await inAct(() => {
+      const bar = createMenuBar({
+        client: { sendConfirmationMessage: () => new Promise(() => {}) },
+        onLogout() {},
+        onRestoreHints() {},
+        props: {
+          account: {
+            id: "a1",
+            email: "ala@example.test",
+            emailConfirmed: true,
+          },
+          screen: { kind: "headquarters" },
+          returnEntry: null,
+          registrationMessage: null,
+          logout: { waiting: false, sentence: null, unavailable: false },
+        },
+      });
+      header.append(bar.element);
+    });
+    const account = [...header.querySelectorAll("button")];
+    await press(account.find((button) => button.textContent === "Konto"));
+    const menu = header.querySelector(".account-menu-block");
+    // The open menu hangs under the header, from 60 to 300, across 800 to 1100.
+    measured(menu, { left: 800, top: 60, right: 1100, bottom: 300 });
+    // Under the element the frame would stand from 152, across 892 to 1272, on the menu; above it from -62, on the
+    // header; at its left, from 1110 - 12 - 380 = 718, on the menu. It stands under the element past the menu, at 300.
+    const { root } = await drawStep(document, {
+      rect: { left: 1110, top: 100, right: 1270, bottom: 140 },
+      props: { later: true },
+    });
+    assert.deepEqual(
+      [frameOf(document).style.left, frameOf(document).style.top],
+      ["892px", "300px"],
+    );
+    const hole = Number(window.getComputedStyle(holeOf(document)).zIndex);
+    const lifted = Number(window.getComputedStyle(menu).zIndex);
+    assert.ok(lifted > hole, "the open menu stands over the dimming");
+    await inAct(() => root.unmount());
+    assert.equal(window.getComputedStyle(menu).zIndex, "1");
+  });
 });
 
 // Catches a step on the page of a map in the phone layout that lays its frame on the bar pinned to the bottom of the

@@ -30,6 +30,7 @@ import { messageSentence, UNCONFIRMED_SENTENCE } from "./email-status.js";
 import type { Sentence } from "./email-status.js";
 import { markedMenuItem, screenAddress } from "./screen-address.js";
 import type { MenuItem, ReturnEntry, Screen } from "./screen-address.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** What the page gives the bar; every call of `update` gives it whole. */
 export type MenuBarProps = {
@@ -149,7 +150,8 @@ type AccountMenuProps = {
 
 /**
  * The menu „Konto”. It stands only for a signed-in player, so a new player gets a menu of their
- * own, closed, with no sentence of the one before.
+ * own, closed, with no sentence of the one before. The open menu is a zone a step of the tutorial
+ * keeps clear: a step of a later moment stands while it is open (D-528), and „Wyloguj” stays in reach.
  */
 function AccountMenu({
   client,
@@ -294,7 +296,7 @@ function AccountMenu({
         onClick={toggle}
       />
       {open ? (
-        <div className="account-menu-block">
+        <div className="account-menu-block" {...{ [TUTORIAL_MARKS.clear]: "" }}>
           <p className="account-menu-address">{account.email}</p>
           {account.role === "owner" ? (
             <a

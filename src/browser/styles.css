@@ -2046,7 +2046,8 @@ a.button {
  * D-275), the React control of `react-tutorial-step.tsx`, which draws its two parts into the body of the page,
  * outside every screen and its layers, so it moves nothing. The layers over the page from the body: the blocks
  * over the screen at z-index 2 (over-screen.css), and over them the step at z-index 3, its hole first and its
- * frame over it; the row of warnings under the menu bar stands over the step while one stands (D-529).
+ * frame over it; the row of warnings under the menu bar stands over the step while one stands (D-529), and so does
+ * the open menu „Konto” (D-528).
  *
  * The hole stands on the rectangle of the element the step lights up, in the coordinates of the window, with
  * the corners of a control, as the mockup lights its element (`samouczek.html`, `.spot`): the element stays
@@ -2237,6 +2238,15 @@ body:has(> .tutorial-step-hole) header .failure-line,
 body:has(> .tutorial-window-dim) header .save-line,
 body:has(> .tutorial-window-dim) header .failure-line {
   position: relative;
+  z-index: 4;
+}
+
+/*
+ * The open menu „Konto” while a step stands: a step of a later moment stands while it is open (D-528) and leaves
+ * everything in reach (D-482), so the menu lies over the dimming and over the frame, which keeps off it as a zone,
+ * and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
+ */
+body:has(> .tutorial-step-hole) header .account-menu-block {
   z-index: 4;
 }
 

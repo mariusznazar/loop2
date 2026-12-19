@@ -44,7 +44,10 @@ import {
 import { setPaused } from "../sim/game.js";
 import { writeFirstRule } from "../sim/tutorial.js";
 import type { GameState } from "../sim/types.js";
-import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
+import {
+  CLEAR_MARK,
+  ReactTutorialStep,
+} from "./controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
 import { playPickHeld } from "./pick-pause.js";
 import type { RunScreenState } from "./run-screen-state.js";
@@ -62,7 +65,7 @@ export const TUTORIAL_MARKS = {
   /** On the element a step lights up: the element's name from the data. */
   element: "data-tutorial",
   /** On a zone a step keeps clear. */
-  clear: "data-tutorial-clear",
+  clear: CLEAR_MARK,
   /** On an element that stands while the screen of a window stands: the window's identifier. */
   window: "data-tutorial-window",
   /** On a part of the page a modal hint takes out of reach: set by the page. */
