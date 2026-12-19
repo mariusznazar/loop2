@@ -207,7 +207,7 @@ test("the shared content with no count draws no line under the name and no plaqu
 // Catches a plaque drawn after the description or outside the head, a word other than „nowe”, and a plaque
 // missing where the thing is new.
 test("the plaque „nowe” stands beside the name in the head where the thing is new", async () => {
-  // decision: D-535 "the plaque „nowe” in its corner where the thing is new, a pill filled with `discovery` with its words in `page`"
+  // decision: D-535 "The tile of a thing is a kind of the shared button (D-44) that stands in a grid: the icon of the thing over its name, its width taken from its grid, and the plaque „nowe” in its corner where the thing is new, a pill filled with `discovery` with its words in `page`."
   await withPage(async ({ document }) => {
     const { host, root } = await draw(
       document,

@@ -27,7 +27,7 @@ const mapsAttacking = (creature) =>
 
 // Catches an action whose card shows its minutes in another form than the data give, a combat action that
 // shows its minutes, and a movement that shows a time it does not take.
-// decision: D-293 „tura” for an action of combat
+// decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes"
 test("an action shows its minutes as Czas, „tura” in a combat action and no Czas in a movement", () => {
   assert.deepEqual(actionFacts("explore"), {
     facts: [{ name: "Czas", value: joined("20_min") }],
@@ -56,7 +56,7 @@ test("an action shows its minutes as Czas, „tura” in a combat action and no 
 });
 
 // Catches an action whose time its target gives showing a number of its own, or showing none.
-// decision: D-293 an action whose time its target gives shows that time at each target of the pick of its target
+// decision: D-293 "The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time"
 test("an action whose time its target gives shows that it depends on the thing", () => {
   for (const kind of ["eat", "craft"])
     assert.deepEqual(actionFacts(kind), {
@@ -67,7 +67,7 @@ test("an action whose time its target gives shows that it depends on the thing",
 
 // Catches a price that drops its pieces or its nature energy, or that writes the energy in another form than
 // its full name.
-// decision: D-363 The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name
+// decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data"
 test("an action that uses up pieces and nature energy shows Zużywa with the pieces, then the energy", () => {
   assert.deepEqual(actionFacts("lightCampfire"), {
     facts: [
@@ -86,7 +86,7 @@ test("an action that uses up pieces and nature energy shows Zużywa with the pie
 });
 
 // Catches a spell whose energy the card leaves out, since it is the only price the spell has.
-// decision: D-363 The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name
+// decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data"
 test("a spell with nature energy alone shows Zużywa with the energy by its full name", () => {
   assert.deepEqual(actionFacts("wrap"), {
     facts: [
@@ -106,7 +106,7 @@ test("a spell with nature energy alone shows Zużywa with the energy by its full
 
 // Catches an action whose price its target gives showing a price of its own with no target, while its minutes
 // still stand and the closing sentence with them.
-// decision: D-363 shows no price at its cell of the pick of actions
+// decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"
 test("an action whose price its target gives shows no Zużywa with no target", () => {
   assert.deepEqual(actionFacts("tend"), {
     facts: [{ name: "Czas", value: joined("10_min") }],
@@ -119,7 +119,7 @@ test("an action whose price its target gives shows no Zużywa with no target", (
 });
 
 // Catches an item whose card drops its origin or gains a closing sentence it must not have.
-// decision: D-416 the facts its data hold, computed from those data
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("an item shows where it comes from as Skąd and no closing sentence", () => {
   assert.deepEqual(itemFacts("wolfHide"), {
     facts: [{ name: "Skąd", value: "łup po pokonanym ataku — wilk" }],
@@ -129,7 +129,7 @@ test("an item shows where it comes from as Skąd and no closing sentence", () =>
 
 // Catches a campfire whose origin or base values lose their number joins, or whose base values lack the words
 // that say they are base.
-// decision: D-416 the facts its data hold, computed from those data
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("the campfire shows its origin and its base values, with no closing sentence", () => {
   assert.deepEqual(campfireFacts(), {
     facts: [
@@ -146,7 +146,7 @@ test("the campfire shows its origin and its base values, with no closing sentenc
 });
 
 // Catches a creature whose card names the open maps wrongly, or whose loot leaves out its counts.
-// decision: D-416 for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature shows the open maps it attacks on as Skąd and its loot as Łup, with the closing sentence", () => {
   assert.deepEqual(creatureFacts("wolf"), {
     facts: [
@@ -158,7 +158,7 @@ test("a creature shows the open maps it attacks on as Skąd and its loot as Łup
 });
 
 // Catches a creature with no loot that shows a Łup line, or a closing sentence over numbers it does not have.
-// decision: D-416 the facts its data hold, computed from those data
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature with no loot shows no Łup and no closing sentence", () => {
   assert.deepEqual(creatureFacts("fox"), {
     facts: [{ name: "Skąd", value: mapsAttacking("fox") }],
@@ -167,7 +167,7 @@ test("a creature with no loot shows no Łup and no closing sentence", () => {
 });
 
 // Catches a creature whose Skąd names a map that is not open, when no map is open.
-// decision: D-416 for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature shows no Skąd when no open map attacks it", () => {
   assert.deepEqual(creatureFacts("wolf", []), {
     facts: [{ name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") }],
@@ -176,7 +176,7 @@ test("a creature shows no Skąd when no open map attacks it", () => {
 });
 
 // Catches the closing sentence written in another wording than D-416 gives.
-// decision: D-416 each number with no practice or skill counted in, which the card says
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("the closing sentence is the one of the card's numbers", () => {
   assert.equal(
     BASE_NUMBERS_SENTENCE,
@@ -186,7 +186,7 @@ test("the closing sentence is the one of the card's numbers", () => {
 
 // Catches any fact that joins a number to its unit or noun with an ordinary space, which a narrow column could
 // break apart.
-// decision: D-416 each number joined to its unit or noun by a no-break space
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("no fact of any action or creature breaks a number from its unit with an ordinary space", () => {
   const values = [
     ...Object.keys(ACTIONS).flatMap((kind) => actionFacts(kind).facts),
