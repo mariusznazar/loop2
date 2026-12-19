@@ -64,7 +64,8 @@ export type MenuBarOptions = {
   onRestoreHints: () => void;
   /**
    * Called with whether the menu „Konto” stands open, each time that changes and with false when the
-   * menu leaves the page, so that a hint that waits for the menu to close (D-528) hears of it.
+   * menu leaves the page, so that a window or a path of steps of the tutorial that waits for the menu
+   * to close (D-528) hears of it.
    */
   onAccountMenu?: (open: boolean) => void;
   props: MenuBarProps;

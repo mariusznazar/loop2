@@ -386,9 +386,10 @@ test("a „Restart” ends the moment of the first map run, a path left halfway 
   });
 });
 
-// Catches a moment that lasts at the bringing back left to its next occurrence, and the step
-// standing over the open menu „Konto”.
-test("brought back, the step of a discovery whose band still stands stands once the menu „Konto” closes, and the bringing back is saved", async () => {
+// Catches a moment that lasts at the bringing back left to its next occurrence, or to the closing of the menu
+// „Konto”, under which a step of a later moment, which takes nothing out of reach, may stand; and a window, which
+// would dim the open menu, standing under it.
+test("brought back, the step of a discovery whose band still stands stands at once with the menu „Konto” open, and the bringing back is saved; a window waits for the menu to close", async () => {
   // decision: D-528 "A moment that lasts when the player brings the hints back (D-280), such as a discovery whose band still stands on the screen, is the next occurrence of that moment (D-482), so its step stands at once."
   const shown = {
     ...withBand(running()),
@@ -396,17 +397,28 @@ test("brought back, the step of a discovery whose band still stands stands once 
   };
   await onTracker(shown, async ({ store, hints, sent }) => {
     hints.report({ elements: { discoveryBand: true }, accountMenu: true });
-    assert.equal(hints.standing(), null);
+    assert.equal(hints.standing(), null, "precondition: it counts as shown");
     hints.restore();
     await turns();
     assert.deepEqual(store.get().hints, { shown: [], restored: true });
     assert.deepEqual(sent.at(-1).game.hints, { shown: [], restored: true });
-    assert.equal(hints.standing(), null, "the menu „Konto” stands open");
-    hints.report({ accountMenu: false });
     assert.deepEqual(hints.standing(), {
       id: "discovery",
       element: "discoveryBand",
     });
+  });
+  await onTracker(running(), async ({ hints }) => {
+    hints.report({ bracketEditing: true, accountMenu: true });
+    assert.equal(hints.standing(), null, "the menu „Konto” stands open");
+    hints.report({ accountMenu: false });
+    assert.deepEqual(hints.standing(), { id: "bracketWindow" });
+  });
+  await onTracker(idle(), async ({ hints }) => {
+    hints.report({ accountMenu: true });
+    hints.moved(HEADQUARTERS, true);
+    assert.equal(hints.standing(), null, "a path of steps waits too");
+    hints.report({ accountMenu: false });
+    assert.deepEqual(hints.standing(), { id: "headquartersSteps", step: 0 });
   });
 });
 

@@ -56,7 +56,7 @@ export type TutorialFacts = {
    * already reports no pick.
    */
   readonly pickedAction: ActionId | null;
-  /** The menu „Konto” stands open: no hint begins to stand under it (D-528). */
+  /** The menu „Konto” stands open: no window and no path of steps begins to stand under it (D-528). */
   readonly accountMenu: boolean;
 };
 
@@ -311,6 +311,11 @@ function momentLasts(
   }
 }
 
+/** Whether the hint of `occasion` takes the page out of reach while it stands: a window or a path of steps (D-482). */
+function isModal({ def }: Occasion): boolean {
+  return def.kind === WINDOW_KIND || def.kind === "steps";
+}
+
 /** Whether `occasion` is the path of steps of the first visit of Postać. */
 function stepsOfCharacter({ def }: Occasion): boolean {
   return (
@@ -490,12 +495,19 @@ export function createTutorialTracker(
     return element === undefined ? { id } : { id, element };
   }
 
-  /** Picks the one hint that stands and tells the listeners where it changed. */
+  /**
+   * Picks the one hint that stands and tells the listeners where it changed. While the menu „Konto” stands open, a
+   * window and a path of steps, which would dim it and take it out of reach, wait; a step of a later moment, which
+   * takes nothing out of reach, stands under it (D-528).
+   */
   function update(): void {
     const state = game.get();
     if (holder !== null && !canStand(holder, state)) holder = null;
-    if (holder === null && !facts.accountMenu) {
-      const waiting = OCCASIONS.filter((each) => canStand(each, state));
+    if (holder === null) {
+      const waiting = OCCASIONS.filter(
+        (each) =>
+          canStand(each, state) && !(facts.accountMenu && isModal(each)),
+      );
       waiting.sort(
         (one, other) => (begun.get(one.key) ?? 0) - (begun.get(other.key) ?? 0),
       );

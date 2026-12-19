@@ -193,8 +193,8 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     client: options.client,
     onLogout: options.onLogout,
     onRestoreHints: options.onRestoreHints,
-    // The game that stands hears whether the menu „Konto” stands open, so that a hint brought back
-    // waits for the menu to close (D-528).
+    // The game that stands hears whether the menu „Konto” stands open, so that a window or a path of
+    // steps brought back waits for the menu to close, while a step of a later moment does not (D-528).
     onAccountMenu: (open) => {
       menuOpen = open;
       if (state.kind === "game") state.view.accountMenu(open);
