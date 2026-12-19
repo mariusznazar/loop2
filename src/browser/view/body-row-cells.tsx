@@ -20,12 +20,14 @@
  * the row for the stylesheet. Nothing runs when the module is imported.
  */
 import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/game.js";
 import type { MapRun, Pace } from "../sim/types.js";
 import { skillsOn } from "../sim/understanding.js";
 import { blowMarker } from "./body-blow.js";
 import type { SceneStanding } from "./scene-picture.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import {
   bodyExplanation,
   bodyRowCells,
@@ -53,6 +55,8 @@ export type BodyRowCellsProps = {
   standing: SceneStanding;
   /** What stands right under the four cells, or under the open explanation. */
   underCells?: ReactNode;
+  /** The name of the element a step of the tutorial lights up on the row, which the area gives; left out, the row carries none (D-482). */
+  mark?: HintElement;
 };
 
 /** The marker of the last blow the row shows: its words and the number of the blow, which a new blow raises. */
@@ -230,6 +234,7 @@ export function BodyRowCells({
   pace,
   standing,
   underCells,
+  mark,
 }: BodyRowCellsProps) {
   const [open, setOpen] = useState<BodyCellId | null>(null);
   const explanationId = useId();
@@ -261,7 +266,11 @@ export function BodyRowCells({
   const toggle = (id: BodyCellId) =>
     setOpen((current) => (current === id ? null : id));
   return (
-    <div className="body-row" data-standing={standing}>
+    <div
+      className="body-row"
+      data-standing={standing}
+      {...(mark === undefined ? {} : { [TUTORIAL_MARKS.element]: mark })}
+    >
       <div className="body-cells">
         {pairs.map((pair, index) => (
           <div key={index} className="body-cell-pair">

@@ -1,12 +1,11 @@
 /**
  * The head of the program panel (D-166, D-173, D-169): on the screen of a map run the list „Program:”
  * with the switch of the character, the list's actions, the question „Zapisać, odrzucić, wrócić?”
- * while it stands, the copy's section with its save buttons, the name field and the stack of the
- * hints of the column, over the editor; on the screen Programy the sentence about a waiting map run
+ * while it stands, the copy's section with its save buttons and the name field, over the editor; on the screen Programy the sentence about a waiting map run
  * and the name of the saved program shown. The components hold no state and ask for every change
  * through their props. Nothing runs when the module is imported.
  */
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
@@ -114,8 +113,6 @@ type RunHeadProps = {
   /** The editing of a rule or of a group stands in place of the list: the copy's section does not stand (D-171). */
   editingStands: boolean;
   endQuestion: EndQuestionSource | null;
-  /** The stack of the hints of the column of the program, drawn right under the copy's section. */
-  hintStack: ReactNode;
   naming: Naming | null;
   refusal: ProgramNameRefusal | null;
   actions: PanelActions;
@@ -135,9 +132,8 @@ type RunHeadProps = {
 /**
  * The head of the screen of a map run: the list „Program:” with the switch of the character, the
  * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
- * (not while the editing of a rule stands in place of the list), the name field where one is open, and
- * under them the stack of the hints of the column, over the editor. A component of its own, so that ProgramPanelView stays under
- * the threshold of a function; it holds no state, and it asks for every change through its props.
+ * (not while the editing of a rule stands in place of the list) and the name field where one is open, over the
+ * editor. A component of its own, so that ProgramPanelView stays under the threshold of a function; it holds no state, and it asks for every change through its props.
  */
 export function RunHead({
   state,
@@ -147,7 +143,6 @@ export function RunHead({
   unsaved,
   editingStands,
   endQuestion,
-  hintStack,
   naming,
   refusal,
   actions,
@@ -301,8 +296,6 @@ export function RunHead({
           />
         </div>
       )}
-      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
-      {hintStack}
     </>
   );
 }

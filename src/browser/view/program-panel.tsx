@@ -14,7 +14,8 @@
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
- * panels. Nothing runs when the module is imported.
+ * panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
+ * first map run (D-482). Nothing runs when the module is imported.
  */
 import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -49,6 +50,7 @@ import {
   type RunScreenReading,
 } from "./run-screen-reading.js";
 import { TripPlanView } from "./trip-plan.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** What the panel's controls ask for; the game view turns each into a simulation call. */
 export type ProgramPanelControls = {
@@ -384,7 +386,6 @@ export function ProgramPanelView({
         unsaved={unsaved}
         editingStands={editingStands}
         endQuestion={endQuestion}
-        hintStack={null}
         naming={naming}
         refusal={refusal}
         actions={actions}
@@ -406,7 +407,13 @@ export function ProgramPanelView({
   return (
     <>
       {head}
-      <div className="program-editing" ref={editing}>
+      <div
+        className="program-editing"
+        ref={editing}
+        {...(mode === "run"
+          ? { [TUTORIAL_MARKS.element]: "runEmptyProgram" }
+          : {})}
+      >
         {mode === "programs" ? (
           <TripPlanView
             key={key}
@@ -453,6 +460,9 @@ export function createProgramPanel(
   const element = document.createElement("section");
   // A dense place: a card on it or inside it takes the dense padding (styles.css).
   element.className = "program-panel dense-place";
+  // The program of the first map run is what its step lights up; the panel of Programy is no such program (D-482).
+  if (mode === "run")
+    element.setAttribute(TUTORIAL_MARKS.element, "runProgram");
   const root = createRoot(element);
   let state: GameState | null = null;
   let shown: ShownProgram = { kind: "saved", programId: 1 };

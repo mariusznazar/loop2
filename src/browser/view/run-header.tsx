@@ -12,12 +12,14 @@
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
  * `tripWarning`) and builds no element after their pattern (D-265). The program, the band and the
  * areas are not its. The header carries the marks of the tutorial (D-482): the home of the window of the first map
- * run, and the zone a step of a later moment keeps clear, so that its frame never covers „Pauza” or „Wznów”. Nothing runs when the module is imported.
+ * run, the zone a step of a later moment keeps clear, so that its frame never covers „Pauza” or „Wznów”, and the
+ * bar of the solving condition and „Wznów” for two steps of the first map run. Nothing runs when the module is
+ * imported.
  */
 import type { CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
-import type { HintId } from "../sim/data/hints.js";
+import type { HintElement, HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { solvingRequirements } from "../sim/run.js";
 import { mapRunEnded } from "../sim/game.js";
@@ -41,6 +43,21 @@ import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The window of the tutorial that stands over the screen of the first map run, with the header as its home (D-482). */
 const FIRST_RUN_WINDOW: HintId = "firstRunWindow";
+
+/**
+ * The marks the header puts on the page for the steps of the first map run (D-482): the bar of the solving
+ * condition and the button „Pauza” or „Wznów”, which the last step lights up whichever word it bears.
+ */
+const SOLVING_BAR: HintElement = "runSolvingBar";
+const RESUME_BUTTON: HintElement = "runResume";
+
+/**
+ * Puts the mark of „Wznów” on the button once it stands. The button takes no attributes of its own, so the mark is set
+ * from its reference, and React leaves an attribute it did not set where it is.
+ */
+function markResume(button: HTMLButtonElement | null): void {
+  button?.setAttribute(TUTORIAL_MARKS.element, RESUME_BUTTON);
+}
 
 /**
  * The signs before the word of the main button, as text like „✕”, „↑” and „↓” (D-311). „▶” is followed
@@ -179,7 +196,10 @@ export function RunHeader({
       <p className="run-header-map">{map.name}</p>
       <p className="run-header-clock">{clockText(run, state.paused)}</p>
       {requirements.length === 0 ? null : (
-        <div className="run-header-solving">
+        <div
+          className="run-header-solving"
+          {...{ [TUTORIAL_MARKS.element]: SOLVING_BAR }}
+        >
           {requirements.map((requirement) => (
             <div
               key={requirement.kind}
@@ -212,6 +232,7 @@ export function RunHeader({
           label={pause}
           kind="main"
           variant="dense"
+          buttonRef={markResume}
           onClick={() => controls.togglePause()}
         />
       )}
