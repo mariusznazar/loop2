@@ -1,4 +1,4 @@
-// The field „Warunek” of the window of a rule and of a rule group as frames (D-288, D-300, D-516) on
+// The field „Warunek” of the editing of a rule and of a rule group as frames (D-288, D-300, D-516) on
 // jsdom through tests/view/page-document.mjs (D-264): the condition as a frame holding its list, a
 // bracket as a frame set in it, the top line of each frame — the switch of joined buttons, its line,
 // „W nawias” of a list of two parts or more, „Usuń nawias” of a bracket and the depth „poziom {n}” of a
@@ -73,7 +73,7 @@ function sentWith(program) {
   return send(set, { mapId: "forest", characterId: 1 }, 1760000000000).state;
 }
 
-/** The window drawn in a root of its own and opened on `open`; `commits` keeps each program it hands over. */
+/** The editing drawn in a root of its own and opened on `open`; `commits` keeps each program it hands over. */
 async function mountWindow(
   { root },
   program,
@@ -113,7 +113,7 @@ function conditionField(root) {
     (each) =>
       each.querySelector(".rule-panel-label")?.textContent === "Warunek",
   );
-  assert.ok(field, "the window holds the field „Warunek”");
+  assert.ok(field, "the editing holds the field „Warunek”");
   return field;
 }
 /** The rows of the conditions, in the order the field draws them. */
@@ -185,6 +185,8 @@ function frameLook(page, element) {
 // edge below the 3:1 of `control-border`; a bracket standing outside the frame of the list it is in.
 test("the condition is a frame on `highlight` with its edge in `divider`, and a bracket a frame set in its list on `bracket` with a dashed edge in `bracket-border`", async () => {
   // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”."
+  // decision: D-40 "Its background, lighter than the background `highlight` of the frame of the whole condition, means that this list is a bracket set into the condition."
+  // decision: D-40 "The frame of a bracket means, within a bracket, what `control-border` means elsewhere, that something can be clicked or typed into"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
@@ -460,9 +462,9 @@ test("in a manual map run each condition of a rule of the copy has ✓ named „
   });
 });
 
-// Breaks: the mark missing from the window of a group, or taken from a rule's marks; the marks gone
+// Breaks: the mark missing from the editing of a group, or taken from a rule's marks; the marks gone
 // where the run has ended while its screen stands, before „Restart” or „Zakończ”.
-test("the window of a group of the copy marks the group's conditions, and the marks stand on the screen of a map run after its end", async () => {
+test("the editing of a group of the copy marks the group's conditions, and the marks stand on the screen of a map run after its end", async () => {
   // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end, until „Restart” or „Zakończ”, as the bars of D-308 stand, ✓ in `positive` stands beside each condition of the closed list that holds now and ✗ in `text-label` beside each that does not, as the function of the simulation that picks the rule gives it; beside a saved program, on Programy and in an earning loop no such mark stands."
   const program = programWith(
     all(NEVER, NEVER),
