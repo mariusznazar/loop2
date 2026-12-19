@@ -5013,9 +5013,9 @@ test("a tab's description stands in text-secondary, on the chosen tab and on the
 
 // Breaks: a dot that is not drawn for a fresh tab, one drawn without its words or without its title,
 // words that read before the name or after the counter, or a dot drawn on a tab the screen does not
-// mark fresh. The dot's sentence is in no recorded decision yet, so no `decision:` line stands here
-// (the same as the height of the dense bar below).
+// mark fresh.
 test("a tab that holds something new draws after its name a dot titled „Coś nowego”, read before its counter and description", async () => {
+  // decision: D-499 "`discovery` and `character` stand on no button and no frame of a block over the screen, and on a tab only as the dot beside its name that says something new waits in it, so that the amber of the accent and the yellow of a discovery never mark one kind of thing."
   await withPage(async ({ document }) => {
     const fresh = drawnElement(
       await drawn(
