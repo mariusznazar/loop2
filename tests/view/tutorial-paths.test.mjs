@@ -14,6 +14,7 @@ import {
   end,
   newGame,
   send,
+  setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { stopLoop } from "../../dist/browser/sim/loop.js";
@@ -362,6 +363,28 @@ test("steps of the first map run left in the middle by a reload stand again from
     assert.deepEqual(hints.stepCounter(), { number: 1, of: 7 });
     assert.deepEqual(walkSteps(store, hints), counted(7, 1, 2, 3, 4, 5, 6, 7));
   });
+});
+
+// Catches a first map run left by a reload under its window, which counts only at its button, with
+// no tutorial at all; and a map run that has gone on taken for a first one.
+test("a first map run left by a reload under its window, still paused at its first minute, gets the window and then the steps from step 1", async () => {
+  const underWindow = setPaused(
+    withShown(running(), "headquartersSteps"),
+    true,
+  ).state;
+  await onGame(underWindow, RUN, async ({ store, hints }) => {
+    assert.deepEqual(hints.standing(), { id: "firstRunWindow" });
+    hints.press("firstRunWindow", "next");
+    assert.deepEqual(hints.standing(), { id: "firstRunSteps", step: 0 });
+    assert.deepEqual(walkSteps(store, hints), counted(7, 1, 2, 3, 4, 5, 6, 7));
+  });
+  await onGame(
+    withShown(running(), "headquartersSteps"),
+    RUN,
+    async ({ hints }) => {
+      assert.equal(hints.standing(), null, "the map run is not paused");
+    },
+  );
 });
 
 // Catches the window of the first skills standing over the first step of Postać where the screen

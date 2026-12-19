@@ -3,8 +3,8 @@
 // player brings the hints back. The tracker runs in the real store of the game state, on jsdom through
 // tests/view/page-document.mjs (D-264, D-268), because the store's saver builds a warning element, with
 // Node's mocked timers, a date that stands still and a browser clock the case moves by hand. What the
-// screens and the layer of the tutorial would report is reported by the case; these tests prove what
-// the tracker decides, never what a screen draws (D-88).
+// screens, the layer of the tutorial and the registry of the screens would tell is told by the case;
+// these tests prove what the tracker decides, never what a screen draws (D-88).
 import { assert, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
 import {
@@ -27,6 +27,11 @@ const SENT = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
 const EAT = { kind: "eat", item: "berry" };
+
+// The screens the registry tells the tracker it shows, by `onMove`; each case tells them by hand.
+const HEADQUARTERS = { kind: "headquarters" };
+const KNOWLEDGE = { kind: "knowledge" };
+const CHARACTER_1 = { kind: "character", characterId: 1 };
 
 /** Ala in a new game with Las open, in no map run; her program holds no rule. */
 const idle = () => createCharacter(withEdgeSolved(newGame()), "Ala").state;
@@ -274,16 +279,16 @@ test("the steps of a visit go one after another, a visit left halfway brings the
   // decision: D-520 "The steps of the first visit of Siedziba, Postać and Mapy (D-482) stand at the first visit of that screen, and once the hints are brought back (D-280) at its next visit, at which each of them can stand as the game gives it"
   await onTracker(idle(), async ({ store, hints, sent }) => {
     assert.equal(hints.standing(), null);
-    hints.report({ visit: "headquarters" });
+    hints.moved(HEADQUARTERS, true);
     assert.deepEqual(draw(hints, "headquartersSteps"), {
       id: "headquartersSteps",
       step: 0,
     });
     hints.press("headquartersSteps", "next");
     assert.deepEqual(hints.standing(), { id: "headquartersSteps", step: 1 });
-    hints.report({ visit: null });
+    hints.moved(KNOWLEDGE, true);
     assert.equal(hints.standing(), null);
-    hints.report({ visit: "headquarters" });
+    hints.moved(HEADQUARTERS, true);
     assert.deepEqual(hints.standing(), { id: "headquartersSteps", step: 0 });
     hints.press("headquartersSteps", "next");
     hints.press("headquartersSteps", "next");
@@ -300,7 +305,8 @@ test("the steps of a visit go one after another, a visit left halfway brings the
 test("at one entry the steps of Postać stand first, and the window of the first skills after „Pomiń”", async () => {
   // decision: D-523 "Where the window and the steps of the first visit of Postać fall on one entry, the steps stand first, and the window stands after the last step or after „Pomiń”."
   await onTracker(idle(), async ({ store, hints }) => {
-    hints.report({ visit: "character", skillsEntry: true });
+    hints.moved(CHARACTER_1, true);
+    hints.report({ skillsEntry: true });
     draw(hints, "characterSteps");
     hints.press("characterSteps", "skip");
     assert.deepEqual(draw(hints, "skillsWindow"), { id: "skillsWindow" });
@@ -412,12 +418,12 @@ test("brought back, the steps of a visit that goes on wait for the next visit, a
     hints: { shown: ["headquartersSteps"], restored: false },
   };
   await onTracker(visited, async ({ hints }) => {
-    hints.report({ visit: "headquarters" });
+    hints.moved(HEADQUARTERS, true);
     assert.equal(hints.standing(), null, "precondition: they count as shown");
     hints.restore();
     assert.equal(hints.standing(), null);
-    hints.report({ visit: null });
-    hints.report({ visit: "headquarters" });
+    hints.moved(KNOWLEDGE, true);
+    hints.moved(HEADQUARTERS, true);
     assert.deepEqual(hints.standing(), { id: "headquartersSteps", step: 0 });
   });
   await onTracker(idle(), async ({ store, hints }) => {
