@@ -135,10 +135,10 @@ const numberColours = (container, window) =>
   });
 
 /**
- * The colour the game's rules last declare for the frame of `cell`, or null where no rule declares one
- * beside the frame of the plain button, read from the rules themselves: jsdom drops a `var()` that
- * stands in a shorthand from its computed style, so the frame of the plain button, a shorthand with
- * `control-border`, and a colour set over it show nowhere else. The rules stand in the order the
+ * The colour the game's rules last declare for the frame of `cell`, or null where no rule declares one,
+ * read from the rules themselves: jsdom drops a `var()` that stands in a shorthand from its computed
+ * style, so the frame of the plain button, which reads `--place-control-border` with `control-border`
+ * as its fallback, and a colour set over it show nowhere else. The rules stand in the order the
  * cascade reads them, and of those that match a cell the later has the greater specificity, so the
  * last is the winner; a block of `@media` holds no selector and is left out, as jsdom leaves it out.
  */
@@ -448,7 +448,9 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
   await withPage(async ({ document }) => {
     const base = sent();
     assert.equal(base.run.body.temperature, 37, "precondition: 37,0 °C");
-    // null: the plain frame of the button, in `control-border`, which no rule of the row changes.
+    // PLAIN: the plain frame of the button, `control-border` read through the place's property, which
+    // no rule of the row changes.
+    const PLAIN = "var(--place-control-border, var(--control-border))";
     const frames = (container) =>
       cellsOf(container)
         .filter((cell) => cell.tagName === "BUTTON")
@@ -460,17 +462,17 @@ test("the frame of the temperature cell is amber by a fire, also at 37,0 °C, an
     );
     assert.deepEqual(frames(container), [
       "var(--warming-frame)",
-      null,
-      null,
-      null,
+      PLAIN,
+      PLAIN,
+      PLAIN,
     ]);
     // The fire gone, Las at 25 °C cools the body.
     await show(base);
     assert.deepEqual(frames(container), [
       "var(--chill-zone)",
-      null,
-      null,
-      null,
+      PLAIN,
+      PLAIN,
+      PLAIN,
     ]);
   });
 });
