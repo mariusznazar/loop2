@@ -1,7 +1,8 @@
 /*
  * The content of an item's details (D-503, D-467): the icon in its square, beside it the name and the count
- * of the item in the chest, then the description, the numbers of a piece and the pairs of the facts. The part
- * draws the content only; the window or the sheet around it stands in the stylesheet of the screen that shows
+ * of the item in the chest where the card gives one, the plaque „nowe” where the thing is new, then the description,
+ * the numbers of a piece, the pairs of the facts and the closing sentence. The part draws the content only; the
+ * window or the sheet around it stands in the stylesheet of the screen that shows
  * it. Every value of appearance is read from tokens.css by var(--…) (D-43). The icon is a mask in the colour
  * of the name beside it, as every icon of the view is (D-43).
  */
@@ -31,6 +32,14 @@
   background-color: var(--text-strong);
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center / contain no-repeat;
+}
+
+/* The name and the plaque „nowe” beside it on one line, the plaque wrapping under the name only when the name is long. */
+.item-details-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
 }
 
 .item-details-name {
@@ -64,4 +73,10 @@
 .item-details-facts dd {
   margin: 0;
   color: var(--text);
+}
+
+/* The closing sentence under the facts, a note in `text-secondary` (D-40). */
+.item-details-closing {
+  margin-block: var(--item-details-part-gap);
+  color: var(--text-secondary);
 }

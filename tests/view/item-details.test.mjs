@@ -8,7 +8,10 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { ItemDetails } from "../../dist/browser/view/item-details.js";
+import {
+  ItemDetails,
+  ThingDetails,
+} from "../../dist/browser/view/item-details.js";
 
 const TOKENS = readFileSync(
   new URL("../../src/browser/tokens.css", import.meta.url),
@@ -176,5 +179,104 @@ test("the content of the details draws no button and no control of its own", asy
     );
     assert.equal(host.querySelector("button, a, input"), null);
     await inAct(() => root.unmount());
+  });
+});
+
+// --- the shared content of a card of a thing (D-503, D-535) ---------------------------------
+
+// Catches a count line drawn where the card of Wiedza gives no count, and a count that is not `null`-aware.
+test("the shared content with no count draws no line under the name and no plaque", async () => {
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”"
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        item: "stick",
+        piece: null,
+        inChest: null,
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-name"), ["Patyk"]);
+    assert.deepEqual(texts(host, ".item-details-count"), []);
+    assert.equal(host.querySelector(".plaque-new"), null);
+    assert.equal(host.querySelector(".item-details-closing"), null);
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches a plaque drawn after the description or outside the head, a word other than „nowe”, and a plaque
+// missing where the thing is new.
+test("the plaque „nowe” stands beside the name in the head where the thing is new", async () => {
+  // decision: D-535 "Plakietka „nowe” to pigułka wypełniona `discovery` z napisem w `page`"
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        item: "stick",
+        piece: null,
+        inChest: null,
+        isNew: true,
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-head .plaque-new"), ["nowe"]);
+    assert.equal(host.querySelectorAll(".plaque-new").length, 1);
+    const head = host.querySelector(".item-details-head");
+    assert.ok(head.contains(host.querySelector(".plaque-new")));
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches a closing sentence drawn in the colour of the text instead of text-secondary, one drawn before the
+// facts, and a sentence missing where it is given.
+test("the closing sentence stands last, after the facts, in text-secondary", async () => {
+  // The sentence is the one the card of Wiedza gives under the facts of a number (D-503, to be settled by the task).
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        item: "stick",
+        piece: null,
+        inChest: null,
+        closing: "Liczby bazowe, bez wprawy i umiejętności.",
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-closing"), [
+      "Liczby bazowe, bez wprawy i umiejętności.",
+    ]);
+    const details = host.querySelector(".item-details");
+    assert.equal(details.lastElementChild.className, "item-details-closing");
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches the closing sentence's colour, which is the one the decision gives it, set to another role.
+test("the closing sentence takes text-secondary in its stylesheet rule", () => {
+  // decision: D-40 "`text-secondary` — opis, wyjaśnienie albo dopisek"
+  assert.match(
+    ruleOf(".item-details-closing"),
+    /color: var\(--text-secondary\)/,
+  );
+});
+
+// Catches the chest's details drawn differently from the shared part they are built on, and a count of the
+// chest lost on the way from ItemDetails to the shared part.
+test("ItemDetails of the chest draws the same content as the shared part with the same count", async () => {
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”"
+  await withPage(async ({ document }) => {
+    const chest = await draw(
+      document,
+      createElement(ItemDetails, { item: "stick", piece: null, inChest: 4 }),
+    );
+    const shared = await draw(
+      document,
+      createElement(ThingDetails, { item: "stick", piece: null, inChest: 4 }),
+    );
+    assert.equal(texts(chest.host, ".item-details-count")[0], "w skrzynce: 4");
+    assert.equal(
+      chest.host.querySelector(".item-details").outerHTML,
+      shared.host.querySelector(".item-details").outerHTML,
+    );
+    await inAct(() => chest.root.unmount());
+    await inAct(() => shared.root.unmount());
   });
 });
