@@ -299,13 +299,22 @@ const saveOf = (state, revision) => ({
   },
 });
 
-/** A game whose map run passes: Ala sent to the forest at the real date 0. */
-const passing = () =>
-  send(
+/**
+ * A game whose map run passes: Ala sent to the forest at the real date 0. The game holds the window and the steps of
+ * the first map run as shown: the map run comes back from a save paused at its first game minute (D-212), and such a
+ * map run under no counted window would stand under it, which takes the focus and adds a save (D-519).
+ */
+const passing = () => {
+  const sent = send(
     createCharacter(withEdgeSolved(newGame()), "Ala").state,
     { mapId: "forest", characterId: 1 },
     0,
   ).state;
+  return {
+    ...sent,
+    hints: { ...sent.hints, shown: ["firstRunWindow", "firstRunSteps"] },
+  };
+};
 
 /**
  * Ala in an earning loop in Las, one game minute from the end of her first map run: a game built

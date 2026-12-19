@@ -11,11 +11,13 @@
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
  * `tripWarning`) and builds no element after their pattern (D-265). The program, the band and the
- * areas are not its. Nothing runs when the module is imported.
+ * areas are not its. The header carries the marks of the tutorial (D-482): the home of the window of the first map
+ * run, and the zone a step of a later moment keeps clear, so that its frame never covers „Pauza” or „Wznów”. Nothing runs when the module is imported.
  */
 import type { CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
+import type { HintId } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import { solvingRequirements } from "../sim/run.js";
 import { mapRunEnded } from "../sim/game.js";
@@ -35,6 +37,10 @@ import {
   type StatusRowControls,
 } from "./status-row.js";
 import { tripWarning } from "./trip-lines.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The window of the tutorial that stands over the screen of the first map run, with the header as its home (D-482). */
+const FIRST_RUN_WINDOW: HintId = "firstRunWindow";
 
 /**
  * The signs before the word of the main button, as text like „✕”, „↑” and „↓” (D-311). „▶” is followed
@@ -149,7 +155,14 @@ export function RunHeader({
     map,
   );
   return (
-    <div className="run-header" hidden={ended && windowOpen}>
+    <div
+      className="run-header"
+      hidden={ended && windowOpen}
+      {...{
+        [TUTORIAL_MARKS.window]: FIRST_RUN_WINDOW,
+        [TUTORIAL_MARKS.clear]: "",
+      }}
+    >
       {character === undefined ? null : (
         <h2 className="run-header-name">
           <a
