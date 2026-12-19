@@ -18,7 +18,7 @@ import type { StateStore } from "./state-store.js";
 export type MapsEntryOptions = {
   readonly store: Pick<
     StateStore,
-    "get" | "moment" | "halted" | "act" | "send" | "startLoop" | "hints"
+    "get" | "moment" | "halted" | "act" | "send" | "startLoop"
   >;
   /**
    * The cache of the judgings the browser remembers (D-441): the entry reads the mark beside the list
@@ -157,8 +157,6 @@ export function createMapsEntry(options: MapsEntryOptions): ScreenEntry {
               throw new Error("the act of a judging ran no judging");
             return judging;
           },
-          // The tracker of the hints of the tutorial (D-482): the card of an open map shows hint 1 through it.
-          hints: store.hints,
         },
         props: props(),
       });
