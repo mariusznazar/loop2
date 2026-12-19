@@ -3381,6 +3381,265 @@ test("a number field under the trip count rule commits nothing on text that is n
   });
 });
 
+// --- the tutorial (D-482, D-501) ---------------------------------------------------------------
+
+// The step and the window of the tutorial are loaded by each case through this function, and not by the imports at
+// the top of the file, so a fault in loading one of their modules fails those cases alone.
+async function tutorialControls() {
+  const step =
+    await import("../../dist/browser/view/controls/react-tutorial-step.js");
+  const tutorialWindow =
+    await import("../../dist/browser/view/controls/react-tutorial-window.js");
+  return {
+    ReactTutorialStep: step.ReactTutorialStep,
+    ReactTutorialWindow: tutorialWindow.ReactTutorialWindow,
+  };
+}
+
+/** Made-up text of a tutorial control, with one word in the role `strong` and the rest plain. */
+const TUTORIAL_TEXT = [
+  { text: "Zmyślony tekst, " },
+  { text: "wyróżniony", role: "strong" },
+  { text: "." },
+];
+
+/** A made-up element on the page, the one a step lights up and a window stands over. */
+function litElement(document) {
+  const element = document.createElement("div");
+  element.textContent = "Zmyślony element";
+  document.body.append(element);
+  return element;
+}
+
+/** The buttons of `frame`, in the order they stand, as plain data. */
+function buttonsOf(frame) {
+  return [...frame.querySelectorAll("button")].map((button) => ({
+    class: button.getAttribute("class"),
+    text: button.textContent,
+  }));
+}
+
+// Breaks: a step of a first visit that loses its modal reading, names no title for a reader of the screen, or
+// stands with its secondary action on the wrong side of the main one.
+test("a step of a first visit is a modal dialog named by its title, with „Pomiń” beside „Dalej”, and both answer a click", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  const { ReactTutorialStep } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    await drawn(
+      document,
+      createElement(ReactTutorialStep, {
+        element: litElement(document),
+        heading: "Samouczek · 1 z 3",
+        title: "Zmyślony tytuł",
+        text: TUTORIAL_TEXT,
+        skip: { label: "Pomiń", onClick: () => clicks.push("skip") },
+        main: { label: "Dalej", onClick: () => clicks.push("main") },
+      }),
+    );
+    const frame = document.querySelector(".tutorial-step");
+    assert.ok(frame, "the frame of the step is drawn in the body");
+    assert.equal(frame.nodeName, "SECTION");
+    // The place of the frame is its style, which the page measures; the case names the rest.
+    const attributes = attributesOf(frame);
+    delete attributes.style;
+    assert.deepEqual(attributes, {
+      class: "tutorial-step",
+      role: "dialog",
+      "aria-modal": "true",
+      "aria-labelledby": frame.querySelector("h2").id,
+      tabindex: "-1",
+    });
+    assert.equal(
+      frame.querySelector("p.tutorial-step-heading").textContent,
+      "Samouczek · 1 z 3",
+    );
+    assert.equal(frame.querySelector("h2").textContent, "Zmyślony tytuł");
+    assert.equal(
+      frame.querySelector("p.tutorial-step-text").textContent,
+      "Zmyślony tekst, wyróżniony.",
+    );
+    assert.equal(
+      frame.querySelector(".tutorial-word.strong").textContent,
+      "wyróżniony",
+    );
+    assert.deepEqual(buttonsOf(frame), [
+      { class: "button secondary", text: "Pomiń" },
+      { class: "button main", text: "Dalej" },
+    ]);
+    const [skip, main] = frame.querySelectorAll("button");
+    await press(skip);
+    await press(main);
+    assert.deepEqual(clicks, ["skip", "main"]);
+  });
+});
+
+// Breaks: a later step that takes the focus or the reach of a modal dialog, that keeps a secondary action it does not
+// have, or that answers its „Rozumiem” with another handler.
+test("a step of a later moment is a region named „Podpowiedź” with „Rozumiem” alone, and takes no dialog reading", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  const { ReactTutorialStep } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    await drawn(
+      document,
+      createElement(ReactTutorialStep, {
+        element: litElement(document),
+        later: true,
+        heading: "Podpowiedź",
+        title: "Zmyślony tytuł kroku",
+        text: TUTORIAL_TEXT,
+        main: { label: "Rozumiem", onClick: () => clicks.push("understood") },
+      }),
+    );
+    const frame = document.querySelector(".tutorial-step");
+    assert.equal(frame.getAttribute("role"), "region");
+    assert.equal(frame.getAttribute("aria-label"), "Podpowiedź");
+    assert.equal(frame.hasAttribute("aria-modal"), false);
+    assert.equal(frame.hasAttribute("tabindex"), false);
+    assert.deepEqual(buttonsOf(frame), [
+      { class: "button main", text: "Rozumiem" },
+    ]);
+    await press(frame.querySelector("button"));
+    assert.deepEqual(clicks, ["understood"]);
+  });
+});
+
+// Breaks: the step of the animation that loses its plain button beside „Rozumiem”, or that gives it the look of the
+// secondary action it is not.
+test("the step of the animation of the pick has „Pokaż jeszcze raz” as a plain button beside „Rozumiem”", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  const { ReactTutorialStep } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    await drawn(
+      document,
+      createElement(ReactTutorialStep, {
+        element: litElement(document),
+        later: true,
+        heading: "Podpowiedź",
+        title: "Zmyślony tytuł kroku",
+        text: TUTORIAL_TEXT,
+        beside: {
+          label: "Pokaż jeszcze raz",
+          onClick: () => clicks.push("again"),
+        },
+        main: { label: "Rozumiem", onClick: () => clicks.push("understood") },
+      }),
+    );
+    const frame = document.querySelector(".tutorial-step");
+    assert.deepEqual(buttonsOf(frame), [
+      { class: "button", text: "Pokaż jeszcze raz" },
+      { class: "button main", text: "Rozumiem" },
+    ]);
+    const [again, understood] = frame.querySelectorAll("button");
+    await press(again);
+    await press(understood);
+    assert.deepEqual(clicks, ["again", "understood"]);
+  });
+});
+
+// Breaks: a window with one main button that gains a secondary action, a window that is not a modal dialog in the
+// middle of the screen, or one whose button answers another handler.
+test("a window with one main button is a modal dialog with its heading, title and text, and no secondary action", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  const { ReactTutorialWindow } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    const clicks = [];
+    await drawn(
+      document,
+      createElement(ReactTutorialWindow, {
+        home: litElement(document),
+        heading: "Nowa część gry",
+        title: "Zmyślony tytuł okna",
+        text: TUTORIAL_TEXT,
+        main: { label: "Przejdź dalej", onClick: () => clicks.push("main") },
+      }),
+    );
+    const frame = document.querySelector(".tutorial-window");
+    assert.ok(frame, "the window is drawn in the body");
+    assert.equal(frame.getAttribute("role"), "dialog");
+    assert.equal(frame.getAttribute("aria-modal"), "true");
+    assert.equal(frame.getAttribute("tabindex"), "-1");
+    assert.equal(
+      frame.querySelector("p.tutorial-window-heading").textContent,
+      "Nowa część gry",
+    );
+    assert.equal(
+      frame.querySelector("h2.tutorial-window-title").textContent,
+      "Zmyślony tytuł okna",
+    );
+    assert.equal(frame.querySelector(".tutorial-window-picture"), null);
+    assert.equal(frame.querySelector(".tutorial-window-drawing"), null);
+    assert.deepEqual(buttonsOf(frame), [
+      { class: "button main", text: "Przejdź dalej" },
+    ]);
+    await press(frame.querySelector("button"));
+    assert.deepEqual(clicks, ["main"]);
+  });
+});
+
+// Breaks: a window with a secondary action whose skip is drawn as the main button, or that loses it at the left.
+test("a window with a secondary action has „Pomiń samouczek” at the left of its main button", async () => {
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form"
+  const { ReactTutorialWindow } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    await drawn(
+      document,
+      createElement(ReactTutorialWindow, {
+        home: litElement(document),
+        heading: "Nowa część gry",
+        title: "Zmyślony tytuł okna",
+        text: TUTORIAL_TEXT,
+        skip: { label: "Pomiń samouczek", onClick: () => {} },
+        main: { label: "Przejdź dalej", onClick: () => {} },
+      }),
+    );
+    assert.deepEqual(buttonsOf(document.querySelector(".tutorial-window")), [
+      { class: "button secondary", text: "Pomiń samouczek" },
+      { class: "button main", text: "Przejdź dalej" },
+    ]);
+  });
+});
+
+// Breaks: a window whose picture or drawing lands after its buttons, or that draws neither where it was given one.
+test("a window with a picture draws it at its top, and with a drawing draws it under its title", async () => {
+  // decision: D-272 "The picture at the top of a window of the tutorial that opens a new part of the game is the middle"
+  const { ReactTutorialWindow } = await tutorialControls();
+  await withPage(async ({ document }) => {
+    await drawn(
+      document,
+      createElement(ReactTutorialWindow, {
+        home: litElement(document),
+        heading: "Nowa część gry",
+        title: "Zmyślony tytuł okna",
+        picture: createElement("span", { className: "made-up-picture" }),
+        drawing: createElement("span", { className: "made-up-drawing" }),
+        main: { label: "Przejdź dalej", onClick: () => {} },
+      }),
+    );
+    const frame = document.querySelector(".tutorial-window");
+    const order = [...frame.children].map((child) => child.className);
+    assert.deepEqual(order, [
+      "tutorial-window-picture",
+      "tutorial-window-heading",
+      "tutorial-window-title",
+      "tutorial-window-drawing",
+      "tutorial-window-buttons",
+    ]);
+    assert.equal(
+      frame.querySelector(".tutorial-window-picture > .made-up-picture")
+        ?.nodeName,
+      "SPAN",
+    );
+    assert.equal(
+      frame.querySelector(".tutorial-window-drawing > .made-up-drawing")
+        ?.nodeName,
+      "SPAN",
+    );
+  });
+});
+
 // --- the collapser (D-500) ---------------------------------------------------------------------
 
 /** The blocks that hold only where the system does not ask for less motion. */
