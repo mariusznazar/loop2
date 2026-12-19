@@ -43,7 +43,7 @@ function marksOf(judged) {
 }
 
 test("a condition of the closed list is marked by whether it holds now", () => {
-  // decision: D-300 "as the function of the simulation that picks the rule gives it"
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end"
   const marks = marksOf(
     judgeProgram(
       freshRun(),
@@ -58,8 +58,8 @@ test("a condition of the closed list is marked by whether it holds now", () => {
 });
 
 test("a list is marked in its shape, the parts after one that decided it included", () => {
-  // decision: D-300 "a condition after one that already decided its list included"
-  // decision: D-491 "a list „wszystkie” holding where every part holds, „którykolwiek” where some part does"
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end"
+  // decision: D-491 "A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR"
   const judged = judgeProgram(
     freshRun(),
     program(
@@ -80,7 +80,7 @@ test("a list is marked in its shape, the parts after one that decided it include
 });
 
 test("the marks of a group and of its rules stand where the group does not hold, the bar staying unmet", () => {
-  // decision: D-300 "as the function of the simulation that picks the rule gives it"
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end"
   const judged = judgeProgram(
     freshRun(),
     program(group(1, all(ALWAYS, NEVER), [rule(11, ALWAYS, WAIT)])),
@@ -92,7 +92,7 @@ test("the marks of a group and of its rules stand where the group does not hold,
 });
 
 test("a condition on the health of the side that picks is marked in the context it is judged in", () => {
-  // decision: D-300 "as the function of the simulation that picks the rule gives it"
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end"
   const healthBelow = { kind: "healthBelow", value: 50 };
   const hurt = judgeProgram(
     freshRun(),
