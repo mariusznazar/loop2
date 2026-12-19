@@ -251,7 +251,7 @@ test("the closing sentence stands last, after the facts, in text-secondary", asy
 
 // Catches the closing sentence's colour, which is the one the decision gives it, set to another role.
 test("the closing sentence takes text-secondary in its stylesheet rule", () => {
-  // decision: D-40 "`text-secondary` — opis, wyjaśnienie albo dopisek"
+  // The role of a note is `text-secondary` (the styleguide's Roles table, D-40 behind it).
   assert.match(
     ruleOf(".item-details-closing"),
     /color: var\(--text-secondary\)/,
