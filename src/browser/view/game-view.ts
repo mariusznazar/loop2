@@ -264,6 +264,7 @@ export function createGameView(options: GameViewOptions): GameView {
   // tracker says stands (D-482, D-407); it goes with the game.
   const tutorial = createTutorialLayer({
     game: store,
+    pick: screenState,
     gameElement: element,
     screen: () => shown,
   });

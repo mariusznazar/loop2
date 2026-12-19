@@ -28,6 +28,7 @@
  * setting for reduced motion are the stylesheet's (`program-panel.css`), so the list reads no setting.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { HintElement } from "../sim/data/hints.js";
 import { nowAndNext } from "../sim/game.js";
 import type { RuleSigns } from "../sim/game.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
@@ -46,6 +47,10 @@ import {
   type RuleListTarget,
 } from "./rule-row.js";
 import { GroupSection } from "./rule-row.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The element of the tutorial the animation of the pick stands at: the list of the copy's program (D-518, D-525). */
+const LIST_MARK: HintElement = "programList";
 
 /** What the page gives the list; every call of `update` gives it whole. */
 export type RuleListProps = {
@@ -75,6 +80,11 @@ export type RuleListProps = {
    * null, no row is marked.
    */
   pick?: PickPlay | null;
+  /**
+   * Whether the list is the program of the copy of a map run, which the animation of the pick plays over:
+   * the list then carries the mark of the element that animation's step stands at (D-525).
+   */
+  copyOfRun?: boolean;
 };
 
 export type RuleListHandlers = {
@@ -207,6 +217,7 @@ export function RuleListView({
   signs = null,
   legend = false,
   pick = null,
+  copyOfRun = false,
   onCommit,
   onOpen,
   onFoldedChange,
@@ -286,6 +297,7 @@ export function RuleListView({
     <div
       className="rule-list"
       ref={root}
+      {...(copyOfRun ? { [TUTORIAL_MARKS.element]: LIST_MARK } : {})}
       onClickCapture={drag.swallowClick}
       onContextMenu={drag.holdMenu}
     >

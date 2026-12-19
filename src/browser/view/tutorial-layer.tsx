@@ -21,8 +21,10 @@
  * camp at its top (`tutorial-picture.tsx`, D-272); the window of the first map run has the drawing of the loop under its
  * title (`tutorial-loop.tsx`); the window of the first bracket has the example of its frames at its top, drawn from the
  * example of the data (`tutorial-bracket.tsx`, D-524). „Dalej” of the step that lights up the first region of the
- * catalogue of Mapy opens the page of a map, where the next steps stand (D-521). Nothing runs when the module is
- * imported.
+ * catalogue of Mapy opens the page of a map, where the next steps stand (D-521). The step of the animation of the pick
+ * plays the animation each time it comes to stand, with the map run held in its pause (D-518, D-525); „Pokaż jeszcze
+ * raz” plays it from the top, and „Rozumiem” stops it, through the state of the screen of a map run, and closes the
+ * step. Nothing runs when the module is imported.
  */
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -38,11 +40,12 @@ import {
   type HintId,
   type HintText,
 } from "../sim/data/hints.js";
-import { setPaused } from "../sim/game.js";
+import { mapRunEnded, setPaused } from "../sim/game.js";
 import { writeFirstRule } from "../sim/tutorial.js";
 import type { GameState } from "../sim/types.js";
 import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
+import type { RunScreenState } from "./run-screen-state.js";
 import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
@@ -81,6 +84,8 @@ export type TutorialLayerGame = Pick<StateStore, "get" | "act" | "hints">;
 
 export type TutorialLayerOptions = {
   readonly game: TutorialLayerGame;
+  /** The play of the animation of the pick, which the step of the animation starts and stops (D-518). */
+  readonly pick: Pick<RunScreenState, "playPick" | "stopPick">;
   /** The element the screens stand in: the layer reads the marks of the screens there. */
   readonly gameElement: HTMLElement;
   /** The screen the registry shows now, which the name a hint speaks of is taken from. */
@@ -455,6 +460,23 @@ function reachOf(document: Document): readonly HTMLElement[] {
   ];
 }
 
+/**
+ * Plays the animation of the pick from the top and holds a map run that goes on in the pause, as the button
+ * in the header of the program does (D-518); the pause lasts until „Wznów”. A map run that has ended has none
+ * to hold, and one already paused stays so.
+ */
+function playHeld(
+  game: TutorialLayerGame,
+  pick: TutorialLayerOptions["pick"],
+): void {
+  game.act((take) => {
+    if (!pick.playPick()) return;
+    const state = game.get();
+    if (state.run !== null && !mapRunEnded(state.run) && !state.paused)
+      take(setPaused(state, true));
+  });
+}
+
 /** The button `button` of a hint as the shared controls take it. */
 function stepButton(button: HintButton, act: (act: HintAct) => void) {
   return { label: button.label, onClick: () => act(button.act) };
@@ -513,6 +535,10 @@ function LayerView({ options, marks, moves }: ViewProps) {
       game.act((take) => take(writeFirstRule(game.get())));
     else if (button === "resume")
       game.act((take) => take(setPaused(game.get(), false)));
+    else if (button === "showAgain") playHeld(game, options.pick);
+    else if (button === "understood" && HINTS[id].kind === "animation")
+      // The map run stays in its pause until „Wznów”; only the marks go (D-518).
+      options.pick.stopPick();
     // The tracker goes on first, so the next step waits for the page that the address then shows.
     const opens = button === "next" && standing !== null && opensMap(standing);
     hints.press(id, button);
@@ -541,6 +567,24 @@ function LayerView({ options, marks, moves }: ViewProps) {
   useEffect(() => {
     if (drawnId !== undefined) hints.stood(drawnId);
   }, [hints, drawnId, drawingKey]);
+
+  // The animation plays by itself each time its step comes to stand, the first time the copy holds two rules
+  // and again when the list comes back while it still does (D-518, D-525).
+  const animationKey =
+    drawing !== null && HINTS[drawing.id].kind === "animation"
+      ? drawing.key
+      : undefined;
+  useEffect(() => {
+    if (animationKey === undefined) return undefined;
+    // The play redraws the screens, which React does not allow while it commits this layer: it starts right after.
+    let standing = true;
+    queueMicrotask(() => {
+      if (standing) playHeld(game, options.pick);
+    });
+    return () => {
+      standing = false;
+    };
+  }, [game, options.pick, animationKey]);
 
   if (drawing === null) return null;
   const { main, side } = drawing.buttons;

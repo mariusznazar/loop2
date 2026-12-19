@@ -444,6 +444,7 @@ export function ProgramPanelView({
             signs={copyShown ? ruleSigns(state) : null}
             legend={copyShown && described}
             pick={copyShown ? pick : null}
+            copyOfRun={mode === "run" && copyShown}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}
