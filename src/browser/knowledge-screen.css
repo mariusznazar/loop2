@@ -125,23 +125,33 @@
   padding: var(--space-xs) 0;
 }
 
+/*
+ * The name of a tree with its plaque „nowe” beside it, in one cell of the row, so that the count of its
+ * branches stays in the cell at the right and does not wrap under the plaque (D-534).
+ */
+.knowledge-tree-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
 .knowledge-tree-name {
   color: var(--text-strong);
 }
 
 .knowledge-tree-branches {
   font-size: var(--font-size-label);
-  color: var(--text-secondary);
+  color: var(--text-label);
   text-align: right;
 }
 
 /*
  * A branch of an open tree, under the row: in its first line the name in `text-strong` and „· {n}
- * stopni” in `text-label`, the prices of its steps in a column of their own at the right in `text`,
- * the description under the name in `text-secondary`, and under it the line of its steps, each step
- * one piece that never breaks inside: its numeral, or „bez gałęzi”, in `text-label`, the value it
- * gives in `text` and „· {cena} pkt” in `text-secondary`. The line breaks between steps where the
- * area is too narrow for it.
+ * stopni” in `text-label`, the prices of all its steps in a column of their own at the right in
+ * `text-secondary` in the small size, the description under the name in `text-secondary`, and under it
+ * the tiles of its steps (D-416). The indent of the branches stands in the computer layout alone.
  */
 .knowledge-branches {
   padding: 0 0 var(--space-s) var(--space-xl);
@@ -175,7 +185,8 @@
 .knowledge-branch-costs {
   text-align: right;
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
 }
 
 .knowledge-branch-description {
@@ -183,51 +194,59 @@
   color: var(--text-secondary);
 }
 
+/*
+ * The tiles of the steps of a branch (D-416): the value with no step bought first, then each step, one
+ * tile each, on `highlight` framed by a line in `divider`, with no control. A tile has two lines: its
+ * head, the numeral and „· {cena} pkt” (or „bez gałęzi”), in `text-label` at the size of the numeral,
+ * with the price in `text-secondary`; under it the value in `text`. The head never breaks inside; the
+ * tiles break between each other where the area is too narrow. The sizes and corners are the tokens of
+ * the step tiles in tokens.css.
+ */
 .knowledge-steps {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-xl);
+  gap: var(--step-tile-gap);
   margin-top: var(--space-2xs);
 }
 
 .knowledge-step {
-  display: grid;
-  grid-template-areas:
-    "name price"
-    "value value";
-  grid-template-columns: auto 1fr;
-  column-gap: var(--space-xs);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: var(--step-tile-padding-block) var(--step-tile-padding-inline);
+  border-width: var(--frame-width);
+  border-style: solid;
+  border-color: var(--divider);
+  border-radius: var(--radius-step-tile);
+  background: var(--highlight);
   color: var(--text);
 }
 
-.knowledge-step-name {
-  grid-area: name;
-  font-size: var(--font-size-label);
+.knowledge-step-head {
+  font-size: var(--font-size-step-numeral);
   color: var(--text-label);
-}
-
-.knowledge-step-value {
-  grid-area: value;
+  white-space: nowrap;
 }
 
 .knowledge-step-price {
-  grid-area: price;
-  font-size: var(--font-size-label);
   color: var(--text-secondary);
 }
 
+.knowledge-step-value {
+  font-variant-numeric: tabular-nums;
+}
+
 /*
- * The phone layout of the branches (D-396; styleguide rule "Nothing scrolls to the side in the phone
- * layout, and no text crosses its frame"): the branches stand 12 px indented, so the line of steps
- * keeps the width it needs. The row of a tree holds the collapser's touch target by the shared rule
- * of `.collapser-row`.
+ * The phone layout of the branches (D-416, D-396; styleguide rule "Nothing scrolls to the side in the
+ * phone layout, and no text crosses its frame"): the branches stand with no indent there, as the
+ * mockup of the phone draws them, and the tiles of their steps wrap within the width of the area. The
+ * row of a tree holds the collapser's touch target by the shared rule of `.collapser-row`.
  */
 @media (width < 1280px) {
   .knowledge-branches {
-    padding-left: var(--space-m);
+    padding-left: 0;
   }
 }
 

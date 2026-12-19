@@ -1,12 +1,16 @@
-// The skill trees of the screen Wiedza (D-416, D-500) on jsdom through tests/view/page-document.mjs
-// (D-264): the trees in the order of the data, each folded or open, its branches with their steps,
-// descriptions and prices, and that an open tree stays open when the game state is drawn again. The
-// trees are drawn by `KnownTrees` in src/browser/view/knowledge-trees.tsx and reached here through the
-// screen, which keeps which trees stand open. The rest of the screen is tested in
-// tests/view/knowledge-view.test.mjs. Real keys, focus and the layout of the tabs are the
-// browser check's (D-88); the collapser at the start of a tree's row is a native button, which a browser
+// The skill trees of the screen Wiedza (D-416, D-500, D-534) on jsdom through tests/view/page-document.mjs
+// (D-264): the trees in the order of the data, each folded or open, its branches with their steps as
+// tiles, descriptions and prices, the counters' roles and the plaque „nowe” of a new tree, and that an
+// open tree stays open when the game state is drawn again. The trees are drawn by `KnownTrees` in
+// src/browser/view/knowledge-trees.tsx and reached here through the screen, which keeps which trees
+// stand open. The look of the tiles, the roles and the indent is read from the game's real stylesheet
+// (game-stylesheets.mjs), since jsdom lays nothing out. The rest of the screen is tested in
+// tests/view/knowledge-view.test.mjs. Real keys, focus and the layout of the tabs are the browser
+// check's (D-88); the collapser at the start of a tree's row is a native button, which a browser
 // presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declared } from "./stylesheet-rules.mjs";
 import { test } from "node:test";
 import { newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
@@ -27,13 +31,20 @@ function stateKnowing(lists = {}) {
 }
 
 /** Builds the screen in the page's body and gives it with the state it was built on. */
-async function mount({ root }, state) {
+async function mount({ root }, state, seen) {
   let screen = null;
   await inAct(() => {
-    screen = createKnowledgeScreen({ props: { state } });
+    screen = createKnowledgeScreen({ props: { state }, seen });
     root.append(screen.element);
   });
   return screen;
+}
+
+/** The game's stylesheet as the first sheet of the document, which the rule helpers read. */
+function laidStyles(document) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
 }
 
 const all = (root, selector) => [...root.querySelectorAll(selector)];
@@ -54,8 +65,14 @@ const branchesOf = (root) =>
     costs: branch.querySelector(".knowledge-branch-costs").textContent,
     description: branch.querySelector(".knowledge-branch-description")
       .textContent,
-    steps: texts(branch, ".knowledge-step"),
+    steps: stepsOf(branch),
   }));
+/** Each step tile of a branch as a pair: its head („bez gałęzi”, or „I · 1 pkt”) and its value. */
+const stepsOf = (branch) =>
+  all(branch, ".knowledge-step").map((step) => [
+    step.querySelector(".knowledge-step-head").textContent,
+    step.querySelector(".knowledge-step-value").textContent,
+  ]);
 
 // Catches trees in the order of discovery, a tree the player does not know, a tree that stands open at
 // the start, branches that stand before the click, a tree folded by a button with a sign „▸” or „▾” in
@@ -113,18 +130,22 @@ test("the right area lists the known trees in the order of the data, each folded
     }
     assert.doesNotMatch(page.root.textContent, /[▸▾]/);
     assert.equal(all(page.root, ".knowledge-branch").length, 0, "all folded");
-    assert.equal(all(page.root, ".screen-area").length, 0, "no area of the old look");
+    assert.equal(
+      all(page.root, ".screen-area").length,
+      0,
+      "no area of the old look",
+    );
   });
 });
 
 // Catches a row that only its collapser opens, a click that opens the wrong tree or closes the others, a
 // collapser that does not say the tree stands open, a branch that lacks its number of steps, its
-// description or its prices, a branch with a number but no line of its steps, a line of steps for a
-// branch whose data give no number, and a tree that does not fold again.
-test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its collapser folds it", async () => {
+// description or its prices, a branch with a number but no tiles of its steps, tiles for a branch whose
+// data give no number, and a tree that does not fold again.
+test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the tiles of their steps, and a click on its collapser folds it", async () => {
   // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
-  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description"
-  // decision: D-416 "A branch whose data give no number"
+  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives, taken from the same data of the game from which the screen Postać writes „teraz → po kupnie”."
+  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk”, „Zawierucha” and „Naprawa”, shows its description and its prices with no steps as tiles."
   await withPage(async (page) => {
     await mount(
       page,
@@ -144,17 +165,20 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         costs: "1 · 1 · 1 pkt",
         description: "Większa szansa zebrania przedmiotu",
         steps: [
-          "bez gałęzi 70 %",
-          "I 75 % · 1 pkt",
-          "II 80 % · 1 pkt",
-          "III 85 % · 1 pkt",
+          ["bez gałęzi", "70 %"],
+          ["I · 1 pkt", "75 %"],
+          ["II · 1 pkt", "80 %"],
+          ["III · 1 pkt", "85 %"],
         ],
       },
       {
         head: "Pełna garść · 1 stopień · od poziomu 4",
         costs: "3 pkt",
         description: "Więcej sztuk przy udanym zbieraniu",
-        steps: ["bez gałęzi 1 szt.", "I 2 szt. · 3 pkt"],
+        steps: [
+          ["bez gałęzi", "1 szt."],
+          ["I · 3 pkt", "2 szt."],
+        ],
       },
       {
         head: "Obchód · 1 stopień · od poziomu 4",
@@ -166,7 +190,11 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         head: "Zwinne palce · 2 stopnie · od poziomu 6",
         costs: "1 · 1 pkt",
         description: "Krótsze zbieranie",
-        steps: ["bez gałęzi 10 min", "I 8 min · 1 pkt", "II 6 min · 1 pkt"],
+        steps: [
+          ["bez gałęzi", "10 min"],
+          ["I · 1 pkt", "8 min"],
+          ["II · 1 pkt", "6 min"],
+        ],
       },
     ]);
     await press(rowNamed(page.root, "Eksploracja"));
@@ -179,17 +207,21 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         costs: "1 · 1 · 1 pkt",
         description: "Krótsza eksploracja",
         steps: [
-          "bez gałęzi 20 min",
-          "I 17 min · 1 pkt",
-          "II 14 min · 1 pkt",
-          "III 11 min · 1 pkt",
+          ["bez gałęzi", "20 min"],
+          ["I · 1 pkt", "17 min"],
+          ["II · 1 pkt", "14 min"],
+          ["III · 1 pkt", "11 min"],
         ],
       },
       {
         head: "Długi krok · 2 stopnie · od poziomu 2",
         costs: "1 · 2 pkt",
         description: "Krótsze przejście między polami",
-        steps: ["bez gałęzi 5 min", "I 3 min · 1 pkt", "II 1 min · 2 pkt"],
+        steps: [
+          ["bez gałęzi", "5 min"],
+          ["I · 1 pkt", "3 min"],
+          ["II · 2 pkt", "1 min"],
+        ],
       },
       {
         head: "Zwiad · 1 stopień · od poziomu 5",
@@ -201,20 +233,23 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         head: "Czujny krok · 1 stopień · od poziomu 7",
         costs: "1 pkt",
         description: "Jeszcze krótsza eksploracja",
-        steps: ["bez gałęzi 0 min skrócenia", "I 4 min skrócenia · 1 pkt"],
+        steps: [
+          ["bez gałęzi", "0 min skrócenia"],
+          ["I · 1 pkt", "4 min skrócenia"],
+        ],
       },
     ]);
     assert.equal(
       all(page.root, ".knowledge-branch .knowledge-steps").length,
       3,
-      "no line of steps under Zwiad",
+      "no tiles under Zwiad",
     );
   });
 });
 
 // Catches a branch of a higher tier with no „od poziomu {n}” in its first line, the level written in
 // place of the tier of the data, a branch of the first tier given the words, and the words put in
-// the description or the line of steps instead of the first line.
+// the description or the tiles of steps instead of the first line.
 test("a branch of a tier above the first reads „od poziomu {n}” after its steps in its first line, and the first tier reads none", async () => {
   // decision: D-416 "A branch of a tier above the first (D-496) also gives „od poziomu {n}”, the level of its tier from the game's data and not of the character."
   await withPage(async (page) => {
@@ -239,10 +274,10 @@ test("a branch of a tier above the first reads „od poziomu {n}” after its st
   });
 });
 
-// Catches a unit of a branch drawn in one form whatever its number in the line of steps as the player sees
+// Catches a unit of a branch drawn in one form whatever its number in the step tiles as the player sees
 // it: „Cięższy kop” reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”,
 // „6 ciosów”.
-test("the line of steps writes the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", async () => {
+test("the step tiles write the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", async () => {
   // decision: D-416 "The unit of each value of the steps of a branch declines by that value as on the screen Postać (D-199)."
   await withPage(async (page) => {
     await mount(page, stateKnowing({ trees: ["kicking", "renewSpell"] }));
@@ -252,23 +287,151 @@ test("the line of steps writes the unit in the form of each value: 3 and 4 obra�
       branchesOf(page.root).map((branch) => branch.steps),
       [
         [
-          "bez gałęzi 3 obrażenia",
-          "I 4 obrażenia · 1 pkt",
-          "II 5 obrażeń · 1 pkt",
+          ["bez gałęzi", "3 obrażenia"],
+          ["I · 1 pkt", "4 obrażenia"],
+          ["II · 1 pkt", "5 obrażeń"],
         ],
         [
-          "bez gałęzi 0 obrażeń mniej",
-          "I 2 obrażenia mniej · 2 pkt",
-          "II 4 obrażenia mniej · 2 pkt",
+          ["bez gałęzi", "0 obrażeń mniej"],
+          ["I · 2 pkt", "2 obrażenia mniej"],
+          ["II · 2 pkt", "4 obrażenia mniej"],
         ],
         [
-          "bez gałęzi 4 ciosy",
-          "I 6 ciosów · 1 pkt",
-          "II 8 ciosów · 1 pkt",
-          "III 10 ciosów · 1 pkt",
+          ["bez gałęzi", "4 ciosy"],
+          ["I · 1 pkt", "6 ciosów"],
+          ["II · 1 pkt", "8 ciosów"],
+          ["III · 1 pkt", "10 ciosów"],
         ],
-        ["bez gałęzi 10 min", "I 7 min · 2 pkt", "II 4 min · 3 pkt"],
+        [
+          ["bez gałęzi", "10 min"],
+          ["I · 2 pkt", "7 min"],
+          ["II · 3 pkt", "4 min"],
+        ],
       ],
+    );
+  });
+});
+
+// Catches a step tile that carries a control, one that stands beside the description instead of under it,
+// and a tile that takes another background or frame than `highlight` and `divider` the decision and the
+// styleguide give it.
+test("each step of an open branch is a tile under its description, on highlight framed in divider, with no control", async () => {
+  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives, taken from the same data of the game from which the screen Postać writes „teraz → po kupnie”."
+  await withPage(async (page) => {
+    laidStyles(page.document);
+    await mount(page, stateKnowing({ trees: ["kicking"] }));
+    await press(rowNamed(page.root, "Kopanie"));
+    const branch = all(page.root, ".knowledge-branch")[0];
+    assert.equal(
+      branch.querySelector(".knowledge-branch-description").nextElementSibling
+        .className,
+      "knowledge-steps",
+      "the tiles stand under the description",
+    );
+    const tiles = all(branch, ".knowledge-step");
+    assert.equal(tiles.length, 3);
+    for (const tile of tiles) {
+      assert.equal(
+        tile.querySelectorAll("button, a, input, select, [tabindex]").length,
+        0,
+      );
+      assert.equal(declared(tile, "background"), "var(--highlight)");
+      assert.equal(declared(tile, "border-color"), "var(--divider)");
+    }
+  });
+});
+
+// Catches the counters and the names of the screen in roles other than the styleguide gives them: the name
+// of a tree not in `text-strong`, „{n} gałęzi” not in `text-label`, the prices of a branch not in
+// `text-secondary` and the counter of its steps not in `text-label`.
+test("the name of a tree is text-strong, its count of branches text-label, and the prices of a branch text-secondary", async () => {
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
+  await withPage(async (page) => {
+    laidStyles(page.document);
+    await mount(page, stateKnowing({ trees: ["kicking"] }));
+    await press(rowNamed(page.root, "Kopanie"));
+    const row = all(page.root, ".knowledge-tree-row")[0];
+    assert.equal(
+      declared(row.querySelector(".knowledge-tree-name"), "color"),
+      "var(--text-strong)",
+    );
+    assert.equal(
+      declared(row.querySelector(".knowledge-tree-branches"), "color"),
+      "var(--text-label)",
+    );
+    const branch = all(page.root, ".knowledge-branch")[0];
+    assert.equal(
+      declared(branch.querySelector(".knowledge-branch-name"), "color"),
+      "var(--text-strong)",
+    );
+    assert.equal(
+      declared(branch.querySelector(".knowledge-branch-head"), "color"),
+      "var(--text-label)",
+    );
+    assert.equal(
+      declared(branch.querySelector(".knowledge-branch-costs"), "color"),
+      "var(--text-secondary)",
+    );
+  });
+});
+
+// Catches a plaque on a tree that is not new, a plaque missing from a new tree, a plaque beside another
+// tree's name, and a plaque in a look other than the pill filled with `discovery` with its word in `page`.
+test("a tree gained since the last visit carries the plaque „nowe” beside its name, and no other tree does", async () => {
+  // decision: D-534 "A skill tree that the Understanding gained since the player's last visit to the screen (D-531) carries the plaque „nowe” beside its name in its row, the same plaque as on the tile of a thing (D-535), and puts the dot of its tab (D-416) beside the name of the tab „Umiejętności”."
+  // decision: D-534 "The plaque „nowe” of a thing new since that visit stands in its card as well, and in the card and beside the name of a tree it is a pill filled with `discovery` with its words in `page`."
+  await withPage(async (page) => {
+    laidStyles(page.document);
+    // The Understanding holds the trees in the order kicking, smallItemGathering, exploration; the
+    // player had seen the first two, so only exploration, which the screen shows first, is new.
+    await mount(
+      page,
+      stateKnowing({ trees: ["kicking", "smallItemGathering", "exploration"] }),
+      { trees: 2, actions: 0, conditions: 1, items: 0, creatures: 0 },
+    );
+    assert.equal(
+      all(page.root, ".knowledge-tree .plaque-new").length,
+      1,
+      "one plaque",
+    );
+    assert.deepEqual(texts(page.root, ".knowledge-tree-row .plaque-new"), [
+      "nowe",
+    ]);
+    assert.ok(
+      rowNamed(page.root, "Eksploracja").querySelector(".plaque-new") !== null,
+      "beside the name of the new tree",
+    );
+    // Catches a plaque that stands as a cell of its own in the row, which pushes the count of branches
+    // to a second line of the grid: the name and the plaque share one cell, and the row keeps three.
+    const row = rowNamed(page.root, "Eksploracja");
+    assert.equal(row.children.length, 3, "collapser, title and count");
+    assert.equal(
+      row.children[1].querySelector(".knowledge-tree-name").textContent,
+      "Eksploracja",
+    );
+    assert.ok(
+      row.children[1].querySelector(".plaque-new") !== null,
+      "the plaque shares the name's cell",
+    );
+    assert.equal(
+      rowNamed(page.root, "Kopanie").querySelector(".plaque-new"),
+      null,
+    );
+    assert.equal(
+      rowNamed(page.root, "Zbieranie małych przedmiotów").querySelector(
+        ".plaque-new",
+      ),
+      null,
+    );
+    const plaque = rowNamed(page.root, "Eksploracja").querySelector(
+      ".plaque-new",
+    );
+    assert.equal(declared(plaque, "background"), "var(--discovery)");
+    assert.equal(declared(plaque, "color"), "var(--page)");
+    assert.match(
+      page.root.querySelector(".tab-bar .tabs").textContent,
+      /Coś nowego/,
+      "the tab of the trees holds the dot",
     );
   });
 });
@@ -304,5 +467,20 @@ test("an open tree stays open when the game state is drawn again, and a screen b
     await mount(page, state);
     assert.equal(rowsOf(page.root)[0].getAttribute("aria-expanded"), "false");
     assert.equal(all(page.root, ".knowledge-branch").length, 0);
+  });
+});
+
+// Catches a phone layout that keeps the indent of the branches, which the layout of the phone holds at none,
+// the computer layout's indent being the base rule of the branch list. The phone's rule is read from its
+// block of the stylesheet, since jsdom applies no layout.
+test("the branches of a tree stand with no indent in the phone layout", async () => {
+  await withPage(async (page) => {
+    laidStyles(page.document);
+    await mount(page, stateKnowing({ trees: ["kicking"] }));
+    await press(rowNamed(page.root, "Kopanie"));
+    const list = page.root.querySelector(".knowledge-branches");
+    const indent = declared(list, "padding-left", "(width < 1280px)");
+    assert.notEqual(indent, null, "the phone rule gives an indent");
+    assert.equal(parseFloat(indent), 0, `the indent is ${indent}`);
   });
 });
