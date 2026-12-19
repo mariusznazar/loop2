@@ -1,0 +1,267 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/hints-program-panel.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ hints 4, 7, 8 and 5 stand none while the editing stands, and once the list is back they stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data (430.7874ms)
+✔ the panel and its editing of a rule draw a change of the tracker made with no drawing by the page (282.9154ms)
+✖ hint 8 stands once the list is back while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change (127.07ms)
+✔ the name field that „Zapisz jako nowy program” opens stands before the stack of hints in the column of the program, so that no frame lies over it, and it stays in reach (204.4211ms)
+✖ hint 5 stands from the copy's second rule, counted in all groups and with the rule the game wrote, to the end of the run (118.277ms)
+✖ the editing of a new first rule, while hint 8 begins, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back (89.2667ms)
+✖ the editing of a rule group, while hint 5 stands for the list, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back (83.1799ms)
+✔ hint 7 does not stand in a window of a rule before the hints are brought back (255.8621ms)
+✖ once brought back, the pick of „Zapal — ognisko” in the editing of the copy shows hint 7 under the bar of the editing, and the sentence of D-302 stands at its bottom (172.4136ms)
+✔ on Programy, once brought back, the pick of „Zapal — ognisko” in a window shows hint 7 right under the window's header (139.1558ms)
+✔ once brought back, the pick of „Wytwórz — ognisko” in a window shows hint 7 there (142.9213ms)
+✔ once brought back, the pick of „Zasil” in a window shows hint 7 there (170.3299ms)
+✔ hint 7 stands in the window after another action is picked in it (run) (157.2383ms)
+✔ hint 7 stands in the window after another action is picked in it (programs) (161.4648ms)
+✔ hint 7 in a window ends by ✕ and the tracker is told of it (run) (196.4753ms)
+✔ hint 7 in a window ends by Escape and the tracker is told of it (run) (193.2112ms)
+✔ hint 7 in a window ends by deletion and the tracker is told of it (run) (235.3289ms)
+✔ hint 7 in a window ends by ✕ and the tracker is told of it (programs) (163.0047ms)
+✔ hint 7 in a window ends by Escape and the tracker is told of it (programs) (183.3428ms)
+✔ hint 7 in a window ends by deletion and the tracker is told of it (programs) (201.1061ms)
+✖ the editing of another rule opens after the close that ended hint 7, with no frame of it and no beginning told (run) (153.2906ms)
+✖ the editing of another rule opens after the close that ended hint 7, with no frame of it and no beginning told (programs) (121.2794ms)
+✔ a window opened on a rule that already holds „Zapal — ognisko” is no pick: no frame of hint 7 and no beginning told (115.9775ms)
+✔ hint 7 begun in a window of a rule on the screen of a map run ends when the map run ends (138.4083ms)
+✖ the editing closed by Gotowe brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (85.3465ms)
+✖ the editing closed by ✕ brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (83.3658ms)
+✖ the editing closed by Escape brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (83.4776ms)
+✖ the editing closed by deletion brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (85.6626ms)
+✖ hint 8, begun by the edit of „+ reguła”, is not told as stood while its editing stands, and is told once the list is back (104.018ms)
+✖ the band of a discovery that ends while the editing stands leaves hints 4 and 7 neither standing nor counted as shown once the list is back, and hint 4 stands and counts at the next discovery (104.9075ms)
+✔ a window of the other screen neither shows hint 7 begun on the screen of a map run nor ends it (249.1642ms)
+✔ the end of the map run ends hint 7 begun on its screen also where the panel of Programy alone is given the result (152.7652ms)
+✔ a pick in a window on the screen of an ended map run begins no hint 7 (112.8561ms)
+✔ „↑” of a row that puts the focus on a control under a frame gives it to that frame's „✕” (50.1181ms)
+✔ „Usuń” of a row that puts the focus on a control under a frame gives it to that frame's „✕” (54.4371ms)
+✖ in the phone layout the editing stands in the tab „Program” in place of the list, and a change of tab and back leaves it open as it was, with its pick open and its typed text (119.0895ms)
+✖ the band of a discovery stands over the column of the program and the editing under it stays open, with no hint of the column standing, and the hints stand once the list is back (phone) (160.4358ms)
+✖ the band of a discovery stands over the column of the program and the editing under it stays open, with no hint of the column standing, and the hints stand once the list is back (computer) (145.0972ms)
+✖ the editing is not seen while the window of the end of the map run stands, and stands again as it was once that window closes (phone) (213.3852ms)
+✖ the editing is not seen while the window of the end of the map run stands, and stands again as it was once that window closes (computer) (117.3462ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 21
+ℹ fail 19
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7934.8472
+
+✖ failing tests:
+
+test at tests\view\hints-program-panel.test.mjs:399:1
+✖ hints 4, 7, 8 and 5 stand none while the editing stands, and once the list is back they stand in one stack right under the copy's section, before „sprawdzane od góry”, each with its words from the data (430.7874ms)
+  Error: no hint of the column stands while the editing does: expected [], got ["campfire","copyChange","discovery","ruleOrder"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/hints-program-panel.test.mjs:412:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:400:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\hints-program-panel.test.mjs:496:1
+✖ hint 8 stands once the list is back while the copy differs from its program, and goes after „Zapisz w programie”, „Porzuć zmiany” and an edit that undoes the change (127.07ms)
+  Error: no frame while the editing stands: expected null, got <aside class="hint">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:538:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:525:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:594:1
+✖ hint 5 stands from the copy's second rule, counted in all groups and with the rule the game wrote, to the end of the run (118.277ms)
+  Error: hint 5 waits for the list while the editing of the second rule stands: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:607:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:595:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:661:1
+✖ the editing of a new first rule, while hint 8 begins, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back (89.2667ms)
+  Error: no frame stands over the editing: expected [], got ["copyChange"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/hints-program-panel.test.mjs:668:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:662:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:697:1
+✖ the editing of a rule group, while hint 5 stands for the list, has no frame over it and none of its controls out of reach, and the frame's „✕” is in reach once the list is back (83.1799ms)
+  Error: no frame stands over the editing: expected [], got ["ruleOrder"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/hints-program-panel.test.mjs:718:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:698:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:770:1
+✖ once brought back, the pick of „Zapal — ognisko” in the editing of the copy shows hint 7 under the bar of the editing, and the sentence of D-302 stands at its bottom (172.4136ms)
+  Error: no frame of the column stands beside it: the second place is the only one: expected [], got ["copyChange"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/hints-program-panel.test.mjs:785:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:771:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:938:3
+✖ the editing of another rule opens after the close that ended hint 7, with no frame of it and no beginning told (run) (153.2906ms)
+  Error: precondition: no row of the other rule stands to open it from: expected null, got <li class="rule-list-row winning bar-go">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:949:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:939:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:938:3
+✖ the editing of another rule opens after the close that ended hint 7, with no frame of it and no beginning told (programs) (121.2794ms)
+  Error: precondition: no row of the other rule stands to open it from: expected null, got <li class="rule-list-row">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:949:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:939:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1066:3
+✖ the editing closed by Gotowe brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (85.3465ms)
+  Error: no row stands under a frame while the editing stands: expected null, got <li class="rule-list-row winning bar-go">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1077:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1067:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1066:3
+✖ the editing closed by ✕ brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (83.3658ms)
+  Error: no row stands under a frame while the editing stands: expected null, got <li class="rule-list-row winning bar-go">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1077:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1067:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1066:3
+✖ the editing closed by Escape brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (83.4776ms)
+  Error: no row stands under a frame while the editing stands: expected null, got <li class="rule-list-row winning bar-go">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1077:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1067:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1066:3
+✖ the editing closed by deletion brings the list back with the frame over a row, which leaves the row out of reach, and gives the focus to the frame's „✕” (85.6626ms)
+  Error: no row stands under a frame while the editing stands: expected null, got <li class="rule-list-row winning bar-go">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1077:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1067:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1112:1
+✖ hint 8, begun by the edit of „+ reguła”, is not told as stood while its editing stands, and is told once the list is back (104.018ms)
+  Error: no frame of hint 8 stands: expected null, got <aside class="hint">
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1119:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1113:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1144:1
+✖ the band of a discovery that ends while the editing stands leaves hints 4 and 7 neither standing nor counted as shown once the list is back, and hint 4 stands and counts at the next discovery (104.9075ms)
+  Error: precondition: no hint of the column stands while the editing does: expected [], got ["campfire","discovery"]
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1154:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1145:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1530:1
+✖ in the phone layout the editing stands in the tab „Program” in place of the list, and a change of tab and back leaves it open as it was, with its pick open and its typed text (119.0895ms)
+  Error: in place of the list: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1535:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1531:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1558:3
+✖ the band of a discovery stands over the column of the program and the editing under it stays open, with no hint of the column standing, and the hints stand once the list is back (phone) (160.4358ms)
+  Error: in place of the list: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1574:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1559:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1558:3
+✖ the band of a discovery stands over the column of the program and the editing under it stays open, with no hint of the column standing, and the hints stand once the list is back (computer) (145.0972ms)
+  Error: in place of the list: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1574:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1559:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1597:3
+✖ the editing is not seen while the window of the end of the map run stands, and stands again as it was once that window closes (phone) (213.3852ms)
+  Error: in place of the list: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1617:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1598:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\hints-program-panel.test.mjs:1597:3
+✖ the editing is not seen while the window of the end of the map run stands, and stands again as it was once that window closes (computer) (117.3462ms)
+  Error: in place of the list: expected false, got true
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/hints-program-panel.test.mjs:1617:14
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/hints-program-panel.test.mjs:1598:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
