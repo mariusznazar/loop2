@@ -46,12 +46,7 @@ import {
   targetName,
 } from "./item-target-pick.js";
 import type { PickCell } from "./pick-cells.js";
-import {
-  actionCellLabel,
-  actionTime,
-  offeredItems,
-  offeredResources,
-} from "./program-editor.js";
+import { actionCellLabel, actionTime, offeredItems } from "./program-editor.js";
 import { namesResource, takesResource } from "./rule-sentence.js";
 
 type ActionKind = Action["kind"];
