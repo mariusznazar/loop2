@@ -1,0 +1,656 @@
+// The step of the tutorial, a shared control in React (D-501, D-482, D-40, D-499, D-274, D-275, D-529), on jsdom
+// through tests/view/page-document.mjs (D-264): its frame with the small heading, the title, the text whose parts
+// carry their roles and its buttons; the dimming that lies over the page outside its element; the place of the
+// frame beside its element, under it, above it where there is no room under, and stuck to the bottom of the window
+// in the phone layout, never on its element nor on a zone kept clear; and the frame moving with its element when
+// the page or the element's frame scrolls. The reach, the keys and the focus are another slice's; what a step looks
+// like in a real browser is the walk of a later slice (D-88). A document with no layout gives no rectangle, so each
+// case gives the rectangles a browser would measure, and every number is written out here, not computed by the
+// code under test (D-73).
+import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ReactTutorialStep,
+  stepPlace,
+} from "../../dist/browser/view/controls/react-tutorial-step.js";
+
+// --- the place of the frame, from rectangles ------------------------------------------------------
+
+// The frame stands 12 px from its element (the mockup's `r.bottom + 12`, samouczek.html, `showPop`) and at least
+// 8 px from the left and the right edge of the window (its `Math.max(8, …)`); stuck to the bottom of the window in
+// the phone layout it stands 8 px over that edge.
+const COMPUTER_AREA = { width: 1280, height: 720 };
+const PHONE_AREA = { width: 360, height: 640 };
+const FRAME = { width: 380, height: 150 };
+const PHONE_FRAME = { width: 344, height: 180 };
+
+// Catches a frame set elsewhere than under its element where the window holds it there, or set at another distance.
+test("the frame stands 12 px under its element where the window has room for it there", () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 100, top: 200, right: 500, bottom: 260 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [],
+      phone: false,
+    }),
+    { side: "under", left: 100, top: 272 },
+  );
+});
+
+// Catches a frame that runs off the bottom of the window where it fits above its element.
+test("where the window has no room under the element, the frame stands 12 px above it", () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  // Under: 600 + 12 + 150 = 762 > 720.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 100, top: 520, right: 500, bottom: 600 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [],
+      phone: false,
+    }),
+    { side: "above", left: 100, top: 358 },
+  );
+});
+
+// Catches a frame laid on a zone it is told to keep clear, such as the bar pinned to the bottom of Mapy.
+test("a frame that would lie on a zone kept clear under its element stands above the element", () => {
+  // Under: 272 to 422, on the zone from 400 to 460; above: 200 - 12 - 150 = 38.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 100, top: 200, right: 500, bottom: 260 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [{ left: 0, top: 400, right: 1280, bottom: 460 }],
+      phone: false,
+    }),
+    { side: "above", left: 100, top: 38 },
+  );
+});
+
+// Catches a frame that makes the page scroll to the side, or that crosses the left edge of the window.
+test("the frame stands at least 8 px from the left and the right edge of the window", () => {
+  const at = (left) =>
+    stepPlace({
+      element: { left, top: 200, right: left + 100, bottom: 260 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [],
+      phone: false,
+    }).left;
+  // 1280 - 8 - 380 = 892.
+  assert.equal(at(1100), 892);
+  assert.equal(at(2), 8);
+  assert.equal(at(-40), 8);
+});
+
+// Catches the phone layout sticking the frame to the bottom of the window over its element, or the computer layout
+// sticking it at all.
+test("in the phone layout a frame with no room under its element sticks to the bottom of the window, unless it would lie on the element", () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  // The element in the window: under 520 + 12 + 180 = 712 > 640; stuck from 640 - 8 - 180 = 452, on the element;
+  // above 380 - 12 - 180 = 188.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 8, top: 380, right: 352, bottom: 520 },
+      size: PHONE_FRAME,
+      area: PHONE_AREA,
+      keepClear: [],
+      phone: true,
+    }),
+    { side: "above", left: 8, top: 188 },
+  );
+  // The element scrolled below the window: stuck from 452 to 632, the element from 700.
+  const below = {
+    element: { left: 8, top: 700, right: 352, bottom: 900 },
+    size: PHONE_FRAME,
+    area: PHONE_AREA,
+    keepClear: [],
+  };
+  assert.deepEqual(stepPlace({ ...below, phone: true }), {
+    side: "stuck",
+    left: 8,
+    top: 452,
+  });
+  // The computer layout sticks no frame: with no room under nor above in the window it stands under the element,
+  // out of the window, and moves with it (912 = 900 + 12).
+  assert.deepEqual(stepPlace({ ...below, phone: false }), {
+    side: "under",
+    left: 8,
+    top: 912,
+  });
+});
+
+// Catches a frame laid on the menu bar or the row of warnings under it where the element stands near the top of the
+// page and no room under it is left in the window.
+test("a frame that would lie on the header of the page stands under its element, out of the window, rather than on the header", () => {
+  // Under: 600 + 12 + 150 = 762 > 720; above: 230 - 12 - 150 = 68, on the header down to 100.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 100, top: 230, right: 500, bottom: 600 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [{ left: 0, top: 0, right: 1280, bottom: 100 }],
+      phone: false,
+    }),
+    { side: "under", left: 100, top: 612 },
+  );
+});
+
+// Catches a frame set above its element across the top edge of the window, where it stands in the window under
+// the element no better, rather than under it, where it moves with the element into sight.
+test("a frame that would cross the top edge of the window above its element stands under it, out of the window", () => {
+  // Under: 650 + 12 + 150 = 812 > 720; above: 50 - 12 - 150 = -112.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 100, top: 50, right: 500, bottom: 650 },
+      size: FRAME,
+      area: COMPUTER_AREA,
+      keepClear: [],
+      phone: false,
+    }),
+    { side: "under", left: 100, top: 662 },
+  );
+});
+
+// Catches a frame that, where no side holds it in the window, covers its element or a zone kept clear rather than
+// standing out of the window.
+test("where neither side holds the frame in the window and a zone kept clear lies under the element, the frame stands above it, out of the window", () => {
+  // An element taller than the window: under 612 to 792 lies on the bar from 560; stuck lies on the element;
+  // above from -100 - 12 - 180 = -292.
+  assert.deepEqual(
+    stepPlace({
+      element: { left: 8, top: -100, right: 352, bottom: 600 },
+      size: PHONE_FRAME,
+      area: PHONE_AREA,
+      keepClear: [{ left: 0, top: 560, right: 360, bottom: 640 }],
+      phone: true,
+    }),
+    { side: "above", left: 8, top: -292 },
+  );
+});
+
+// --- the control on a page ------------------------------------------------------------------
+
+/** Sets the page area the way a browser reports it, and how far the page has scrolled. */
+function setPage(window, { width, height, scrollY = 0 }) {
+  for (const [name, value] of [
+    ["innerWidth", width],
+    ["innerHeight", height],
+    ["scrollX", 0],
+    ["scrollY", scrollY],
+  ]) {
+    Object.defineProperty(window, name, { value, configurable: true });
+  }
+  Object.defineProperty(window.document.documentElement, "clientWidth", {
+    value: width,
+    configurable: true,
+  });
+}
+
+/** Gives `element` the rectangle a browser would measure for it, read anew at each call from `rect`. */
+function measured(element, rect) {
+  Object.defineProperty(element, "getBoundingClientRect", {
+    configurable: true,
+    value: () => ({
+      ...rect,
+      x: rect.left,
+      y: rect.top,
+      width: rect.right - rect.left,
+      height: rect.bottom - rect.top,
+    }),
+  });
+}
+
+/** Gives the frame of a step the size a browser would lay it out at. */
+function frameSize(window, size) {
+  const prototype = window.HTMLElement.prototype;
+  for (const [name, value] of [
+    ["offsetWidth", size.width],
+    ["offsetHeight", size.height],
+  ]) {
+    Object.defineProperty(prototype, name, {
+      configurable: true,
+      get() {
+        return this.classList.contains("tutorial-step") ? value : 0;
+      },
+    });
+  }
+}
+
+/** A recorder of what the page scrolls: jsdom has no `scrollIntoView`, so the page gets one that notes it. */
+function recordScrolls(window) {
+  const scrolls = [];
+  window.Element.prototype.scrollIntoView = function scrollIntoView(options) {
+    scrolls.push({ id: this.id, options });
+  };
+  return scrolls;
+}
+
+/** The text and the role of each word of a step, as the data of the tutorial give them (D-482). */
+const TEXT = [
+  { text: "Teraz", role: "running" },
+  { text: " — co postać robi w tej chwili. " },
+  { text: "Potem", role: "positive" },
+  { text: " — co zrobi. Gdy żadna reguła nie pasuje, postać " },
+  { text: "stoi", role: "warning" },
+  { text: ". Czyta program " },
+  { text: "od góry", role: "strong" },
+  { text: "." },
+];
+
+/**
+ * Draws a step at the element `#lit`, whose rectangle `rect` gives, into a host of its own under the game's
+ * stylesheets (D-421), with a log of the buttons pressed; `show(props)` draws it anew.
+ */
+async function drawStep(document, { rect, props = {} }) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  const frame = document.createElement("div");
+  frame.id = "frame";
+  const lit = document.createElement("div");
+  lit.id = "lit";
+  frame.append(lit);
+  document.body.append(frame);
+  measured(lit, rect);
+  const host = document.createElement("div");
+  host.id = "host";
+  document.body.append(host);
+  const root = createRoot(host);
+  const log = [];
+  const base = {
+    element: lit,
+    heading: "Samouczek · 2 z 6",
+    title: "„Teraz” i „Potem”",
+    text: TEXT,
+    skip: { label: "Pomiń samouczek", onClick: () => log.push("skip") },
+    main: { label: "Dalej", onClick: () => log.push("main") },
+  };
+  const show = (more) =>
+    inAct(() =>
+      root.render(
+        createElement(ReactTutorialStep, { ...base, ...props, ...more }),
+      ),
+    );
+  await show({});
+  return { host, lit, frame, log, show, root };
+}
+
+/**
+ * The colour of the frame the game's stylesheet gives `element`: jsdom computes no colour from a value that
+ * reads a custom property in a shorthand, so this reads the rules themselves. The rules stand in the order the
+ * cascade reads them; the last that matches the element and names the colour of its frame wins, and a block of
+ * `@media` holds no selector and is left out, as jsdom leaves it out.
+ */
+function declaredFrame(element) {
+  let last = null;
+  for (const rule of element.ownerDocument.styleSheets[0].cssRules) {
+    if (rule.selectorText === undefined || !element.matches(rule.selectorText))
+      continue;
+    const colour = rule.style.getPropertyValue("border-color");
+    if (colour !== "") last = colour;
+  }
+  return last;
+}
+
+const frameOf = (document) => document.querySelector(".tutorial-step");
+const holeOf = (document) => document.querySelector(".tutorial-step-hole");
+
+// Catches a frame that leaves out its small heading or its title, or draws the heading or the title in another
+// role than the one D-40 gives a label and a heading.
+test("the frame holds the small heading in `text-label` and the title in `text-strong`, on `panel` framed in `accent`", async () => {
+  // decision: D-40 "A block over the screen, a step and a window of the tutorial (D-482) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const frame = frameOf(document);
+    const heading = frame.querySelector(".tutorial-step-heading");
+    const title = frame.querySelector(".tutorial-step-title");
+    assert.equal(heading.textContent, "Samouczek · 2 z 6");
+    assert.equal(title.textContent, "„Teraz” i „Potem”");
+    const style = (element) => window.getComputedStyle(element);
+    assert.equal(style(heading).color, "var(--text-label)");
+    assert.equal(style(title).color, "var(--text-strong)");
+    assert.equal(style(frame).backgroundColor, "var(--panel)");
+    assert.equal(style(frame).color, "var(--text)");
+    assert.equal(declaredFrame(frame), "var(--accent)");
+  });
+});
+
+// Catches a word drawn in a role the data of the tutorial do not give it, a word of a role drawn plain, or a part
+// with no role wrapped in a role of its own.
+test("each part of the text stands in the role the data give it, and a part with no role is plain text", async () => {
+  // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const text = frameOf(document).querySelector(".tutorial-step-text");
+    assert.equal(
+      text.textContent,
+      "Teraz — co postać robi w tej chwili. Potem — co zrobi. Gdy żadna reguła nie pasuje, postać stoi. Czyta program od góry.",
+    );
+    const words = [...text.querySelectorAll(".tutorial-word")].map((word) => [
+      word.textContent,
+      window.getComputedStyle(word).color,
+    ]);
+    assert.deepEqual(words, [
+      ["Teraz", "var(--running)"],
+      ["Potem", "var(--positive)"],
+      ["stoi", "var(--warning)"],
+      ["od góry", "var(--text-strong)"],
+    ]);
+    assert.equal(
+      text.children.length,
+      4,
+      "the parts with no role stand as plain text",
+    );
+  });
+});
+
+// Catches „Pomiń” drawn as a button rather than as the secondary action, the button that goes on drawn other than
+// as the main button, a button that does not answer its click, or a secondary action drawn where none is given.
+test("the skip stands as the secondary action and the button that goes on as the main button, each pressing its act", async () => {
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions"
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout, and „Pauza” or „Wznów” in the header of a map run —, at the one main action of a part with a task of its own, such as „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy and the button that leads on in a step or a window of the tutorial"
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const { log } = await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const buttons = [...frameOf(document).querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => [button.textContent, button.className]),
+      [
+        ["Pomiń samouczek", "button secondary"],
+        ["Dalej", "button main"],
+      ],
+    );
+    await press(buttons[0]);
+    await press(buttons[1]);
+    assert.deepEqual(log, ["skip", "main"]);
+  });
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const { log } = await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+      props: {
+        heading: "Podpowiedź",
+        skip: undefined,
+        beside: {
+          label: "Pokaż jeszcze raz",
+          onClick: () => log.push("again"),
+        },
+        main: { label: "Rozumiem", onClick: () => log.push("understood") },
+      },
+    });
+    const buttons = [...frameOf(document).querySelectorAll("button")];
+    assert.deepEqual(
+      buttons.map((button) => [button.textContent, button.className]),
+      [
+        ["Pokaż jeszcze raz", "button"],
+        ["Rozumiem", "button main"],
+      ],
+    );
+    await press(buttons[0]);
+    await press(buttons[1]);
+    assert.deepEqual(log, ["again", "understood"]);
+  });
+});
+
+// Catches a step set in the flow of the screen, which would push down what stands under it, or drawn inside the
+// screen, where a layer of the screen could lie over it.
+test("the step adds nothing to the screen it is drawn from: its dimming and its frame lie over the page", async () => {
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const { host } = await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    assert.equal(host.children.length, 0);
+    assert.equal(frameOf(document).parentElement, document.body);
+    assert.equal(holeOf(document).parentElement, document.body);
+    const style = window.getComputedStyle(holeOf(document));
+    assert.equal(style.position, "fixed");
+    assert.equal(
+      window.getComputedStyle(frameOf(document)).position,
+      "absolute",
+    );
+  });
+});
+
+// Catches a dimming that covers the element the step lights up, or one that lies elsewhere than on its rectangle.
+test("the dimming lies over the page round the element, which stands lit in a hole of the element's rectangle", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800, scrollY: 300 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const hole = holeOf(document);
+    assert.deepEqual(
+      [hole.style.left, hole.style.top, hole.style.width, hole.style.height],
+      ["200px", "100px", "400px", "80px"],
+    );
+    assert.match(
+      window.getComputedStyle(hole).boxShadow,
+      /var\(--tutorial-step-dim\)/,
+    );
+  });
+});
+
+// Catches a frame placed in the coordinates of the window where it stands in the page, so that it would stay put
+// while the page moves its element.
+test("the frame stands 12 px under its element in the coordinates of the page", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800, scrollY: 300 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const frame = frameOf(document);
+    // 180 + 12 + 300 = 492.
+    assert.deepEqual([frame.style.left, frame.style.top], ["200px", "492px"]);
+    assert.doesNotMatch(frame.className, /stuck/);
+  });
+});
+
+// Catches a dimming and a frame that stay where they stood when the frame the element stands in scrolls it away.
+test("the dimming and the frame move with their element when the frame the element stands in scrolls", async () => {
+  // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays, and the frame of a step moves with its element"
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800, scrollY: 300 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const rect = { left: 200, top: 100, right: 600, bottom: 180 };
+    const { frame } = await drawStep(document, { rect });
+    rect.top = 40;
+    rect.bottom = 120;
+    rect.left = 150;
+    rect.right = 550;
+    // A scroll of an element does not bubble; the page hears it in the capture phase.
+    await inAct(() =>
+      frame.dispatchEvent(new window.Event("scroll", { bubbles: false })),
+    );
+    const hole = holeOf(document);
+    assert.deepEqual([hole.style.left, hole.style.top], ["150px", "40px"]);
+    // 120 + 12 + 300 = 432.
+    const step = frameOf(document);
+    assert.deepEqual([step.style.left, step.style.top], ["150px", "432px"]);
+  });
+});
+
+// Catches a frame that stays where it stood when the window changes its size.
+test("the frame takes its place anew when the window changes its size", async () => {
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 200, top: 500, right: 600, bottom: 600 },
+    });
+    // Under: 600 + 12 = 612, ending at 762 in a window 800 high.
+    assert.equal(frameOf(document).style.top, "612px");
+    setPage(window, { width: 1400, height: 700 });
+    await inAct(() => window.dispatchEvent(new window.Event("resize")));
+    // 762 > 700, so above: 500 - 12 - 150 = 338.
+    assert.equal(frameOf(document).style.top, "338px");
+  });
+});
+
+// Catches a frame in the phone layout that runs off the bottom of the window where it could stick there, or one
+// stuck there in the coordinates of the page, so that it would scroll away with the page.
+test("in the phone layout a frame with no room under its element sticks to the bottom of the window", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 360, height: 640, scrollY: 900 });
+    frameSize(window, PHONE_FRAME);
+    recordScrolls(window);
+    await drawStep(document, {
+      rect: { left: 8, top: 700, right: 352, bottom: 900 },
+    });
+    const frame = frameOf(document);
+    assert.match(frame.className, /\bstuck\b/);
+    assert.equal(window.getComputedStyle(frame).position, "fixed");
+    // 640 - 8 - 180 = 452, in the coordinates of the window.
+    assert.deepEqual([frame.style.left, frame.style.top], ["8px", "452px"]);
+  });
+});
+
+// Catches a frame laid on the menu bar or the row of warnings, which stand in the header of the page.
+test("the frame keeps off the header of the page, which holds the menu bar and the row of warnings", async () => {
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 720 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const header = document.createElement("header");
+    document.body.prepend(header);
+    measured(header, { left: 0, top: 0, right: 1400, bottom: 100 });
+    await drawStep(document, {
+      rect: { left: 100, top: 230, right: 500, bottom: 600 },
+    });
+    // Above would be 68, on the header; under is 612, out of the window.
+    assert.equal(frameOf(document).style.top, "612px");
+  });
+});
+
+// Catches a frame laid on a zone the place of the step asks it to keep clear.
+test("the frame keeps off each zone the step is given to keep clear", async () => {
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 720 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const bar = document.createElement("div");
+    document.body.append(bar);
+    measured(bar, { left: 0, top: 400, right: 1400, bottom: 460 });
+    await drawStep(document, {
+      rect: { left: 100, top: 200, right: 500, bottom: 260 },
+      props: { keepClear: [bar] },
+    });
+    // Under, 272 to 422, would lie on the zone; above: 200 - 12 - 150 = 38.
+    assert.equal(frameOf(document).style.top, "38px");
+  });
+});
+
+// Catches a step that does not bring its element into view, scrolls it elsewhere than to the middle of the window,
+// or scrolls the page again at every drawing, so that the player could not scroll it away.
+test("when it stands, the step scrolls its element to the middle of the window once, and again for a new element", async () => {
+  // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays"
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    const scrolls = recordScrolls(window);
+    const { show, frame } = await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    assert.deepEqual(scrolls, [{ id: "lit", options: { block: "center" } }]);
+    await show({ title: "Ciało" });
+    assert.equal(scrolls.length, 1, "a drawing anew scrolls nothing");
+    const next = document.createElement("div");
+    next.id = "next";
+    frame.append(next);
+    measured(next, { left: 200, top: 300, right: 600, bottom: 380 });
+    await show({ element: next });
+    assert.deepEqual(scrolls[1], { id: "next", options: { block: "center" } });
+  });
+});
+
+// Catches a scroll to the element that moves smoothly under the setting for reduced motion, or never smoothly. The
+// setting is read by the stylesheet alone, since the view reads it in TypeScript for the scene only (D-04).
+test("the scroll to the element is smooth only where the system's setting asks for no less motion", () => {
+  // decision: D-04 "The browser view draws the game only from the game state, the game's content data, the moment of the browser's clock, which it reads and passes to the simulation, the address of the page for the screen it shows (D-281), the system's setting for reduced motion for the scene (D-317)"
+  const parts = gameStylesheetText().split(
+    "@media (prefers-reduced-motion: no-preference)",
+  );
+  // Each part after the first begins with the block of the setting, which ends at the first `}` at the start of
+  // a line; what follows it, and the first part, stand outside the setting.
+  const inside = parts
+    .slice(1)
+    .map((part) => part.slice(0, part.indexOf("\n}")));
+  const outside = [
+    parts[0],
+    ...parts.slice(1).map((part) => part.slice(part.indexOf("\n}"))),
+  ].join("\n");
+  const smoothRule =
+    /:has\([^)]*\.tutorial-step[^)]*\)[^{]*\{[^}]*scroll-behavior:\s*smooth/;
+  assert.ok(
+    inside.some((block) => smoothRule.test(block)),
+    "a rule under the setting makes the scroll smooth",
+  );
+  assert.doesNotMatch(
+    outside,
+    /tutorial-step[^{]*\{[^}]*scroll-behavior/,
+    "no rule outside the setting makes it smooth",
+  );
+});
+
+// Catches the row of warnings under the menu bar dimmed with the rest of the page while a step stands.
+test("while a step stands, the row of warnings under the menu bar lies over the dimming", async () => {
+  // decision: D-529 "While a step of a first visit, a step of the first map run or a window of the tutorial stands (D-482), the menu bar at the top of the page lies dimmed and out of the reach of the keyboard and the mouse, as the rest of the page does, and the row of warnings under it stays light."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const header = document.createElement("header");
+    const warning = document.createElement("p");
+    warning.className = "save-line";
+    header.append(warning);
+    document.body.prepend(header);
+    const { root } = await drawStep(document, {
+      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+    });
+    const hole = Number(window.getComputedStyle(holeOf(document)).zIndex);
+    const row = window.getComputedStyle(warning);
+    assert.equal(row.position, "relative");
+    assert.ok(Number(row.zIndex) > hole, "the row stands over the dimming");
+    await inAct(() => root.unmount());
+    assert.equal(
+      window.getComputedStyle(warning).zIndex,
+      "auto",
+      "with no step the row keeps its own layer",
+    );
+  });
+});
