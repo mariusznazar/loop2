@@ -58,8 +58,6 @@ export type TutorialFacts = {
   readonly pickedAction: ActionId | null;
   /** The menu „Konto” stands open: no hint begins to stand under it (D-528). */
   readonly accountMenu: boolean;
-  /** The screen of a map run that has ended stands: no hint stands on it. */
-  readonly endedRunShown: boolean;
 };
 
 /** A report of a screen or of the layer: the facts it changes, and the elements it shows or hides. */
@@ -159,7 +157,6 @@ const NO_FACTS: TutorialFacts = {
   bracketEditing: false,
   pickedAction: null,
   accountMenu: false,
-  endedRunShown: false,
 };
 
 function secondPlaceOf(def: HintDef) {
@@ -460,17 +457,17 @@ export function createTutorialTracker(
   }
 
   function canStand(occasion: Occasion, state: GameState): boolean {
-    // The window and the steps of the first map run stand on the screen of that map run alone.
+    // The window and the steps of the first map run stand on the screen of that map run alone, and no hint
+    // stands on the screen of a map run that has ended, an editing opened there included.
+    const onRun = place !== null && place.screen.kind === "run";
     const offRun =
-      occasion.def.moment.kind === "firstMapRun" &&
-      place !== null &&
-      place.screen.kind !== "run";
+      occasion.def.moment.kind === "firstMapRun" && place !== null && !onRun;
     if (
       offRun ||
+      (onRun && !mapRunGoesOn(state)) ||
       !begun.has(occasion.key) ||
       due.has(occasion.id) ||
-      state.hints.shown.includes(occasion.id) ||
-      facts.endedRunShown
+      state.hints.shown.includes(occasion.id)
     )
       return false;
     const element = elementOf(occasion);

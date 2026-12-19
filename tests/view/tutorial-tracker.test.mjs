@@ -466,14 +466,19 @@ test("the step on the campfire stands at a pick of crafting, lighting or feeding
   });
 });
 
-// Catches a hint standing on the screen of a map run that has ended.
-test("no hint stands on the screen of a map run that has ended", async () => {
-  await onTracker(running(), async ({ store, hints }) => {
-    hints.report({ elements: { discoveryBand: true }, endedRunShown: true });
-    change(store, (state) => withBand(state));
+// Catches a hint standing on the screen of a map run that has ended, such as the window of the first bracket at an
+// editing opened there, or one that, once the player leaves that screen, still waits where its moment lasts.
+test("no hint stands on the screen of a map run that has ended, and one whose moment lasts stands on another screen", async () => {
+  const ended = (state) => ({
+    ...state,
+    run: { ...state.run, death: { minute: 5, cause: "cold" } },
+  });
+  await onTracker(ended(running()), async ({ hints }) => {
+    hints.moved({ kind: "run", characterId: 1 }, true);
+    hints.report({ bracketEditing: true });
     assert.equal(hints.standing(), null);
-    hints.report({ endedRunShown: false });
-    assert.equal(hints.standing().id, "discovery");
+    hints.moved({ kind: "program", programId: 1 }, true);
+    assert.deepEqual(hints.standing(), { id: "bracketWindow" });
   });
 });
 
