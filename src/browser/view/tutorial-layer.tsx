@@ -15,8 +15,10 @@
  * time that changes, and that a hint it drew has stood.
  *
  * The buttons: „Dalej”, „Pomiń” and „Rozumiem” go through the tracker; „Dodaj: Zawsze → Eksploruj” writes the
- * first rule into the game and „▶ Wznów” resumes the map run, then both go on through the tracker. Nothing runs when
- * the module is imported.
+ * first rule into the game and „▶ Wznów” resumes the map run, then both go on through the tracker; „Pokaż umiejętności”
+ * sends `TUTORIAL_EVENTS.showSkills` to the element that carries the window's mark, so that the screen Postać picks
+ * the tab, and then goes on through the tracker. The window that opens a new part of the game has the picture of the
+ * camp at its top (`tutorial-picture.tsx`, D-272). Nothing runs when the module is imported.
  */
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -37,6 +39,7 @@ import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
+import { TutorialPicture } from "./tutorial-picture.js";
 import type { StandingHint, StepCounter } from "./tutorial-tracker.js";
 
 /** The attributes a screen and the page put on the page for the tutorial. */
@@ -49,6 +52,15 @@ export const TUTORIAL_MARKS = {
   window: "data-tutorial-window",
   /** On a part of the page a modal hint takes out of reach: set by the page. */
   reach: "data-tutorial-reach",
+} as const;
+
+/**
+ * The events the layer sends to the element that carries the mark of a window when the player presses its button,
+ * so that the screen the window stands over does what the button leads to: `showSkills`, the button of the window of
+ * the first skills, for the screen Postać to pick the tab „Umiejętności”. The window closes after it.
+ */
+export const TUTORIAL_EVENTS = {
+  showSkills: "tutorial-show-skills",
 } as const;
 
 /** The place of the character's name in a text of the data. */
@@ -244,6 +256,9 @@ type WindowPart = {
   readonly home: HTMLElement;
   readonly text?: HintText;
   readonly points?: readonly HintText[];
+  readonly note?: HintText;
+  /** Whether the window opens a new part of the game, and so has the picture of the camp at its top (D-272). */
+  readonly picture: boolean;
 };
 
 /** What the layer draws of the hint that stands, its words written with the name. */
@@ -310,6 +325,7 @@ function partOf(
       if (home === undefined) return null;
       const text = "text" in def ? def.text : undefined;
       const points = "points" in def ? def.points : undefined;
+      const note = "note" in def ? def.note : undefined;
       return {
         common: {
           heading: def.heading,
@@ -322,6 +338,8 @@ function partOf(
           home,
           ...(text === undefined ? {} : { text }),
           ...(points === undefined ? {} : { points }),
+          ...(note === undefined ? {} : { note }),
+          picture: def.moment.kind === "skillsTab",
         },
       };
     }
@@ -336,6 +354,7 @@ function speaksOfName(title: string, part: StepPart | WindowPart): boolean {
       : [
           ...(part.text === undefined ? [] : [part.text]),
           ...(part.points ?? []),
+          ...(part.note === undefined ? [] : [part.note]),
         ];
   return [title, ...texts.flat().map((each) => each.text)].some((each) =>
     each.includes(NAME),
@@ -374,6 +393,7 @@ function drawingOf(
     ...part,
     ...(part.text === undefined ? {} : { text: write(part.text) }),
     ...(part.points === undefined ? {} : { points: part.points.map(write) }),
+    ...(part.note === undefined ? {} : { note: write(part.note) }),
   };
 }
 
@@ -432,7 +452,13 @@ function LayerView({ options, marks, moves }: ViewProps) {
 
   /** Carries out what a button of the standing hint does on the game, then goes on through the tracker. */
   const carryOut = (id: HintId, button: HintAct): void => {
-    if (button === "addRule")
+    if (button === "showSkills") {
+      // The screen the window stands over picks the tab; the window then counts and closes through the tracker.
+      const home = found.windows.get(id);
+      const View = home?.ownerDocument.defaultView;
+      if (home !== undefined && View !== null && View !== undefined)
+        home.dispatchEvent(new View.Event(TUTORIAL_EVENTS.showSkills));
+    } else if (button === "addRule")
       game.act((take) => take(writeFirstRule(game.get())));
     else if (button === "resume")
       game.act((take) => take(setPaused(game.get(), false)));
@@ -479,6 +505,10 @@ function LayerView({ options, marks, moves }: ViewProps) {
         title={drawing.title}
         {...(drawing.text === undefined ? {} : { text: drawing.text })}
         {...(drawing.points === undefined ? {} : { points: drawing.points })}
+        {...(drawing.note === undefined ? {} : { note: drawing.note })}
+        {...(drawing.picture
+          ? { picture: <TutorialPicture state={game.get()} /> }
+          : {})}
         {...(skip === undefined ? {} : { skip })}
         main={stepButton(main, drawing.act)}
       />

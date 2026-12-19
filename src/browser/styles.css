@@ -2211,6 +2211,12 @@ a.button {
   margin-top: var(--space-2xs);
 }
 
+.tutorial-window-note {
+  margin-top: var(--space-m);
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
 .tutorial-window-drawing {
   margin-top: var(--space-m);
 }

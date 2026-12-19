@@ -1,7 +1,7 @@
 /**
  * The window of the tutorial, a shared control in React (D-501, D-482): a window in the middle of the screen, over the
  * screen dimmed with `--tutorial-window-dim`, on `panel` framed in `accent` (D-40, D-499), with a small heading in
- * `accent`, a title, its text or its points „po co”, a place for a picture at its top and one for a drawing under the
+ * `accent`, a title, its text or its points „po co” with a note under them, a place for a picture at its top and one for a drawing under the
  * title, and its buttons: a secondary action at the left where the window has one, and the main button that leads on
  * (D-274, D-275). The look stands in `styles.css`; `tests/view/tutorial-window.test.mjs` holds each case.
  *
@@ -96,6 +96,8 @@ export type ReactTutorialWindowProps = {
   text?: HintText;
   /** Points „po co”, each a text of its own, in a list. */
   points?: readonly HintText[];
+  /** A note under the points, in the small text of a label. */
+  note?: HintText;
   /** A drawing under the title. */
   drawing?: ReactNode;
   /** The secondary action at the left of the buttons (D-275), where the window has one. */
@@ -112,6 +114,7 @@ export function ReactTutorialWindow({
   title,
   text,
   points,
+  note,
   drawing,
   skip,
   main,
@@ -190,6 +193,11 @@ export function ReactTutorialWindow({
               </li>
             ))}
           </ul>
+        )}
+        {note === undefined ? null : (
+          <div className="tutorial-window-note">
+            <StepText text={note} />
+          </div>
         )}
         {drawing === undefined ? null : (
           <div className="tutorial-window-drawing">{drawing}</div>

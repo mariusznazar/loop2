@@ -19,12 +19,15 @@
  * that is synchronous, `update(props)` and `dispose()`. The page calls them from an event handler or the
  * continuation of an answer, never from render or an effect. For the steps of the first visit (D-482) the screen
  * marks the header card, the content of the tab „Wyposażenie” and „Wybierz mapę →` with the attributes of the layer
- * of the tutorial, and, given the tracker of the hints, picks „Wyposażenie” while its step stands (D-522). Its acts go to the page through `onBuy` for a
+ * of the tutorial, and, given the tracker of the hints, picks „Wyposażenie” while its step stands (D-522). For the
+ * window of the first skills (D-523) it marks the area of the tabs while the tab „Umiejętności” stands, tells the
+ * tracker that an entry with that tab goes on, and picks the tab where the button of the window says so. Its acts go to the page through `onBuy` for a
  * purchase, `onTakeBack` for the take-back of a rank (D-492), `onStop` for a stop, and, for the gear, `onPutOn` and `onTakeOff`:
  * putting a piece of the chest on a slot and taking the piece of a slot off (D-461). Nothing runs when the
  * module is imported.
  */
 import {
+  useEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -34,7 +37,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import type { GearSlot } from "../sim/data/gear.js";
-import { HINTS, type HintElement } from "../sim/data/hints.js";
+import { HINTS, type HintElement, type HintId } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
@@ -50,7 +53,7 @@ import { screenAddress } from "./screen-address.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
-import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import { TUTORIAL_EVENTS, TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { StandingHint, TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
@@ -76,9 +79,10 @@ export type CharacterScreenOptions = {
   onTakeOff: (slot: GearSlot) => void;
   /**
    * The tracker of the hints of the tutorial, which the screen reads to see whether the step „Wyposażenie”
-   * stands (D-522); a screen built without it has no step to follow.
+   * stands (D-522) and tells that an entry with the tab „Umiejętności” goes on (D-523); a screen built without it
+   * has no step to follow and no window to give.
    */
-  hints?: Pick<TutorialTracker, "standing" | "subscribe">;
+  hints?: Pick<TutorialTracker, "standing" | "subscribe" | "report">;
   props: CharacterScreenProps;
 };
 
@@ -113,7 +117,11 @@ function litBy(standing: StandingHint | null): HintElement | null {
 const NO_HINTS: NonNullable<CharacterScreenOptions["hints"]> = {
   standing: () => null,
   subscribe: () => () => undefined,
+  report: () => undefined,
 };
+
+/** The window of the first skills (D-523), which the tab „Umiejętności” stands with. */
+const SKILLS_WINDOW: HintId = "skillsWindow";
 
 /** What the header card needs: the character, the game state, the real moment of the reading and the stop. */
 type HeaderProps = {
@@ -256,17 +264,38 @@ function CharacterView({
   const character = state.team.characters.find(
     (entry) => entry.id === characterId,
   );
+  // The trees the character's archetype may grow that the player knows (D-199).
+  const trees =
+    character === undefined
+      ? []
+      : (Object.keys(SKILLS) as SkillId[]).filter(
+          (id) =>
+            state.understanding.trees.includes(id) &&
+            (
+              ARCHETYPES[character.archetypeId]
+                .predispositions as readonly SkillId[]
+            ).includes(id),
+        );
+  const hasTab = trees.length > 0;
+  // The window of the first skills stands with the tab, at an entry to the screen on which the tab stands: the screen
+  // tells the tracker that such an entry goes on while the tab stands, and that it is over when it does not (D-523).
+  useEffect(() => {
+    if (!hasTab) return undefined;
+    hints.report({ skillsEntry: true });
+    return () => hints.report({ skillsEntry: false });
+  }, [hints, hasTab]);
+  // The button of that window, „Pokaż umiejętności”, picks the tab; the layer sends the event to the marked element.
+  const tabsArea = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const area = tabsArea.current;
+    if (area === null) return undefined;
+    const pick = (): void => setChosen("skills");
+    area.addEventListener(TUTORIAL_EVENTS.showSkills, pick);
+    return () => area.removeEventListener(TUTORIAL_EVENTS.showSkills, pick);
+  }, [hasTab]);
   if (character === undefined) return null;
 
-  const archetype = ARCHETYPES[character.archetypeId];
   const loop = state.loops[characterId];
-
-  // The trees the character's archetype may grow that the player knows (D-199).
-  const predispositions = archetype.predispositions as readonly SkillId[];
-  const trees = (Object.keys(SKILLS) as SkillId[]).filter(
-    (id) =>
-      state.understanding.trees.includes(id) && predispositions.includes(id),
-  );
 
   // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
   const tabs: Tab<TabKey>[] = [
@@ -301,7 +330,11 @@ function CharacterView({
         nowMs={nowMs}
         onStop={onStop}
       />
-      <div className="character-tabs card-stack">
+      <div
+        ref={tabsArea}
+        className="character-tabs card-stack"
+        {...(hasTab ? { [TUTORIAL_MARKS.window]: SKILLS_WINDOW } : {})}
+      >
         <ReactTabBar tabs={tabs} chosen={shown} onPick={setChosen} />
         <section
           className="character-tab"

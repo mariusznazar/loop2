@@ -19,12 +19,16 @@ const CLOCK_MS = 1_760_000_000_000;
 const SENT = { mapId: "forest", characterId: 1 };
 const CHARACTER_1 = { kind: "character", characterId: 1 };
 
-/** Ala in a new game with Las open, at the camp, the tab „Umiejętności” standing from the tree of exploration. */
+/**
+ * Ala in a new game with Las open, at the camp, the tab „Umiejętności” standing from the tree of exploration, and the
+ * window of the first skills counted as shown, so that only the steps of the first visit stand here (D-523).
+ */
 const idle = () => {
   const state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   return {
     ...state,
     understanding: { ...state.understanding, trees: ["exploration"] },
+    hints: { ...state.hints, shown: ["skillsWindow"] },
   };
 };
 
@@ -211,7 +215,10 @@ test("the step „Wyposażenie” picks its tab when „Umiejętności” is pic
         "Wyślij ją na wyprawę",
       );
       await press(buttonOf(document, "Rozumiem"));
-      assert.deepEqual(store.get().hints.shown, ["characterSteps"]);
+      assert.deepEqual(store.get().hints.shown, [
+        "skillsWindow",
+        "characterSteps",
+      ]);
       assert.equal(frameOf(document), null);
       assert.deepEqual(
         pickedTabOf(document),
