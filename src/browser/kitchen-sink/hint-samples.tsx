@@ -32,11 +32,7 @@ function HintSample({
   return (
     <Forced state={state}>
       <div className="hint-sample screen-area">
-        <ReactHints
-          hints={hints}
-          onClose={ignore}
-          onShown={ignore}
-        />
+        <ReactHints hints={hints} onClose={ignore} onShown={ignore} />
         <p className="hint-sample-under">
           Tekst pod ramką, zmyślony na tej stronie.
         </p>
