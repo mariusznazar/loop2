@@ -20,6 +20,10 @@ import { priceText, targetName } from "./item-target-pick.js";
 /** The words that open the line of the base values, which say that no practice or skill is in them. */
 export const BASE_VALUES_LEAD = "Bazowo, bez wprawy i umiejętności: ";
 
+/** The sentence under the facts of an action and of a creature whose facts hold a number (D-416). */
+export const BASE_NUMBERS_SENTENCE =
+  "Liczby bazowe, bez wprawy i umiejętności.";
+
 /** The words that open each line of where a thing comes from. */
 const ORIGIN_LEAD = "Skąd: ";
 
