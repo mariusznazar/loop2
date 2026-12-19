@@ -255,3 +255,35 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/*
+ * The tab of a kind with the card of the tile picked (D-416, D-499, D-535; knowledge-kind-tab.tsx). In the
+ * computer layout the grid takes the room the card leaves and the card stands at its right, as wide as the
+ * right column of the page of a map, 380 px as the mockup wiedza.html (line 64) draws it, with
+ * `--map-side-column-width` the one token that holds that width. The card is a card of a section, on `panel`
+ * framed in `divider`, and it stays under the bar of tabs while a long grid scrolls: its distance from the
+ * top is the height of that bar, a tab and the room under it (`--tab-height`, `--space-xs`, the sum the
+ * phone layout gives the bar as `--tab-bar-height` in styles.css), and the gap of the grid. In the phone
+ * layout the tab draws no card beside the grid, and the card stands in the sheet of over-screen.css.
+ */
+.knowledge-view {
+  --knowledge-bar-height: calc(var(--tab-height) + var(--space-xs));
+}
+
+.knowledge-kind-body {
+  margin-top: var(--space-m);
+}
+
+.knowledge-kind-body.with-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--map-side-column-width);
+  gap: var(--space-m);
+  align-items: start;
+}
+
+.knowledge-card-beside {
+  position: sticky;
+  top: calc(var(--knowledge-bar-height) + var(--space-m));
+  min-width: 0;
+  overflow-wrap: break-word;
+}
