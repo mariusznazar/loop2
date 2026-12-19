@@ -4,10 +4,23 @@
  * section under its small heading, the bottom with the sentence of the copy, the deletion and
  * „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
  * in the area of the program in place of the list of rules (`program-panel.tsx`, `program-panel.css`).
- * The rule panel (`rule-panel.tsx`) draws these parts. Nothing runs when the module is imported.
+ * The rule panel (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
+ * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when the module is
+ * imported.
  */
-import { type ReactNode, type RefObject, useSyncExternalStore } from "react";
-import type { GroupId, Program, ProgramRule } from "../sim/types.js";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useSyncExternalStore,
+} from "react";
+import type { HintId } from "../sim/data/hints.js";
+import type {
+  GroupId,
+  JoinedCondition,
+  Program,
+  ProgramRule,
+} from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
@@ -18,6 +31,8 @@ import {
   ruleNumber,
 } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /** The sentence the editing of a group holds under the group's condition (D-23). */
 export const GROUP_CONDITION_SENTENCE =
@@ -58,6 +73,36 @@ function inSentence(text: string): string {
 export function ruleAsSentence(rule: ProgramRule): string {
   const { condition, action } = ruleSentence(rule);
   return `Gdy ${inSentence(condition)}, postać robi: ${inSentence(action)}.`;
+}
+
+/** The window of the tutorial that stands over an editing in whose condition a bracket stands (D-524). */
+const BRACKET_WINDOW: HintId = "bracketWindow";
+
+/** Whether a list stands among the parts of `condition`, a list in a list being a bracket (D-491). Pure. */
+export function holdsBracket(condition: JoinedCondition | undefined): boolean {
+  return (
+    condition !== undefined &&
+    !("kind" in condition) &&
+    condition.parts.some((part) => !("kind" in part))
+  );
+}
+
+/**
+ * The mark of the window of the first bracket for the editing of `condition`, to put on the element the window stands
+ * over: set while a bracket stands in the condition, made by the player or already in the program, and nothing
+ * otherwise. The tracker of the hints is told the same while the editing holds a bracket, and that none does once the
+ * editing is gone (D-524); an editing given no tracker marks the element and tells nothing.
+ */
+export function useBracketWindow(
+  condition: JoinedCondition | undefined,
+  hints: Pick<TutorialTracker, "report"> | undefined,
+): Record<string, string> {
+  const bracket = holdsBracket(condition);
+  useEffect(() => {
+    hints?.report({ bracketEditing: bracket });
+  }, [hints, bracket]);
+  useEffect(() => () => hints?.report({ bracketEditing: false }), [hints]);
+  return bracket ? { [TUTORIAL_MARKS.window]: BRACKET_WINDOW } : {};
 }
 
 /** The subscription of a panel given no setting of the switch „Objaśnienia”, which never changes. */

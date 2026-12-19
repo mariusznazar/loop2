@@ -87,6 +87,7 @@ import {
   closeConfirmingTyped,
   editingCrumb,
   ruleAsSentence,
+  useBracketWindow,
   useDescribed,
 } from "./rule-editing.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
@@ -439,6 +440,7 @@ export function RulePanelView({
   const described = useDescribed(descriptions);
   const pendingFocus = usePendingFocus(own, opened);
   const pickedAction = usePickedAction(opened.openKey, hints);
+  const bracketMark = useBracketWindow(condition, hints);
 
   if (open === null || group === undefined || condition === undefined)
     return null;
@@ -553,6 +555,7 @@ export function RulePanelView({
       className="rule-panel"
       ref={own}
       aria-labelledby={crumbId}
+      {...bracketMark}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         // A menu „⋯” that stands open closes itself on this Escape, and the editing stays (D-501).

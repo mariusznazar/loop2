@@ -19,7 +19,8 @@
  * sends `TUTORIAL_EVENTS.showSkills` to the element that carries the window's mark, so that the screen Postać picks
  * the tab, and then goes on through the tracker. The window that opens a new part of the game has the picture of the
  * camp at its top (`tutorial-picture.tsx`, D-272); the window of the first map run has the drawing of the loop under its
- * title (`tutorial-loop.tsx`). „Dalej” of the step that lights up the first region of the
+ * title (`tutorial-loop.tsx`); the window of the first bracket has the example of its frames at its top, drawn from the
+ * example of the data (`tutorial-bracket.tsx`, D-524). „Dalej” of the step that lights up the first region of the
  * catalogue of Mapy opens the page of a map, where the next steps stand (D-521). Nothing runs when the module is
  * imported.
  */
@@ -30,6 +31,7 @@ import {
   HINTS,
   WINDOW_KIND,
   type HintAct,
+  type HintBracketWindow,
   type HintButton,
   type HintDef,
   type HintElement,
@@ -45,6 +47,7 @@ import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
 import { stripLines } from "./strip-lines.js";
+import { TutorialBracket } from "./tutorial-bracket.js";
 import { TutorialLoop } from "./tutorial-loop.js";
 import { TutorialPicture } from "./tutorial-picture.js";
 import type { StandingHint, StepCounter } from "./tutorial-tracker.js";
@@ -266,6 +269,8 @@ type WindowPart = {
   readonly note?: HintText;
   /** The four lines of the drawing of the loop, where the window has it. */
   readonly loop?: readonly [string, string, string, string];
+  /** The example of frames of the window of the first bracket, which the window carries at its top. */
+  readonly example?: HintBracketWindow["example"];
   /** Whether the window opens a new part of the game, and so has the picture of the camp at its top (D-272). */
   readonly picture: boolean;
 };
@@ -336,6 +341,7 @@ function partOf(
       const points = "points" in def ? def.points : undefined;
       const note = "note" in def ? def.note : undefined;
       const loop = "loop" in def ? def.loop : undefined;
+      const example = "example" in def ? def.example : undefined;
       return {
         common: {
           heading: def.heading,
@@ -350,6 +356,7 @@ function partOf(
           ...(points === undefined ? {} : { points }),
           ...(note === undefined ? {} : { note }),
           ...(loop === undefined ? {} : { loop }),
+          ...(example === undefined ? {} : { example }),
           picture: def.moment.kind === "skillsTab",
         },
       };
@@ -555,7 +562,9 @@ function LayerView({ options, marks, moves }: ViewProps) {
         {...(drawing.note === undefined ? {} : { note: drawing.note })}
         {...(drawing.picture
           ? { picture: <TutorialPicture state={game.get()} /> }
-          : {})}
+          : drawing.example === undefined
+            ? {}
+            : { picture: <TutorialBracket example={drawing.example} /> })}
         {...(drawing.loop === undefined
           ? {}
           : { drawing: <TutorialLoop lines={drawing.loop} /> })}

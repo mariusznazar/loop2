@@ -75,3 +75,60 @@
   content: "↑ " / "";
   color: var(--accent);
 }
+
+/*
+ * The example of frames in the window of the first bracket (`tutorial-bracket.tsx`, D-524): the whole condition is a frame on
+ * `highlight` with its edge in `divider`, and a list in it, a bracket, a frame set in it on `bracket` with a dashed edge in
+ * `bracket-border`, as the editing of a rule draws a condition (`program-panel.css`). The window's picture slot gives the
+ * example the full width of the window; the padding stands in the example's own rule.
+ */
+.tutorial-bracket {
+  padding: var(--space-m) var(--space-l) 0;
+  color: var(--text);
+}
+
+.tutorial-bracket-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-s);
+  background: var(--highlight);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-block);
+  color: var(--text);
+}
+
+.tutorial-bracket-inner {
+  background: var(--bracket);
+  border: var(--frame-width) dashed var(--bracket-border);
+}
+
+.tutorial-bracket-label {
+  margin: 0;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.tutorial-bracket-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.tutorial-bracket-mark.holds {
+  color: var(--positive);
+}
+
+.tutorial-bracket-mark.fails {
+  color: var(--text-label);
+}
+
+.tutorial-bracket-sentence {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.tutorial-bracket-word {
+  font-size: var(--font-size-detail);
+  color: var(--text-label);
+}
