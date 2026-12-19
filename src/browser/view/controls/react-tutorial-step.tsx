@@ -17,7 +17,10 @@
  * changes its size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element
  * towards the middle of the window as far as the frame then stands beside it off every zone (`standingScroll`),
  * smoothly only where the stylesheet says the system's setting asks for no less motion,
- * since the view reads that setting in TypeScript for the scene alone (D-04).
+ * since the view reads that setting in TypeScript for the scene alone (D-04). A step of a later moment stands while
+ * the map run goes on and leaves every control in reach (D-482), so it scrolls the page only where its element stands
+ * wholly out of the window, and then as little as shows it with its frame: a scroll to the middle would take the
+ * header of the map run, with „Pauza”, out of the window at a chill or a discovery.
  *
  * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
  * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a
@@ -76,11 +79,8 @@ export type StepPlaceInput = {
   phone: boolean;
 };
 
-/**
- * Under its element, above it, stuck to the bottom of the window, or over the lower part of its element, where the
- * window cannot hold the element, the frame and the zones kept clear together.
- */
-export type StepSide = "under" | "above" | "stuck" | "over";
+/** Under its element, above it, or stuck to the bottom of the window. */
+export type StepSide = "under" | "above" | "stuck";
 
 /** The place of the frame in the coordinates of the window, and the side it stands at. */
 export type StepPlace = { side: StepSide; left: number; top: number };
@@ -95,19 +95,13 @@ function overlaps(one: StepRect, other: StepRect): boolean {
   );
 }
 
-/** How many px of height two rectangles share, where they share some area. */
-function sharedHeight(one: StepRect, other: StepRect): number {
-  if (!overlaps(one, other)) return 0;
-  return Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top);
-}
-
 /** The geometry of a place: where the frame stands across, its rectangle at a top, and what it may lie on. */
 function placing({ element, size, area, keepClear, phone }: StepPlaceInput) {
   const left = Math.max(
     EDGE,
     Math.min(element.left, area.width - EDGE - size.width),
   );
-  const tops: Record<Exclude<StepSide, "over">, number> = {
+  const tops: Record<StepSide, number> = {
     under: element.bottom + GAP,
     above: element.top - GAP - size.height,
     stuck: area.height - EDGE - size.height,
@@ -118,34 +112,32 @@ function placing({ element, size, area, keepClear, phone }: StepPlaceInput) {
     right: left + size.width,
     bottom: top + size.height,
   });
-  const offZones = (rect: StepRect): boolean =>
-    keepClear.every((zone) => !overlaps(rect, zone));
   const clear = (rect: StepRect): boolean =>
-    !overlaps(rect, element) && offZones(rect);
+    !overlaps(rect, element) &&
+    keepClear.every((zone) => !overlaps(rect, zone));
   const inWindow = (rect: StepRect): boolean =>
     rect.top >= 0 && rect.bottom <= area.height;
-  const sides: readonly Exclude<StepSide, "over">[] = phone
+  const sides: readonly StepSide[] = phone
     ? ["under", "stuck", "above"]
     : ["under", "above"];
-  return { left, tops, rectAt, offZones, clear, inWindow, sides };
+  return { left, tops, rectAt, clear, inWindow, sides };
 }
 
 /**
- * The place of the frame of a step, which never lies on a zone kept clear, and on its element only where nothing
- * else can be had: under its element where the window holds it there; else, in the phone layout, stuck to the
- * bottom of the window; else above the element; each only where the frame lies in the window and on neither its
- * element nor a zone kept clear. Where no side holds it in the window, the frame stands under its element, or
- * above it, wholly or partly out of the window, where it lies on neither, so the player reaches it by scrolling,
- * and a lit element taller than the window can be read to its end (D-529). Where both would lie on a zone, it
- * stands in the window off every zone over its element, covering the least of it, and of equals the lower part;
- * where the window has no such room, under the window, off every zone. It stands at
- * least 8 px from the left and the right edge of the window, level with its element where that leaves it room, so
- * it never makes the page scroll to the side.
+ * The place of the frame of a step, which never lies on its element nor on a zone kept clear: under its element
+ * where the window holds it there; else, in the phone layout, stuck to the bottom of the window; else above the
+ * element; each only where the frame lies in the window and on neither its element nor a zone kept clear. Where no
+ * side holds it in the window, the frame stands under its element, or above it, wholly or partly out of the window,
+ * where it lies on neither, so the player reaches it by scrolling, and a lit element taller than the window can be
+ * read to its end (D-529). Where both would lie on a zone, it stands under its element past each zone it would lie
+ * on, out of the window where such a zone reaches the window's bottom, until a scroll gives it room: a step never
+ * covers the element it lights up (`standingScroll` scrolls so that it stands in the window when the step stands).
+ * It stands at least 8 px from the left and the right edge of the window, level with its element where that leaves it
+ * room, so it never makes the page scroll to the side.
  */
 export function stepPlace(input: StepPlaceInput): StepPlace {
-  const { element, size, area, keepClear } = input;
-  const { left, tops, rectAt, offZones, clear, inWindow, sides } =
-    placing(input);
+  const { keepClear } = input;
+  const { left, tops, rectAt, clear, inWindow, sides } = placing(input);
   const fitting = sides.find((side) => {
     const rect = rectAt(tops[side]);
     return inWindow(rect) && clear(rect);
@@ -155,30 +147,12 @@ export function stepPlace(input: StepPlaceInput): StepPlace {
     clear(rectAt(tops[side])),
   );
   if (outside !== undefined) return { side: outside, left, top: tops[outside] };
-  // In the window, off every zone: the tops where the frame touches an edge of the window, of a zone or of the
-  // element; of those, the one that covers the least of the element, and of equals the lowest.
-  const candidates = [
-    0,
-    area.height - size.height,
-    element.bottom + GAP,
-    element.top - GAP - size.height,
-    ...keepClear.flatMap((zone) => [zone.bottom, zone.top - size.height]),
-  ].filter((top) => inWindow(rectAt(top)) && offZones(rectAt(top)));
-  const over = candidates.reduce<number | null>((best, top) => {
-    if (best === null) return top;
-    const covered = sharedHeight(rectAt(top), element);
-    const bestCovered = sharedHeight(rectAt(best), element);
-    return covered < bestCovered || (covered === bestCovered && top > best)
-      ? top
-      : best;
-  }, null);
-  if (over !== null) return { side: "over", left, top: over };
-  let below = area.height;
-  for (let zone = keepClear.find((z) => overlaps(rectAt(below), z)); zone;) {
-    below = zone.bottom;
-    zone = keepClear.find((z) => overlaps(rectAt(below), z));
+  let top = tops.under;
+  for (let zone = keepClear.find((z) => overlaps(rectAt(top), z)); zone;) {
+    top = zone.bottom;
+    zone = keepClear.find((z) => overlaps(rectAt(top), z));
   }
-  return { side: "under", left, top: below };
+  return { side: "under", left, top };
 }
 
 /** A zone kept clear for the scroll a step makes, and whether it stays in the window as the page scrolls. */
@@ -189,18 +163,23 @@ export type StandingInput = Omit<StepPlaceInput, "keepClear"> & {
   zones: readonly StandingZone[];
   /** How far the page has scrolled, and the furthest it can scroll, in px. */
   scroll: { now: number; max: number };
+  /**
+   * Given true, of the scrolls equal in all else the one nearest to where the page stands, not to the middle of the
+   * window: the scroll of a step of a later moment, which moves the page no further than it must (D-482).
+   */
+  nearest?: boolean;
 };
 
 /**
  * How far the page scrolls, in px, when a step stands at its element, as the mockup scrolls the element to the
  * middle of the window (`samouczek.html`, `scrollIntoView({ block: 'center' })`): of the scrolls the page can make
- * at which the frame stands whole in the window, off every zone (`stepPlace`), the one at which it covers the least
- * of its element, then one at which it stands beside the element at its distance rather than over it, then the one
- * that leaves the least of the element out of the window, then the one nearest to the middle. So the frame stands beside the whole element where the window holds both off the zones; beside the
- * element with a part of it out of the window, which the player scrolls to, where the element is too tall for
- * that; over the least of it only where no scroll gives it room beside. Where no scroll shows the frame whole, the
- * page scrolls the element's top to the top of what the zones that stay leave of the window. The element and the
- * zones that do not stay move with the page; a zone fixed or stuck to the window stays.
+ * at which the frame stands whole in the window, beside its element off every zone (`stepPlace`), the one that leaves
+ * the least of the element out of the window, then the one nearest to the middle, or with `nearest` the one nearest to
+ * where the page stands. So the frame stands beside the whole element where the window holds both off the zones, and
+ * beside the element with a part of it out of the window, which the player scrolls to, where the element is too tall
+ * for that. Where no scroll shows the frame whole, the page scrolls the element's top to the top of what the zones
+ * that stay leave of the window. The element and the zones that do not stay move with the page; a zone fixed or stuck
+ * to the window stays.
  */
 export function standingScroll(input: StandingInput): number {
   const { element, area, zones, scroll } = input;
@@ -213,28 +192,26 @@ export function standingScroll(input: StandingInput): number {
       zone.stays ? zone.rect : shifted(zone.rect, by),
     ),
   });
-  // At a scroll where the frame stands whole in the window: what it covers of the element, whether it stands over
-  // the element rather than beside it at its distance, and what of the element stands out of the window; elsewhere
+  // At a scroll where the frame stands whole in the window: what of the element stands out of the window; elsewhere
   // nothing.
-  const cost = (by: number): [number, number, number] | null => {
+  const cost = (by: number): number | null => {
     const placeInput = at(by);
     const { rectAt, inWindow } = placing(placeInput);
-    const place = stepPlace(placeInput);
-    const rect = rectAt(place.top);
-    if (!inWindow(rect)) return null;
+    if (!inWindow(rectAt(stepPlace(placeInput).top))) return null;
     const moved = placeInput.element;
-    const hidden =
-      Math.max(0, -moved.top) + Math.max(0, moved.bottom - area.height);
-    return [sharedHeight(rect, moved), place.side === "over" ? 1 : 0, hidden];
+    return Math.max(0, -moved.top) + Math.max(0, moved.bottom - area.height);
   };
-  const middle = (element.top + element.bottom) / 2 - area.height / 2;
+  const aim =
+    input.nearest === true
+      ? 0
+      : (element.top + element.bottom) / 2 - area.height / 2;
   const low = Math.ceil(-scroll.now);
   const high = Math.floor(Math.max(0, scroll.max - scroll.now));
   let best: { by: number; key: readonly number[] } | null = null;
   for (let by = low; by <= high; by += 1) {
-    const found = cost(by);
-    if (found === null) continue;
-    const key = [...found, Math.abs(by - middle)];
+    const hidden = cost(by);
+    if (hidden === null) continue;
+    const key = [hidden, Math.abs(by - aim)];
     if (best === null || before(key, best.key)) best = { by, key };
   }
   if (best !== null) return best.by;
@@ -310,17 +287,24 @@ function zonesOf(
   return [...(header === null ? [] : [header]), ...keepClear];
 }
 
-/** The scroll the step makes when it stands at `element`, from what the page measures now. */
+/**
+ * The scroll the step makes when it stands at `element`, from what the page measures now; for a step of a later moment
+ * none while any part of its element stands in the window.
+ */
 function measuredStandingScroll(
   element: HTMLElement,
   frame: HTMLElement,
   keepClear: readonly HTMLElement[],
+  later: boolean,
 ): number {
   const document = element.ownerDocument;
   const view = document.defaultView;
   if (view === null) return 0;
+  const rect = rectOf(element);
+  if (later && rect.bottom > 0 && rect.top < view.innerHeight) return 0;
   return standingScroll({
-    element: rectOf(element),
+    nearest: later,
+    element: rect,
     size: { width: frame.offsetWidth, height: frame.offsetHeight },
     area: {
       width: document.documentElement.clientWidth,
@@ -459,14 +443,20 @@ export function ReactTutorialStep({
   }, [element]);
 
   // The element into the window once, when the step stands at it, as far as the frame needs to stand beside it
-  // off every zone kept clear, the element nearest to the middle of the window; a scroll of the player afterwards
-  // is the player's, and the step places its frame for it without scrolling again.
+  // off every zone kept clear, the element nearest to the middle of the window, or for a step of a later moment
+  // only out of the window and as little as it can; a scroll of the player afterwards is the player's, and the step
+  // places its frame for it without scrolling again.
   useEffect(() => {
     const here = frame.current;
     if (here === null) return;
-    const by = measuredStandingScroll(element, here, keepClearNow.current);
+    const by = measuredStandingScroll(
+      element,
+      here,
+      keepClearNow.current,
+      later,
+    );
     if (by !== 0) window.scrollTo({ top: window.scrollY + by });
-  }, [element]);
+  }, [element, later]);
 
   const stuck = spot?.frame.side === "stuck";
   const framePlace =

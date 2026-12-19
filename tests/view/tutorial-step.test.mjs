@@ -186,11 +186,12 @@ const PHONE_AREA_TALL = { width: 360, height: 740 };
 const GOAL_FRAME = { width: 344, height: 231 };
 
 // Catches a frame laid on a zone kept clear, such as the bar pinned to the bottom of the page of a map with
-// „Wejdź →”, where no side of the element has room in the window as the page stands.
-test("where no side of the element has room off the zones, the frame stands off every zone over the least of the element's lower part", () => {
-  // Under, 476 to 707, and stuck, 501 to 732, lie on the bar; above, 32 to 263, on the header. Off both zones the
-  // frame stands from 116 (covering 347 - 275 = 72 of the element) to 436 (covering 464 - 436 = 28): it stands at
-  // 436, its bottom at the bar's top, 667.
+// „Wejdź →”, or on its element, where no side of the element has room in the window as the page stands.
+test("where no side of the element has room off the zones, the frame stands under the element past the zone it would lie on, on neither", () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  // Under, 476 to 707, and stuck, 501 to 732, lie on the bar; above, 32 to 263, on the header; above out of the window
+  // lies on the header too. The frame stands under the element past the bar, from its bottom, 740: out of the window,
+  // and the player who scrolls the element up brings it under the element.
   assert.deepEqual(
     stepPlace({
       element: GOAL,
@@ -199,7 +200,7 @@ test("where no side of the element has room off the zones, the frame stands off 
       keepClear: [HEADER, BAR],
       phone: true,
     }),
-    { side: "over", left: 8, top: 436 },
+    { side: "under", left: 8, top: 740 },
   );
 });
 
@@ -782,6 +783,41 @@ test("when it stands, the step scrolls its element to the middle of the window o
   });
 });
 
+// Catches a step of a later moment that scrolls the page by itself while the map run goes on, its element already in
+// the window, and so takes the header of the map run with „Pauza” out of it; or one that leaves an element wholly out
+// of the window unseen; or one that scrolls such an element further than brings it and its frame into the window.
+test("a step of a later moment scrolls the page only where its element stands wholly out of the window, and then as little as brings both in", async () => {
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  const scrollsAt = async (rect) => {
+    let scrolls = null;
+    await withPage(async ({ window, document }) => {
+      setPage(window, { width: 1400, height: 800 });
+      pageHeight(window, 3000);
+      frameSize(window, FRAME);
+      scrolls = recordScrolls(window);
+      await drawStep(document, { rect, props: { later: true } });
+    });
+    return scrolls;
+  };
+  // In the window, though not at its middle (a step of a path scrolls it by 240 to the middle): nothing.
+  assert.deepEqual(
+    await scrollsAt({ left: 200, top: 600, right: 600, bottom: 680 }),
+    [],
+  );
+  // Partly in the window, its bottom 40 px under the window's: nothing.
+  assert.deepEqual(
+    await scrollsAt({ left: 200, top: 760, right: 600, bottom: 840 }),
+    [],
+  );
+  // Wholly under the window, from 900 to 980: the least scroll that shows the element whole with the frame whole
+  // beside it, the frame above it, 180, which brings the element's bottom to the window's, 800, and the frame from
+  // 720 - 12 - 150 = 558; under it the frame would need 342 (980 - 342 + 12 + 150 = 800), and the middle 540.
+  assert.deepEqual(
+    await scrollsAt({ left: 200, top: 900, right: 600, bottom: 980 }),
+    [{ top: 180 }],
+  );
+});
+
 // Catches a step on the page of a map in the phone layout that lays its frame on the bar pinned to the bottom of the
 // window, which holds „Wejdź →”, rather than scrolling the page so that the frame stands under the element.
 test("on a page with a bar pinned to the bottom of the window, the step scrolls so that its frame stands under its element, off the bar", async () => {
@@ -802,8 +838,9 @@ test("on a page with a bar pinned to the bottom of the window, the step scrolls 
     await drawStep(document, { rect, props: { keepClear: [bar] } });
     // 300 + 40.
     assert.deepEqual(scrolls, [{ top: 340 }]);
-    // Until the scroll lands, the frame stands off the bar and the header, over the least of the element.
-    assert.equal(frameOf(document).style.top, "436px");
+    // Until the scroll lands, the frame stands off the bar, the header and the element, under the element past the
+    // bar, out of the window.
+    assert.equal(frameOf(document).style.top, "740px");
     // The scroll lands: the element 40 px higher, from 235 to 424, the header with it; the frame under it, at
     // 424 + 12 = 436, its bottom at the bar's top.
     rect.top = 235;
