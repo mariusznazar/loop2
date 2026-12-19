@@ -2106,6 +2106,10 @@ a.button {
   color: var(--text-strong);
 }
 
+.tutorial-window-title {
+  font-size: var(--font-size-tutorial-window-title);
+}
+
 .tutorial-step-text {
   margin: 0;
 }
@@ -2158,8 +2162,9 @@ a.button {
  * The frame is a block on `panel` framed in `accent`, with the corners and the shadow of the tutorial's window
  * (`--radius-end-window`, `--shadow-end-window`, the mockup's `.modal`), 520 px wide and no wider than the window
  * less the step's distance at each side; where it is taller than its room, it scrolls inside. Its picture stands at
- * the top, across the whole frame, and its heading is in `accent` at the size of a label; the title, the text, the
- * points and the buttons are those of the step.
+ * the top, across the whole frame, its heading is in `accent` at the size of a label, in capitals with the letters
+ * spaced, and its title at the mockup's 22 px (`.modal .k`, `.modal h2`); the weight and the role of the title, the
+ * text and the buttons are those of the step, and the points stand numbered, as the mockup's `.modal ol`.
  */
 .tutorial-window-dim {
   position: fixed;
@@ -2200,11 +2205,13 @@ a.button {
   margin: 0;
   font-size: var(--font-size-label);
   color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: var(--tutorial-window-heading-letter-spacing);
 }
 
 .tutorial-window-points {
   margin: var(--space-s) 0 0;
-  padding-inline-start: var(--space-m);
+  padding-inline-start: var(--space-l);
 }
 
 .tutorial-window-points li + li {
@@ -2234,7 +2241,7 @@ body:has(> .tutorial-window-dim) header .failure-line {
 }
 
 /*
- * The scroll that brings the element of a step to the middle of the window (D-529) is smooth only where the
+ * The scroll that brings the element of a step into the window (D-529) is smooth only where the
  * system's setting asks for no less motion, the page and every frame in it, while a step stands.
  */
 @media (prefers-reduced-motion: no-preference) {

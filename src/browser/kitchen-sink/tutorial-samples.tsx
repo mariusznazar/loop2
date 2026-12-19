@@ -2,7 +2,7 @@
  * The group of the kitchen-sink page that shows the tutorial's shared controls (D-45, D-501, D-482): the step of a first
  * visit with „Pomiń” and „Dalej”, the last one with „Rozumiem”, the step of a later moment and the step of the animation
  * of the pick with „Pokaż jeszcze raz”, each in the React form of `react-tutorial-step.tsx`, and the window with one main
- * button, with a secondary action, with a picture and with a drawing, each in the React form of
+ * button, with a secondary action, with a picture, with a drawing and with numbered points and a note, each in the React form of
  * `react-tutorial-window.tsx`. Texts and pictures are made up here. A step and a window dim the whole page while they
  * stand, so the page shows one of them at a time, chosen by a button each beside a made-up element they light up. The
  * buttons of a step, which the page cannot hold in hover or focus, stand in the wrappers of `sample-parts.tsx`.
@@ -71,6 +71,17 @@ const STEPS: readonly StepSample[] = [
   },
 ];
 
+/** Made-up points „po co” of a window, the first opening with a word in `strong`, and a note under them. */
+const POINTS: readonly HintText[] = [
+  [
+    { text: "Zmyślony pierwszy punkt.", role: "strong" },
+    { text: " Dalszy tekst pierwszego punktu, dłuższy niż jeden wiersz." },
+  ],
+  [{ text: "Zmyślony drugi punkt." }],
+  [{ text: "Zmyślony trzeci punkt." }],
+];
+const NOTE: HintText = [{ text: "Zmyślony dopisek pod punktami." }];
+
 /** A window of the sample page: what it shows besides its title, and its buttons. */
 type WindowSample = {
   id: string;
@@ -78,6 +89,8 @@ type WindowSample = {
   skip?: string;
   picture: boolean;
   drawing: boolean;
+  /** Numbered points with a note under them in place of the text. */
+  points: boolean;
   main: string;
 };
 
@@ -87,6 +100,7 @@ const WINDOWS: readonly WindowSample[] = [
     name: "Okno z jednym przyciskiem",
     picture: false,
     drawing: false,
+    points: false,
     main: "Przejdź dalej",
   },
   {
@@ -95,6 +109,7 @@ const WINDOWS: readonly WindowSample[] = [
     skip: "Pomiń samouczek",
     picture: false,
     drawing: false,
+    points: false,
     main: "Przejdź dalej",
   },
   {
@@ -102,6 +117,7 @@ const WINDOWS: readonly WindowSample[] = [
     name: "Okno z obrazem",
     picture: true,
     drawing: false,
+    points: false,
     main: "Przejdź dalej",
   },
   {
@@ -109,6 +125,15 @@ const WINDOWS: readonly WindowSample[] = [
     name: "Okno z rysunkiem",
     picture: false,
     drawing: true,
+    points: false,
+    main: "Przejdź dalej",
+  },
+  {
+    id: "points",
+    name: "Okno z punktami i dopiskiem",
+    picture: false,
+    drawing: false,
+    points: true,
     main: "Przejdź dalej",
   },
 ];
@@ -171,7 +196,9 @@ function sampleOf(
       home={anchor}
       heading="Nowa część gry"
       title="Zmyślony tytuł okna"
-      text={TEXT}
+      text={windowSample.points ? undefined : TEXT}
+      points={windowSample.points ? POINTS : undefined}
+      note={windowSample.points ? NOTE : undefined}
       picture={windowSample.picture ? <SamplePicture /> : undefined}
       drawing={windowSample.drawing ? <SampleDrawing /> : undefined}
       skip={skip}

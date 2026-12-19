@@ -1,7 +1,7 @@
 /**
  * The window of the tutorial, a shared control in React (D-501, D-482): a window in the middle of the screen, over the
  * screen dimmed with `--tutorial-window-dim`, on `panel` framed in `accent` (D-40, D-499), with a small heading in
- * `accent`, a title, its text or its points „po co” with a note under them, a place for a picture at its top and one for a drawing under the
+ * `accent`, a title, its text or its numbered points „po co” with a note under them, a place for a picture at its top and one for a drawing under the
  * title, and its buttons: a secondary action at the left where the window has one, and the main button that leads on
  * (D-274, D-275). The look stands in `styles.css`; `tests/view/tutorial-window.test.mjs` holds each case.
  *
@@ -94,7 +94,7 @@ export type ReactTutorialWindowProps = {
   title: string;
   /** A text of the window, one paragraph, its parts in the roles the data give them (D-482). */
   text?: HintText;
-  /** Points „po co”, each a text of its own, in a list. */
+  /** Points „po co”, each a text of its own, in a list the window numbers. */
   points?: readonly HintText[];
   /** A note under the points, in the small text of a label. */
   note?: HintText;
@@ -186,13 +186,13 @@ export function ReactTutorialWindow({
         </h2>
         {text === undefined ? null : <StepText text={text} />}
         {points === undefined ? null : (
-          <ul className="tutorial-window-points">
+          <ol className="tutorial-window-points">
             {points.map((point, index) => (
               <li key={index}>
                 <StepText text={point} />
               </li>
             ))}
-          </ul>
+          </ol>
         )}
         {note === undefined ? null : (
           <div className="tutorial-window-note">

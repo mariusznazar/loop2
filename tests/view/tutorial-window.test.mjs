@@ -149,6 +149,25 @@ test("the window is a dialog named by its title, with its heading, points, pictu
   });
 });
 
+// Catches points drawn as a list with no order, where the window loses the numbers „1.”, „2.” and „3.” the points of the
+// window of the first skills carry, or points drawn out of the order of the data.
+test("the points stand numbered, in an ordered list, in the order of the data", async () => {
+  // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    await drawWindow(document, page);
+    const list = frameOf(document).querySelector(".tutorial-window-points");
+    assert.equal(list.tagName, "OL");
+    assert.deepEqual(
+      [...list.children].map((point) => [point.tagName, point.textContent]),
+      [
+        ["LI", "Każda postać sama wybiera, co zrobić."],
+        ["LI", "Umiejętności dają jej wprawę."],
+      ],
+    );
+  });
+});
+
 // Catches a window that draws its dimming or itself inside a screen or the header, where a screen's re-drawing would
 // take it away or the menu bar would lie over it.
 test("the dimming and the window stand in the body of the page, outside the screens and the header", async () => {

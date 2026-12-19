@@ -325,7 +325,10 @@
   --font-size-scene-badge: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 72 (`.scene .bubble`, `font-size:12px`): the words of the badge over the head of the mage */
 
   /* The tutorial: the picture at the top of a window that opens a new part of the game, the dimming under a
-     step and under a window, and the shadow of a step's frame (D-482, D-272) */
+     step and under a window, the shadow of a step's frame, and the title and the small heading of a window
+     (D-482, D-272) */
+  --font-size-tutorial-window-title: 22px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 181 and postac.html line 157 (`.modal h2`, `font-size:22px`): the title of a window of the tutorial */
+  --tutorial-window-heading-letter-spacing: 0.08em; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 180 and postac.html line 156 (`.modal .k`, `letter-spacing:.08em`): the spacing of the letters of the small heading of a window of the tutorial, set in capitals */
   --tutorial-picture-layer: rgba(
     232,
     168,
