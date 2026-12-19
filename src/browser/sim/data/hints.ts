@@ -9,6 +9,12 @@ import type { ItemId } from "./items.js";
  */
 export type HintRole = "running" | "positive" | "warning" | "strong";
 
+/**
+ * The place of the character's name in a text of the tutorial, which the view fills with the name, in the nominative
+ * alone (D-530).
+ */
+export const NAME_PLACE = "{imię}";
+
 /** A run of a text with one role; the name of the character stands in it as `{imię}`, nominative alone (D-530). */
 export type HintPart = { text: string; role?: HintRole };
 

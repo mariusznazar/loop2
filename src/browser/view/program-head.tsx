@@ -6,7 +6,7 @@
  * through their props. Nothing runs when the module is imported.
  */
 import type { RefObject } from "react";
-import { HINTS, type HintElement } from "../sim/data/hints.js";
+import { HINTS, NAME_PLACE, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
@@ -106,9 +106,6 @@ function EndQuestionSlot({
     <EndQuestion state={state} controls={source.answers} />
   );
 }
-
-/** The words the data give the name of the character in a text of the tutorial stand for (D-530). */
-const NAME_PLACE = "{imię}";
 
 /**
  * The text of the button of the animation of the pick, „▶ Jak {imię} wybiera”, from the data with the

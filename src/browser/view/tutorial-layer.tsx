@@ -31,6 +31,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   HINTS,
+  NAME_PLACE,
   WINDOW_KIND,
   type HintAct,
   type HintBracketWindow,
@@ -40,11 +41,12 @@ import {
   type HintId,
   type HintText,
 } from "../sim/data/hints.js";
-import { mapRunEnded, setPaused } from "../sim/game.js";
+import { setPaused } from "../sim/game.js";
 import { writeFirstRule } from "../sim/tutorial.js";
 import type { GameState } from "../sim/types.js";
 import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
+import { playPickHeld } from "./pick-pause.js";
 import type { RunScreenState } from "./run-screen-state.js";
 import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
@@ -75,9 +77,6 @@ export const TUTORIAL_MARKS = {
 export const TUTORIAL_EVENTS = {
   showSkills: "tutorial-show-skills",
 } as const;
-
-/** The place of the character's name in a text of the data. */
-const NAME = "{imię}";
 
 /** What the layer needs of the game: its state, its acts and the tracker of its hints. */
 export type TutorialLayerGame = Pick<StateStore, "get" | "act" | "hints">;
@@ -192,38 +191,74 @@ function sameMarks(one: Marks, other: Marks): boolean {
   );
 }
 
+/** The attributes of the marks of a screen, and a selector of an element that carries any of them. */
+const MARK_ATTRIBUTES: readonly string[] = [
+  TUTORIAL_MARKS.element,
+  TUTORIAL_MARKS.window,
+  TUTORIAL_MARKS.clear,
+];
+const MARKED = MARK_ATTRIBUTES.map((name) => `[${name}]`).join(", ");
+
+/** Whether `node` is a marked element or an element that holds one. */
+function holdsMarks(node: Node): boolean {
+  if (node.nodeType !== 1) return false;
+  const element = node as Element;
+  return element.matches(MARKED) || element.querySelector(MARKED) !== null;
+}
+
+/**
+ * Whether the change `record` tells of can add, take away, hide or show a marked element: a mark's attribute changed,
+ * an attribute of a marked element or of one that holds one, or such an element added or taken away. A change that
+ * touches none, such as a drawing of the clock of a map run, needs no scan, which reads the style of every marked
+ * element and of each element above it.
+ */
+function touchesMarks(record: MutationRecord): boolean {
+  if (record.type === "attributes")
+    return (
+      MARK_ATTRIBUTES.includes(record.attributeName ?? "") ||
+      holdsMarks(record.target)
+    );
+  return [...record.addedNodes, ...record.removedNodes].some(holdsMarks);
+}
+
 /**
  * Watches the marks under `root`: each change of the page that can add, take away, hide or show a marked
- * element makes a new scan, and a scan that finds other marks calls `changed` and tells the listeners.
+ * element makes a new scan, and a scan that finds other marks calls `changed` and tells the listeners. A change
+ * of the size of the window makes one too, since a rule of the phone layout hides and shows elements with no
+ * change in the page when the window crosses 1280 px (D-396); and where `root` was out of the document at the last
+ * scan and is in it now, the first change inside it makes one, whatever it touches.
  */
 function watchMarks(
   root: HTMLElement,
   changed: (marks: Marks) => void,
 ): MarksStore {
   let marks = scanMarks(root);
+  let scannedInDocument = root.isConnected;
   const listeners = new Set<() => void>();
-  const Observer = root.ownerDocument.defaultView?.MutationObserver;
+  const view = root.ownerDocument.defaultView;
+  const Observer = view?.MutationObserver;
   const rescan = (): void => {
+    scannedInDocument = root.isConnected;
     const next = scanMarks(root);
     if (sameMarks(marks, next)) return;
     marks = next;
     changed(next);
     for (const listener of [...listeners]) listener();
   };
-  const observer = typeof Observer === "function" ? new Observer(rescan) : null;
+  const observer =
+    typeof Observer === "function"
+      ? new Observer((records) => {
+          const arrived = !scannedInDocument && root.isConnected;
+          if (arrived || records.some(touchesMarks)) rescan();
+        })
+      : null;
   observer?.observe(root, {
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: [
-      "hidden",
-      "class",
-      "style",
-      TUTORIAL_MARKS.element,
-      TUTORIAL_MARKS.window,
-      TUTORIAL_MARKS.clear,
-    ],
+    attributeFilter: ["hidden", "class", "style", ...MARK_ATTRIBUTES],
   });
+  view?.addEventListener("resize", rescan);
   return {
     get: () => marks,
     subscribe(listener) {
@@ -232,7 +267,10 @@ function watchMarks(
         listeners.delete(listener);
       };
     },
-    dispose: () => observer?.disconnect(),
+    dispose: () => {
+      observer?.disconnect();
+      view?.removeEventListener("resize", rescan);
+    },
   };
 }
 
@@ -380,7 +418,7 @@ function speaksOfName(title: string, part: StepPart | WindowPart): boolean {
           ...(part.note === undefined ? [] : [part.note]),
         ];
   return [title, ...texts.flat().map((each) => each.text)].some((each) =>
-    each.includes(NAME),
+    each.includes(NAME_PLACE),
   );
 }
 
@@ -401,7 +439,8 @@ function drawingOf(
   const { common, part } = made;
   if (name === null && speaksOfName(common.title, part)) return null;
   // The place of the name in a word of the hint is replaced by the name, in the title and in each part.
-  const named = (value: string): string => value.replaceAll(NAME, name ?? "");
+  const named = (value: string): string =>
+    value.replaceAll(NAME_PLACE, name ?? "");
   const write = (text: HintText): HintText =>
     text.map((each) => ({ ...each, text: named(each.text) }));
   const head: Common = {
@@ -458,23 +497,6 @@ function reachOf(document: Document): readonly HTMLElement[] {
   return [
     ...document.querySelectorAll<HTMLElement>(`[${TUTORIAL_MARKS.reach}]`),
   ];
-}
-
-/**
- * Plays the animation of the pick from the top and holds a map run that goes on in the pause, as the button
- * in the header of the program does (D-518); the pause lasts until „Wznów”. A map run that has ended has none
- * to hold, and one already paused stays so.
- */
-function playHeld(
-  game: TutorialLayerGame,
-  pick: TutorialLayerOptions["pick"],
-): void {
-  game.act((take) => {
-    if (!pick.playPick()) return;
-    const state = game.get();
-    if (state.run !== null && !mapRunEnded(state.run) && !state.paused)
-      take(setPaused(state, true));
-  });
 }
 
 /** The button `button` of a hint as the shared controls take it. */
@@ -535,7 +557,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
       game.act((take) => take(writeFirstRule(game.get())));
     else if (button === "resume")
       game.act((take) => take(setPaused(game.get(), false)));
-    else if (button === "showAgain") playHeld(game, options.pick);
+    else if (button === "showAgain") playPickHeld(game, options.pick);
     else if (button === "understood" && HINTS[id].kind === "animation")
       // The map run stays in its pause until „Wznów”; only the marks go (D-518).
       options.pick.stopPick();
@@ -579,7 +601,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
     // The play redraws the screens, which React does not allow while it commits this layer: it starts right after.
     let standing = true;
     queueMicrotask(() => {
-      if (standing) playHeld(game, options.pick);
+      if (standing) playPickHeld(game, options.pick);
     });
     return () => {
       standing = false;

@@ -56,10 +56,15 @@ function doing(action) {
 
 /**
  * Runs `body` with the store built on `state`, its tracker as `hints`, and the layer over `gameElement`, an element of
- * the page that the case fills with the marks a screen would put there. `screen` is the screen the layer is told the
- * registry shows; `show` tells the tracker and the layer of another. Saves are kept in `sent`, each answered at once.
+ * the page that the case fills with the marks a screen would put there, and which `detached` leaves out of the document
+ * for the case to put in. `screen` is the screen the layer is told the registry shows; `show` tells the tracker and the
+ * layer of another. Saves are kept in `sent`, each answered at once.
  */
-async function onLayer(state, body, { first = HEADQUARTERS } = {}) {
+async function onLayer(
+  state,
+  body,
+  { first = HEADQUARTERS, detached = false } = {},
+) {
   await withPage(async ({ document }) => {
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
@@ -81,7 +86,7 @@ async function onLayer(state, body, { first = HEADQUARTERS } = {}) {
       onReading: () => undefined,
     });
     const gameElement = document.createElement("div");
-    document.body.append(gameElement);
+    if (!detached) document.body.append(gameElement);
     let screen = first;
     let layer = null;
     try {
@@ -391,6 +396,78 @@ test("a step of a later moment stands only while its element is on the screen an
     await press(buttonOf(document, "Rozumiem"));
     assert.deepEqual(shownOf(store), ["discovery"]);
     assert.equal(frameOf(document), null);
+  });
+});
+
+// Catches a layer that keeps what it knew of a mark that a rule of a stylesheet hid or showed with no change inside the
+// game element, as a rule of the phone layout does when the window crosses 1280 px, so that a step stands at an
+// element that is not rendered, or does not stand at one that came back.
+test("a mark that a stylesheet hides or shows with no change inside the game element is read again when the window changes its size", async () => {
+  // decision: D-525 "A step of a later moment of the tutorial (D-482) and the first play of the animation of the pick (D-518) stand only while their element is on the screen; while it is hidden, such as the row of a rule under the editing that stands in place of the list (D-288), in a folded rule group or under a tab of the phone layout that is not picked, and for the animation the list of the program, they do not stand and do not count as shown, and they stand once the element comes back, where the moment still lasts: the animation once the list of the program comes back while the copy still holds two program rules, the map run then standing in its pause."
+  await onLayer(running(), async ({ store, hints, gameElement, document }) => {
+    await change(store, withBand);
+    await mark(gameElement, "data-tutorial", "discoveryBand");
+    assert.equal(hints.standing()?.id, "discovery", "precondition: it stands");
+    const rule = document.createElement("style");
+    rule.textContent = '[data-tutorial="discoveryBand"] { display: none; }';
+    const window = document.defaultView;
+    await doing(() => {
+      document.head.append(rule);
+      window.dispatchEvent(new window.Event("resize"));
+    });
+    assert.equal(hints.standing(), null, "the element is not rendered");
+    await doing(() => {
+      rule.remove();
+      window.dispatchEvent(new window.Event("resize"));
+    });
+    assert.equal(hints.standing()?.id, "discovery", "it stands again");
+  });
+});
+
+// Catches a layer built over a game element not yet in the document that, once that element comes in, waits for a
+// change that touches a mark, so that its marks stay unread while the screens only draw the clock of a map run.
+test("the marks of a game element put into the document after the layer was built are read at the first change inside it, whatever it touches", async () => {
+  // decision: D-525 "A step of a later moment of the tutorial (D-482) and the first play of the animation of the pick (D-518) stand only while their element is on the screen; while it is hidden, such as the row of a rule under the editing that stands in place of the list (D-288), in a folded rule group or under a tab of the phone layout that is not picked, and for the animation the list of the program, they do not stand and do not count as shown, and they stand once the element comes back, where the moment still lasts: the animation once the list of the program comes back while the copy still holds two program rules, the map run then standing in its pause."
+  await onLayer(
+    running(),
+    async ({ store, hints, gameElement, document }) => {
+      await change(store, withBand);
+      await mark(gameElement, "data-tutorial", "discoveryBand");
+      assert.equal(hints.standing(), null, "precondition: not in the document");
+      await doing(() => document.body.append(gameElement));
+      const clock = document.createElement("p");
+      await doing(() => gameElement.append(clock));
+      assert.equal(hints.standing()?.id, "discovery");
+    },
+    { detached: true },
+  );
+});
+
+// Catches a layer that scans its marks again at every change inside the game element, such as each drawing of the
+// clock of a map run, reading the style of every marked element and of each element above it, where the change
+// touches no marked element, no element that holds one and no zone kept clear.
+test("a change inside the game element that touches no mark and no element holding one makes no new scan, and one that hides a mark does", async () => {
+  await onLayer(running(), async ({ hints, gameElement, document }) => {
+    const holder = document.createElement("div");
+    gameElement.append(holder);
+    await mark(holder, "data-tutorial", "discoveryBand");
+    const clock = document.createElement("p");
+    await doing(() => gameElement.append(clock));
+    const window = document.defaultView;
+    const read = mock.method(window, "getComputedStyle");
+    try {
+      await doing(() => {
+        clock.style.width = "40%";
+        clock.textContent = "minuta 12";
+        clock.className = "ticking";
+      });
+      assert.equal(read.mock.callCount(), 0, "nothing marked was touched");
+      await doing(() => holder.setAttribute("hidden", ""));
+      assert.ok(read.mock.callCount() > 0, "the holder of a mark was hidden");
+    } finally {
+      read.mock.restore();
+    }
+    assert.equal(hints.standing(), null);
   });
 });
 

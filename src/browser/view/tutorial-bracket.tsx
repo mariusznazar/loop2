@@ -12,26 +12,17 @@ import type { ReactNode } from "react";
 import { CONNECTIVES } from "../sim/data/conditions.js";
 import type { HintBracketWindow } from "../sim/data/hints.js";
 import type { ConditionList } from "../sim/types.js";
-import { CONNECTIVE_LINES } from "./condition-field.js";
+import { CONNECTIVE_LINES, ConditionMark } from "./condition-field.js";
 import { conditionSentence } from "./rule-sentence.js";
 
 /** The mark of a condition that holds now, the one of the data. */
 const HOLDS = "✓";
 
-/** One condition with its mark, as the editing writes the mark beside a row: ✓ holds, anything else does not (D-300). */
+/** One condition with its mark, drawn by the editing's own mark: ✓ holds, anything else does not (D-300). */
 function Row({ condition, mark }: { condition: string; mark: string }) {
-  const holds = mark === HOLDS;
   return (
     <div className="tutorial-bracket-row">
-      <span
-        className={
-          holds ? "tutorial-bracket-mark holds" : "tutorial-bracket-mark fails"
-        }
-        role="img"
-        aria-label={holds ? "spełniony teraz" : "niespełniony teraz"}
-      >
-        {mark}
-      </span>
+      <ConditionMark holds={mark === HOLDS} className="tutorial-bracket-mark" />
       <span className="tutorial-bracket-sentence">{condition}</span>
     </div>
   );

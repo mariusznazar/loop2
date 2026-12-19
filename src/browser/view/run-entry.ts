@@ -26,6 +26,7 @@ import {
 import type { GameState, MapId } from "../sim/types.js";
 import type { Chronicle } from "./chronicle.js";
 import { createPageLayout } from "./page-layout.js";
+import { playPickHeld } from "./pick-pause.js";
 import {
   createProgramPanel,
   type Folding,
@@ -130,12 +131,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
         // „▶ Jak {imię} wybiera”: the animation plays from the top, and a map run that goes on stands in
         // the same pause as after „Pauza”; one that has ended has none to hold (D-518).
         playPick() {
-          store.act((take) => {
-            if (!screenState.playPick()) return;
-            const state = store.get();
-            if (state.run !== null && !mapRunEnded(state.run) && !state.paused)
-              take(setPaused(state, true));
-          });
+          playPickHeld(store, screenState);
         },
         // Real time elapsed before the click is passed at the old pace.
         setPace(pace) {
