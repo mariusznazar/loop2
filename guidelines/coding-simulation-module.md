@@ -20,6 +20,7 @@ wytyczne kodowania.
 | `src/browser/sim/character.ts`         | copy        | —        |
 | `src/browser/sim/combat-spells.ts`     | copy        | —        |
 | `src/browser/sim/combat.ts`            | copy        | —        |
+| `src/browser/sim/first-rule.ts`        | copy        | —        |
 | `src/browser/sim/gathering.ts`         | copy        | —        |
 | `src/browser/sim/gear.ts`              | copy        | —        |
 | `src/browser/sim/hex.ts`               | copy        | —        |
@@ -32,6 +33,7 @@ wytyczne kodowania.
 | `src/browser/sim/map-card.ts`          | copy        | —        |
 | `src/browser/sim/now-next.ts`          | copy        | —        |
 | `src/browser/sim/pieces.ts`            | copy        | —        |
+| `src/browser/sim/pick-reading.ts`      | copy        | —        |
 | `src/browser/sim/previous-programs.ts` | copy        | —        |
 | `src/browser/sim/program.ts`           | copy        | —        |
 | `src/browser/sim/programs.ts`          | copy        | —        |
@@ -43,6 +45,7 @@ wytyczne kodowania.
 | `src/browser/sim/spells.ts`            | copy        | —        |
 | `src/browser/sim/tools.ts`             | copy        | —        |
 | `src/browser/sim/trip.ts`              | copy        | —        |
+| `src/browser/sim/tutorial.ts`          | copy        | —        |
 | `src/browser/sim/types.ts`             | copy        | —        |
 | `src/browser/sim/understanding.ts`     | copy        | —        |
 | `src/browser/sim/wear.ts`              | copy        | —        |
