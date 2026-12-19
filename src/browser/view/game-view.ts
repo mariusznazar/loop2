@@ -278,6 +278,8 @@ export function createGameView(options: GameViewOptions): GameView {
     address,
     state: () => store.get(),
     onPlace: (place) => options.onScreen(place),
+    // The tracker of the hints takes the visits of the screens from the registry (D-520).
+    onMove: (screen, entering) => store.hints.moved(screen, entering),
   });
 
   // The browser's back and forward, and a link of the bar: the address names the screen; one that

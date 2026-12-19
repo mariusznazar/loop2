@@ -4,10 +4,12 @@
  * through an act of the store, so a save follows it (D-207). The hints that have stood without yet
  * counting, the step a path stands at and the moments that last are in neither the game state nor the
  * save, so a reload empties them. The moments come from the game state (`tutorial-moments.ts`), from
- * the store, which tells it of its results, its sends and the stops of a map run, and from what the
- * screens and the layer of the tutorial report: a visit, an entry, an editing, a pick, the elements on
- * the screen. One hint stands at a time, and the hints that wait stand in the order their moments
- * began (D-526). It draws nothing, and nothing runs when the module is imported.
+ * the store, which tells it of its results, its sends and the stops of a map run, from the registry of
+ * the screens, which tells it of each screen shown and whether that is an entry, so the visits come
+ * from it (D-520), and from what the screens and the layer of the tutorial report: an entry with the
+ * tab „Umiejętności”, an editing, a pick, the elements on the screen. One hint stands at a time, and
+ * the hints that wait stand in the order their moments began (D-526). It draws nothing, and nothing
+ * runs when the module is imported.
  */
 import type { ActionId } from "../sim/data/actions.js";
 import {
@@ -22,6 +24,9 @@ import {
 } from "../sim/data/hints.js";
 import { markHintShown, restoreHints, standingSteps } from "../sim/hints.js";
 import type { GameState } from "../sim/types.js";
+import { inCamp } from "./character-status.js";
+import type { Screen } from "./screen-address.js";
+import { firstPick } from "./send-lines.js";
 import type { StateStore } from "./state-store.js";
 import {
   mapRunGoesOn,
@@ -41,9 +46,10 @@ export type StandingHint = {
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */
 export type TutorialFacts = {
   /**
-   * The screen of a first visit whose visit goes on and at which its steps can stand (D-520): on
-   * Mapy from the catalogue on, the page of a map its first step opens included (D-521); null on any
-   * other screen and at a visit at which they cannot stand.
+   * The screen of a first visit whose visit goes on and at which its steps can stand (D-520), as a
+   * reporter that knows it says so; null otherwise. The visits of the game's screens need no report:
+   * the registry of the screens tells the tracker of each change of screen (`moved`), and the
+   * tracker reads from it and from the game state when the steps of a visit can stand.
    */
   readonly visit: HintScreen | null;
   /** An entry to the screen Postać on which the tab „Umiejętności” stands goes on (D-523). */
@@ -99,7 +105,23 @@ export type TutorialTracker = {
   runStopped(): void;
   /** A result of the simulation has been taken. */
   observe(): void;
+  /**
+   * The registry shows `screen`, the screen its address names; `entering` where the change is an
+   * entry to a screen, which begins a visit, and not a move between two addresses of one screen,
+   * such as from the catalogue of Mapy to the page of a map. It is told before the screen is built,
+   * so the steps of a visit begin before anything that screen reports at its entry (D-523).
+   */
+  moved(screen: Screen, entering: boolean): void;
+  /**
+   * „{n} z {m}” of the step that stands, for a path of steps: the steps that stand for the copy when
+   * the path began to stand are its m, so the counter of the first map run reads 7 or 6 (D-482) and
+   * keeps it once the step of the first rule has written the rule; null where no step of a path stands.
+   */
+  stepCounter(): StepCounter | null;
 };
+
+/** The place of the step that stands among the steps of its path, and how many those are, from 1. */
+export type StepCounter = { readonly number: number; readonly of: number };
 
 /** A moment of a hint at one of its places: its first place, or the second of the step on the campfire. */
 type Occasion = {
@@ -173,6 +195,140 @@ function stepPlaces(path: HintPath, state: GameState): number[] {
   return standingSteps(path, rulesInCopy(state) > 0).map((step) =>
     path.steps.indexOf(step),
   );
+}
+
+/** A path that has begun to stand: the place of its step that stands, and the places of its steps. */
+type Going = { readonly at: number; readonly plan: readonly number[] };
+
+/**
+ * The step after the one `going` stands at that still stands for the copy of `state`: the step of
+ * the first rule stands only while the copy holds no rule (D-482); undefined after the last.
+ */
+function nextPlace(
+  going: Going,
+  path: HintPath,
+  state: GameState,
+): number | undefined {
+  const now = stepPlaces(path, state);
+  return going.plan.find((place) => place > going.at && now.includes(place));
+}
+
+/**
+ * Where the player is, as the registry of the screens tells it: the screen, the screen the visit
+ * began on, and whether the hints were brought back during that visit.
+ */
+type Place = {
+  readonly screen: Screen;
+  readonly began: Screen;
+  readonly broughtBack: boolean;
+};
+
+/**
+ * Whether the steps of the first visit of `screen` can stand at the visit of `place` (D-520). Never
+ * at the visit in which the hints were brought back, since an entry does not last and they return at
+ * the next. On Siedziba and on Mapy a character is at the camp, as the card with „Wybierz mapę →” and
+ * the pick of the card „Wyślij na wyprawę” need; on Postać the character the screen shows is. On Mapy
+ * only at a visit that began on the catalogue, and from the catalogue: they begin at the strip of a
+ * region and go on at the page of a map that „Dalej” opens (D-521). `begun` says the path has begun.
+ */
+function visitLets(
+  screen: HintScreen,
+  place: Place | null,
+  state: GameState,
+  begun: boolean,
+): boolean {
+  if (place === null || place.broughtBack) return false;
+  const { began } = place;
+  switch (screen) {
+    case "headquarters":
+      return began.kind === "headquarters" && firstPick(state) !== null;
+    case "character":
+      return began.kind === "character" && inCamp(state, began.characterId);
+    case "maps":
+      return (
+        began.kind === "maps" &&
+        firstPick(state) !== null &&
+        (begun || place.screen.kind === "maps")
+      );
+  }
+}
+
+/**
+ * Whether the state the game is built from holds a first map run whose steps a reload left in their
+ * middle: a map run goes on, its window counts as shown and its steps do not. Nothing else leaves them
+ * so, since the steps keep everything out of reach and the map run paused until their last step, so
+ * they stand again, from step 1, while that map run goes on.
+ */
+function leftByReload(state: GameState): boolean {
+  const { shown } = state.hints;
+  return (
+    mapRunGoesOn(state) &&
+    shown.includes("firstRunWindow") &&
+    !shown.includes("firstRunSteps")
+  );
+}
+
+/** What the tracker remembers that the moments not of the game state are read from. */
+type Memory = {
+  readonly facts: TutorialFacts;
+  /** The second places whose moment a pick began. */
+  readonly picked: ReadonlySet<string>;
+  readonly place: Place | null;
+  /** The occasions whose moment has begun. */
+  readonly begun: ReadonlyMap<string, number>;
+  readonly firstRun: boolean;
+};
+
+/** Whether the moment of `occasion` lasts in `state` with what the tracker remembers. */
+function momentLasts(
+  occasion: Occasion,
+  state: GameState,
+  memory: Memory,
+): boolean {
+  const { facts, place } = memory;
+  if (occasion.second)
+    return (
+      memory.picked.has(occasion.key) &&
+      facts.pickedAction !== null &&
+      secondPlaceOf(occasion.def)?.actions.includes(facts.pickedAction) === true
+    );
+  const { moment } = occasion.def;
+  const held = stateMomentLasts(moment, state);
+  if (held !== null) return held;
+  switch (moment.kind) {
+    case "visit":
+      return (
+        facts.visit === moment.screen ||
+        visitLets(moment.screen, place, state, memory.begun.has(occasion.key))
+      );
+    case "skillsTab":
+      return facts.skillsEntry;
+    case "firstBracket":
+      return facts.bracketEditing;
+    default:
+      return memory.firstRun && mapRunGoesOn(state);
+  }
+}
+
+/** Whether `occasion` is the path of steps of the first visit of Postać. */
+function stepsOfCharacter({ def }: Occasion): boolean {
+  return (
+    def.kind === "steps" &&
+    def.moment.kind === "visit" &&
+    def.moment.screen === "character"
+  );
+}
+
+/**
+ * The hint that stands of those that wait, in the order their moments began (D-526), save that the
+ * window of the first skills yields to the steps of Postać waiting with it: where both fall on one
+ * entry the steps stand first, whichever was reported first (D-523).
+ */
+function firstOf(waiting: readonly Occasion[]): Occasion | null {
+  const head = waiting[0];
+  if (head === undefined) return null;
+  if (head.def.moment.kind !== "skillsTab") return head;
+  return waiting.find(stepsOfCharacter) ?? head;
 }
 
 function sameStanding(
@@ -262,36 +418,18 @@ export function createTutorialTracker(
   /** The occasions whose hint has stood on the screen and does not count as shown yet. */
   const stood = new Set<string>();
   const { due, count } = counter(game);
-  /** The place of the step each path that has begun to stand stands at. */
-  const progress = new Map<HintId, number>();
-  /** A map run „Wejdź” started goes on, with no stop since. */
-  let firstRun = false;
+  /** Each path that has begun to stand: the step it stands at and the steps it holds. */
+  const progress = new Map<HintId, Going>();
+  /** The first map run goes on: one „Wejdź” started, with no stop since, or one a reload left. */
+  let firstRun = leftByReload(game.get());
+  /** Where the registry last told the player is; null before it has told. */
+  let place: Place | null = null;
   let holder: Occasion | null = null;
   let snapshot: StandingHint | null = null;
   const { subscribe, changed } = listening();
 
-  function lasts(occasion: Occasion, state: GameState): boolean {
-    if (occasion.second)
-      return (
-        picked.has(occasion.key) &&
-        facts.pickedAction !== null &&
-        secondPlaceOf(occasion.def)?.actions.includes(facts.pickedAction) ===
-          true
-      );
-    const { moment } = occasion.def;
-    const held = stateMomentLasts(moment, state);
-    if (held !== null) return held;
-    switch (moment.kind) {
-      case "visit":
-        return facts.visit === moment.screen;
-      case "skillsTab":
-        return facts.skillsEntry;
-      case "firstBracket":
-        return facts.bracketEditing;
-      default:
-        return firstRun && mapRunGoesOn(state);
-    }
-  }
+  const lasts = (occasion: Occasion, state: GameState): boolean =>
+    momentLasts(occasion, state, { facts, picked, place, begun, firstRun });
 
   /** The moment of `occasion` is over: a hint that stood there counts, and a path left halfway goes. */
   function ended(occasion: Occasion): void {
@@ -318,7 +456,13 @@ export function createTutorialTracker(
   }
 
   function canStand(occasion: Occasion, state: GameState): boolean {
+    // The window and the steps of the first map run stand on the screen of that map run alone.
+    const offRun =
+      occasion.def.moment.kind === "firstMapRun" &&
+      place !== null &&
+      place.screen.kind !== "run";
     if (
+      offRun ||
       !begun.has(occasion.key) ||
       due.has(occasion.id) ||
       state.hints.shown.includes(occasion.id) ||
@@ -329,13 +473,17 @@ export function createTutorialTracker(
     return element === undefined || onScreen.has(element);
   }
 
-  /** The hint as it stands at `occasion`; a path begins at its first step that stands. */
+  /**
+   * The hint as it stands at `occasion`; a path begins at its first step that stands, with the steps
+   * that stand for the copy then.
+   */
   function standingAt(occasion: Occasion, state: GameState): StandingHint {
     const { id, def } = occasion;
     if (def.kind === "steps") {
-      const step = progress.get(id) ?? stepPlaces(def, state)[0];
-      progress.set(id, step);
-      return { id, step };
+      const plan = stepPlaces(def, state);
+      const going = progress.get(id) ?? { at: plan[0], plan };
+      progress.set(id, going);
+      return { id, step: going.at };
     }
     const element = elementOf(occasion);
     return element === undefined ? { id } : { id, element };
@@ -350,7 +498,7 @@ export function createTutorialTracker(
       waiting.sort(
         (one, other) => (begun.get(one.key) ?? 0) - (begun.get(other.key) ?? 0),
       );
-      holder = waiting[0] ?? null;
+      holder = firstOf(waiting);
     }
     const next = holder === null ? null : standingAt(holder, state);
     if (sameStanding(next, snapshot)) return;
@@ -380,10 +528,10 @@ export function createTutorialTracker(
 
   /** The path at `occasion` goes on from its step, and counts once the player goes past the last. */
   function goOn(occasion: Occasion, path: HintPath, act: HintAct): void {
-    const from = progress.get(occasion.id) ?? -1;
-    const next = stepPlaces(path, game.get()).find((place) => place > from);
-    if (act !== "skip" && next !== undefined) {
-      progress.set(occasion.id, next);
+    const going = progress.get(occasion.id);
+    const next = going && nextPlace(going, path, game.get());
+    if (act !== "skip" && going !== undefined && next !== undefined) {
+      progress.set(occasion.id, { ...going, at: next });
       return;
     }
     due.add(occasion.id);
@@ -431,6 +579,7 @@ export function createTutorialTracker(
     },
     restore() {
       game.act((take) => {
+        if (place !== null) place = { ...place, broughtBack: true };
         for (const occasion of OCCASIONS)
           if (
             ENTRY_MOMENTS.has(occasion.def.moment.kind) &&
@@ -459,5 +608,19 @@ export function createTutorialTracker(
           ended(occasion);
     },
     observe: settle,
+    moved(screen, entering) {
+      place =
+        entering || place === null
+          ? { screen, began: screen, broughtBack: false }
+          : { ...place, screen };
+      settle();
+    },
+    stepCounter() {
+      const going =
+        snapshot?.step === undefined ? undefined : progress.get(snapshot.id);
+      return going === undefined
+        ? null
+        : { number: going.plan.indexOf(going.at) + 1, of: going.plan.length };
+    },
   };
 }
