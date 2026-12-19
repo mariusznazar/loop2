@@ -117,116 +117,131 @@ async function refusedStart(environment) {
   return result;
 }
 
-test("exits with an error instead of reporting ready when its listening port is occupied", async () => {
-  const blocker = createServer();
-  await new Promise((resolve, reject) => {
-    blocker.once("error", reject);
-    blocker.listen(0, "127.0.0.1", resolve);
-  });
-  const { port } = blocker.address();
+test(
+  "exits with an error instead of reporting ready when its listening port is occupied",
+  boundFor(1),
+  async () => {
+    const blocker = createServer();
+    await new Promise((resolve, reject) => {
+      blocker.once("error", reject);
+      blocker.listen(0, "127.0.0.1", resolve);
+    });
+    const { port } = blocker.address();
 
-  try {
-    const result = spawnSync(process.execPath, [entryPoint], {
-      encoding: "utf8",
-      timeout: START_BOUND_MS,
+    try {
+      const result = spawnSync(process.execPath, [entryPoint], {
+        encoding: "utf8",
+        timeout: START_BOUND_MS,
+        env: {
+          ...cleanEnvironment(),
+          LOOP2_LISTEN_HOST: "127.0.0.1",
+          LOOP2_LISTEN_PORT: String(port),
+        },
+      });
+
+      assert.equal(result.error, undefined, result.error?.message);
+      assert.notEqual(
+        result.status,
+        0,
+        "server process must report a startup failure",
+      );
+      assert.match(
+        result.stderr,
+        new RegExp(String.raw`127\.0\.0\.1:${port}(?!\d)`),
+      );
+      assert.match(result.stderr, /EADDRINUSE/);
+      assert.doesNotMatch(result.stdout, /Loop: http:/);
+    } finally {
+      await new Promise((resolve, reject) =>
+        blocker.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  },
+);
+
+test(
+  "listens on the address given by LOOP2_LISTEN_HOST and LOOP2_LISTEN_PORT",
+  boundFor(1),
+  async () => {
+    const port = await freePort();
+    const child = spawn(process.execPath, [entryPoint], {
       env: {
         ...cleanEnvironment(),
         LOOP2_LISTEN_HOST: "127.0.0.1",
         LOOP2_LISTEN_PORT: String(port),
       },
+      stdio: ["ignore", "pipe", "pipe"],
     });
-
-    assert.equal(result.error, undefined, result.error?.message);
-    assert.notEqual(
-      result.status,
-      0,
-      "server process must report a startup failure",
-    );
-    assert.match(
-      result.stderr,
-      new RegExp(String.raw`127\.0\.0\.1:${port}(?!\d)`),
-    );
-    assert.match(result.stderr, /EADDRINUSE/);
-    assert.doesNotMatch(result.stdout, /Loop: http:/);
-  } finally {
-    await new Promise((resolve, reject) =>
-      blocker.close((error) => (error ? reject(error) : resolve())),
-    );
-  }
-});
-
-test("listens on the address given by LOOP2_LISTEN_HOST and LOOP2_LISTEN_PORT", async () => {
-  const port = await freePort();
-  const child = spawn(process.execPath, [entryPoint], {
-    env: {
-      ...cleanEnvironment(),
-      LOOP2_LISTEN_HOST: "127.0.0.1",
-      LOOP2_LISTEN_PORT: String(port),
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  try {
-    const line = await new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("no readiness line within 5s")),
-        5000,
-      );
-      let out = "";
-      child.stdout.on("data", (chunk) => {
-        out += chunk;
-        if (out.includes("\n")) {
+    try {
+      const line = await new Promise((resolve, reject) => {
+        const timer = setTimeout(
+          () =>
+            reject(
+              new Error(`no readiness line within ${START_BOUND_MS / 1000}s`),
+            ),
+          START_BOUND_MS,
+        );
+        let out = "";
+        child.stdout.on("data", (chunk) => {
+          out += chunk;
+          if (out.includes("\n")) {
+            clearTimeout(timer);
+            resolve(out.trim());
+          }
+        });
+        child.once("exit", (code) => {
           clearTimeout(timer);
-          resolve(out.trim());
-        }
+          reject(new Error(`server exited early with ${code}`));
+        });
       });
-      child.once("exit", (code) => {
-        clearTimeout(timer);
-        reject(new Error(`server exited early with ${code}`));
-      });
-    });
-    assert.equal(line, `Loop: http://127.0.0.1:${port}`);
-  } finally {
-    child.kill();
-  }
-});
+      assert.equal(line, `Loop: http://127.0.0.1:${port}`);
+    } finally {
+      child.kill();
+    }
+  },
+);
 
 for (const value of ["0", "65536", "abc", "3000x", ""]) {
-  test(`rejects LOOP2_LISTEN_PORT=${JSON.stringify(value)} without a readiness line`, () => {
-    // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
-    // decision: D-252 "A log line of its Node.js code is one JSON object on one line, written through `console` with no library and under fixed field names"
-    const result = spawnSync(process.execPath, [entryPoint], {
-      encoding: "utf8",
-      timeout: START_BOUND_MS,
-      env: { ...cleanEnvironment(), LOOP2_LISTEN_PORT: value },
-    });
+  test(
+    `rejects LOOP2_LISTEN_PORT=${JSON.stringify(value)} without a readiness line`,
+    boundFor(1),
+    () => {
+      // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
+      // decision: D-252 "A log line of its Node.js code is one JSON object on one line, written through `console` with no library and under fixed field names"
+      const result = spawnSync(process.execPath, [entryPoint], {
+        encoding: "utf8",
+        timeout: START_BOUND_MS,
+        env: { ...cleanEnvironment(), LOOP2_LISTEN_PORT: value },
+      });
 
-    assert.equal(result.error, undefined, result.error?.message);
-    assert.notEqual(
-      result.status,
-      0,
-      "invalid port must make the process exit non-zero",
-    );
-    assert.ok(
-      result.stderr.includes(JSON.stringify(value)),
-      `stderr must name the value: ${result.stderr}`,
-    );
-    assert.doesNotMatch(result.stdout, /Loop: http:/);
-    // D-252: a start that fails is a failure the server handled, so
-    // it goes the one way of writing, as one JSON object on one line.
-    const lines = result.stderr.split(/\r?\n/).filter((line) => line !== "");
-    assert.equal(lines.length, 1, result.stderr);
-    const { failure, kind, code, place, listen } = JSON.parse(lines[0]);
-    assert.match(failure, /LOOP2_LISTEN_PORT/);
-    assert.deepEqual(
-      { kind, code, place, listen },
-      {
-        kind: "ReasonedFailure",
-        code: "INVALID_LISTEN_PORT",
-        place: "main.start",
-        listen: value,
-      },
-    );
-  });
+      assert.equal(result.error, undefined, result.error?.message);
+      assert.notEqual(
+        result.status,
+        0,
+        "invalid port must make the process exit non-zero",
+      );
+      assert.ok(
+        result.stderr.includes(JSON.stringify(value)),
+        `stderr must name the value: ${result.stderr}`,
+      );
+      assert.doesNotMatch(result.stdout, /Loop: http:/);
+      // D-252: a start that fails is a failure the server handled, so
+      // it goes the one way of writing, as one JSON object on one line.
+      const lines = result.stderr.split(/\r?\n/).filter((line) => line !== "");
+      assert.equal(lines.length, 1, result.stderr);
+      const { failure, kind, code, place, listen } = JSON.parse(lines[0]);
+      assert.match(failure, /LOOP2_LISTEN_PORT/);
+      assert.deepEqual(
+        { kind, code, place, listen },
+        {
+          kind: "ReasonedFailure",
+          code: "INVALID_LISTEN_PORT",
+          place: "main.start",
+          listen: value,
+        },
+      );
+    },
+  );
 }
 
 test(
@@ -672,7 +687,7 @@ for (const [mode, origin] of [
 
 test(
   "configured process becomes ready with public health response and exits on shutdown",
-  { timeout: 20000 },
+  boundFor(1),
   async (t) => {
     // decision: D-110 "Explicit local loopback-proxy mode trusts only a loopback peer, requires forwarded https and uses the actual peer as identity, while direct mode trusts no forwarding and anonymous static and health requests require no proxy metadata"
     // decision: D-111 "After configuration and required resources validate, a start with neither listen variable set retains `127.0.0.1:3000` and the existing occupied-address error, and startup failure or shutdown disposes opened resources"
@@ -701,7 +716,7 @@ test(
       await new Promise((resolve, reject) => {
         const deadline = setTimeout(
           () => reject(new Error(`Readiness timeout: ${stderr}`)),
-          5000,
+          START_BOUND_MS,
         );
         child.stdout.on("data", () => {
           if (stdout.includes(`Loop: http://127.0.0.1:${port}`)) {
