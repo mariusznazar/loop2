@@ -235,7 +235,7 @@ test("an area the window of the end hides stays hidden although it draws no box:
 // the keyboard follow.
 test("each tab shows its content after the bar in the order of the document, which the eye, the reader and the keyboard follow alike: the frame, the body row, the band, the bar, then the program, the chronicle, or the two cards and the table", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked"
-  // decision: D-515 "The tabs hold one content at a time: „Program” the program, over which the window of a rule or a rule group takes the width of the screen (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const head = ["now-frame", "body-row", "band", "bar"];
@@ -311,7 +311,7 @@ test("the tabs of the phone share the bar's width with the padding of the phone,
 // D-515, D-499. Catches the bar of the tabs under the content that scrolls beneath it, which its place
 // in the document would give the program's window, and a hint under the body row, which may lie over the
 // band or the bar, drawn under the bar.
-test("the bar of the tabs stands over the program column, which is a stacking context of its own and the box the window of a rule takes its width from, and a hint under the body row over the bar", async () => {
+test("the bar of the tabs stands over the program column, which is a stacking context of its own and the box the editing of a rule takes its width from, and a hint under the body row over the bar", async () => {
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const bar = screen.querySelector(".run-phone-tabs");

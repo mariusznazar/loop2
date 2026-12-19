@@ -214,7 +214,8 @@ export function createGameView(options: GameViewOptions): GameView {
   const chronicle = createChronicle(options.state);
   // The one reach of the browser's storage, which two memories read: the cache of the judgings the
   // browser remembers for this account and this game, which the game's moment names (D-441), and the
-  // setting of the switch „Opisy”, one for the browser, which both program panels read (D-486).
+  // setting of the switch „Objaśnienia” in the header of the program, one for the browser, which both
+  // program panels read (D-486).
   // Opening the cache removes what D-441 says.
   const storage = lastingStorageOf(window);
   const acts = createProgramPanelActs(store, openDescriptionsSetting(storage));

@@ -16,6 +16,8 @@ export type MoreMenuAction = {
   text: string;
   /** Drawn as a destructive button, for an action that drops work, such as „Zakończ”. */
   destructive?: boolean;
+  /** Given true, the action stands off in the menu and a click on it picks nothing, as a move at an end of its list does. */
+  disabled?: boolean;
   /**
    * Given true, the result of the pick may take the focus itself, as the question of D-173 does after
    * „Zakończ”, so the button „⋯” takes it back only where the result took none.
@@ -42,12 +44,21 @@ export type ReactMoreMenuProps = {
    * a click on „⋯” while it stands does not open the menu.
    */
   shut?: boolean;
+  /**
+   * The name a reader of the screen hears for the button; left out, „Więcej”. A screen that draws one
+   * „⋯” for each of several rows names each for its row.
+   */
+  label?: string;
 };
 
 /** The name a reader of the screen hears; the text „⋯” alone says nothing to it. */
 const MORE_LABEL = "Więcej";
 
-export function ReactMoreMenu({ items, shut = false }: ReactMoreMenuProps) {
+export function ReactMoreMenu({
+  items,
+  shut = false,
+  label = MORE_LABEL,
+}: ReactMoreMenuProps) {
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -122,7 +133,7 @@ export function ReactMoreMenu({ items, shut = false }: ReactMoreMenuProps) {
     <div className="more-menu" ref={container}>
       <ReactButton
         text="⋯"
-        label={MORE_LABEL}
+        label={label}
         expanded={open}
         buttonRef={button}
         onClick={toggle}
@@ -163,6 +174,7 @@ export function ReactMoreMenuBlock({
             key={item.key}
             text={item.text}
             kind={item.destructive === true ? "destructive" : undefined}
+            disabled={item.disabled}
             onClick={onPick === undefined ? undefined : () => onPick(item)}
           />
         ),

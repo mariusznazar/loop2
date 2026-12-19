@@ -13,7 +13,7 @@ export type HintPlace = {
     "whoGoesProgram" | "runHeader" | "nowRow" | "bodyCells" | "programColumn";
 };
 
-/** The second place of a hint: the window of a program rule at a pick of one of these actions. */
+/** The second place of a hint: the editing of a program rule at a pick of one of these actions. */
 export type HintSecondPlace = {
   kind: "ruleWindow";
   actions: readonly ActionId[];

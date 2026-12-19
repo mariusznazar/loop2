@@ -758,7 +758,7 @@ const NO_MOTION = "(prefers-reduced-motion: no-preference)";
 // Catches a block over the screen that is not on `panel`, framed in anything but `accent`, or that
 // casts a shadow, in any of its forms and layers.
 test("every block over the screen stands on panel, framed in accent, and none of its rules casts a shadow", async () => {
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the window of a rule or a rule group (D-288), the details of an item and a sheet that slides in from the bottom among them."
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a hint of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them."
   await withPage(async ({ document }) => {
     const sheet = gameSheet(document);
     assert.equal(declared(sheet, ".over-screen", "background"), "var(--panel)");

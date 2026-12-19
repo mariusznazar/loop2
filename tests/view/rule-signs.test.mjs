@@ -1,6 +1,7 @@
 // The signs at the rules of the copy of a map run (D-308, D-310) on
 // jsdom through tests/view/page-document.mjs: which rows stand as winning or running, the bar of
-// each row and header, the reason, and where the signs do not stand. The look itself, the colours and
+// each row and header, the reason, and where the signs and the marks ✓ and ✗ beside the conditions of
+// the editing (D-300) do not stand. The look itself, the colours and
 // the order of the backgrounds under the pointer, is checked in the browser (D-88); one case here
 // reads the order of the rules of the game's stylesheets (D-421), which that look rests on. Every
 // comparison is of plain data (D-268).
@@ -13,9 +14,11 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import { copyProgram } from "../../dist/browser/sim/programs.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import {
+  completedByAll,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -43,6 +46,12 @@ const EXPLORE = rule(7, ALWAYS, act("explore"));
 const WANDER = rule(8, ALWAYS, act("wander"));
 const EAT = rule(9, ALWAYS, { kind: "eat", item: "berry" });
 const NEVER_RULE = rule(10, NEVER, act("explore"));
+/** „Zawsze i Tu leży mniej niż 0 szt. · Patyk → Eksploruj”: in a map run its first part holds and its second does not. */
+const JOINED_RULE = rule(
+  11,
+  { connective: "all", parts: [ALWAYS, NEVER] },
+  act("explore"),
+);
 
 /** The panel of the screen of a map run (`mode`), the copy edits being real simulation calls. */
 async function wired({ root }, start, mode = "run") {
@@ -98,6 +107,40 @@ const signed = (root) => [
     ".rule-list-row.winning, .rule-list-row.running, [class*='bar-'], .rule-reason",
   ),
 ];
+
+/** Picks the program whose list value is `value` on the list „Program:”, as the player picks it. */
+async function pickProgram(root, value) {
+  const list = root.querySelector('select[aria-label="Program:"]');
+  const { Event } = list.ownerDocument.defaultView;
+  const { set } = Object.getOwnPropertyDescriptor(
+    Object.getPrototypeOf(list),
+    "value",
+  );
+  await inAct(() => {
+    set.call(list, value);
+    list.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  assert.equal(list.value, value, "precondition: the program is picked");
+}
+
+/**
+ * The editing of rule `id`, opened by a click on its row: the marks beside its conditions, each as
+ * its sign and its name for a reader of the screen, and every element of it whose text is ✓ or ✗
+ * alone, so that a mark drawn with no name counts too.
+ */
+async function marksOfEditing(root, id) {
+  await inAct(() => rowOf(root, id).click());
+  const editing = root.querySelector(".rule-panel");
+  assert.ok(editing, "precondition: the editing of the rule stands");
+  return {
+    named: [...editing.querySelectorAll("[aria-label$='teraz']")].map(
+      (mark) => [mark.textContent, mark.getAttribute("aria-label")],
+    ),
+    signs: [...editing.querySelectorAll("*")]
+      .filter((each) => /^[✓✗]$/.test(each.textContent))
+      .map((each) => each.textContent),
+  };
+}
 
 // Catches the winning row not standing out, the bar of a row below the winner going missing, the
 // reason missing beside an amber bar and a reason standing beside the other bars.
@@ -163,8 +206,9 @@ test("the rule whose action goes on stands as running while another rule wins, a
   });
 });
 
-// Catches the bar of the open row going with its background and the open row losing its place.
-test("an open row keeps its bar and its classes of state, which the stylesheet lets give way", async () => {
+// Catches the bar of a row going with its background once its editing has stood in place of the list
+// and closed, and a row left marked open when the list is back.
+test("a row whose editing has closed keeps its bar and its classes of state, none of them „open”", async () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   await withPage(async (page) => {
     const game = await wired(
@@ -172,9 +216,13 @@ test("an open row keeps its bar and its classes of state, which the stylesheet l
       sentWith(group(1, ALWAYS, [EAT, EXPLORE, WANDER])),
     );
     await inAct(() => rowOf(game.root, 7).click());
+    assert.equal(rowOf(game.root, 7), null, "the editing stands, no row does");
+    const done = [...game.root.querySelectorAll("button")].find(
+      (button) => button.textContent === "Gotowe",
+    );
+    await inAct(() => done.click());
     assert.deepEqual(classes(rowOf(game.root, 7)), [
       "bar-go",
-      "open",
       "rule-list-row",
       "winning",
     ]);
@@ -197,17 +245,7 @@ test("a saved program picked during a map run and the screen Programy show no si
     ).state;
     const game = await wired(page, run);
     assert.ok(signed(game.root).length > 0, "precondition: the copy has signs");
-    const list = game.root.querySelector('select[aria-label="Program:"]');
-    const { Event } = list.ownerDocument.defaultView;
-    const { set } = Object.getOwnPropertyDescriptor(
-      Object.getPrototypeOf(list),
-      "value",
-    );
-    await inAct(() => {
-      set.call(list, "2");
-      list.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    assert.equal(list.value, "2", "precondition: a saved program is picked");
+    await pickProgram(game.root, "2");
     assert.ok(rowOf(game.root, 7), "precondition: a saved program is shown");
     assert.deepEqual(signed(game.root), []);
   });
@@ -219,6 +257,71 @@ test("a saved program picked during a map run and the screen Programy show no si
     );
     assert.ok(rowOf(game.root, 7), "precondition: Programy shows the rules");
     assert.deepEqual(signed(game.root), []);
+  });
+});
+
+// Catches the panel giving the editing of a saved program the marks of the copy: a saved program
+// picked on the list during a map run (D-174), or Programy showing a program while a map run
+// stands, drawn with ✓ or ✗ beside its conditions.
+test("the editing of a saved program picked during a map run and the editing on Programy show no ✓ or ✗ beside a condition", async () => {
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end, until „Restart” or „Zakończ”, as the bars of D-308 stand, ✓ in `positive` stands beside each condition of the closed list that holds now and ✗ in `text-label` beside each that does not, as the function of the simulation that picks the rule gives it; beside a saved program, on Programy and in an earning loop no such mark stands."
+  const groups = [group(1, ALWAYS, [JOINED_RULE, EXPLORE])];
+  await withPage(async (page) => {
+    // Program 2, with the same rules, is a saved program the list offers beside the one played.
+    const game = await wired(page, copyProgram(sentWith(...groups), 1).state);
+    assert.deepEqual(
+      (await marksOfEditing(game.root, 11)).named,
+      [
+        ["✓", "spełniony teraz"],
+        ["✗", "niespełniony teraz"],
+      ],
+      "precondition: the editing of the copy has its marks",
+    );
+    const done = [...game.root.querySelectorAll("button")].find(
+      (button) => button.textContent === "Gotowe",
+    );
+    await inAct(() => done.click());
+    await pickProgram(game.root, "2");
+    assert.deepEqual(await marksOfEditing(game.root, 11), {
+      named: [],
+      signs: [],
+    });
+  });
+  await withPage(async (page) => {
+    const game = await wired(page, sentWith(...groups), "programs");
+    assert.notEqual(game.state.run, null, "precondition: a map run stands");
+    assert.deepEqual(await marksOfEditing(game.root, 11), {
+      named: [],
+      signs: [],
+    });
+  });
+});
+
+// Catches marks taken from the map run of an earning loop, which no player watches rule by rule:
+// the program of the loop edited on Programy with ✓ or ✗ beside its conditions.
+test("while a character runs an earning loop and no manual map run stands, the editing of its program on Programy shows no ✓ or ✗", async () => {
+  // decision: D-300 "In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end, until „Restart” or „Zakończ”, as the bars of D-308 stand, ✓ in `positive` stands beside each condition of the closed list that holds now and ✗ in `text-label` beside each that does not, as the function of the simulation that picks the rule gives it; beside a saved program, on Programy and in an earning loop no such mark stands."
+  await withPage(async (page) => {
+    const created = createCharacter(
+      withEdgeSolved(newKnowingGame()),
+      "Ala",
+    ).state;
+    const set = setProgram(
+      completedByAll(created),
+      program(group(1, ALWAYS, [JOINED_RULE, EXPLORE])),
+    ).state;
+    const looping = startLoop(
+      set,
+      { mapId: "forestEdge", characterId: 1 },
+      REAL_MS,
+    ).state;
+    assert.ok(looping.loops[1], "precondition: Ala runs an earning loop");
+    assert.equal(looping.run, null, "precondition: no manual map run stands");
+    const game = await wired(page, looping, "programs");
+    assert.deepEqual(await marksOfEditing(game.root, 11), {
+      named: [],
+      signs: [],
+    });
   });
 });
 
@@ -247,10 +350,11 @@ test("the signs stand on the screen after a death and go with „Zakończ”", a
 });
 
 // Catches a reorder of the rules of the game's stylesheets that lets the pointer cover the state of
-// a row or the state cover the open row (D-308): of rules of equal weight the later wins, so the
-// pointer must come first, then the states, then the open row. The stylesheets are read in the
-// order the page links them, as the cascade reads them (D-421).
-test("the stylesheet puts the background under the pointer before the states, and the open row after them", () => {
+// a row (D-308): of rules of equal weight the later wins, so the pointer must come first, then the
+// states; and a rule that gives a row or a header a background or a colour of its own as an open one,
+// where the editing takes the place of the list and no row of the list is open. The stylesheets are
+// read in the order the page links them, as the cascade reads them (D-421).
+test("the stylesheet puts the background under the pointer before the states, and holds no rule of an open row or header", () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   const sheet = gameStylesheetText();
   const place = (selector) => {
@@ -262,6 +366,5 @@ test("the stylesheet puts the background under the pointer before the states, an
   };
   assert.ok(place(".rule-list-row:hover") < place(".rule-list-row.winning"));
   assert.ok(place(".rule-list-row:hover") < place(".rule-list-row.running"));
-  assert.ok(place(".rule-list-row.winning") < place(".rule-list-row.open"));
-  assert.ok(place(".rule-list-row.running") < place(".rule-list-row.open"));
+  assert.doesNotMatch(sheet, /\.rule-list-(row|header)\.open\b/);
 });

@@ -134,7 +134,7 @@ test("„Mam co najmniej” takes every item of the data", () => {
 });
 
 test("the data row of „Mam co najmniej” takes the place after „Zapas poniżej”, and the conditions after it one place on", () => {
-  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line: Zawsze; Temperatura, Sytość, Zdrowie, Energia natury, Puste; Zapas, Mam co najmniej, Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; Przeciwnik ma poniżej."
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
   // decision: D-376 "It is „Mam co najmniej”, from 1 to 50 pieces in steps of 1, with 1 at first."
   // decision: D-423 "A new condition „Mam co najmniej” starts with Patyk, beside the number 1, where the character knows Patyk, and else with the first item the character knows, in the order of the game's data."
   // decision: D-121 "The same event brings the condition „Mam co najmniej”."
@@ -142,7 +142,8 @@ test("the data row of „Mam co najmniej” takes the place after „Zapas poni�
   assert.equal(description, DESCRIPTION_SENTENCE);
   assert.deepEqual(row, {
     label: "Mam co najmniej",
-    section: "world",
+    group: "backpack",
+    target: "item",
     place: 2,
     revealedBy: { kind: "ingredientCollected" },
     unit: "szt.",

@@ -41,6 +41,11 @@ type PickCellPlain = {
    * description, not as part of its name (D-486); null or left out, none.
    */
   description?: string | null;
+  /**
+   * What the screen says of the thing the cell names, drawn under the description and before the
+   * reason; null or left out, no note. The button's name does not hold it.
+   */
+  note?: string | null;
   /** Why the cell is greyed, drawn inside it; null or left out, no reason. */
   reason?: string | null;
 };
@@ -50,6 +55,7 @@ type PickCellTiled = {
   tile: PickCellTile;
   icon?: never;
   description?: never;
+  note?: never;
   reason?: never;
 };
 
@@ -58,8 +64,8 @@ export type ReactPickCellProps = PickCellCommon &
 
 /**
  * A pick cell of the rule panel: a button of its group, selected when chosen, greyed when not picked.
- * Inside it, in this order, stand the icon, the name, the description and, on a greyed cell, the
- * reason, which is part of the button's name; the description is hidden from the name and read as the
+ * Inside it, in this order, stand the icon, the name, the description, the note and, on a greyed
+ * cell, the reason, which is part of the button's name; the description is hidden from the name and read as the
  * button's description, so a reader of the screen hears the name of each cell first.
  *
  * Given `tile`, the cell stands in the look of a tile (D-329): the picture the screen gives, then in
@@ -71,6 +77,7 @@ export function ReactPickCell({
   text,
   icon,
   description,
+  note,
   chosen = false,
   greyed = false,
   reason,
@@ -127,6 +134,9 @@ export function ReactPickCell({
             >
               {description}
             </span>
+          ) : null}
+          {note !== undefined && note !== null ? (
+            <span className="pick-cell-note">{note}</span>
           ) : null}
           {greyed && reason ? (
             <span className="pick-cell-reason">{reason}</span>

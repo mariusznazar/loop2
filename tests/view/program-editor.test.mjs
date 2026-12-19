@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTION_GROUPS, ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import {
-  CONDITION_SECTIONS,
+  CONDITION_GROUPS,
   CONDITIONS,
 } from "../../dist/browser/sim/data/conditions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
@@ -22,40 +22,41 @@ import {
   renameGroup,
   removeGroup,
   dropRule,
-  actionPick,
   actionFieldValue,
   actionPriceText,
-  actionSentence,
-  actionTargetPick,
   actionTime,
   addRule,
-  conditionFields,
-  conditionPick,
-  conditionSentence,
-  conditionTargetPick,
-  countText,
   dropGroup,
-  fieldAfter,
   groupNumber,
-  groupSummary,
-  moveRule,
   offeredItems,
   offeredResources,
-  PICK_REASONS,
   readNumberField,
   removeRule,
-  ruleArrows,
-  ruleFields,
   ruleNumber,
-  ruleSentence,
   withActionItem,
   withActionKind,
   withActionResource,
+} from "../../dist/browser/view/program-editor.js";
+import {
   withConditionItem,
   withConditionKind,
   withConditionResource,
   withConditionValue,
-} from "../../dist/browser/view/program-editor.js";
+} from "../../dist/browser/view/condition-edits.js";
+import {
+  actionSentence,
+  conditionSentence,
+  countText,
+  groupSummary,
+  ruleSentence,
+} from "../../dist/browser/view/rule-sentence.js";
+import {
+  actionPickGroups,
+  actionTargetStep,
+  conditionPickGroups,
+  conditionTargetPick,
+  PICK_REASONS,
+} from "../../dist/browser/view/rule-picks.js";
 import { itemTargetTime } from "../../dist/browser/view/item-target-pick.js";
 import {
   newKnowingGame,
@@ -232,7 +233,7 @@ test("group conditions offer the same kinds and editable fields while preserving
 
 test("native drop targets place a rule before the target after removal, or append to a group", () => {
   // decision: D-90 "A program holds an ordered list of rule groups, and every program rule belongs to exactly one of those groups"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
+  // decision: D-288 "Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group"
   const input = {
     ...THREE,
     groups: [
@@ -410,7 +411,7 @@ test("the number field: a temperature is clamped to 30.0–37.0", () => {
 });
 
 test("„Dodaj regułę” appends a fresh „Zawsze → Eksploruj” to the named group", () => {
-  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the window of the rule on the condition"
+  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288)"
   assert.deepEqual(addRule(newGame().programs[0].program, 1).groups[0].rules, [
     ALWAYS_EXPLORE,
   ]);
@@ -441,24 +442,6 @@ test("„Usuń” removes the rule at its position without reassigning identitie
   };
   assert.deepEqual(removeRule(single, 1, 0).groups[0].rules, []);
   assert.equal(removeRule(single, 1, 0).nextRuleId, 4);
-});
-
-test("„↑” and „↓” swap a rule with its neighbour; past either end nothing is committed", () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  const before = copy(THREE);
-  assert.deepEqual(moveRule(THREE, 1, 1, -1).groups[0].rules, [
-    BELOW_WANDER,
-    ALWAYS_EXPLORE,
-    ALWAYS_WALK,
-  ]);
-  assert.deepEqual(moveRule(THREE, 1, 1, 1).groups[0].rules, [
-    ALWAYS_EXPLORE,
-    ALWAYS_WALK,
-    BELOW_WANDER,
-  ]);
-  assert.equal(moveRule(THREE, 1, 0, -1), null);
-  assert.equal(moveRule(THREE, 1, 2, 1), null);
-  assert.deepEqual(THREE, before);
 });
 
 test("switching the condition to „Tu leży mniej niż” takes the map's first resource and the data's default N", () => {
@@ -793,7 +776,7 @@ test("the offer is the repertoire: a new game offers „Eksploruj” and no reso
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const offered = (state) =>
-    actionPick(state, EXPLORE).flatMap((section) =>
+    actionPickGroups(state, EXPLORE).flatMap((section) =>
       section.cells.map((cell) => cell.value),
     );
   const fresh = newGame();
@@ -970,8 +953,6 @@ test("every program the editor builds passes setProgram, before sending and duri
         }
       }
     }
-    keep(moveRule(program, 1, 0, 1));
-    keep(moveRule(program, 1, program.groups[0].rules.length - 1, -1));
     keep(removeRule(program, 1, 2));
     keep(removeRule(program, 1, 0));
     assert.ok(built.length > 30, `only ${built.length} programs built`);
@@ -1010,12 +991,10 @@ test("every program the editor builds passes setProgram, before sending and duri
   }
 });
 
-// D-90 and the group-bound arrows of D-297: edits target a group identity, never its position.
+// D-90: edits target a group identity, never its position.
 test("rule edits preserve other groups, group boundaries and identities", () => {
   // decision: D-90 "A program holds an ordered list of rule groups, and every program rule belongs to exactly one of those groups"
-  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the window of the rule on the condition"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one"
+  // decision: D-124 "„+ reguła” adds a program rule at the end of its rule group and opens the editing of the rule (D-288)"
   const first = {
     id: 8,
     name: "First",
@@ -1047,23 +1026,6 @@ test("rule edits preserve other groups, group boundaries and identities", () => 
   ]);
   assert.equal(added.nextRuleId, 12);
   assert.equal(added.nextGroupId, 9);
-  const moved = moveRule(input, 3, 0, 1);
-  assert.deepEqual(moved.groups[0], first);
-  assert.deepEqual(moved.groups[1].rules, [ALWAYS_WALK, BELOW_WANDER]);
-  // D-297: „↓” on the last rule of a group goes to the start of the
-  // next group, „↑” on the first to the end of the previous one; null only where no group stands on that side.
-  const down = moveRule(input, 8, 0, 1);
-  assert.deepEqual(down.groups[0].rules, []);
-  assert.deepEqual(down.groups[1].rules, [
-    ALWAYS_EXPLORE,
-    BELOW_WANDER,
-    ALWAYS_WALK,
-  ]);
-  const up = moveRule(input, 3, 0, -1);
-  assert.deepEqual(up.groups[0].rules, [ALWAYS_EXPLORE, BELOW_WANDER]);
-  assert.deepEqual(up.groups[1].rules, [ALWAYS_WALK]);
-  assert.equal(moveRule(input, 8, 0, -1), null);
-  assert.equal(moveRule(input, 3, 1, 1), null);
   const changed = withConditionValue(input, 3, 0, 9);
   assert.deepEqual(changed.groups[0], first);
   assert.equal(changed.groups[1].rules[0].id, 2);
@@ -1078,7 +1040,7 @@ test("rule edits preserve other groups, group boundaries and identities", () => 
     "deletion does not reuse a rule identity",
   );
   assert.deepEqual(input, before);
-  for (const candidate of [added, moved, changed, removed]) {
+  for (const candidate of [added, changed, removed]) {
     assert.deepEqual(
       heldProgram(setProgram(newGame(), candidate).state),
       candidate,
@@ -1149,6 +1111,12 @@ function knowing(state, understanding) {
   };
 }
 
+/** The cells of the second step of an action's pick, or null where the action names no target (D-306). */
+function targetCells(state, held) {
+  const step = actionTargetStep(state, held);
+  return step.takesTarget ? step.cells : null;
+}
+
 /** Every cell of a pick, flat, by its value. */
 function cellsOf(sections) {
   return Object.fromEntries(
@@ -1161,14 +1129,14 @@ function cellsOf(sections) {
 test("the actions of the pick stand in six named groups, in the order of D-290, the combat ones picked outside combat", () => {
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own, and the rule panel offers its pick in steps, the action first and its target after it"
   // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed, with its reason where one of those above fits and with none otherwise, and the player can change it"
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups"
+  // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions; the pick of its target shows at each target the price of the action with that target, in brackets after the target's name"
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "The pieces an action uses up and the nature energy it takes stand with the names of the things in the form their count takes and the energy by its full name"
-  const sections = actionPick(newKnowingGame(), EXPLORE);
+  const sections = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.deepEqual(
     sections.map((section) => [
-      section.name,
+      section.label,
       section.cells.map((cell) => cell.label),
     ]),
     [
@@ -1228,18 +1196,14 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
   );
 });
 
-test("the conditions of the pick stand in four sections with no names, in the order of D-290", () => {
-  // decision: D-290 "It sets the conditions in two columns, in sections with no names set apart by a line"
-  const sections = conditionPick(newKnowingGame(), ALWAYS);
+test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
+  // decision: D-290 "The pick of a condition sets the conditions in four named groups"
+  const groups = conditionPickGroups(newKnowingGame(), ALWAYS);
   assert.deepEqual(
-    sections.map((section) => [
-      section.name,
-      section.cells.map((cell) => cell.label),
-    ]),
+    groups.map((group) => [group.label, group.cells.map((cell) => cell.label)]),
     [
-      [null, ["Zawsze"]],
       [
-        null,
+        "Ciało",
         [
           "Temperatura poniżej",
           "Sytość poniżej",
@@ -1248,69 +1212,63 @@ test("the conditions of the pick stand in four sections with no names, in the or
           "Puste",
         ],
       ],
+      ["Plecak", ["Zapas poniżej", "Mam co najmniej"]],
       [
-        null,
+        "Teren",
         [
-          "Zapas poniżej",
-          "Mam co najmniej",
           "Tu leży mniej niż",
           "Zostało mniej niż — ognisko",
           "Z dala od — ognisko",
         ],
       ],
-      [null, ["Przeciwnik ma poniżej"]],
+      ["Inne", ["Zawsze", "Przeciwnik ma poniżej"]],
     ],
   );
   assert.deepEqual(
-    sections.map((section) => section.cells.some((cell) => cell.chosen)),
-    [true, false, false, false],
+    groups.map((group) => group.shown),
+    [false, false, false, true],
   );
 });
 
-test("a section holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone", () => {
+test("a group holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone", () => {
   // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
-  const sections = conditionPick(newGame(), ALWAYS);
+  const groups = conditionPickGroups(newGame(), ALWAYS);
   assert.deepEqual(
-    sections.map((section) => section.cells.map((cell) => cell.label)),
-    [["Zawsze"]],
+    groups.map((group) => group.cells.map((cell) => cell.label)),
+    [[], [], [], ["Zawsze"]],
   );
   // D-118: the action pick of a new game holds „Eksploruj” alone, which it knows from the start.
   assert.deepEqual(
-    actionPick(newGame(), EXPLORE).flatMap((section) =>
+    actionPickGroups(newGame(), EXPLORE).flatMap((section) =>
       section.cells.map((cell) => cell.value),
     ),
     ["explore"],
   );
 });
 
-test("every action names a group and every condition a section of the data, with its own place in it", () => {
+test("every action names one of the six groups and every condition one of the four named groups of the data", () => {
   for (const [kind, def] of Object.entries(ACTIONS))
     assert.ok(def.group in ACTION_GROUPS, `action ${kind}`);
-  const places = new Set();
-  for (const [kind, def] of Object.entries(CONDITIONS)) {
-    assert.ok(CONDITION_SECTIONS.includes(def.section), `condition ${kind}`);
-    const place = `${def.section}/${def.place}`;
-    assert.ok(!places.has(place), `condition ${kind} shares ${place}`);
-    places.add(place);
-  }
+  for (const [kind, def] of Object.entries(CONDITIONS))
+    assert.ok(def.group in CONDITION_GROUPS, `condition ${kind}`);
 });
 
 test("a branch action known and not bought stands greyed: „gałąź niewykupiona” in a map run, „wybierzesz w przejściu…” with none", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch"
   // decision: D-196 "During a map run, a manual map run that waits in a pause and one that has ended and waits for „Restart” or „Zakończ” included, both the copy editor and the saved-program editor of Programy use the repertoire of the map run's character, including the branches it had bought at the start of that map run"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
-  const during = cellsOf(actionPick(runningGame(), EXPLORE));
+  const during = cellsOf(actionPickGroups(runningGame(), EXPLORE));
   assert.equal(during.patrol.greyed, true);
   assert.equal(during.patrol.reason, NOT_BOUGHT);
   assert.equal(during.gather.greyed, false);
   assert.equal(during.gather.reason, null);
-  const outside = cellsOf(actionPick(newKnowingGame(), EXPLORE));
+  const outside = cellsOf(actionPickGroups(newKnowingGame(), EXPLORE));
   assert.equal(outside.patrol.greyed, true);
   assert.equal(outside.patrol.reason, NO_RUN);
   const bought = cellsOf(
-    actionPick(withBought(runningGame(), "patrol"), EXPLORE),
+    actionPickGroups(withBought(runningGame(), "patrol"), EXPLORE),
   );
   assert.equal(bought.patrol.greyed, false);
   assert.equal(PICK_REASONS.branchNotBought, NOT_BOUGHT);
@@ -1320,7 +1278,7 @@ test("a branch action known and not bought stands greyed: „gałąź niewykupio
 test("„Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „Zapas poniżej” with no target to name stand greyed: „nie znasz jeszcze celu”", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const bare = withBought(knowing(runningGame(), { items: [] }), "patrol");
-  const actions = cellsOf(actionPick(bare, EXPLORE));
+  const actions = cellsOf(actionPickGroups(bare, EXPLORE));
   for (const kind of ["walkTo", "gather", "patrol"]) {
     assert.equal(actions[kind].greyed, true, kind);
     assert.equal(actions[kind].reason, NO_TARGET, kind);
@@ -1331,7 +1289,7 @@ test("„Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „
   // „Zjedz” takes a food as its target, and no food is known here (D-443), as „Zbierz” takes none.
   assert.equal(actions.eat.greyed, true);
   assert.equal(actions.eat.reason, NO_TARGET);
-  const conditions = cellsOf(conditionPick(bare, ALWAYS));
+  const conditions = cellsOf(conditionPickGroups(bare, ALWAYS));
   for (const kind of ["hereBelow", "itemBelow"]) {
     assert.equal(conditions[kind].greyed, true, kind);
     assert.equal(conditions[kind].reason, NO_TARGET, kind);
@@ -1339,11 +1297,17 @@ test("„Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” and „
   assert.equal(conditions.temperatureBelow.greyed, false);
   // Outside a map run the same: nothing known to point at.
   const outside = knowing(newKnowingGame(), { items: [] });
-  assert.equal(cellsOf(actionPick(outside, EXPLORE)).gather.reason, NO_TARGET);
+  assert.equal(
+    cellsOf(actionPickGroups(outside, EXPLORE)).gather.reason,
+    NO_TARGET,
+  );
   // One known item is a target: both stand open again.
   const one = knowing(newKnowingGame(), { items: ["stick"] });
-  assert.equal(cellsOf(actionPick(one, EXPLORE)).gather.greyed, false);
-  assert.equal(cellsOf(conditionPick(one, ALWAYS)).itemBelow.greyed, false);
+  assert.equal(cellsOf(actionPickGroups(one, EXPLORE)).gather.greyed, false);
+  assert.equal(
+    cellsOf(conditionPickGroups(one, ALWAYS)).itemBelow.greyed,
+    false,
+  );
 });
 
 test("„Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” until the Understanding holds an item each takes as its target", () => {
@@ -1351,7 +1315,7 @@ test("„Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” 
   const reasons = (state) =>
     Object.fromEntries(
       ["craft", "tend"].map((kind) => {
-        const cell = cellsOf(actionPick(state, EXPLORE))[kind];
+        const cell = cellsOf(actionPickGroups(state, EXPLORE))[kind];
         return [kind, [cell.greyed, cell.reason]];
       }),
     );
@@ -1380,7 +1344,9 @@ test("„Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” 
     actions: ["explore"],
     items: ["bandage"],
   });
-  const held = cellsOf(actionPick(lacking, { kind: "tend", item: "bandage" }));
+  const held = cellsOf(
+    actionPickGroups(lacking, { kind: "tend", item: "bandage" }),
+  );
   assert.deepEqual(
     [held.tend.chosen, held.tend.greyed, held.tend.reason],
     [true, true, null],
@@ -1395,7 +1361,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
   map.resources = resources.filter((resource) => resource.id !== "fiber");
   try {
     const during = runningGame();
-    const gather = actionTargetPick(during, {
+    const gather = targetCells(during, {
       kind: "gather",
       resource: "stick",
     });
@@ -1467,7 +1433,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Nosidło ze skóry", false, null],
       ],
     );
-    const outside = actionTargetPick(newKnowingGame(), {
+    const outside = targetCells(newKnowingGame(), {
       kind: "gather",
       resource: "stick",
     });
@@ -1495,16 +1461,17 @@ test("a target is picked from the resources of the Understanding alone, and an a
     items: ["berry", "stick"],
   });
   assert.deepEqual(
-    actionTargetPick(state, { kind: "gather", resource: "berry" }).map(
-      (cell) => [cell.label, cell.chosen],
-    ),
+    targetCells(state, { kind: "gather", resource: "berry" }).map((cell) => [
+      cell.label,
+      cell.chosen,
+    ]),
     [
       ["Patyk", false],
       ["Jagoda", true],
     ],
   );
-  assert.equal(actionTargetPick(state, EXPLORE), null);
-  assert.equal(actionTargetPick(state, { kind: "kick" }), null);
+  assert.equal(targetCells(state, EXPLORE), null);
+  assert.equal(targetCells(state, { kind: "kick" }), null);
   assert.equal(conditionTargetPick(state, ALWAYS), null);
   assert.equal(
     conditionTargetPick(state, { kind: "healthBelow", value: 5 }),
@@ -1525,7 +1492,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // The rope and the club hold a recipe of their own in the data, so they are targets of „Wytwórz” too,
   // and so are the four made items of the catalog; the list stands in the order of the data, the hide
   // carrier last (D-478, D-479).
-  const crafting = actionTargetPick(state, { kind: "craft", item: "bandage" });
+  const crafting = targetCells(state, { kind: "craft", item: "bandage" });
   assert.deepEqual(
     crafting.map((cell) => [cell.value, cell.chosen, cell.greyed, cell.reason]),
     [
@@ -1554,7 +1521,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   assert.ok(named, bandageCell.label);
   assert.match(named[1], BANDAGE_PRICE);
   assert.deepEqual(
-    actionTargetPick(state, { kind: "tend", item: "bandage" }).map((cell) => [
+    targetCells(state, { kind: "tend", item: "bandage" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
@@ -1572,7 +1539,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // A target the Understanding does not hold stands out of the pick, but a held one stays, greyed.
   const unknown = knowing(state, { items: ["stick"] });
   assert.deepEqual(
-    actionTargetPick(unknown, { kind: "tend", item: "bandage" }).map((cell) => [
+    targetCells(unknown, { kind: "tend", item: "bandage" }).map((cell) => [
       cell.value,
       cell.chosen,
       cell.greyed,
@@ -1583,7 +1550,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
   // The bandage is no target of a verb that names a resource, and a verb with no target has no pick.
   for (const kind of ["gather", "walkTo", "patrol"])
     assert.equal(
-      actionTargetPick(state, { kind, resource: "stick" }).some(
+      targetCells(state, { kind, resource: "stick" }).some(
         (cell) => cell.value === "bandage",
       ),
       false,
@@ -1690,15 +1657,8 @@ test("the action field shows the verb, its target and its price; an action with 
   );
 });
 
-test("the rule of a verb with an item target has a field of its target; picking the verb takes the first known target, picking a target changes the rule", () => {
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  const rule = (action) => ({ id: 1, condition: ALWAYS, action });
-  for (const kind of ["craft", "tend"])
-    assert.deepEqual(
-      ruleFields(rule({ kind, item: "bandage" })),
-      ["condition", "action", "actionTarget"],
-      kind,
-    );
+test("picking the verb takes the first known target, picking a target changes the rule", () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included"
   const known = ["stick", "berry", "moss", "fiber", "bandage"];
   for (const kind of ["craft", "tend"]) {
     const picked = withActionKind(THREE, 1, 0, kind, LAS, known);
@@ -1760,7 +1720,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   withSplint(() => {
     const state = newKnowingGame();
-    const craft = actionTargetPick(state, { kind: "craft", item: "splint" });
+    const craft = targetCells(state, { kind: "craft", item: "splint" });
     assert.deepEqual(
       craft.map((cell) => [cell.value, cell.chosen, cell.greyed]),
       [
@@ -1789,7 +1749,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       craft.find((cell) => cell.value === "splint").label,
       "Szyna (3 patyki)",
     );
-    const tend = actionTargetPick(state, { kind: "tend", item: "splint" });
+    const tend = targetCells(state, { kind: "tend", item: "splint" });
     assert.deepEqual(
       tend.map((cell) => [cell.value, cell.label]),
       [
@@ -1799,7 +1759,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       ],
     );
     // The verbs' cells stay open, and the verb takes the first of its known targets in the data's order.
-    const cells = cellsOf(actionPick(state, EXPLORE));
+    const cells = cellsOf(actionPickGroups(state, EXPLORE));
     assert.deepEqual([cells.craft.greyed, cells.tend.greyed], [false, false]);
     const only = ["moss", "splint"];
     for (const kind of ["craft", "tend"]) {
@@ -1840,7 +1800,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
     // Moss is a target of neither verb, with the second item among the items too.
     for (const kind of ["craft", "tend"])
       assert.equal(
-        actionTargetPick(state, { kind, item: "splint" }).some(
+        targetCells(state, { kind, item: "splint" }).some(
           (cell) => cell.value === "moss",
         ),
         false,
@@ -1850,7 +1810,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
   // Taken away, it stands in no pick: the targets follow the data, the rope and the club among them.
   assert.equal("splint" in ITEMS, false);
   assert.deepEqual(
-    actionTargetPick(newKnowingGame(), { kind: "craft", item: "bandage" }).map(
+    targetCells(newKnowingGame(), { kind: "craft", item: "bandage" }).map(
       (cell) => cell.value,
     ),
     [
@@ -1880,7 +1840,10 @@ test("a value the rule holds outside the pick stands chosen and greyed: with its
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   // decision: D-289 "While the game holds no map run every discovered target may be picked, the actions of combat may be picked outside combat too, and a rule holding a value outside what may be picked shows it in the panel as picked and greyed, with its reason where one of those above fits and with none otherwise, and the player can change it"
   // Fits „nie ma go na tej mapie”: shown above. Fits „gałąź niewykupiona”: a held „Obchód”.
-  const held = actionPick(runningGame(), { kind: "patrol", resource: "stick" });
+  const held = actionPickGroups(runningGame(), {
+    kind: "patrol",
+    resource: "stick",
+  });
   const patrol = cellsOf(held).patrol;
   assert.deepEqual(
     [patrol.chosen, patrol.greyed, patrol.reason],
@@ -1893,14 +1856,14 @@ test("a value the rule holds outside the pick stands chosen and greyed: with its
     conditions: ["always"],
     items: ["stick"],
   });
-  const kick = cellsOf(actionPick(unknown, { kind: "kick" })).kick;
+  const kick = cellsOf(actionPickGroups(unknown, { kind: "kick" })).kick;
   assert.deepEqual([kick.chosen, kick.greyed, kick.reason], [true, true, null]);
-  const group = actionPick(unknown, { kind: "kick" }).find((section) =>
+  const group = actionPickGroups(unknown, { kind: "kick" }).find((section) =>
     section.cells.some((cell) => cell.value === "kick"),
   );
-  assert.equal(group.name, "Żywność i walka");
+  assert.equal(group.label, "Żywność i walka");
   const condition = cellsOf(
-    conditionPick(unknown, { kind: "healthBelow", value: 5 }),
+    conditionPickGroups(unknown, { kind: "healthBelow", value: 5 }),
   ).healthBelow;
   assert.deepEqual(
     [condition.chosen, condition.greyed, condition.reason],
@@ -1913,7 +1876,7 @@ test("a value the rule holds outside the pick stands chosen and greyed: with its
   }).find((cell) => cell.value === "berry");
   assert.deepEqual([item.chosen, item.greyed, item.reason], [true, true, null]);
   // What is not held stays out of the pick.
-  assert.deepEqual(Object.keys(cellsOf(actionPick(unknown, EXPLORE))), [
+  assert.deepEqual(Object.keys(cellsOf(actionPickGroups(unknown, EXPLORE))), [
     "explore",
   ]);
 });
@@ -1922,76 +1885,18 @@ test("the offer follows the character of the map run: a bought branch opens its 
   // decision: D-196 "During a map run, a manual map run that waits in a pause and one that has ended and waits for „Restart” or „Zakończ” included, both the copy editor and the saved-program editor of Programy use the repertoire of the map run's character, including the branches it had bought at the start of that map run"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const state = withBought(runningGame(), "patrol");
-  assert.equal(cellsOf(actionPick(state, EXPLORE)).patrol.greyed, false);
-  assert.equal(cellsOf(actionPick(runningGame(), EXPLORE)).patrol.greyed, true);
+  assert.equal(cellsOf(actionPickGroups(state, EXPLORE)).patrol.greyed, false);
+  assert.equal(
+    cellsOf(actionPickGroups(runningGame(), EXPLORE)).patrol.greyed,
+    true,
+  );
 });
 
 test("a „Obchód” with no target to name and its branch bought stands greyed „nie znasz jeszcze celu”", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const state = withBought(knowing(runningGame(), { items: [] }), "patrol");
-  const patrol = cellsOf(actionPick(state, EXPLORE)).patrol;
+  const patrol = cellsOf(actionPickGroups(state, EXPLORE)).patrol;
   assert.deepEqual([patrol.greyed, patrol.reason], [true, NO_TARGET]);
-});
-
-test("the fields of a rule: the number only where the condition takes one, a target only where one is named", () => {
-  // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own, and the rule panel offers its pick in steps, the action first and its target after it"
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  const rule = (condition, action) => ({ id: 1, condition, action });
-  assert.deepEqual(ruleFields(rule(ALWAYS, EXPLORE)), ["condition", "action"]);
-  assert.deepEqual(
-    ruleFields(
-      rule(
-        { kind: "itemBelow", item: "stick", value: 8 },
-        { kind: "gather", resource: "stick" },
-      ),
-    ),
-    ["condition", "number", "conditionTarget", "action", "actionTarget"],
-  );
-  assert.deepEqual(
-    ruleFields(rule({ kind: "temperatureBelow", value: 36 }, { kind: "kick" })),
-    ["condition", "number", "action"],
-  );
-  assert.deepEqual(
-    ruleFields(
-      rule({ kind: "awayFromCampfire" }, { kind: "walkTo", resource: "moss" }),
-    ),
-    ["condition", "action", "actionTarget"],
-  );
-  assert.deepEqual(
-    ruleFields(
-      rule(
-        { kind: "hereBelow", resource: "moss", value: 1 },
-        { kind: "wander" },
-      ),
-    ),
-    ["condition", "number", "conditionTarget", "action"],
-  );
-  assert.deepEqual(conditionFields(ALWAYS), ["condition"]);
-  assert.deepEqual(conditionFields({ kind: "campfireLeftBelow", value: 3 }), [
-    "condition",
-    "number",
-  ]);
-});
-
-test("the field after a pick follows the order condition, number, target, action, target, and none follows the last", () => {
-  // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own, and the rule panel offers its pick in steps, the action first and its target after it"
-  // decision: D-288 "A rule's row reads as a sentence and the window of the rule changes it, as the window of a rule group changes the group, and where another entry names the rule panel, it is this window: in the window each pick moves on to the next field, conditions, actions and targets stand as cells in groups that the keyboard can reach, the conditions in two columns, and what the player may not pick stands greyed with its reason"
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  const written = [
-    "condition",
-    "number",
-    "conditionTarget",
-    "action",
-    "actionTarget",
-  ];
-  assert.equal(fieldAfter(written, "condition"), "number");
-  assert.equal(fieldAfter(written, "number"), "conditionTarget");
-  assert.equal(fieldAfter(written, "conditionTarget"), "action");
-  assert.equal(fieldAfter(written, "action"), "actionTarget");
-  assert.equal(fieldAfter(written, "actionTarget"), null);
-  // After „Zawsze” is picked the rule has no number: the action comes next.
-  assert.equal(fieldAfter(["condition", "action"], "condition"), "action");
-  assert.equal(fieldAfter(["condition", "action"], "number"), null);
 });
 
 test("the time of one execution: minutes from the data, „tura” in combat, a movement's step in a map run and nothing outside one", () => {
@@ -2084,7 +1989,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
   // decision: D-363 "So are „Zjedz”, „Zasil” and „Zapal” with an item as the target, the price of each target being one piece of it, with the nature energy for „Zapal”, such as „Zjedz — Jagoda (1 jagoda)”, „Zasil — Patyk (1 patyk)” and „Zapal — Patyk (1 patyk, 10 energii natury)”"
   const outside = newKnowingGame();
   assert.deepEqual(
-    actionTargetPick(outside, { kind: "eat" }).map((cell) => [
+    targetCells(outside, { kind: "eat" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
@@ -2095,7 +2000,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
     ],
   );
   assert.deepEqual(
-    actionTargetPick(outside, { kind: "feedCampfire" }).map((cell) => [
+    targetCells(outside, { kind: "feedCampfire" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
@@ -2105,7 +2010,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
     ],
   );
   assert.deepEqual(
-    actionTargetPick(outside, { kind: "lightItem" }).map((cell) => [
+    targetCells(outside, { kind: "lightItem" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
@@ -2115,7 +2020,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
     ],
   );
   assert.deepEqual(
-    actionTargetPick(outside, { kind: "eat", item: "berry" }).map((cell) => [
+    targetCells(outside, { kind: "eat", item: "berry" }).map((cell) => [
       cell.label,
       cell.chosen,
     ]),
@@ -2148,11 +2053,11 @@ test("every resource of the data has the forms of its name that its count takes 
 test("a cell of the action pick carries its price in brackets after its name, a greyed cell too, and the sentence of a rule's row never does", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "During a map run the price follows the character of the map run, as the time does (D-293)"
-  const cells = cellsOf(actionPick(newKnowingGame(), EXPLORE));
+  const cells = cellsOf(actionPickGroups(newKnowingGame(), EXPLORE));
   assert.equal(cells.craftCampfire.label, "Wytwórz — ognisko (6 patyków)");
   assert.equal(cells.gather.label, "Zbierz");
   // A held action the Understanding does not hold stands chosen and greyed, with its price.
-  const held = cellsOf(actionPick(newGame(), { kind: "craftCampfire" }));
+  const held = cellsOf(actionPickGroups(newGame(), { kind: "craftCampfire" }));
   assert.equal(held.craftCampfire.greyed, true);
   assert.equal(held.craftCampfire.chosen, true);
   assert.equal(held.craftCampfire.label, "Wytwórz — ognisko (6 patyków)");
@@ -2160,7 +2065,8 @@ test("a cell of the action pick carries its price in brackets after its name, a 
   // In the map run of a character with „Czysty płomień” the cell follows its price.
   const clean = withRanks(runningGame(), { flameSpell: { cleanFlame: 1 } });
   assert.equal(
-    cellsOf(actionPick(clean, { kind: "lightCampfire" })).lightCampfire.label,
+    cellsOf(actionPickGroups(clean, { kind: "lightCampfire" })).lightCampfire
+      .label,
     "Zapal — ognisko (10 energii natury)",
   );
 });
@@ -2249,7 +2155,7 @@ test("a number with a fraction stands in the sentence of a rule and of a group w
 });
 
 test("a group's summary: its name, condition, number of rules and the sum of their counts where counts stand", () => {
-  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the heading „sprawdzane od góry”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
+  // decision: D-93 "On Programy and on the screen of a map run the list of rules stands under the line „sprawdzany od góry — wygrywa pierwsza grupa i pierwsza reguła w niej, których warunek jest spełniony”, and during a manual map run every program rule of the copy the map run carries out shows how many times it fired in that map run, written as „Wykonano {n}×”"
   const group = {
     id: 2,
     name: "Ogień",
@@ -2269,87 +2175,8 @@ test("a group's summary: its name, condition, number of rules and the sum of the
   assert.equal(countText(0), "Wykonano 0×");
 });
 
-test("the arrows are off only where no group stands before (after) the rule's group, a group's edge being no end", () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one; „↑” is disabled only where no rule group stands before the group of the rule and „↓” only where none stands after it, so a rule group left empty at the edge of the program takes the rule"
-  const second = {
-    id: 2,
-    name: "Dwa",
-    condition: ALWAYS,
-    rules: [BELOW_WANDER, ALWAYS_WALK],
-  };
-  const first = {
-    id: 1,
-    name: "Jeden",
-    condition: ALWAYS,
-    rules: [ALWAYS_EXPLORE],
-  };
-  const program = { ...THREE, groups: [first, second], nextGroupId: 3 };
-  assert.deepEqual(ruleArrows(program, 1, 0), { up: false, down: true });
-  assert.deepEqual(ruleArrows(program, 2, 0), { up: true, down: true });
-  assert.deepEqual(ruleArrows(program, 2, 1), { up: true, down: false });
-  const single = { ...THREE, groups: [THREE.groups[0]] };
-  assert.deepEqual(ruleArrows(single, 1, 1), { up: true, down: true });
-  assert.deepEqual(ruleArrows(single, 1, 0), { up: false, down: true });
-  assert.deepEqual(ruleArrows(single, 1, 2), { up: true, down: false });
-  // A group left empty at the edge of the program takes the rule: the arrow toward it is on.
-  const emptyAtEdges = {
-    ...THREE,
-    groups: [
-      { id: 1, name: "Pusta", condition: ALWAYS, rules: [] },
-      { id: 2, name: "Dwa", condition: ALWAYS, rules: [ALWAYS_EXPLORE] },
-      { id: 3, name: "Trzy", condition: ALWAYS, rules: [] },
-    ],
-    nextGroupId: 4,
-  };
-  assert.deepEqual(ruleArrows(emptyAtEdges, 2, 0), { up: true, down: true });
-});
-
-test("„↓” on the last rule of a group makes it the first of the next, „↑” on the first the last of the previous; an empty group takes it too", () => {
-  // decision: D-90 "A program holds an ordered list of rule groups, and every program rule belongs to exactly one of those groups"
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
-  // decision: D-297 "„↓” on the last program rule of a rule group moves it to the start of the next group, and „↑” on the first program rule of a group to the end of the previous one"
-  const rules = (program) =>
-    program.groups.map((group) => group.rules.map((rule) => rule.id));
-  const program = {
-    ...THREE,
-    groups: [
-      {
-        id: 1,
-        name: "A",
-        condition: ALWAYS,
-        rules: [ALWAYS_EXPLORE, BELOW_WANDER],
-      },
-      { id: 2, name: "B", condition: ALWAYS, rules: [] },
-      { id: 3, name: "C", condition: ALWAYS, rules: [ALWAYS_WALK] },
-    ],
-    nextGroupId: 4,
-  };
-  const before = copy(program);
-  assert.deepEqual(rules(moveRule(program, 1, 1, 1)), [[1], [2], [3]]);
-  assert.deepEqual(rules(moveRule(program, 3, 0, -1)), [[1, 2], [3], []]);
-  // Numbers follow the order: rule 2 of group 1 (1.2) becomes the first of group 2 (2.1).
-  assert.deepEqual(moveRule(program, 1, 1, 1).groups[1].rules, [BELOW_WANDER]);
-  // Within a group it still swaps with its neighbour.
-  assert.deepEqual(rules(moveRule(program, 1, 0, 1)), [[2, 1], [], [3]]);
-  // Past the program's ends, and for an unknown group or place, nothing.
-  assert.equal(moveRule(program, 1, 0, -1), null);
-  assert.equal(moveRule(program, 3, 0, 1), null);
-  assert.equal(moveRule(program, 9, 0, 1), null);
-  assert.equal(moveRule(program, 1, 5, 1), null);
-  assert.deepEqual(program, before);
-  // Counts and identities ride on the rule's identity: the program setProgram checks keeps them.
-  const state = {
-    ...setProgram(newGame(), program).state,
-    ruleCounts: { 1: 7, 2: 3, 3: 1 },
-    countsProgram: 1,
-  };
-  const checked = setProgram(state, moveRule(program, 1, 1, 1)).state;
-  assert.deepEqual(checked.ruleCounts, { 1: 7, 2: 3, 3: 1 });
-});
-
 test("a rule group is dropped before another group or at the end, and a drop that changes nothing commits nothing", () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
+  // decision: D-288 "Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group"
   const group = (id) => ({ id, name: `G${id}`, condition: ALWAYS, rules: [] });
   const program = {
     ...THREE,
@@ -2381,7 +2208,7 @@ test("a rule group is dropped before another group or at the end, and a drop tha
 });
 
 test("a rule dropped on a folded group, which shows no rule to go before, lands at the group's end", () => {
-  // decision: D-288 "Rules move by a handle with a line showing where they land, by arrows, and between groups, and whole rule groups move by a handle with such a line"
+  // decision: D-288 "Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group"
   // decision: D-295 "A folded rule group shows its name, its condition and the number of its program rules, and a program rule dropped on it lands at its end"
   const program = {
     ...THREE,

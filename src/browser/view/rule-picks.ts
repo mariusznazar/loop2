@@ -1,0 +1,342 @@
+/**
+ * The picks of the rule panel's editing as data (D-290, D-306): the named groups of the cells of a
+ * condition and of an action, the two steps of an action's pick and the note under each target of a
+ * map run. Built from the game state, with nothing drawn; the
+ * cells of each pick and the reasons a cell stands greyed are made here too (D-289).
+ */
+import {
+  ACTION_GROUPS,
+  ACTIONS,
+  type ActionDef,
+  type ActionGroupId,
+} from "../sim/data/actions.js";
+import {
+  CONDITION_GROUPS,
+  CONDITIONS,
+  type ConditionGroupId,
+  type ConditionTarget,
+} from "../sim/data/conditions.js";
+import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
+import { ITEMS } from "../sim/data/items.js";
+import { MAPS } from "../sim/data/maps.js";
+import { RESOURCES } from "../sim/data/resources.js";
+import { conditionTarget, takesItem } from "../sim/action-targets.js";
+import { fittedPlaces } from "../sim/program.js";
+import { branchActionAvailable } from "../sim/skills.js";
+import {
+  BRANCH_NOT_BOUGHT,
+  editorRepertoire,
+  knownRepertoire,
+  SUPPRESSED_ON_MAP,
+  suppressedActionOn,
+} from "../sim/understanding.js";
+import type {
+  Action,
+  Condition,
+  GameState,
+  ItemId,
+  ResourceId,
+} from "../sim/types.js";
+
+import {
+  itemTargetPick,
+  itemTargetTime,
+  knownTargets,
+  namesItem,
+  targetName,
+} from "./item-target-pick.js";
+import type { PickCell } from "./pick-cells.js";
+import { actionCellLabel, actionTime, offeredItems } from "./program-editor.js";
+import { namesResource, takesResource } from "./rule-sentence.js";
+
+type ActionKind = Action["kind"];
+type ConditionKind = Condition["kind"];
+
+/** One cell of a pick with the time and the note the rule panel draws beside it (D-293, D-306). */
+export type RulePickCell<Value> = PickCell<Value> & {
+  /** The time one carrying out takes, drawn beside the cell; null where none stands. */
+  time: string | null;
+  /** The note under the cell's name of what the map run holds of its target; null where none stands. */
+  note: string | null;
+};
+
+/** One of the named groups of a pick; `shown` marks the group of the value the rule holds (D-290). */
+export type RulePickGroup<Value, Id extends string> = {
+  id: Id;
+  label: string;
+  shown: boolean;
+  cells: RulePickCell<Value>[];
+};
+
+/**
+ * The second step of an action's pick: the question the data give over its targets, or the sentence
+ * of an action that takes no target (D-306).
+ */
+export type TargetStep =
+  | { takesTarget: true; question: string; cells: RulePickCell<string>[] }
+  | { takesTarget: false; sentence: string };
+
+const NO_TARGET_SENTENCE = "Ta czynność nie potrzebuje celu.";
+const ON_MAP_NOTE = "leży na tej mapie";
+const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
+
+/**
+ * The actions that take their targets from the backpack, whose notes say how many pieces it holds
+ * (D-306). „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” take none of the notes.
+ */
+const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
+  "drop",
+  "lightItem",
+  "feedCampfire",
+  "eat",
+  "tend",
+  "equip",
+];
+
+/** Why a cell of the rule panel's pick stands greyed (D-289); each is one sentence for the player. */
+export const PICK_REASONS = {
+  branchNotBought: BRANCH_NOT_BOUGHT,
+  branchWithoutRun: "wybierzesz w przejściu postaci, która ją kupiła",
+  noTarget: "nie znasz jeszcze celu",
+  notOnMap: "nie ma go na tej mapie",
+  suppressedOnMap: SUPPRESSED_ON_MAP,
+} as const;
+
+/**
+ * The note under a target of a map run (D-306): „leży na tej mapie” at a target the seeking actions
+ * find on the map, „{n} w plecaku” or „brak w plecaku — reguła poczeka” at one taken from the
+ * backpack. None outside a map run, at a target that may not be picked, and at any other action's.
+ */
+function targetNote(
+  state: GameState,
+  kind: ActionKind,
+  value: string,
+  greyed: boolean,
+): string | null {
+  if (state.run === null || greyed) return null;
+  if (takesResource(kind)) return ON_MAP_NOTE;
+  if (!TAKE_FROM_BACKPACK.includes(kind)) return null;
+  const pieces = state.run.character.backpack[value as ItemId];
+  return pieces > 0 ? `${pieces} w plecaku` : NOT_IN_BACKPACK_NOTE;
+}
+
+/** The resources the Understanding holds, in the data's order, each with whether the map of the map run holds it. */
+function knownResources(
+  state: GameState,
+): { id: ResourceId; onMap: boolean }[] {
+  const { items } = editorRepertoire(state);
+  const map = state.run ? MAPS[state.run.mapId] : undefined;
+  return (Object.keys(RESOURCES) as ResourceId[])
+    .filter((id) => items.includes(id))
+    .map((id) => ({
+      id,
+      onMap: !map || map.resources.some((resource) => resource.id === id),
+    }));
+}
+
+/**
+ * The cells of the conditions the Understanding holds, and the held condition's kind where it does not
+ * hold it, in the order of the data's places (D-290): the places count within a group, and a tie keeps
+ * the order of the data. A condition that needs a target to name stands greyed while none can be named
+ * (D-289). Pure.
+ */
+function conditionCells(
+  state: GameState,
+  held: Condition,
+): PickCell<ConditionKind>[] {
+  const known = editorRepertoire(state).conditions;
+  const named: Record<ConditionTarget, boolean> = {
+    resource: knownResources(state).some((resource) => resource.onMap),
+    item: offeredItems(state).length > 0,
+    gear: true,
+    none: true,
+  };
+  return (Object.keys(CONDITIONS) as ConditionKind[])
+    .filter((kind) => known.includes(kind) || kind === held.kind)
+    .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
+    .map((kind) => {
+      const reason = named[conditionTarget(kind)]
+        ? null
+        : PICK_REASONS.noTarget;
+      return {
+        value: kind,
+        label: CONDITIONS[kind].label,
+        chosen: kind === held.kind,
+        greyed: reason !== null || !known.includes(kind),
+        reason,
+      };
+    });
+}
+
+/**
+ * The cells of the actions the Understanding holds, and the held action's kind where they do not hold
+ * it, in the order of the data. An action that cannot be picked stands greyed with its reason (D-289):
+ * a branch action not bought, an action with no target to name, or an action of a skill the map of the
+ * map run suppresses. The actions of combat stand picked outside combat too. Pure.
+ */
+function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
+  const offered = editorRepertoire(state).actions;
+  const known = knownRepertoire(state).actions;
+  const named = knownResources(state).some((resource) => resource.onMap);
+  const skills = state.run?.character.skills ?? {};
+  return (Object.keys(ACTIONS) as ActionKind[])
+    .filter((kind) => known.includes(kind) || kind === held.kind)
+    .map((kind) => {
+      const closed = known.includes(kind) && !offered.includes(kind);
+      let reason: string | null = null;
+      if (closed && !branchActionAvailable(skills, kind))
+        reason = state.run
+          ? PICK_REASONS.branchNotBought
+          : PICK_REASONS.branchWithoutRun;
+      else if (takesResource(kind) && !named) reason = PICK_REASONS.noTarget;
+      else if (takesItem(kind) && knownTargets(state, kind).length === 0)
+        reason = PICK_REASONS.noTarget;
+      else if (closed && suppressedActionOn(kind, state.run?.mapId))
+        reason = PICK_REASONS.suppressedOnMap;
+      return {
+        value: kind,
+        label: actionCellLabel(state, kind),
+        chosen: kind === held.kind,
+        greyed: reason !== null || !known.includes(kind),
+        reason,
+      };
+    });
+}
+
+/** The pick of a resource: every resource the Understanding holds, those the map of the map run lacks greyed. */
+function resourcePick(state: GameState, held: ResourceId): PickCell<ItemId>[] {
+  const known = knownResources(state);
+  return (Object.keys(RESOURCES) as ResourceId[])
+    .filter((id) => id === held || known.some((resource) => resource.id === id))
+    .map((id) => {
+      const found = known.find((resource) => resource.id === id);
+      const reason = found && !found.onMap ? PICK_REASONS.notOnMap : null;
+      return {
+        value: id,
+        label: targetName(RESOURCES[id].name),
+        chosen: id === held,
+        greyed: reason !== null || !found,
+        reason,
+      };
+    });
+}
+
+/**
+ * The places of the gear „Puste” offers: those some item of the data fits, in the order of the places,
+ * and the held one greyed where no item fits it any more (D-459). Pure.
+ */
+function placePick(held: GearPlace): PickCell<GearPlace>[] {
+  const fitted = fittedPlaces();
+  return (Object.keys(GEAR_PLACES) as GearPlace[])
+    .filter((place) => place === held || fitted.includes(place))
+    .map((place) => ({
+      value: place,
+      label: targetName(GEAR_PLACES[place].name),
+      chosen: place === held,
+      greyed: !fitted.includes(place),
+      reason: null,
+    }));
+}
+
+/**
+ * The pick of the condition's target: the resources for „Tu leży mniej niż”, the items of the
+ * backpack for „Zapas poniżej” and „Mam co najmniej”, the places of the gear for „Puste”; null for a
+ * condition that names none. Pure.
+ */
+export function conditionTargetPick(
+  state: GameState,
+  held: Condition,
+): PickCell<ItemId | GearPlace>[] | null {
+  if (held.kind === "hereBelow") return resourcePick(state, held.resource);
+  if (held.kind === "emptyPlace") return placePick(held.place);
+  if (held.kind !== "itemBelow" && held.kind !== "itemAtLeast") return null;
+  const known = offeredItems(state);
+  return (Object.keys(ITEMS) as ItemId[])
+    .filter((id) => id === held.item || known.includes(id))
+    .map((id) => ({
+      value: id,
+      label: targetName(ITEMS[id].name),
+      chosen: id === held.item,
+      greyed: !known.includes(id),
+      reason: null,
+    }));
+}
+
+/**
+ * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód” and „Wyczuj”, the items its kind
+ * takes for „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
+ */
+function actionTargetPick(
+  state: GameState,
+  held: Action,
+): PickCell<ItemId>[] | null {
+  if (namesResource(held)) return resourcePick(state, held.resource);
+  return namesItem(held) ? itemTargetPick(state, held) : null;
+}
+
+/**
+ * The four named groups of the conditions, in the order of the data (D-290), each with its cells in
+ * the order of the places; the group of the held condition is the one shown. Pure.
+ */
+export function conditionPickGroups(
+  state: GameState,
+  held: Condition,
+): RulePickGroup<ConditionKind, ConditionGroupId>[] {
+  const cells = conditionCells(state, held);
+  return (Object.keys(CONDITION_GROUPS) as ConditionGroupId[]).map((id) => ({
+    id,
+    label: CONDITION_GROUPS[id].label,
+    shown: CONDITIONS[held.kind].group === id,
+    cells: cells
+      .filter((cell) => CONDITIONS[cell.value].group === id)
+      .map((cell) => ({ ...cell, time: null, note: null })),
+  }));
+}
+
+/**
+ * The six named groups of the actions, in the order of the data (D-290), each with its cells in the
+ * order of the actions; a cell carries its time beside it, and the group of the held action is the one
+ * shown. A group with no cell in sight stays in the list, so the names always stand in a row. Pure.
+ */
+export function actionPickGroups(
+  state: GameState,
+  held: Action,
+): RulePickGroup<ActionKind, ActionGroupId>[] {
+  const cells = actionCells(state, held);
+  const heldGroup = (ACTIONS[held.kind] as ActionDef).group;
+  return (Object.keys(ACTION_GROUPS) as ActionGroupId[]).map((id) => ({
+    id,
+    label: ACTION_GROUPS[id].label,
+    shown: heldGroup === id,
+    cells: cells
+      .filter((cell) => (ACTIONS[cell.value] as ActionDef).group === id)
+      .map((cell) => ({
+        ...cell,
+        time: actionTime(state, cell.value),
+        note: null,
+      })),
+  }));
+}
+
+/**
+ * The second step of an action's pick (D-306): the question the data give and the targets the
+ * Understanding holds, each with its time where the item's action takes one (D-293) and its note; or
+ * the sentence of an action that takes no target. Pure.
+ */
+export function actionTargetStep(state: GameState, held: Action): TargetStep {
+  const def: ActionDef = ACTIONS[held.kind];
+  const targets = actionTargetPick(state, held);
+  if (targets === null || def.question === undefined)
+    return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
+  return {
+    takesTarget: true,
+    question: def.question,
+    cells: targets.map((cell) => ({
+      ...cell,
+      time: takesItem(held.kind)
+        ? itemTargetTime(state, held.kind, cell.value)
+        : null,
+      note: targetNote(state, held.kind, cell.value, cell.greyed),
+    })),
+  };
+}

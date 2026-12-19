@@ -10,8 +10,8 @@
  * area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
  * table of revealed tiles under the tab picked (D-311, D-346). The grid of the computer layout puts the
  * world, the goods under it and the area with the tabs under them in the left column and the program in
- * the right one. A rule panel opens in the
- * program panel, under its row (D-288), and changes neither the tabs nor the tab picked. The
+ * the right one. The editing of a rule stands in the
+ * program panel, in place of the list of rules (D-288), and changes neither the tabs nor the tab picked. The
  * question „Zapisać, odrzucić, wrócić?” of „Zakończ” is the program panel's: it stands inside the
  * panel, just above the heading of the copy, and the panel reads it from the state of the screen
  * Przejście itself. The end-of-run window (D-368) stands over the screen of an ended map run while
@@ -223,7 +223,6 @@ function HintStack({
       hints={hints.map(({ id }) => ({ id, text: HINTS[id].text }))}
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
-      over={null}
     />
   );
 }
@@ -432,7 +431,7 @@ function RunScreenView({
 /**
  * Builds the screen once: `panel` is the program panel of this screen, which the screen places in
  * its program's area and updates with its map run (the game view holds a second program panel, for
- * Programy); the panel draws its rule panel under the row it changes. The header's controls go to
+ * Programy); the panel draws the editing of a rule in place of its list of rules. The header's controls go to
  * the game view, which turns each into a simulation call; „Wznów” of the band is the header's
  * `togglePause`, and „✕” of the window and Escape ask for the closing and move the focus to „Koniec
  * przejścia” in the header. The chronicle memory is

@@ -1,10 +1,11 @@
 """Invariant design-token-contrast: In `src/browser/tokens.css`, each of `text-strong`, `text`,
 `text-secondary`, `text-label`, `positive`, `warning`, `danger`, `discovery`, `player-change` and
 `running` has a contrast ratio of at least 4.5:1 against each of `page`, `panel`, `highlight`,
-`rule-winning` and `rule-running`, `accent` has at least 4.5:1 against each of `page`, `panel` and
+`rule-winning` and `rule-running`, and against `bracket`, the background of a bracket of a condition, `accent` has at least 4.5:1 against each of `page`, `panel` and
 `highlight`, `on-accent` has at least 4.5:1 against `accent` and against `selected`,
 `control-border` and `focus` have at least 3:1
-against each of those five backgrounds,
+against each of those five backgrounds, `focus` also against `bracket`, and `bracket-border`, the frame of a bracket,
+has at least 3:1 against `bracket`, `highlight` and `panel`,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
 has at least 3:1 against `tile-hidden`,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
@@ -62,6 +63,11 @@ import loop2_invariant_support as support
 TOKEN_FILE = "src/browser/tokens.css"
 
 BACKGROUNDS = ("page", "panel", "highlight", "rule-winning", "rule-running")
+# The background of a bracket of a condition (D-40) and the frame of a bracket, which stands on it,
+# on `highlight` and on `panel` (D-40, D-42).
+BRACKET_BACKGROUND = "bracket"
+BRACKET_FRAME = "bracket-border"
+BRACKET_FRAME_BACKGROUNDS = (BRACKET_BACKGROUND, "highlight", "panel")
 # The backgrounds on which `accent` stands as text (D-42).
 ACCENT_BACKGROUNDS = ("page", "panel", "highlight")
 TEXT_ROLES = (
@@ -104,6 +110,9 @@ PAIRS = tuple(
         for background in ACCENT_BACKGROUNDS
     ]
     + [("on-accent", "accent", TEXT_THRESHOLD), ("on-accent", "selected", TEXT_THRESHOLD)]
+    + [(role, BRACKET_BACKGROUND, TEXT_THRESHOLD) for role in TEXT_ROLES]
+    + [("focus", BRACKET_BACKGROUND, NON_TEXT_THRESHOLD)]
+    + [(BRACKET_FRAME, background, NON_TEXT_THRESHOLD) for background in BRACKET_FRAME_BACKGROUNDS]
     + [
         (role, background, NON_TEXT_THRESHOLD)
         for role in ("control-border", "focus")
@@ -254,6 +263,9 @@ PASSING = {
     "text-disabled": "#555555",
     "control-border": "#808080",
     "focus": "#808080",
+    # Black is the background of a bracket, as of the other backgrounds; #808080 stands 5.317:1 on it.
+    BRACKET_BACKGROUND: "#000000",
+    BRACKET_FRAME: "#808080",
     "tile-hidden": "#000000",
     "tile-revealed": "#ffffff",
     "character": "#808080",
@@ -413,6 +425,14 @@ FLAGGED = {
     ),
     "a role written as #rgb": (changed({"discovery": "#888"}), "--discovery holds '#888'"),
     "a role written as var()": (changed({"text": "var(--other)"}), "--text holds 'var(--other)'"),
+    "text roles at 3.949:1 on bracket": (
+        changed({BRACKET_BACKGROUND: "#ffffff"}),
+        f"on --{BRACKET_BACKGROUND} #ffffff",
+    ),
+    "the frame of a bracket at 1:1 on bracket": (
+        changed({BRACKET_BACKGROUND: "#808080"}),
+        f"--{BRACKET_FRAME} #808080 on --{BRACKET_BACKGROUND} #808080",
+    ),
 }
 
 

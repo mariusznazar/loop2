@@ -7,10 +7,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import {
-  actionPick,
   actionPriceText,
   actionTime,
 } from "../../dist/browser/view/program-editor.js";
+import { actionPickGroups } from "../../dist/browser/view/rule-picks.js";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
@@ -59,8 +59,8 @@ function running(mapId, ranksBySkill = {}) {
 /** Every cell of the pick of actions, flat, by its value. */
 function actionCells(state) {
   return Object.fromEntries(
-    actionPick(state, EXPLORE).flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
+    actionPickGroups(state, EXPLORE).flatMap((group) =>
+      group.cells.map((cell) => [cell.value, cell]),
     ),
   );
 }

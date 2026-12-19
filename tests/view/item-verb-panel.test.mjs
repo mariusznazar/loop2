@@ -34,8 +34,10 @@ const MAKING_PRICE = RECIPE.uses
     return `${count} (?:${name}|${plural.few}|${plural.many})`;
   })
   .join(", ");
-/** The closed action field of „Wytwórz — Opatrunek” with its price. */
-const CRAFT_FIELD = new RegExp(`^Wytwórz — Opatrunek \\(${MAKING_PRICE}\\)$`);
+/** The name of the row of the action „Wytwórz — Opatrunek” with its price. */
+const CRAFT_FIELD = new RegExp(
+  `^Czynność: Wytwórz — Opatrunek \\(${MAKING_PRICE}\\)`,
+);
 /** The cell of the bandage in the pick of the target of „Wytwórz”, with its price. */
 const CRAFT_CELL = new RegExp(`^Opatrunek \\(${MAKING_PRICE}\\)$`);
 const MAKING_TIME = `${RECIPE.minutes} min`;
@@ -194,34 +196,49 @@ const textIn = (element, selector) =>
 /** The pick of the field labelled `label` in the panel. */
 const pickOfField = (panel, label) =>
   panel.querySelector(`.rule-panel-pick[aria-label="${label}"]`);
-/** The row of the field labelled `label` in the panel. */
-const fieldOf = (panel, label) =>
-  [...panel.querySelectorAll(".rule-panel-field")].find(
-    (each) => textIn(each, ".rule-panel-label") === label,
+/** The row of the action: its accessible name reads the action with its target and its price. */
+const actionRowOf = (panel) =>
+  panel.querySelector('button[aria-label^="Czynność"]');
+/** The time beside the action in its row. */
+const rowTimeOf = (row) =>
+  (
+    row.querySelector(".rule-panel-time") ??
+    row.parentElement.querySelector(".rule-panel-time")
+  )?.textContent ?? null;
+/** The button of the group `label` of an open pick, which is no cell. */
+const pill = (panel, label) =>
+  [...panel.querySelectorAll("button")].find(
+    (button) => !button.matches(".pick-cell") && button.textContent === label,
   );
+/** Opens the pick of the action by a click on its row, as the player does. */
+const openAction = (page) => press(actionRowOf(panelOf(page.root)));
 
-// Catches the field reading only the cell of the verb („Wytwórz”, with no target and no price), the
+// Catches the row of the action reading only the verb („Wytwórz”, with no target and no price), the
 // price taken from the bare verb (none) and not from its target, or no time beside a verb whose time
 // its target gives.
-test("the closed action field of „Wytwórz” and „Opatrz” shows the verb, its target and its price, with the time of one carrying out beside it", async () => {
+test("the closed row of the action „Wytwórz” and „Opatrz” shows the verb, its target and its price, with the time of one carrying out beside it", async () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name"
   // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes"
   for (const state of [newKnowingGame(), runningGame()]) {
     for (const [action, value, time] of [
       [CRAFT_BANDAGE, CRAFT_FIELD, MAKING_TIME],
-      [TEND_BANDAGE, /^Opatrz — Opatrunek \(1 opatrunek\)$/, TEND_TIME],
+      [
+        TEND_BANDAGE,
+        /^Czynność: Opatrz — Opatrunek \(1 opatrunek\)/,
+        TEND_TIME,
+      ],
     ]) {
       await withPage(async (page) => {
         await mountPanel(
           page,
           programOf(action),
-          { groupId: 1, ruleId: 1, field: "condition" },
+          { groupId: 1, ruleId: 1 },
           state,
         );
-        const field = fieldOf(panelOf(page.root), "Czynność");
-        assert.match(textIn(field, ".rule-panel-value button"), value);
-        assert.equal(textIn(field, ".rule-panel-time"), time);
+        const row = actionRowOf(panelOf(page.root));
+        assert.match(row.getAttribute("aria-label"), value);
+        assert.equal(rowTimeOf(row), time);
       });
     }
   }
@@ -236,14 +253,15 @@ test("in the pick of actions the cell „Wytwórz” shows no price and no time,
     await mountPanel(page, programOf({ kind: "explore" }), {
       groupId: 1,
       ruleId: 1,
-      field: "action",
     });
-    const panel = panelOf(page.root);
-    const craft = cellNamed(panel, "Wytwórz");
-    const tend = cellNamed(panel, "Opatrz");
+    await openAction(page);
+    await press(pill(panelOf(page.root), "Wytwarzanie"));
+    const craft = cellNamed(panelOf(page.root), "Wytwórz");
     assert.ok(craft, "the cell of „Wytwórz” has no price in its name");
-    assert.ok(tend, "the cell of „Opatrz” has no price in its name");
     assert.equal(timeAt(craft), null);
+    await press(pill(panelOf(page.root), "Żywność i walka"));
+    const tend = cellNamed(panelOf(page.root), "Opatrz");
+    assert.ok(tend, "the cell of „Opatrz” has no price in its name");
     assert.equal(timeAt(tend), TEND_TIME);
   });
 });
@@ -258,8 +276,8 @@ test("the cells of the pick of a target of „Wytwórz” show the time of each 
       await mountPanel(page, programOf(CRAFT_BANDAGE), {
         groupId: 1,
         ruleId: 1,
-        field: "actionTarget",
       });
+      await openAction(page);
       const panel = panelOf(page.root);
       const bandage = cellNamed(panel, CRAFT_CELL);
       const splint = cellNamed(panel, "Szyna (3 patyki)");
@@ -271,8 +289,8 @@ test("the cells of the pick of a target of „Wytwórz” show the time of each 
       await mountPanel(page, programOf(TEND_BANDAGE), {
         groupId: 1,
         ruleId: 1,
-        field: "actionTarget",
       });
+      await openAction(page);
       const panel = panelOf(page.root);
       assert.equal(timeAt(cellNamed(panel, "Opatrunek (1 opatrunek)")), null);
       assert.equal(timeAt(cellNamed(panel, "Szyna (1 szyna)")), null);
@@ -282,23 +300,25 @@ test("the cells of the pick of a target of „Wytwórz” show the time of each 
     await mountPanel(page, programOf({ kind: "gather", resource: "stick" }), {
       groupId: 1,
       ruleId: 1,
-      field: "actionTarget",
     });
-    for (const cell of cellsIn(panelOf(page.root)))
-      assert.equal(timeAt(cell), null, nameOf(cell));
+    await openAction(page);
+    const targets = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
+    assert.ok(targets.length > 0, "precondition: the targets stand");
+    for (const cell of targets) assert.equal(timeAt(cell), null, nameOf(cell));
   });
 });
 
 // Catches a time at the cell of „Zjedz” in the pick of actions, no time beside a food in the pick of
 // its target, or one time beside every food.
 test("the cell „Zjedz” of the pick of actions shows no time, and each food in the pick of its target shows the minutes of its row", async () => {
-  // decision: D-293 "The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time, and the cell „Opatrz” shows its own; an action whose time its target gives shows that time at each target of the pick of its target"
+  // decision: D-293 "The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time, and the cell „Opatrz” shows its own; an action whose time its target gives shows that time at each target of the pick of its target, beside the price, such as „Opatrunek (2 mchy)” and „10 min” beside it."
   await withPage(async (page) => {
     await mountPanel(page, programOf({ kind: "explore" }), {
       groupId: 1,
       ruleId: 1,
-      field: "action",
     });
+    await openAction(page);
+    await press(pill(panelOf(page.root), "Żywność i walka"));
     const eat = cellNamed(panelOf(page.root), "Zjedz");
     assert.ok(eat, "the cell of „Zjedz”");
     assert.equal(timeAt(eat), null);
@@ -307,8 +327,8 @@ test("the cell „Zjedz” of the pick of actions shows no time, and each food i
     await mountPanel(page, programOf({ kind: "eat", item: "berry" }), {
       groupId: 1,
       ruleId: 1,
-      field: "actionTarget",
     });
+    await openAction(page);
     for (const [item, name] of [
       ["berry", "Jagoda (1 jagoda)"],
       ["driedBerry", "Suszona jagoda (1 suszona jagoda)"],
@@ -323,8 +343,8 @@ test("the cell „Zjedz” of the pick of actions shows no time, and each food i
 
 // Catches a pick of a target of an item verb handed to the function of a resource, which changes
 // nothing for an item, the verb lost with the target, or a pick of the target held committing.
-test("a pick in the field of the target of „Wytwórz” or „Opatrz” changes the rule's target and keeps its verb, and a pick of the held target changes nothing", async () => {
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
+test("a pick in the second step of „Wytwórz” or „Opatrz” changes the rule's target and keeps its verb, and a pick of the held target changes nothing", async () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   await withSplint(async () => {
     for (const [kind, held, other, otherCell] of [
@@ -335,8 +355,9 @@ test("a pick in the field of the target of „Wytwórz” or „Opatrz” change
         const { calls } = await mountPanel(
           page,
           programOf({ kind, item: "bandage" }),
-          { groupId: 1, ruleId: 1, field: "actionTarget" },
+          { groupId: 1, ruleId: 1 },
         );
+        await openAction(page);
         await press(cellNamed(panelOf(page.root), held));
         assert.deepEqual(calls, [], `${kind}: the target held`);
         await press(cellNamed(panelOf(page.root), otherCell));
@@ -351,23 +372,31 @@ test("a pick in the field of the target of „Wytwórz” or „Opatrz” change
   });
 });
 
-// Catches a pick of the verb that does not move on to the field of its target, a target left out of
-// the grid it opens, or a panel and a row that do not follow the program the pick made.
-test("a pick of „Wytwórz” moves on to the field of its target, the bandage chosen with its price and time, and the row of the rule reads the verb and its target", async () => {
-  // decision: D-306 "A click on a program rule's row opens the window of the rule on the condition, and its fields follow as condition, number, target of the condition, action and target of the action, the number field and a field of a target standing only where the condition or the action has one; each pick changes the rule at once and moves to the next field, a pick of the value already picked included, and Enter or leaving the field confirms the number"
-  // decision: D-306 "After the last field the window stays open, and „✕”, Escape or opening another rule closes it"
+// Catches a pick of the verb that does not set the first target at once, that moves the pick on to the
+// target, a target left out of the second step it opens, or a panel and a row that do not follow the
+// program the pick made.
+test("a pick of „Wytwórz” sets its first target and opens the second step with no move to it, the bandage chosen with its price and time, and the row of the rule reads the verb and its target", async () => {
+  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "A click on a row of a condition opens under it the pick of that condition — the groups of conditions, their cells, and the number field and the target where the condition has them — and a click on the row of the action opens under it the pick of the action in two steps, „1 Czynność” and, where the action takes a target, „2” under the question its data give, such as „Co zebrać?”; one pick stands open at a time, and „Gotowe z warunkiem”, „Gotowe z czynnością” or a click on the row it stands under folds it."
   await withPage(async (page) => {
     const editor = await mountEditor(page, programOf({ kind: "explore" }));
     await press(rowOf(page.root, 1).querySelector(".rule-condition"));
-    await press(cellNamed(panelOf(page.root), "Zawsze"));
-    await press(cellNamed(panelOf(page.root), "Wytwórz"));
-    // The verb takes the first target the pick offers, the rope, and the pick moves on to its field.
-    assert.deepEqual(editor.commits[0].groups[0].rules[0].action, CRAFT_ROPE);
-    const targets = cellsIn(pickOfField(panelOf(page.root), "Cel czynności"));
     assert.equal(
-      page.document.activeElement,
-      targets[0],
-      "the pick moved on to the target",
+      pickOfField(panelOf(page.root), "Czynność"),
+      null,
+      "the editing opens with no pick open",
+    );
+    await openAction(page);
+    await press(pill(panelOf(page.root), "Wytwarzanie"));
+    await press(cellNamed(panelOf(page.root), "Wytwórz"));
+    // The verb takes the first target the pick offers, the rope, and the second step stands under it.
+    assert.deepEqual(editor.commits[0].groups[0].rules[0].action, CRAFT_ROPE);
+    const targets = pickOfField(panelOf(page.root), "Cel czynności");
+    assert.ok(targets, "the second step opens");
+    assert.equal(cellsIn(targets)[0].getAttribute("aria-pressed"), "true");
+    assert.ok(
+      !targets.contains(page.document.activeElement),
+      "the pick did not move on to the target",
     );
     await press(cellNamed(panelOf(page.root), CRAFT_CELL));
     assert.deepEqual(
@@ -381,12 +410,13 @@ test("a pick of „Wytwórz” moves on to the field of its target, the bandage 
     assert.equal(timeAt(chosen), MAKING_TIME);
     await press(chosen);
     assert.equal(editor.commits.length, 2, "the target held commits nothing");
-    assert.ok(panelOf(page.root), "the panel stays open after the last field");
+    assert.ok(panelOf(page.root), "the panel stays open");
+    assert.ok(
+      pickOfField(panelOf(page.root), "Cel czynności"),
+      "and so does the pick",
+    );
     assert.match(
-      textIn(
-        fieldOf(panelOf(page.root), "Czynność"),
-        ".rule-panel-value button",
-      ),
+      actionRowOf(panelOf(page.root)).getAttribute("aria-label"),
       CRAFT_FIELD,
     );
     assert.equal(

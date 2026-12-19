@@ -325,9 +325,14 @@ test("a screen given the layout of the page listens to the resize of the window 
     };
     try {
       setWidth(page.window, PHONE);
-      const { screen } = await phoneScreen(page, pausedRun());
+      const { screen, panel } = await phoneScreen(page, pausedRun());
       assert.ok(standing.size > 0, "the screen listens while it stands");
-      await inAct(() => screen.dispose());
+      // The program panel is a root of its own that the entry of the screen disposes with the screen,
+      // and its list of rules listens to the layout too.
+      await inAct(() => {
+        screen.dispose();
+        panel.dispose();
+      });
       assert.equal(standing.size, 0, "its dispose takes its listeners off");
     } finally {
       page.window.addEventListener = addEventListener;
@@ -400,7 +405,7 @@ test("in the phone layout the band of a discovery stands above the bar of the ta
 // cards or the table left out of „Plecak”, and a content built anew at a return to its tab, which
 // would lose the window of the chronicle's list and its scroll (D-382).
 test("each tab of the phone shows its content alone, and a content left and come back to is the same element, the chronicle's list included", async () => {
-  // decision: D-515 "The tabs hold one content at a time: „Program” the program, over which the window of a rule or a rule group takes the width of the screen (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
   await withPage(async (page) => {
     setWidth(page.window, PHONE);
     const game = await phoneScreen(page, exploringRun());

@@ -8,85 +8,67 @@
  * „Zakończ” (D-173), just above the heading of the copy, while the state of the screen Przejście
  * holds it: the page gives the panel that state and the answers of the question when it creates the
  * panel, and the panel reads the question from it as the screen reads the window (D-407); the panel
- * of Programy is given neither and never draws it. The panel holds the rule list, which draws the rule panel in place, under the row
- * or header it changes, the open rule a state of the panel. Where its controls carry the tracker of
- * the hints of the tutorial (D-482), the screen of a map run draws the stack of the hints of the
- * column of the program right under the copy's section, under a window of a rule or of a rule group
- * where one stands, and tells the tracker which stood and which the player closed; on either screen
- * the window of a rule holds the hint of its second place (`rule-window.tsx`), and a window closed
- * onto a row under a frame gives the focus to the frame's „✕”. The panel asks the game for every
+ * of Programy is given neither and never draws it. The panel holds the rule list, or, while a rule or a
+ * rule group is open, the editing of it in place of the list (D-288), the open rule a state of the
+ * panel; while the editing stands the copy's section and the hints of the column stand none. Where its
+ * controls carry the tracker of the hints of the tutorial (D-482), the screen of a map run draws the
+ * stack of the hints of the column of the program right under the copy's section, and tells the
+ * tracker which stood and which the player closed; on either screen the editing holds the hint of its
+ * second place (`rule-editing.tsx`), and an editing closed onto a row under a frame gives the focus to
+ * the frame's „✕”. The panel asks the game for every
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
  * panels. Nothing runs when the module is imported.
  */
-import {
-  type ReactNode,
-  type RefObject,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { HINTS, type HintId } from "../sim/data/hints.js";
-import { MAPS } from "../sim/data/maps.js";
 import { ruleSigns, type GameEvent } from "../sim/game.js";
-import {
-  copyHasUnsavedChanges,
-  programById,
-  programHasChangesCopyLacks,
-} from "../sim/programs.js";
+import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
 import { mapRunEnded } from "../sim/run.js";
 import type {
   GameState,
   GroupId,
   Program,
   ProgramId,
-  ProgramNameRefusal,
   RuleId,
 } from "../sim/types.js";
-import { copyProgramName, type MoveHint } from "./chronicle-entries.js";
+import type { MoveHint } from "./chronicle-entries.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
-import { ReactButton } from "./controls/react-button.js";
-import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
-import {
-  ReactSelectList,
-  type SelectOption,
-} from "./controls/react-select-list.js";
-import { ReactTextField } from "./controls/react-text-field.js";
-import {
-  copyLacksSentence,
-  EndQuestion,
-  type EndQuestionControls,
-} from "./end-question.js";
+import { ReactHints } from "./controls/react-hint.js";
 import { useStandingHints } from "./hint-reading.js";
 import type { StandingHint } from "./hint-tracker.js";
 import { offeredItems } from "./program-editor.js";
-import { type Naming, useNaming } from "./program-naming.js";
-import { RuleListView, type RuleListTarget } from "./rule-list.js";
-import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
+import { useOpenRule } from "./open-rule.js";
+import { ProgramsHead, RunHead } from "./program-head.js";
+import { useNaming } from "./program-naming.js";
 import {
-  endRunWindowHints,
-  useWindowHint,
-  type WindowHintTracker,
-} from "./rule-window.js";
+  COPY_VALUE,
+  type EndQuestionSource,
+  type PanelActions,
+  type ShownProgram,
+} from "./program-panel-parts.js";
+import { RuleListView } from "./rule-list.js";
+import { RulePanelView } from "./rule-panel.js";
+import {
+  endRunEditingHints,
+  useDescribed,
+  useEditingHint,
+  type EditingHintTracker,
+} from "./rule-editing.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
 } from "./run-screen-reading.js";
 import { TripPlanView } from "./trip-plan.js";
 
-/** What the panel shows: the copy of the map run, or a saved program by its number (D-165). */
-export type ShownProgram =
-  { kind: "copy" } | { kind: "saved"; programId: ProgramId };
-
 /** What the panel's controls ask for; the game view turns each into a simulation call. */
 export type ProgramPanelControls = {
   /**
    * An edit of the copy the map run carries out. `move` says which rule or group the player moved,
-   * where the edit is a move by „↑”, „↓” or a drop; it is for the chronicle and never reaches the
+   * where the edit is a drop of a drag; it is for the chronicle and never reaches the
    * simulation. An edit of a saved program carries none.
    */
   editCopy(program: Program, move?: MoveHint): void;
@@ -112,14 +94,15 @@ export type ProgramPanelControls = {
    */
   readonly hints?: PanelHints;
   /**
-   * The setting of the switch „Opisy” of the windows of a rule and of a rule group, one memory of the
-   * page for both panels (D-486). A panel given none draws no switch and no description in its cells.
+   * The setting of the switch „Objaśnienia” in the header of the program and of the descriptions in the
+   * cells of its windows, one memory of the page for both panels (D-486). A panel given none draws no
+   * switch and no description.
    */
   readonly descriptions?: DescriptionsSetting;
 };
 
 /** What the panel asks of the tracker of the hints. */
-type PanelHints = WindowHintTracker;
+type PanelHints = EditingHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
@@ -168,15 +151,6 @@ export function createFolding(): Folding {
   };
 }
 
-/**
- * What the panel of a map run needs to draw the question „Zapisać, odrzucić, wrócić?” (D-173): the
- * state of the screen Przejście it reads the question from, and the answers of its three buttons.
- */
-export type EndQuestionSource = {
-  state: RunScreenReading;
-  answers: EndQuestionControls;
-};
-
 export type ProgramPanel = {
   /** The panel, for the page to place. */
   element: HTMLElement;
@@ -205,10 +179,6 @@ export type ProgramPanel = {
   dispose(): void;
 };
 
-/** The value of the copy's position on the list; a saved program's value is its number. */
-const COPY_VALUE = "copy";
-/** What the copy's position reads after the program's name while the copy has unsaved changes. */
-const UNSAVED_MARK = " — niezapisane zmiany";
 const NO_GROUPS: readonly GroupId[] = [];
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
@@ -227,28 +197,6 @@ const COLUMN_ORDER: readonly HintId[] = [
   "copyChange",
   "ruleOrder",
 ];
-
-/** The message under the name field for each name the name rule refuses (D-169). */
-export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
-  empty: "Wpisz nazwę programu.",
-  taken: "Program o tej nazwie już istnieje.",
-};
-
-/**
- * The positions of the list „Program:” (D-166, D-168): during a map run first the copy, under the name
- * of the program it belongs to or had, marked while it has unsaved changes, then the player's other
- * programs by name in list order; without a map run all the player's programs. Pure.
- */
-export function programListOptions(state: GameState): SelectOption[] {
-  const run = state.run;
-  const mark = copyHasUnsavedChanges(state) ? UNSAVED_MARK : "";
-  return [
-    ...(run ? [[COPY_VALUE, copyProgramName(state) + mark] as const] : []),
-    ...state.programs
-      .filter((saved) => saved.id !== run?.copy.programId)
-      .map((saved): SelectOption => [String(saved.id), saved.name]),
-  ];
-}
 
 /**
  * `shown`, with the saved program the copy of the map run belongs to given as the copy: the screen of
@@ -361,25 +309,6 @@ function savedShown(
     : { kind: "saved", programId: state.programs[0].id };
 }
 
-/**
- * The open target as the program holds it now: a rule's panel goes with the group that holds the rule
- * (D-306), so the group named is that one; null where the rule is gone, and where a group's own panel
- * names a group that is gone. Pure.
- */
-function holdingTarget(
-  program: Program,
-  target: RulePanelOpen,
-): RulePanelOpen | null {
-  if (target.ruleId === null)
-    return program.groups.some((group) => group.id === target.groupId)
-      ? target
-      : null;
-  const holder = program.groups.find((group) =>
-    group.rules.some((rule) => rule.id === target.ruleId),
-  );
-  return holder === undefined ? null : { ...target, groupId: holder.id };
-}
-
 /** The hints of `standing`, those of the stack of the column of the program, in its order. Pure. */
 function columnHints(standing: readonly StandingHint[]): HintId[] {
   return standing
@@ -388,34 +317,16 @@ function columnHints(standing: readonly StandingHint[]): HintId[] {
 }
 
 /**
- * The window of a rule or of a rule group standing among the elements of `area`, or null: read after
- * each drawing of the panel, since the rule list moves the window into its place only then.
- */
-function useStandingWindow(
-  area: RefObject<HTMLElement | null>,
-): HTMLElement | null {
-  const [standing, setStanding] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const found =
-      area.current?.querySelector<HTMLElement>(".rule-panel") ?? null;
-    if (found !== standing) setStanding(found);
-  });
-  return standing;
-}
-
-/**
- * The stack of the hints of the column of the program, with their words from the data, under the
- * window `over` where one stands; nothing without a tracker. The stack stays drawn while it holds no
- * hint, so that it can give the focus its place as its last hint goes.
+ * The stack of the hints of the column of the program, with their words from the data; nothing without
+ * a tracker. The stack stays drawn while it holds no hint, so that it can give the focus its place as
+ * its last hint goes.
  */
 function ColumnHints({
   tracker,
   ids,
-  over,
 }: {
   tracker: PanelHints | undefined;
   ids: readonly HintId[];
-  over: HTMLElement | null;
 }) {
   if (tracker === undefined) return null;
   return (
@@ -423,38 +334,11 @@ function ColumnHints({
       hints={ids.map((id) => ({ id, text: HINTS[id].text }))}
       onClose={(id) => tracker.closed(id as HintId)}
       onShown={(id) => tracker.stood(id as HintId)}
-      over={over}
-      // „+ reguła” opens a window over the stack within the act whose edit draws it.
+      // „+ reguła” puts the editing in place of the list in the act whose edit draws the stack.
       countsNextFrame
     />
   );
 }
-
-/** The sentence above the editor of Programy while the game state holds a map run (D-166). */
-function runNoteText(run: NonNullable<GameState["run"]>): string {
-  return `Zmiany tutaj nie dotykają przejścia na mapie ${MAPS[run.mapId].name}.`;
-}
-
-/**
- * The row or header whose rule panel stands open, with the program shown it was opened under; the
- * field it opened on, where one other than the condition was asked for.
- */
-type OpenRule = { key: string; target: RulePanelOpen };
-
-/** What the view asks of the boundary, which holds the program shown and the game state. */
-type PanelActions = {
-  /** Shows `next`; uncommitted text of the editor goes to the program it was typed into first. */
-  show: (next: ShownProgram) => void;
-  /** An edit of the program shown, a whole new program, with the hint of a move where it is one. */
-  edit: (program: Program, move?: MoveHint) => void;
-  createProgram: () => void;
-  renameProgram: (programId: ProgramId, name: string) => void;
-  deleteProgram: (programId: ProgramId) => void;
-  saveCopy: () => void;
-  saveCopyAsNew: (name: string) => void;
-  discardCopy: () => void;
-  switchProgram: (programId: ProgramId) => void;
-};
 
 type ProgramPanelViewProps = {
   mode: ProgramPanelMode;
@@ -466,256 +350,15 @@ type ProgramPanelViewProps = {
   endQuestion?: EndQuestionSource | null;
   /** The tracker of the hints of the tutorial; left out, the panel draws none. */
   hints?: PanelHints;
-  /** The setting of the switch „Opisy” of its windows; left out, none (D-486). */
+  /** The setting of the switch „Objaśnienia” in its header and of its windows; left out, none (D-486). */
   descriptions?: DescriptionsSetting;
 };
-
-/**
- * The question „Zapisać, odrzucić, wrócić?” while the state of the screen Przejście holds it, and
- * nothing otherwise. A component of its own, so that the Hook reading that state is called whether
- * the question stands or not.
- */
-function EndQuestionSlot({
-  state,
-  source,
-}: {
-  state: GameState;
-  source: EndQuestionSource;
-}) {
-  const { question } = useRunScreenSnapshot(source.state);
-  return question === null ? null : (
-    <EndQuestion state={state} controls={source.answers} />
-  );
-}
-
-type RunHeadProps = {
-  state: GameState;
-  /** The list's position of what the panel shows: „copy” or a saved program's number. */
-  value: string;
-  /** The saved program „Przełącz postać na ten program” switches to; null where that button does not stand. */
-  switchTo: ProgramId | null;
-  copyShown: boolean;
-  unsaved: boolean;
-  endQuestion: EndQuestionSource | null;
-  /** The stack of the hints of the column of the program, drawn right under the copy's section. */
-  hintStack: ReactNode;
-  naming: Naming | null;
-  refusal: ProgramNameRefusal | null;
-  actions: PanelActions;
-  list: RefObject<HTMLSelectElement | null>;
-  renameButton: RefObject<HTMLButtonElement | null>;
-  deleteButton: RefObject<HTMLButtonElement | null>;
-  nameInput: RefObject<HTMLInputElement | null>;
-  onRename: () => void;
-  onSaveNew: () => void;
-  onSaveName: () => void;
-  onRemove: () => void;
-  onNameChange: (value: string) => void;
-};
-
-/**
- * The head of the screen of a map run: the list „Program:” with the switch of the character, the
- * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons,
- * the name field where one is open, and under them the stack of the hints of the column, over the
- * editor. A component of its own, so that ProgramPanelView stays under
- * the threshold of a function; it holds no state, and it asks for every change through its props.
- */
-function RunHead({
-  state,
-  value,
-  switchTo,
-  copyShown,
-  unsaved,
-  endQuestion,
-  hintStack,
-  naming,
-  refusal,
-  actions,
-  list,
-  renameButton,
-  deleteButton,
-  nameInput,
-  onRename,
-  onSaveNew,
-  onSaveName,
-  onRemove,
-  onNameChange,
-}: RunHeadProps) {
-  const run = state.run;
-  const owner =
-    copyShown && run
-      ? programById(state.programs, run.copy.programId)
-      : undefined;
-  const lacks =
-    copyShown && owner !== undefined && programHasChangesCopyLacks(state);
-  return (
-    <>
-      <div className="program-list">
-        <span className="program-list-label">Program:</span>
-        <ReactSelectList
-          label="Program:"
-          options={programListOptions(state)}
-          value={value}
-          selectRef={list}
-          dense
-          onChange={(event) =>
-            actions.show(
-              event.target.value === COPY_VALUE
-                ? { kind: "copy" }
-                : { kind: "saved", programId: Number(event.target.value) },
-            )
-          }
-        />
-      </div>
-      {switchTo === null ? null : (
-        <ReactButton
-          text="Przełącz postać na ten program"
-          kind="destructive"
-          variant="small"
-          onClick={() => {
-            actions.switchProgram(switchTo);
-            // The button is gone now; focus goes to the list.
-            list.current?.focus();
-          }}
-        />
-      )}
-      <div className="program-actions">
-        <ReactButton
-          text="Nowy program"
-          variant="small"
-          onClick={actions.createProgram}
-        />
-        {copyShown ? null : (
-          <>
-            <ReactButton
-              text="Zmień nazwę"
-              variant="small"
-              buttonRef={renameButton}
-              onClick={onRename}
-            />
-            {/* „Usuń” deletes the program: a destructive button (D-507). */}
-            <ReactButton
-              text="Usuń"
-              kind="destructive"
-              variant="small"
-              buttonRef={deleteButton}
-              disabled={state.programs.length === 1}
-              onClick={onRemove}
-            />
-          </>
-        )}
-      </div>
-      {endQuestion === null ? null : (
-        <EndQuestionSlot state={state} source={endQuestion} />
-      )}
-      {copyShown && run ? (
-        <div className="copy-section">
-          <h2 className="copy-heading">{copyProgramName(state)}</h2>
-          {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}
-          <div className="copy-save">
-            {owner ? (
-              <ReactButton
-                text="Zapisz w programie"
-                kind="main"
-                variant="small"
-                disabled={!unsaved}
-                onClick={() => {
-                  actions.saveCopy();
-                  // The button is inactive now; focus goes to the list.
-                  list.current?.focus();
-                }}
-              />
-            ) : null}
-            <ReactButton
-              text="Zapisz jako nowy program"
-              variant="small"
-              disabled={!unsaved}
-              onClick={onSaveNew}
-            />
-            {owner ? (
-              <ReactButton
-                text="Porzuć zmiany"
-                kind="destructive"
-                variant="small"
-                disabled={!unsaved}
-                onClick={() => {
-                  actions.discardCopy();
-                  list.current?.focus();
-                }}
-              />
-            ) : null}
-            {lacks && owner ? (
-              <p className="copy-line">
-                {copyLacksSentence(owner.name, unsaved)}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
-      {naming === null ? null : (
-        <div
-          className="program-name"
-          onKeyDown={(event) => {
-            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
-            if (event.key !== "Enter" || event.target !== nameInput.current)
-              return;
-            event.preventDefault();
-            onSaveName();
-          }}
-        >
-          <ReactTextField
-            label="Nazwa programu"
-            hint="Nazwa programu"
-            error={refusal === null ? null : NAME_MESSAGES[refusal]}
-            value={naming.value}
-            onChange={(event) => onNameChange(event.target.value)}
-            inputRef={nameInput}
-          />
-          <ReactButton
-            text="Zapisz"
-            kind="main"
-            variant="small"
-            onClick={onSaveName}
-          />
-        </div>
-      )}
-      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
-      {hintStack}
-    </>
-  );
-}
-
-/**
- * The head of the screen Programy: the sentence about a waiting map run, when the game state holds
- * one, and the name of the saved program the page names. It holds no state.
- */
-function ProgramsHead({
-  state,
-  shown,
-}: {
-  state: GameState;
-  shown: ShownProgram;
-}) {
-  const run = state.run;
-  const saved =
-    shown.kind === "saved"
-      ? (programById(state.programs, shown.programId) ?? state.programs[0])
-      : state.programs[0];
-  return (
-    <>
-      {run === null ? null : (
-        <p className="program-run-note">{runNoteText(run)}</p>
-      )}
-      <h2 className="program-title">{saved.name}</h2>
-    </>
-  );
-}
 
 /**
  * The panel drawn from the game state and the program shown. In `run` mode it holds the list
  * „Program:”, the actions of the list, the copy's section and the name field above the editor; in
  * `programs` mode the sentence of a waiting map run, the program's name and its trip plan. Both hold
- * the rule list, in which the rule panel opens under its row or header.
+ * the rule list, which the editing of a rule or of a group takes the place of while it is open.
  */
 export function ProgramPanelView({
   mode,
@@ -728,40 +371,21 @@ export function ProgramPanelView({
   descriptions,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
-  const [openState, setOpen] = useState<OpenRule | null>(null);
   const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
-  const [questionSeen, setQuestionSeen] = useState(question);
   const memory = useSyncExternalStore(folding.subscribe, folding.snapshot);
+  const described = useDescribed(descriptions);
   const list = useRef<HTMLSelectElement>(null);
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const editing = useRef<HTMLDivElement>(null);
-  const standingWindow = useStandingWindow(editing);
-  // Set by what closes the rule panel, so the commit that follows moves the focus: a control that
-  // leaves the page loses it.
-  const focusClosed = useRef<RuleListTarget | null>(null);
-
-  useLayoutEffect(() => {
-    const closed = focusClosed.current;
-    if (closed !== null) {
-      focusClosed.current = null;
-      // The row of the rule is not drawn while its group is folded: the header of the group takes the focus then.
-      const row =
-        closed.ruleId === null
-          ? null
-          : editing.current?.querySelector(`[data-rule="${closed.ruleId}"]`);
-      const target =
-        row ??
-        editing.current?.querySelector(
-          `[data-group="${closed.groupId}"] .rule-list-header`,
-        );
-      // The row may lie under a frame of a hint, which holds it out of reach.
-      if (target instanceof HTMLElement) focusClearOfHints(target);
-    }
-  });
-
   const run = state.run;
   const content = shownContent(state, shown);
+  const { followed, openRule, closeRule } = useOpenRule({
+    key,
+    program: content.program,
+    question,
+    editing,
+  });
   const copyShown = shown.kind === "copy" && run !== null;
   const unsaved = copyShown && copyHasUnsavedChanges(state);
   const {
@@ -783,25 +407,6 @@ export function ProgramPanelView({
     renameButton,
   });
 
-  // The open rule belongs to the program shown: another shown leaves it.
-  let open = openState;
-  // The question „Zapisać, odrzucić, wrócić?” closes the window as it appears, so that it is seen and
-  // takes the focus.
-  if (question !== questionSeen) {
-    setQuestionSeen(question);
-    if (question !== null && open !== null) {
-      open = null;
-      setOpen(null);
-    }
-  }
-  if (open !== null && open.key !== key) {
-    open = null;
-    setOpen(null);
-  }
-  // The open rule goes with its rule to the group that holds it now; a rule gone closes its panel.
-  const followed =
-    open === null ? null : holdingTarget(content.program, open.target);
-  if (open !== null && followed === null) setOpen(null);
   const folded = memory.get(key) ?? NO_GROUPS;
 
   function remove(): void {
@@ -813,13 +418,7 @@ export function ProgramPanelView({
       list.current?.focus();
   }
 
-  function closePanel(): void {
-    if (followed === null) return;
-    focusClosed.current = followed;
-    setOpen(null);
-  }
-
-  const windowHint = useWindowHint(
+  const editingHint = useEditingHint(
     hints,
     mode === "run",
     state,
@@ -830,6 +429,9 @@ export function ProgramPanelView({
     places: ["programColumn"],
   });
 
+  // The editing stands in place of the list (D-288): the copy's section, the hints of the column and
+  // the list go while it stands, and come back with the list (D-171, D-517).
+  const editingStands = followed !== null;
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
       ? shown.programId
@@ -842,8 +444,8 @@ export function ProgramPanelView({
         open={followed}
         copy={copyShown}
         onCommit={actions.edit}
-        onClose={closePanel}
-        hint={windowHint}
+        onClose={closeRule}
+        hint={editingHint}
         descriptions={descriptions}
       />
     ) : null;
@@ -856,13 +458,14 @@ export function ProgramPanelView({
         switchTo={switchTo}
         copyShown={copyShown}
         unsaved={unsaved}
+        editingStands={editingStands}
         endQuestion={endQuestion}
         hintStack={
           <ColumnHints
             tracker={hints}
-            // The stack stands under the copy's heading, so a saved program shown has none.
-            ids={copyShown ? columnHints(columnStanding) : []}
-            over={standingWindow}
+            // The stack stands under the copy's heading, so a saved program shown has none, and none
+            // stands while the editing does.
+            ids={copyShown && !editingStands ? columnHints(columnStanding) : []}
           />
         }
         naming={naming}
@@ -877,9 +480,10 @@ export function ProgramPanelView({
         onSaveName={saveName}
         onRemove={remove}
         onNameChange={changeName}
+        descriptions={descriptions}
       />
     ) : (
-      <ProgramsHead state={state} shown={shown} />
+      <ProgramsHead state={state} shown={shown} descriptions={descriptions} />
     );
 
   return (
@@ -894,18 +498,19 @@ export function ProgramPanelView({
             onCommit={actions.edit}
           />
         ) : null}
-        <RuleListView
-          state={state}
-          program={content.program}
-          counts={content.counts}
-          folded={folded}
-          open={followed}
-          panel={rulePanel}
-          signs={copyShown ? ruleSigns(state) : null}
-          onCommit={actions.edit}
-          onOpen={(target) => setOpen({ key, target })}
-          onFoldedChange={(groups) => folding.set(key, groups)}
-        />
+        {rulePanel ?? (
+          <RuleListView
+            state={state}
+            program={content.program}
+            counts={content.counts}
+            folded={folded}
+            signs={copyShown ? ruleSigns(state) : null}
+            legend={copyShown && described}
+            onCommit={actions.edit}
+            onOpen={openRule}
+            onFoldedChange={(groups) => folding.set(key, groups)}
+          />
+        )}
       </div>
     </>
   );
@@ -1024,7 +629,7 @@ export function createProgramPanel(
         (events.some((event) => event.kind === "mapRunEnded") ||
           (next.run !== null && mapRunEnded(next.run)))
       )
-        endRunWindowHints(controls.hints);
+        endRunEditingHints(controls.hints);
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };

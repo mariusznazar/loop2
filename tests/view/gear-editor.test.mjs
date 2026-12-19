@@ -1,26 +1,31 @@
 // The program editor's cases of the gear (D-458, D-459, D-443, D-363): the condition „Puste” and its
-// places, and the action „Załóż” with its targets, tested without a browser. The pick, the sentences
-// and the time and price of „Załóż” are the editor's pure functions; the orders of the pick stand in
-// program-editor.test.mjs.
+// places, and the action „Załóż” with its targets, tested without a browser. The picks are read from
+// rule-picks.ts, the sentences from rule-sentence.ts, and the time and price of „Załóż” from the
+// editor's pure functions; the orders of the pick stand in program-editor.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { newGame } from "../../dist/browser/sim/game.js";
 import {
-  actionPick,
   actionPriceText,
-  actionSentence,
-  actionTargetPick,
   actionTime,
   addRule,
-  conditionFields,
-  conditionPick,
-  conditionSentence,
-  conditionTargetPick,
   withActionKind,
+} from "../../dist/browser/view/program-editor.js";
+import {
   withConditionKind,
   withConditionPlace,
-} from "../../dist/browser/view/program-editor.js";
+} from "../../dist/browser/view/condition-edits.js";
+import {
+  actionSentence,
+  conditionSentence,
+} from "../../dist/browser/view/rule-sentence.js";
+import {
+  actionPickGroups,
+  actionTargetStep,
+  conditionPickGroups,
+  conditionTargetPick,
+} from "../../dist/browser/view/rule-picks.js";
 import { withNoItemFitting, WORN_PLACES } from "../sim/unfitted-fixture.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
@@ -32,20 +37,29 @@ function withNewRule() {
   return { program, index: program.groups[0].rules.length - 1 };
 }
 
-/** The cells of a pick, by their value, as the editor's pick sections hold them. */
-function cellsOf(sections) {
+/** The cells of a pick, by their value, as the editor's pick groups hold them. */
+function cellsOf(groups) {
   return Object.fromEntries(
-    sections.flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
-    ),
+    groups.flatMap((group) => group.cells.map((cell) => [cell.value, cell])),
   );
+}
+
+/** The cells of the second step of an action's pick, or null where the action names no target (D-306). */
+function targetCells(state, held) {
+  const step = actionTargetStep(state, held);
+  return step.takesTarget ? step.cells : null;
 }
 
 test("the condition „Puste” is offered once the Understanding holds it, and not before", () => {
   // decision: D-459 "The condition „Puste — {miejsce}” holds when the place it names holds nothing"
   const always = { kind: "always" };
-  assert.equal(cellsOf(conditionPick(newGame(), always)).emptyPlace, undefined);
-  const cell = cellsOf(conditionPick(newKnowingGame(), always)).emptyPlace;
+  assert.equal(
+    cellsOf(conditionPickGroups(newGame(), always)).emptyPlace,
+    undefined,
+  );
+  const cell = cellsOf(
+    conditionPickGroups(newKnowingGame(), always),
+  ).emptyPlace;
   assert.equal(cell.label, "Puste");
   assert.equal(cell.greyed, false);
   assert.equal(cell.reason, null);
@@ -110,13 +124,6 @@ test("the sentence of „Puste” names its place: „Puste — Ręka główna�
   );
 });
 
-test("„Puste” has a target field, and the field order follows it", () => {
-  assert.deepEqual(conditionFields({ kind: "emptyPlace", place: "pocket" }), [
-    "condition",
-    "conditionTarget",
-  ]);
-});
-
 test("choosing another place changes only the place; the same place commits nothing", () => {
   const { program, index } = withNewRule();
   const set = withConditionKind(
@@ -139,7 +146,7 @@ test("choosing another place changes only the place; the same place commits noth
 
 test("the action „Załóż” takes the items whose row names a place, and no others", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
-  const picks = actionTargetPick(newKnowingGame(), {
+  const picks = targetCells(newKnowingGame(), {
     kind: "equip",
     item: "bandage",
   });
@@ -193,8 +200,8 @@ test("the action „Załóż” takes the items whose row names a place, and no 
 });
 
 test("„Załóż” sits at the end of „Żywność i walka”, after „Odskocz” and the spells of combat", () => {
-  const group = actionPick(newKnowingGame(), { kind: "explore" }).find(
-    (section) => section.name === "Żywność i walka",
+  const group = actionPickGroups(newKnowingGame(), { kind: "explore" }).find(
+    (named) => named.label === "Żywność i walka",
   );
   assert.deepEqual(
     group.cells.map((cell) => cell.label),

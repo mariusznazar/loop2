@@ -1,6 +1,11 @@
 import { ACTIONS, type ActionDef } from "./data/actions.js";
+import {
+  CONDITIONS,
+  type ConditionDef,
+  type ConditionTarget,
+} from "./data/conditions.js";
 import { ITEMS } from "./data/items.js";
-import type { Action, ItemId } from "./types.js";
+import type { Action, Condition, ItemId } from "./types.js";
 
 /** An action that names an item as its target. */
 export type ItemAction = Extract<Action, { item: ItemId }>;
@@ -12,6 +17,15 @@ export type ItemAction = Extract<Action, { item: ItemId }>;
  */
 export function takesItem(kind: Action["kind"]): kind is ItemAction["kind"] {
   return (ACTIONS[kind] as ActionDef).itemTargets !== undefined;
+}
+
+/**
+ * What a kind of condition points at, as the data of the conditions say: a resource of the map, an
+ * item of the backpack, a place of the gear the player picks, or nothing. Read from the table at each
+ * call, as `takesItem` reads the actions' table.
+ */
+export function conditionTarget(kind: Condition["kind"]): ConditionTarget {
+  return (CONDITIONS[kind] as ConditionDef).target;
 }
 
 /**

@@ -19,6 +19,10 @@ import type {
   TabCounter,
   TileFace,
 } from "../view/controls/react-button.js";
+import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
+import type { JoinedSwitchOption } from "../view/controls/react-joined-switch.js";
+import { ReactMoreMenu } from "../view/controls/react-more-menu.js";
+import type { MoreMenuItem } from "../view/controls/react-more-menu.js";
 import { ReactNumberField } from "../view/controls/react-number-field.js";
 import type { NumberRule } from "../view/controls/react-number-field.js";
 import { ReactPickCell } from "../view/controls/react-pick-cell.js";
@@ -257,7 +261,7 @@ function SwitchSample({ state, on }: { state: State; on: boolean }) {
   return (
     <Forced state={state}>
       <ReactSwitch
-        label="Opisy"
+        label="Objaśnienia"
         on={held}
         disabled={state === "disabled"}
         onClick={() => setHeld(!held)}
@@ -326,7 +330,7 @@ const PICK_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
 
 /**
  * A pick cell of the rule panel in each state, chosen or not (D-288, D-289), and with the description
- * the switch „Opisy” puts under its name or with none (D-486). Its action and its description are
+ * the switch „Objaśnienia” puts under its name or with none (D-486). Its action and its description are
  * made-up samples; the greyed state carries a reason of the panel, under the description where one
  * stands, and the icon greys with the cell while the description keeps its colour.
  */
@@ -748,14 +752,6 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     buttonSample("✕", { variant: "close" }, NOT_APPLYING.buttonLoading),
   ],
   [
-    "Pigułka łącznika wybrana",
-    buttonSample(
-      "wszystkie",
-      { variant: "combiner-pill", selected: true },
-      NOT_APPLYING.buttonLoading,
-    ),
-  ],
-  [
     "Pigułka filtra",
     buttonSample(
       "Walka",
@@ -854,6 +850,71 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
 ];
 
+/** The states the bracket's samples show: at rest, and under the pointer, which the page can hold. */
+const BRACKET_STATES: readonly (readonly [State, string])[] = [
+  ["default", "zwykły"],
+  ["hover", "pod kursorem"],
+];
+
+/** The made-up options of the switch of joined buttons in the bracket. */
+const BRACKET_PACE: readonly JoinedSwitchOption<number>[] = [
+  { value: 1, text: "1×" },
+  { value: 4, text: "4×" },
+  { value: 8, text: "8×" },
+];
+
+/** The made-up menu of „⋯” in the bracket: an action and a line of a warning. */
+const BRACKET_MENU: readonly MoreMenuItem[] = [
+  { kind: "action", key: "stop", text: "Zakończ", onPick: () => {} },
+  { kind: "line", key: "warning", text: "Ostrzeżenie.", warning: true },
+];
+
+/**
+ * The shared controls a bracket of a condition holds: on the bracket's background, in its frame, with
+ * the place's frame property `--place-control-border` set to that frame (D-40). Each control stands at
+ * rest and under the pointer, where it takes `highlight`, as the stylesheet draws it; the page holds
+ * no condition, so the bracket is made up.
+ */
+function BracketSample() {
+  const [held, setHeld] = useState(12);
+  const [pace, setPace] = useState(4);
+  return (
+    <div className="sample-bracket">
+      {BRACKET_STATES.map(([state, name]) => (
+        <div className="sample-bracket-row" key={state}>
+          <span className="sample-bracket-name">{name}</span>
+          <Forced state={state}>
+            <ReactButton text="Usuń" variant="small" />
+            <ReactButton text="Przycisk" />
+            <ReactPickCell
+              text="Zbierz"
+              icon="grab"
+              description={null}
+              chosen={false}
+              greyed={false}
+              reason={null}
+            />
+            <ReactMoreMenu items={BRACKET_MENU} />
+            <ReactJoinedSwitch
+              label="Tempo"
+              options={BRACKET_PACE}
+              value={pace}
+              onChoose={setPace}
+            />
+            <ReactNumberField
+              label="Pole liczby"
+              number={SAMPLE_NUMBER}
+              value={held}
+              rule={sampleNumberRule}
+              onCommit={setHeld}
+            />
+          </Forced>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function ControlsSection() {
   return (
     <Section title="Wspólne kontrolki w stanach">
@@ -879,6 +940,7 @@ export function ControlsSection() {
           </tbody>
         </table>
       </div>
+      <BracketSample />
     </Section>
   );
 }

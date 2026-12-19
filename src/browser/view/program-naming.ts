@@ -11,7 +11,7 @@ import {
   suggestedProgramName,
 } from "../sim/programs.js";
 import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
-import type { ShownProgram } from "./program-panel.js";
+import type { ShownProgram } from "./program-panel-parts.js";
 
 /** What the name field is open for: a rename of a saved program, or the save of the copy as a new one. */
 type NamePurpose =

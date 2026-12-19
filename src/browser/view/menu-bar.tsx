@@ -335,6 +335,33 @@ type MenuBarViewProps = {
   props: MenuBarProps;
 };
 
+/**
+ * Whether the bar's name, its items and „Konto” fit in one line of the bar as it stands. The items are
+ * measured by their links, whose widths do not change when the bar wraps, so the answer holds in both
+ * states of the bar.
+ */
+function fitsOnOneLine(bar: HTMLElement): boolean {
+  const name = bar.querySelector<HTMLElement>(".menu-bar-name");
+  const items = bar.querySelector<HTMLElement>(".menu-bar-items");
+  const account = bar.querySelector<HTMLElement>(".account-menu");
+  const view = bar.ownerDocument.defaultView;
+  if (name === null || items === null || account === null || view === null) {
+    return true;
+  }
+  const barGap = parseFloat(view.getComputedStyle(bar).columnGap) || 0;
+  const itemGap = parseFloat(view.getComputedStyle(items).columnGap) || 0;
+  const links = [...items.children];
+  const itemsWidth =
+    links.reduce((sum, link) => sum + link.getBoundingClientRect().width, 0) +
+    itemGap * Math.max(links.length - 1, 0);
+  const needed =
+    name.getBoundingClientRect().width +
+    itemsWidth +
+    account.getBoundingClientRect().width +
+    barGap * 2;
+  return needed <= bar.clientWidth;
+}
+
 /** The bar: the name, over the game the items and the menu „Konto”. */
 function MenuBarView({
   client,
@@ -343,16 +370,38 @@ function MenuBarView({
   props,
 }: MenuBarViewProps) {
   const { account, screen, returnEntry } = props;
+  const bar = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  // Measures the bar after each draw, since the items and the name change with the props, and again
+  // whenever the bar changes its size. The state changes only when the answer does.
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (element === null) return;
+    const measure = (): void => {
+      setStacked(!fitsOnOneLine(element));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [props]);
   if (account === null) {
     return (
-      <div className="menu-bar">
+      <div className="menu-bar" ref={bar}>
         <span className="menu-bar-name">{ABOUT.name}</span>
       </div>
     );
   }
   const marked = screen === null ? null : markedMenuItem(screen);
   return (
-    <nav className="menu-bar" aria-label="Nawigacja">
+    <nav
+      className={stacked ? "menu-bar menu-bar-stacked" : "menu-bar"}
+      ref={bar}
+      aria-label="Nawigacja"
+    >
       <span className="menu-bar-name">{ABOUT.name}</span>
       <div className="menu-bar-items">
         {ITEMS.map(({ item, text, address }) => (

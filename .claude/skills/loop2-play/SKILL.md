@@ -446,10 +446,11 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
    `browser_run_code_unsafe` the same function with the document pasted in as `saved`.
 5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”;
    click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
-   open the window of that rule, which opens under its row and leaves the tabs as they were. Click
-   the value of the field „Czynność”: its pick holds the cells „Uderz”, „Kopnij”, „Odskocz” and
-   „Obchód”. A strike names its weapon as a target in the field „Cel czynności”, and a rule that
-   strikes with the stick reads „Uderz — Patyk”.
+   open the editing of that rule, which takes the place of the list and leaves the tabs as they were.
+   Click the row of the action under „Co robi”: its first step, „1 Czynność”, shows the names of the
+   six groups of actions over the cells of the group the rule's action stands in. Click „Żywność i walka”
+   for the cells „Uderz”, „Kopnij” and „Odskocz”, and „Zbieranie” for „Obchód”. A strike names its weapon
+   as a target in step „2”, and a rule that strikes with the stick reads „Uderz — Patyk”.
 
 The page saves too, so send the document before the page does anything else to the save, and reload
 at once. A document the game refuses to load shows „Zapis był uszkodzony i nie dał się wczytać.” and

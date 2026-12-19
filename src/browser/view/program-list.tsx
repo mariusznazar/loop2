@@ -27,7 +27,7 @@ import {
   ReactFormWarning,
   ReactTextField,
 } from "./controls/react-text-field.js";
-import { NAME_MESSAGES } from "./program-panel.js";
+import { NAME_MESSAGES } from "./program-head.js";
 import type { PullLine } from "./previous-save-lines.js";
 import { screenAddress } from "./screen-address.js";
 

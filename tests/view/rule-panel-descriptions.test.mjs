@@ -1,9 +1,11 @@
-// The switch „Opisy” of the window of a rule and of a rule group (D-486) on jsdom through
-// tests/view/page-document.mjs (D-264): where it stands, what it says of its state, which cells of a
-// pick show the description of their data under their name while it is on, and that turning it changes
-// no rule. The look, the layout of a cell and the touch of the phone layout are the browser check's
+// The switch „Objaśnienia” of the header of the program (D-486) on jsdom through
+// tests/view/page-document.mjs (D-264): that it stands in the header of the screen of a map run and of
+// Programy and in no editing of a rule, what it says of its state, which cells of a pick show the
+// description of their data under their name while it is on, and that turning it changes no rule. The
+// header is the program panel as the game view builds it; the editings are the rule panel drawn over the
+// same setting. The look, the layout of a cell and the touch of the phone layout are the browser check's
 // (D-88).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -12,11 +14,23 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
+import {
+  createCharacter,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
 import { openDescriptionsSetting } from "../../dist/browser/view/descriptions-setting.js";
+import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { RulePanelView } from "../../dist/browser/view/rule-panel.js";
-import { newKnowingGame } from "../sim/understanding-fixture.mjs";
+import { programFromRules } from "../sim/program-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
+const SWITCH = "Objaśnienia";
+const REAL_MS = 1760000000000;
 
 /** A program of one group „Grupa” holding the one rule given, numbered 1. */
 function programOf(condition, action) {
@@ -46,7 +60,7 @@ function mapStorage() {
 }
 
 /**
- * Windows of the rule panel drawn on the page, each open on its own `open` over `program`, all with
+ * Editings of the rule panel drawn on the page, each open on its own `open` over `program`, all with
  * `descriptions` where it is given, with what they hand the page kept in `calls`.
  */
 async function mountWindows({ root }, program, opens, descriptions) {
@@ -76,33 +90,110 @@ async function mountWindows({ root }, program, opens, descriptions) {
   return { windows, calls };
 }
 
-/** The switch „Opisy” of a window, or none. */
-const switchOf = (element) =>
-  [...element.querySelectorAll(".rule-panel-top button")].find(
-    (button) => button.textContent === "Opisy",
-  ) ?? null;
+/**
+ * The program panels of the screen of a map run and of Programy, built as the game view builds them
+ * over `descriptions`, each over a game whose program holds „Zawsze → Eksploruj”, with the calls their
+ * controls receive kept in `calls`.
+ */
+async function mountPanels({ root }, descriptions) {
+  const calls = [];
+  const controls = {
+    editCopy: () => calls.push(["editCopy"]),
+    editProgram: () => calls.push(["editProgram"]),
+    createProgram: () => calls.push(["createProgram"]),
+    renameProgram: () => calls.push(["renameProgram"]),
+    deleteProgram: () => calls.push(["deleteProgram"]),
+    saveCopy: () => calls.push(["saveCopy"]),
+    saveCopyAsNew: () => calls.push(["saveCopyAsNew"]),
+    discardCopy: () => calls.push(["discardCopy"]),
+    switchProgram: () => calls.push(["switchProgram"]),
+    descriptions,
+  };
+  const idle = createCharacter(
+    setProgram(
+      withEdgeSolved(newKnowingGame()),
+      programFromRules({ condition: ALWAYS, action: { kind: "explore" } }),
+    ).state,
+    "Ala",
+  ).state;
+  const running = send(
+    idle,
+    { mapId: "forest", characterId: 1, programId: 1 },
+    REAL_MS,
+  ).state;
+  const panels = {};
+  for (const [mode, state] of [
+    ["run", running],
+    ["programs", idle],
+  ]) {
+    const panel = createProgramPanel(controls, mode);
+    root.append(panel.element);
+    await inAct(() => panel.update(state, []));
+    panels[mode] = panel.element;
+  }
+  return { panels, calls };
+}
 
-/** Each cell of the open pick of a window, as its name and the description under it, or null. */
+/** The switches „Objaśnienia” a program panel draws outside the editings of its rules. */
+const headerSwitchesOf = (element) =>
+  [...element.querySelectorAll("button")].filter(
+    (button) =>
+      button.textContent === SWITCH && button.closest(".rule-panel") === null,
+  );
+
+/** The texts of the buttons in the bar at the top of an editing. */
+const topOf = (element) =>
+  [...element.querySelectorAll(".rule-panel-top button")].map(
+    (button) => button.textContent,
+  );
+
+/** Each cell of the open pick of an editing, as its name and the description under it, or null. */
 const cellsOf = (element) =>
   [...element.querySelectorAll(".pick-cell")].map((cell) => [
     cell.querySelector(".pick-cell-name").textContent,
     cell.querySelector(".pick-cell-description")?.textContent ?? null,
   ]);
 
-/** The description of the cell named `name` in a window. */
+/** The button of the group `name` of the pick open in `element`, which is no cell. */
+const pillOf = (element, name) =>
+  [...element.querySelectorAll("button")].find(
+    (button) => !button.matches(".pick-cell") && button.textContent === name,
+  );
+
+/** The pick of the target of a condition in an editing. */
+const conditionTargetsOf = (element) =>
+  element.querySelector('.rule-panel-pick[aria-label="Cel warunku"]');
+
+/** The description of the cell named `name` in an editing. */
 const descriptionOf = (element, name) =>
   cellsOf(element).find(([cellName]) => cellName === name)?.[1];
 
-// Breaks: a window with no switch, a switch after „✕” or outside the heading, and a setting that starts
-// off, so the cells of a new player show no description.
-test("the window of a rule and of a rule group hold the switch „Opisy” before „✕”, pressed while the setting is on", async () => {
-  // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+// Breaks: a header with no switch on one of the two screens, a second switch on one screen, a switch
+// that stands under the list of rules and not in the header over it, one that still stands in an editing
+// of a rule, and a setting that starts off, so the cells of a new player show no description.
+test("the header of the program holds the switch „Objaśnienia” on the screen of a map run and on Programy, over the rules and pressed while the setting is on, and no window of a rule holds one", async () => {
+  // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
   await withPage(async (page) => {
     const setting = openDescriptionsSetting(mapStorage());
-    const program = programOf(ALWAYS, { kind: "explore" });
+    const { panels } = await mountPanels(page, setting);
+    for (const mode of ["run", "programs"]) {
+      const switches = headerSwitchesOf(panels[mode]);
+      assert.equal(switches.length, 1, `one switch stands on ${mode}`);
+      assert.equal(switches[0].getAttribute("aria-pressed"), "true");
+      const firstOfList = panels[mode].querySelector(
+        ".rule-list-header, .rule-list-row",
+      );
+      assert.ok(firstOfList, "precondition: the list of rules stands");
+      assert.ok(
+        switches[0].compareDocumentPosition(firstOfList) &
+          page.root.ownerDocument.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+        `the switch of ${mode} stands before the list of rules`,
+      );
+    }
+
     const { windows } = await mountWindows(
       page,
-      program,
+      programOf(ALWAYS, { kind: "explore" }),
       [
         { groupId: 1, ruleId: 1 },
         { groupId: 1, ruleId: null },
@@ -110,12 +201,15 @@ test("the window of a rule and of a rule group hold the switch „Opisy” befor
       setting,
     );
     for (const element of windows) {
-      const top = [...element.querySelectorAll(".rule-panel-top button")];
-      assert.deepEqual(
-        top.map((button) => button.textContent),
-        ["Opisy", "✕"],
+      assert.deepEqual(topOf(element), ["← Program"]);
+      assert.equal(headerSwitchesOf(element).length, 0);
+      assert.equal(
+        [...element.querySelectorAll("button")].some(
+          (button) => button.textContent === SWITCH,
+        ),
+        false,
+        "no switch anywhere in an editing",
       );
-      assert.equal(switchOf(element).getAttribute("aria-pressed"), "true");
     }
   });
 });
@@ -124,7 +218,7 @@ test("the window of a rule and of a rule group hold the switch „Opisy” befor
 // no description, or another thing's, while the switch is on; and a description given to a place of the
 // gear, whose data hold none.
 test("while the switch is on, each cell of the pick of a condition, an action and an item shows under its name the description of its data", async () => {
-  // decision: D-486 "While it is on, each cell of the pick of an action, a condition and an item, an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, the cells show no description."
+  // decision: D-486 "While it is on, the legend of the colours of the rules stands over the list of rules of the program of the screen of a map run, going and coming back with that list, so that it does not stand while the editing of a rule or a rule group takes the place of the list (D-288), and each cell of the pick of an action, a condition and an item in the editing of a rule or a rule group (D-288), an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, neither the legend nor a description stands, and the notes under the targets of an action (D-306) stand either way."
   await withPage(async (page) => {
     const setting = openDescriptionsSetting(mapStorage());
     const conditions = await mountWindows(
@@ -138,6 +232,7 @@ test("while the switch is on, each cell of the pick of a condition, an action an
       descriptionOf(conditionWindow, "Zawsze"),
       CONDITIONS.always.description,
     );
+    await press(pillOf(conditionWindow, "Plecak"));
     assert.equal(
       descriptionOf(conditionWindow, "Zapas poniżej"),
       CONDITIONS.itemBelow.description,
@@ -205,21 +300,25 @@ test("while the switch is on, each cell of the pick of a condition, an action an
       [{ groupId: 1, ruleId: 1, field: "conditionTarget" }],
       setting,
     );
+    const placeCells = cellsOf(conditionTargetsOf(places.windows[0]));
+    assert.ok(placeCells.length > 0, "precondition: the places stand");
     assert.deepEqual(
-      cellsOf(places.windows[0]).map(([, description]) => description),
-      cellsOf(places.windows[0]).map(() => null),
+      placeCells.map(([, description]) => description),
+      placeCells.map(() => null),
     );
   });
 });
 
-// Breaks: a switch that changes the rule or moves the window to another field, a switch of one window
-// that the other does not follow, and a change that the browser does not keep for the next page.
-test("turning the switch off takes the descriptions out of the cells of every window, changes no rule, and is kept for the next page", async () => {
-  // decision: D-486 "While it is on, each cell of the pick of an action, a condition and an item, an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, the cells show no description."
+// Breaks: a switch that changes the rule or moves an editing to another field, a switch of one screen
+// that the other screen and the editings do not follow, and a change that the browser does not keep for
+// the next page.
+test("turning the switch off in the header takes the descriptions out of the cells of every editing and moves the other header with it, changes no rule, and is kept for the next page", async () => {
+  // decision: D-486 "While it is on, the legend of the colours of the rules stands over the list of rules of the program of the screen of a map run, going and coming back with that list, so that it does not stand while the editing of a rule or a rule group takes the place of the list (D-288), and each cell of the pick of an action, a condition and an item in the editing of a rule or a rule group (D-288), an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, neither the legend nor a description stands, and the notes under the targets of an action (D-306) stand either way."
   // decision: D-486 "The switch works alike in the computer layout and in the phone layout, so that the player reads a description before a pick, with no pointer over a cell and with no change of the rule."
   await withPage(async (page) => {
     const storage = mapStorage();
     const setting = openDescriptionsSetting(storage);
+    const { panels, calls: panelCalls } = await mountPanels(page, setting);
     const { windows, calls } = await mountWindows(
       page,
       programOf(ALWAYS, { kind: "explore" }),
@@ -229,44 +328,61 @@ test("turning the switch off takes the descriptions out of the cells of every wi
       ],
       setting,
     );
-    const [ruleWindow, groupWindow] = windows;
+    const [ruleWindow] = windows;
     const labels = (element) =>
       [...element.querySelectorAll(".rule-panel-field .rule-panel-pick")].map(
         (pick) => pick.getAttribute("aria-label"),
       );
     const openBefore = labels(ruleWindow);
-    await inAct(() => switchOf(ruleWindow).click());
-    for (const element of windows) {
-      assert.equal(switchOf(element).getAttribute("aria-pressed"), "false");
+    assert.ok(openBefore.length > 0, "precondition: a field stands open");
+    const [onRun] = headerSwitchesOf(panels.run);
+    const [onPrograms] = headerSwitchesOf(panels.programs);
+
+    await inAct(() => onRun.click());
+    for (const mode of ["run", "programs"])
+      assert.equal(
+        headerSwitchesOf(panels[mode])[0].getAttribute("aria-pressed"),
+        "false",
+        `the header of ${mode} follows`,
+      );
+    for (const element of windows)
       assert.ok(
         cellsOf(element).every(([, description]) => description === null),
         "no cell is described",
       );
-    }
     assert.deepEqual(labels(ruleWindow), openBefore, "the same field is open");
-    assert.deepEqual(calls, [], "no rule changed and no window closed");
+    assert.deepEqual(calls, [], "no rule changed and no editing closed");
+    assert.deepEqual(panelCalls, [], "no program changed");
     assert.equal(openDescriptionsSetting(storage).on(), false);
 
-    await inAct(() => switchOf(groupWindow).click());
+    await inAct(() => onPrograms.click());
     assert.equal(
       descriptionOf(ruleWindow, "Eksploruj"),
       ACTIONS.explore.description,
     );
+    assert.equal(
+      headerSwitchesOf(panels.run)[0].getAttribute("aria-pressed"),
+      "true",
+    );
     assert.equal(openDescriptionsSetting(storage).on(), true);
     assert.deepEqual(calls, []);
+    assert.deepEqual(panelCalls, []);
   });
 });
 
-// Breaks: a window that draws a switch it cannot keep, where the page gives it no setting.
-test("a window given no setting draws no switch and no description", async () => {
+// Breaks: a header that draws a switch it cannot keep, where the page gives its panel no setting, and
+// an editing that shows descriptions with no setting.
+test("a program panel given no setting draws no switch, and an editing given none shows no description", async () => {
   await withPage(async (page) => {
+    const { panels } = await mountPanels(page, undefined);
+    for (const mode of ["run", "programs"])
+      assert.equal(headerSwitchesOf(panels[mode]).length, 0);
     const { windows } = await mountWindows(
       page,
       programOf(ALWAYS, { kind: "explore" }),
       [{ groupId: 1, ruleId: 1, field: "action" }],
       undefined,
     );
-    assert.equal(switchOf(windows[0]), null);
     assert.ok(
       cellsOf(windows[0]).every(([, description]) => description === null),
     );

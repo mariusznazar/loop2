@@ -33,7 +33,8 @@ import {
   ReactMoreMenuBlock,
 } from "../../dist/browser/view/controls/react-more-menu.js";
 import { ReactTabBar } from "../../dist/browser/view/controls/react-tab-bar.js";
-import { RuleWindowTop } from "../../dist/browser/view/rule-window.js";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import { ProgramsHead } from "../../dist/browser/view/program-head.js";
 import { readNumberField } from "../../dist/browser/view/program-editor.js";
 import { readTripCount } from "../../dist/browser/view/trip-editor.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -1021,7 +1022,7 @@ test("the health cell is a button of the kind of a cell of the body row, framed 
     ]) {
       assert.equal(
         lastDeclared(document, element, "border-color", "border"),
-        "var(--frame-width) solid var(--control-border)",
+        "var(--place-control-border, var(--control-border))",
         `${place}: frame`,
       );
     }
@@ -1248,7 +1249,7 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
     );
     assert.equal(
       lastDeclared(document, withIcon, "border-color", "border"),
-      "var(--frame-width) solid var(--control-border)",
+      "var(--place-control-border, var(--control-border))",
     );
     assert.equal(lastDeclared(document, withIcon, "aspect-ratio"), "1 / 1");
 
@@ -1289,7 +1290,7 @@ test("the stylesheets draw a tile square with its icon in text-strong and its pa
     );
     assert.equal(
       lastDeclared(document, locked, "border-color", "border"),
-      "var(--frame-width) solid var(--control-border)",
+      "var(--place-control-border, var(--control-border))",
     );
   });
 });
@@ -1320,7 +1321,7 @@ test("the stylesheets draw a dashed button with a dashed frame in control-border
     });
     const atRest = {
       borderStyle: "dashed",
-      border: "var(--frame-width) solid var(--control-border)",
+      border: "var(--place-control-border, var(--control-border))",
       colour: "var(--text)",
       justify: "center",
       align: "center",
@@ -1437,7 +1438,7 @@ function lookOf(document, element, medias) {
 }
 
 /** The frame the base rule of the shared controls gives, as its shorthand is read. */
-const BASE_FRAME = "var(--frame-width) solid var(--control-border)";
+const BASE_FRAME = "var(--place-control-border, var(--control-border))";
 
 /**
  * A page with the game's stylesheets, `:hover` and `:active` written as the classes `is-hovered` and
@@ -1730,17 +1731,6 @@ const VARIANT_CASES = [
     phone: "var(--touch-target-min)",
   },
   {
-    variant: "combiner-pill",
-    computer: {
-      height: "0px",
-      block: "var(--pill-padding-block) var(--pill-padding-inline)",
-      side: "var(--pill-padding-block) var(--pill-padding-inline)",
-      font: "var(--font-size-pill)",
-      radius: "1lh",
-    },
-    phone: "var(--touch-target-min)",
-  },
-  {
     variant: "filter-pill",
     computer: {
       height: "0px",
@@ -1806,14 +1796,11 @@ test("the close variant has no frame, and a pill takes the corners of a button i
   await withStyledPage(async ({ document, button }) => {
     const close = await button({ text: "✕", variant: "close" });
     assert.equal(resolved(document, close, ["border-width"]), "0px");
-    for (const variant of ["combiner-pill", "filter-pill"]) {
-      const pill = await button({ text: "wszystkie", variant });
-      assert.equal(
-        sizeOf(document, pill, [PHONE]).radius,
-        "var(--radius-control)",
-        variant,
-      );
-    }
+    const pill = await button({ text: "Walka", variant: "filter-pill" });
+    assert.equal(
+      sizeOf(document, pill, [PHONE]).radius,
+      "var(--radius-control)",
+    );
   });
 });
 
@@ -2220,6 +2207,69 @@ test("a pick cell reads the fill its place gives and is see-through where the pl
   });
 });
 
+// Breaks: a shared control whose frame reads `control-border` alone, so a place cannot set the frame of
+// the controls it holds, or a frame that drops the fallback, so a control no place sets has no frame.
+// The place's property is `--place-control-border`, read with `--control-border` as its fallback.
+const PLACE_FRAME = "var(--place-control-border, var(--control-border))";
+
+test("the frame of a shared control reads the frame its place gives and falls back to control-border where no place gives one", async () => {
+  // decision: D-40 "The frame of a bracket means, within a bracket, what `control-border` means elsewhere, that something can be clicked or typed into: what would stand in `control-border` outside a bracket stands in it inside one"
+  await withStyledPage(async ({ document, button }) => {
+    const plain = await button({ text: PICK_TEXT });
+    const small = await button({ text: PICK_TEXT, variant: "small" });
+    const cell = drawnElement(
+      await drawn(document, createElement(ReactPickCell, { text: PICK_TEXT })),
+    );
+    const more = await drawn(
+      document,
+      createElement(ReactMoreMenu, { items: moreItems([]) }),
+    );
+    const joined = await drawn(
+      document,
+      createElement(ReactJoinedSwitch, {
+        label: "Tempo",
+        options: PACE_OPTIONS,
+        value: 4,
+        onChoose: () => {},
+      }),
+    );
+    const field = await drawn(
+      document,
+      createElement(ReactNumberField, {
+        label: "Liczba",
+        number: RANGE,
+        rule: RANGE_RULE,
+        value: 5,
+        onCommit: () => {},
+      }),
+    );
+    const frameOf = (element) =>
+      resolved(document, element, ["border-color", "border"]);
+    for (const [place, element] of [
+      ["the plain button", plain],
+      ["the small button", small],
+      ["the pick cell", cell],
+      ["the button ⋯", more.container.querySelector(".more-menu .button")],
+      ["the number field", field.container.querySelector("input")],
+      [
+        "a button of the switch of joined buttons",
+        joined.container.querySelector(".joined-switch > .button.pace"),
+      ],
+    ]) {
+      assert.equal(frameOf(element), PLACE_FRAME, place);
+    }
+    assert.equal(
+      frameOf(
+        joined.container.querySelector(
+          ".joined-switch > .button.pace.selected",
+        ),
+      ),
+      "var(--place-control-border, var(--control-border))",
+      "the button in force",
+    );
+  });
+});
+
 test("a greyed pick cell is aria-disabled, not disabled, and shows its reason inside it", async () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   await withPage(async ({ document }) => {
@@ -2330,7 +2380,7 @@ const PICK_DESCRIPTION = "W walce kopie stworzenie, bez żadnej broni.";
 // Breaks: a description that stands before the name or after the reason, one read into the name of the
 // button, and a cell that names a description it does not draw.
 test("a pick cell with a description draws it under its name and before the reason, as the button's description and outside its name", async () => {
-  // decision: D-486 "While it is on, each cell of the pick of an action, a condition and an item, an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, the cells show no description."
+  // decision: D-486 "While it is on, the legend of the colours of the rules stands over the list of rules of the program of the screen of a map run, going and coming back with that list, so that it does not stand while the editing of a rule or a rule group takes the place of the list (D-288), and each cell of the pick of an action, a condition and an item in the editing of a rule or a rule group (D-288), an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, neither the legend nor a description stands, and the notes under the targets of an action (D-306) stand either way."
   await withPage(async ({ document }) => {
     const cell = drawnElement(
       await drawn(
@@ -2359,6 +2409,48 @@ test("a pick cell with a description draws it under its name and before the reas
     const id = description.getAttribute("id");
     assert.ok(id !== null && id !== "", "the description has an id");
     assert.equal(cell.getAttribute("aria-describedby"), id);
+  });
+});
+
+// Breaks: a note that stands before the description or after the reason, that is part of the button's
+// name, or that is drawn empty where the cell has none.
+test("a pick cell with a note draws it after the description and before the reason, outside its name, and none where it has none", async () => {
+  await withPage(async ({ document }) => {
+    const cell = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactPickCell, {
+          text: PICK_TEXT,
+          description: PICK_DESCRIPTION,
+          note: "3 w plecaku",
+          greyed: true,
+          reason: PICK_REASON,
+        }),
+      ),
+    );
+    assert.deepEqual(
+      [...cell.children].map((child) => child.getAttribute("class")),
+      [
+        "pick-cell-name",
+        "pick-cell-description",
+        "pick-cell-note",
+        "pick-cell-reason",
+      ],
+    );
+    assert.equal(
+      cell.querySelector(".pick-cell-note").textContent,
+      "3 w plecaku",
+    );
+    for (const note of [undefined, null]) {
+      const plain = drawnElement(
+        await drawn(
+          document,
+          createElement(ReactPickCell, { text: PICK_TEXT, note }),
+        ),
+      );
+      assert.equal(plain.querySelector(".pick-cell-note"), null);
+      assert.equal(plain.textContent, PICK_TEXT);
+    }
   });
 });
 
@@ -3362,7 +3454,7 @@ test("the place of the stack takes no height in the stylesheets, so the stack mo
 // Breaks: a hint on a background of a hue of its own, or its text left in `text-secondary`, or its frame
 // in a role other than `accent`, which is what leads the eye to a block that lies over the screen.
 test("a hint is drawn on the background panel with its text in text and its frame in accent", async () => {
-  // decision: D-40 "A block over the screen, a hint (D-482) or a rule's or group's window (D-288) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
+  // decision: D-40 "A block over the screen, a hint (D-482) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   const ReactHints = await hintFrame();
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
@@ -3624,7 +3716,7 @@ test("in the phone layout a collapser with its own touch field takes touches ove
 
 // --- the switch of a setting (D-501) -----------------------------------------------------------
 
-const SWITCH_LABEL = "Opisy";
+const SWITCH_LABEL = "Objaśnienia";
 
 const settingSwitch = (props = {}) =>
   createElement(ReactSwitch, { label: SWITCH_LABEL, on: false, ...props });
@@ -3632,7 +3724,7 @@ const settingSwitch = (props = {}) =>
 // Breaks: a switch drawn as a button selected in its group, one that says nothing of its state, one
 // whose text holds more than its label, or a track a reader of the screen hears.
 test("a switch of a setting is a button with aria-pressed saying its state, its text the label alone, with a track and a knob hidden from the reader", async () => {
-  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486)"
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486)"
   await withPage(async ({ document }) => {
     for (const on of [false, true]) {
       const button = drawnElement(await drawn(document, settingSwitch({ on })));
@@ -3671,30 +3763,28 @@ test("a click on a switch of a setting reaches the screen's handler, and a disab
   });
 });
 
-// Breaks: a switch of the window of a rule that is still the button selected in its group, or one
-// that does not turn the setting.
+// Breaks: a switch of the header of the program that is the button selected in its group, one that
+// does not say the state of the setting, or one that does not turn the setting.
 for (const described of [true, false]) {
-  test(`the window of a rule holds „Opisy” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
-    // decision: D-486 "The window of a rule and the window of a rule group hold the switch „Opisy”, one setting for both windows, which is on by default and which the browser remembers across reloads of the page."
+  test(`the header of the program holds „Objaśnienia” as the switch of a setting, ${described ? "on" : "off"}, and a click turns the setting ${described ? "off" : "on"}`, async () => {
+    // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486)"
     await withPage(async ({ document }) => {
       const set = [];
       const drawing = await drawn(
         document,
-        createElement(RuleWindowTop, {
-          headingId: "heading",
-          heading: "Reguła 1.1",
+        createElement(ProgramsHead, {
+          state: createCharacter(newGame(), "Ala").state,
+          shown: { kind: "saved", programId: 1 },
           descriptions: {
             on: () => described,
             set: (value) => set.push(value),
             subscribe: () => () => {},
           },
-          described,
-          onClose: () => {},
         }),
       );
       const button = drawing.container.querySelector(".setting-switch");
-      assert.ok(button, "the window holds the switch of a setting");
-      assert.equal(button.textContent, "Opisy");
+      assert.ok(button, "the header holds the switch of a setting");
+      assert.equal(button.textContent, SWITCH_LABEL);
       assert.equal(button.getAttribute("aria-pressed"), String(described));
       await press(button);
       assert.deepEqual(set, [!described]);
@@ -4508,7 +4598,7 @@ const PACE_OPTIONS = [
 ];
 
 test("the switch of joined buttons is one group named for its reader, of buttons of the variant pace, the one in force selected alone", async () => {
-  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
   await withPage(async ({ document }) => {
     const group = drawnElement(
       await drawn(
@@ -4607,7 +4697,7 @@ test("a locked switch locks each of its buttons with its text kept, and a click 
 // --- the badge of an item (D-501) --------------------------------------------------------------
 
 test("the badge of an item is a span with no button and no stop of the keyboard, holding its icon as a mask hidden from a reader and the text the screen gives", async () => {
-  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Opisy” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
+  // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
   await withPage(async ({ document }) => {
     const badge = drawnElement(
       await drawn(
@@ -4817,6 +4907,49 @@ test("a click on ⋯ opens the menu, which holds its actions as buttons and its 
       "the warning line stands in warning and holds no button",
     );
     assert.equal(block.children[2].getAttribute("class"), "button destructive");
+  });
+});
+
+// Breaks: a name the screen gives left unused, so every „⋯” of a list is read as „Więcej”; an action given
+// `disabled` that stays on, so a click on it picks.
+test("the button ⋯ takes the name the screen gives it, and an action given disabled stands off in the open menu and picks nothing", async () => {
+  // decision: D-501 "The button „⋯” opens its menu on a click and from the keyboard, and closes it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu."
+  await withPage(async ({ document }) => {
+    const picks = [];
+    const items = [
+      {
+        kind: "action",
+        key: "up",
+        text: "Przesuń w górę",
+        disabled: true,
+        onPick: () => picks.push("up"),
+      },
+      {
+        kind: "action",
+        key: "down",
+        text: "Przesuń w dół",
+        onPick: () => picks.push("down"),
+      },
+    ];
+    const { container } = await drawn(
+      document,
+      createElement(ReactMoreMenu, {
+        items,
+        label: "Działania warunku: Zawsze",
+      }),
+    );
+    assert.equal(
+      moreButtonOf(container).getAttribute("aria-label"),
+      "Działania warunku: Zawsze",
+    );
+    await press(moreButtonOf(container));
+    const [up, down] = [...moreBlockOf(container).querySelectorAll("button")];
+    assert.deepEqual([up.disabled, down.disabled], [true, false]);
+    await press(up);
+    assert.deepEqual(picks, [], "a disabled action picks nothing");
+    assert.ok(moreBlockOf(container), "and leaves the menu open");
+    await press(down);
+    assert.deepEqual(picks, ["down"]);
   });
 });
 

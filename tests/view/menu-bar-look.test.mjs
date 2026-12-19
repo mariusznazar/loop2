@@ -39,48 +39,53 @@ async function drawnBar({ root, document }) {
   return root.querySelector(".menu-bar");
 }
 
-/** Where the rules place the bar and its three parts under `media`. */
-function placesUnder(bar, media) {
+/** What the rules say of the bar's wrapping and of the order of its parts under `media`. */
+function wrapUnder(bar, media) {
   const part = (selector) => bar.querySelector(selector);
   return {
     display: declared(bar, "display", media),
-    areas: declared(bar, "grid-template-areas", media),
-    columns: declared(bar, "grid-template-columns", media),
-    name: declared(part(".menu-bar-name"), "grid-area", media),
-    items: declared(part(".menu-bar-items"), "grid-area", media),
-    account: declared(part(".account-menu"), "grid-area", media),
+    wrap: declared(bar, "flex-wrap", media),
+    accountOrder: declared(part(".account-menu"), "order", media),
+    itemsOrder: declared(part(".menu-bar-items"), "order", media),
+    itemsBasis: declared(part(".menu-bar-items"), "flex-basis", media),
   };
 }
 
-// Catches „Konto” left to wrap after the items in the phone layout, where at a page area 360 px wide it
-// breaks onto a line of its own under them: in the phone layout the name and „Konto” share the first
-// line of the bar, „Konto” at its right edge, and the items stand under the two, across the whole bar.
-// Catches also a rule of the phone layout that reaches the computer layout, whose one line stays as it
-// was: the name, the items and „Konto” at the right edge.
-test("in the phone layout the bar puts the name and „Konto” on its first line and the items under them, and the computer layout keeps its one line", async () => {
+// Catches a rule of the phone layout that reaches the computer layout, whose one line stays as it was
+// (the name, the items and „Konto” at the right edge); a phone layout that wraps or reorders the bar
+// where its name, items and „Konto” fit in one line; and, where they do not and the page marks the bar
+// `menu-bar-stacked`, „Konto” left to wrap after the items instead of standing on the first line with
+// the name, at its right edge, with the items under the two across the whole bar. Whether they fit is
+// measured by the bar (menu-bar.tsx) in a real layout, which jsdom has none of: the walk's (D-88).
+test("the bar keeps one line wherever its parts fit, and the stacked form puts „Konto” on the line of the name with the items under them", async () => {
   // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”"
   await withPage(async (page) => {
     const bar = await drawnBar(page);
-    assert.deepEqual(placesUnder(bar, null), {
-      display: "flex",
-      areas: null,
-      columns: null,
-      name: null,
-      items: null,
-      account: null,
-    });
+    const none = { wrap: null, accountOrder: null, itemsOrder: null };
+    const one = { display: "flex", ...none, itemsBasis: null };
+    assert.deepEqual(wrapUnder(bar, null), one);
     assert.equal(
       declared(bar.querySelector(".account-menu"), "margin-left"),
       "auto",
       "„Konto” at the right edge of the computer layout's line",
     );
-    assert.deepEqual(placesUnder(bar, PHONE), {
-      display: "grid",
-      areas: '"name account" "items items"',
-      columns: "minmax(0, 1fr) auto",
-      name: "name",
-      items: "items",
-      account: "account",
+    assert.deepEqual(
+      wrapUnder(bar, PHONE),
+      one,
+      "unstacked, the phone layout keeps the one line",
+    );
+    bar.classList.add("menu-bar-stacked");
+    assert.deepEqual(
+      wrapUnder(bar, null),
+      one,
+      "no stacking outside the phone layout",
+    );
+    assert.deepEqual(wrapUnder(bar, PHONE), {
+      display: "flex",
+      wrap: "wrap",
+      accountOrder: "1",
+      itemsOrder: "2",
+      itemsBasis: "100%",
     });
   });
 });

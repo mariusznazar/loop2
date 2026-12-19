@@ -21,7 +21,7 @@ function withoutDescription(catalog) {
 }
 
 // Catches a thing added to the data with no description, or with one of spaces alone, which the
-// screen Wiedza and the pick of the window of a rule would show as an empty line.
+// screen Wiedza and the pick of the editing of a rule would show as an empty line.
 test("every action, item, resource, creature and condition and the campfire hold a description that is not empty after trimming", () => {
   // decision: D-487 "Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds."
   const catalogs = {

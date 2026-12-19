@@ -921,7 +921,7 @@ test("„Cofnij” stands beside „Kup” at every branch, inactive with no ran
 // it, and a disabled „Kup” that keeps the accent.
 test("„Kup” of a branch is the action of its section, in accent with no fill, „Cofnij” beside it is a plain button, and a disabled „Kup” takes no accent", async () => {
   // decision: D-199 "„Kup” is the action of its section (D-274)."
-  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ dodaj grupę” of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
+  // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   // decision: D-274 "A disabled main button or action of a section takes no `accent` and looks as every disabled button does (D-44), and the frame of an action of a section is a frame at its text (D-279)."
   await withPage(async (page) => {
     // 100 practice is level 4: Wprawny krok can be bought again and taken back, the tier of Zwiad is

@@ -282,9 +282,11 @@ header .failure-line {
  * src/browser/sim/data/scene.ts), so 304 px must stay. The card of the scene then holds 360 - 2 × 8 (the
  * page) - 2 × (12 + 1) (the card, of a dense place, and its frame) = 318 px; the place of the scene takes
  * the card's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The
- * menu bar puts its name and „Konto” on its first line, „Konto” at its right edge, and its items under the
- * two, across the whole bar, wrapping onto as many lines as the width needs: wrapped after the items, as the
- * computer layout's one line holds them, „Konto” broke onto a line of its own at a page area 360 px wide.
+ * menu bar stands in one line where its name, its items and „Konto” fit in it, as the computer layout's
+ * does. Where they do not, the page marks it `menu-bar-stacked` (menu-bar.tsx measures it): the bar then
+ * wraps, and „Konto” sits on the first line with the name, at its right edge, while the items take the line
+ * under them, across the whole bar (D-396). The grid this replaced kept a second row even for the name
+ * alone, which made the bar of the waiting screens 4 px higher than before.
  */
 @media (width < 1280px) {
   body {
@@ -296,24 +298,20 @@ header .failure-line {
   }
 
   .menu-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "name account"
-      "items items";
-    gap: var(--space-xs) var(--space-l);
+    row-gap: var(--space-xs);
   }
 
-  .menu-bar-name {
-    grid-area: name;
+  .menu-bar.menu-bar-stacked {
+    flex-wrap: wrap;
   }
 
-  .menu-bar-items {
-    grid-area: items;
+  .menu-bar.menu-bar-stacked .account-menu {
+    order: 1;
   }
 
-  .account-menu {
-    grid-area: account;
+  .menu-bar.menu-bar-stacked .menu-bar-items {
+    order: 2;
+    flex-basis: 100%;
   }
 }
 
@@ -403,8 +401,10 @@ header .failure-line {
 
 /*
  * The shared controls of src/browser/view/controls/ in their states (styleguide rule "States of
- * shared controls", D-44): no background of their own, text in `text`, frame in `control-border`;
- * under the pointer the background `highlight` with frame and text role unchanged; focus by the
+ * shared controls", D-44): no background of their own, text in `text`, frame in `control-border`, or
+ * in the property `--place-control-border` where a place sets it (a control in a bracket of a condition,
+ * the place's own frame), which falls back to `control-border` where no place sets it, as the pick
+ * cell's fill reads `--pick-cell-fill`; under the pointer the background `highlight` with frame and text role unchanged; focus by the
  * one :focus-visible rule above; disabled text in `text-disabled`. Loading is the state of a
  * control that waits for a server: the button disabled under a changed text and the fields of its
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
@@ -425,7 +425,8 @@ header .failure-line {
   font: inherit;
   color: var(--text);
   background: transparent;
-  border: var(--frame-width) solid var(--control-border);
+  border: var(--frame-width) solid;
+  border-color: var(--place-control-border, var(--control-border));
   border-radius: var(--radius-control);
 }
 
@@ -1026,7 +1027,7 @@ a.button {
 
 /*
  * The class of the place of a row of a condition (D-288): the box that holds the button with the sentence
- * of a condition in the field „Warunek” of the window of a rule and of a rule group, whose row is padded
+ * of a condition in the field „Warunek” of the editing of a rule and of a rule group, whose row is padded
  * less than a plain button and is as high as its text and padding, not 40 px. The control knows no screen
  * (D-395), so the screen gives the class to its box. In the phone layout the block below gives the row
  * the touch target's height.
@@ -1077,9 +1078,22 @@ a.button {
 }
 
 /*
+ * The note under the name of a cell of the rule panel (D-306), on a line of its own under the description
+ * and above the reason: what the map run holds of the thing the cell names, in `text-secondary` in the size
+ * of a detail, breaking between its words like the reason.
+ */
+.pick-cell-note {
+  flex: 0 0 100%;
+  min-width: 0;
+  overflow-wrap: normal;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+/*
  * The reason breaks only between its words (`overflow-wrap: normal`), not inside one as the name may:
  * a reason is the game's own words, none longer than a cell of the pick is wide in either layout
- * (in the phone layout the pick stands in two columns, program-panel.css).
+ * (in the phone layout the pick of the rule panel stands in one column, program-panel.css).
  */
 .pick-cell-reason {
   flex: 0 0 100%;
@@ -1207,10 +1221,10 @@ a.button {
  * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
  * detail and with that padding, which the buttons of the switch of joined buttons below replace by
  * their own padding and the size of a label; a button of a sign alone as a square; the „✕” of a block
- * over the screen, with no frame and no side padding, at least as wide as high; the pills of the switch of the connective and
- * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
+ * over the screen, with no frame and no side padding, at least as wide as high; the pill of the filters of the chronicle,
+ * round at their ends, since `1lh` is more than half their height;
  * and the larger main button. In the phone layout the block below gives each of them the touch
- * target's height, the larger main button keeping its own, and the pills become buttons.
+ * target's height, the larger main button keeping its own, and the pill becomes a button.
  */
 .button.small {
   min-height: var(--control-height-small);
@@ -1247,7 +1261,9 @@ a.button {
  * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
  * so that the value in force is still read. The height is that of the variant `pace`, and the phone
  * layout's block below gives each button the touch target. A button holding the focus stands over its
- * neighbours, so that its ring is not covered by the next one.
+ * neighbours, so that its ring is not covered by the next one. The frame of the line stands in the
+ * place's property `--place-control-border` too, falling back to `control-border`, as the frame of
+ * the plain button does (its shorthand reads it).
  */
 .joined-switch {
   display: inline-flex;
@@ -1274,7 +1290,7 @@ a.button {
 .joined-switch > .button.pace.selected {
   color: var(--on-accent);
   background: var(--selected);
-  border-color: var(--control-border);
+  border-color: var(--place-control-border, var(--control-border));
 }
 
 .joined-switch > .button.pace.selected:disabled {
@@ -1305,18 +1321,10 @@ a.button {
   min-width: var(--control-height);
 }
 
-.button.combiner-pill,
 .button.filter-pill {
   min-height: 0;
   border-radius: 1lh;
   font-size: var(--font-size-pill);
-}
-
-.button.combiner-pill {
-  padding: var(--pill-padding-block) var(--pill-padding-inline);
-}
-
-.button.filter-pill {
   padding: var(--space-2xs) var(--pill-padding-inline);
 }
 
@@ -1617,7 +1625,6 @@ a.button {
   .button.small,
   .button.pace,
   .button.square,
-  .button.combiner-pill,
   .button.filter-pill,
   .button.pick-cell,
   .condition-row-place > .button,
@@ -1644,6 +1651,15 @@ a.button {
   .tabs > .button.tab {
     flex: 1 0 0%;
     min-width: max-content;
+  }
+
+  /*
+   * The height of the whole bar in this layout: a tab of the touch target and the room the container
+   * keeps round its tabs less what hangs below (see the rule of `.tabs` above), the line under them
+   * lying over that room. A place that holds something under the bar reads it from here.
+   */
+  :root {
+    --tab-bar-height: calc(var(--touch-target-min) + var(--space-xs));
   }
 
   /*
@@ -1699,7 +1715,6 @@ a.button {
     inset: calc(-1 * (var(--space-xs) + var(--frame-width)));
   }
 
-  .button.combiner-pill,
   .button.filter-pill {
     border-radius: var(--radius-control);
   }
@@ -2032,9 +2047,7 @@ a.button {
  * `panel` lies on both its sides and it keeps its contrast also where the block lies over the picture of the
  * scene (D-42); it takes no
  * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
- * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1), which
- * the window of a rule over the stack, drawn later in the same layer, covers in turn (z-index 1 of
- * `.rule-panel`). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
+ * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
  * menu bar or its menu „Konto”.
  */
 .hint-place {

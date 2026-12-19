@@ -2478,7 +2478,7 @@ const ACTS = [
     name: "an edit of a program",
     start: twoPrograms,
     hash: "#/programy",
-    act: (root) => fire(buttonNamed(root, "+ dodaj grupę"), "click"),
+    act: (root) => fire(buttonNamed(root, "+ grupa"), "click"),
     check: (game, start) => {
       assert.equal(
         game.programs[0].program.groups.length,
@@ -2492,10 +2492,7 @@ const ACTS = [
     name: "an edit of the copy",
     start: pausedRun,
     act: (root) =>
-      fire(
-        buttonNamed(byClass(root, "run-screen")[0], "+ dodaj grupę"),
-        "click",
-      ),
+      fire(buttonNamed(byClass(root, "run-screen")[0], "+ grupa"), "click"),
     check: (game, start) => {
       assert.equal(
         game.run.copy.program.groups.length,
@@ -4916,7 +4913,7 @@ test("a game built again after a conflict stays on the screen the address names,
     const address = await reloadedAt(held, "#/programy", passing());
     assert.equal(shownScreen(root), "programs", "precondition");
     // Inside act: the edit changes a program, and the list of Programy redraws with React.
-    await press(buttonNamed(root, "+ dodaj grupę"));
+    await press(buttonNamed(root, "+ grupa"));
     await held.answer("saveGame", { kind: "conflict" });
     await held.answer("loadSavedGame", saveOf({ ...passing(), pace: 2 }, 6));
     assert.equal(shownScreen(root), "programs");
@@ -4937,7 +4934,7 @@ test("a game built again after a conflict stays on the screen the address names,
     );
     await follow(address, "#/postac/1");
     // Inside act: the edit redraws Postać, a screen in React.
-    await press(buttonNamed(root, "+ dodaj grupę"));
+    await press(buttonNamed(root, "+ grupa"));
     await held.answer("saveGame", { kind: "conflict" });
     await held.answer("loadSavedGame", saveOf({ ...passing(), pace: 2 }, 6));
     assert.equal(shownScreen(root), "character", "not the sign-in's screen");
@@ -4945,12 +4942,12 @@ test("a game built again after a conflict stays on the screen the address names,
   });
 });
 
-// D-288, D-282. Catches the rule panel of Programy kept as a
-// third area beside the list and the editor, or drawn outside the program panel, and an area of the
-// panel left standing while nothing is open.
-test("on Programy the list and the editor are the two areas, and an open group draws its panel inside the program panel, directly under its header", async () => {
+// D-288, D-282. Catches the editing of Programy kept as a
+// third area beside the list and the editor, or drawn outside the program panel or beside the list of
+// rules, and an area of the editing left standing while nothing is open.
+test("on Programy the list and the editor are the two areas, and an open group draws its editing inside the program panel, in place of the list of rules", async () => {
   // decision: D-282 "Each column of a screen is an area of its own"
-  // decision: D-288 "It is as tall as its content and stands directly under the row of the rule or the header of the rule group that opened it, lying over the rows below it"
+  // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await reloadedAt(held, "#/programy", twoPrograms());
@@ -4968,14 +4965,11 @@ test("on Programy the list and the editor are the two areas, and an open group d
     );
     await press(header);
     const panel = byClass(screen, "rule-panel")[0];
-    assert.ok(panel, "a group opens the panel");
-    assert.ok(
-      header.nextElementSibling.classList.contains("rule-list-panel"),
-      "the panel's item stands directly under the header",
-    );
-    assert.ok(
-      header.nextElementSibling.contains(panel),
-      "the panel stands in that item",
+    assert.ok(panel, "a group opens the editing");
+    assert.equal(
+      byClass(screen, "rule-list").length,
+      0,
+      "the list of rules is gone while it stands",
     );
     const areas = childrenOf(screen).filter((child) => shown(child));
     assert.deepEqual(
@@ -4989,9 +4983,9 @@ test("on Programy the list and the editor are the two areas, and an open group d
       "the panel is inside the program panel",
     );
 
-    await press(buttonLabelled(screen, "Zamknij okno"));
+    await press(buttonNamed(panel, "← Program"));
     assert.equal(byClass(screen, "rule-panel").length, 0, "closed");
-    assert.equal(byClass(screen, "rule-list-panel").length, 0);
+    assert.equal(byClass(screen, "rule-list").length, 1, "the list is back");
   });
 });
 
@@ -5087,7 +5081,7 @@ test("the address picks the program on the list and in the panel, an edit on Pro
         ["Program 2", "page"],
       ],
     );
-    await press(buttonNamed(programs, "+ dodaj grupę"));
+    await press(buttonNamed(programs, "+ grupa"));
     await settle();
     const [edited] = held.calls.filter((call) => call.name === "saveGame");
     assert.equal(groupsOf(edited.args[0], 2), 2, "program 2 got the group");
@@ -5107,7 +5101,7 @@ test("the address picks the program on the list and in the panel, an edit on Pro
         ["Program 2", null],
       ],
     );
-    await press(buttonNamed(programs, "+ dodaj grupę"));
+    await press(buttonNamed(programs, "+ grupa"));
     await settle();
     const [again] = held.calls.filter((call) => call.name === "saveGame");
     assert.equal(groupsOf(again.args[0], 1), 2, "`#/programy` is program 1");
@@ -5130,7 +5124,7 @@ test("the program each panel shows stays its own: a pick on the select list of P
     await follow(address, RUN_ADDRESS);
     const run = byClass(root, "run-screen")[0];
     await inAct(() => pickOn(listLabelled(run, "Program:"), "2"));
-    await press(buttonNamed(run, "+ dodaj grupę"));
+    await press(buttonNamed(run, "+ grupa"));
     await settle();
     const [onRun] = held.calls.filter((call) => call.name === "saveGame");
     assert.equal(groupsOf(onRun.args[0], 2), 2, "Przejście edits program 2");
@@ -5138,7 +5132,7 @@ test("the program each panel shows stays its own: a pick on the select list of P
     await held.answer("saveGame", { kind: "saved", revision: 5 });
 
     await follow(address, "#/programy/1");
-    await press(buttonNamed(programsScreenOf(root), "+ dodaj grupę"));
+    await press(buttonNamed(programsScreenOf(root), "+ grupa"));
     await settle();
     const [onPrograms] = held.calls.filter((call) => call.name === "saveGame");
     assert.equal(
@@ -5280,7 +5274,7 @@ test("after „Zakończ” the bar's „Programy” shows the program the copy b
     const rules = game.programs[1].program.groups[0].rules.length;
     assert.equal(countsOnProgramy(root).length, rules, "a count at each rule");
     assert.match(countsOnProgramy(root)[0], /^Wykonano [1-9][0-9]*×$/);
-    await press(buttonNamed(programsScreenOf(root), "+ dodaj grupę"));
+    await press(buttonNamed(programsScreenOf(root), "+ grupa"));
     await settle();
     const [edited] = argsOf(held, "saveGame");
     assert.equal(groupsOf(edited, 2), 2, "the panel edits „Program 2”");

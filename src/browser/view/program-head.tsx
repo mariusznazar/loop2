@@ -1,0 +1,338 @@
+/**
+ * The head of the program panel (D-166, D-173, D-169): on the screen of a map run the list „Program:”
+ * with the switch of the character, the list's actions, the question „Zapisać, odrzucić, wrócić?”
+ * while it stands, the copy's section with its save buttons, the name field and the stack of the
+ * hints of the column, over the editor; on the screen Programy the sentence about a waiting map run
+ * and the name of the saved program shown. The components hold no state and ask for every change
+ * through their props. Nothing runs when the module is imported.
+ */
+import type { ReactNode, RefObject } from "react";
+import { MAPS } from "../sim/data/maps.js";
+import {
+  copyHasUnsavedChanges,
+  programById,
+  programHasChangesCopyLacks,
+} from "../sim/programs.js";
+import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
+import { copyProgramName } from "./chronicle-entries.js";
+import { ReactButton } from "./controls/react-button.js";
+import {
+  ReactSelectList,
+  type SelectOption,
+} from "./controls/react-select-list.js";
+import { ReactSwitch } from "./controls/react-switch.js";
+import { ReactTextField } from "./controls/react-text-field.js";
+import type { DescriptionsSetting } from "./descriptions-setting.js";
+import { copyLacksSentence, EndQuestion } from "./end-question.js";
+import type { Naming } from "./program-naming.js";
+import {
+  COPY_VALUE,
+  type EndQuestionSource,
+  type PanelActions,
+  type ShownProgram,
+} from "./program-panel-parts.js";
+import { useRunScreenSnapshot } from "./run-screen-reading.js";
+import { useDescribed } from "./rule-editing.js";
+
+/** What the copy's position reads after the program's name while the copy has unsaved changes. */
+const UNSAVED_MARK = " — niezapisane zmiany";
+
+/**
+ * The switch „Objaśnienia” of the header of the program (D-486, D-501), one setting for both screens:
+ * pressing it turns the descriptions of the cells of every pick on or off and changes no rule. Left
+ * out, the header draws none.
+ */
+function DescriptionsSwitch({
+  descriptions,
+}: {
+  descriptions: DescriptionsSetting | undefined;
+}) {
+  const described = useDescribed(descriptions);
+  if (descriptions === undefined) return null;
+  return (
+    <ReactSwitch
+      label="Objaśnienia"
+      on={described}
+      onClick={() => descriptions.set(!described)}
+    />
+  );
+}
+
+/** The message under the name field for each name the name rule refuses (D-169). */
+export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
+  empty: "Wpisz nazwę programu.",
+  taken: "Program o tej nazwie już istnieje.",
+};
+
+/**
+ * The positions of the list „Program:” (D-166, D-168): during a map run first the copy, under the name
+ * of the program it belongs to or had, marked while it has unsaved changes, then the player's other
+ * programs by name in list order; without a map run all the player's programs. Pure.
+ */
+function programListOptions(state: GameState): SelectOption[] {
+  const run = state.run;
+  const mark = copyHasUnsavedChanges(state) ? UNSAVED_MARK : "";
+  return [
+    ...(run ? [[COPY_VALUE, copyProgramName(state) + mark] as const] : []),
+    ...state.programs
+      .filter((saved) => saved.id !== run?.copy.programId)
+      .map((saved): SelectOption => [String(saved.id), saved.name]),
+  ];
+}
+
+/** The sentence above the editor of Programy while the game state holds a map run (D-166). */
+function runNoteText(run: NonNullable<GameState["run"]>): string {
+  return `Zmiany tutaj nie dotykają przejścia na mapie ${MAPS[run.mapId].name}.`;
+}
+
+/**
+ * The question „Zapisać, odrzucić, wrócić?” while the state of the screen Przejście holds it, and
+ * nothing otherwise. A component of its own, so that the Hook reading that state is called whether
+ * the question stands or not.
+ */
+function EndQuestionSlot({
+  state,
+  source,
+}: {
+  state: GameState;
+  source: EndQuestionSource;
+}) {
+  const { question } = useRunScreenSnapshot(source.state);
+  return question === null ? null : (
+    <EndQuestion state={state} controls={source.answers} />
+  );
+}
+
+type RunHeadProps = {
+  state: GameState;
+  /** The list's position of what the panel shows: „copy” or a saved program's number. */
+  value: string;
+  /** The saved program „Przełącz postać na ten program” switches to; null where that button does not stand. */
+  switchTo: ProgramId | null;
+  copyShown: boolean;
+  unsaved: boolean;
+  /** The editing of a rule or of a group stands in place of the list: the copy's section does not stand (D-171). */
+  editingStands: boolean;
+  endQuestion: EndQuestionSource | null;
+  /** The stack of the hints of the column of the program, drawn right under the copy's section. */
+  hintStack: ReactNode;
+  naming: Naming | null;
+  refusal: ProgramNameRefusal | null;
+  actions: PanelActions;
+  list: RefObject<HTMLSelectElement | null>;
+  renameButton: RefObject<HTMLButtonElement | null>;
+  deleteButton: RefObject<HTMLButtonElement | null>;
+  nameInput: RefObject<HTMLInputElement | null>;
+  onRename: () => void;
+  onSaveNew: () => void;
+  onSaveName: () => void;
+  onRemove: () => void;
+  onNameChange: (value: string) => void;
+  /** The setting of the switch „Objaśnienia” of the header; left out, the header draws none (D-486). */
+  descriptions?: DescriptionsSetting;
+};
+
+/**
+ * The head of the screen of a map run: the list „Program:” with the switch of the character, the
+ * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
+ * (not while the editing of a rule stands in place of the list), the name field where one is open, and
+ * under them the stack of the hints of the column, over the editor. A component of its own, so that ProgramPanelView stays under
+ * the threshold of a function; it holds no state, and it asks for every change through its props.
+ */
+export function RunHead({
+  state,
+  value,
+  switchTo,
+  copyShown,
+  unsaved,
+  editingStands,
+  endQuestion,
+  hintStack,
+  naming,
+  refusal,
+  actions,
+  list,
+  renameButton,
+  deleteButton,
+  nameInput,
+  onRename,
+  onSaveNew,
+  onSaveName,
+  onRemove,
+  onNameChange,
+  descriptions,
+}: RunHeadProps) {
+  const run = state.run;
+  const owner =
+    copyShown && run
+      ? programById(state.programs, run.copy.programId)
+      : undefined;
+  const lacks =
+    copyShown && owner !== undefined && programHasChangesCopyLacks(state);
+  return (
+    <>
+      <div className="program-list">
+        <span className="program-list-label">Program:</span>
+        <ReactSelectList
+          label="Program:"
+          options={programListOptions(state)}
+          value={value}
+          selectRef={list}
+          dense
+          onChange={(event) =>
+            actions.show(
+              event.target.value === COPY_VALUE
+                ? { kind: "copy" }
+                : { kind: "saved", programId: Number(event.target.value) },
+            )
+          }
+        />
+      </div>
+      {switchTo === null ? null : (
+        <ReactButton
+          text="Przełącz postać na ten program"
+          kind="destructive"
+          variant="small"
+          onClick={() => {
+            actions.switchProgram(switchTo);
+            // The button is gone now; focus goes to the list.
+            list.current?.focus();
+          }}
+        />
+      )}
+      <div className="program-actions">
+        <ReactButton
+          text="Nowy program"
+          variant="small"
+          onClick={actions.createProgram}
+        />
+        {copyShown ? null : (
+          <>
+            <ReactButton
+              text="Zmień nazwę"
+              variant="small"
+              buttonRef={renameButton}
+              onClick={onRename}
+            />
+            {/* „Usuń” deletes the program: a destructive button (D-507). */}
+            <ReactButton
+              text="Usuń"
+              kind="destructive"
+              variant="small"
+              buttonRef={deleteButton}
+              disabled={state.programs.length === 1}
+              onClick={onRemove}
+            />
+          </>
+        )}
+        <DescriptionsSwitch descriptions={descriptions} />
+      </div>
+      {endQuestion === null ? null : (
+        <EndQuestionSlot state={state} source={endQuestion} />
+      )}
+      {copyShown && run && !editingStands ? (
+        <div className="copy-section">
+          <h2 className="copy-heading">{copyProgramName(state)}</h2>
+          {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}
+          <div className="copy-save">
+            {owner ? (
+              <ReactButton
+                text="Zapisz w programie"
+                kind="main"
+                variant="small"
+                disabled={!unsaved}
+                onClick={() => {
+                  actions.saveCopy();
+                  // The button is inactive now; focus goes to the list.
+                  list.current?.focus();
+                }}
+              />
+            ) : null}
+            <ReactButton
+              text="Zapisz jako nowy program"
+              variant="small"
+              disabled={!unsaved}
+              onClick={onSaveNew}
+            />
+            {owner ? (
+              <ReactButton
+                text="Porzuć zmiany"
+                kind="destructive"
+                variant="small"
+                disabled={!unsaved}
+                onClick={() => {
+                  actions.discardCopy();
+                  list.current?.focus();
+                }}
+              />
+            ) : null}
+            {lacks && owner ? (
+              <p className="copy-line">
+                {copyLacksSentence(owner.name, unsaved)}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {naming === null ? null : (
+        <div
+          className="program-name"
+          onKeyDown={(event) => {
+            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
+            if (event.key !== "Enter" || event.target !== nameInput.current)
+              return;
+            event.preventDefault();
+            onSaveName();
+          }}
+        >
+          <ReactTextField
+            label="Nazwa programu"
+            hint="Nazwa programu"
+            error={refusal === null ? null : NAME_MESSAGES[refusal]}
+            value={naming.value}
+            onChange={(event) => onNameChange(event.target.value)}
+            inputRef={nameInput}
+          />
+          <ReactButton
+            text="Zapisz"
+            kind="main"
+            variant="small"
+            onClick={onSaveName}
+          />
+        </div>
+      )}
+      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
+      {hintStack}
+    </>
+  );
+}
+
+/**
+ * The head of the screen Programy: the sentence about a waiting map run, when the game state holds
+ * one, and the name of the saved program the page names. It holds no state.
+ */
+export function ProgramsHead({
+  state,
+  shown,
+  descriptions,
+}: {
+  state: GameState;
+  shown: ShownProgram;
+  /** The setting of the switch „Objaśnienia” of the header; left out, the header draws none (D-486). */
+  descriptions?: DescriptionsSetting;
+}) {
+  const run = state.run;
+  const saved =
+    shown.kind === "saved"
+      ? (programById(state.programs, shown.programId) ?? state.programs[0])
+      : state.programs[0];
+  return (
+    <>
+      {run === null ? null : (
+        <p className="program-run-note">{runNoteText(run)}</p>
+      )}
+      <h2 className="program-title">{saved.name}</h2>
+      <DescriptionsSwitch descriptions={descriptions} />
+    </>
+  );
+}

@@ -63,16 +63,23 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/menu-bar.tsx`                    | copy        | —        |
 | `src/browser/view/now-lines.ts`                    | copy        | —        |
 | `src/browser/view/now-rows.tsx`                    | copy        | —        |
+| `src/browser/view/open-rule.ts`                    | do not copy | —        |
 | `src/browser/view/page-sentences.tsx`              | copy        | —        |
 | `src/browser/view/password-reset.ts`               | copy        | —        |
+| `src/browser/view/pick-cells.ts`                   | copy        | —        |
 | `src/browser/view/previous-save-lines.ts`          | copy        | —        |
 | `src/browser/view/program-editor.ts`               | copy        | —        |
+| `src/browser/view/program-head.tsx`                | copy        | —        |
 | `src/browser/view/program-list.tsx`                | copy        | —        |
 | `src/browser/view/program-panel-acts.ts`           | copy        | —        |
+| `src/browser/view/program-panel-parts.ts`          | copy        | —        |
 | `src/browser/view/program-panel.tsx`               | copy        | —        |
 | `src/browser/view/programs-entry.ts`               | do not copy | —        |
+| `src/browser/view/rule-editing.tsx`                | do not copy | —        |
 | `src/browser/view/rule-list.tsx`                   | do not copy | —        |
 | `src/browser/view/rule-panel.tsx`                  | copy        | —        |
+| `src/browser/view/rule-picks.ts`                   | copy        | —        |
+| `src/browser/view/rule-row.tsx`                    | copy        | —        |
 | `src/browser/view/run-entry.ts`                    | copy        | —        |
 | `src/browser/view/run-header.tsx`                  | copy        | —        |
 | `src/browser/view/run-screen-reading.ts`           | copy        | —        |
@@ -352,7 +359,7 @@ i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka teks
 otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
 Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
 miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
-`combiner-pill`, `filter-pill`, `large`, `slot` albo `tall`. Wspólne
+`filter-pill`, `large`, `slot` albo `tall`. Wspólne
 kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
 `ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell`,

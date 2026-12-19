@@ -8,12 +8,12 @@ import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import { BRANCH_NOT_BOUGHT } from "../../dist/browser/sim/understanding.js";
+import { withActionKind } from "../../dist/browser/view/program-editor.js";
+import { actionSentence } from "../../dist/browser/view/rule-sentence.js";
 import {
-  actionPick,
-  actionSentence,
-  actionTargetPick,
-  withActionKind,
-} from "../../dist/browser/view/program-editor.js";
+  actionPickGroups,
+  actionTargetStep,
+} from "../../dist/browser/view/rule-picks.js";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -24,19 +24,23 @@ const T0 = 1_760_000_000_000;
 const EXPLORE = { kind: "explore" };
 
 /** The cells of the group of the pick that bears `name`. */
-function group(sections, name) {
-  const found = sections.find((section) => section.name === name);
+function group(groups, name) {
+  const found = groups.find((named) => named.label === name);
   assert.ok(found, `the group „${name}” is in the pick`);
   return found.cells;
 }
 
 /** Every cell of a pick, flat, by its value. */
-function cellsOf(sections) {
+function cellsOf(groups) {
   return Object.fromEntries(
-    sections.flatMap((section) =>
-      section.cells.map((cell) => [cell.value, cell]),
-    ),
+    groups.flatMap((group) => group.cells.map((cell) => [cell.value, cell])),
   );
+}
+
+/** The cells of the second step of an action's pick, or null where the action names no target (D-306). */
+function targetCells(state, held) {
+  const step = actionTargetStep(state, held);
+  return step.takesTarget ? step.cells : null;
 }
 
 /** A map run of the new character, which holds the Understanding of everything the data lists. */
@@ -76,31 +80,31 @@ function programWith(action) {
 }
 
 test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj” and „Odnów” in that order", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
-  const sections = actionPick(runningGame(), EXPLORE);
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
-    sections.map((section) => section.name),
+    groups.map((named) => named.label),
     ["Ruch", "Zbieranie", "Ogień", "Żywność i walka", "Wytwarzanie", "Czary"],
   );
   assert.deepEqual(
-    group(sections, "Czary").map((cell) => cell.value),
+    group(groups, "Czary").map((cell) => cell.value),
     ["wrap", "sense", "renew"],
   );
 });
 
 test("each spell of „Czary” shows its price in brackets after its name, „Otul” at the data's price", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name, in the same text as the name, so that it takes the name's role and dims with a greyed cell — such as „Wytwórz — ognisko (6 patyków)” — at every cell of its pick, a greyed one included, save the cell of an action whose price its target gives"
-  const cells = cellsOf(actionPick(runningGame(), EXPLORE));
+  const cells = cellsOf(actionPickGroups(runningGame(), EXPLORE));
   assert.equal(cells.wrap.label, "Otul (25 energii natury)");
   assert.equal(cells.sense.label, "Wyczuj (10 energii natury)");
   assert.equal(cells.renew.label, "Odnów (15 energii natury)");
 });
 
 test("„Iskra”, „Podmuch” and „Zawierucha” stand in „Żywność i walka” after „Odskocz” and before „Ucisk”, with „Załóż” ending the group", () => {
-  // decision: D-290 "The pick of the rule panel sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
-  const sections = actionPick(runningGame(), EXPLORE);
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
-    group(sections, "Żywność i walka").map((cell) => cell.value),
+    group(groups, "Żywność i walka").map((cell) => cell.value),
     [
       "eat",
       "tend",
@@ -118,7 +122,7 @@ test("„Iskra”, „Podmuch” and „Zawierucha” stand in „Żywność i w
 
 test("each spell of combat shows its price in brackets: „Iskra” 10, „Podmuch” 20 and „Zawierucha” 30 energii natury", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name, in the same text as the name, so that it takes the name's role and dims with a greyed cell — such as „Wytwórz — ognisko (6 patyków)” — at every cell of its pick, a greyed one included, save the cell of an action whose price its target gives"
-  const cells = cellsOf(actionPick(runningGame(), EXPLORE));
+  const cells = cellsOf(actionPickGroups(runningGame(), EXPLORE));
   assert.equal(cells.spark.label, "Iskra (10 energii natury)");
   assert.equal(cells.gust.label, "Podmuch (20 energii natury)");
   assert.equal(cells.gale.label, "Zawierucha (30 energii natury)");
@@ -130,27 +134,27 @@ test("a rank of „Tańsza otulina” in a map run makes „Otul” cost 20 ener
     wrapSpell: { practice: 35, ranks: { cheaperWrap: 1 } },
   });
   assert.equal(
-    cellsOf(actionPick(state, EXPLORE)).wrap.label,
+    cellsOf(actionPickGroups(state, EXPLORE)).wrap.label,
     "Otul (20 energii natury)",
   );
 });
 
 test("„Zawierucha” stands greyed „gałąź niewykupiona” in a map run without its branch, and is picked once the branch is bought", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason: a branch action the character of the map run has not bought, „gałąź niewykupiona”;"
-  const gale = cellsOf(actionPick(runningGame(), EXPLORE)).gale;
+  const gale = cellsOf(actionPickGroups(runningGame(), EXPLORE)).gale;
   assert.deepEqual([gale.greyed, gale.reason], [true, BRANCH_NOT_BOUGHT]);
   const bought = withSkills(runningGame(), {
     gustSpell: { practice: 35, ranks: { galeOpening: 1 } },
   });
-  const picked = cellsOf(actionPick(bought, EXPLORE)).gale;
+  const picked = cellsOf(actionPickGroups(bought, EXPLORE)).gale;
   assert.deepEqual([picked.greyed, picked.reason], [false, null]);
 });
 
 test("„Wyczuj” takes a resource as its target, with the moss held, and the bandage is no target of it", () => {
   // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
-  const sense = cellsOf(actionPick(newKnowingGame(), EXPLORE)).sense;
+  const sense = cellsOf(actionPickGroups(newKnowingGame(), EXPLORE)).sense;
   assert.deepEqual([sense.greyed, sense.reason], [false, null]);
-  const targets = actionTargetPick(newKnowingGame(), {
+  const targets = targetCells(newKnowingGame(), {
     kind: "sense",
     resource: "moss",
   });
