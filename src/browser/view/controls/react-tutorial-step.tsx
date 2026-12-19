@@ -16,8 +16,11 @@
  * middle of the window, smoothly only where the stylesheet says the system's setting asks for no less motion,
  * since the view reads that setting in TypeScript for the scene alone (D-04).
  *
- * The step takes nothing under it out of reach, answers no key of its own and takes no focus. Nothing runs when
- * the module is imported.
+ * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
+ * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a
+ * region named „Podpowiedź” that leaves everything in reach, takes no focus and presses „Rozumiem” at Escape. The
+ * reach, the keys and the focus, also at the close, stand in `tutorial-reach.ts`, which the window takes too (D-529);
+ * `tests/view/tutorial-step-reach.test.mjs` holds each case of them. Nothing runs when the module is imported.
  */
 import {
   Fragment,
@@ -31,6 +34,13 @@ import { createPortal } from "react-dom";
 import type { HintText } from "../../sim/data/hints.js";
 import { phoneLayout } from "../over-screen.js";
 import { ReactButton } from "./react-button.js";
+import { useTutorialReach } from "./tutorial-reach.js";
+
+/** The name a reader of the screen hears for a step of a later moment, its small heading (D-482). */
+const LATER_NAME = "Podpowiedź";
+
+/** No part of the page out of reach, where the page gives none. */
+const NO_PARTS: readonly HTMLElement[] = [];
 
 /**
  * The distance between the frame and its element, 12 px, and the least distance between the frame and an edge
@@ -137,6 +147,16 @@ export type ReactTutorialStepProps = {
   element: HTMLElement;
   /** Zones the frame never lies on, besides its element and the header of the page, such as the header of a map run. */
   keepClear?: readonly HTMLElement[];
+  /**
+   * Given true, a step of a later moment, which leaves everything in reach (D-482); left out, a step of a first visit
+   * or of the first map run, which is modal.
+   */
+  later?: boolean;
+  /**
+   * The parts of the page a modal step takes out of reach, such as the header with the menu bar and the block of the
+   * screens (D-529); the page gives them.
+   */
+  outOfReach?: readonly HTMLElement[];
   /** The small heading, such as „Samouczek · 2 z 6” or „Podpowiedź”. */
   heading: string;
   /** The title of the step. */
@@ -229,6 +249,8 @@ function StepText({ text }: { text: HintText }) {
 export function ReactTutorialStep({
   element,
   keepClear = [],
+  later = false,
+  outOfReach = NO_PARTS,
   heading,
   title,
   text,
@@ -239,6 +261,14 @@ export function ReactTutorialStep({
   const frame = useRef<HTMLElement>(null);
   const titleId = useId();
   const [spot, setSpot] = useState<Spot | null>(null);
+  useTutorialReach({
+    frame,
+    modal: !later,
+    outOfReach,
+    home: element,
+    stands: spot !== null,
+    onEscape: main.onClick,
+  });
 
   // The place of the hole and of the frame, after each drawing and at each event that can move them.
   const measure = (): void => {
@@ -307,8 +337,14 @@ export function ReactTutorialStep({
       <section
         ref={frame}
         className={stuck ? "tutorial-step stuck" : "tutorial-step"}
-        role="dialog"
-        aria-labelledby={titleId}
+        {...(later
+          ? { role: "region", "aria-label": LATER_NAME }
+          : {
+              role: "dialog",
+              "aria-modal": true,
+              "aria-labelledby": titleId,
+              tabIndex: -1,
+            })}
         style={framePlace}
       >
         <p className="tutorial-step-heading">{heading}</p>
