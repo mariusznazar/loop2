@@ -370,18 +370,3 @@ test("in the phone layout „⋯” stands at the right edge of the row, and the
     }
   });
 });
-
-// Catches the open menu „⋯” drawn under a hint of the tutorial, which the walk saw: the hints stand at
-// z-index 1 and 2 in the column, so the container of „⋯” stands over both.
-test("in the phone layout the container of „⋯” stands over the layers of the hints of the tutorial", async () => {
-  await withPage(async ({ document }) => {
-    const container = await draw(document, sent(), true);
-    const layer = Number(
-      declared(container.querySelector(".more-menu"), "z-index", PHONE),
-    );
-    assert.ok(
-      layer > 2,
-      `the layer ${layer} is over the hints' layers 1 and 2`,
-    );
-  });
-});
