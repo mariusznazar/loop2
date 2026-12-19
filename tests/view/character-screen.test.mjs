@@ -764,9 +764,9 @@ test("„Kup” is inactive while the map run goes on, neither paused nor ended"
 // maps, standing anywhere but at the right of the header card, and drawn as a plain link, without the fill of
 // the main button, at the size of a plain button or under an underline at rest.
 test("„Wybierz mapę →” is a link to the catalogue of maps with the look of the larger main button, at the right of the header card of a character in the camp", async () => {
-  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba; each leads to `#/mapy` (D-280)."
+  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, a link to the catalog of maps, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba, one on the card of each character at the camp; each leads to `#/mapy` (D-280)."
   // decision: D-280 "„Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character."
-  // decision: D-274 "„Wybierz mapę →” stands as that main button both in the header card of the screen Postać and on the card of each character at the camp on Siedziba (D-447), so Siedziba holds one at each such card."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać"
   await withPage(async (page) => {
     await mount(page, propsOf(stateWith()));
     const place = headerOf(page.root).lastElementChild;
@@ -1109,7 +1109,7 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in the frames of its idle sheet at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
-  // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, on the strip of each region of Mapy and at the top of the page of a map."
+  // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
   // decision: D-271 "The pictures in the picture band at the top of Siedziba, its clearing, fire, chest and characters, and the figure of a character on the screen Postać, are sprites of the pack Pixel Crawler kept there in the same way, the figure being the mage in the frames of its idle sheet, the picture a character of the band stands in, and the chest is one still picture whatever it holds"
   await withPage(async (page) => {
     const camp = stateWith();
@@ -1359,7 +1359,7 @@ test("the header card says always what the character does, with the dot before t
 // beside the name instead of before the line of what the character does, and a header card framed as the card on
 // Siedziba of a character not at the camp is.
 test("the dot before the line stands in positive while the character is in a map run or an earning loop and in text-secondary at the camp, and the card stays framed in divider", async () => {
-  // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
+  // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp"
   await withPage(async (page) => {
     const camp = stateWith();
     const { screen } = await mount(page, propsOf(camp));
@@ -1562,7 +1562,7 @@ test("a tree's row stands in its columns, with „+{n} pkt czeka w pętli” aft
 // Catches a bar in green, a track in `highlight`, which can hardly be seen on the panel of the area,
 // points that are not the light text of names, and a mark of the waiting practice in green.
 test("the bar of a tree has its track in text-disabled and its fill in text, its points stand in text-strong and the mark of the waiting practice in text", async () => {
-  // decision: D-513 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, at 2:1 or more against `page`, `panel` and `highlight` (D-42), and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
+  // decision: D-513 "The bar of the practice of a tree on the screen Postać has a darker track and a light fill with no green, as the bar of a requirement that is not met has, its track in `text-disabled`, with a contrast ratio of at least 2:1 against each of `page`, `panel` and `highlight`, the backgrounds it stands on, pairs of its own and a floor of the product that no criterion of WCAG sets, and its fill in `text`, though neither is text, and the points of that tree to spend stand beside it in `text-strong`"
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend; right after the name, in the role `text`, stands „+{n} pkt czeka w pętli”"
   await withPage(async (page) => {
     const loop = {
@@ -1821,7 +1821,7 @@ test("the tab „Wyposażenie” carries „{n} z {m} miejsc” under its name, 
 test("the tab „Umiejętności” carries „{k} pkt do wydania” in accent while the character has points to spend, and otherwise the number of its known trees declined, in text-label", async () => {
   // decision: D-199 "The screen Postać shows the tab „Umiejętności” after a tree is known, with „{k} pkt do wydania” under its name in `accent` while the character has points to spend and the number of its known trees otherwise, as „4 drzewa”, and before the first known tree the tab is absent."
   // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs."
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section and as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”"
   await withPage(async (page) => {
     const skills = () => tabFacts(tabNamed(page.root, "Umiejętności"));
     const colour = () =>

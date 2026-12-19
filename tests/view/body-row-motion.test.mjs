@@ -207,7 +207,6 @@ const shakeMark = (container) =>
 test("the fills of satiety and health below their thresholds pulse from full to the dim opacity and back in 1.1 s, smoothly and with no end, and under reduced motion nothing pulses", async () => {
   // decision: D-509 "The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from the ratio of the fill against its track in its dim phase, the full colour keeping it (D-42), and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1."
   // decision: D-337 "Below its threshold — temperature below 35 °C and satiety below 30, as the game's data give them, and health below 35, a threshold of the look alone that the game does not know — the number of a value stands in red and its fill pulses in its own colour, on the scale the marker together with the zone it stands in, still under the system's setting for reduced motion"
-  // decision: D-42 "The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end"
   await withPage(async ({ document }) => {
     const { container, show } = await draw(
       document,
@@ -533,7 +532,6 @@ test("a blow that comes while game time stands shows its marker held, and the sa
 test("under reduced motion the cell does not shake and the text stands still and goes; otherwise the cell shakes once in 0.34 s and the text stands still and fades smoothly once in 1.3 s", async () => {
   // decision: D-509 "The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from the ratio of the fill against its track in its dim phase, the full colour keeping it (D-42), and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1."
   // decision: D-450 "While game time stands — in the player's pause, at the moments of a discovery, a death and a completion, and on the screen after the end of a map run — the shake and the text stand where they reached, a marker that comes while it stands, as that of a killing blow does, standing at its first frame, and they go on when time goes on; under the system's setting for reduced motion the cell does not shake and the text stands still and goes"
-  // decision: D-42 "The alarm's pulse of a fill, from full opacity to 40 % and back in 1.1 s, smoothly and with no end, is exempt from that ratio in its dim phase, the full colour keeping it, and the pulse and the shake and the fading text of a blow in the health cell (D-450) are judged by 2.3.1"
   await withPage(async ({ document }) => {
     const state = bodied({ health: 69 });
     const { container, show } = await draw(document, state, {

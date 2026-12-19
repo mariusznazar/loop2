@@ -776,7 +776,7 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
 // its radius, and one that stands under the grid.
 test("the bar at the top of the tab shows the pieces of all items over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section and as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the bar of how full the chest is"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the bar of how full the chest is"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -1667,9 +1667,8 @@ test("each card shows what its character does: „W obozie”, „Przejście: {m
 // character of a manual map run going, paused or ended, and neither at a character in an earning loop;
 // the foot standing above the report or above the card's own lines (D-447, D-330).
 test("the foot of a card holds „Wybierz mapę →” at a character in the camp, „Podejrzyj wyprawę” at the character of a manual map run and nothing at one in an earning loop, under the report", async () => {
-  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba; each leads to `#/mapy` (D-280)."
+  // decision: D-447 "While the character is at the camp, the main button of the screen Postać (D-274), „Wybierz mapę →”, a link to the catalog of maps, stands at the right of its header card, under the facts in the phone layout, and the same main button stands at the foot of its card on Siedziba, one on the card of each character at the camp; each leads to `#/mapy` (D-280)."
   // decision: D-447 "In a manual map run and in an earning loop neither stands, and the card on Siedziba of the character of a manual map run holds at its foot the plain button „Podejrzyj wyprawę”, which leads to the screen of that map run (D-280)."
-  // decision: D-274 "„Wybierz mapę →” stands as that main button both in the header card of the screen Postać and on the card of each character at the camp on Siedziba (D-447), so Siedziba holds one at each such card."
   // decision: D-280 "„Wybierz mapę →”, the main button (D-274) of the header card of a character at the camp on the screen Postać and of its card on Siedziba (D-447), is a link to `#/mapy` that picks no map and no character."
   // decision: D-280 "„Podejrzyj wyprawę” on the card on Siedziba of the character of a manual map run (D-447) leads to the screen of that map run"
   await withPage(async (page) => {
@@ -1745,8 +1744,7 @@ test("the foot of a card holds „Wybierz mapę →” at a character in the cam
 // or another radius, padding or gap between its rows than the card's (D-39, D-42; styleguide rule
 // "The screen Siedziba").
 test("a card whose character is in an earning loop or a manual map run has its frame and dot in positive, the dot before the line of what it does; a card in the camp has its frame in control-border and its dot in text-secondary", async () => {
-  // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279) and takes no colour from the text beside it."
-  // decision: D-42 "`control-border`, the frame of a bracket of a condition (D-40), `focus` and `character` have a contrast ratio of at least 3:1 against the colours they touch, and so have `tile-revealed` against `tile-hidden`, the frame of the plaque of a discovery in the scene, in `discovery`, against `panel`, and the frame of the card on Siedziba of a character not at the camp, in `positive`, against `panel` and `highlight`, the colours it touches"
+  // decision: D-447 "`positive` also stands as the frame of a character's card on Siedziba and as the dot „●” before the line of what it does, wherever that line stands, while it is not at the camp, the dot in `text-secondary` at the camp; that frame is no frame at a text (D-279), takes no colour from the text beside it and has a contrast ratio of at least 3:1 against `panel` and `highlight`, the colours it touches."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText().replaceAll(
@@ -2362,7 +2360,7 @@ test("a name empty once trimmed creates nothing and says „Wpisz imię postaci.
 // or drawn as another look than the secondary action (D-275).
 test("„+ nowa postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać”, the dashed button (D-44), after them"
-  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action"
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle"
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(2)));
@@ -2402,7 +2400,7 @@ test("„+ nowa postać” at the end of the cards opens in its place the field 
 // no `form` element, so the button takes the main kind of the shared button, while „Anuluj” beside it
 // stays the secondary action.
 test("„Załóż” of the open tile is the main button of its form, and „Anuluj” stays secondary", async () => {
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout, and „Pauza” or „Wznów” in the header of a map run —, at the one main action of a part with a task of its own, such as „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy and the button that leads on in a step or a window of the tutorial, and at the button that sends a form, one to a form."
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(1)));
     await press(addTile(page.root));

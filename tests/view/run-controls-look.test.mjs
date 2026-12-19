@@ -372,7 +372,7 @@ async function openMenu(draw, withWarning) {
 // a frame of `divider` or none, with square corners, or with a shadow, which would darken the text
 // under it below the threshold of D-42.
 test("the open menu hangs under ⋯ level with its right edge, as wide as its longest item and no wider than the window, on panel with its text in text, framed in accent with --radius-block corners and no shadow", async () => {
-  // decision: D-40 "A block over the screen, a hint (D-482) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
+  // decision: D-40 "A block over the screen, a step and a window of the tutorial (D-482) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
   await withStyledPage(async ({ document, draw }) => {
     const { root, block } = await openMenu(draw, true);
     const read = (target, ...properties) =>

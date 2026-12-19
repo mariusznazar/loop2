@@ -1425,7 +1425,7 @@ test("Enter in the name field saves the name as Zapisz does, for „Zmień nazw�
 // the field: the field stands in no `form` element, so „Zapisz” takes the main kind, small like the
 // other buttons of the column.
 test("Zapisz of the name field is the small main button of its form, for „Zmień nazwę” and for „Zapisz jako nowy program”", async () => {
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447), and „Pauza” or „Wznów” in the header of a map run — and at the one main action of a part with a task of its own: „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy, and the button that sends a form, one to a form."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout, and „Pauza” or „Wznów” in the header of a map run —, at the one main action of a part with a task of its own, such as „Gotowe” of the editing of a rule, „Zapisz w programie” of the unsaved changes of a copy and the button that leads on in a step or a window of the tutorial, and at the button that sends a form, one to a form."
   await withPage(async (page) => {
     const game = await wiredPanel(page);
     await click(actionButton(game.root, "Nowy program"));

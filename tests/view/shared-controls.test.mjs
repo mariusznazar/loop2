@@ -138,14 +138,14 @@ const KIND_CASES = [
   },
   {
     name: "a main button outside a form",
-    // decision: D-274 "On the page of a map the main button stands at „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and, in the phone layout, at „Wejdź →” in the bar pinned to the bottom of the screen, which does what that button does (D-329), though neither sends a form."
+    // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout"
     kind: "main",
     text: "Wejdź jako Ala →",
     expectedClass: "button main",
   },
   {
     name: "a secondary action",
-    // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action"
+    // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions"
     kind: "secondary",
     text: "Nie pamiętam hasła",
     expectedClass: "button secondary",
@@ -1822,7 +1822,7 @@ test("the close variant is at least as wide as it is high: 40 px in the computer
 // Breaks: a link that carries the classes of the larger main button and draws as an underlined
 // inline link, its text at the top of the box.
 test("a link with the classes of the larger main button is drawn as that button, its text in the middle and not underlined at rest", async () => {
-  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — „Wybierz mapę →” on the screen Postać, a link to the catalog of maps (D-447)"
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać"
   await withStyledPage(async ({ document }) => {
     const link = document.createElement("a");
     link.href = "#/mapy";

@@ -6049,7 +6049,7 @@ test("the card opens on „Zaloguj się” with the name, the sentence, the swit
   // decision: D-259 "The login card opens on „Zaloguj się”."
   // decision: D-259 "The switch stands only in „Zaloguj się” and „Załóż konto”, where the form has no heading; „Nie pamiętam hasła” and „Ustaw nowe hasło” have a heading and no switch, and the ways out of them are „Wróć do logowania” and „Anuluj”."
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card"
-  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address"
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await openCard(root, held.client);
