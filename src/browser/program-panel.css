@@ -1239,24 +1239,26 @@
     top: var(--tab-bar-height);
   }
 
+  /*
+   * Each list set in takes the column of the words and its own edge and padding on both sides, and the
+   * switch „wszystkie / którykolwiek”, whose buttons hold the touch target, cannot break. So the column
+   * is as wide as „lub” with a gap after it, and a bracket is padded by less than the whole condition:
+   * measured at a page area 360 px wide, the switch of the fourth list, and of every list past it, has
+   * 6 px to spare with these, where the column and the padding both one step wider leave it wider
+   * than its room and the page scrolls to the side (D-396).
+   */
   .condition-connective {
-    width: calc(var(--space-xl) + var(--space-xs));
+    width: var(--space-xl);
   }
 
-  /*
-   * A bracket is padded by less than the whole condition: each list set in takes the column of the
-   * words and its edge and padding on both sides, and measured at a page area 360 px wide the switch of
-   * the fourth list is then 18 px wider than the room its frame leaves it (D-396), where this padding
-   * leaves it room.
-   */
   .condition-bracket {
-    padding-left: var(--space-xs);
-    padding-right: var(--space-xs);
+    padding-left: var(--space-2xs);
+    padding-right: var(--space-2xs);
   }
 
   .condition-deep {
-    margin-left: calc(-1 * (var(--space-xs) + var(--frame-width)));
-    margin-right: calc(-1 * (var(--space-xs) + var(--frame-width)));
+    margin-left: calc(-1 * (var(--space-2xs) + var(--frame-width)));
+    margin-right: calc(-1 * (var(--space-2xs) + var(--frame-width)));
   }
 
   /*
