@@ -761,7 +761,7 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   assert.deepEqual(withoutDescription(CREATURES.wolf), {
     name: "wilk",
@@ -789,7 +789,7 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
 test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a strike", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.deepEqual(withoutDescription(CREATURES.bear), {
     name: "niedźwiedź",
     nameWith: "niedźwiedziem",

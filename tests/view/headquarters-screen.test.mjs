@@ -367,7 +367,7 @@ test("the tabs carry under their names the number of characters declined and the
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
-  // decision: D-276 "On Siedziba and on the screen Postać the sections the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike: Drużyna and Skrzynka of Siedziba, and Wyposażenie and Umiejętności of Postać."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać"
   await withPage(async (page) => {
     for (const [count, words] of [
       [0, "0 postaci"],
@@ -776,7 +776,6 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
 // its radius, and one that stands under the grid.
 test("the bar at the top of the tab shows the pieces of all items over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the bar of how full the chest is"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();

@@ -164,7 +164,7 @@ test("each group heading of the left area, and „od poziomu {n}” of a branch,
 // and a screen without its heading.
 test("a game that knows no thing shows the heading and the heading of the left area with its counter alone", async () => {
   // decision: D-416 "Its left area is as in the predecessor game, loop"
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data"
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data"
   await withPage(async (page) => {
     await mount(page, stateKnowing());
     assert.deepEqual(texts(page.root, ".knowledge-heading"), ["Wiedza"]);
@@ -188,7 +188,7 @@ test("a game that knows no thing shows the heading and the heading of the left a
 test("the left area lists the discovered actions, items and creatures in three groups, each in the order of discovery, with the icon and the name from the data", async () => {
   // decision: D-416 "Its left area is as in the predecessor game, loop"
   // decision: D-416 "The counter „{n} poznanych rzeczy” counts the actions, items and creatures together, with no condition and no tree"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza"
   await withPage(async (page) => {
     await mount(
@@ -234,8 +234,8 @@ test("the left area lists the discovered actions, items and creatures in three g
 // Catches a description that waits for a click, stands away from its thing or before its name, and an
 // item or the campfire drawn with no line of where it comes from or of its base values.
 test("under the name of each thing stands its description with no click, and under that of an item and of the campfire where it comes from and its base values", async () => {
-  // decision: D-416 "Under the name of each thing of the left area stands, always and with no click, its description from the game's data, and under the description of an item and of the campfire stands where it comes from (D-487)."
-  // decision: D-416 "Under that an item and the campfire show their base values: each number the game's data hold for the thing that the player feels in the game, computed from those data, with no practice or skill counted in, which the line says."
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”"
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says"
   await withPage(async (page) => {
     await mount(
       page,
@@ -295,7 +295,7 @@ test("a group with no thing stands nowhere, and the others stand", async () => {
 // place of the collapser, a row that is not the row of its collapser, so it takes no `highlight` and
 // holds no touch target, and a row with a second stop of the keyboard.
 test("the right area lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
   // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"
   await withPage(async (page) => {
@@ -357,7 +357,7 @@ test("the right area lists the known trees in the order of the data, each folded
 // description or its prices, a branch with a number but no line of its steps, a line of steps for a
 // branch whose data give no number, and a tree that does not fold again.
 test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the line of their steps, and a click on its collapser folds it", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser (D-500) at the start of the row, as the row of a tree on the screen Postać"
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description"
   // decision: D-416 "A branch whose data give no number"
   await withPage(async (page) => {
@@ -478,7 +478,7 @@ test("a branch of a tier above the first reads „od poziomu {n}” after its st
 // it: „Cięższy kop” reads „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”,
 // „6 ciosów”.
 test("the line of steps writes the unit in the form of each value: 3 and 4 obrażenia, 5 obrażeń, 4 ciosy, 6 ciosów", async () => {
-  // decision: D-416 "The unit of each value of the line of steps declines by that value as on the screen Postać (D-199)."
+  // decision: D-416 "The unit of each value of the steps of a branch declines by that value as on the screen Postać (D-199)."
   await withPage(async (page) => {
     await mount(page, stateKnowing({ trees: ["kicking", "renewSpell"] }));
     await press(rowNamed(page.root, "Kopanie"));
@@ -511,7 +511,7 @@ test("the line of steps writes the unit in the form of each value: 3 and 4 obra�
 // Catches a screen that folds its trees at each draw of the game, which would close a tree the player is
 // reading each time the game's state changes, and a screen built again that keeps the trees open.
 test("an open tree stays open when the game state is drawn again, and a screen built anew starts with every tree folded", async () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data"
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać; each entering of the screen starts with the trees folded"
   await withPage(async (page) => {
     const state = stateKnowing({ trees: ["exploration"] });
     const screen = await mount(page, state);

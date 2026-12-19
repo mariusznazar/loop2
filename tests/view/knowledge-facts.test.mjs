@@ -37,7 +37,7 @@ const joined = (text) => text.replaceAll("_", "\u00a0");
 // Catches a thing that shows its name again, or another thing's words, in place of its description,
 // and an item that is a resource reading a description of its item row instead of its resource row.
 test("each thing shows the description of its own row: an action, an item, a resource, the campfire and a creature", () => {
-  // decision: D-416 "Under the name of each thing of the left area stands, always and with no click, its description from the game's data, and under the description of an item and of the campfire stands where it comes from (D-487)."
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”"
   const held = understanding({
     actions: ["explore"],
     items: ["campfire", "berry", "bandage"],
@@ -120,7 +120,7 @@ test("the line of where a thing comes from names an action, an item and a creatu
 // parted from its unit or noun by a space a line may break at, the minutes of making the campfire left
 // out, and a line for an item whose data hold no number the player feels.
 test("an item and the campfire give their base values from the data, saying they are base, and an item with none gives no line", () => {
-  // decision: D-416 "Under that an item and the campfire show their base values: each number the game's data hold for the thing that the player feels in the game, computed from those data, with no practice or skill counted in, which the line says."
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says"
   // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect"
   const held = understanding({
     items: [

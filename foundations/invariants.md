@@ -1185,6 +1185,16 @@ A map run of an earning loop leaves the Understanding and the player's programs 
 - **Part:** simulation
 - **Violated:** no
 
+## understanding-order
+
+Each of the five lists of the Understanding — character skill trees, actions, conditions, items and creatures — changes only by a discovery, which adds things after the last thing of its kind.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-531
+- **Part:** simulation
+- **Violated:** no
+
 ## local-start-access
 
 `npm run local` listens on 127.0.0.1 alone, at its HTTPS port and at its server's port, and of the headers `Forwarded`, `X-Real-IP`, `CF-Connecting-IP` and those whose name begins `X-Forwarded` that a browser sends none reaches the server, which gets only the proxy's own `X-Forwarded-Proto: https`.

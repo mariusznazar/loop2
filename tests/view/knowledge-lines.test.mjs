@@ -114,7 +114,7 @@ test("the number of things counts the actions, items and creatures, with no cond
 // Catches trees in the order of discovery and not of the data, a tree the player does not know, and a
 // branch of another tree; the prices of the ranks written in turn, a one-rank branch with one price.
 test("the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank", () => {
-  // decision: D-416 "Its right area has the heading „Umiejętności” with the counter „{n} drzew”, the trees the player knows in the order of the data"
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data"
   const trees = knownTrees(
     understanding({ trees: ["kicking", "smallItemGathering", "exploration"] }),
   );
@@ -207,7 +207,7 @@ test("a branch with a number gives its value with no step bought and each step i
     ],
   });
   // Cięższy kop: 3 and +1 a step, so the unit takes the few form at 3 and 4 and the many form at 5.
-  // decision: D-416 "The unit of each value of the line of steps declines by that value as on the screen Postać (D-199)."
+  // decision: D-416 "The unit of each value of the steps of a branch declines by that value as on the screen Postać (D-199)."
   assert.deepEqual(stepsOf("kicking", "heavierKick"), {
     without: "3 obrażenia",
     steps: [
@@ -259,7 +259,7 @@ test("a branch of a tier above the first gives its level as „od poziomu {n}”
 // Catches a line of steps of „Szybki posiłek” that gives a bare number of minutes where the screen Postać
 // writes „do ” before it, and „do” before the value with no step bought.
 test("the line of steps of „Szybki posiłek” reads „do ” before the value of each step and „0 min skrócenia” with no step bought", () => {
-  // decision: D-416 "The line of steps of „Szybki posiłek” writes „do ” before each value above 0, as the screen Postać does (D-199)."
+  // decision: D-416 "The steps of „Szybki posiłek” write „do ” before each value above 0, as the screen Postać does (D-199)."
   assert.deepEqual(stepsOf("eating", "quickMeal"), {
     without: "0 min skrócenia",
     steps: [

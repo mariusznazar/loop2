@@ -1754,7 +1754,7 @@ test("the bar of tabs gives its tabs the side padding of the Postać mockup in e
 // Catches the screen drawn with the gear and the skills in two areas side by side, both contents shown at
 // once, the tab „Umiejętności” standing before a tree is known, and a tab that does not switch the content.
 test("the gear and the skills stand as two tabs, one content shown at once, the tab „Umiejętności” absent before a tree is known", async () => {
-  // decision: D-276 "On Siedziba and on the screen Postać the sections the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike: Drużyna and Skrzynka of Siedziba, and Wyposażenie and Umiejętności of Postać."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(withTrees(stateWith(), [])));
     const tabs = page.root.querySelector(".character-tabs");
@@ -1821,7 +1821,7 @@ test("the tab „Wyposażenie” carries „{n} z {m} miejsc” under its name, 
 test("the tab „Umiejętności” carries „{k} pkt do wydania” in accent while the character has points to spend, and otherwise the number of its known trees declined, in text-label", async () => {
   // decision: D-199 "The screen Postać shows the tab „Umiejętności” after a tree is known, with „{k} pkt do wydania” under its name in `accent` while the character has points to spend and the number of its known trees otherwise, as „4 drzewa”, and before the first known tree the tab is absent."
   // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs."
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”"
   await withPage(async (page) => {
     const skills = () => tabFacts(tabNamed(page.root, "Umiejętności"));
     const colour = () =>

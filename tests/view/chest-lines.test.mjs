@@ -85,7 +85,7 @@ test("the share of the chest is the pieces of all items together over its cap of
 // the screen Wiedza lost on the way to the pair. The expected pairs are written out from the data: a stick
 // is gathered from the tiles of maps, and as fuel, a thing to light and a weapon it gives the numbers below.
 test("the facts of a stick are where it comes from and its base values, each split at its first colon", () => {
-  // decision: D-416 "Under the name of each thing of the left area stands, always and with no click, its description from the game's data, and under the description of an item and of the campfire stands where it comes from (D-487)."
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”"
   assert.deepEqual(itemFacts("stick"), [
     { name: "Skąd", value: "Zbierz z kafelków mapy" },
     {

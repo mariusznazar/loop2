@@ -1611,7 +1611,8 @@ test("the chosen tab has its text in text-strong and its line in accent, an unch
 // Breaks: a counter run into the name of its tab, one that stays grey while it invites, or one that
 // keeps its colour on a tab that waits.
 test("a tab holds its counter under its name, in text-label, in accent while it invites and in text-disabled while the tab is locked", async () => {
-  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act"
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”"
   await withStyledPage(async ({ document, button }) => {
     const tab = (extra) =>
       button({ text: "Wiedza", kind: "tab", selected: false, ...extra });
@@ -2759,7 +2760,7 @@ test("a pick cell given a tile look draws the picture the screen gives, then the
 // Breaks: a chosen tile that carries no class of the chosen cell, no `aria-pressed`, or no dot in its
 // round mark, or a dot drawn in the mark of a tile that is not chosen.
 test("a pick cell in the look of a tile that is chosen carries the class selected, aria-pressed true and the dot in its round mark", async () => {
-  // decision: D-499 "On the screen Mapy it also stands around the circle of a map that waits to be solved and as its icon or „●”, around the card „Wyślij na wyprawę” of the page of a map, as the dot of the option chosen in the round mark of the pick on the tile of the picked character in that card"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the track of a switch of a setting that is on, and as the dot of the option chosen in the round mark of a pick cell in the look of a tile, the cell itself framed in `selected` (D-40)"
   await withTilePage(async ({ tile }) => {
     const cell = await tile({ chosen: true });
     assert.deepEqual(attributesOf(cell), {
@@ -4405,7 +4406,7 @@ test("an item tile draws its icon as a mask of its file, its count in an element
 // column.
 test("the stylesheets draw an item tile 56 px square on highlight with its frame in control-border, unchanged under the pointer, framed 2 px in accent while its details stand open, its count in text-strong at 11 px", async () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
-  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of the chest or a row of a list"
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list"
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle, taking `highlight` under the pointer, its frame and text unchanged; the item tile, a square with its item's icon and count in a corner, framed in `accent` while its details stand open; and the explanation button, a pill of text that opens an explanation."
   await withStyledPage(async ({ document, button }) => {
     const tile = await button({
@@ -4857,7 +4858,7 @@ test("the badge of an item is a span with no button and no stop of the keyboard,
 // --- the description under the name of a tab (D-276) -------------------------------------------
 
 test("a tab's description stands under its name in a span of its own, read apart from the name and from the counter by a space", async () => {
-  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”, and a description in `text-secondary`."
   await withPage(async ({ document }) => {
     const alone = drawnElement(
       await drawn(
@@ -4902,7 +4903,7 @@ test("a tab's description stands under its name in a span of its own, read apart
 // Breaks: a description with no colour of its own, which takes the colour of its tab's state, so that a
 // chosen tab's description stands in `text-strong`.
 test("a tab's description stands in text-secondary, on the chosen tab and on the others", async () => {
-  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`."
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”, and a description in `text-secondary`."
   await withStyledPage(async ({ document, button }) => {
     for (const selected of [false, true]) {
       const tab = await button({

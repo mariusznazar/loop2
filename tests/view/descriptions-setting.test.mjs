@@ -50,6 +50,7 @@ test("with nothing stored the switch stands on", () => {
 // one that stores the switch under another key or in another form than it reads.
 test("a switch set off is read off by a setting opened anew on the same storage, and one set on again is read on", () => {
   // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
+  // decision: D-532 "Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486)"
   const storage = mapStorage();
   openDescriptionsSetting(storage).set(false);
   assert.deepEqual([...storage.held], [[KEY, "off"]]);
