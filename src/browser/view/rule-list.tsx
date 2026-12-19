@@ -12,8 +12,7 @@
  * Rules and whole groups move by a drag of their whole row or header on the pointer events (D-288,
  * D-297, D-270), the line „tu wyląduje” showing where they would land; the drag is the Hook of
  * `rule-drag.ts`, and the list draws its line over the rows, where it moves none of them. „+ grupa” at
- * the foot of the list adds a group (D-304). Where the control the focus goes to after an edit lies under
- * a frame of a hint, the focus goes to the frame's „✕” (`focusClearOfHints`). The program panel draws it
+ * the foot of the list adds a group (D-304). The program panel draws it
  * as `RuleListView` in its own tree. Nothing runs when the module is imported.
  *
  * Where the page gives it the signs of the copy of a map run (`signs`, from `ruleSigns` of the
@@ -29,7 +28,6 @@ import type { RuleSigns } from "../sim/game.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { focusClearOfHints } from "./controls/react-hint.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
 import { useRuleDrag } from "./rule-drag.js";
@@ -210,7 +208,7 @@ export function RuleListView({
     for (const key of keys) {
       const element = controls.current.get(key);
       if (element !== undefined && !(element as HTMLButtonElement).disabled) {
-        focusClearOfHints(element);
+        element.focus();
         return;
       }
     }
