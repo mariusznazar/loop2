@@ -14,6 +14,7 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ReactTutorialStep,
+  standingScroll,
   stepPlace,
 } from "../../dist/browser/view/controls/react-tutorial-step.js";
 
@@ -175,6 +176,73 @@ test("where neither side holds the frame in the window and a zone kept clear lie
   );
 });
 
+// The page of a map in the phone layout at 360 × 740 px, as slice 28's walk measured it: the section „Cel” scrolled to
+// the middle of the window, from 275 to 464, the header of the page down to 116 and the bar pinned to the bottom of
+// the window from 667, which the step keeps clear; the frame 344 × 231.
+const GOAL = { left: 8, top: 275, right: 352, bottom: 464 };
+const HEADER = { left: 0, top: 0, right: 360, bottom: 116 };
+const BAR = { left: 0, top: 667, right: 360, bottom: 740 };
+const PHONE_AREA_TALL = { width: 360, height: 740 };
+const GOAL_FRAME = { width: 344, height: 231 };
+
+// Catches a frame laid on a zone kept clear, such as the bar pinned to the bottom of the page of a map with
+// „Wejdź →”, where no side of the element has room in the window as the page stands.
+test("where no side of the element has room off the zones, the frame stands off every zone over the least of the element's lower part", () => {
+  // Under, 476 to 707, and stuck, 501 to 732, lie on the bar; above, 32 to 263, on the header. Off both zones the
+  // frame stands from 116 (covering 347 - 275 = 72 of the element) to 436 (covering 464 - 436 = 28): it stands at
+  // 436, its bottom at the bar's top, 667.
+  assert.deepEqual(
+    stepPlace({
+      element: GOAL,
+      size: GOAL_FRAME,
+      area: PHONE_AREA_TALL,
+      keepClear: [HEADER, BAR],
+      phone: true,
+    }),
+    { side: "over", left: 8, top: 436 },
+  );
+});
+
+// Catches a step that leaves its frame on its element or on a zone where a scroll of the page would give it room,
+// or one that scrolls elsewhere than as near to the middle of the window as that room allows.
+test("when a step stands where no side has room, the page scrolls as little past the middle as lets the frame stand under the element, off the zones", () => {
+  // The header moves with the page, the bar stays at the bottom of the window. The element stands at the middle
+  // already (369.5 against 370); under it the frame needs 464 - by + 12 + 231 <= 667, so by >= 40; above it the
+  // frame lies on the header at every scroll, and stuck on the bar.
+  assert.equal(
+    standingScroll({
+      element: GOAL,
+      size: GOAL_FRAME,
+      area: PHONE_AREA_TALL,
+      zones: [
+        { rect: HEADER, stays: false },
+        { rect: BAR, stays: true },
+      ],
+      phone: true,
+      scroll: { now: 300, max: 2000 },
+    }),
+    40,
+  );
+});
+
+// Catches an element taller than the window can hold with its frame for which the step scrolls nowhere useful, or
+// lays the frame on its element or on a zone where a scroll gives it room beside the element.
+test("an element too tall to stand whole in the window with its frame off the zones is scrolled so that the frame stands beside it, off the zones, a part of the element out of the window", () => {
+  // The element 600 px high in a window 740 high with the bar from 667: element, frame (12 + 231) and bar never fit
+  // together. Under the element the frame stands off the bar once 800 - by + 12 + 231 <= 667, so by >= 376: the
+  // element from -176 to 424, its top 176 px out of the window, the least any such scroll leaves out; above it the
+  // frame would need the page scrolled back, which it cannot be.
+  const by = standingScroll({
+    element: { left: 8, top: 200, right: 352, bottom: 800 },
+    size: GOAL_FRAME,
+    area: PHONE_AREA_TALL,
+    zones: [{ rect: BAR, stays: true }],
+    phone: true,
+    scroll: { now: 0, max: 2000 },
+  });
+  assert.equal(by, 376);
+});
+
 // --- the control on a page ------------------------------------------------------------------
 
 /** Sets the page area the way a browser reports it, and how far the page has scrolled. */
@@ -223,13 +291,21 @@ function frameSize(window, size) {
   }
 }
 
-/** A recorder of what the page scrolls: jsdom has no `scrollIntoView`, so the page gets one that notes it. */
+/** A recorder of what the page scrolls: jsdom scrolls nothing, so the window gets a `scrollTo` that notes it. */
 function recordScrolls(window) {
   const scrolls = [];
-  window.Element.prototype.scrollIntoView = function scrollIntoView(options) {
-    scrolls.push({ id: this.id, options });
+  window.scrollTo = (options) => {
+    scrolls.push(options);
   };
   return scrolls;
+}
+
+/** Gives the page the height a browser would lay its content out at, so the page can scroll that far. */
+function pageHeight(window, height) {
+  Object.defineProperty(window.document.documentElement, "scrollHeight", {
+    value: height,
+    configurable: true,
+  });
 }
 
 /** The text and the role of each word of a step, as the data of the tutorial give them (D-482). */
@@ -686,20 +762,56 @@ test("when it stands, the step scrolls its element to the middle of the window o
   // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays"
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800 });
+    pageHeight(window, 3000);
     frameSize(window, FRAME);
     const scrolls = recordScrolls(window);
     const { show, frame } = await drawStep(document, {
-      rect: { left: 200, top: 100, right: 600, bottom: 180 },
+      rect: { left: 200, top: 600, right: 600, bottom: 680 },
     });
-    assert.deepEqual(scrolls, [{ id: "lit", options: { block: "center" } }]);
+    // The element's middle, 640, to the window's, 400: 240, where the frame stands under it, 440 + 12 to 602.
+    assert.deepEqual(scrolls, [{ top: 240 }]);
     await show({ title: "Ciało" });
     assert.equal(scrolls.length, 1, "a drawing anew scrolls nothing");
     const next = document.createElement("div");
     next.id = "next";
     frame.append(next);
-    measured(next, { left: 200, top: 300, right: 600, bottom: 380 });
+    measured(next, { left: 200, top: 700, right: 600, bottom: 780 });
     await show({ element: next });
-    assert.deepEqual(scrolls[1], { id: "next", options: { block: "center" } });
+    // 740 - 400 = 340.
+    assert.deepEqual(scrolls[1], { top: 340 });
+  });
+});
+
+// Catches a step on the page of a map in the phone layout that lays its frame on the bar pinned to the bottom of the
+// window, which holds „Wejdź →”, rather than scrolling the page so that the frame stands under the element.
+test("on a page with a bar pinned to the bottom of the window, the step scrolls so that its frame stands under its element, off the bar", async () => {
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 360, height: 740, scrollY: 300 });
+    pageHeight(window, 2000);
+    frameSize(window, GOAL_FRAME);
+    const scrolls = recordScrolls(window);
+    const header = document.createElement("header");
+    document.body.prepend(header);
+    measured(header, HEADER);
+    const bar = document.createElement("div");
+    bar.style.position = "sticky";
+    document.body.append(bar);
+    measured(bar, BAR);
+    const rect = { ...GOAL };
+    await drawStep(document, { rect, props: { keepClear: [bar] } });
+    // 300 + 40.
+    assert.deepEqual(scrolls, [{ top: 340 }]);
+    // Until the scroll lands, the frame stands off the bar and the header, over the least of the element.
+    assert.equal(frameOf(document).style.top, "436px");
+    // The scroll lands: the element 40 px higher, from 235 to 424, the header with it; the frame under it, at
+    // 424 + 12 = 436, its bottom at the bar's top.
+    rect.top = 235;
+    rect.bottom = 424;
+    measured(header, { ...HEADER, top: -40, bottom: 76 });
+    await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    assert.equal(frameOf(document).style.top, "436px");
+    assert.doesNotMatch(frameOf(document).className, /stuck/);
   });
 });
 
