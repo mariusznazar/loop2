@@ -62,7 +62,7 @@ type Loading = string | readonly [string, string | null];
 type ButtonLook = {
   kind?: Exclude<
     ReactButtonKind,
-    "value-cell" | "tile" | "collapser" | "item-tile" | "explain"
+    "value-cell" | "tile" | "collapser" | "item-tile" | "explain" | "thing-tile"
   >;
   variant?: ReactButtonVariant;
   submit?: boolean;
@@ -578,6 +578,22 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     buttonSample(
       "Postać",
       { kind: "tab", selected: true, counter: { text: "2", invites: true } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  [
+    "Zakładka z kropką",
+    buttonSample(
+      "Umiejętności",
+      { kind: "tab", selected: false, counter: { fresh: true } },
+      NOT_APPLYING.tabLoading,
+    ),
+  ],
+  [
+    "Zakładka z kropką wybrana",
+    buttonSample(
+      "Umiejętności",
+      { kind: "tab", selected: true, counter: { fresh: true } },
       NOT_APPLYING.tabLoading,
     ),
   ],

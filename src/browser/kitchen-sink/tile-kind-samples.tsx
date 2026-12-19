@@ -1,7 +1,7 @@
 /**
  * The samples of the kinds of the shared button that stand on `highlight` as a thing set apart: the
- * tile of a slot of the gear, the item tile of the chest and the explanation button (D-44, D-217,
- * D-461, D-503). They are kept apart from `control-samples.tsx` so that each file stays under the
+ * tile of a slot of the gear, the item tile of the chest, the tile of a thing and the explanation
+ * button (D-44, D-217, D-461, D-503, D-535). They are kept apart from `control-samples.tsx` so that each file stays under the
  * size limit of D-425; `CONTROLS` there spreads `TILE_KIND_CONTROLS` at the place its samples held.
  * Like every module of the page, it stands in `src/browser/kitchen-sink/`, so nothing of it is
  * compiled into what `npm run build` writes.
@@ -88,6 +88,45 @@ function itemTileSample(count: string | undefined, expanded: boolean) {
 }
 
 /**
+ * Why a state does not apply to a tile of a thing, in the words of the styleguide's rule (D-535). The
+ * kind takes no disabled flag, so no state of the game can disable it.
+ */
+const THING_TILE_NOT_APPLYING = {
+  error: "Nie dotyczy: kafel rzeczy nie ma wpisu, który mógłby być błędny.",
+  empty:
+    "Nie dotyczy: kafel jest jedną rzeczą, nie listą; siatka bez rzeczy nie ma kafli (D-535).",
+  disabled:
+    "Nie dotyczy: kafla rzeczy nie da się wyłączyć, bo ten rodzaj przycisku nie przyjmuje wyłączenia (D-535).",
+  loading:
+    "Nie dotyczy: kafel rzeczy nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-535).",
+};
+
+/**
+ * A tile of a thing in each state it can take, open or shut, with the plaque „nowe” or without it. The
+ * tile keeps its look under the pointer (D-535), so its hover sample looks as its rest does; the name
+ * and the thing are made up (D-45).
+ */
+function thingTileSample(isNew: boolean, expanded: boolean) {
+  return (state: State): ReactNode => {
+    if (state === "error") return reason(THING_TILE_NOT_APPLYING.error);
+    if (state === "empty") return reason(THING_TILE_NOT_APPLYING.empty);
+    if (state === "disabled") return reason(THING_TILE_NOT_APPLYING.disabled);
+    if (state === "loading") return reason(THING_TILE_NOT_APPLYING.loading);
+    return (
+      <Forced state={state}>
+        <ReactButton
+          kind="thing-tile"
+          icon={TILE_ICON}
+          text={THING_NAME}
+          isNew={isNew}
+          expanded={expanded}
+        />
+      </Forced>
+    );
+  };
+}
+
+/**
  * The explanation button in a state, the text of the plaque of the resurrection, with its explanation
  * shut or open, and with the text in `danger` where the screen marks it (D-217).
  */
@@ -118,6 +157,9 @@ const ITEM_TILE: TileFace = {
 };
 const SLOT_TILE: TileFace = { slotName: "Ręka główna" };
 
+/** The made-up thing of the tile samples of a thing: its name, its icon the first resource's. */
+const THING_NAME = "Przykładowa rzecz";
+
 export const TILE_KIND_CONTROLS: readonly (readonly [
   string,
   (state: State) => ReactNode,
@@ -135,6 +177,10 @@ export const TILE_KIND_CONTROLS: readonly (readonly [
   ["Kafel przedmiotu", itemTileSample("3", false)],
   ["Kafel przedmiotu otwarty", itemTileSample("3", true)],
   ["Kafel przedmiotu bez liczby", itemTileSample(undefined, false)],
+  ["Kafel rzeczy", thingTileSample(false, false)],
+  ["Kafel rzeczy otwarty", thingTileSample(false, true)],
+  ["Kafel rzeczy nowe", thingTileSample(true, false)],
+  ["Kafel rzeczy nowe otwarty", thingTileSample(true, true)],
   ["Przycisk objaśnienia", explainSample("♥ Wskrzeszenia 3 z 3", false, false)],
   [
     "Przycisk objaśnienia otwarty",
