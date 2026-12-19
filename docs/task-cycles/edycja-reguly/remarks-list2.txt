@@ -1,5 +1,0 @@
-.runs/task-cycles/edycja-reguly/reports/correction-1-report.md: The executors' report that "no fixture builds an earning loop": not so. `completedByAll` and `startLoop` build one in several test files.
-.runs/task-cycles/edycja-reguly/reports/correction-1-report.md: The request's "up to four levels are fine": not found as a measurement anywhere in the record. The fix stage's probe state had three lists.
-.runs/task-cycles/edycja-reguly/reports/review-correction-report.md: **„16 decisions” (remark 4 and `request.md:48`):** the whole-change review's *Unread material* lists 18 decisions read in part (6 + 8 + 4), and its coverage table 17. The request's sum of 25 + 16 = 41 does not match its own list. I read all 18.
-.runs/task-cycles/edycja-reguly/reports/review-correction-report.md: **A broken word in the fourth list of this program:** none found, because that list holds no „Temperatura”. The break is inferred there from the equal row width (M-1), not seen.
-checked: 49 reports, 129 items other than none, 4 not in the process remarks
