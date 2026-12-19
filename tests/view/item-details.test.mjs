@@ -12,6 +12,14 @@ import {
   ItemDetails,
   ThingDetails,
 } from "../../dist/browser/view/item-details.js";
+import { itemFacts } from "../../dist/browser/view/chest-lines.js";
+
+/** The values of the stick that the shared part takes from its caller, written out from the game's data (D-503). */
+const STICK = {
+  icon: "wood-stick",
+  name: "Patyk",
+  description: "Sucha gałązka: paliwo do ognia i najprostsza broń.",
+};
 
 const TOKENS = readFileSync(
   new URL("../../src/browser/tokens.css", import.meta.url),
@@ -191,8 +199,9 @@ test("the shared content with no count draws no line under the name and no plaqu
     const { host, root } = await draw(
       document,
       createElement(ThingDetails, {
-        item: "stick",
+        ...STICK,
         piece: null,
+        facts: [],
         inChest: null,
       }),
     );
@@ -212,8 +221,9 @@ test("the plaque „nowe” stands beside the name in the head where the thing i
     const { host, root } = await draw(
       document,
       createElement(ThingDetails, {
-        item: "stick",
+        ...STICK,
         piece: null,
+        facts: [],
         inChest: null,
         isNew: true,
       }),
@@ -234,8 +244,9 @@ test("the closing sentence stands last, after the facts, in text-secondary", asy
     const { host, root } = await draw(
       document,
       createElement(ThingDetails, {
-        item: "stick",
+        ...STICK,
         piece: null,
+        facts: [{ name: "Skąd", value: "Zbierz z kafelków mapy" }],
         inChest: null,
         closing: "Liczby bazowe, bez wprawy i umiejętności.",
       }),
@@ -269,7 +280,12 @@ test("ItemDetails of the chest draws the same content as the shared part with th
     );
     const shared = await draw(
       document,
-      createElement(ThingDetails, { item: "stick", piece: null, inChest: 4 }),
+      createElement(ThingDetails, {
+        ...STICK,
+        piece: null,
+        facts: itemFacts("stick"),
+        inChest: 4,
+      }),
     );
     assert.equal(texts(chest.host, ".item-details-count")[0], "w skrzynce: 4");
     assert.equal(

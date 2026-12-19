@@ -13,6 +13,7 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { Piece } from "../sim/pieces.js";
 import { itemFacts } from "./chest-lines.js";
 import { capitalized } from "./capitalized.js";
+import type { Fact } from "./knowledge-card-facts.js";
 import { pieceNumbers } from "./gear-lines.js";
 
 export type ItemDetailsProps = {
@@ -23,10 +24,18 @@ export type ItemDetailsProps = {
   inChest: number;
 };
 
+/** The values the shared content of a thing draws; its caller takes them from the thing's data (D-416, D-503). */
 export type ThingDetailsProps = {
-  item: ItemId;
-  /** The piece of a kind kept piece by piece that the content shows, `null` for a counted item. */
+  /** File name in `assets/icons`, without the extension: the icon in the square. */
+  icon: string;
+  /** The name as the content shows it, its first letter capital. */
+  name: string;
+  /** The description from the game's data. */
+  description: string;
+  /** The piece of a kind kept piece by piece that the content shows, `null` for a counted thing. */
   piece: Piece | null;
+  /** The pairs of name and value under the description, in their order; none where the list is empty. */
+  facts: readonly Fact[];
   /** The pieces of the item in the chest, or `null` where the card gives no count (the card of Wiedza). */
   inChest: number | null;
   /** Whether the thing is new: its plaque stands beside the name (D-535). */
@@ -41,17 +50,19 @@ const NEW_PLAQUE_WORD = "nowe";
 /**
  * The shared content of a card of a thing (D-503): the icon in its square, the name with its plaque, the count
  * in the chest where it is given, the description, the numbers of a piece, the pairs of the facts and the closing
- * sentence. It draws the content only; the window or the sheet around it stands with the screen that shows it.
+ * sentence. It takes the values it draws, so an item, an action, the campfire and a creature share it (D-416).
+ * It draws the content only; the window or the sheet around it stands with the screen that shows it.
  */
 export function ThingDetails({
-  item,
+  icon,
+  name,
+  description,
   piece,
+  facts,
   inChest,
   isNew = false,
   closing,
 }: ThingDetailsProps) {
-  const row = ITEMS[item];
-  const facts = itemFacts(item);
   return (
     <div className="item-details">
       <div className="item-details-head">
@@ -59,14 +70,12 @@ export function ThingDetails({
           <span
             className="item-details-picture"
             aria-hidden="true"
-            style={
-              { "--icon": `url("/icons/${row.icon}.svg")` } as CSSProperties
-            }
+            style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
           />
         </span>
         <div>
           <div className="item-details-title">
-            <div className="item-details-name">{capitalized(row.name)}</div>
+            <div className="item-details-name">{name}</div>
             {isNew && <span className="plaque-new">{NEW_PLAQUE_WORD}</span>}
           </div>
           {inChest === null ? null : (
@@ -74,15 +83,15 @@ export function ThingDetails({
           )}
         </div>
       </div>
-      <p className="item-details-description">{row.description}</p>
+      <p className="item-details-description">{description}</p>
       {piece !== null && (
         <p className="item-details-piece">{pieceNumbers(piece)}</p>
       )}
       {facts.length > 0 && (
         <dl className="item-details-facts">
-          {facts.map(({ name, value }, index) => (
-            <Fragment key={`${index}-${name}`}>
-              <dt>{name}</dt>
+          {facts.map(({ name: factName, value }, index) => (
+            <Fragment key={`${index}-${factName}`}>
+              <dt>{factName}</dt>
               <dd>{value}</dd>
             </Fragment>
           ))}
@@ -95,5 +104,15 @@ export function ThingDetails({
 
 /** The content of the details of an item of the chest: its icon, name, count in the chest, description, numbers and facts. */
 export function ItemDetails({ item, piece, inChest }: ItemDetailsProps) {
-  return <ThingDetails item={item} piece={piece} inChest={inChest} />;
+  const row = ITEMS[item];
+  return (
+    <ThingDetails
+      icon={row.icon}
+      name={capitalized(row.name)}
+      description={row.description}
+      piece={piece}
+      facts={itemFacts(item)}
+      inChest={inChest}
+    />
+  );
 }
