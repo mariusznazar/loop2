@@ -6,6 +6,7 @@
  * through their props. Nothing runs when the module is imported.
  */
 import type { RefObject } from "react";
+import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
@@ -32,6 +33,10 @@ import {
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
 import { useDescribed } from "./rule-editing.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The name of the copy's section for the tutorial: the element the step of the changed copy lights up while the line „Niezapisane zmiany.” stands (D-482). */
+const UNSAVED_BAR_MARK: HintElement = "unsavedBar";
 
 /** What the copy's position reads after the program's name while the copy has unsaved changes. */
 const UNSAVED_MARK = " — niezapisane zmiany";
@@ -226,7 +231,10 @@ export function RunHead({
         <EndQuestionSlot state={state} source={endQuestion} />
       )}
       {copyShown && run && !editingStands ? (
-        <div className="copy-section">
+        <div
+          className="copy-section"
+          {...(unsaved ? { [TUTORIAL_MARKS.element]: UNSAVED_BAR_MARK } : {})}
+        >
           <h2 className="copy-heading">{copyProgramName(state)}</h2>
           {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}
           <div className="copy-save">

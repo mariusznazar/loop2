@@ -32,7 +32,12 @@ import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
 import { useRuleDrag } from "./rule-drag.js";
-import type { ListParts, PlaqueRules, RuleListTarget } from "./rule-row.js";
+import {
+  useAmberMark,
+  type ListParts,
+  type PlaqueRules,
+  type RuleListTarget,
+} from "./rule-row.js";
 import { GroupSection } from "./rule-row.js";
 
 /** What the page gives the list; every call of `update` gives it whole. */
@@ -203,6 +208,7 @@ export function RuleListView({
   }
 
   const drag = useRuleDrag({ program, root, commit });
+  const amber = useAmberMark(state, program, folded, signs);
 
   // A control that holds focus and leaves (a dropped rule's row) loses it, so the focus goes to the
   // control the edit names once the new program is drawn.
@@ -253,6 +259,7 @@ export function RuleListView({
     folded,
     signs,
     plaques: plaqueRules(state, signs),
+    amber,
     drag,
     track,
     onOpen,

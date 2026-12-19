@@ -5,6 +5,7 @@
  * (D-425): what both use is defined here. A row and a header hold no button but the header's
  * collapser, and none stands as open, since the editing takes the place of the list (D-288, D-308).
  */
+import { useRef } from "react";
 import type {
   CSSProperties,
   KeyboardEvent,
@@ -12,9 +13,16 @@ import type {
   ReactNode,
 } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
+import type { HintElement } from "../sim/data/hints.js";
 import type { RuleSigns } from "../sim/game.js";
 import { actionTarget } from "../sim/skills.js";
-import type { GameState, GroupId, RuleGroup, RuleId } from "../sim/types.js";
+import type {
+  GameState,
+  GroupId,
+  Program,
+  RuleGroup,
+  RuleId,
+} from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   actionTime,
@@ -24,6 +32,11 @@ import {
 } from "./program-editor.js";
 import type { RuleDrag } from "./rule-drag.js";
 import { countText, groupSummary, ruleSentence } from "./rule-sentence.js";
+import { amberRules } from "./tutorial-moments.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The name of the amber bar of a rule for the tutorial: the element the step „Pomarańczowy pasek” lights up (D-482, D-527). */
+const AMBER_MARK: HintElement = "amberBar";
 
 /**
  * The row, or with a null rule the header of the group, a click or an addition asks to open. The
@@ -136,12 +149,40 @@ export type ListParts = {
   folded: readonly GroupId[];
   signs: RuleSigns | null;
   plaques: PlaqueRules;
+  /** The rule whose amber bar carries the mark of the step „Pomarańczowy pasek” (D-527); null where none does. */
+  amber: RuleId | null;
   drag: RuleDrag;
   /** The ref of a control the focus may need to reach, kept under its key while it stands. */
   track: (key: string) => (element: HTMLElement | null) => void;
   onOpen: (target: RuleListTarget) => void;
   edits: ListEdits;
 };
+
+/**
+ * The rule whose amber bar the step of a rule that cannot start stands at (D-527): the highest amber bar of the rules
+ * the list shows, kept while that bar is amber, and then the highest other one. A rule in a folded group is not shown, so
+ * it is never chosen and a bar that is chosen and then hidden gives its place at once to a bar that is shown (D-525).
+ * Null while no bar the list shows is amber, and with no signs, where the list is not the copy's. The choice is kept in
+ * the list, so it is lost with it, where the editing takes its place.
+ */
+export function useAmberMark(
+  state: GameState,
+  program: Program,
+  folded: readonly GroupId[],
+  signs: RuleSigns | null,
+): RuleId | null {
+  const kept = useRef<RuleId | null>(null);
+  const shown = new Set(
+    program.groups
+      .filter((group) => !folded.includes(group.id))
+      .flatMap((group) => group.rules.map((each) => each.id)),
+  );
+  const amber = signs === null ? [] : amberRules(state);
+  const onScreen = amber.filter((id) => shown.has(id));
+  if (kept.current === null || !onScreen.includes(kept.current))
+    kept.current = onScreen[0] ?? null;
+  return kept.current;
+}
 
 /**
  * „⠿” beside the number, which says that the whole line drags; the stylesheet shows it under the
@@ -234,6 +275,9 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
         judged === undefined ? "" : ` bar-${judged.bar}`
       }${lifted ? " lifted" : ""}`}
       data-rule={each.id}
+      {...(parts.amber === each.id
+        ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
+        : {})}
       tabIndex={0}
       ref={track(`rule:${each.id}:open`)}
       onClick={(event) => {
