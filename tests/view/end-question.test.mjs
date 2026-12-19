@@ -863,11 +863,7 @@ test("the question stands under the band of a discovery and directly above the h
     await press(headerButton(root, "Zakończ"));
     const place = placeOf(root);
     assert.deepEqual(place.area, ["discovery-band", "run-program-place"]);
-    // The stack of the hints of the copy takes no height; where it stands is the hint cases'.
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     const question = questionOf(root);
     const heading = byClass(place.panelElement, "copy-heading")[0];
     assert.equal(heading.textContent, "Program");
@@ -883,10 +879,7 @@ test("the question stands under the band of a discovery and directly above the h
     const place = placeOf(root);
     // No band once the map run has ended: the window of the end names the discovery (D-122).
     assert.deepEqual(place.area, ["run-program-place"]);
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     assert.equal(byClass(runScreenOf(root), "discovery-band").length, 0);
     await inAct(() => view.dispose());
   });
@@ -895,10 +888,7 @@ test("the question stands under the band of a discovery and directly above the h
     await press(headerButton(root, "Zakończ"));
     const place = placeOf(root);
     assert.deepEqual(place.area, ["run-program-place"]);
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     await inAct(() => view.dispose());
   });
 });

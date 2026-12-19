@@ -954,15 +954,6 @@
 }
 
 /*
- * The stack of hints under the cells of the body row, or under the open explanation (D-482): its place has
- * no height but takes a gap of the row, which it takes back, so that nothing moves and the frames start
- * right under what stands above them.
- */
-.body-row > .hint-place {
-  margin-top: calc(-1 * var(--space-xs));
-}
-
-/*
  * The explanation of an open value (D-450, D-337): the words of its threshold, what happens below it and
  * how fast the value changes, in `text-secondary` at the size of the detail text, as the notes under the
  * cells are. It stands right under the four cells, above the backpack, and the row's gap sets it off from
@@ -2383,8 +2374,7 @@
  * held: the band, the place of the program, the chronicle and the table. The place of the program is the
  * box the editing of a rule takes its width from and a stacking context of its own, so that editing
  * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
- * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
- * body row (D-482), which the document draws before it.
+ * line 121) and stays above the content that scrolls under it.
  */
 @media (width < 1280px) {
   .run-program-place {
@@ -2394,10 +2384,5 @@
 
   .run-phone-tabs {
     z-index: 1;
-  }
-
-  .body-row > .hint-place {
-    position: relative;
-    z-index: 2;
   }
 }
