@@ -40,7 +40,7 @@ function drawn(state, check) {
 // twice its pixels, so the window's picture is 1344 px wide and 96 px high (D-389); a picture of another height
 // stands in the window at the wrong size.
 test("the picture of a window is the band of Siedziba at twice its pixels, 96 px high", async () => {
-  // decision: D-389 "a picture of 672 × 48, drawn at twice its pixels"
+  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high"
   await drawn(oneAtCamp(), (root) => {
     const picture = root.querySelector(".tutorial-picture");
     assert.ok(picture, "the window's picture stands on the page");
@@ -56,7 +56,7 @@ test("the picture of a window is the band of Siedziba at twice its pixels, 96 px
 // Catches a picture that draws the chest or the fire at the wrong side, or that drops the character: the
 // clearing's middle holds the fire, the character stands to its left and the chest to its right.
 test("the picture shows the character at the left of the fire, the fire in the middle and the chest at the right", async () => {
-  // decision: D-389 "with a burning campfire in the middle, the chest and the characters at the camp"
+  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high, under the row of warnings below the menu bar and over the heading „Siedziba”, drawn at twice the pixels of its picture: a snow clearing in full light and with no tint, composed of the pictures of the pack Pixel Crawler from which the forest of the scene is composed, with a burning campfire in the middle, the chest and the characters at the camp"
   await drawn(oneAtCamp(), (root) => {
     const camp = root.querySelector(".tutorial-picture .camp");
     const parts = [...camp.children].map((child) => child.className);
@@ -89,7 +89,7 @@ test("the picture of a window is a picture only: hidden from readers of the scre
 // Catches a stylesheet that is not linked after the game's, so that the rules of the window's picture would be
 // taken over by the band's, or the amber layer missing over the picture.
 test("the tutorial's stylesheet is linked after the game's and lays the amber layer over the picture", () => {
-  // decision: D-421 "Which stylesheets does the browser view have, and what does each hold?"
+  // decision: D-421 "Each screen and every other part that several screens use has a stylesheet of its own"
   const names = gameStylesheetNames();
   assert.ok(names.indexOf("tutorial.css") > names.indexOf("styles.css"));
   const text = gameStylesheetText();
