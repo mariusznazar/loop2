@@ -17,7 +17,7 @@ import {
   type BranchId,
   type SkillId,
 } from "../sim/data/skills.js";
-import type { Understanding } from "../sim/types.js";
+import type { KnowledgeSeen, Understanding } from "../sim/types.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
 import {
@@ -117,7 +117,16 @@ export function stepsCounter(count: number): string {
  * from the data, and an item and the campfire carry where they come from and their base values. Pure.
  */
 export function knownGroups(understanding: Understanding): KnownGroup[] {
-  const actions = understanding.actions.map((kind) => ({
+  return [
+    { name: "Czynności", things: actionThings(understanding.actions) },
+    { name: "Przedmioty", things: itemThings(understanding.items) },
+    { name: "Stworzenia", things: creatureThings(understanding.creatures) },
+  ].filter((group) => group.things.length > 0);
+}
+
+/** The actions of the Understanding as things, in the order of the list. Pure. */
+function actionThings(list: Understanding["actions"]): KnownThing[] {
+  return list.map((kind) => ({
     key: kind,
     icon: ACTIONS[kind].icon,
     name: ACTIONS[kind].label,
@@ -125,7 +134,11 @@ export function knownGroups(understanding: Understanding): KnownGroup[] {
     origins: [],
     values: null,
   }));
-  const items = understanding.items.map((id) =>
+}
+
+/** The items of the Understanding as things, the campfire among them, in the order of the list. Pure. */
+function itemThings(list: Understanding["items"]): KnownThing[] {
+  return list.map((id) =>
     id === CAMPFIRE.id
       ? {
           key: id,
@@ -144,7 +157,11 @@ export function knownGroups(understanding: Understanding): KnownGroup[] {
           values: itemBaseValues(id),
         },
   );
-  const creatures = understanding.creatures.map((id) => ({
+}
+
+/** The creatures of the Understanding as things, in the order of the list. Pure. */
+function creatureThings(list: Understanding["creatures"]): KnownThing[] {
+  return list.map((id) => ({
     key: id,
     icon: CREATURES[id].icon,
     name: CREATURES[id].name,
@@ -152,11 +169,6 @@ export function knownGroups(understanding: Understanding): KnownGroup[] {
     origins: [],
     values: null,
   }));
-  return [
-    { name: "Czynności", things: actions },
-    { name: "Przedmioty", things: items },
-    { name: "Stworzenia", things: creatures },
-  ].filter((group) => group.things.length > 0);
 }
 
 /** The number of things the left area holds: actions, items and creatures together, no condition and no tree. Pure. */
@@ -236,4 +248,84 @@ export function knownTrees(understanding: Understanding): KnownTree[] {
         branchList,
       };
     });
+}
+
+/** The kinds of the four tabs of the screen Wiedza, in the order of the bar (D-276, D-416). */
+export type KnowledgeTabKind = "actions" | "items" | "creatures" | "trees";
+
+/** One thing of a tab of the three lists, with whether it is new since the last visit (D-531). */
+export type KnownTile = KnownThing & { isNew: boolean };
+
+/** One known tree with whether it is new since the last visit (D-531). */
+export type KnownTreeRow = KnownTree & { isNew: boolean };
+
+/**
+ * One tab of the bar: its name, its counter, what it holds and whether something new waits in it
+ * (D-416, D-534). The things stand on the tabs of the three lists, the trees on the tab of trees.
+ */
+export type KnownTab = {
+  kind: KnowledgeTabKind;
+  name: string;
+  counter: string;
+  things: KnownTile[];
+  trees: KnownTreeRow[];
+  hasNew: boolean;
+};
+
+/**
+ * The tabs of the bar in its order, a tab with nothing to show left out (D-416). A thing or a tree is
+ * new where its place in its list lies beyond the count the game state held for that kind (D-531),
+ * so the order the screen shows the trees in does not matter. Pure.
+ */
+export function knownTabs(
+  understanding: Understanding,
+  seen: KnowledgeSeen,
+): KnownTab[] {
+  const tiles = (things: KnownThing[], count: number): KnownTile[] =>
+    things.map((thing, index) => ({ ...thing, isNew: index >= count }));
+  const lists: [KnowledgeTabKind, string, KnownTile[]][] = [
+    [
+      "actions",
+      "Czynności",
+      tiles(actionThings(understanding.actions), seen.actions),
+    ],
+    ["items", "Przedmioty", tiles(itemThings(understanding.items), seen.items)],
+    [
+      "creatures",
+      "Stworzenia",
+      tiles(creatureThings(understanding.creatures), seen.creatures),
+    ],
+  ];
+  const tabs: KnownTab[] = lists
+    .filter(([, , things]) => things.length > 0)
+    .map(([kind, name, things]) => ({
+      kind,
+      name,
+      counter: String(things.length),
+      things,
+      trees: [],
+      hasNew: things.some((thing) => thing.isNew),
+    }));
+  const trees: KnownTreeRow[] = knownTrees(understanding).map((tree) => ({
+    ...tree,
+    isNew: understanding.trees.indexOf(tree.id) >= seen.trees,
+  }));
+  if (trees.length > 0)
+    tabs.push({
+      kind: "trees",
+      name: "Umiejętności",
+      counter: treesCounter(trees.length),
+      things: [],
+      trees,
+      hasNew: trees.some((tree) => tree.isNew),
+    });
+  return tabs;
+}
+
+/**
+ * The tab that stands at an entering: the first in the order of the bar where something new waits,
+ * else „Czynności” (D-534). Pure.
+ */
+export function entryTab(tabs: readonly KnownTab[]): KnowledgeTabKind {
+  return tabs.find((tab) => tab.hasNew)?.kind ?? "actions";
 }

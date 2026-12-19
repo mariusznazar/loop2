@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   branchesCounter,
+  entryTab,
   knownGroups,
+  knownTabs,
   knownThingCount,
   knownTrees,
   stepsCounter,
@@ -22,6 +24,16 @@ const understanding = (lists = {}) => ({
   items: [],
   creatures: [],
   ...lists,
+});
+
+/** The counts the game state holds, all zero where the lists are not given (D-531). */
+const seen = (counts = {}) => ({
+  trees: 0,
+  actions: 0,
+  conditions: 0,
+  items: 0,
+  creatures: 0,
+  ...counts,
 });
 
 // Catches the form of a count taken by the last digit alone: 12 to 14 take the genitive plural, as
@@ -268,4 +280,150 @@ test("the line of steps of „Szybki posiłek” reads „do ” before the valu
       { numeral: "III", value: "do 3 min skrócenia", price: "1 pkt" },
     ],
   });
+});
+
+// Catches tabs in another order than the bar, a tab with nothing to show standing, a counter that is
+// not the number of the tab's things, and a tree counter that does not decline.
+test("the tabs stand in the order of the bar, a tab with nothing to show is left out, and each counter is its number of things, the trees declined", () => {
+  // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read"
+  // decision: D-416 "Under the name of each tab stands its counter, the number of its things or „{n} drzew”"
+  const tabs = knownTabs(
+    understanding({
+      trees: ["kicking"],
+      actions: ["wander", "explore"],
+      items: ["stick"],
+      creatures: ["wolf"],
+    }),
+    seen(),
+  );
+  assert.deepEqual(
+    tabs.map(({ kind, name, counter }) => [kind, name, counter]),
+    [
+      ["actions", "Czynności", "2"],
+      ["items", "Przedmioty", "1"],
+      ["creatures", "Stworzenia", "1"],
+      ["trees", "Umiejętności", "1 drzewo"],
+    ],
+  );
+  // The campfire is one of the items, so it counts in the tab of items.
+  assert.deepEqual(
+    knownTabs(
+      understanding({
+        items: ["stick", "campfire", "berry"],
+        trees: ["kicking", "exploration"],
+      }),
+      seen(),
+    ).map(({ kind, counter }) => [kind, counter]),
+    [
+      ["items", "3"],
+      ["trees", "2 drzewa"],
+    ],
+  );
+  assert.deepEqual(
+    knownTabs(understanding({ conditions: ["always"] }), seen()),
+    [],
+  );
+});
+
+// Catches a thing new by its place among the things of the screen and not of its list, a campfire
+// left out of the newness of the items, and a count of one kind read for another.
+test("a thing is new where its place in its list lies beyond the count held for its kind, the campfire among the items", () => {
+  // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
+  // decision: D-531 "Through the whole visit the screen shows as new each thing that lies beyond the counts the game state held before that entering"
+  const [actions, items, creatures] = knownTabs(
+    understanding({
+      actions: ["wander", "explore"],
+      items: ["stick", "campfire", "berry"],
+      creatures: ["wolf"],
+    }),
+    seen({ actions: 1, items: 1, creatures: 0 }),
+  );
+  assert.deepEqual(
+    actions.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["wander", false],
+      ["explore", true],
+    ],
+  );
+  assert.deepEqual(
+    items.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["stick", false],
+      ["campfire", true],
+      ["berry", true],
+    ],
+  );
+  assert.deepEqual(
+    creatures.things.map(({ key, isNew }) => [key, isNew]),
+    [["wolf", true]],
+  );
+  assert.deepEqual(
+    [actions.hasNew, items.hasNew, creatures.hasNew],
+    [true, true, true],
+  );
+});
+
+// Catches a tree new by its place in the data's order and not in the Understanding, and a tab that
+// holds a new tree left without its mark.
+test("a tree is new where its place in the Understanding lies beyond the count, whatever order the screen shows the trees in", () => {
+  // decision: D-531 "The game state holds, for each of the five kinds of things the Understanding records"
+  const tabs = knownTabs(
+    understanding({ trees: ["kicking", "smallItemGathering", "exploration"] }),
+    seen({ trees: 1 }),
+  );
+  assert.equal(tabs.length, 1);
+  assert.equal(tabs[0].kind, "trees");
+  assert.equal(tabs[0].hasNew, true);
+  // The trees stand in the order of the data: Eksploracja, Zbieranie małych przedmiotów, Kopanie.
+  assert.deepEqual(
+    tabs[0].trees.map(({ name, isNew }) => [name, isNew]),
+    [
+      ["Eksploracja", true],
+      ["Zbieranie małych przedmiotów", true],
+      ["Kopanie", false],
+    ],
+  );
+});
+
+// Catches the tab opened where nothing new waits, a tab taken out of the bar's order, and the tab of
+// trees taken ahead of the others.
+test("the tab that stands at an entering is the first in the bar's order where something new waits, else Czynności", () => {
+  // decision: D-534 "At each entering of the screen the tab that stands is the first, in the order of the bar of tabs, in which something new waits, and „Czynności” where nothing new waits."
+  const held = understanding({
+    actions: ["wander", "explore"],
+    items: ["stick"],
+    creatures: ["wolf"],
+    trees: ["kicking"],
+  });
+  assert.equal(
+    entryTab(
+      knownTabs(held, seen({ actions: 2, items: 1, creatures: 1, trees: 1 })),
+    ),
+    "actions",
+  );
+  assert.equal(
+    entryTab(
+      knownTabs(held, seen({ actions: 2, items: 1, creatures: 1, trees: 0 })),
+    ),
+    "trees",
+  );
+  assert.equal(
+    entryTab(
+      knownTabs(held, seen({ actions: 2, items: 0, creatures: 1, trees: 0 })),
+    ),
+    "items",
+  );
+  assert.equal(
+    entryTab(
+      knownTabs(held, seen({ actions: 2, items: 1, creatures: 0, trees: 0 })),
+    ),
+    "creatures",
+  );
+  assert.equal(
+    entryTab(
+      knownTabs(held, seen({ actions: 1, items: 0, creatures: 0, trees: 0 })),
+    ),
+    "actions",
+  );
+  assert.equal(entryTab([]), "actions");
 });
