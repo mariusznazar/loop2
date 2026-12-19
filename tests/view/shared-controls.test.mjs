@@ -5009,6 +5009,153 @@ test("a tab's description stands in text-secondary, on the chosen tab and on the
   });
 });
 
+// --- the dot of a tab that holds something new (task To do, item 6) ----------------------------
+
+// Breaks: a dot that is not drawn for a fresh tab, one drawn without its words or without its title,
+// words that read before the name or after the counter, or a dot drawn on a tab the screen does not
+// mark fresh. The dot's sentence is in no recorded decision yet, so no `decision:` line stands here
+// (the same as the height of the dense bar below).
+test("a tab that holds something new draws after its name a dot titled „Coś nowego”, read before its counter and description", async () => {
+  await withPage(async ({ document }) => {
+    const fresh = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Umiejętności",
+          kind: "tab",
+          selected: false,
+          counter: {
+            fresh: true,
+            text: "2",
+            invites: true,
+            description: "drzewa",
+          },
+        }),
+      ),
+    );
+    const dot = fresh.querySelector(".tab-dot");
+    assert.notEqual(dot, null, "the dot is drawn");
+    assert.equal(dot.nodeName, "SPAN");
+    assert.equal(
+      dot.getAttribute("title"),
+      "Coś nowego",
+      "the title of the dot",
+    );
+    assert.equal(dot.textContent, "Coś nowego", "the words of the dot");
+    assert.equal(
+      fresh.textContent,
+      "Umiejętności Coś nowego 2 drzewa",
+      "the name, then the dot, then the counter and the description",
+    );
+    assert.equal(
+      fresh.querySelector(".tab-counter").getAttribute("class"),
+      "tab-counter invites",
+      "the counter keeps its place and its reading",
+    );
+    assert.equal(
+      fresh.querySelector(".tab-description").textContent,
+      "drzewa",
+      "the description keeps its place and its reading",
+    );
+  });
+});
+
+// Breaks: a dot drawn on a tab that is not fresh, or on a tab whose counter says fresh false.
+test("a tab that holds nothing new, or whose counter says fresh false, draws no dot and reads as before", async () => {
+  await withPage(async ({ document }) => {
+    const plain = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Umiejętności",
+          kind: "tab",
+          selected: false,
+          counter: { text: "2" },
+        }),
+      ),
+    );
+    assert.equal(
+      plain.querySelector(".tab-dot"),
+      null,
+      "no dot without the field",
+    );
+    assert.equal(plain.textContent, "Umiejętności 2");
+    const notFresh = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Umiejętności",
+          kind: "tab",
+          selected: false,
+          counter: { fresh: false, text: "2" },
+        }),
+      ),
+    );
+    assert.equal(
+      notFresh.querySelector(".tab-dot"),
+      null,
+      "no dot at fresh false",
+    );
+    assert.equal(notFresh.textContent, "Umiejętności 2");
+  });
+});
+
+// Breaks: a dot that is drawn without a counter or description beside it and reads after them, or that
+// is left out where the tab has nothing but the dot.
+test("a fresh tab with no counter and no description reads its name and then the dot", async () => {
+  await withPage(async ({ document }) => {
+    const alone = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          text: "Wyposażenie",
+          kind: "tab",
+          selected: true,
+          counter: { fresh: true },
+        }),
+      ),
+    );
+    assert.notEqual(alone.querySelector(".tab-dot"), null, "the dot is drawn");
+    assert.equal(alone.querySelector(".tab-counter"), null);
+    assert.equal(alone.querySelector(".tab-description"), null);
+    assert.equal(alone.textContent, "Wyposażenie Coś nowego");
+  });
+});
+
+// Breaks: a bar of tabs that does not pass the screen's field to its tab, so no dot reaches a tab of
+// the bar, or passes it to a tab the screen does not mark fresh.
+test("the bar of tabs draws the dot of each tab its screen marks fresh, chosen or not, and of no other", async () => {
+  await withPage(async ({ document }) => {
+    const frame = drawnElement(
+      await drawn(
+        document,
+        tabBar({
+          chosen: "b",
+          tabs: [
+            { key: "a", text: "Mapy" },
+            { key: "b", text: "Wiedza", fresh: true },
+            {
+              key: "c",
+              text: "Umiejętności",
+              fresh: true,
+              counter: { text: "1" },
+            },
+            { key: "d", text: "Siedziba", fresh: false },
+          ],
+        }),
+      ),
+    );
+    const tabs = [...scrollerOf(frame).children];
+    assert.deepEqual(
+      tabs.map((tab) => tab.querySelector(".tab-dot") !== null),
+      [false, true, true, false],
+      "the dot of each tab, chosen or not",
+    );
+    assert.equal(tabs[2].textContent, "Umiejętności Coś nowego 1");
+    assert.equal(tabs[1].getAttribute("aria-pressed"), "true");
+  });
+});
+
 // Breaks: a tab of the phone layout whose height is its minimum alone, so a tab with a counter under its
 // name grows beside one without it, and the bar of tabs jumps when the counter goes at zero. The height
 // is Settlements to record, row 2 (styleguide, written by Slice 26); no recorded decision holds it yet.
