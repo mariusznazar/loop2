@@ -494,10 +494,10 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
                   {countText(summary.executed)}
                 </span>
               )}
-              {pick === null || mark === undefined ? null : (
-                <PickWords key={pick.round} mark={mark} />
-              )}
             </span>
+            {pick === null || mark === undefined ? null : (
+              <PickWords key={pick.round} mark={mark} />
+            )}
           </span>
           <span className="rule-list-condition">{summary.condition}</span>
         </span>

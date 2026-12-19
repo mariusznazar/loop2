@@ -189,6 +189,30 @@ test("the button „▶ Jak {imię} wybiera” plays the marks of the pick and h
   });
 });
 
+// Catches the mark of a group put inside the unbreakable line of the group's counts: in the phone
+// layout that line cannot wrap, so the mark made the page scroll to the side (checked in the browser at
+// 360 px; the width itself is not read on jsdom, D-88).
+test("the mark of a group stands in the title of its header outside the unbreakable line of its counts, so it can wrap", async () => {
+  // decision: D-518 "The animation of the pick lights up the rows of the program of a map run one after another from the top, marking each rule group and program rule it reads with what the pick found for it, up to the rule that wins, each mark taken from the function of the simulation that picks the rule."
+  await onPage(async ({ root }) => {
+    const view = await viewOf(going());
+    await press(playButton(root));
+    const marks = byClass(runScreenOf(root), "scan-mark").filter((mark) =>
+      mark.closest(".rule-list-header"),
+    );
+    assert.deepEqual(
+      marks.map((mark) => mark.textContent),
+      ["grupa spełniona"],
+    );
+    assert.ok(
+      marks[0].parentElement.classList.contains("rule-list-title"),
+      "the mark is an item of the title, which wraps",
+    );
+    assert.equal(marks[0].closest(".rule-list-meta"), null);
+    await inAct(() => view.dispose());
+  });
+});
+
 // Catches a click during the play that lets it run on from where it stood, and one that lifts the pause.
 test("a click on the button while it plays starts it again from the top, and the pause stays until a single „Wznów”", async () => {
   // decision: D-518 "While the animation plays, a click on its button in the header of the program or on „Pokaż jeszcze raz” of its step starts it again from the top, „Rozumiem” stops it and closes its step, „Wznów” ends it, takes its marks off and resumes the map run, and „Restart” and „Zakończ” end it together with the map run."

@@ -1,7 +1,7 @@
 /**
  * The head of the program panel (D-166, D-173, D-169): on the screen of a map run the list „Program:”
- * with the switch of the character, the list's actions, the question „Zapisać, odrzucić, wrócić?”
- * while it stands, the copy's section with its save buttons and the name field, over the editor; on the screen Programy the sentence about a waiting map run
+ * with the switch of the character, the list's actions, among them the button „▶ Jak {imię} wybiera” of
+ * the animation of the pick (D-518), the question „Zapisać, odrzucić, wrócić?” while it stands, the copy's section with its save buttons and the name field, over the editor; on the screen Programy the sentence about a waiting map run
  * and the name of the saved program shown. The components hold no state and ask for every change
  * through their props. Nothing runs when the module is imported.
  */
