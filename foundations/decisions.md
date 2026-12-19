@@ -9721,19 +9721,17 @@ The copy of a map run and the program of an earning loop hold content alone and 
   campaign included; one higher after a save by the program editor, by the program set for a send
   and by a save of the copy into its program, each of a rule's action changed, a rule added or
   removed, two rules or two rule groups swapped, a group's condition changed or the take or bring
-  list changed, and after the rule the game writes at the first chill, in that program alone; raised
+  list changed, and after the rule the game writes at the first chill and the rule the step of the
+  first rule of the tutorial writes, each in that program alone; raised
   twice by a change to another content and back; left as it is by a rename, by a save of the
   content the program holds or with the counters that number new rules and groups alone changed, by
   a save of a copy whose content differs only in the order of its keys or in those counters, and by
   a pick, a send and the deletion of another program; a content revision on the copy of a map run
-  or on the program of an earning loop refused by the load. For the rule the step of the first rule
-  of the tutorial writes and for what the server does with the content revision, an agent compares
-  a change with the part no test holds:
-  - complies: a save into a program that writes the rule of the step of the first rule of the
-    tutorial raising the content revision of that program by one and no other program's; a save the
-    server accepts leaving the content revision of each program as the browser wrote it
-  - violates: that rule written into a program with its content revision left as it was; the server
-    raising it at an accepted save
+  or on the program of an earning loop refused by the load. For what the server does with the
+  content revision, an agent compares a change with the part no test holds:
+  - complies: a save the server accepts leaving the content revision of each program as the browser
+    wrote it
+  - violates: the server raising it at an accepted save
 - **Origin:** none
 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
