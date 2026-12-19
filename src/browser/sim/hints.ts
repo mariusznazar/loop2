@@ -18,12 +18,18 @@ export function markHintShown(state: GameState, id: HintId): GameState {
 
 /**
  * The state with the hints brought back: none counts as shown, and the player's bringing back is
- * recorded. The state given is left as it was (D-482, D-280, D-04).
+ * recorded. A map run that carries the mark of the tutorial's pause loses it, so after a reload the
+ * window of the first map run does not stand on it; the pause itself stays. The state given is left as
+ * it was (D-482, D-280, D-519, D-04).
  */
 export function restoreHints(state: GameState): GameState {
+  const { run } = state;
   return {
     ...state,
     hints: { shown: [], restored: true },
+    ...(run?.pausedForTutorial && {
+      run: { ...run, pausedForTutorial: false },
+    }),
   };
 }
 

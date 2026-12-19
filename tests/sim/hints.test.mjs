@@ -11,7 +11,9 @@ import {
   restoreHints,
   standingSteps,
 } from "../../dist/browser/sim/hints.js";
-import { newGame } from "../../dist/browser/sim/game.js";
+import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { sendPlayer } from "../../dist/browser/sim/tutorial.js";
+import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
 // The texts below are the table of the task's To do, item 11, written out word for word (Settlements to
 // record, row 11); a part with a role is listed beside, as [word, role].
@@ -577,4 +579,37 @@ test("restoring the hints empties the shown list, sets the restored mark, and ch
   assert.deepEqual(restored.hints, { shown: [], restored: true });
   assert.deepEqual(shown, snapshot);
   assert.notEqual(restored, shown);
+});
+
+test("restoring the hints takes the tutorial's mark off a first map run waiting in its pause, and the pause stays", () => {
+  // decision: D-519 "and so does the first map run the player starts after bringing the hints back (D-280), at which the steps of the first map run return (D-482)"
+  const waiting = sendPlayer(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+    { mapId: "forest", characterId: 1 },
+    1_760_000_000_000,
+  ).state;
+  assert.equal(waiting.paused, true, "precondition: the map run waits");
+  assert.equal(
+    waiting.run.pausedForTutorial,
+    true,
+    "precondition: the map run carries the mark",
+  );
+  const snapshot = structuredClone(waiting);
+  const restored = restoreHints(waiting);
+  assert.equal(restored.run.pausedForTutorial, false);
+  assert.equal(restored.paused, true);
+  assert.deepEqual(restored.run, { ...waiting.run, pausedForTutorial: false });
+  assert.deepEqual(waiting, snapshot, "the state given is left as it was");
+});
+
+test("restoring the hints leaves a map run with no mark as it was", () => {
+  const running = send(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+    { mapId: "forest", characterId: 1 },
+    1_760_000_000_000,
+  ).state;
+  assert.equal(running.run.pausedForTutorial, false, "precondition: no mark");
+  const restored = restoreHints(running);
+  assert.deepEqual(restored.run, running.run);
+  assert.equal(restored.paused, running.paused);
 });
