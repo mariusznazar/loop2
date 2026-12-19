@@ -279,12 +279,12 @@ test("pieces load at the edges of what a piece admits", () => {
 // and version 15, which holds what the spells leave, is one before version 16, which holds the verbs
 // with a target, and version 16 is one before version 17, which is one before version 18, which is one
 // before version 19, which is one before version 20, which is one before version 21, which is one before
-// the current version 22, so the pieces of the game of the current version held under versions 13 to 21 are
-// discarded with them too.
+// version 22, which is one before the current version 23, so the pieces of the game of the current version
+// held under versions 13 to 22 are discarded with them too.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 22);
-  for (const version of [13, 14, 15, 16, 17, 18, 19, 20, 21])
+  assert.equal(SAVED_GAME_VERSION, 23);
+  for (const version of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithPieces(), version },

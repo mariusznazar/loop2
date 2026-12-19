@@ -317,7 +317,7 @@ const DOCUMENT_OF_VERSION = {
         { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
         { id: 2, name: "Las nocą", program: LAS, contentRevision: 3 },
       ],
-      hints: { shown: ["streak"], restored: false },
+      hints: { shown: ["headquartersSteps"], restored: false },
     },
   },
   19: {
@@ -327,7 +327,7 @@ const DOCUMENT_OF_VERSION = {
         { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
         { id: 2, name: "Las nocą", program: LAS, contentRevision: 3 },
       ],
-      hints: { shown: ["streak"], restored: false },
+      hints: { shown: ["headquartersSteps"], restored: false },
     },
   },
   20: {
@@ -337,7 +337,7 @@ const DOCUMENT_OF_VERSION = {
         { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
         { id: 2, name: "Las nocą", program: LAS, contentRevision: 3 },
       ],
-      hints: { shown: ["streak"], restored: false },
+      hints: { shown: ["headquartersSteps"], restored: false },
     },
   },
   21: {
@@ -347,7 +347,7 @@ const DOCUMENT_OF_VERSION = {
         { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
         { id: 2, name: "Las nocą", program: LAS_JOINED, contentRevision: 3 },
       ],
-      hints: { shown: ["streak"], restored: false },
+      hints: { shown: ["headquartersSteps"], restored: false },
     },
   },
   22: {
@@ -357,20 +357,30 @@ const DOCUMENT_OF_VERSION = {
         { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
         { id: 2, name: "Las nocą", program: LAS_JOINED, contentRevision: 3 },
       ],
-      hints: { shown: ["streak"], restored: false },
+      hints: { shown: ["headquartersSteps"], restored: false },
+    },
+  },
+  23: {
+    version: 23,
+    game: {
+      programs: [
+        { id: 1, name: "Program", program: EXPLORE, contentRevision: 0 },
+        { id: 2, name: "Las nocą", program: LAS_JOINED, contentRevision: 3 },
+      ],
+      hints: { shown: ["headquartersSteps"], restored: false },
     },
   },
 };
 
 // Versions 1 and 2 have programs with no trip plan; versions 3 to 8 have the trip plan; the items
-// of versions 9 to 22, the current version, carry the content revision beside the other three keys,
+// of versions 9 to 23, the current version, carry the content revision beside the other three keys,
 // so the bound of the readable versions is read in as well.
 test("a document of each readable version, the current one included, gives its programs in order, a program without a trip plan skipped and named", () => {
   // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
   // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), and an account with the previous-save privilege (D-400) can append its programs one by one (D-401)"
   assert.equal(
     SAVED_GAME_VERSION,
-    22,
+    23,
     "precondition: the last document of the table is the current version",
   );
   assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[1]), {
@@ -428,8 +438,8 @@ test("a document of each readable version, the current one included, gives its p
     appended.programs.slice(-2).map((each) => each.program),
     [EXPLORE, LAS],
   );
-  // Version 21 and the current version 22 hold their joined conditions, which are read as they stand.
-  for (const version of [21, 22])
+  // Versions 21 and 22 and the current version 23 hold their joined conditions, which are read as they stand.
+  for (const version of [21, 22, 23])
     assert.deepEqual(readPreviousPrograms(DOCUMENT_OF_VERSION[version]), {
       ok: true,
       items: [
