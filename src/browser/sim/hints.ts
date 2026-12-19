@@ -1,4 +1,4 @@
-import type { HintId } from "./data/hints.js";
+import type { HintId, HintPath, HintStep } from "./data/hints.js";
 import type { GameState } from "./types.js";
 
 /**
@@ -25,4 +25,17 @@ export function restoreHints(state: GameState): GameState {
     ...state,
     hints: { shown: [], restored: true },
   };
+}
+
+/**
+ * The steps of a path that stand for this copy, in order: the step marked for a copy with no rule stands
+ * only where the copy holds none, so the counter of the first map run is 7 there and 6 elsewhere (D-482).
+ */
+export function standingSteps(
+  path: HintPath,
+  copyHasRule: boolean,
+): readonly HintStep[] {
+  return path.steps.filter(
+    (step) => step.only !== "copyWithoutRule" || !copyHasRule,
+  );
 }
