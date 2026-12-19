@@ -1259,58 +1259,17 @@
     margin-right: calc(-1 * (var(--space-xs) + var(--frame-width)));
   }
 
+  /*
+   * What an open row unfolds stands under the row, in the frame of the row's own list, as in the
+   * computer layout, and goes back over neither the column of the words nor a bracket: it takes the
+   * room that list leaves it.
+   */
   .condition-item-row > .condition-body > .condition-open {
-    grid-column: 1 / -1;
     padding-left: var(--space-s);
   }
 
   .rule-panel-action-open {
     padding-left: var(--space-s);
-  }
-
-  /*
-   * In a bracket the open part goes back by each bracket it stands in as well — the column of the
-   * words, the bracket's edge and its padding — to the frame of the whole condition, over the
-   * edges of the brackets, which its background covers there, and goes out to the right by the edge
-   * and padding of each. A list past the fourth stands at the indent of the one it is in, so three
-   * brackets at most.
-   */
-  .condition-bracket:not(.condition-deep) .condition-open {
-    margin-left: calc(
-      -1 *
-        (
-          var(--space-xl) + var(--space-xs) + var(--space-xs) +
-            var(--frame-width)
-        )
-    );
-    margin-right: calc(-1 * (var(--space-xs) + var(--frame-width)));
-  }
-
-  .condition-bracket:not(.condition-deep)
-    .condition-bracket:not(.condition-deep)
-    .condition-open {
-    margin-left: calc(
-      -2 *
-        (
-          var(--space-xl) + var(--space-xs) + var(--space-xs) +
-            var(--frame-width)
-        )
-    );
-    margin-right: calc(-2 * (var(--space-xs) + var(--frame-width)));
-  }
-
-  .condition-bracket:not(.condition-deep)
-    .condition-bracket:not(.condition-deep)
-    .condition-bracket:not(.condition-deep)
-    .condition-open {
-    margin-left: calc(
-      -3 *
-        (
-          var(--space-xl) + var(--space-xs) + var(--space-xs) +
-            var(--frame-width)
-        )
-    );
-    margin-right: calc(-3 * (var(--space-xs) + var(--frame-width)));
   }
 }
 
