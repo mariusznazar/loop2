@@ -100,6 +100,9 @@ function watchCancel(over: () => void) {
   };
 }
 
+/** The name of the card of temperature for the tutorial: the element the step of the chill lights up (D-482). */
+const CHILL_MARK: HintElement = "temperatureCell";
+
 /** The role of the fill of each value that stands on a bar: the colour of the value (D-509). */
 const FILL_ROLES: Record<Exclude<BodyCellId, "temperature">, CellFillRole> = {
   satiety: "satiety-fill",
@@ -161,6 +164,9 @@ function cellParts(cell: BodyRowCell): CellParts {
     bar: cellBar(cell.id, cell.meter),
     note: cell.note === null ? null : cell.note.text,
     marks,
+    ...(cell.id === "temperature"
+      ? { data: { [TUTORIAL_MARKS.element]: CHILL_MARK } }
+      : {}),
   };
 }
 
