@@ -18,7 +18,9 @@
  * first rule into the game and „▶ Wznów” resumes the map run, then both go on through the tracker; „Pokaż umiejętności”
  * sends `TUTORIAL_EVENTS.showSkills` to the element that carries the window's mark, so that the screen Postać picks
  * the tab, and then goes on through the tracker. The window that opens a new part of the game has the picture of the
- * camp at its top (`tutorial-picture.tsx`, D-272). Nothing runs when the module is imported.
+ * camp at its top (`tutorial-picture.tsx`, D-272). „Dalej” of the step that lights up the first region of the
+ * catalogue of Mapy opens the page of a map, where the next steps stand (D-521). Nothing runs when the module is
+ * imported.
  */
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -37,8 +39,10 @@ import { writeFirstRule } from "../sim/tutorial.js";
 import type { GameState } from "../sim/types.js";
 import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
 import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
+import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
+import { stripLines } from "./strip-lines.js";
 import { TutorialPicture } from "./tutorial-picture.js";
 import type { StandingHint, StepCounter } from "./tutorial-tracker.js";
 
@@ -397,6 +401,39 @@ function drawingOf(
   };
 }
 
+/** The element whose step opens the page of a map at „Dalej” (D-521). */
+const OPENS_MAP_AT: HintElement = "mapsRegionStrip";
+
+/**
+ * The page the step of the catalogue opens at „Dalej”: the first map in the order of the catalogue that waits to be
+ * solved, and where none waits the first map of the catalogue (D-521); null where the data hold no map.
+ */
+function firstMapPage(state: GameState): Screen | null {
+  const circles = stripLines(state.solvedMaps, "computer").regions.flatMap(
+    (region) => region.circles,
+  );
+  const chosen =
+    circles.find((circle) => circle.state === "waiting") ?? circles[0];
+  return chosen === undefined ? null : { kind: "map", mapId: chosen.id };
+}
+
+/** Whether the step that stands is the one that opens the page of a map at „Dalej”. */
+function opensMap(standing: StandingHint): boolean {
+  const def: HintDef = HINTS[standing.id];
+  return (
+    def.kind === "steps" &&
+    standing.step !== undefined &&
+    def.steps[standing.step].element === OPENS_MAP_AT
+  );
+}
+
+/** Opens the page of the map the step of the catalogue leads to, by the address, as a link to it does. */
+function openFirstMap(gameElement: HTMLElement, state: GameState): void {
+  const page = firstMapPage(state);
+  const view = gameElement.ownerDocument.defaultView;
+  if (page !== null && view !== null) view.location.hash = screenAddress(page);
+}
+
 /** The parts of the page a modal hint takes out of reach, which the page marked. */
 function reachOf(document: Document): readonly HTMLElement[] {
   return [
@@ -462,7 +499,10 @@ function LayerView({ options, marks, moves }: ViewProps) {
       game.act((take) => take(writeFirstRule(game.get())));
     else if (button === "resume")
       game.act((take) => take(setPaused(game.get(), false)));
+    // The tracker goes on first, so the next step waits for the page that the address then shows.
+    const opens = button === "next" && standing !== null && opensMap(standing);
     hints.press(id, button);
+    if (opens) openFirstMap(gameElement, game.get());
   };
 
   const drawing =

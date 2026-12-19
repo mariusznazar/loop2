@@ -13,9 +13,11 @@
  * a drag, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the
  * circles whose centre stands beyond the right edge. A strip opens at the map the lines name, and,
  * while the screen stands, stays where the player left it in the places the screen gives it through
- * `StripPlacesContext`. The solved maps, the layout and the text of the search come from the screen;
- * the part holds only what a browser says of each scroll box. The part names no map, region, resource
- * or creature: every name comes from the data. Nothing here runs when the module is imported.
+ * `StripPlacesContext`. The first region of the data, with its heading and its strip, carries the mark the
+ * first step of the tutorial lights up (D-521). The solved maps, the layout and the text of the search come
+ * from the screen; the part holds only what a browser says of each scroll box. The part names no map,
+ * region, resource or creature: every name comes from the data. Nothing here runs when the module is
+ * imported.
  */
 import {
   createContext,
@@ -34,6 +36,7 @@ import { ReactButton } from "./controls/react-button.js";
 import { PADLOCK_ICON } from "./credits.js";
 import { screenAddress } from "./screen-address.js";
 import { countBeyondRightEdge, stripLines } from "./strip-lines.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { RegionStrip, StripCircle, StripLayout } from "./strip-lines.js";
 
 export type RegionStripsProps = {
@@ -369,16 +372,22 @@ function Region({
   layout,
   query,
   places,
+  first,
 }: {
   strip: RegionStrip;
   layout: StripLayout;
   query: string;
   places: StripPlaces;
+  /** Whether this is the first region of the data, which the first step of the tutorial lights up (D-521). */
+  first: boolean;
 }) {
   const counter = `${strip.solved} z ${strip.total}`;
   const scroll = useStripScroll(strip, `${layout}:${strip.region}`, places);
   return (
-    <section className={strip.dimmed ? "region locked-all" : "region"}>
+    <section
+      className={strip.dimmed ? "region locked-all" : "region"}
+      {...(first ? { [TUTORIAL_MARKS.element]: "mapsRegionStrip" } : {})}
+    >
       <div className="region-head">
         <h3 className="section-heading region-name">{strip.region}</h3>
         <span className="region-count">
@@ -406,9 +415,10 @@ export function RegionStrips({ solvedMaps, layout, query }: RegionStripsProps) {
     <div
       className={layout === "phone" ? "region-strips phone" : "region-strips"}
     >
-      {regions.map((strip) => (
+      {regions.map((strip, place) => (
         <Region
           key={`${layout}:${strip.region}`}
+          first={place === 0}
           strip={strip}
           layout={layout}
           query={query}
