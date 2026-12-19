@@ -230,3 +230,28 @@
     padding-left: var(--space-m);
   }
 }
+
+/* The view of Wiedza with its title, its bar of tabs and its grid of tiles (D-416, D-535), drawn by
+ * knowledge-view.tsx and knowledge-kind-tab.tsx. The title of the screen is the heading rule above. */
+.knowledge-sentence {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--knowledge-tile-min), 1fr)
+  );
+  gap: var(--space-s);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (width < 1280px) {
+  .knowledge-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
