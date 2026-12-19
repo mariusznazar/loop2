@@ -17,16 +17,24 @@
  * down at a leaving, so the plaque keeps whether it stands open to itself. The page holds the screen behind one
  * boundary, `createCharacterScreen` (D-36): an element of its own for the page to place, a first render
  * that is synchronous, `update(props)` and `dispose()`. The page calls them from an event handler or the
- * continuation of an answer, never from render or an effect. Its acts go to the page through `onBuy` for a
+ * continuation of an answer, never from render or an effect. For the steps of the first visit (D-482) the screen
+ * marks the header card, the content of the tab „Wyposażenie” and „Wybierz mapę →` with the attributes of the layer
+ * of the tutorial, and, given the tracker of the hints, picks „Wyposażenie” while its step stands (D-522). Its acts go to the page through `onBuy` for a
  * purchase, `onTakeBack` for the take-back of a rank (D-492), `onStop` for a stop, and, for the gear, `onPutOn` and `onTakeOff`:
  * putting a piece of the chest on a slot and taking the piece of a slot off (D-461). Nothing runs when the
  * module is imported.
  */
-import { useRef, useState, type CSSProperties } from "react";
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import type { GearSlot } from "../sim/data/gear.js";
+import { HINTS, type HintElement } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
@@ -42,6 +50,8 @@ import { screenAddress } from "./screen-address.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { StandingHint, TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type CharacterScreenProps = {
@@ -64,6 +74,11 @@ export type CharacterScreenOptions = {
   onPutOn: (slot: GearSlot, item: ItemId, chosen?: PieceChoice) => void;
   /** Called when the player takes the piece of a slot of the character's gear off (D-461). */
   onTakeOff: (slot: GearSlot) => void;
+  /**
+   * The tracker of the hints of the tutorial, which the screen reads to see whether the step „Wyposażenie”
+   * stands (D-522); a screen built without it has no step to follow.
+   */
+  hints?: Pick<TutorialTracker, "standing" | "subscribe">;
   props: CharacterScreenProps;
 };
 
@@ -80,6 +95,24 @@ export type CharacterScreen = {
 
 type CharacterViewProps = Omit<CharacterScreenOptions, "props"> & {
   props: CharacterScreenProps;
+};
+
+/** The attribute that names `element` as the one a step of the tutorial lights up (D-482). */
+function lit(element: HintElement): Record<string, string> {
+  return { [TUTORIAL_MARKS.element]: element };
+}
+
+/** The element the step that stands lights up, or null where no step of a path stands. */
+function litBy(standing: StandingHint | null): HintElement | null {
+  if (standing === null) return null;
+  const def = HINTS[standing.id];
+  return def.kind === "steps" ? def.steps[standing.step ?? 0].element : null;
+}
+
+/** What the screen reads of the tracker where it is built without one: no step ever stands. */
+const NO_HINTS: NonNullable<CharacterScreenOptions["hints"]> = {
+  standing: () => null,
+  subscribe: () => () => undefined,
 };
 
 /** What the header card needs: the character, the game state, the real moment of the reading and the stop. */
@@ -133,12 +166,13 @@ function CharacterHeader({ character, state, nowMs, onStop }: HeaderProps) {
         ref={maps}
         className="button main large"
         href={screenAddress({ kind: "maps" })}
+        {...lit("characterPickMap")}
       >
         Wybierz mapę →
       </a>
     ) : null;
   return (
-    <section className="card character-header">
+    <section className="card character-header" {...lit("characterHeaderCard")}>
       <CharacterPortrait archetypeId={character.archetypeId} size="head" />
       <div className="character-header-who">
         <h2 ref={name} tabIndex={-1} className="character-screen-name">
@@ -208,9 +242,16 @@ function CharacterView({
   onStop,
   onPutOn,
   onTakeOff,
+  hints = NO_HINTS,
   props,
 }: CharacterViewProps) {
   const [chosen, setChosen] = useState<TabKey>("gear");
+  // The step „Wyposażenie” lights up the content of its tab, which stands only while that tab is picked: while the
+  // step stands the screen picks the tab, and the tab stays picked after the steps (D-522). The pick is made while
+  // drawing, as a state that follows what the tracker says, so no draw shows the step over a hidden tab.
+  const standing = useSyncExternalStore(hints.subscribe, hints.standing);
+  if (litBy(standing) === "characterEquipment" && chosen !== "gear")
+    setChosen("gear");
   const { state, nowMs, characterId } = props;
   const character = state.team.characters.find(
     (entry) => entry.id === characterId,
@@ -262,7 +303,11 @@ function CharacterView({
       />
       <div className="character-tabs card-stack">
         <ReactTabBar tabs={tabs} chosen={shown} onPick={setChosen} />
-        <section className="character-tab" hidden={shown !== "gear"}>
+        <section
+          className="character-tab"
+          hidden={shown !== "gear"}
+          {...lit("characterEquipment")}
+        >
           <CharacterGear
             character={character}
             state={state}
@@ -312,6 +357,7 @@ export function createCharacterScreen(
           onStop={options.onStop}
           onPutOn={options.onPutOn}
           onTakeOff={options.onTakeOff}
+          {...(options.hints === undefined ? {} : { hints: options.hints })}
           props={props}
         />,
       );
