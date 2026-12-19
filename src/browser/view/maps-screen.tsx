@@ -30,7 +30,6 @@ import type {
   MapId,
   ProgramId,
 } from "../sim/types.js";
-import { focusClearOfHints } from "./controls/react-hint.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";
@@ -176,7 +175,7 @@ function useJudging(
       return;
     }
     const element = (asked === "judge" ? judgeButton : loopButton).current;
-    if (element !== null && !element.disabled) focusClearOfHints(element);
+    if (element !== null && !element.disabled) element.focus();
   });
 
   /** The first click of a button: the page judges after the browser has painted the waiting button. */
@@ -347,7 +346,7 @@ function MapsView({
           ? null
           : (tiles.current.get(picked)?.querySelector("button") ?? null);
       const target = tile ?? cardHeading.current;
-      if (target !== null) focusClearOfHints(target);
+      if (target !== null) target.focus();
     },
   );
   if (open === null)
