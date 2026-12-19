@@ -9705,7 +9705,7 @@ Where the program the program panel shows is gone from the player's list, or the
 
 ### D-442 — How does the game state count the changes of a program's content?
 
-Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) included. A rename, a save after which none of the three differs, though the counters that number new rules and groups may have changed, and every other act leave the content revision as it is, so it never goes down.
+Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) and the rule the step of the first rule of the tutorial writes (D-482) included. A rename, a save after which none of the three differs, though the counters that number new rules and groups may have changed, and every other act leave the content revision as it is, so it never goes down.
 
 The copy of a map run and the program of an earning loop hold content alone and carry no content revision, and a copy saved into its program raises that program's content revision only where the content differs. The content revision is no revision of a save (D-209): it belongs to one program, and the server neither gives it nor reads it.
 
@@ -9724,11 +9724,14 @@ The copy of a map run and the program of an earning loop hold content alone and 
   content the program holds or with the counters that number new rules and groups alone changed, by
   a save of a copy whose content differs only in the order of its keys or in those counters, and by
   a pick, a send and the deletion of another program; a content revision on the copy of a map run
-  or on the program of an earning loop refused by the load. For what the server does with the
-  content revision, an agent compares a change with the part no test holds:
-  - complies: a save the server accepts leaving the content revision of each program as the browser
-    wrote it
-  - violates: the server raising it at an accepted save
+  or on the program of an earning loop refused by the load. For the rule the step of the first rule
+  of the tutorial writes and for what the server does with the content revision, an agent compares
+  a change with the part no test holds:
+  - complies: a save into a program that writes the rule of the step of the first rule of the
+    tutorial raising the content revision of that program by one and no other program's; a save the
+    server accepts leaving the content revision of each program as the browser wrote it
+  - violates: that rule written into a program with its content revision left as it was; the server
+    raising it at an accepted save
 - **Origin:** none
 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
@@ -12104,7 +12107,7 @@ While the question „Zapisać, odrzucić, wrócić?” of D-173 stands, the map
 
 ### D-334 — What does „Teraz” say on the screen of a map run?
 
-Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335), and the row „Teraz” begins with the word „Teraz” in the role `running`, blue, which means that this action runs now, and keeps one height whatever it holds. While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action, such as „reguła 2.1 · zostało 3 z 5 min”, and under them a progress bar of the action, its fill in `running` on a track in `highlight`, growing as the minutes of the action pass, smoothly between the readings of the clock and, under the system's setting for reduced motion, by a jump at each reading. While the character waits the row reads „Czeka — żadna reguła nie pasuje”, with no rule, no minutes and no bar.
+Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335), and the row „Teraz” begins with the word „Teraz” in the role `running`, blue, which means that this action runs now, and keeps one height whatever it holds. While the character carries out an action the row holds the icon of the action and the action as the row of its program rule writes it, such as „Zbierz — Patyk”, at its right the number of the program rule the action comes from and the minutes of the action, such as „reguła 2.1 · zostało 3 z 5 min”, and under them a progress bar of the action, its fill in `running` on a track in `highlight`, growing as the minutes of the action pass, smoothly between the readings of the clock and, under the system's setting for reduced motion, by a jump at each reading. While the character waits the row reads „Czeka — żadna reguła nie pasuje”, and while a map run stands paused at its first game minute before the character has begun an action and a rule of its program would win, „Czeka — pauza”, each with no rule, no minutes and no bar.
 
 In the minutes of an attack the row holds „Walczy z wilkiem” alone, or „Walczy z” and the name of another creature, as D-147 gives, with no icon, no number of a rule, no minutes and no bar. After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`, „Mag zamarzł”, „Mag umarł z głodu” or „Mag zginął w walce”, while the clock in the header stands at the game minute of the death, such as „Minuta 312”.
 
@@ -12127,11 +12130,17 @@ In the program of the screen of a map run, while the row „Teraz” names a rul
   „Walczy z wilkiem” alone, and „Walczy z niedźwiedziem” alone at the bear; after a completion the map's completion text; after a death its cause in
   `text`, „Mag zamarzł”, „Mag umarł z głodu” or „Mag zginął w walce”, while the clock in the header
   reads the game minute of the death; the plaque „teraz” framed in `running` at the row of the rule
-  „Teraz” names and at no other, none while that rule lies in a folded group.
+  „Teraz” names and at no other, none while that rule lies in a folded group. For „Czeka — pauza”,
+  an agent compares a change with the part no test holds:
+  - complies: a map run paused at its first game minute, before the character has begun an action,
+    with a rule in its program that would win, the row „Teraz” reading „Czeka — pauza” with no rule,
+    no minutes and no bar, and after „Wznów” holding the action of that rule as at every other time
+  - violates: that row reading „Czeka — żadna reguła nie pasuje” while a rule of the program would
+    win; „Czeka — pauza” standing with the number of a rule, minutes or a progress bar
 - **Origin:** none
 
 *Rationale:* the player reads what the character does in the words of the rule that makes it do
-so, with that rule's number, so the action leads to its rule in the program, and the plaque „teraz” at that rule says the same in the program, in the same word and colour, so that the player links the row and the rule at a glance; a new player read neither what „Teraz” and „Potem” mean nor what the colours of the rules say. The word „Teraz” names its row as „Potem” names its own, and its blue is the blue of the action that runs, which the background of a running rule carries (D-40); it takes a role of its own, `running`, since no role said that an action runs now, and `chill-zone`, of the same blue, speaks of the body, so a change of either value moves only its own uses. The progress bar shows at a glance how far the action has gone, which the minutes in the text say more exactly but which a player at a fast pace reads with no number; one height keeps what stands below from moving as the action changes, so the row keeps the room of the bar while it holds none. The bar of „Teraz” fills as the bar over the mage's head does (D-320), so that the two bars of one action, which stand on the screen at once, never part. The heading of a folded rule group is a row of its own, not the row of the rule, so the plaque stands at the rule's row alone. In the minutes of an attack „Potem” just below already names the combat
+so, with that rule's number, so the action leads to its rule in the program, and the plaque „teraz” at that rule says the same in the program, in the same word and colour, so that the player links the row and the rule at a glance; a new player read neither what „Teraz” and „Potem” mean nor what the colours of the rules say. The word „Teraz” names its row as „Potem” names its own, and its blue is the blue of the action that runs, which the background of a running rule carries (D-40); it takes a role of its own, `running`, since no role said that an action runs now, and `chill-zone`, of the same blue, speaks of the body, so a change of either value moves only its own uses. While a map run stands paused before its first action with a rule that would win, „Czeka — pauza” says why nothing moves; with no rule that could win, the row says that. The progress bar shows at a glance how far the action has gone, which the minutes in the text say more exactly but which a player at a fast pace reads with no number; one height keeps what stands below from moving as the action changes, so the row keeps the room of the bar while it holds none. The bar of „Teraz” fills as the bar over the mage's head does (D-320), so that the two bars of one action, which stand on the screen at once, never part. The heading of a folded rule group is a row of its own, not the row of the rule, so the plaque stands at the rule's row alone. In the minutes of an attack „Potem” just below already names the combat
 rule, so the same number a second time would give the player nothing. After a death the row says
 why the map run ended. Accepted with it: two progress bars of the same action stand a few rows apart, the bar over the mage's head and the bar of „Teraz”, the one green and the other blue; while the rule lies in a folded group no sign in the program shows which rule runs, „Teraz” still giving its number and a click on it leading to the heading of its group (D-336); in combat the row leaves out what loop showed there, the
 number of the combat rule and the round, though the game counts no round; and the sentence of a
@@ -13607,7 +13616,7 @@ alone — it says what the grey and „Wznów” already say.
 
 ### D-322 — What does the scene show while time stands still?
 
-While the player's pause holds a map run, the scene is greyed with `grayscale(1) brightness(0.5)` and all its motion, the fire and the mage together, stands still.
+While the player's pause holds a map run, or the same pause in which the first map run of a game begins or the animation of the pick holds it, the scene is greyed with `grayscale(1) brightness(0.5)` and all its motion, the fire and the mage together, stands still.
 
 In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the forest on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the six frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the tint of the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, over the full gold of the tint. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the scuffle begins at „Wznów”.
 
@@ -13633,16 +13642,20 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
   and the plaque of the wolf's head over the clearing;
   a death or a completion in the game minute of a discovery showing the effect of the end alone, and
   a scene drawn again on a moment showing its last image at once. For the colours of the plaques and
-  of the cold layer and the system's setting for reduced motion, an agent compares a change with the
+  of the cold layer, the system's setting for reduced motion and the pause in which the first map run
+  of a game begins or the animation of the pick holds the map run, an agent compares a change with the
   part no invariant and no test holds:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
     after a death of cold blue; a scene under the system's setting for reduced motion showing the mage
-    lying at once
+    lying at once; the first map run of a game, standing at its first game minute until „Wznów”, with
+    the scene grey and the fire and the mage still, and the same scene while the animation of the
+    pick plays
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
     of the kind text; a layer after a death of cold in the cool grey-green of the tint; a scene under the system's setting
-    for reduced motion that plays the fall of the mage
+    for reduced motion that plays the fall of the mage; the scene in colour with the fire burning in
+    the pause in which the first map run begins or while the animation of the pick plays
 - **Origin:** none
 
 *Rationale:* a scene that moves while game time stands still would contradict the pause, so only the
@@ -13650,7 +13663,7 @@ effect of a moment moves, once and for less than three seconds. The grey, the on
 a stop at a discovery stays in colour so that the moment of the reward is not dimmed. After a death
 the grey mage tells the end from a pause, and a completion shows in the scene as a stop does. The effect of each of the three moments plays once and the scene then stands on its last image, so the player who looks sees the moment arrive and the player who comes back to the screen, reloads or loads sees where it ended up, as the mage stands at once at its place (D-319), and no reload repeats a reward or kills the mage a second time. The plaques put what was discovered into the scene, where the band over the program names
 all of it, and take the badge's solid `panel` so that no icon stands straight on the trees (D-320);
-their frame in `discovery`, the colour that says in text that something new was discovered, tells a discovery from the badge of an action and keeps the threshold of a part that is no text, against the `panel` it stands on, and their icon takes `text-strong`, as an icon with no text beside it does (D-43). The cause of a death of cold shows in the colour of the scene, a blue
+their frame in `discovery`, the colour that says in text that something new was discovered, tells a discovery from the badge of an action and keeps the threshold of a part that is no text, which `discovery` has with room, against the `panel` it stands on, and their icon takes `text-strong`, as an icon with no text beside it does (D-43). The cause of a death of cold shows in the colour of the scene, a blue
 that the tint of the light never has (D-316), while hunger does not grey the scene so that the end
 does not look like a pause. The layer is a state of the scene, which stands until the moment ends,
 and not an effect, and it keeps the picture's brightness, so no effect lights or darkens the whole
@@ -14002,7 +14015,7 @@ On a map whose data name a creature for the record, the game remembers in the br
   seeds and „{n} z 12” in `text` for fewer; with less of an item in the chest than the judging took
   the note „oceniono z zapasem, którego dziś nie ma w skrzynce” beside the count and the badge gone
   out, and with more the mark as it was; the judgings of a program erased by a change of its rules,
-  its rule groups or its trip plan, the rule the game writes at the first chill included and a
+  its rule groups or its trip plan, the rule the game writes at the first chill and the rule the step of the first rule of the tutorial writes (D-482) included and a
   change back to the content judged included, and by no rename and no edit or save that changes
   none of them; the judging of a deleted program standing beside no program; every judging of a character erased, on every map, by a
   death that takes its practice and bought ranks, in a manual map run, in an earning loop and in the

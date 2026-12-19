@@ -1227,11 +1227,11 @@ The loop2 container built from the repository serves, at the path `/sprites/<fil
 
 ## rule-state-from-pick
 
-The background, the bar and the reason a program rule or rule group shows, the mark ✓ or ✗ beside each condition of a rule or rule group (D-300), and what „Teraz” and „Potem” name and the rows that carry the plaques „teraz” and „potem”, come from the function of the simulation that picks the rule a character carries out, except that, as D-147 gives, „Teraz” reads „Walczy z” and the name of the attacking creature in the minutes of an attack and names the cause of the death after a character's death and the map's completion text after a completion.
+The background, the bar and the reason a program rule or rule group shows, the mark ✓ or ✗ beside each condition of a rule or rule group (D-300), the state of each condition, rule group and rule that the animation „Jak Ala wybiera” shows, and what „Teraz” and „Potem” name and the rows that carry the plaques „teraz” and „potem”, come from the function of the simulation that picks the rule a character carries out, except that, as D-147 gives, „Teraz” reads „Walczy z” and the name of the attacking creature in the minutes of an attack and names the cause of the death after a character's death and the map's completion text after a completion, and, as D-334 gives, reads „Czeka — pauza” in a map run paused at its first game minute before the character has begun an action and a rule of its program would win.
 
 - **Method:** review
 - **Rests on:** none
-- **Derives from:** D-308 · D-309 · D-310 · D-147 · D-334 · D-335 · D-300
+- **Derives from:** D-308 · D-309 · D-310 · D-147 · D-334 · D-335 · D-300 · D-518
 - **Part:** simulation · browser-view
 - **Violated:** no
 
