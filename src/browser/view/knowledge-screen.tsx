@@ -32,7 +32,7 @@ import type { CSSProperties } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { SkillId } from "../sim/data/skills.js";
-import type { GameState } from "../sim/types.js";
+import type { GameState, KnowledgeSeen } from "../sim/types.js";
 import { KnownTrees } from "./knowledge-trees.js";
 import {
   knownGroups,
@@ -51,11 +51,18 @@ export type KnowledgeScreenProps = {
 
 export type KnowledgeScreenOptions = {
   props: KnowledgeScreenProps;
+  /**
+   * The counts the game held before the player's entering of the screen (D-531); where none is
+   * given, the counts the state holds now, so that nothing counts as new.
+   */
+  seen?: KnowledgeSeen;
 };
 
 export type KnowledgeScreen = {
   /** The screen with its element, for the page to place. */
   element: HTMLElement;
+  /** The counts the screen was given at its entering, kept for the whole visit (D-531). */
+  seen: KnowledgeSeen;
   /** Draws the screen anew from what the page gives. */
   update(props: KnowledgeScreenProps): void;
   /** Moves keyboard focus to the screen, for the page to call when a change of screen opens it. */
@@ -175,8 +182,10 @@ export function createKnowledgeScreen(
     });
   }
   draw(options.props);
+  const seen = options.seen ?? options.props.state.knowledgeSeen;
   return {
     element,
+    seen,
     update(props: KnowledgeScreenProps): void {
       if (!disposed) draw(props);
     },
