@@ -51,6 +51,7 @@ import {
 } from "./run-screen-reading.js";
 import { TripPlanView } from "./trip-plan.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the panel's controls ask for; the game view turns each into a simulation call. */
 export type ProgramPanelControls = {
@@ -82,6 +83,11 @@ export type ProgramPanelControls = {
    * switch and no description.
    */
   readonly descriptions?: DescriptionsSetting;
+  /**
+   * The tracker of the hints of the tutorial, which the editing of a rule tells the action the player picks
+   * (D-482). A panel given none tells nothing.
+   */
+  readonly hints?: Pick<TutorialTracker, "report">;
 };
 
 /**
@@ -291,6 +297,8 @@ type ProgramPanelViewProps = {
   endQuestion?: EndQuestionSource | null;
   /** The setting of the switch „Objaśnienia” in its header and of its windows; left out, none (D-486). */
   descriptions?: DescriptionsSetting;
+  /** The tracker of the hints, which the editing of a rule tells its picks of an action; left out, none. */
+  hints?: ProgramPanelControls["hints"];
 };
 
 /**
@@ -307,6 +315,7 @@ export function ProgramPanelView({
   folding,
   endQuestion = null,
   descriptions,
+  hints,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
   const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
@@ -373,6 +382,7 @@ export function ProgramPanelView({
         onCommit={actions.edit}
         onClose={closeRule}
         descriptions={descriptions}
+        hints={hints}
       />
     ) : null;
 
@@ -483,6 +493,7 @@ export function createProgramPanel(
           folding={folding}
           endQuestion={endQuestion}
           descriptions={controls.descriptions}
+          hints={controls.hints}
         />,
       );
     });

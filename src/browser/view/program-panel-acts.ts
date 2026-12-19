@@ -25,11 +25,13 @@ import type { StateStore } from "./state-store.js";
  * switch „Objaśnienia”, which the game always gives, so that no caller leaves the editing without it (D-486).
  */
 export function createProgramPanelActs(
-  store: Pick<StateStore, "act" | "get">,
+  store: Pick<StateStore, "act" | "get" | "hints">,
   descriptions: DescriptionsSetting,
 ): ProgramPanelControls {
   return {
     descriptions,
+    // The editing of a rule tells the tracker which action the player picks (D-482).
+    hints: store.hints,
     // `move` is the hint of the editor's move sites; it goes to the chronicle and never into the
     // simulation (D-342).
     editCopy(program, move) {

@@ -30,12 +30,14 @@
  */
 import {
   type RefObject,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import type { MoveHint } from "./chronicle-entries.js";
+import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { ruleSigns } from "../sim/game.js";
 import type {
@@ -87,6 +89,8 @@ import {
   ruleAsSentence,
   useDescribed,
 } from "./rule-editing.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -371,7 +375,34 @@ type RulePanelViewProps = RulePanelHandlers &
      * (D-486), which the cells of the editing read; left out, its cells show no description.
      */
     descriptions?: DescriptionsSetting;
+    /**
+     * The tracker of the hints of the tutorial, which the editing tells the action the player picks (D-482):
+     * the step on the campfire stands at the row of the action at the pick of crafting, lighting or feeding the
+     * campfire. Left out, the editing tells nothing.
+     */
+    hints?: Pick<TutorialTracker, "report">;
   };
+
+/**
+ * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened on a rule that
+ * holds the action has picked none, and another rule, another group or a closed editing starts with none. It is told to the
+ * tracker of the hints while it holds, and taken back when the editing goes (D-482). Gives the call that records a pick.
+ */
+function usePickedAction(
+  openKey: string,
+  hints: Pick<TutorialTracker, "report"> | undefined,
+) {
+  const [picked, setPicked] = useState<{
+    key: string;
+    action: ActionId;
+  } | null>(null);
+  const action = picked?.key === openKey ? picked.action : null;
+  useEffect(() => {
+    hints?.report({ pickedAction: action });
+  }, [hints, action]);
+  useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
+  return (value: ActionId): void => setPicked({ key: openKey, action: value });
+}
 
 /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
 export function RulePanelView({
@@ -382,6 +413,7 @@ export function RulePanelView({
   onCommit,
   onClose,
   descriptions,
+  hints,
 }: RulePanelViewProps) {
   const groupIndex =
     open === null
@@ -406,6 +438,7 @@ export function RulePanelView({
   const crumbId = useId();
   const described = useDescribed(descriptions);
   const pendingFocus = usePendingFocus(own, opened);
+  const pickedAction = usePickedAction(opened.openKey, hints);
 
   if (open === null || group === undefined || condition === undefined)
     return null;
@@ -449,6 +482,7 @@ export function RulePanelView({
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
+    if (field === "action") pickedAction(value as ActionId);
     const next = changedProgram(
       state,
       program,
@@ -557,13 +591,15 @@ export function RulePanelView({
       {action === null ? null : (
         <RuleEditingSection heading="Co robi">
           <div className="rule-panel-field">
-            <ActionRow
-              state={state}
-              action={action}
-              open={active === "action"}
-              described={described}
-              onToggle={openAction}
-            />
+            <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
+              <ActionRow
+                state={state}
+                action={action}
+                open={active === "action"}
+                described={described}
+                onToggle={openAction}
+              />
+            </div>
             {active === "action" ? (
               <ActionPickView
                 {...edits}
