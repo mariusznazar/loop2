@@ -1,0 +1,30 @@
+✖ failing tests:
+✖ the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body
+✖ the field „Warunek” of a joined condition: the switch over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket indented with a line at its left, and the action under it
+✖ the window of a joined condition opens with no row open, and a click on a row unfolds its pick under it, one row at a time, with the focus on the chosen cell
+✖ a pick in a row changes that row alone and moves to no other field, and Enter confirms the number there
+✖ in the window of a group a pick in a row changes that row alone and the window stays on it
+✖ „Puste” takes its place from a pick of the places some item fits, the held one chosen
+✖ a pick of „Kieszeń” under „Puste” commits the place by its kind, and the arrow keys move between the two places
+✖ „Załóż” takes its item from a pick of the items that fit a place, each with no price and no time
+✖ the cell „Załóż” of the pick of actions has no price and stands with its time of 1 min
+✖ in the pick of actions the cell „Wytwórz” shows no price and no time, and the cell „Opatrz” shows its time and no price
+✖ the cells of the pick of a target of „Wytwórz” show the time of each target beside it, and those of „Opatrz” and of a resource show none
+✖ the cell „Zjedz” of the pick of actions shows no time, and each food in the pick of its target shows the minutes of its row
+✖ a pick in the second step of „Wytwórz” or „Opatrz” changes the rule's target and keeps its verb, and a pick of the held target changes nothing
+✖ a pick of „Wytwórz” sets its first target and opens the second step with no move to it, the bandage chosen with its price and time, and the row of the rule reads the verb and its target
+✖ the window of a rule and of a group opens with no pick open
+✖ a click on the row of a condition unfolds under it the names of the four groups over the cells of the group the rule holds, its number and target where it has them, and „Gotowe z warunkiem”
+✖ a click on the name of a group shows its cells and changes no rule, and a pick of a cell changes the rule at once and moves to no other field
+✖ a click on the row of the action unfolds under it step „1 Czynność” with the names of the six groups over the cells of the group of the action, and step „2” under the question of the data only where the action takes a target
+✖ the six groups of the pick of an action hold the actions of D-290 in its order, with the price in brackets at the cells whose price the action has, and the time beside the cell
+✖ a pick of an action sets its first target at once, step „2” appears under it and the focus moves to no other field
+✖ one pick stands open at a time, and a second click on its row, „Gotowe z warunkiem” or „Gotowe z czynnością” folds it
+✖ a pick of the value the rule holds commits nothing and moves to no other field
+✖ Enter or leaving the field confirms the number, Escape in it confirms it before the window closes, and none of them moves to another field
+✖ the arrow keys go over the cells of a grid, a greyed one included, and Enter and a click on a greyed cell do nothing
+✖ in a map run the targets of „Idź”, „Zbierz”, „Obchód” and „Wyczuj” that may be picked carry „leży na tej mapie”, a greyed one none
+✖ in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” none
+✖ outside a map run no target carries a note, and in a map run the notes stand with the switch „Objaśnienia” on and off, under the description where it stands
+✖ „+ reguła” opens the editing of the new rule with the pick of its condition open, „Zawsze” standing there
+✖ a click on the row of a rule opens its editing with no pick open

@@ -1,0 +1,194 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/condition-window.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ the field „Warunek” of a joined condition: the shared switch of joined buttons over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket in the list it is in, and the action under it (175.3329ms)
+✔ the window of a joined condition opens with no row open, and a click on a row unfolds its pick under it, one row at a time, with the focus on the chosen cell (359.903ms)
+✔ a pick in a row changes that row alone and moves to no other field, and Enter confirms the number there (164.1892ms)
+✔ in the window of a group a pick in a row changes that row alone and the window stays on it (66.7207ms)
+✔ a tap on another row opens its pick of a condition and folds the pick open before (81.047ms)
+✖ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (28.7421ms)
+✔ „+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the small shared button (50.7826ms)
+✔ „+ warunek” at a condition of one row makes it a list „wszystkie” of that row and „Zawsze”, and „+ nawias” appends a bracket „którykolwiek” of „Zawsze”; the new row stands open at the end on its pick of a condition, with the focus there (57.5654ms)
+✔ „+ warunek” and „+ nawias” under a bracket append at the end of that bracket, and those under the whole condition at its end (90.0861ms)
+✔ in the window of a group „+ warunek” appends to the group's condition and opens the new row (30.9543ms)
+✖ every row of a condition has the shared „⋯” named for its sentence, and its menu holds „Przesuń w górę”, „Przesuń w dół”, „W nawias” and the destructive „Usuń warunek”, a move at an end of its list and the deletion of the only row standing off (42.3335ms)
+✖ the top line of each list of two parts or more holds its „W nawias”, that of each bracket also its destructive „Usuń nawias”, and a list of one part holds none of „W nawias” (42.7729ms)
+✖ „W nawias” of the menu of a row puts it alone into a bracket of the other connective, the row staying open and the focus on its „⋯” (41.201ms)
+✖ „W nawias” of the top line of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once (43.4238ms)
+✖ „Przesuń w dół” and „Przesuń w górę” of the menu move the row one place within its list, past a bracket whole, the row staying open and the focus on its „⋯” where it stands now (58.9308ms)
+✖ „Usuń warunek” of the menu deletes the row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list (34.1254ms)
+✖ „Usuń nawias” of the top line deletes the bracket with what it holds at once, the row open outside it staying open, and the focus going to the row now in its place (43.5879ms)
+✖ „Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open and the focus going to the first row it held (32.8351ms)
+✖ where the page draws the new program a moment later, „W nawias”, a move and „Usuń warunek” of the menu keep the open row and give the focus where they do at once (37.869ms)
+✔ „+ warunek” and „+ nawias” stand under every list at any depth and are never off; at a condition 100 lists deep „+ nawias” of its innermost list changes nothing and „+ warunek” still adds (961.0841ms)
+✔ the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its frame set back onto that list's frame, with its depth written at its top (1215.9015ms)
+✔ where the page draws the new program a moment later, „+ warunek” and „+ nawias” still open the new row with the focus on its pick, and the pick that follows changes the new row (141.0953ms)
+✖ the field „Warunek” draws the buttons of its lists small, its switch and „⋯” as the shared controls, its rows padded 6 px and 8 px, and the word of a connective level with the first line of its row (651.0025ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 11
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5616.4468
+
+✖ failing tests:
+
+test at tests\view\condition-window.test.mjs:283:1
+✖ the field „Warunek” of a joined condition: the shared switch of joined buttons over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket in the list it is in, and the action under it (175.3329ms)
+  Error: the list of two parts has its switch: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/condition-window.test.mjs:302:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:287:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\view\condition-window.test.mjs:588:1
+✖ the other half of a switch joins its own list by the other connective, and the chosen half changes nothing (28.7421ms)
+  Error: what the case presses stands: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at press (file:///tests/view/page-document.mjs:135:10)
+      at file:///tests/view/condition-window.test.mjs:602:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:590:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:839:1
+✖ every row of a condition has the shared „⋯” named for its sentence, and its menu holds „Przesuń w górę”, „Przesuń w dół”, „W nawias” and the destructive „Usuń warunek”, a move at an end of its list and the deletion of the only row standing off (42.3335ms)
+  Error: the row „Temperatura poniżej 36,5 °C” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at file:///tests/view/condition-window.test.mjs:850:9
+      at Array.map (<anonymous>)
+      at file:///tests/view/condition-window.test.mjs:849:25
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:843:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:940:1
+✖ the top line of each list of two parts or more holds its „W nawias”, that of each bracket also its destructive „Usuń nawias”, and a list of one part holds none of „W nawias” (42.7729ms)
+  Error: the whole condition, which is no bracket, has no „Usuń nawias”: expected [ ["W nawias","Lista w nawias",false,"button small"] ], got []
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.deepEqual (file:///tests/view/page-document.mjs:242:5)
+      at file:///tests/view/condition-window.test.mjs:951:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:944:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1018:1
+✖ „W nawias” of the menu of a row puts it alone into a bracket of the other connective, the row staying open and the focus on its „⋯” (41.201ms)
+  Error: the row „Temperatura poniżej 36,5 °C” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at openMenu (file:///tests/view/condition-window.test.mjs:211:41)
+      at pickAction (file:///tests/view/condition-window.test.mjs:217:21)
+      at file:///tests/view/condition-window.test.mjs:1027:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1021:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1087:1
+✖ „W nawias” of the top line of the whole condition „Mam co najmniej 5 szt. · Patyk i Mam co najmniej 2 szt. · Jagoda” puts it into a list „którykolwiek”, and „+ warunek” of that list adds „Mam co najmniej 1 szt. · Szczapa” beside the bracket at once (43.4238ms)
+  Error: what the case presses stands: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at press (file:///tests/view/page-document.mjs:135:10)
+      at file:///tests/view/condition-window.test.mjs:1099:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1090:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1170:1
+✖ „Przesuń w dół” and „Przesuń w górę” of the menu move the row one place within its list, past a bracket whole, the row staying open and the focus on its „⋯” where it stands now (58.9308ms)
+  Error: the row „Temperatura poniżej 36,5 °C” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at openMenu (file:///tests/view/condition-window.test.mjs:211:41)
+      at pickAction (file:///tests/view/condition-window.test.mjs:217:21)
+      at file:///tests/view/condition-window.test.mjs:1181:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1172:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1239:1
+✖ „Usuń warunek” of the menu deletes the row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list (34.1254ms)
+  Error: the row „Zostało mniej niż — ognisko 20 min” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at openMenu (file:///tests/view/condition-window.test.mjs:211:41)
+      at pickAction (file:///tests/view/condition-window.test.mjs:217:21)
+      at file:///tests/view/condition-window.test.mjs:1250:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1241:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1317:1
+✖ „Usuń nawias” of the top line deletes the bracket with what it holds at once, the row open outside it staying open, and the focus going to the row now in its place (43.5879ms)
+  Error: what the case presses stands: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at press (file:///tests/view/page-document.mjs:135:10)
+      at file:///tests/view/condition-window.test.mjs:1327:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1319:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1347:1
+✖ „Usuń nawias” of a bracket holding the whole condition takes off its parentheses at once, the open row staying open and the focus going to the first row it held (32.8351ms)
+  Error: the row „Temperatura poniżej 36,5 °C” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at openMenu (file:///tests/view/condition-window.test.mjs:211:41)
+      at pickAction (file:///tests/view/condition-window.test.mjs:217:21)
+      at file:///tests/view/condition-window.test.mjs:1354:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1349:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1398:1
+✖ where the page draws the new program a moment later, „W nawias”, a move and „Usuń warunek” of the menu keep the open row and give the focus where they do at once (37.869ms)
+  Error: the row „Temperatura poniżej 36,5 °C” has its „⋯”: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at moreOf (file:///tests/view/condition-window.test.mjs:197:10)
+      at openMenu (file:///tests/view/condition-window.test.mjs:211:41)
+      at pickAction (file:///tests/view/condition-window.test.mjs:217:21)
+      at file:///tests/view/condition-window.test.mjs:1407:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1399:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\condition-window.test.mjs:1638:1
+✖ the field „Warunek” draws the buttons of its lists small, its switch and „⋯” as the shared controls, its rows padded 6 px and 8 px, and the word of a connective level with the first line of its row (651.0025ms)
+  Error: each list of two parts has its switch of joined buttons: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/condition-window.test.mjs:1672:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/condition-window.test.mjs:1641:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

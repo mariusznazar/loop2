@@ -1,0 +1,1 @@
+async (page) => page.evaluate(() => [...document.querySelectorAll('.rule-list [data-group]')].map((g) => g.dataset.group + ':' + [...g.querySelectorAll('.rule-list-rules > [data-rule]')].map((r) => r.dataset.rule).join(',')).join(' | '))
