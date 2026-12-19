@@ -62,6 +62,11 @@ export type MenuBarOptions = {
   onLogout: () => void;
   /** Called when the player asks for „Pokaż podpowiedzi od nowa”; the page brings the hints back. */
   onRestoreHints: () => void;
+  /**
+   * Called with whether the menu „Konto” stands open, each time that changes and with false when the
+   * menu leaves the page, so that a hint that waits for the menu to close (D-528) hears of it.
+   */
+  onAccountMenu?: (open: boolean) => void;
   props: MenuBarProps;
 };
 
@@ -138,6 +143,7 @@ type AccountMenuProps = {
   logout: MenuBarProps["logout"];
   onLogout: () => void;
   onRestoreHints: () => void;
+  onAccountMenu?: (open: boolean) => void;
 };
 
 /**
@@ -151,8 +157,12 @@ function AccountMenu({
   logout,
   onLogout,
   onRestoreHints,
+  onAccountMenu,
 }: AccountMenuProps) {
   const [open, setOpen] = useState(false);
+  // The latest callback, so that the effects below run on the menu's own changes alone.
+  const told = useRef(onAccountMenu);
+  told.current = onAccountMenu;
   const [sentence, setSentence] = useState<Sentence>(() =>
     registrationMessage === null
       ? UNCONFIRMED_SENTENCE
@@ -218,6 +228,17 @@ function AccountMenu({
     }
     wasLoggingOut.current = logout.waiting;
   });
+
+  // The page hears whether the menu stands open, and that it is closed once it leaves the page.
+  useEffect(() => {
+    told.current?.(open);
+  }, [open]);
+  useEffect(
+    () => () => {
+      told.current?.(false);
+    },
+    [],
+  );
 
   // An answer awaited when the menu leaves the page acts on nothing.
   useEffect(
@@ -332,6 +353,7 @@ type MenuBarViewProps = {
   client: MenuBarOptions["client"];
   onLogout: () => void;
   onRestoreHints: () => void;
+  onAccountMenu?: (open: boolean) => void;
   props: MenuBarProps;
 };
 
@@ -367,6 +389,7 @@ function MenuBarView({
   client,
   onLogout,
   onRestoreHints,
+  onAccountMenu,
   props,
 }: MenuBarViewProps) {
   const { account, screen, returnEntry } = props;
@@ -427,6 +450,7 @@ function MenuBarView({
         logout={props.logout}
         onLogout={onLogout}
         onRestoreHints={onRestoreHints}
+        onAccountMenu={onAccountMenu}
       />
     </nav>
   );
@@ -449,6 +473,7 @@ export function createMenuBar(options: MenuBarOptions): MenuBar {
           client={options.client}
           onLogout={options.onLogout}
           onRestoreHints={options.onRestoreHints}
+          onAccountMenu={options.onAccountMenu}
           props={props}
         />,
       );

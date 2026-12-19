@@ -185,10 +185,20 @@ export type PagePlaces = {
 export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
   const { root } = options;
   const header = document.createElement("header");
+  // What the page shows; changed only by `change`.
+  let state: PageState = { kind: "checking", waiting: options.waiting };
+  // Whether the menu „Konto” stands open, for a game built while it does.
+  let menuOpen = false;
   const bar = createMenuBar({
     client: options.client,
     onLogout: options.onLogout,
     onRestoreHints: options.onRestoreHints,
+    // The game that stands hears whether the menu „Konto” stands open, so that a hint brought back
+    // waits for the menu to close (D-528).
+    onAccountMenu: (open) => {
+      menuOpen = open;
+      if (state.kind === "game") state.view.accountMenu(open);
+    },
     props: NAME_ALONE,
   });
   // The row of the failure: drawn now, hidden, and only shown at an error (D-323, D-407). It stands
@@ -214,8 +224,6 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     waiting: options.waiting,
   });
 
-  // What the page shows; changed only by `change`.
-  let state: PageState = { kind: "checking", waiting: options.waiting };
   // What the bar was last given.
   let drawnBar: MenuBarProps = NAME_ALONE;
   // What the row of sentences was last given.
@@ -272,8 +280,10 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     if (
       next.kind === "game" &&
       !(previous.kind === "game" && previous.view === next.view)
-    )
+    ) {
       header.append(next.view.saveLine);
+      if (menuOpen) next.view.accountMenu(true);
+    }
     if (
       next.kind === "card" &&
       !(previous.kind === "card" && previous.card === next.card)

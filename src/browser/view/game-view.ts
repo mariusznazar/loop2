@@ -121,6 +121,11 @@ export type GameView = {
    */
   restoreHints(): void;
   /**
+   * The menu „Konto” of the page stands open or is closed; the tracker of the hints holds a hint that
+   * begins to stand while it stands open and lets it stand when it closes (D-528).
+   */
+  accountMenu(open: boolean): void;
+  /**
    * Stops the game taking any change, for good (D-323): after an error that no code of the game
    * handled the store rejects every later result of the simulation, so the clock and the buttons
    * change nothing, and the clock stops, so that a later read of the state for a save makes no
@@ -328,6 +333,10 @@ export function createGameView(options: GameViewOptions): GameView {
     restoreHints(): void {
       if (disposed) return;
       store.hints.restore();
+    },
+    accountMenu(open: boolean): void {
+      if (disposed) return;
+      store.hints.report({ accountMenu: open });
     },
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
