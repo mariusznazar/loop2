@@ -115,7 +115,7 @@ into a decision, a test or a rule of style.
    is an approximation: good for a broad area such as the snow, not for a prop drawn in thin
    strokes. For such a prop take the sample from its sprite file or from a full-size PNG screenshot,
    which `--ground` and `--prop` read as they read any picture. Take it with a map run going and not
-   paused, since the pause greys the scene, and read the page's numbers beside it:
+   paused, since the pause greys the scene (the first map run of a game starts paused: „Pomiń samouczek”, then „Wznów”), and read the page's numbers beside it:
 
    ```sh
    playwright-cli screenshot --filename=.playwright-cli/shot.png

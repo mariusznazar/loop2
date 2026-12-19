@@ -94,8 +94,10 @@ The way into a map run:
 3. Click „Mapy” in the bar, then the circle „Skraj lasu” on the strip of the region „Las” (a link named by
    its state and its map, „Czeka Skraj lasu” before the map is solved), which opens the page of the map,
    then „Wejdź jako <name> →” in its card „Wyślij na wyprawę”. It sends the character picked in the card,
-   the first that can be sent unless you pick another tile. The line „Minuta …” appears and its number grows
-   once a second at the pace 1×.
+   the first that can be sent unless you pick another tile. The first map run of a game starts paused, under the
+   window „Jak myśli <name>”: the line reads „Minuta 0 (pauza)” and no minute passes until „Wznów”. „Pomiń samouczek”
+   in the window leaves the map run paused; click „Wznów” after it. Then the line „Minuta …” appears and its number
+   grows once a second at the pace 1×. A later map run, and a „Restart”, start running.
 4. After a reload the same map run comes back paused, with „(pauza)” in that line. Click „Wznów”.
    A map run also stops by itself at a discovery, again with „Wznów”.
 
