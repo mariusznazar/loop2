@@ -2188,6 +2188,13 @@ function inShapeOf22(document) {
   return copy;
 }
 
+/** A copy of `document` raised to the current version 23, its game as `inShapeOf22` leaves it (D-206, D-482). */
+function inShapeOf23(document) {
+  const copy = inShapeOf22(document);
+  copy.version = 23;
+  return copy;
+}
+
 /** A list of conditions joined with „wszystkie”, and one joined with „którykolwiek” (D-491). */
 const allOf = (...parts) => ({ connective: "all", parts });
 const anyOf = (...parts) => ({ connective: "any", parts });
@@ -2270,14 +2277,30 @@ const DOCUMENT_V21 = (() => {
   return document;
 })();
 
-/** The document of the current version 22: `DOCUMENT_V21` with its count of judging resets under its name. */
-const DOCUMENT = inShapeOf22(DOCUMENT_V21);
+/**
+ * The document of version 22, the one before the current version 23: `DOCUMENT_V21` with its count of
+ * judging resets under its name, and the hints of version 18 in its game.
+ */
+const DOCUMENT_V22 = inShapeOf22(DOCUMENT_V21);
+
+/**
+ * The document of the current version 23: `DOCUMENT_V21` raised to version 23, its game holding two
+ * hints of the tutorial, shown, by the identifiers of the data (D-482), and brought back.
+ */
+const DOCUMENT = (() => {
+  const document = inShapeOf23(DOCUMENT_V21);
+  document.game.hints = {
+    shown: ["headquartersSteps", "pickAnimation"],
+    restored: true,
+  };
+  return document;
+})();
 
 /** The document of `HEADQUARTERS_V20` as version 21, Ala having completed Las, where her earning loop goes. */
 const HEADQUARTERS_V21 = inShapeOf21(HEADQUARTERS_V20);
 
-/** `HEADQUARTERS_V21` as the current version 22. */
-const HEADQUARTERS = inShapeOf22(HEADQUARTERS_V21);
+/** `HEADQUARTERS_V21` as the current version 23. */
+const HEADQUARTERS = inShapeOf23(HEADQUARTERS_V21);
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -2314,12 +2337,16 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 22,
+    version: SAVED_GAME_VERSION,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 22 is the current version since the raise, so 21, 20, 19 and 14 are other ones.
+  // D-206: 23 is the current version since the raise, so 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 22 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 21 }), {
     ok: false,
     reason: "version",
@@ -2584,8 +2611,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 21 is the current version since the raise, so 20 and 0 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, -1]) {
+  // D-206: 23 is the current version since the raise, so 22 and the earlier ones stand in for another one.
+  for (const version of [
+    0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, -1,
+  ]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2961,7 +2990,35 @@ test("the document of version 19 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 21 is the one before the current version 22, which names its count of judging
+// The document of version 22 is the one before the current version 23, which the hints of the tutorial
+// raise: the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 22 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V22.version, 22);
+  assertRefused(
+    "the document of version 22",
+    structuredClone(DOCUMENT_V22),
+    "version",
+  );
+  assertRefused(
+    "the document of version 22 with no manual map run",
+    { ...structuredClone(HEADQUARTERS), version: 22 },
+    "version",
+  );
+  assertRefused(
+    "the document of version 22 with the hints of the current version",
+    { ...structuredClone(DOCUMENT), version: 22 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 22 held under the current version",
+    { ...structuredClone(DOCUMENT_V22), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// The document of version 21 is the one before version 22, which names its count of judging
 // resets `judgingResets`; the load refuses it as another version before it reads any of its game (D-206, D-463).
 // invariant: save-version
 test("the document of version 21 is refused as version, whatever its game holds", () => {
@@ -2998,8 +3055,9 @@ test("the document of version 20 is refused as version, whatever its game holds"
   );
   // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
   // the game of version 20 takes the current version's shape as it stands, its count of judging resets
-  // under its name of version 22; only its number refuses it.
-  const renamed = inShapeOf22(DOCUMENT_V20);
+  // under its name and the hints of the current version; only its number refuses it.
+  const renamed = inShapeOf23(DOCUMENT_V20);
+  renamed.game.hints = structuredClone(DOCUMENT.game.hints);
   assert.deepEqual(loadSavedGame(structuredClone(renamed)), {
     ok: true,
     state: renamed.game,
@@ -5018,21 +5076,23 @@ const NOT_HINTS = {
   "with an own __proto__ beside the two keys": (hints) =>
     defineProto(hints, []),
   "with the shown list of none": (hints) => (hints.shown = null),
-  "with the shown list as one identifier": (hints) => (hints.shown = "streak"),
+  "with the shown list as one identifier": (hints) =>
+    (hints.shown = "headquartersSteps"),
   "with the shown list as an object": (hints) =>
-    (hints.shown = { streak: true }),
-  "with a hint the data lack": (hints) => (hints.shown = ["streak", "weather"]),
+    (hints.shown = { headquartersSteps: true }),
+  "with a hint the data lack": (hints) =>
+    (hints.shown = ["headquartersSteps", "weather"]),
   "with the key every object inherits as a hint": (hints) =>
     (hints.shown = ["toString"]),
   "with __proto__ as a hint": (hints) => (hints.shown = ["__proto__"]),
-  "with a hint in other letter case": (hints) => (hints.shown = ["Streak"]),
+  "with a hint in other letter case": (hints) => (hints.shown = ["Campfire"]),
   "with a hint as a number": (hints) => (hints.shown = [1]),
   "with a hint of none": (hints) => (hints.shown = [null]),
   "with a hint twice": (hints) =>
-    (hints.shown = ["streak", "whoGoes", "streak"]),
-  "with a hole in the shown list": (hints) => (hints.shown[3] = "chill"),
+    (hints.shown = ["headquartersSteps", "pickAnimation", "headquartersSteps"]),
+  "with a hole in the shown list": (hints) => (hints.shown[3] = "campfire"),
   "with a key added to the shown list": (hints) =>
-    (hints.shown.extra = "chill"),
+    (hints.shown.extra = "campfire"),
   "with the mark of their restoring as text": (hints) =>
     (hints.restored = "true"),
   "with the mark of their restoring as a number": (hints) =>
