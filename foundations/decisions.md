@@ -10921,26 +10921,6 @@ The switch „wszystkie / którykolwiek” of a list of a condition is the share
 *Rationale:* The control of a whole list stands at the list, in the line that holds its switch, and in the frame of a bracket in the place of „Usuń nawias”, so the controls that act on a list stand where the list begins and those that act on a row under its „⋯”. Accepted with it: the top line of a list holds a control its mockup does not draw, and in the frame of a bracket it holds four things, so at a page area 360 px wide it may break into two lines. The switch and „⋯” of the editing are the shared controls of their kind, so a change of a shared control reaches them, and the decision of the place that uses a shared control says so (D-508).
 *Rejected:* under „⋯” of each row a second item, such as „Lista w nawias” — the menu of a row acts on something other than its row, and in a list of five rows the same item stands in five menus; no „W nawias” of a list — „(Patyk i Jagoda)” has to be put together again from its rows; „W nawias” of a list in the line under it, beside „+ warunek” and „+ nawias” — „+ nawias” and „W nawias”, two names the player may confuse, stand side by side.
 
-### D-517 — What do the hints of the tutorial whose place is the column of the program do while the editing of a rule or a rule group stands?
-
-While the editing of a rule or a rule group stands in place of the list of rules (D-288), the hints of the tutorial whose place is the column of the program — of a discovery, of the order of the rules, of the campfire and of a change of the copy — do not stand and do not count as shown; each stands once the list comes back, where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.” (D-171). The second place of the hint of the campfire, in the editing of a rule at the pick of an action of crafting, lighting or feeding the campfire once the hints are brought back, stays as D-482 gives it.
-
-- **Scope:** browser-view
-- **Based on:** none
-- **Relations:** derives from D-288 · narrows D-482
-- **Verification:** tests: the hints of the column of the program — of a discovery, of the order
-  of the rules, of the campfire and of a change of the copy — standing none while the editing of a
-  rule or a rule group stands and counted as shown only once the list is back, each standing then
-  where its moment still lasts, the hint of a change of the copy at the line „Niezapisane zmiany.”;
-  no frame of such a hint over the top of the editing, its controls in reach; a hint whose moment
-  came and went during the editing neither standing nor counted as shown once the list is back; once
-  the hints are brought back, the hint of the campfire standing in the editing of a rule at the pick
-  of „Zapal — ognisko”.
-- **Origin:** none
-
-*Rationale:* The editing takes the place of the list, so the elements the hints of the column of the program speak of are not in sight while it stands, and a hint in a frame over the top of the editing would take out of the reach of the keyboard and the mouse what it lies over (D-482), „← Program”, the breadcrumb and the sentence of the rule among them, so these hints wait for the list. Accepted with it: where the player opens the editing while the band of a discovery stands and closes the band before going back to the list, the hint of a discovery comes back at the next discovery, and the hint of the campfire is lost until the hints are brought back.
-*Rejected:* the hints of the column of the program in a frame over the top of the editing — the hint at „Zapisz w programie” speaks of a button the editing does not hold, and until its „✕” the frame takes out of reach „← Program”, the breadcrumb and the sentence of the rule; the hint of the campfire in the editing before the hints are brought back too, after the pick of an action of the campfire — a use of a second place that D-482 does not name, and until its „✕” the frame takes out of reach what it lies over; the hint of the campfire at the row of the action in every editing of a rule — a new place in the game's data that a later change has to move or take off, and until its „✕” the frame takes out of reach the row of the action and what stands under it, perhaps „Gotowe”.
-
 ## Rule panel and the signs of a rule
 
 The rule panel that takes the player through a rule, and the state and signs a program rule shows.
@@ -14561,108 +14541,233 @@ How the game teaches a new player.
 
 ### D-482 — How does the game teach a new player?
 
-The game teaches with short hints standing at the place they speak of, their text in the game's
-data, and it leads the player along no path. A hint says what is on the screen and how the game
-works there — what warms, what the campfire uses up, which button does what — and not what the
-character is to do or what program rule to write. A change that makes a hint's sentence untrue, or
-no longer the whole truth about the game, corrects that sentence in the same change.
+The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data. At the first visit of Siedziba, Postać and Mapy and at the first map run of the game, steps lead over the screen one after another, each lighting up one element on the dimmed screen, with the number of the step, a button that goes on and one that skips the steps of that screen; a window stands in the middle of the screen before the steps of the first map run, at the first bracket of a condition and when a part of the game first opens, such as the skills, with a button that leads into that part; at a later moment, such as a discovery, a chill, the campfire, a change of the copy or a program rule that cannot start, one step stands at the element it speaks of. A text of the tutorial says what is on the screen and how the game works there and may say what the player does next on the way from Siedziba to the first map run, and a change that makes a sentence of it untrue, or no longer the whole truth about the game, corrects that sentence in the same change.
 
-A hint stands from the start of its moment to its end, and the player closes it earlier with „✕”.
-A hint that has been shown does not come back in that game on any device unless the player brings
-the hints back (D-280), the game state holding which hints were shown, once for the game and not
-for each character. A hint counts as shown only once it has stood on the screen at least once.
+At the first map run the window shows how the character carries out its program again and again: it reads the program from the top, takes the first program rule whose condition holds, does its action and begins again. The steps then go over the scene, „Teraz” and „Potem”, the body row, the solving condition with the streak and the program, and, where the copy holds no program rule, a step offers „Zawsze → Eksploruj”, whose button writes that rule into the copy and its program as D-123 writes its rule; the last step resumes the map run, which waits paused until then. Skipped, these steps write no rule, and D-123 writes its rule at the first chill.
 
-A hint the player brings back returns at the next occurrence of its moment, whether or not that
-occurrence is the first of its kind in the game, and the hint on the campfire, whose band of
-discovery does not come a second time, once brought back also stands in the window of a program
-rule at an action of crafting, lighting or feeding the campfire.
+A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character. Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire.
 
-A hint lies in a frame over the screen, at the element it speaks of, and moves nothing; it covers a
-part of what lies under it until its moment passes or the player closes it. While the frame stands,
-what it lies over is out of the reach of the keyboard and the mouse, and its „✕” stays in reach,
-save where a window of a program rule or of a rule group covers that „✕” whole, which takes it out
-of reach; such a window over the frame leaves everything in the window in reach.
+A step or a window lies over the screen (D-40) and moves nothing. While a step of a first visit, those of the first map run included, or a window stands, everything under it, the element a step lights up included, is out of the reach of the keyboard and the mouse, save its own buttons. A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** tests: the words of the eight hints written out, their places and moments in the
-  game's data and the second place of the campfire's hint with its three actions; each hint standing
-  at its place on the screen Mapy, on the screen of a map run, in the column of the program and, for
-  the campfire's, in the window of a rule, from the start of its moment to its end, and closed by
-  „✕”; a hint counted as shown at „✕”, or at the end of its moment only once it has stood on the
-  screen, none under the end-of-run window or under a window of a rule that covers it whole, and
-  none for leaving the screen of its place; the hints counted as shown held in the saved game state,
-  loading back and standing no more; the hints brought back returning at their next moments, the
-  campfire's also in the window of a rule at a pick of crafting, lighting or feeding the campfire;
-  the place of the frames taking no height; the controls under a standing frame, those below its
-  area on the same screen too and none beside it, out of the reach of the keyboard and the mouse,
-  and its „✕” in reach, under a window that covers it in part or not at all too, and out of reach
-  where a window of a program rule or of a rule group covers it whole, with nothing in the window
-  out of reach. For what a new or changed sentence of a hint says, for the correcting of a
-  sentence a change makes untrue and for how a frame lies over the screen in a real layout, an
-  agent compares a change with the part no test holds:
-  - complies: a changed sentence of a hint that says what is on the screen and how the game works
-    there; a change that adds a source of warmth correcting in the same change the hint that says
-    what warms; a hint on the cold standing in a frame over the screen at the cell of temperature in
-    the browser, nothing under it moving
-  - violates: a hint that reads „Dodaj pierwszą regułę: Zawsze → Eksploruj”, its words and the test
-    that writes them out changed together; the words of a hint written in the code of a screen; a
-    next hint standing only once the player did what the one before told; a change that makes a
-    hint's sentence untrue and leaves it; a hint set in the flow of the page, pushing down the body
-    row
+- **Verification:** an agent compares a change with the decision:
+  - complies: a step on Mapy that says to click a map to open its page; a change that adds a source of warmth correcting in the same change the step of the chill that says what warms; the step of the first rule writing „Zawsze → Eksploruj” into the copy and its program, with no unsaved change of the copy shown; the steps of the first visit of Siedziba standing one after another over the dimmed screen, each with its number, „Dalej” and „Pomiń”, and counting as shown together after the last of them or after „Pomiń”; the step of a chill standing at the cell of temperature while the map run goes on and closing when the chill ends
+  - violates: the words of a step written in the code of a screen; the next step standing only once the player has clicked the element the step before lit up; a change that makes a sentence of the tutorial untrue and leaves it; a step set in the flow of the page, pushing down the body row; a control under a standing step of a first visit that a click still reaches; „Pauza” out of reach while a step of a later moment stands; a hint counted as shown that never stood on the screen; a hint brought back that stands again only at the first occurrence of its moment in a game
 - **Origin:** none
 
-*Rationale:* content stands in data, so that the setting of the game can be exchanged and its content
-grown through rules, and the difficulty and the course of the game come from its rules, not from a
-written path or written encounters, which would spend the play while it is being written; so a hint
-says what is on the screen and leaves the program to the player. A hint that a later change makes
-untrue would stay on the screen with nothing to point at it, so the change corrects it. The game state
-holds which hints were shown, so a hint seen once does not come back on another device or in another
-browser. A hint counts as shown only once it stood, so that a moment gone by at a fast pace or while
-its place was covered does not use the hint up. Brought back, the hints return at their next moments,
-so one that was missed or closed unread is not lost for good, and the hint on the campfire takes a
-second place, at the actions whose price the rule panel gives, since the band that names the campfire
-comes once in a game. A hint lies over the screen because a map run is watched live, and a body row
-that jumps at a fast pace is worse than a part covered for a while that „✕” uncovers, in keeping with
-the one height that holds what stands below „Teraz” in its place (D-334). The keyboard would reach a
-control that a frame hides, so what lies under a frame is out of reach while it stands, as the rows
-under the window of a rule are (D-288), and „✕” gives it back. The window of a rule opens at acts
-that start a hint of the column of the program, such as the adding of a rule, so it lies over the
-hints there, which would otherwise cover what the player is about to pick. A „✕” the window leaves
-partly in sight stays in reach, since a button seen on the screen that does nothing when pressed
-contradicts what the player sees. Accepted with it: holding the hints shown changes the shape of the
-saved game, so saved games of the earlier shape are discarded (D-206); where nothing is left to
-discover on the open maps, the hint at the band of a discovery does not come back; the hint on the
-campfire has two places, the second of which works only after the hints are brought back; a hint
-covers a part of the screen, controls among it, until its moment passes or the player closes it;
-hints taller than the area they stand in take out of reach what they lie over below it too, so in
-the phone layout the tabs under the program of a map run may wait for „✕”; while a rule is written,
-a part of a hint is hidden under the window and its „✕” may be out of reach until the window closes.
-*Rejected:* a hint that may say what the character is to do and offer a program rule to start with,
-the game writing no rule for the player — no cost at first, but the hints at an empty program, at the
-cold and at the campfire together lead the player step by step from the first rule to the campfire,
-close to leading along a path, and advice goes stale after a later change as a fact does; the
-correcting of a hint left to the changes already known to touch one, with no decision — no cost at
-first, but a later change of the campfire or of the cold may leave on the screen a hint that says
-what is untrue, with nothing in the foundation to point at it; the hints shown remembered by the
-browser, outside the saved game, as it remembers the judgings — the saved game keeps its shape, but on
-a second device, in another browser or after the page's data are cleared the hints return from the
-start; a hint standing from the start of its moment until the player closes it, after the moment too —
-the hints at an empty program and at the cold say what is untrue until closed; no closing and no
-memory, a hint standing while its moment lasts and only until the player has solved the first map —
-the hint at the cold returns at every chill on the first map, and after the first solved map every
-hint is gone, those not yet met too; brought-back hints returning at their next moments, the hint on
-the campfire excepted — nothing to build beyond the button of the menu, but bringing the hints back
-does not bring back all of them, and a missed hint on the campfire is lost for good; a hint in the
-flow of the page, under its element, moving down what stands under it as the explanation of a value
-of the body row does (D-450) — a hint that stands up by itself makes the body row, the backpack and
-the drawing of the map jump in a map run, at a fast pace too, and back when its moment passes; one
-line of the screen of a map run held for the hints — its height is taken with no hint too, which
-pushes the map lower on the phone, and a hint does not stand at the place it speaks of; a „✕” out
-of reach under a window over any part of its frame and not shown while it is so, in place of one
-that works while it is seen — a button that is seen has to work, and hiding it hides from the player
-the closing of a hint that is still seen.
+*Rationale:* A new player who tried the game did not find her way: the tutorial said neither on Siedziba what the team and the chest are nor on the screen Postać that a map is chosen there, and in the first map run the character began to die at once with nothing saying how the program works — that the character reads it from the top again and again and what „Teraz” and „Potem” mean. So steps lead along the way from Siedziba to the first map run and over the screen of the first map run before any game minute passes, a window opens a new part of the game with what it is for, and the later moments keep the hints of how the game works where a thing first happens. A text may say what the player does next, since a path that only names what is on the screen leaves the next move to guessing; the first map run gives the first rule at the player's click, so that it does not begin with a character that stands, and the rule goes in as the rule the game writes at the first chill does, so the player meets no unsaved change and no save before knowing what a program is, and the next map run keeps it; a player who skips the steps still gets that rule at the first chill (D-123). Content stands in data, so that the setting of the game can be exchanged; a text that a later change makes untrue would stay on the screen with nothing to point at it, so the change corrects it. The steps of a first visit go on by their own button and what lies under them is out of reach, so the player reads at the pace of reading and a click beside the step does not leave the path half gone; the steps of a screen count as shown together, so a path left in its middle comes back whole. A step of a later moment comes while the map run goes on, so it locks nothing and the player keeps every control, „Pauza” included, while it stands. The game state holds which hints were shown, so a hint seen once does not come back on another device or in another browser. A hint counts as shown only once it stood, so that a moment gone by at a fast pace does not use the hint up. Brought back, the hints return at their next moments, so one that was missed or closed unread is not lost for good, and the step on the campfire takes a second place, at the actions whose price the editing of a rule gives, since the band that names the campfire comes once in a game. A step and a window lie over the screen because a map run is watched live, and a body row that jumps at a fast pace is worse than a part covered for a while, in keeping with the one height that holds what stands below „Teraz” in its place (D-334). Accepted with it: a text that says what to do goes stale after a change of a screen sooner than one that says how the game works, which the correcting in the same change catches; once in a game a click of the player in a step writes a rule into a saved program; a step of a later moment may stand while the player acts beside it; holding which hints were shown changes the shape of the saved game, so saved games of an earlier shape are discarded (D-206); where nothing is left to discover on the open maps, the step at the band of a discovery does not come back; the step on the campfire has two places, the second of which works only after the hints are brought back.
+*Rejected:* short hints at the places they speak of, saying only what is on the screen and how the game works, with no path, no word of what to do next and no rule given — with those hints a new player did not find her way and did not learn how the program works before the character began to die; the correcting of a hint left to the changes already known to touch one, with no decision — no cost at first, but a later change of the campfire or of the cold may leave on the screen a hint that says what is untrue, with nothing in the foundation to point at it; the hints shown remembered by the browser, outside the saved game, as it remembers the judgings — the saved game keeps its shape, but on a second device, in another browser or after the page's data are cleared the hints return from the start; a hint standing from the start of its moment until the player closes it, after the moment too — the hint at the cold says what is untrue until closed; no closing and no memory, a hint standing while its moment lasts and only until the player has solved the first map — the hint at the cold returns at every chill on the first map, and after the first solved map every hint is gone, those not yet met too; brought-back hints returning at their next moments, the hint on the campfire excepted — nothing to build beyond the button of the menu, but bringing the hints back does not bring back all of them, and a missed hint on the campfire is lost for good; a hint in the flow of the page, under its element, moving down what stands under it as the explanation of a value of the body row does (D-450) — a hint that stands up by itself makes the body row, the backpack and the drawing of the map jump in a map run, at a fast pace too, and back when its moment passes; one line of the screen of a map run held for the hints — its height is taken with no hint too, which pushes the map lower on the phone, and a hint does not stand at the place it speaks of.
+
+### D-518 — How does the game show the player how a character picks a program rule?
+
+The animation of the pick lights up the rows of the program of a map run one after another from the top, marking each rule group and program rule it reads with what the pick found for it, up to the rule that wins, each mark taken from the function of the simulation that picks the rule. It plays by itself the first time the copy holds two program rules, that play being a hint of the tutorial (D-482), and again at each click on its button in the header of the program. While it plays the map run stands in the same pause as after „Pauza”, which lasts after it until „Wznów”.
+
+While the animation plays, a click on its button in the header of the program or on „Pokaż jeszcze raz” of its step starts it again from the top, „Rozumiem” stops it and closes its step, „Wznów” ends it, takes its marks off and resumes the map run, and „Restart” and „Zakończ” end it together with the map run.
+
+On a map run that has ended, in a death or a completion, its button stands in the header of the program once the player has closed the end-of-run window, and it plays the marks of the map run's last game minute with no pause and no step, the pause of the first paragraph holding only a map run that still goes on.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** invariants: rule-state-from-pick. An agent compares a change with the part no invariant holds:
+  - complies: the animation playing by itself when the copy first holds two program rules, with its step „Jak {imię} wybiera regułę”, the map run paused while it plays and after it until „Wznów”; „Pokaż jeszcze raz” during the play starting it again from the top; „Wznów” during the play taking the marks off and resuming the map run; after a death, once the end-of-run window is closed, its button playing the marks of the last game minute with no step
+  - violates: the map run passing game minutes under the marks while the animation plays; a click on its button during the play that lets the play run on from where it stood; the marks left standing after „Wznów”; its button gone from the header of the program of a map run that has ended
+- **Origin:** none
+
+*Rationale:* A new player did not know how the program works — that it is read from the top and that the order of its rules is their priority — though a hint said it in a sentence when the copy first held two rules; the animation shows the same order on the player's own program, at the moment the order first matters, and its button shows it again whenever the player asks. Its marks come from the function that picks the rule, so the animation shows no rule winning that the character does not take, as the background and the bar of a rule show none. The map run stands paused while it plays, so the program's state does not change under the marks before the player has read them; for that reason „Wznów” during the play ends it and takes its marks off, and a click that asks for the animation again starts it from the top, as its mockup does. After the death of a character a replay of the pick explains best what happened, and the readability of the program is what the game rests on, so the button stays on a map run that has ended; such a map run passes no game minute in any case, so there is nothing to pause, and its replay is no hint of the tutorial, so it has no step. Accepted with it: the game pauses a running map run, besides the pause at a discovery, where the copy first comes to hold two rules while it runs; a player who clicks the button while the map run goes on resumes it afterwards.
+*Rejected:* a hint that says in a sentence, when the copy first holds two program rules, that the character takes the first rule from the top whose condition holds — with it a new player still found nothing that said how the program works; no button of the animation on a map run that has ended — after the death of a character a replay of the pick explains best what happened, and the readability of the program is what the game rests on.
+
+### D-519 — Which map run the player starts begins paused?
+
+The first map run the player starts in a game begins at its first game minute in the same pause as after „Pauza” and passes no game minute until the player clicks „Wznów”, whether the steps of the tutorial stand on it or the player has skipped them, and so does the first map run the player starts after bringing the hints back (D-280), at which the steps of the first map run return (D-482). Every other map run the player starts, a map run restart of the first included, begins running.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-21 · derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: the first map run of a new game standing paused at its first game minute, its clock still, until „Wznów”, after „Pomiń samouczek” too; a „Restart” of that map run beginning running
+  - violates: the first map run passing game minutes under the window „Jak myśli {imię}”; the first map run after „Pokaż podpowiedzi od nowa” beginning running; the second map run of a game beginning paused
+- **Origin:** none
+
+*Rationale:* In the first map run a new player meets the scene, „Teraz” and „Potem”, the body row, the solving condition and the program at once, and in a map run that begins running the character began to die before the player knew how the program works; begun paused, nothing runs while the player reads, the steps of the tutorial end by resuming it, and a player who skips them still looks at the screen before the character moves. The steps brought back stand on a map run that waits as the first did, since their last step resumes it. A later map run begins running, since by then the player knows the screen. Accepted with it: a player who skips the tutorial clicks „Wznów” once more than at a later map run.
+*Rejected:* every map run beginning running, the first included — in the first map run the character began to die before a new player knew how the program works.
+
+### D-520 — At which visit do the steps of the first visit of Siedziba, Postać and Mapy stand?
+
+The steps of the first visit of Siedziba, Postać and Mapy (D-482) stand at the first visit of that screen, and once the hints are brought back (D-280) at its next visit, at which each of them can stand as the game gives it — on Siedziba and on Mapy where a character is at the camp, on Postać where the character the screen shows is at the camp — and they stand during a visit too, once that comes true; until they stand they do not count as shown.
+
+A visit of Mapy that begins on the page of a map, after a reload of the page in the middle of the steps or at an entry straight at the address of that page, is no visit at which the steps of the first visit of Mapy stand: they wait for a visit of the catalogue and stand from „1 z 3”.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: Siedziba of a new game, its team empty, standing with no step beside the field of the first character's name, and its first step standing right after „Załóż”; the steps of Postać standing once the character the screen shows comes back to the camp during the visit; a reload on the page of a map in the middle of the steps of Mapy leaving that page with no step and the steps standing from „1 z 3” at the next visit of the catalogue
+  - violates: the steps of Siedziba counted as shown at a visit of a team with no character at the camp; the step „Pierwsza wyprawa” standing at a card that holds no „Wybierz mapę →”; the second step of Mapy standing first on a page of a map entered by its address
+- **Origin:** none
+
+*Rationale:* The first visit and the next visit of a screen are read as the first and the next visit at which the steps of that screen can stand, not as the first and the next entry to it, so that each step stands as its mockup draws it, at an element that is there and with a text that is true, and the path goes on with no break in its middle; a team is empty only in a new game, and every character may be away from the camp, in a map run or in an earning loop. A visit of Mapy that begins on the page of a map has no strip of a region for the first step, and the steps of a screen count as shown together, so a path left in its middle comes back whole, from its first step. Accepted with it: a player who looks into a screen with no character at the camp gets no step there, in a new game on Siedziba too, where the first character is created with no word of the tutorial.
+*Rejected:* steps that do not wait, standing at the first entry to the screen, and once the hints are brought back at the next, whether a character is at the camp or not — a player whose first entry to a screen came with no character at the camp gets either a third step unlike its mockup or a path broken in its middle, no way gives both, and on Siedziba that is every new game.
+
+### D-521 — How do the steps of the first visit of Mapy go from the catalogue to the page of a map?
+
+„Dalej” of the first step of the first visit of Mapy opens the page of the first map in the order of the catalogue that waits to be solved, and where none waits, the page of Skraj lasu, the first map of the catalogue, and the second and third steps stand on that page; „Pomiń” on the first step leaves the player on the catalogue. That „Dalej” is none of the three clicks from Siedziba to a first map run that D-330 names, and it changes none of them.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: „Dalej” of „1 z 3” in a new game opening the page of Skraj lasu with „2 z 3” at its section „Cel”; „Dalej” where every open map is solved opening the page of Skraj lasu; „Pomiń” of „1 z 3” leaving the catalogue on the screen with no step
+  - violates: the first step of Mapy waiting for the player to click the circle of a map; „Dalej” of the first step opening the page of a map that is solved while another map waits; the circle of the map no longer opening its page during the steps
+- **Origin:** none
+
+*Rationale:* The three steps of Mapy go in one run, „1 z 3” to „3 z 3”, as their mockup draws them, so „Dalej” of the first step opens the page of a map on which the other two stand: the first map that waits, in a new game Skraj lasu (D-397), and where none waits, the first map of the catalogue. D-330 names the clicks on the buttons of the screens on the way from Siedziba, and says what „Wybierz mapę →” does; „Dalej” of a step of the tutorial is none of them, so the circle of a map stays the second click of that way and „Wybierz mapę →” still picks no map. Accepted with it: D-330 leads to the catalogue so that the player chooses the map on its page, while the tutorial picks the map for the player, and a player who wants another map goes back to the catalogue alone.
+*Rejected:* the page of a map with a first visit of its own — one step „1 z 1” on the catalogue and „1 z 2” and „2 z 2” on the page of a map with a „Pomiń” of their own — the one run „1 z 3” to „3 z 3” of the mockup is lost; only the step on the catalogue, the page of a map with no steps — the steps „Cel mapy” and „Wyślij postać” of the mockup are lost.
+
+### D-522 — Does the step „Wyposażenie” of the first visit of Postać change the tab the screen shows?
+
+The step „Wyposażenie” of the first visit of Postać, where the tab „Wyposażenie” is not picked, first picks it, and after the steps that tab stays picked: the tutorial does not bring back the tab the player had picked before.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: the step „Wyposażenie” standing on Postać with „Umiejętności” picked picking „Wyposażenie” and lighting up its content; after „Rozumiem” of the last step „Wyposażenie” still picked
+  - violates: the step „Wyposażenie” lighting up a tab whose content is hidden; the tab „Umiejętności” picked again after the last step
+- **Origin:** none
+
+*Rationale:* A step lights up an element that stands on the screen, and the content of the tab „Wyposażenie” stands only while that tab is picked, so the step picks it, as its mockup does, which picks it and brings back nothing.
+*Rejected:* unknown
+
+### D-523 — When does the window of the first skills stand?
+
+The window of the first skills, the window of the tutorial that opens the skills (D-482), stands at the first entry to the screen Postać on which the tab „Umiejętności” stands (D-199), together with that tab. Where the window and the steps of the first visit of Postać fall on one entry, the steps stand first, and the window stands after the last step or after „Pomiń”.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · derives from D-199
+- **Verification:** an agent compares a change with the decision:
+  - complies: the window „{imię} nabiera wprawy” standing at the first entry to Postać that shows the tab „Umiejętności”, before any click on that tab; on an entry that holds the steps of Postać too, the window standing after „Pomiń”
+  - violates: the window standing only at the first click on the tab „Umiejętności”; the window standing over the first step of Postać
+- **Origin:** none
+
+*Rationale:* A part of the game opens when it becomes available, so the window of the skills stands when the tab „Umiejętności” first stands, and a player who never clicks that tab still learns what the skills are for and why. The steps stand first, since with the window first its button would lead to the skills and the next step would lead away from them. Accepted with it: the bars of the trees then stand mostly empty, since a map run pays practice only at the first solving of a map (D-194), so the window speaks of levels and points the character does not have yet; a player who clicks „Pomiń” to leave the screen sooner gets the window at once.
+*Rejected:* the window at the first entry to Postać of a character that has practice in a tree — the tab stands earlier with no window, so a player who opens it earlier does not learn what the skills are for and why; the window at the first entry to Postać of a character that has a point to spend — the tab and the growing bar stand earlier with nothing explaining them; the window at the first click on the tab „Umiejętności” — a player who does not click that tab does not learn what the skills are for and why; the window first and the steps after „Pokaż umiejętności”, the step „Wyposażenie” switching back to its tab — the button of the window leads to the skills and the next step leads away from them; the window waiting for the next entry to Postać — at the first entry with the tab the player does not learn what the skills are for and why.
+
+### D-524 — When does the window of the first bracket stand?
+
+The window of the first bracket, the window of the tutorial at the first bracket of a condition (D-482), stands when a bracket first stands in the editing of a program rule or of a rule group (D-288), made just now by the player or already in the program, and the map run goes on while the window stands.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · derives from D-288
+- **Verification:** an agent compares a change with the decision:
+  - complies: the window „Warunki w ramkach” standing at the first opening of the editing of a rule group whose condition holds a bracket, the clock of the map run going on under it; the window standing at the first „+ nawias” of the player
+  - violates: the window standing only at a bracket the player makes, not at one already in the program; the map run paused while the window stands
+- **Origin:** none
+
+*Rationale:* A player who finds a bracket already in the program needs it explained as much as one who makes it, and the condition of a rule group takes brackets as the condition of a rule does (D-288), so the window stands at the first bracket in either editing. The map run goes on, so that the game does not pause by itself at one more moment, after which the player has to click „Wznów”. Accepted with it: while the window stands the time of the map run passes and „Pauza” is out of reach.
+*Rejected:* the window only when the player makes a bracket for the first time — a player who finds a bracket in the program gets no explanation until making one; the window pausing a map run that goes on, in the same pause as after „Pauza”, which lasts after it until „Wznów”, the scene greyed — the game would pause by itself at one more moment, after which the player has to click „Wznów”.
+
+### D-525 — What do a step of a later moment and the first play of the animation of the pick do while their element is hidden?
+
+A step of a later moment of the tutorial (D-482) and the first play of the animation of the pick (D-518) stand only while their element is on the screen; while it is hidden, such as the row of a rule under the editing that stands in place of the list (D-288), in a folded rule group or under a tab of the phone layout that is not picked, and for the animation the list of the program, they do not stand and do not count as shown, and they stand once the element comes back, where the moment still lasts: the animation once the list of the program comes back while the copy still holds two program rules, the map run then standing in its pause.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · derives from D-518
+- **Verification:** an agent compares a change with the decision:
+  - complies: the step of a discovery standing at the band once „Gotowe” brings back the list, where the band still stands; the step at an amber bar of a rule in a folded group standing once the group is unfolded, where the bar is still amber; the animation playing by itself once the list comes back, where the copy that reached two rules in the editing still holds them
+  - violates: a step of a later moment standing over the editing of a rule; a step counted as shown while the tab „Program” of the phone layout is not picked; the first play of the animation lost because the second rule was added in the editing
+- **Origin:** none
+
+*Rationale:* A step of a later moment stands at the element it speaks of, so while that element is hidden it has nowhere to stand, and a step that is not seen is not used up. The first time the copy holds two program rules is a state that lasts while the copy holds them, so the first play of the animation waits for the list of the program as a step waits for its element. Accepted with it: a moment that passes while its element is hidden, such as a rule that stops being amber before the player goes back to the list, leaves no step, and the player learns of it only at its next occurrence.
+*Rejected:* the step standing while its element is hidden, over what stands in its place, such as over the editing of a rule — it goes against the sentence of D-482 that stands a step at the element it speaks of.
+
+### D-526 — How many hints of the tutorial stand at once?
+
+One hint of the tutorial (D-482) stands at a time: a hint whose moment comes while another step or a window stands waits and stands once that one closes, where its moment still lasts; while it waits it does not count as shown, and hints that wait stand in the order in which their moments began.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: at the band of a discovery that names the campfire, the step of a discovery standing first and the step on the campfire after its „Rozumiem”; a step of a discovery waiting under the window of the first bracket and standing once that window closes, where the band still stands
+  - violates: two steps standing one under another at one element; a step counted as shown while a window stands over its place
+- **Origin:** none
+
+*Rationale:* Hints of the tutorial never stand one on another, and a hint hidden under a window is not used up, so a hint whose moment comes while another stands waits for that one to close. Accepted with it: at the band that names the campfire the player clicks „Rozumiem” twice in a row, and a hint that waits longer than its moment lasts is lost until the next occurrence of its moment.
+*Rejected:* as the former stack, the steps of later moments that stand at once at one element standing one under another, never one on another, and a step under a window counting as shown only once no window covers it whole — two frames at one element.
+
+### D-527 — Where does the step of the moment of a program rule that cannot start stand?
+
+A program rule whose action is being carried out while another rule wins starts no moment of a program rule that cannot start (D-482): the step of that moment stands only at an amber bar (D-308), and such a rule starts the moment once its action ends and its bar turns amber.
+
+The step of that moment stands at the highest amber bar on the screen and stays at it while that bar is amber; when that bar stops being amber, the step moves to the highest other amber bar on the screen, and the moment lasts while any bar is amber.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · derives from D-308
+- **Verification:** an agent compares a change with the decision:
+  - complies: a rule whose action goes on under its bar in `running`, an amber reason beside it, starting no step until its action ends and its bar turns amber; with rule X amber from minute 5 and rule Y from minute 7, the step standing at X and moving to Y when X stops being amber
+  - violates: the step „Pomarańczowy pasek” standing at a bar in `running`; the step closing when its rule stops being amber while another bar on the screen stays amber
+- **Origin:** none
+
+*Rationale:* A program rule that cannot start is read as a rule the player sees as unable to start, by its amber bar, and the bar of a rule whose action goes on says nothing of that, by the will of D-308, so the step „Ta reguła nie może teraz ruszyć” does not stand at a row that „Teraz” and its plaque name as the rule being carried out. The step stays at an amber bar while any stands, so that no amber bar on the screen is left with its step lost, and readability weighs more than a frame that jumps. Accepted with it: at a rule being carried out an amber reason may stand with no step to explain it until some rule gets an amber bar; the frame jumps to another row when its bar stops being amber, so at a fast pace the player may see „Ta reguła” at another row than the one they began to read about.
+*Rejected:* the step standing also at the row of a rule whose action goes on, where that rule is judged as unable to start, at its bar in `running` with an amber reason beside it — the sentence „Ta reguła nie może teraz ruszyć” would stand at a row that „Teraz” and the plaque „teraz” name as the rule being carried out (D-334); the step standing at the bar of the rule that began the moment, at the highest where several began it in one game minute, and the moment ending when that rule stops being amber, even where another bar is still amber — where that rule is hidden in a folded group, or its step waits behind another step or a window, and it stops being amber in time, the hint is lost until the next occurrence though another amber bar stands on the screen all along.
+
+### D-528 — When does a hint of the tutorial stand again once the player has brought the hints back?
+
+A moment that lasts when the player brings the hints back (D-280), such as a discovery whose band still stands on the screen, is the next occurrence of that moment (D-482), so its step stands at once.
+
+Brought back, the window of the first skills (D-523) stands at the next entry to the screen Postać on which the tab „Umiejętności” stands, and the window of the first bracket (D-524) at the next editing of a program rule or of a rule group in which a bracket stands: at once where such an editing is open when the hints are brought back, and, while the menu „Konto” with the button that brings them back still stands open (D-285), once the player closes it, where the editing with a bracket is still open.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · derives from D-280
+- **Verification:** an agent compares a change with the decision:
+  - complies: „Pokaż podpowiedzi od nowa” clicked while the band of a discovery stands, and the step of a discovery standing at that band once the menu „Konto” closes; the window of the first skills standing again at the next entry to Postać that shows „Umiejętności”; the window of the first bracket standing at the closing of the menu „Konto”, over an editing with a bracket opened before the click
+  - violates: the step of a discovery waiting for the next discovery though the band still stands; the window of the first skills never standing again once the hints are brought back; the window of the first bracket standing over the open menu „Konto” and its sentence „Podpowiedzi wrócą, gdy przyjdzie ich chwila.”
+- **Origin:** none
+
+*Rationale:* A discovery whose band still stands when the hints are brought back is an occurrence of its moment the player is looking at, so its step does not wait for a next discovery, which may come late or, where nothing is left to discover on the open maps, not at all (D-482). The button brings back every hint of the tutorial (D-280), so the moment of the window of the first skills is an entry to Postać on which the tab stands: the first standing of the tab comes once in a game, and with that moment the window would never come back. An entry to a screen does not last, so a player who brings the hints back on Postać gets the window at the next entry, as the steps of a screen at its next visit, while an editing with a bracket that stands open lasts as a band of a discovery does. The menu „Konto” stays open after the click with the sentence that the hints come back at their moments until the player closes it (D-285), and a window standing at once would lay that menu and its sentence under the dimming, out of reach, as the whole menu bar is.
+*Rejected:* unknown
+
+### D-529 — What stays in the player's reach while a step or a window of the tutorial stands?
+
+While a step of a first visit, a step of the first map run or a window of the tutorial stands (D-482), the menu bar at the top of the page lies dimmed and out of the reach of the keyboard and the mouse, as the rest of the page does, and the row of warnings under it stays light.
+
+At a step of a first visit, at a step of the first map run and at a window of the tutorial Escape does nothing, and at a step of a later moment it presses „Rozumiem”; where the menu „⋯” of the header of a map run (D-501) or a block over the screen that the player opened stands beside such a step too, one Escape closes that first and the step only at the next.
+
+While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays, and the frame of a step moves with its element; Space and Enter on a button of a step press that button.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: under a step of Siedziba the item „Mapy” of the menu bar dimmed and taking no click, a warning of a failed save under the bar standing light; Escape at a step of a chill closing it, and at a step of the first map run doing nothing; with the menu „⋯” open beside a step of a chill, a first Escape closing the menu and a second the step; the strip of a region scrolling by the wheel under the first step of Mapy, its frame moving with it
+  - violates: „Pokaż podpowiedzi od nowa” reached during the steps of the first map run; Escape at a window pressing „Pomiń samouczek”; the page standing still at the wheel while a step stands
+- **Origin:** none
+
+*Rationale:* Everything under a step of a first visit or a window is read as the whole page under it, so the menu bar is out of reach too, and only the text of a warning is taken out of the dimming, since a warning of a failed save has to stay readable. Escape is read as a button of the step or the window pressed from the keyboard only where it presses „Rozumiem” of a step of a later moment, which closes that step as the end of its moment does, since a stray Escape at a step of a first visit or at a window would count a whole path as shown. Out of reach speaks of the controls, and a scroll starts no control, so the scrolling stays: a lit element taller than the screen of a phone can be read to its end, and the strip of a region that the first step of Mapy invites the player to scroll can be scrolled. Accepted with it: the dimming leaves out one line under the menu bar, which shows only while a warning stands in it; against the end-of-run window (D-132), while a step stands the player can neither bring the hints back nor open „Konto” without clicking „Pomiń”, and „Pomiń” counts the steps of that screen as shown; against the rest of the game, where Escape closes what lies over the screen (D-368), a player with a keyboard has to reach „Pomiń” by Tab; a player may scroll the lit element and the frame off the screen and has to scroll back to click „Dalej”.
+*Rejected:* the menu bar and the row of warnings dimmed and out of reach, as the rest of the page — a warning of a failed save stands dimmed during a step, under the thresholds of contrast, until the player has gone past the steps; the menu bar and the row of warnings light but out of reach — the dimming leaves out the top of the page, and a light bar looks active though it does not answer a click; the menu bar and the row of warnings light and in reach, the screen alone dimmed, a click in the bar taking the player off the path in its middle, the steps of that screen not counting as shown and coming back whole at the next visit — where the steps of the first map run return when the player leaves them in the middle by the bar stays open, and the path breaks in its middle anyway, through the menu bar; Escape pressing the action that skips the steps, and where there is none the only button where that button does not lead the player on — one stray Escape of a new player counts the whole tutorial of a screen or of the first map run as shown; the scrolling locked while a step or a window stands, the game alone scrolling to the element of a step — on a phone a lit element taller than the screen cannot be read to its end, and the first step of Mapy invites a scroll of the region the player cannot try.
+
+### D-530 — In which form does a text of the tutorial take the character's name?
+
+The character's name enters a text of the tutorial (D-482) only in the nominative, and the text holds no word that changes with the sex of the character or of the player, the game declining no name the player types.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-482
+- **Verification:** an agent compares a change with the decision:
+  - complies: „Samouczek · 1 z 3 · To jest {imię}”; „Wybierz mapę dla tej postaci.”; „Tu postać działa sama”
+  - violates: „Wybierz mapę dla {imienia}”; „Tu {imię} działa sama”; „Bursztynowe czekają na ciebie, zielone już rozwiązałeś”
+- **Origin:** none
+
+*Rationale:* A name the player types would have to be declined by the game, and a wrong form reads as an error, as D-329 rejects „Wejdź z {imię} →” for the card „Wyślij na wyprawę”; for the same reason the text holds no word whose form follows the sex of the character or of the player.
+*Rejected:* unknown
 
 ## Withdrawn identifiers
 
@@ -14677,3 +14782,4 @@ the closing of a hint that is still seen.
 | D-359 | withdrawn when it was taken for an instruction to the agent; its question, from which session an agent may use Playwright MCP, is answered again by D-420 | D-420 |
 | D-361 | withdrawn: it was an instruction to the agent, not a decision of the product; its rule, that root's SSH configuration is read only as a count of lines by the one command the skill gives, stands in the skill `loop2-deploy` | none |
 | D-511 | withdrawn: the lines of a bracket of a condition it gave a role are gone, since a bracket now stands as a frame on a lighter background of its own with a dashed edge in the role of the frame of a bracket (D-40), and the row of a rule and the header of a group show it in round brackets (D-288), so the area in which it narrowed D-40 is gone with them | D-288 |
+| D-517 | withdrawn: what it gave the hints of the column of the program while the editing of a rule or a rule group stands is given more widely by D-525, which holds every step of a later moment and the first play of the animation of the pick while its element is hidden, the editing of a rule among the places that hide it, and the second place of the step on the campfire stands in D-482 | D-525 · D-482 |

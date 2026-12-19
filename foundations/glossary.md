@@ -389,3 +389,15 @@ A badge of an item is a shared control of the browser view that carries the icon
 The editing of a rule, or of a rule group, is the view of the program editor that takes the place of the list of rules in the area of the program while one program rule or rule group is changed, from a click on its row or header until „Gotowe” or „← Program” brings back the list (D-288).
 
 - **Not:** none
+
+## hint of the tutorial
+
+A hint of the tutorial is a step of the tutorial, a window of the tutorial or the first play of the animation of the pick of a rule, by which the game teaches a new player (D-482), shown once and back only after the player brings the hints back.
+
+- **Not:** none
+
+## step of the tutorial
+
+A step of the tutorial is a frame that lights up one element of the screen, with its text and its buttons (D-482); a step of a first visit also carries its number among the steps of its screen and a button that skips them.
+
+- **Not:** none
