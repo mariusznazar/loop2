@@ -24,15 +24,8 @@
  * whose count is its `group-heading-count`, and `knowledge-things`, whose `knowledge-thing` holds an
  * `icon-mask` and `knowledge-thing-words` — `knowledge-thing-name`, `knowledge-thing-description` and,
  * for an item and the campfire, a `knowledge-thing-fact` for each line of where it comes from and one
- * for its base values; `knowledge-trees` the list of trees, each
- * `knowledge-tree` holding its `knowledge-tree-row` — the collapser, `knowledge-tree-name` and
- * `knowledge-tree-branches` — with `knowledge-branches` after it where it stands open, each branch a
- * `knowledge-branch` with `knowledge-branch-head` over `knowledge-branch-name` and
- * `knowledge-branch-steps`, `knowledge-branch-tier` (a branch of a tier above the first, a
- * `group-heading`),
- * `knowledge-branch-costs`, `knowledge-branch-description` and, where its
- * data give a number, `knowledge-steps`, each `knowledge-step` with `knowledge-step-name`,
- * `knowledge-step-value` and, but for the one with no step bought, `knowledge-step-price`.
+ * for its base values; the trees on the right are drawn by `KnownTrees` from `knowledge-trees.tsx`,
+ * whose classes (`knowledge-trees`, `knowledge-tree`, `knowledge-branch` and the rest) are listed there.
  */
 import { useState } from "react";
 import type { CSSProperties } from "react";
@@ -40,16 +33,14 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { SkillId } from "../sim/data/skills.js";
 import type { GameState } from "../sim/types.js";
-import { ReactButton } from "./controls/react-button.js";
+import { KnownTrees } from "./knowledge-trees.js";
 import {
   knownGroups,
   knownThingCount,
   knownTrees,
   thingsCounter,
   treesCounter,
-  type KnownBranch,
   type KnownThing,
-  type KnownTree,
 } from "./knowledge-lines.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
@@ -131,16 +122,11 @@ function KnowledgeView({ props }: { props: KnowledgeScreenProps }) {
                 {treesCounter(trees.length)}
               </span>
             </div>
-            <ul className="knowledge-trees">
-              {trees.map((tree) => (
-                <Tree
-                  key={tree.id}
-                  tree={tree}
-                  isOpen={open.includes(tree.id)}
-                  onToggle={() => toggle(tree.id)}
-                />
-              ))}
-            </ul>
+            <KnownTrees
+              understanding={understanding}
+              open={open}
+              onToggle={toggle}
+            />
           </section>
         )}
       </div>
@@ -166,83 +152,6 @@ function ThingWords({ thing }: { thing: KnownThing }) {
         <span className="knowledge-thing-fact">{thing.values}</span>
       )}
     </div>
-  );
-}
-
-/**
- * A known tree: its row across the area — the collapser, the name and „{n} gałęzi” — which a click
- * anywhere on it opens and folds, and under it, while it stands open, its branches.
- */
-function Tree({
-  tree,
-  isOpen,
-  onToggle,
-}: {
-  tree: KnownTree;
-  isOpen: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <li className="knowledge-tree">
-      {/* The collapser is the row's one control, the one the keyboard reaches; a click anywhere on
-          the row reaches the same toggle, the collapser's own click included, which bubbles to it. */}
-      <div className="knowledge-tree-row collapser-row" onClick={onToggle}>
-        <ReactButton kind="collapser" label={tree.name} expanded={isOpen} />
-        <span className="knowledge-tree-name">{tree.name}</span>
-        <span className="knowledge-tree-branches">{tree.branches}</span>
-      </div>
-      {isOpen ? (
-        <ul className="knowledge-branches">
-          {tree.branchList.map((branch) => (
-            <Branch key={branch.id} branch={branch} />
-          ))}
-        </ul>
-      ) : null}
-    </li>
-  );
-}
-
-/**
- * A branch of an open tree: „{nazwa} · {n} stopni” with, for a branch of a tier above the first,
- * „· od poziomu {n}” after it in the same line (D-416), the prices of its steps beside it, its
- * description under it and, for a branch whose data give a number, the line of its steps.
- */
-function Branch({ branch }: { branch: KnownBranch }) {
-  return (
-    <li className="knowledge-branch">
-      <div className="knowledge-branch-head">
-        <span className="knowledge-branch-name">{branch.name}</span>
-        {" · "}
-        <span className="knowledge-branch-steps">{branch.steps}</span>
-        {branch.tier === null ? null : (
-          <>
-            {" · "}
-            <span className="knowledge-branch-tier group-heading">
-              {branch.tier}
-            </span>
-          </>
-        )}
-      </div>
-      <span className="knowledge-branch-costs">{branch.costs}</span>
-      <div className="knowledge-branch-description">{branch.description}</div>
-      {branch.values === null ? null : (
-        <ul className="knowledge-steps">
-          <li className="knowledge-step knowledge-step-without">
-            <span className="knowledge-step-name">bez gałęzi</span>{" "}
-            <span className="knowledge-step-value">
-              {branch.values.without}
-            </span>
-          </li>
-          {branch.values.steps.map((step) => (
-            <li key={step.numeral} className="knowledge-step">
-              <span className="knowledge-step-name">{step.numeral}</span>{" "}
-              <span className="knowledge-step-value">{step.value}</span>
-              <span className="knowledge-step-price">{` · ${step.price}`}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
   );
 }
 
