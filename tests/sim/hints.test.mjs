@@ -582,7 +582,7 @@ test("restoring the hints empties the shown list, sets the restored mark, and ch
 });
 
 test("restoring the hints takes the tutorial's mark off a first map run waiting in its pause, and the pause stays", () => {
-  // decision: D-519 "and so does the first map run the player starts after bringing the hints back (D-280), at which the steps of the first map run return (D-482)"
+  // decision: D-519 "Bringing the hints back (D-280) takes the mark off such a map run too, and its pause stays as it is."
   const waiting = sendPlayer(
     createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
     { mapId: "forest", characterId: 1 },
