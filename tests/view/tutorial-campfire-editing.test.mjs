@@ -255,6 +255,36 @@ test("the step on the campfire stands at the row of the action at the pick of cr
   );
 });
 
+// Catches a frame of the step on the campfire free to lie on the cells of the pick the player is using under the lit
+// row: the open pick of the action is a zone the step keeps clear (`data-tutorial-clear`, which the layer gives the step
+// and the step never lies on, tests/view/tutorial-step.test.mjs), and the lit row is no part of it.
+test("while the step on the campfire stands, the open pick of the action under its row is a zone the step keeps clear", async () => {
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  await onScreen(game({ kind: "explore" }), async ({ document, redraw }) => {
+    await openRule(document);
+    assert.equal(
+      document.querySelectorAll(".rule-panel [data-tutorial-clear]").length,
+      0,
+      "precondition: with the pick folded, the editing marks no zone",
+    );
+    await pickAction(document, "Wytwórz — ognisko", redraw);
+    assert.deepEqual(stepsOf(document), CAMPFIRE_STEP);
+    const zones = [
+      ...document.querySelectorAll(".rule-panel [data-tutorial-clear]"),
+    ];
+    assert.equal(zones.length, 1, "one zone, the open pick");
+    assert.ok(
+      zones[0].querySelector(".pick-cell") !== null,
+      "the zone holds the cells of the pick",
+    );
+    assert.ok(
+      !zones[0].contains(actionRow(document)) &&
+        !marked(document)[0].contains(zones[0]),
+      "the lit row and the zone are apart",
+    );
+  });
+});
+
 // Catches the step standing for an editing of a rule that holds the action already, or standing before the hints are back.
 test("an editing of a rule that holds crafting the campfire shows no step, and the step stands only at a pick, and not before the hints are back", async () => {
   // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts, and every other hint at the next occurrence of its moment, whether or not that occurrence is the first of its kind in the game, the step on the campfire, whose band of discovery does not come a second time, also standing in the editing of a program rule at an action of crafting, lighting or feeding the campfire."
