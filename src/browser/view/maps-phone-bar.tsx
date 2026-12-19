@@ -7,12 +7,14 @@
  * does. With no character picked — none takes a pick, or the team has none — the bar stands on with „Wejdź →”
  * inactive and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands
  * inactive too (D-287). The computer layout draws no bar: the stylesheet shows it below 1280 px alone. The bar
- * performs nothing itself: its click goes to the screen. Nothing here runs when the module is imported.
+ * performs nothing itself: its click goes to the screen. The bar carries the mark of a zone a step of the tutorial
+ * keeps clear (D-482). Nothing here runs when the module is imported.
  */
 import { rowProgram } from "../sim/programs.js";
 import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { enterActive } from "./send-lines.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The text of the bar's button, which names no character: the bar's own name and program say whom it sends. */
 const BAR_ENTER_TEXT = "Wejdź →";
@@ -47,7 +49,7 @@ export function MapsPhoneBar({
   const program =
     character === undefined ? null : rowProgram(state, character.id);
   return (
-    <div className="maps-phone-bar">
+    <div className="maps-phone-bar" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <div className="maps-phone-bar-info">
         {character === undefined || program === null ? null : (
           <>
