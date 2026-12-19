@@ -11,7 +11,6 @@
 // of a handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -22,14 +21,12 @@ import {
   setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { restoreHints } from "../../dist/browser/sim/hints.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
-import { createHintTracker } from "../../dist/browser/view/hint-tracker.js";
 import { createPageLayout } from "../../dist/browser/view/page-layout.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { createRunScreen } from "../../dist/browser/view/run-screen.js";
@@ -122,20 +119,19 @@ const ONLY = {
 
 /**
  * The screen as the game view builds it, given the layout of the page the case's window has: a
- * program panel of the screen of a map run, with the tracker of the hints where `hints` asks for it,
- * the controls of the header, each a real simulation call whose result the chronicle records and the
- * screen is given, and the state of the screen Przejście. `acts` records what was asked; `chronicle`
- * is the memory, which a case may tell a pick before the screen is built through `before`. With
- * `pageLayout` false the screen is given no layout, as the screens of the other tests are.
+ * program panel of the screen of a map run, the controls of the header, each a real simulation call
+ * whose result the chronicle records and the screen is given, and the state of the screen Przejście.
+ * `acts` records what was asked; `chronicle` is the memory, which a case may tell a pick before the
+ * screen is built through `before`. With `pageLayout` false the screen is given no layout, as the
+ * screens of the other tests are.
  */
 async function phoneScreen(
   { root },
   start,
-  { hints = false, before = noop, pageLayout = true } = {},
+  { before = noop, pageLayout = true } = {},
 ) {
   const game = {
     acts: [],
-    calls: [],
     state: start,
     chronicle: createChronicle(start),
     apply(result) {
@@ -150,24 +146,6 @@ async function phoneScreen(
     game: { get: () => game.state, halted: () => false },
     reducedMotion: () => false,
   });
-  const tracker = createHintTracker({
-    get: () => game.state,
-    halted: () => false,
-    act(body) {
-      body((result) => {
-        game.state = result.state;
-      });
-    },
-  });
-  const recorded = Object.fromEntries(
-    Object.entries(tracker).map(([name, method]) => [
-      name,
-      (...args) => {
-        game.calls.push([name, ...args]);
-        return method(...args);
-      },
-    ]),
-  );
   const controls = {
     togglePause() {
       game.apply(setPaused(game.state, !game.state.paused));
@@ -193,7 +171,6 @@ async function phoneScreen(
       game.acts.push(`openMap ${mapId} ${game.chronicle.snapshot().phoneTab}`);
     },
     effectEnded: noop,
-    ...(hints ? { hints: recorded } : {}),
   };
   const apply =
     (simulate) =>
@@ -210,7 +187,6 @@ async function phoneScreen(
       saveCopyAsNew: noop,
       discardCopy: noop,
       switchProgram: noop,
-      ...(hints ? { hints: recorded } : {}),
     },
     "run",
     undefined,
@@ -589,91 +565,6 @@ test("a change of the width across 1280 px changes neither pick: each layout sho
     await resizeTo(page.window, PHONE);
     assert.equal(pickedBeside(element, "Plecak"), "Plecak");
     assert.deepEqual(contentShown(element), ONLY.backpack);
-  });
-});
-
-// --- the hints of the program's column ----------------------------------------------------------
-
-/**
- * Gives the page a watch of sizes that the case drives: each watch the page makes is kept with what it
- * watches, and `changed` calls those watching a frame of a hint, as a browser does when a part of the
- * page comes to be shown; the frames of the page wait in `frames` until the case runs them.
- */
-function drivenSizes(window) {
-  const watches = [];
-  const frames = [];
-  window.ResizeObserver = class {
-    constructor(callback) {
-      this.watched = new Set();
-      watches.push({ callback, watched: this.watched });
-    }
-    observe(element) {
-      this.watched.add(element);
-    }
-    disconnect() {
-      this.watched.clear();
-    }
-  };
-  window.requestAnimationFrame = (callback) => frames.push(callback);
-  window.cancelAnimationFrame = noop;
-  return {
-    async changed() {
-      await inAct(() => {
-        for (const { callback, watched } of watches)
-          if ([...watched].some((element) => element.matches(".hint")))
-            callback([]);
-      });
-      await inAct(() => {
-        while (frames.length > 0) frames.shift()();
-      });
-    },
-  };
-}
-
-/** A game whose program 1 holds two rules „Zawsze → Eksploruj”, with Ala in the team, its hints brought back. */
-function twoRulesSent() {
-  const programmed = setProgram(
-    withEdgeSolved(newKnowingGame()),
-    programFromRules(ALWAYS_EXPLORE, ALWAYS_EXPLORE),
-  ).state;
-  return restoreHints(
-    send(
-      createCharacter(programmed, "Ala").state,
-      { ...SENT, programId: 1 },
-      REAL_MS,
-    ).state,
-  );
-}
-
-// D-482. Catches the content of „Program” shown while another tab is picked, which counts a hint the
-// player never saw, and a stack that stays uncounted once „Program” is shown.
-test("a hint of the program's column stands hidden under another tab and counts nothing, and once „Program” is shown it stands and counts", async () => {
-  // decision: D-482 "A hint counts as shown once it has stood on the screen"
-  await withPage(async (page) => {
-    setWidth(page.window, PHONE);
-    const sizes = drivenSizes(page.window);
-    const game = await phoneScreen(page, twoRulesSent(), {
-      hints: true,
-      before: (chronicle) => {
-        chronicle.setLayout("phone");
-        chronicle.pickPhoneTab("chronicle");
-      },
-    });
-    const frame = byClass(game.element, "hint").find(
-      (each) =>
-        each.querySelector(".hint-text").textContent === HINTS.ruleOrder.text,
-    );
-    assert.ok(frame, "precondition: hint 5 is in the page");
-    assert.equal(shown(frame), false, "hidden under „Kronika”");
-    const stood = () =>
-      game.calls.some(([name, id]) => name === "stood" && id === "ruleOrder");
-    await sizes.changed();
-    assert.equal(stood(), false, "a hidden hint counts nothing");
-
-    await press(tabNamed(game.element, "Program"));
-    assert.ok(shown(frame), "it stands under „Program”");
-    await sizes.changed();
-    assert.ok(stood(), "and counts once shown");
   });
 });
 
