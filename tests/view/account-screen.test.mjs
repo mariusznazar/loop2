@@ -1997,7 +1997,7 @@ test("„Pokaż podpowiedzi od nowa” in the page brings every hint of the stan
     const held = heldClient();
     const shownSome = {
       ...withCharacter(),
-      hints: { shown: ["whoGoes", "streak"], restored: false },
+      hints: { shown: ["headquartersSteps", "discovery"], restored: false },
     };
     await startPage(held);
     await held.answer("currentAccount", ACCOUNT);
