@@ -2101,7 +2101,8 @@ a.button {
   color: var(--text-label);
 }
 
-.tutorial-step-title {
+.tutorial-step-title,
+.tutorial-window-title {
   margin: var(--space-2xs) 0 var(--space-xs);
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-emphasis);
@@ -2132,7 +2133,8 @@ a.button {
   color: var(--text-strong);
 }
 
-.tutorial-step-buttons {
+.tutorial-step-buttons,
+.tutorial-window-buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -2140,7 +2142,8 @@ a.button {
   margin-top: var(--space-m);
 }
 
-.tutorial-step-actions {
+.tutorial-step-actions,
+.tutorial-window-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -2149,11 +2152,80 @@ a.button {
 }
 
 /*
- * The row of warnings under the menu bar while a step stands (D-529): its text lies over the dimming, so a
+ * The window of the tutorial (D-501, D-482, D-529; its block over the screen D-40 and D-499, its picture D-272),
+ * the React control of `react-tutorial-window.tsx`: a dimming layer over the whole window page, drawn into the
+ * body of the page as the step's hole is, and the window on it, which the control places in the room the header
+ * leaves below it, so the frame never lies on the menu bar or the row of warnings. The dimming takes no pointer,
+ * so the wheel and a finger still reach the page and its strips (D-529).
+ *
+ * The frame is a block on `panel` framed in `accent`, with the corners and the shadow of the tutorial's window
+ * (`--radius-end-window`, `--shadow-end-window`, the mockup's `.modal`), 520 px wide and no wider than the window
+ * less the step's distance at each side; where it is taller than its room, it scrolls inside. Its picture stands at
+ * the top, across the whole frame, and its heading is in `accent` at the size of a label; the title, the text, the
+ * points and the buttons are those of the step.
+ */
+.tutorial-window-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background-color: var(--tutorial-window-dim);
+  pointer-events: none;
+}
+
+.tutorial-window {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100% - 2 * var(--space-s));
+  overflow-y: auto;
+  padding: var(--over-window-padding-block) var(--over-window-padding-inline);
+  border: var(--frame-width) solid;
+  border-color: var(--accent);
+  border-radius: var(--radius-end-window);
+  background-color: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-end-window);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tutorial-window-picture {
+  margin: calc(-1 * var(--over-window-padding-block))
+    calc(-1 * var(--over-window-padding-inline)) var(--space-m);
+  overflow: hidden;
+  border-radius: var(--radius-end-window) var(--radius-end-window) 0 0;
+}
+
+.tutorial-window-heading {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--accent);
+}
+
+.tutorial-window-points {
+  margin: var(--space-s) 0 0;
+  padding-inline-start: var(--space-m);
+}
+
+.tutorial-window-points li + li {
+  margin-top: var(--space-2xs);
+}
+
+.tutorial-window-drawing {
+  margin-top: var(--space-m);
+}
+
+/*
+ * The row of warnings under the menu bar while a step or a window stands (D-529): its text lies over the dimming, so a
  * warning of a failed save stays readable; with no step it keeps its place in the flow and no layer.
  */
 body:has(> .tutorial-step-hole) header .save-line,
-body:has(> .tutorial-step-hole) header .failure-line {
+body:has(> .tutorial-step-hole) header .failure-line,
+body:has(> .tutorial-window-dim) header .save-line,
+body:has(> .tutorial-window-dim) header .failure-line {
   position: relative;
   z-index: 4;
 }

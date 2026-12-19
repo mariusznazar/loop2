@@ -1,0 +1,320 @@
+// The window of the tutorial (D-501, D-482, D-529), on jsdom through tests/view/page-document.mjs (D-264): it stands
+// in the middle of the page area below the menu bar, over a dimming layer drawn into the body of the page, as a modal
+// dialog named by its title; while it stands, the parts of the page it is given are out of the reach of a click and
+// the keyboard, Escape does nothing, the wheel still scrolls, and the focus goes back to the screen when it closes.
+// jsdom lays nothing out, so the place of the window is measured from stubs here; the look and the touch targets are
+// checked in a real browser (D-88).
+import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  ReactTutorialWindow,
+  windowSpot,
+} from "../../dist/browser/view/controls/react-tutorial-window.js";
+
+/**
+ * A page as the game builds it: the header with an item of the menu bar and the row of warnings under it, and `main`
+ * with the host of a screen, which takes the focus from a script (`tabindex` -1), holding a button and the element
+ * `#lit` a step would light up. Each control notes what reaches it in `heard`.
+ */
+function buildPage(document) {
+  const heard = [];
+  const header = document.createElement("header");
+  const item = document.createElement("a");
+  item.className = "menu-bar-item";
+  item.href = "#/mapy";
+  item.textContent = "Mapy";
+  const row = document.createElement("div");
+  row.className = "save-line";
+  row.textContent = "Nie udało się zapisać gry.";
+  header.append(item, row);
+  const main = document.createElement("main");
+  const screen = document.createElement("div");
+  screen.className = "headquarters-host";
+  screen.tabIndex = -1;
+  const button = document.createElement("button");
+  button.textContent = "Załóż";
+  const element = document.createElement("div");
+  element.id = "lit";
+  element.textContent = "Drużyna";
+  screen.append(button, element);
+  main.append(screen);
+  document.body.append(header, main);
+  for (const [name, control] of [
+    ["item", item],
+    ["button", button],
+    ["screen", screen],
+  ]) {
+    for (const type of [
+      "click",
+      "pointerdown",
+      "mousedown",
+      "touchstart",
+      "wheel",
+      "keydown",
+    ]) {
+      control.addEventListener(type, () => heard.push(`${name} ${type}`));
+    }
+  }
+  return { heard, header, main, screen, item, button, element };
+}
+
+/** Draws the window over `page.screen` into a host of its own, with a log of its buttons; `show(more)` draws it anew. */
+async function drawWindow(document, page, props = {}) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const log = [];
+  const base = {
+    home: page.screen,
+    outOfReach: [page.header, page.main],
+    heading: "Nowa część gry",
+    title: "Jak myśli Ala",
+    points: [
+      [{ text: "Każda postać sama wybiera, co zrobić." }],
+      [{ text: "Umiejętności dają jej wprawę." }],
+    ],
+    skip: { label: "Pomiń", onClick: () => log.push("skip") },
+    main: { label: "Dalej", onClick: () => log.push("main") },
+  };
+  const show = (more) =>
+    inAct(() =>
+      root.render(
+        createElement(ReactTutorialWindow, { ...base, ...props, ...more }),
+      ),
+    );
+  await show({});
+  return { root, log, show };
+}
+
+/** Sends a key as a browser does, from `target`, bubbling and cancelable; returns the event. */
+function key(target, name) {
+  const { KeyboardEvent } = target.ownerDocument.defaultView;
+  const event = new KeyboardEvent("keydown", {
+    key: name,
+    bubbles: true,
+    cancelable: true,
+  });
+  target.dispatchEvent(event);
+  return event;
+}
+
+const frameOf = (document) => document.querySelector(".tutorial-window");
+const dimOf = (document) => document.querySelector(".tutorial-window-dim");
+const buttonOf = (document, text) =>
+  [...frameOf(document).querySelectorAll("button")].find(
+    (button) => button.textContent === text,
+  );
+
+// --- the window and its parts -----------------------------------------------------------------------------------
+
+// Catches a window that lacks one of its parts, a point that is lost, or a picture or a drawing that stands outside
+// the frame, where the player does not read it with the title.
+test("the window is a dialog named by its title, with its heading, points, picture, drawing and buttons", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    await drawWindow(document, page, {
+      picture: createElement("i", { className: "picture-stand" }, "obraz"),
+      drawing: createElement("i", { className: "drawing-stand" }, "rysunek"),
+    });
+    const frame = frameOf(document);
+    assert.equal(frame.getAttribute("role"), "dialog");
+    assert.equal(frame.getAttribute("aria-modal"), "true");
+    const title = frame.querySelector("h2");
+    assert.equal(title.textContent, "Jak myśli Ala");
+    assert.equal(frame.getAttribute("aria-labelledby"), title.id);
+    assert.equal(
+      frame.querySelector(".tutorial-window-heading").textContent,
+      "Nowa część gry",
+    );
+    assert.equal(frame.querySelectorAll("li").length, 2, "both points stand");
+    const picture = frame.querySelector(".picture-stand");
+    const drawing = frame.querySelector(".drawing-stand");
+    assert.ok(picture, "the picture stands in the frame");
+    assert.ok(drawing, "the drawing stands in the frame");
+    assert.ok(
+      title.compareDocumentPosition(drawing) &
+        document.DOCUMENT_POSITION_FOLLOWING,
+      "the drawing stands under the title",
+    );
+    assert.ok(
+      picture.compareDocumentPosition(title) &
+        document.DOCUMENT_POSITION_FOLLOWING,
+      "the picture stands above the title",
+    );
+    assert.ok(buttonOf(document, "Pomiń"), "the secondary action stands");
+    assert.ok(buttonOf(document, "Dalej"), "the main button stands");
+  });
+});
+
+// Catches a window that draws its dimming or itself inside a screen or the header, where a screen's re-drawing would
+// take it away or the menu bar would lie over it.
+test("the dimming and the window stand in the body of the page, outside the screens and the header", async () => {
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    await drawWindow(document, page);
+    assert.equal(dimOf(document).parentNode, document.body);
+    assert.equal(frameOf(document).parentNode, document.body);
+    assert.equal(page.main.contains(frameOf(document)), false);
+    assert.equal(page.header.contains(frameOf(document)), false);
+  });
+});
+
+// Catches a window with no main button, one that a secondary action of an empty row leaves out, or a window whose
+// secondary action stays when the window has none to show.
+test("a window with no secondary action has its main button alone", async () => {
+  // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    await drawWindow(document, page, { skip: undefined });
+    assert.equal(buttonOf(document, "Pomiń"), undefined);
+    assert.ok(buttonOf(document, "Dalej"));
+  });
+});
+
+// --- the place of the window ------------------------------------------------------------------------------------
+
+// Catches a window standing over the menu bar or the row of warnings under it: the room below the header is the one
+// the window takes, centred, with the margin of 8 px at each edge.
+test("windowSpot centres the window in the room below the header and keeps it off the header", () => {
+  assert.deepEqual(
+    windowSpot({ headerBottom: 120, height: 300, viewport: 500 }),
+    {
+      top: 160,
+      maxHeight: 364,
+    },
+  );
+  assert.deepEqual(windowSpot({ headerBottom: 0, height: 0, viewport: 768 }), {
+    top: 384,
+    maxHeight: 752,
+  });
+});
+
+// Catches a window taller than the room below the header that is not limited, which then stands over the header or
+// out of the window; a header scrolled off the top counts as no header.
+test("a window taller than the room below the header is limited to it, and a header above the window counts as none", () => {
+  assert.deepEqual(
+    windowSpot({ headerBottom: 120, height: 600, viewport: 500 }),
+    {
+      top: 128,
+      maxHeight: 364,
+    },
+  );
+  assert.deepEqual(
+    windowSpot({ headerBottom: -30, height: 0, viewport: 768 }),
+    {
+      top: 384,
+      maxHeight: 752,
+    },
+  );
+});
+
+// Catches a window that the page measures at its real place: the frame's top comes from the header's rectangle and
+// the window's height, with the stubs of a layout the page does not make.
+test("the window stands under the header in the page, from its measured rectangles", async () => {
+  // decision: D-529 "While a step of a first visit, a step of the first map run or a window of the tutorial stands (D-482), the menu bar at the top of the page lies dimmed and out of the reach of the keyboard and the mouse, as the rest of the page does, and the row of warnings under it stays light."
+  await withPage(async ({ window, document }) => {
+    // The window of this case has its own prototypes, so the stub lasts for this case alone.
+    Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() {
+        return this.classList.contains("tutorial-window") ? 300 : 0;
+      },
+    });
+    window.innerHeight = 500;
+    const page = buildPage(document);
+    page.header.getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      right: 0,
+      bottom: 120,
+    });
+    await drawWindow(document, page);
+    const frame = frameOf(document);
+    assert.equal(frame.style.top, "160px");
+    assert.equal(frame.style.maxHeight, "364px");
+    assert.ok(
+      parseFloat(frame.style.top) >= 120,
+      "the window stands under the header",
+    );
+  });
+});
+
+// --- the reach, the keys and the focus ----------------------------------------------------------------------------
+
+// Catches a control under the window that a click still reaches, a link under it that a click still follows, or a
+// window whose own buttons no longer answer.
+test("under a window no click reaches the menu bar or the screen, and the window's own buttons answer", async () => {
+  // decision: D-482 "While a step of a first visit, those of the first map run included, or a window stands, everything under it, the element a step lights up included, is out of the reach of the keyboard and the mouse, save its own buttons."
+  await withPage(async ({ window, document }) => {
+    const page = buildPage(document);
+    const { log } = await drawWindow(document, page);
+    const follow = new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+    });
+    await inAct(() => page.item.dispatchEvent(follow));
+    await press(page.button);
+    await press(page.element);
+    assert.deepEqual(page.heard, [], "nothing under the window hears a click");
+    assert.equal(follow.defaultPrevented, true, "the link is not followed");
+    await press(buttonOf(document, "Dalej"));
+    await press(buttonOf(document, "Pomiń"));
+    assert.deepEqual(log, ["main", "skip"]);
+  });
+});
+
+// Catches a window that lets Escape reach the page, where it would press a button of the window or close a block
+// under the dimming.
+test("Escape does nothing at a window: no button of it is pressed and nothing under it hears the key", async () => {
+  // decision: D-529 "At a step of a first visit, at a step of the first map run and at a window of the tutorial Escape does nothing, and at a step of a later moment it presses „Rozumiem”; where the menu „⋯” of the header of a map run (D-501) or a block over the screen that the player opened stands beside such a step too, one Escape closes that first and the step only at the next."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    const { log } = await drawWindow(document, page);
+    key(page.button, "Escape");
+    key(page.screen, "Escape");
+    await inAct(async () => {});
+    assert.deepEqual(log, [], "no button of the window is pressed");
+    assert.deepEqual(page.heard, [], "nothing under the window hears the key");
+    assert.ok(frameOf(document), "the window stands");
+  });
+});
+
+// Catches a window that stops the wheel, so the page or the strip of a region under it stands still, where the
+// player scrolls to read the window's element.
+test("the wheel still reaches the screen under the window", async () => {
+  // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays, and the frame of a step moves with its element; Space and Enter on a button of a step press that button."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    await drawWindow(document, page);
+    fire(page.screen, "wheel");
+    assert.ok(
+      page.heard.includes("screen wheel"),
+      "the wheel reaches the screen",
+    );
+  });
+});
+
+// Catches a window that lets the focus fall to the page when it closes, which sends a reader of the keyboard back to
+// the top of the page, or one that does not take the focus when it stands.
+test("the window takes the focus when it stands, and the focus goes back to the screen when it closes", async () => {
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  await withPage(async ({ document }) => {
+    const page = buildPage(document);
+    const { root } = await drawWindow(document, page);
+    assert.equal(
+      document.activeElement,
+      frameOf(document),
+      "the window holds the focus",
+    );
+    await inAct(() => root.unmount());
+    assert.equal(
+      document.activeElement,
+      page.screen,
+      "the focus goes to the screen",
+    );
+  });
+});

@@ -230,7 +230,7 @@ function sameSpot(one: Spot, other: Spot): boolean {
 }
 
 /** The text of a step, each part with a role in a word of that role, each other part as plain text. */
-function StepText({ text }: { text: HintText }) {
+export function StepText({ text }: { text: HintText }) {
   return (
     <p className="tutorial-step-text">
       {text.map((part, index) =>
