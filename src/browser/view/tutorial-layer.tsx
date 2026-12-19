@@ -1,0 +1,544 @@
+/**
+ * The layer of the tutorial over the page (D-482, D-501, D-407): a root of React of its own, made by the game
+ * view and gone with it, which draws the one hint the tracker of the hints says stands (`tutorial-tracker.ts`) with
+ * the shared step or the shared window (`controls/react-tutorial-step.tsx`, `controls/react-tutorial-window.tsx`).
+ * The words of a hint stand in the game's data; the layer writes them with the name of the character the screen
+ * speaks of in place of `{imię}`, the nominative alone (D-530), and keeps the roles of their parts.
+ *
+ * A screen marks what a hint needs on the page with attributes, which `TUTORIAL_MARKS` names: `data-tutorial` on
+ * the element a step lights up, with the element's name from the data; `data-tutorial-clear` on a zone a step keeps
+ * clear; `data-tutorial-window` on an element that stands while the screen of a window stands, with the window's
+ * identifier. The page marks, by `data-tutorial-reach`, the parts a modal hint takes out of reach: the menu bar and
+ * the block of the screens; the row of warnings under the bar carries no mark, so it stays light (D-529). A hint
+ * whose element or window mark is not on the screen, or is hidden, does not stand: nothing is drawn for it and it
+ * does not count as shown (D-525). The layer tells the tracker which elements are on the screen and not hidden each
+ * time that changes, and that a hint it drew has stood.
+ *
+ * The buttons: „Dalej”, „Pomiń” and „Rozumiem” go through the tracker; „Dodaj: Zawsze → Eksploruj” writes the
+ * first rule into the game and „▶ Wznów” resumes the map run, then both go on through the tracker. Nothing runs when
+ * the module is imported.
+ */
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import {
+  HINTS,
+  type HintAct,
+  type HintButton,
+  type HintDef,
+  type HintElement,
+  type HintId,
+  type HintText,
+} from "../sim/data/hints.js";
+import { setPaused } from "../sim/game.js";
+import { writeFirstRule } from "../sim/tutorial.js";
+import type { GameState } from "../sim/types.js";
+import { ReactTutorialStep } from "./controls/react-tutorial-step.js";
+import { ReactTutorialWindow } from "./controls/react-tutorial-window.js";
+import type { Screen } from "./screen-address.js";
+import type { StateStore } from "./state-store.js";
+import type { StandingHint, StepCounter } from "./tutorial-tracker.js";
+
+/** The attributes a screen and the page put on the page for the tutorial. */
+export const TUTORIAL_MARKS = {
+  /** On the element a step lights up: the element's name from the data. */
+  element: "data-tutorial",
+  /** On a zone a step keeps clear. */
+  clear: "data-tutorial-clear",
+  /** On an element that stands while the screen of a window stands: the window's identifier. */
+  window: "data-tutorial-window",
+  /** On a part of the page a modal hint takes out of reach: set by the page. */
+  reach: "data-tutorial-reach",
+} as const;
+
+/** The place of the character's name in a text of the data. */
+const NAME = "{imię}";
+
+/** What the layer needs of the game: its state, its acts and the tracker of its hints. */
+export type TutorialLayerGame = Pick<StateStore, "get" | "act" | "hints">;
+
+export type TutorialLayerOptions = {
+  readonly game: TutorialLayerGame;
+  /** The element the screens stand in: the layer reads the marks of the screens there. */
+  readonly gameElement: HTMLElement;
+  /** The screen the registry shows now, which the name a hint speaks of is taken from. */
+  readonly screen: () => Screen | null;
+};
+
+export type TutorialLayer = {
+  /**
+   * The registry shows another screen: the layer reads `screen` again, since the name a hint speaks of
+   * is the one of the character of that screen.
+   */
+  screenMoved(): void;
+  /** Stops watching the page, unmounts the layer and takes whatever it drew out of the page. */
+  dispose(): void;
+};
+
+/** The marks found on the page now. */
+type Marks = {
+  /** By name, the first shown element of the document that carries the name. */
+  readonly elements: ReadonlyMap<string, HTMLElement>;
+  /** By identifier, the first shown element that carries the window's mark. */
+  readonly windows: ReadonlyMap<string, HTMLElement>;
+  /** The zones a step keeps clear. */
+  readonly clear: readonly HTMLElement[];
+};
+
+/** The marks and what listens to them. */
+type MarksStore = {
+  readonly get: () => Marks;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly dispose: () => void;
+};
+
+const NO_PARTS: readonly HTMLElement[] = [];
+
+/** The names of the elements the data's hints stand at, each once. */
+const ELEMENT_NAMES: readonly HintElement[] = [
+  ...new Set(
+    (Object.values(HINTS) as readonly HintDef[]).flatMap(
+      (def): HintElement[] => {
+        if (def.kind === "steps") return def.steps.map((step) => step.element);
+        if (def.kind === "step" || def.kind === "animation")
+          return [
+            def.element,
+            ...(def.secondPlace === undefined ? [] : [def.secondPlace.element]),
+          ];
+        return [];
+      },
+    ),
+  ),
+];
+
+/** Whether `element` is in the document and rendered: neither it nor an element above it has `display: none`, as `hidden` gives. */
+function isShown(element: HTMLElement): boolean {
+  if (!element.isConnected) return false;
+  const view = element.ownerDocument.defaultView;
+  for (
+    let node: Element | null = element;
+    node !== null;
+    node = node.parentElement
+  ) {
+    if (view?.getComputedStyle(node).display === "none") return false;
+  }
+  return true;
+}
+
+/** The shown marks on the page under `root`. */
+function scanMarks(root: HTMLElement): Marks {
+  const elements = new Map<string, HTMLElement>();
+  const windows = new Map<string, HTMLElement>();
+  const marked = root.querySelectorAll<HTMLElement>(
+    `[${TUTORIAL_MARKS.element}], [${TUTORIAL_MARKS.window}]`,
+  );
+  for (const element of marked) {
+    if (!isShown(element)) continue;
+    const name = element.getAttribute(TUTORIAL_MARKS.element);
+    if (name !== null && !elements.has(name)) elements.set(name, element);
+    const window = element.getAttribute(TUTORIAL_MARKS.window);
+    if (window !== null && !windows.has(window)) windows.set(window, element);
+  }
+  const clear = [
+    ...root.querySelectorAll<HTMLElement>(`[${TUTORIAL_MARKS.clear}]`),
+  ];
+  return { elements, windows, clear };
+}
+
+/** Whether two maps hold the same keys with the same elements. */
+function sameMap(
+  one: ReadonlyMap<string, HTMLElement>,
+  other: ReadonlyMap<string, HTMLElement>,
+): boolean {
+  return (
+    one.size === other.size &&
+    [...one].every(([key, element]) => other.get(key) === element)
+  );
+}
+
+function sameMarks(one: Marks, other: Marks): boolean {
+  return (
+    sameMap(one.elements, other.elements) &&
+    sameMap(one.windows, other.windows) &&
+    one.clear.length === other.clear.length &&
+    one.clear.every((zone, index) => other.clear[index] === zone)
+  );
+}
+
+/**
+ * Watches the marks under `root`: each change of the page that can add, take away, hide or show a marked
+ * element makes a new scan, and a scan that finds other marks calls `changed` and tells the listeners.
+ */
+function watchMarks(
+  root: HTMLElement,
+  changed: (marks: Marks) => void,
+): MarksStore {
+  let marks = scanMarks(root);
+  const listeners = new Set<() => void>();
+  const Observer = root.ownerDocument.defaultView?.MutationObserver;
+  const rescan = (): void => {
+    const next = scanMarks(root);
+    if (sameMarks(marks, next)) return;
+    marks = next;
+    changed(next);
+    for (const listener of [...listeners]) listener();
+  };
+  const observer = typeof Observer === "function" ? new Observer(rescan) : null;
+  observer?.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: [
+      "hidden",
+      "class",
+      "style",
+      TUTORIAL_MARKS.element,
+      TUTORIAL_MARKS.window,
+      TUTORIAL_MARKS.clear,
+    ],
+  });
+  return {
+    get: () => marks,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    dispose: () => observer?.disconnect(),
+  };
+}
+
+/** The name of the character the screen speaks of: that of the screen Postać or of the map run, else of the map run going on. */
+function characterName(state: GameState, screen: Screen | null): string | null {
+  const id =
+    screen !== null && (screen.kind === "character" || screen.kind === "run")
+      ? screen.characterId
+      : state.run?.character.id;
+  if (id === undefined) return null;
+  return state.team.characters.find((one) => one.id === id)?.name ?? null;
+}
+
+/** What every drawing holds: the hint, what its buttons do and its words, but for the text. */
+type Common = {
+  readonly id: HintId;
+  readonly act: (act: HintAct) => void;
+  readonly heading: string;
+  readonly title: string;
+  readonly buttons: { main: HintButton; side?: HintButton };
+};
+
+/** A step, lit at its element. */
+type StepPart = {
+  readonly kind: "step";
+  readonly key: string;
+  readonly element: HTMLElement;
+  readonly later: boolean;
+  readonly text: HintText;
+};
+
+/** A window, standing over the element that carries its mark. */
+type WindowPart = {
+  readonly kind: "window";
+  readonly key: string;
+  readonly home: HTMLElement;
+  readonly text?: HintText;
+  readonly points?: readonly HintText[];
+};
+
+/** What the layer draws of the hint that stands, its words written with the name. */
+type Drawing = Common & (StepPart | WindowPart);
+
+/** The heading of a path's step with its place among the steps of the path, „Samouczek · 2 z 6”. */
+function numbered(heading: string, counter: StepCounter | null): string {
+  return counter === null
+    ? heading
+    : `${heading} · ${counter.number} z ${counter.of}`;
+}
+
+/** The step or window of `def` that stands: its parts, or null where its element or window mark is not on the screen. */
+function partOf(
+  standing: StandingHint,
+  def: HintDef,
+  found: Marks,
+  counter: StepCounter | null,
+): { common: Omit<Common, "id" | "act">; part: StepPart | WindowPart } | null {
+  const { id } = standing;
+  switch (def.kind) {
+    case "steps": {
+      const place = standing.step ?? 0;
+      const step = def.steps[place];
+      const element = found.elements.get(step.element);
+      if (element === undefined) return null;
+      return {
+        common: {
+          heading: numbered(def.heading, counter),
+          title: step.title,
+          buttons: step.buttons,
+        },
+        part: {
+          kind: "step",
+          key: `${id} ${place}`,
+          element,
+          later: false,
+          text: step.text,
+        },
+      };
+    }
+    case "step":
+    case "animation": {
+      const name = standing.element ?? def.element;
+      const element = found.elements.get(name);
+      if (element === undefined) return null;
+      return {
+        common: {
+          heading: def.heading,
+          title: def.title,
+          buttons: def.buttons,
+        },
+        part: {
+          kind: "step",
+          key: `${id} ${name}`,
+          element,
+          later: true,
+          text: def.text,
+        },
+      };
+    }
+    case "window": {
+      const home = found.windows.get(id);
+      if (home === undefined) return null;
+      const text = "text" in def ? def.text : undefined;
+      const points = "points" in def ? def.points : undefined;
+      return {
+        common: {
+          heading: def.heading,
+          title: def.title,
+          buttons: def.buttons,
+        },
+        part: {
+          kind: "window",
+          key: id,
+          home,
+          ...(text === undefined ? {} : { text }),
+          ...(points === undefined ? {} : { points }),
+        },
+      };
+    }
+  }
+}
+
+/** Whether a word of the hint holds the place of the name. */
+function speaksOfName(title: string, part: StepPart | WindowPart): boolean {
+  const texts =
+    part.kind === "step"
+      ? [part.text]
+      : [
+          ...(part.text === undefined ? [] : [part.text]),
+          ...(part.points ?? []),
+        ];
+  return [title, ...texts.flat().map((each) => each.text)].some((each) =>
+    each.includes(NAME),
+  );
+}
+
+/**
+ * The hint of `standing` as it is drawn, with its words written with `name`; null where its element or
+ * window mark is not on the screen, or it speaks of a character and none is known.
+ */
+function drawingOf(
+  standing: StandingHint,
+  found: Marks,
+  name: string | null,
+  counter: StepCounter | null,
+  act: (act: HintAct) => void,
+): Drawing | null {
+  const def: HintDef = HINTS[standing.id];
+  const made = partOf(standing, def, found, counter);
+  if (made === null) return null;
+  const { common, part } = made;
+  if (name === null && speaksOfName(common.title, part)) return null;
+  // The place of the name in a word of the hint is replaced by the name, in the title and in each part.
+  const named = (value: string): string => value.replaceAll(NAME, name ?? "");
+  const write = (text: HintText): HintText =>
+    text.map((each) => ({ ...each, text: named(each.text) }));
+  const head: Common = {
+    id: standing.id,
+    act,
+    ...common,
+    title: named(common.title),
+  };
+  if (part.kind === "step") return { ...head, ...part, text: write(part.text) };
+  return {
+    ...head,
+    ...part,
+    ...(part.text === undefined ? {} : { text: write(part.text) }),
+    ...(part.points === undefined ? {} : { points: part.points.map(write) }),
+  };
+}
+
+/** The parts of the page a modal hint takes out of reach, which the page marked. */
+function reachOf(document: Document): readonly HTMLElement[] {
+  return [
+    ...document.querySelectorAll<HTMLElement>(`[${TUTORIAL_MARKS.reach}]`),
+  ];
+}
+
+/** The button `button` of a hint as the shared controls take it. */
+function stepButton(button: HintButton, act: (act: HintAct) => void) {
+  return { label: button.label, onClick: () => act(button.act) };
+}
+
+type ViewProps = {
+  readonly options: TutorialLayerOptions;
+  readonly marks: MarksStore;
+  /** Counts the changes of screen, so that a change of the screen draws the layer again. */
+  readonly moves: MovesStore;
+};
+
+/** The number of changes of screen the layer was told of, and what listens to it. */
+type MovesStore = {
+  readonly get: () => number;
+  readonly subscribe: (listener: () => void) => () => void;
+  readonly add: () => void;
+};
+
+function countMoves(): MovesStore {
+  let moves = 0;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => moves,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    add() {
+      moves += 1;
+      for (const listener of [...listeners]) listener();
+    },
+  };
+}
+
+function LayerView({ options, marks, moves }: ViewProps) {
+  const { game, gameElement } = options;
+  const { hints } = game;
+  const standing = useSyncExternalStore(hints.subscribe, () =>
+    hints.standing(),
+  );
+  const found = useSyncExternalStore(marks.subscribe, marks.get);
+  useSyncExternalStore(moves.subscribe, moves.get);
+
+  /** Carries out what a button of the standing hint does on the game, then goes on through the tracker. */
+  const carryOut = (id: HintId, button: HintAct): void => {
+    if (button === "addRule")
+      game.act((take) => take(writeFirstRule(game.get())));
+    else if (button === "resume")
+      game.act((take) => take(setPaused(game.get(), false)));
+    hints.press(id, button);
+  };
+
+  const drawing =
+    standing === null
+      ? null
+      : drawingOf(
+          standing,
+          found,
+          characterName(game.get(), options.screen()),
+          standing.step === undefined ? null : hints.stepCounter(),
+          (button) => carryOut(standing.id, button),
+        );
+  const drawingKey = drawing?.key;
+  const reach = useMemo(
+    () =>
+      drawingKey === undefined ? NO_PARTS : reachOf(gameElement.ownerDocument),
+    [drawingKey, gameElement],
+  );
+
+  // A hint the layer drew has stood on the screen, so it may count as shown (D-482).
+  const drawnId = drawing?.id;
+  useEffect(() => {
+    if (drawnId !== undefined) hints.stood(drawnId);
+  }, [hints, drawnId, drawingKey]);
+
+  if (drawing === null) return null;
+  const { main, side } = drawing.buttons;
+  const skip = side?.act === "skip" ? stepButton(side, drawing.act) : undefined;
+  const beside =
+    side !== undefined && side.act !== "skip"
+      ? stepButton(side, drawing.act)
+      : undefined;
+  if (drawing.kind === "window")
+    return (
+      <ReactTutorialWindow
+        key={drawing.key}
+        home={drawing.home}
+        outOfReach={reach}
+        heading={drawing.heading}
+        title={drawing.title}
+        {...(drawing.text === undefined ? {} : { text: drawing.text })}
+        {...(drawing.points === undefined ? {} : { points: drawing.points })}
+        {...(skip === undefined ? {} : { skip })}
+        main={stepButton(main, drawing.act)}
+      />
+    );
+  return (
+    <ReactTutorialStep
+      key={drawing.key}
+      element={drawing.element}
+      keepClear={found.clear}
+      later={drawing.later}
+      outOfReach={reach}
+      heading={drawing.heading}
+      title={drawing.title}
+      text={drawing.text}
+      {...(skip === undefined ? {} : { skip })}
+      {...(beside === undefined ? {} : { beside })}
+      main={stepButton(main, drawing.act)}
+    />
+  );
+}
+
+/**
+ * Builds the layer in a root of React of its own over the page; the first drawing is synchronous. The marks on
+ * the page are told to the tracker at once and at each change.
+ */
+export function createTutorialLayer(
+  options: TutorialLayerOptions,
+): TutorialLayer {
+  const { hints } = options.game;
+  let reported: Partial<Record<HintElement, boolean>> = {};
+  const report = (found: Marks): void => {
+    const now = Object.fromEntries(
+      ELEMENT_NAMES.map((name) => [name, found.elements.has(name)]),
+    ) as Record<HintElement, boolean>;
+    const changed = ELEMENT_NAMES.filter(
+      (name) => (reported[name] ?? false) !== now[name],
+    );
+    reported = now;
+    if (changed.length === 0) return;
+    hints.report({
+      elements: Object.fromEntries(changed.map((name) => [name, now[name]])),
+    });
+  };
+  const marks = watchMarks(options.gameElement, report);
+  report(marks.get());
+  const moves = countMoves();
+  const root = createRoot(
+    options.gameElement.ownerDocument.createElement("div"),
+  );
+  flushSync(() => {
+    root.render(<LayerView options={options} marks={marks} moves={moves} />);
+  });
+  let disposed = false;
+  return {
+    screenMoved: moves.add,
+    dispose(): void {
+      if (disposed) return;
+      disposed = true;
+      marks.dispose();
+      root.unmount();
+    },
+  };
+}

@@ -17,6 +17,7 @@ import {
   createPageSentences,
   type PageSentenceValue,
 } from "./page-sentences.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { createWaitingScreen, type Waiting } from "./waiting-screen.js";
 
 /** What the bar holds while no game stands: the game's name alone (D-262, D-280). */
@@ -197,6 +198,11 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
 
   const main = document.createElement("main");
   main.className = "app-main";
+
+  // The menu bar and the block of the screens are what a modal hint of the tutorial takes out of reach;
+  // the row of the failure and the line of saving carry no mark, so they stay light (D-529).
+  bar.element.setAttribute(TUTORIAL_MARKS.reach, "");
+  main.setAttribute(TUTORIAL_MARKS.reach, "");
 
   // The page's sentences above the game, in a root of their own that stands in `main` before the
   // game's element; they stand only in a game, where the state holds them.

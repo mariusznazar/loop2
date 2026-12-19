@@ -28,6 +28,7 @@ import {
   type Screen,
 } from "./screen-address.js";
 import { createStateStore, type KeptGame } from "./state-store.js";
+import { createTutorialLayer } from "./tutorial-layer.js";
 
 export type { KeptGame, ScreenPlace };
 
@@ -252,6 +253,16 @@ export function createGameView(options: GameViewOptions): GameView {
     }
   }
 
+  // The screen the registry shows now; none before it has shown its first.
+  let shown: Screen | null = null;
+  // The layer of the tutorial is a root of React of its own over the page, which draws the hint the
+  // tracker says stands (D-482, D-407); it goes with the game.
+  const tutorial = createTutorialLayer({
+    game: store,
+    gameElement: element,
+    screen: () => shown,
+  });
+
   // The table of screens, in the order they stand in the document.
   const registry = createScreenRegistry({
     element,
@@ -278,8 +289,13 @@ export function createGameView(options: GameViewOptions): GameView {
     address,
     state: () => store.get(),
     onPlace: (place) => options.onScreen(place),
-    // The tracker of the hints takes the visits of the screens from the registry (D-520).
-    onMove: (screen, entering) => store.hints.moved(screen, entering),
+    // The tracker of the hints takes the visits of the screens from the registry (D-520), and the layer
+    // of the tutorial the screen whose character a hint speaks of.
+    onMove: (screen, entering) => {
+      shown = screen;
+      store.hints.moved(screen, entering);
+      tutorial.screenMoved();
+    },
   });
 
   // The browser's back and forward, and a link of the bar: the address names the screen; one that
@@ -322,6 +338,7 @@ export function createGameView(options: GameViewOptions): GameView {
       if (disposed) return;
       disposed = true;
       stopListening();
+      tutorial.dispose();
       store.dispose();
       registry.dispose();
       element.remove();
