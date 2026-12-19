@@ -78,6 +78,7 @@ import type {
   GearPieces,
   Hex,
   ItemId,
+  KnowledgeSeen,
   LastCombat,
   LoopStop,
   MapId,
@@ -113,7 +114,7 @@ import type {
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 23;
+export const SAVED_GAME_VERSION = 24;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1810,6 +1811,7 @@ const GAME_KEYS = [
   "lastUsedPrograms",
   "lastEnteredProgram",
   "understanding",
+  "knowledgeSeen",
   "ruleCounts",
   "countsProgram",
   "team",
@@ -1836,6 +1838,29 @@ const GAME_KEYS = [
 function hints(value: unknown): GameState["hints"] {
   const read = fields(value, ["shown", "restored"]);
   return { shown: uniqueOf(read.shown, HINTS), restored: flag(read.restored) };
+}
+
+const KNOWLEDGE_KEYS = [
+  "trees",
+  "actions",
+  "conditions",
+  "items",
+  "creatures",
+] as const;
+
+/**
+ * The counts of what the player saw on the screen Wiedza (D-531): exactly the five keys, each a whole
+ * number from 0 up to the length of its list in the Understanding of the same document. A count above
+ * it is no state the game makes, since a list only grows (D-386).
+ */
+function knowledgeSeen(value: unknown, known: Understanding): KnowledgeSeen {
+  const read = fields(value, KNOWLEDGE_KEYS);
+  const seen = {} as KnowledgeSeen;
+  for (const key of KNOWLEDGE_KEYS) {
+    seen[key] = count(read[key]);
+    if (seen[key] > known[key].length) refuse();
+  }
+  return seen;
 }
 
 /**
@@ -1932,6 +1957,7 @@ function game(value: unknown): GameState {
         ? null
         : givenProgram(read.lastEnteredProgram, records),
     understanding: known,
+    knowledgeSeen: knowledgeSeen(read.knowledgeSeen, known),
     ruleCounts: counts,
     countsProgram,
     team: theTeam,

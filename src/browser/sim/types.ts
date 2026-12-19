@@ -300,6 +300,19 @@ export type Understanding = {
   creatures: CreatureId[];
 };
 
+/**
+ * How many things each list of the Understanding held when the player last entered the screen
+ * Wiedza (D-531): a thing is new where its place in its list lies beyond the count. The lists grow
+ * only at their end, by a discovery, so a count marks the same things whatever the screen's order.
+ */
+export type KnowledgeSeen = {
+  trees: number;
+  actions: number;
+  conditions: number;
+  items: number;
+  creatures: number;
+};
+
 export type Tile = {
   /** Both coordinate forms, fixed. */
   col: number;
@@ -692,6 +705,8 @@ export type GameState = {
   lastEnteredProgram: ProgramId | null;
   /** What the player has discovered; never changed by creating, sending, restarting, ending or death. */
   understanding: Understanding;
+  /** What the Understanding held at the player's last entering of Wiedza (D-531); only `enterKnowledge` sets it. */
+  knowledgeSeen: KnowledgeSeen;
   /**
    * Starts per rule in the current or last map run, by the rule identities of the copy during a map
    * run and of `countsProgram` after „Zakończ”; null before the first run and once cleared.

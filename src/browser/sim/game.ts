@@ -1,6 +1,7 @@
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
+import { understandingCounts } from "./knowledge-seen.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { newWear } from "./wear.js";
@@ -422,6 +423,7 @@ export function newGame(madeAtMs = 0): GameState {
     lastUsedPrograms: {},
     lastEnteredProgram: null,
     understanding: newUnderstanding(),
+    knowledgeSeen: understandingCounts(newUnderstanding()),
     ruleCounts: null,
     countsProgram: null,
     team: {
