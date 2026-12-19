@@ -71,7 +71,7 @@ const LAS = {
 };
 
 /**
- * LAS as version 21, the one before the current version 22, writes it: the condition of its group 2 is a list with the
+ * LAS as version 21 writes it: the condition of its group 2 is a list with the
  * connective „którykolwiek” of the temperature and a bracket, which holds „awayFromCampfire” beside
  * „Mam co najmniej” for the berries (D-491).
  */
