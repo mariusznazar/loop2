@@ -779,7 +779,8 @@ const THREE = {
 
 /**
  * A paused map run of Ala under the copy of a program of two groups: „Teraz” names rule 1.1 (the
- * group 1 holds it), and while it stands, „Potem” names it too.
+ * group 1 holds it), and while it stands, „Potem” names it too. It is paused after its first game minute,
+ * since at its first game minute a pause reads „Czeka — pauza” and names no rule (D-334).
  */
 function underway() {
   const program = programOf(
@@ -788,7 +789,7 @@ function underway() {
   );
   const game = setProgram(withEdgeSolved(newKnowingGame()), program).state;
   const sentRun = send(createCharacter(game, "Ala").state, SENT, REAL_MS).state;
-  return setPaused(sentRun, true).state;
+  return setPaused(advanceMinutes(sentRun, 1).state, true).state;
 }
 
 /** The same map run after the player made rule 1.1 never hold: „Potem” names rule 2.1 now, „Teraz” still 1.1. */

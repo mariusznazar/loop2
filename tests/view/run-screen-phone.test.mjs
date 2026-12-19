@@ -222,14 +222,17 @@ function programOfGroups(count) {
   };
 }
 
-/** Ala's map run of Las under the copy of a program of `groups` rule groups, paused. */
+/**
+ * Ala's map run of Las under the copy of a program of `groups` rule groups, paused after its first game minute,
+ * since at its first game minute a pause reads „Czeka — pauza” and names no rule (D-334).
+ */
 function pausedRun(groups = 1) {
   const game = setProgram(
     withEdgeSolved(newKnowingGame()),
     programOfGroups(groups),
   ).state;
   const sent = send(createCharacter(game, "Ala").state, SENT, REAL_MS).state;
-  return setPaused(sent, true).state;
+  return setPaused(advanceMinutes(sent, 1).state, true).state;
 }
 
 /** The game stopped at the first chill, game minute 84, with its band of a discovery. */

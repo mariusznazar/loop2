@@ -28,6 +28,7 @@ import type { RuleSigns } from "../sim/game.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
 import { useRuleDrag } from "./rule-drag.js";
@@ -73,12 +74,16 @@ export type RuleListHandlers = {
 /**
  * The rules the plaques stand at, worked out once for the list: only on the copy of a map run (where
  * `signs` is given), and „teraz” only while „Teraz” names a rule, so none after a death or a
- * completion, in a wait or in a fight (D-334, D-335, `rule-state-from-pick`).
+ * completion, in a wait, in a fight or in the pause of the first game minute (D-334, D-335,
+ * `rule-state-from-pick`).
  */
 function plaqueRules(state: GameState, signs: RuleSigns | null): PlaqueRules {
   const lines = signs === null ? null : nowAndNext(state);
   return {
-    now: lines?.now.kind === "action" ? lines.now.ruleId : null,
+    now:
+      lines?.now.kind === "action" && !waitsInPause(state, lines)
+        ? lines.now.ruleId
+        : null,
     next: lines?.next.kind === "rule" ? lines.next.ruleId : null,
   };
 }

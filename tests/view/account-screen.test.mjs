@@ -1938,8 +1938,9 @@ const SAVED_MS = CLOCK_MS - 60_000;
 const newWithCharacter = () => createCharacter(newGame(), "Ala").state;
 /**
  * The same game with Skraj lasu solved, which opens Las, and the hints of the tutorial that stand at a first visit of
- * Siedziba, Postać and Mapy and at the first skills counted as shown (D-482): the cases here are about the screens,
- * and a step or a window standing over them would take their focus, hold them out of reach and add a save.
+ * Siedziba, Postać and Mapy, at the first skills and at the first map run counted as shown (D-482): the cases here are
+ * about the screens, and a step or a window standing over them would take their focus, hold them out of reach and
+ * add a save, and a first map run that is not counted begins paused (D-519).
  */
 const withCharacter = () => {
   const state = withEdgeSolved(newWithCharacter());
@@ -1952,6 +1953,8 @@ const withCharacter = () => {
         "characterSteps",
         "mapsSteps",
         "skillsWindow",
+        "firstRunWindow",
+        "firstRunSteps",
       ],
     },
   };
@@ -4679,7 +4682,12 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
   // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   await onPage(async ({ root }) => {
     const held = heldClient();
-    const address = await reloadedAt(held, "#/", newWithCharacter());
+    // The first map run of a game begins paused under its window (D-519); the case is about the three clicks, so the
+    // game holds that window and its steps as shown, and the map run begins running.
+    const address = await reloadedAt(held, "#/", {
+      ...newWithCharacter(),
+      hints: { shown: ["firstRunWindow", "firstRunSteps"], restored: false },
+    });
     assert.equal(shownScreen(root), "headquarters");
     assert.deepEqual(
       tagged(byClass(root, "headquarters")[0], "button")

@@ -24,6 +24,7 @@ import {
   PART_SEPARATOR,
   nowProgress,
   nowRows,
+  waitsInPause,
   type NextRow,
   type NowRow,
 } from "./now-lines.js";
@@ -156,14 +157,18 @@ export function NowRows({
   const lines = nowAndNext(state);
   if (run === null || lines === null) return null;
   const program = run.copy.program;
-  const rows = nowRows(lines, program);
-  const progress = nowProgress(lines.now, state.realMsCarry);
+  const inPause = waitsInPause(state, lines);
+  const rows = nowRows(lines, program, inPause);
+  // In the pause of the first game minute the row names no rule and holds no bar (D-334).
+  const progress = inPause ? null : nowProgress(lines.now, state.realMsCarry);
   return (
     <>
       <RuleRow
         className="now-row"
         program={program}
-        ruleId={lines.now.kind === "action" ? lines.now.ruleId : null}
+        ruleId={
+          !inPause && lines.now.kind === "action" ? lines.now.ruleId : null
+        }
         onShowRule={onShowRule}
       >
         <span className="now-label">{NOW_LABEL}</span>

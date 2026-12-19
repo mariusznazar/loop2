@@ -82,7 +82,11 @@ export type StateStore = {
   act(body: (take: Take) => void): void;
   /** An act of the player with no reading before it: a new character, a bought branch rank and one taken back (D-409). */
   actWithoutCatchUp(body: (take: Take) => void): void;
-  /** Sends a character into a manual map run; the clock's reading comes first (D-207). */
+  /**
+   * Sends a character into a manual map run as the player's „Wejdź” does; the clock's reading comes
+   * first (D-207). The first map run of a game, and the first after the hints are brought back, begins
+   * paused at its first game minute (D-519).
+   */
   send(ids: {
     mapId: MapId;
     characterId: CharacterId;
@@ -207,7 +211,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       const before = state;
       clock.send(ids);
       if (state !== before) saver.moment();
-      // A „Wejdź” that sent the character; the clock's reading before it starts no map run.
+      // A „Wejdź” that sent the character, paused where it is the first map run; the clock's reading
+      // before it starts no map run.
       if (before.run === null && state.run !== null) hints.sent();
     },
     startLoop(ids) {
