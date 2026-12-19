@@ -1,0 +1,10 @@
+import { createCharacter, send, setProgram, advanceMinutes, ruleSigns } from "../../dist/browser/sim/game.js";
+import { newKnowingGame, withEdgeSolved } from "../../tests/sim/understanding-fixture.mjs";
+const ALWAYS={kind:"always"}, NEVER={kind:"hereBelow",resource:"stick",value:0};
+const program = { tripPlan:{take:[],bring:[]}, nextGroupId:2, nextRuleId:3, groups:[{id:1,name:"Ogień",condition:{connective:"any",parts:[ALWAYS,NEVER]},rules:[{id:1,condition:{connective:"all",parts:[NEVER,NEVER]},action:{kind:"gather",resource:"stick"}},{id:2,condition:ALWAYS,action:{kind:"explore"}}]}]};
+const created = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+let s = send(setProgram(created, program).state, { mapId:"forest", characterId:1 }, 1760000000000).state;
+console.log(JSON.stringify(ruleSigns(s).judgement.marks));
+s = advanceMinutes(s, 3000).state;
+console.log(s.run.death, JSON.stringify(ruleSigns(s).judgement.marks));
+console.log(JSON.stringify(s.run.copy.program.groups[0].rules[0].condition));

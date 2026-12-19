@@ -1,0 +1,7 @@
+# Findings of the red CI run on the head 82866e94 (the first CI run that finished)
+
+CI run of the job `tests`: https://github.com/mariusznazar/loop2/actions/runs/50427598223 — `npm test` exit 1, 5 min 14 s. One test failed:
+
+- **I-CI-1. `tests/view/body-row-cells.test.mjs`, the case „the frame of the temperature cell is amber by a fire, also at 37,0 °C, and bluish away from fire on a map that cools the body” (line 445).** Error: `expected ["var(--warming-frame)",null,null,null], got ["var(--warming-frame)","var(--place-control-border, var(--control-border))","var(--place-control-border, var(--control-border))", …]` (`tests/view/page-document.mjs:242`, called from the case at line 461). The test passes on the base `d2bed2fb` (9 of 9, run by the orchestrator in a worktree of the base) and fails at the head (8 of 9, the same case), so the change caused it. Cause: slice 4 (`a4b820bb`) made the frame of the plain button read `--place-control-border` with `--control-border` as the fallback; the case expects the plain frame of a cell button to declare no frame of its own (`null`), the comment saying „the plain frame of the button, in `control-border`, which no rule of the row changes”, and now reads the new declaration. The executor of slice 12 wrote in its report that this test fails on the base too; that was wrong (measured: it passes on the base).
+
+Contradiction with the settlements: no.

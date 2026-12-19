@@ -1,0 +1,167 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/program-panel.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ Programy holds the trip plan between the program's name and its rules; the screen of a map run holds none (217.9673ms)
+✔ an edit of the trip plan on Programy goes to the program shown, and another program's section stands folded (232.2721ms)
+✖ the rule panel opens from a row and from a header under it (programs), takes the focus, and „✕” and Escape give it back to the row (102.199ms)
+✖ the rule panel opens from a row and from a header under it (run), takes the focus, and „✕” and Escape give it back to the row (100.0269ms)
+✔ a rule open in a group that gets folded keeps its panel under that group's header, and under its row again once unfolded (134.9954ms)
+✖ ✕ on a panel under a folded group's header gives the focus to that header (95.1116ms)
+✔ Escape on a panel under a folded group's header gives the focus to that header (126.7725ms)
+✖ „+ reguła” adds the rule and opens its panel on the condition (121.8489ms)
+✔ the open rule stays through the game's minutes and goes when the program shown changes (179.2774ms)
+✔ the rule panel of the copy says „Zmiana zeruje passę tego przejścia.”; that of a saved program and of Programy does not (195.4922ms)
+✔ a group folded on one screen stays folded on the other for the same program, the copy's folding is its own, and a new memory forgets (166.536ms)
+✔ a fold made on one panel redraws the other at once, with no update of its own (83.3466ms)
+✔ a send after the copy's group was folded shows the new copy with every group unfolded (75.9634ms)
+✔ a switch of the character after the copy's group was folded shows the new copy with every group unfolded (83.7691ms)
+✔ a restart keeps the folds of the copy it carries on (52.504ms)
+✔ a new game's panel lists „Program”, shows it, and „Usuń” is disabled (20.8731ms)
+✔ „Nowy program” shows „Program 2”, makes „Usuń” active, and the editor edits program 2 (48.8184ms)
+✔ „Zmień nazwę” fills the field with the name, warns of an empty or taken name, and saves a trimmed one (80.8432ms)
+✔ the name field leaves without saving at „Zmień nazwę” again and at another program shown (83.9673ms)
+✔ „Usuń” of the shown program shows the first program of the list, and is disabled with one left (77.7741ms)
+✔ during a map run the copy stands first and is shown with counts; a saved program picked shows none and takes its own edits (92.3363ms)
+✔ „↓” on a rule of the copy and the drop of a rule or a group reach editCopy with the hint of the move (102.7924ms)
+✔ an edit of a saved program, a move included, carries no hint (53.8143ms)
+✔ a panel whose first state holds a map run shows the copy, as after a load (45.7328ms)
+✔ „Restart” and a death show the copy with counts; „Zakończ” shows the copy's program with them (184.8971ms)
+✔ „Zakończ” after the copy's program was deleted shows the first program of the list, without counts (60.5727ms)
+✔ time passing keeps what is typed in the name field and in an editor field, and the focus (160.2917ms)
+✖ a number typed into the panel on the screen of a map run at 16× keeps its text, its cursor field and the focus over three seconds of redraws (75.1345ms)
+✖ Enter in the number field is consumed, so the press cannot reach the cell the focus moves to (55.6536ms)
+✔ the copy shows its heading; an edit of the copy brings „Niezapisane zmiany.” and activates the three buttons (51.3603ms)
+✔ uncommitted text in the copy's editor lands in the copy when the program shown changes without moving focus (127.9097ms)
+✔ „Zapisz w programie” writes the copy into its program, and the line and the activity go (63.9443ms)
+✔ the line of a changed program stands with and without unsaved changes, and goes after „Zapisz w programie” (97.2898ms)
+✔ a copy with no unsaved changes whose program was changed reads the short line, with „Zapisz w programie” inactive (41.1533ms)
+✔ „Zapisz jako nowy program” offers the first free name, refuses a taken one, and the copy then belongs to the new program (100.6265ms)
+✔ Enter in the name field saves the name as Zapisz does, for „Zmień nazwę” and for „Zapisz jako nowy program”, and saves no name the rule refuses (176.8481ms)
+✔ Zapisz of the name field is the small main button of its form, for „Zmień nazwę” and for „Zapisz jako nowy program” (105.2944ms)
+✔ „Zapisz jako nowy program” suggests „Program 3” beside „Program 2”, and its field leaves at the same action again (106.5862ms)
+✔ „Porzuć zmiany” restores the copy's program and the line goes (65.7185ms)
+✔ a copy whose program was deleted keeps its heading, offers only „Zapisz jako nowy program”, and it is active (64.6533ms)
+✔ „Przełącz postać na ten program” stands beside another saved program only, and a click switches and shows the copy (71.2022ms)
+✔ after „Zapisz jako nowy program” the switch button stands beside the first program and not beside the new one at the top (87.9613ms)
+✔ on the screen after a death the copy's buttons work and there is no switch button (92.4681ms)
+✔ after „Zakończ” with unsaved changes the copy's section is gone (54.8818ms)
+✔ the list holds the program the character plays at its top, once, marked while it has unsaved changes (69.9608ms)
+✔ a program deleted during a map run stays at the top of the list under the name it had, marked (29.4855ms)
+✔ „Usuń” of the program shown, where the first of the list is the one the character plays, shows it at the top position with its unsaved changes (98.258ms)
+✔ showProgram of the panel of a map run shows the program the character plays as the copy, and another program as a saved one (59.3307ms)
+✔ no word of the panel of a map run calls the program the character plays „kopia” (98.8395ms)
+✔ Programy beside a map run going on shows the saved program, with the sentence above the editor and no list, copy or switch (43.2349ms)
+✔ Programy beside a map run paused shows the saved program, with the sentence above the editor and no list, copy or switch (36.4413ms)
+✔ Programy beside a map run ended in a death shows the saved program, with the sentence above the editor and no list, copy or switch (38.4984ms)
+✔ Programy beside a map run ended in a completion shows the saved program, with the sentence above the editor and no list, copy or switch (41.3518ms)
+✔ the sentence stands only while the game state holds a map run: not before a send, gone after „Zakończ” (47.0336ms)
+✔ the panel of a map run's screen holds the sentence of Programy nowhere (34.9546ms)
+✔ showProgram shows the saved program asked for and takes its edits; one gone from the list gives way to the first (67.0109ms)
+✔ uncommitted text lands in the program it was typed into when Programy shows another, and showing the same one keeps the field (74.9763ms)
+✖ the offer of Programy follows the character of the map run held by the game state, an ended one included, and goes with „Zakończ” (61.173ms)
+✔ dispose() takes the panel out of the page (28.3445ms)
+✔ folding and unfolding the group of the open rule leaves the focus on the fold button and the panel on its field (81.5462ms)
+✔ „zwiń wszystkie” and „rozwiń wszystkie” leave the focus on the button pressed and the panel on its field (108.4111ms)
+✖ opening a rule, and then a rule of another group, takes the focus into the panel each time (78.1997ms)
+✔ a rule moved across a group border by „↓” and by its handle keeps the panel open under its new row, on the same field (125.5474ms)
+ℹ tests 63
+ℹ suites 0
+ℹ pass 55
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7700.7841
+
+✖ failing tests:
+
+test at tests\view\program-panel.test.mjs:325:3
+✖ the rule panel opens from a row and from a header under it (programs), takes the focus, and „✕” and Escape give it back to the row (102.199ms)
+  TypeError: Cannot read properties of null (reading 'textContent')
+      at file:///tests/view/program-panel.test.mjs:354:55
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:331:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:325:3
+✖ the rule panel opens from a row and from a header under it (run), takes the focus, and „✕” and Escape give it back to the row (100.0269ms)
+  TypeError: Cannot read properties of null (reading 'textContent')
+      at file:///tests/view/program-panel.test.mjs:354:55
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:331:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:429:3
+✖ ✕ on a panel under a folded group's header gives the focus to that header (95.1116ms)
+  Error: what the case clicks stands: expected a true value, got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at click (file:///tests/view/program-panel.test.mjs:144:10)
+      at file:///tests/view/program-panel.test.mjs:447:32
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:432:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:465:1
+✖ „+ reguła” adds the rule and opens its panel on the condition (121.8489ms)
+  TypeError: Cannot read properties of null (reading 'textContent')
+      at file:///tests/view/program-panel.test.mjs:473:53
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:467:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:1073:1
+✖ a number typed into the panel on the screen of a map run at 16× keeps its text, its cursor field and the focus over three seconds of redraws (75.1345ms)
+  Error: the panel holds the number: expected a true value, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.ok (file:///tests/view/page-document.mjs:249:5)
+      at file:///tests/view/program-panel.test.mjs:1079:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:1074:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:1111:1
+✖ Enter in the number field is consumed, so the press cannot reach the cell the focus moves to (55.6536ms)
+  TypeError: Cannot read properties of null (reading 'focus')
+      at file:///tests/view/program-panel.test.mjs:1117:30
+      at file:///tests/view/page-document.mjs:115:20
+      at process.env.NODE_ENV.exports.act (node_modules\react\cjs\react.development.js:890:22)
+      at inAct (file:///tests/view/page-document.mjs:114:9)
+      at file:///tests/view/program-panel.test.mjs:1117:11
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:1113:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:1833:1
+✖ the offer of Programy follows the character of the map run held by the game state, an ended one included, and goes with „Zakończ” (61.173ms)
+  Error: outside a run: expected false, got null
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/program-panel.test.mjs:1842:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:1836:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\view\program-panel.test.mjs:1979:1
+✖ opening a rule, and then a rule of another group, takes the focus into the panel each time (78.1997ms)
+  Error: on the condition: expected "Warunek", got undefined
+      at refuse (file:///tests/view/page-document.mjs:192:9)
+      at Object.equal (file:///tests/view/page-document.mjs:220:5)
+      at file:///tests/view/program-panel.test.mjs:2001:12
+      at async withPage (file:///tests/view/page-document.mjs:100:5)
+      at async TestContext.<anonymous> (file:///tests/view/program-panel.test.mjs:1983:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+exit 1
