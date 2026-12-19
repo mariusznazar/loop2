@@ -171,7 +171,7 @@ const NO_GROUPS: readonly GroupId[] = [];
 const NO_QUESTION: RunScreenReading = {
   subscribe: () => () => undefined,
   snapshot: (() => {
-    const none = { question: null, windowShown: false };
+    const none = { question: null, windowShown: false, pick: null };
     return () => none;
   })(),
 };
@@ -318,7 +318,9 @@ export function ProgramPanelView({
   hints,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
-  const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
+  const { question, pick } = useRunScreenSnapshot(
+    endQuestion?.state ?? NO_QUESTION,
+  );
   const memory = useSyncExternalStore(folding.subscribe, folding.snapshot);
   const described = useDescribed(descriptions);
   const list = useRef<HTMLSelectElement>(null);
@@ -396,6 +398,7 @@ export function ProgramPanelView({
         unsaved={unsaved}
         editingStands={editingStands}
         endQuestion={endQuestion}
+        playPick={endQuestion?.answers.playPick}
         naming={naming}
         refusal={refusal}
         actions={actions}
@@ -440,6 +443,7 @@ export function ProgramPanelView({
             folded={folded}
             signs={copyShown ? ruleSigns(state) : null}
             legend={copyShown && described}
+            pick={copyShown ? pick : null}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}

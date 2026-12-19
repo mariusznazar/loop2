@@ -65,6 +65,7 @@ import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
 import { RunHeader, type RunHeaderControls } from "./run-header.js";
 import type { EndQuestionControls } from "./end-question.js";
+import type { PickControls } from "./program-panel-parts.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
@@ -82,7 +83,7 @@ const GROUPS = { one: "grupa", few: "grupy", many: "grup" };
 const NO_WINDOW: RunScreenReading = {
   subscribe: () => () => undefined,
   snapshot: (() => {
-    const none = { question: null, windowShown: false };
+    const none = { question: null, windowShown: false, pick: null };
     return () => none;
   })(),
 };
@@ -96,7 +97,8 @@ const NO_WINDOW: RunScreenReading = {
  * unsaved changes (D-173, D-53).
  */
 export type RunScreenControls = RunHeaderControls &
-  EndQuestionControls & {
+  EndQuestionControls &
+  PickControls & {
     openWindow(): void;
     closeWindow(): void;
     openMap(mapId: MapId): void;

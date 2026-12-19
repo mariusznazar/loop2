@@ -6,7 +6,7 @@
  * through their props. Nothing runs when the module is imported.
  */
 import type { RefObject } from "react";
-import type { HintElement } from "../sim/data/hints.js";
+import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
@@ -107,6 +107,19 @@ function EndQuestionSlot({
   );
 }
 
+/** The words the data give the name of the character in a text of the tutorial stand for (D-530). */
+const NAME_PLACE = "{imię}";
+
+/**
+ * The text of the button of the animation of the pick, „▶ Jak {imię} wybiera”, from the data with the
+ * name of the character of the map run in the nominative (D-518, D-530). Pure.
+ */
+function pickButtonText(state: GameState): string {
+  const id = state.run?.character.id;
+  const name = state.team.characters.find((each) => each.id === id)?.name;
+  return HINTS.pickAnimation.playButton.replaceAll(NAME_PLACE, name ?? "");
+}
+
 type RunHeadProps = {
   state: GameState;
   /** The list's position of what the panel shows: „copy” or a saved program's number. */
@@ -118,6 +131,8 @@ type RunHeadProps = {
   /** The editing of a rule or of a group stands in place of the list: the copy's section does not stand (D-171). */
   editingStands: boolean;
   endQuestion: EndQuestionSource | null;
+  /** Asks for the animation of the pick (D-518); left out, the header draws no button for it. */
+  playPick?: (() => void) | undefined;
   naming: Naming | null;
   refusal: ProgramNameRefusal | null;
   actions: PanelActions;
@@ -148,6 +163,7 @@ export function RunHead({
   unsaved,
   editingStands,
   endQuestion,
+  playPick,
   naming,
   refusal,
   actions,
@@ -226,6 +242,13 @@ export function RunHead({
           </>
         )}
         <DescriptionsSwitch descriptions={descriptions} />
+        {copyShown && !editingStands && playPick !== undefined ? (
+          <ReactButton
+            text={pickButtonText(state)}
+            variant="small"
+            onClick={playPick}
+          />
+        ) : null}
       </div>
       {endQuestion === null ? null : (
         <EndQuestionSlot state={state} source={endQuestion} />

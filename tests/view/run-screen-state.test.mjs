@@ -380,7 +380,11 @@ test("the snapshot is one value while the question and the window do not change,
   const { screen } = screenOf(renamed(going()));
   screen.entered();
   const before = screen.snapshot();
-  assert.deepEqual(before, { question: null, windowShown: false });
+  assert.deepEqual(before, {
+    question: null,
+    windowShown: false,
+    pick: null,
+  });
   assert.equal(screen.snapshot(), before, "nothing changed");
   screen.closeWindow();
   screen.forgetQuestion();
@@ -392,6 +396,7 @@ test("the snapshot is one value while the question and the window do not change,
   assert.deepEqual(asked, {
     question: { resume: true, opens: null },
     windowShown: false,
+    pick: null,
   });
   assert.equal(screen.snapshot(), asked, "still one value");
 });

@@ -118,11 +118,23 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
       }
 
       const controls: RunScreenControls = {
+        // „Wznów” ends the animation of the pick with the pause it held (D-518).
         togglePause() {
           store.act((take) => {
             closeQuestion();
             const state = store.get();
+            if (state.paused) screenState.stopPick();
             take(setPaused(state, !state.paused));
+          });
+        },
+        // „▶ Jak {imię} wybiera”: the animation plays from the top, and a map run that goes on stands in
+        // the same pause as after „Pauza”; one that has ended has none to hold (D-518).
+        playPick() {
+          store.act((take) => {
+            if (!screenState.playPick()) return;
+            const state = store.get();
+            if (state.run !== null && !mapRunEnded(state.run) && !state.paused)
+              take(setPaused(state, true));
           });
         },
         // Real time elapsed before the click is passed at the old pace.

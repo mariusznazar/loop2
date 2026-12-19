@@ -17,12 +17,20 @@ export type ShownProgram =
 export const COPY_VALUE = "copy";
 
 /**
- * What the panel of a map run needs to draw the question „Zapisać, odrzucić, wrócić?” (D-173): the
- * state of the screen Przejście it reads the question from, and the answers of its three buttons.
+ * What the button „▶ Jak {imię} wybiera” of the header of the program asks of the game (D-518): the
+ * animation of the pick plays from the top, and the map run that goes on stands in the pause.
+ */
+export type PickControls = { playPick(): void };
+
+/**
+ * What the panel of a map run needs of the screen Przejście: the state it reads the question „Zapisać,
+ * odrzucić, wrócić?” (D-173) and the play of the animation of the pick from, and the answers of the
+ * three buttons of the question; with `playPick` among them the header draws the button of the
+ * animation, without it none.
  */
 export type EndQuestionSource = {
   state: RunScreenReading;
-  answers: EndQuestionControls;
+  answers: EndQuestionControls & Partial<PickControls>;
 };
 
 /** What the view asks of the boundary, which holds the program shown and the game state. */
