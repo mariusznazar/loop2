@@ -12,12 +12,22 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Chevron, ReactButton } from "./react-button.js";
 import type { TabCounter } from "./react-button.js";
 
-/** A tab as a screen gives it: the key it is picked by, its name and the counter under the name. */
+/**
+ * A tab as a screen gives it: the key it is picked by, its name, the counter under the name and
+ * `fresh`, which marks that something new waits in the tab, so that the tab draws its dot (D-276).
+ */
 export type Tab<Key extends string> = {
   key: Key;
   text: string;
   counter?: TabCounter;
+  fresh?: boolean;
 };
+
+/** The counter a tab draws: its own, with the dot of `fresh` where the tab gives one. */
+function counterOf<Key extends string>(tab: Tab<Key>): TabCounter | undefined {
+  if (tab.fresh === undefined) return tab.counter;
+  return { ...tab.counter, fresh: tab.fresh };
+}
 
 export type ReactTabBarProps<Key extends string> = {
   tabs: readonly Tab<Key>[];
@@ -135,7 +145,7 @@ export function ReactTabBar<Key extends string>({
             key={tab.key}
             kind="tab"
             text={tab.text}
-            counter={tab.counter}
+            counter={counterOf(tab)}
             selected={tab.key === chosen}
             disabled={disabled}
             onClick={() => {

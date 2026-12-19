@@ -58,15 +58,19 @@ export type ReactButtonVariant =
   | "tall";
 
 /**
- * What a tab holds under its name: a counter, such as a count of what its section holds, which
- * `invites` marks as inviting the player to act, and a description, a line of text that counts nothing
- * (D-276). Either may be left out.
+ * What a tab holds under its name: a dot, which `fresh` marks where something new waits in the tab, a
+ * counter, such as a count of what its section holds, which `invites` marks as inviting the player to
+ * act, and a description, a line of text that counts nothing (D-276). Each may be left out.
  */
 export type TabCounter = {
+  fresh?: boolean;
   text?: string;
   invites?: boolean;
   description?: string;
 };
+
+/** The words of the dot of a tab that holds something new: its title and, for a reader, its text. */
+const FRESH_DOT_WORDS = "Coś nowego";
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
@@ -438,14 +442,23 @@ export type ReactButtonProps =
   | ReactThingTileButtonProps;
 
 /**
- * The text of a button and, under it, the counter and the description of a tab, each read apart from
- * the name by a space; the counter comes before the description.
+ * The text of a button and, after it, the dot, the counter and the description of a tab, each read apart
+ * from what comes before it by a space; the dot comes before the counter, and the counter before the
+ * description.
  */
 function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
   if (counter === undefined) return text;
   return (
     <>
       {text}
+      {counter.fresh ? (
+        <>
+          {" "}
+          <span className="tab-dot" title={FRESH_DOT_WORDS}>
+            {FRESH_DOT_WORDS}
+          </span>
+        </>
+      ) : null}
       {counter.text === undefined ? null : (
         <>
           {" "}
