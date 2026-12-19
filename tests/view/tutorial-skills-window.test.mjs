@@ -6,6 +6,7 @@
 // looks is not proved here, since jsdom lays nothing out (D-88): the walk in the browser shows it.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
@@ -277,5 +278,15 @@ test("brought back, the window stands at the next entry with the tab, not at onc
       assert.deepEqual(hints.standing(), { id: "skillsWindow" });
       assert.ok(windowOf(document));
     },
+  );
+});
+
+// Catches the band's own space under it (`.camp`, which separates it from the heading of Siedziba) standing in the
+// window: the picture would be 16 px higher than its 96 px, an empty strip under the camp under the amber layer.
+test("the picture of the window keeps no space of the band under it", () => {
+  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high"
+  assert.match(
+    gameStylesheetText(),
+    /\.tutorial-picture \.camp\s*\{[^}]*margin-bottom:\s*0\s*;/,
   );
 });

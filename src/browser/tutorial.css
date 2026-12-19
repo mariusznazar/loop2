@@ -17,3 +17,8 @@
   background: var(--tutorial-picture-layer);
   pointer-events: none;
 }
+
+/* The band's own space under it separates it from the heading of Siedziba; the window's picture is just the 96 px. */
+.tutorial-picture .camp {
+  margin-bottom: 0;
+}
