@@ -3,9 +3,7 @@
  * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The program panel draws it in place of the
  * list of rules (`program-panel.tsx`); the parts that frame it
  * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
- * sections, its bottom and its hint of the tutorial — are those of `rule-editing.tsx`. Where the page
- * gives it that hint (`hint`, D-482), the editing draws its frame right under the bar and tells it
- * each pick of an action. The panel
+ * sections and its bottom — are those of `rule-editing.tsx`. The panel
  * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
  * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
  * row — the first in the order the sentence reads, into brackets, when the editing opens, and the one
@@ -88,7 +86,6 @@ import {
   editingCrumb,
   ruleAsSentence,
   useDescribed,
-  type EditingHint,
 } from "./rule-editing.js";
 
 /**
@@ -369,8 +366,6 @@ function usePendingFocus(
 
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
-    /** The hint of the tutorial the editing draws and tells its picks to; left out, none. */
-    hint?: EditingHint;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
@@ -386,7 +381,6 @@ export function RulePanelView({
   copy,
   onCommit,
   onClose,
-  hint,
   descriptions,
 }: RulePanelViewProps) {
   const groupIndex =
@@ -455,7 +449,6 @@ export function RulePanelView({
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
-    if (field === "action") hint?.picked(value);
     const next = changedProgram(
       state,
       program,
@@ -539,7 +532,6 @@ export function RulePanelView({
         crumb={editingCrumb(groupIndex, group.name, index)}
         onBack={close}
       />
-      {hint?.frame}
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">{ruleAsSentence(rule)}</p>
       )}

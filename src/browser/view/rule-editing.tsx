@@ -2,28 +2,15 @@
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
  * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
  * section under its small heading, the bottom with the sentence of the copy, the deletion and
- * „Gotowe”, the confirmation of a field typed into before the editing closes, and the hint of the
- * tutorial the editing holds in its second place. The editing stands in the area of the program in
- * place of the list of rules (`program-panel.tsx`, `program-panel.css`). The rule panel
- * (`rule-panel.tsx`) draws these parts, and the program panel holds the Hook of the hint. Nothing
- * runs when the module is imported.
+ * „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
+ * in the area of the program in place of the list of rules (`program-panel.tsx`, `program-panel.css`).
+ * The rule panel (`rule-panel.tsx`) draws these parts. Nothing runs when the module is imported.
  */
-import {
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { HINTS, type HintDef, type HintId } from "../sim/data/hints.js";
-import { mapRunEnded } from "../sim/run.js";
-import type { GameState, GroupId, Program, ProgramRule } from "../sim/types.js";
+import { type ReactNode, type RefObject, useSyncExternalStore } from "react";
+import type { GroupId, Program, ProgramRule } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
-import { ReactHints } from "./controls/react-hint.js";
-import { useStandingHints } from "./hint-reading.js";
-import type { HintTracker, HintWindow } from "./hint-tracker.js";
 import {
   groupNumber,
   removeGroup,
@@ -242,82 +229,4 @@ export function RuleEditingBottom({
       <ReactButton text="Gotowe" kind="main" onClick={onDone} />
     </div>
   );
-}
-
-/** What an editing of a rule asks of the tracker of the hints. */
-export type EditingHintTracker = Pick<
-  HintTracker,
-  "subscribe" | "standing" | "stood" | "closed" | "began" | "begunIn" | "ended"
->;
-
-/** What an editing of a rule takes of its hint: the frame to draw, and the pick of an action to tell. */
-export type EditingHint = {
-  frame: ReactNode;
-  picked: (action: string) => void;
-};
-
-/**
- * Ends each moment that lasts in a window `which` takes, in a microtask, so outside any drawing,
- * since the tracker draws anew as it counts the hint; nothing where it takes none. The tracker, one
- * memory of the page for both panels, holds the window each moment began in.
- */
-function endHeld(
-  tracker: EditingHintTracker,
-  which: (window: HintWindow) => boolean,
-): void {
-  if (tracker.begunIn(which).length === 0) return;
-  queueMicrotask(() => {
-    for (const id of tracker.begunIn(which)) tracker.ended(id);
-  });
-}
-
-/** Ends the moments begun in an editing on the screen of a map run, at the end of that map run. */
-export function endRunEditingHints(tracker: EditingHintTracker): void {
-  endHeld(tracker, (window) => window.run);
-}
-
-const IDS = Object.keys(HINTS) as HintId[];
-
-/**
- * The hint of the editing of a rule of one panel (D-482): the pick of an action the data name begins
- * it, and it ends once no editing of a rule stands in the panel. On the screen of a map run it
- * neither begins nor stands once the map run has ended.
- */
-export function useEditingHint(
-  tracker: EditingHintTracker | undefined,
-  run: boolean,
-  state: GameState,
-  stands: boolean,
-): EditingHint | undefined {
-  const [panel] = useState(() => ({}));
-  const runOver = run && (state.run === null || mapRunEnded(state.run));
-  const inWindows = useStandingHints(tracker, {
-    mapCard: false,
-    places: ["ruleWindow"],
-  });
-  useEffect(() => {
-    if (!stands && tracker !== undefined)
-      endHeld(tracker, (window) => window.panel === panel);
-  });
-  if (tracker === undefined) return undefined;
-  const standing = runOver
-    ? []
-    : inWindows.filter(({ window }) => window?.panel === panel);
-  return {
-    frame: (
-      <ReactHints
-        hints={standing.map(({ id }) => ({ id, text: HINTS[id].text }))}
-        onClose={(id) => tracker.closed(id as HintId)}
-        onShown={(id) => tracker.stood(id as HintId)}
-      />
-    ),
-    picked(action) {
-      if (runOver) return;
-      for (const id of IDS) {
-        const { secondPlace }: HintDef = HINTS[id];
-        if (secondPlace?.actions.some((each) => each === action))
-          tracker.began(id, { panel, run });
-      }
-    },
-  };
 }

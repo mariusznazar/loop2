@@ -724,11 +724,6 @@
   color: var(--text-secondary);
 }
 
-/* The hint of the tutorial in the editing takes no height, so the gap after its place is taken back. */
-.rule-panel > .hint-place {
-  margin-bottom: calc(-1 * var(--space-s));
-}
-
 /*
  * The bar at the top of the editing (D-288): „← Program” and, after it, the breadcrumb, which is text.
  * It is held at the top of the column as the column scrolls, on `panel` so that what scrolls under it
