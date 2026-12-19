@@ -4400,6 +4400,94 @@ test("an item tile draws its icon as a mask of its file, its count in an element
   });
 });
 
+// Breaks: a tile of a thing without its icon as a mask, its name not read first and the plaque after
+// it, a plaque drawn on a thing not new, a count beside the name, a card open or shut said by another
+// attribute than `aria-expanded`, or a click that does not reach the screen's handler.
+test("a tile of a thing draws its icon as a mask over its name, the plaque after the name where the thing is new, and says whether its card stands open", async () => {
+  // decision: D-535 "It stands always on `highlight` framed in `control-border`, unchanged under the pointer, and framed in `accent` while the card of its thing stands open, which it says by `aria-expanded`."
+  await withPage(async ({ document }) => {
+    const newTile = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "thing-tile",
+          icon: "stick",
+          text: "Patyk",
+          isNew: true,
+          expanded: true,
+        }),
+      ),
+    );
+    assert.equal(newTile.nodeName, "BUTTON");
+    assert.deepEqual(attributesOf(newTile), {
+      type: "button",
+      class: "button thing-tile",
+      "aria-expanded": "true",
+    });
+    assert.equal(
+      newTile.children.length,
+      3,
+      "the icon, the name and the plaque",
+    );
+    const icon = newTile.children[0];
+    assert.equal(icon.getAttribute("class"), "icon-mask");
+    assert.equal(icon.getAttribute("aria-hidden"), "true");
+    assert.equal(
+      icon.style.getPropertyValue("--icon"),
+      'url("/icons/stick.svg")',
+    );
+    const name = newTile.children[1];
+    assert.equal(name.getAttribute("class"), "thing-name");
+    assert.equal(name.textContent, "Patyk");
+    const plaque = newTile.children[2];
+    assert.equal(plaque.getAttribute("class"), "plaque-new");
+    assert.equal(plaque.textContent, "nowe");
+    assert.equal(
+      newTile.textContent,
+      "Patyk nowe",
+      "a reader of the screen reads the name, then the plaque's word",
+    );
+
+    const shutTile = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "thing-tile",
+          icon: "stick",
+          text: "Patyk",
+          expanded: false,
+        }),
+      ),
+    );
+    assert.deepEqual(attributesOf(shutTile), {
+      type: "button",
+      class: "button thing-tile",
+      "aria-expanded": "false",
+    });
+    assert.equal(
+      shutTile.children.length,
+      2,
+      "the icon and the name, no plaque",
+    );
+    assert.equal(shutTile.textContent, "Patyk");
+
+    const clicks = [];
+    const clicked = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactButton, {
+          kind: "thing-tile",
+          icon: "stick",
+          text: "Patyk",
+          onClick: () => clicks.push("click"),
+        }),
+      ),
+    );
+    await press(clicked);
+    assert.deepEqual(clicks, ["click"]);
+  });
+});
+
 // Breaks: an item tile not 56 px square in the computer layout, one not on the standing `highlight`,
 // one whose frame changes under the pointer, one framed in another colour or width while its details
 // stand open, a count in another role or size, or one that in the phone layout is not the width of its
