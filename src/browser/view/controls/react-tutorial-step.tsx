@@ -10,9 +10,11 @@
  * window, whose shadow covers the rest of the window, so the element stands lit. The frame stands under its
  * element, above it where the window has no room under, and, in the phone layout, stuck to the bottom of the
  * window where there is no room under; never on its element, on the header of the page — the menu bar and the
- * row of warnings — nor on a zone the place of the step asks it to keep clear. Both take their place anew at
- * every scroll of the page or of a frame inside it, at a resize and when the element or the frame changes its
- * size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element to the
+ * row of warnings — nor on a zone the place of the step asks it to keep clear. Both stand in the coordinates of
+ * the window, so neither lengthens the page: a frame that did would move the end of the scroll, and with it its
+ * element and its own place, again and again. Both take their place anew at every scroll of the page or of a
+ * frame inside it, drawn before the browser paints the scroll, at a resize and when the element or the frame
+ * changes its size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element to the
  * middle of the window, smoothly only where the stylesheet says the system's setting asks for no less motion,
  * since the view reads that setting in TypeScript for the scene alone (D-04).
  *
@@ -30,7 +32,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import type { HintText } from "../../sim/data/hints.js";
 import { phoneLayout } from "../over-screen.js";
 import { ReactButton } from "./react-button.js";
@@ -171,11 +173,10 @@ export type ReactTutorialStepProps = {
   main: StepButton;
 };
 
-/** Where the hole of the element and the frame stand, from what the page measures now. */
+/** Where the hole of the element and the frame stand in the window, from what the page measures now. */
 type Spot = {
   hole: StepRect;
   frame: StepPlace;
-  scroll: { x: number; y: number };
 };
 
 /** The rectangle `element` takes in the window now. */
@@ -208,7 +209,6 @@ function measuredSpot(
       keepClear: zones,
       phone: phoneLayout(),
     }),
-    scroll: { x: window.scrollX, y: window.scrollY },
   };
 }
 
@@ -221,8 +221,6 @@ function sameSpot(one: Spot, other: Spot): boolean {
     spot.hole.bottom,
     spot.frame.left,
     spot.frame.top,
-    spot.scroll.x,
-    spot.scroll.y,
   ];
   const a = rects(one);
   const b = rects(other);
@@ -284,10 +282,14 @@ export function ReactTutorialStep({
   });
 
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
-  // phase, a resize, and a change of the size of the element or of the frame.
+  // phase, a resize, and a change of the size of the element or of the frame. The frame stands in the window, so
+  // the scroll draws it at once, before the browser paints the moved element without it.
   useEffect(() => {
     const again = (): void => measureNow.current();
-    document.addEventListener("scroll", again, true);
+    const scrolled = (): void => {
+      flushSync(again);
+    };
+    document.addEventListener("scroll", scrolled, true);
     window.addEventListener("resize", again);
     const Observer = window.ResizeObserver;
     const observer =
@@ -295,7 +297,7 @@ export function ReactTutorialStep({
     observer?.observe(element);
     if (frame.current !== null) observer?.observe(frame.current);
     return () => {
-      document.removeEventListener("scroll", again, true);
+      document.removeEventListener("scroll", scrolled, true);
       window.removeEventListener("resize", again);
       observer?.disconnect();
     };
@@ -312,12 +314,7 @@ export function ReactTutorialStep({
   const framePlace =
     spot === null
       ? { visibility: "hidden" as const }
-      : stuck
-        ? { left: spot.frame.left, top: spot.frame.top }
-        : {
-            left: spot.frame.left + spot.scroll.x,
-            top: spot.frame.top + spot.scroll.y,
-          };
+      : { left: spot.frame.left, top: spot.frame.top };
   return createPortal(
     <>
       <div

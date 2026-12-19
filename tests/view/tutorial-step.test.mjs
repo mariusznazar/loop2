@@ -431,10 +431,7 @@ test("the step adds nothing to the screen it is drawn from: its dimming and its 
     assert.equal(holeOf(document).parentElement, document.body);
     const style = window.getComputedStyle(holeOf(document));
     assert.equal(style.position, "fixed");
-    assert.equal(
-      window.getComputedStyle(frameOf(document)).position,
-      "absolute",
-    );
+    assert.equal(window.getComputedStyle(frameOf(document)).position, "fixed");
   });
 });
 
@@ -460,21 +457,26 @@ test("the dimming lies over the page round the element, which stands lit in a ho
   });
 });
 
-// Catches a frame placed in the coordinates of the window where it stands in the page, so that it would stay put
-// while the page moves its element.
-test("the frame stands 12 px under its element in the coordinates of the page", async () => {
+// Catches a frame set at another distance from its element, or one that stays put in the window while the page
+// moves its element. The frame stands in the coordinates of the window, as the hole does, so it lengthens no page,
+// and takes its place anew at each scroll of the page.
+test("the frame stands 12 px under its element in the coordinates of the window, and moves with it when the page scrolls", async () => {
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800, scrollY: 300 });
     frameSize(window, FRAME);
     recordScrolls(window);
-    await drawStep(document, {
-      rect: { left: 200, top: 100, right: 600, bottom: 180 },
-    });
+    const rect = { left: 200, top: 100, right: 600, bottom: 180 };
+    await drawStep(document, { rect });
     const frame = frameOf(document);
-    // 180 + 12 + 300 = 492.
-    assert.deepEqual([frame.style.left, frame.style.top], ["200px", "492px"]);
+    // 180 + 12 = 192, whatever the page has scrolled.
+    assert.deepEqual([frame.style.left, frame.style.top], ["200px", "192px"]);
     assert.doesNotMatch(frame.className, /stuck/);
+    // The page scrolled 60 px further: the element from 40 to 120, the frame at 120 + 12 = 132.
+    rect.top = 40;
+    rect.bottom = 120;
+    await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    assert.equal(frame.style.top, "132px");
   });
 });
 
@@ -497,9 +499,112 @@ test("the dimming and the frame move with their element when the frame the eleme
     );
     const hole = holeOf(document);
     assert.deepEqual([hole.style.left, hole.style.top], ["150px", "40px"]);
-    // 120 + 12 + 300 = 432.
+    // 120 + 12 = 132, in the coordinates of the window.
     const step = frameOf(document);
-    assert.deepEqual([step.style.left, step.style.top], ["150px", "432px"]);
+    assert.deepEqual([step.style.left, step.style.top], ["150px", "132px"]);
+  });
+});
+
+/**
+ * Makes the page of `window` lay out as a browser does where a step's frame may lengthen it: the content is
+ * `contentHeight` high, a frame that the game's stylesheet sets in the flow of the page's coordinates (`position:
+ * absolute`) lengthens the scroll range to its own bottom, while one set in the window's coordinates (`position:
+ * fixed`) lengthens nothing, and the page scrolled towards `scrollTo(target)` stands at the end of that range,
+ * rounded down to a whole pixel, as Chromium's scroll offset stands. `lit` stands at `pageRect` of the page, so its
+ * rectangle in the window follows the scroll. Returns `scrollTo`.
+ */
+function pageLengthenedByTheFrame(
+  window,
+  { width, height, contentHeight, frameHeight, lit, pageRect },
+) {
+  setPage(window, { width, height });
+  const document = window.document;
+  let target = 0;
+  const range = () => {
+    const frame = document.querySelector(".tutorial-step");
+    if (frame === null) return contentHeight;
+    if (window.getComputedStyle(frame).position === "fixed")
+      return contentHeight;
+    return Math.max(contentHeight, parseFloat(frame.style.top) + frameHeight);
+  };
+  Object.defineProperty(window, "scrollY", {
+    configurable: true,
+    get: () => Math.floor(Math.max(0, Math.min(target, range() - height))),
+  });
+  Object.defineProperty(lit, "getBoundingClientRect", {
+    configurable: true,
+    value: () => {
+      const top = pageRect.top - window.scrollY;
+      const bottom = pageRect.bottom - window.scrollY;
+      return {
+        left: pageRect.left,
+        right: pageRect.right,
+        top,
+        bottom,
+        x: pageRect.left,
+        y: top,
+        width: pageRect.right - pageRect.left,
+        height: bottom - top,
+      };
+    },
+  });
+  return (to) => {
+    target = to;
+  };
+}
+
+// Catches a frame whose place feeds back into what it is placed from: a frame that lengthens the page and so moves
+// the end of the scroll, which moves its element and its place again, without end. In the phone layout at 360 × 480
+// px, a step at the content of the tab „Wyposażenie” at the end of the page, scrolled to its end, made React stop at
+// its limit of nested updates and take the step down.
+test("a step at the end of the page scrolled to its end stands, its place no longer moving the end of the scroll", async () => {
+  // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays, and the frame of a step moves with its element; Space and Enter on a button of a step press that button."
+  await withPage(async ({ window, document }) => {
+    frameSize(window, { width: 344, height: 231 });
+    recordScrolls(window);
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const lit = document.createElement("div");
+    document.body.append(lit);
+    // The element 344 px high, at the end of a page 818 px high, in a window 480 px high (the walk's numbers).
+    const scrollTo = pageLengthenedByTheFrame(window, {
+      width: 360,
+      height: 480,
+      contentHeight: 818,
+      frameHeight: 231,
+      lit,
+      pageRect: { left: 8, top: 473.5, right: 352, bottom: 817.5 },
+    });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await inAct(() =>
+      root.render(
+        createElement(ReactTutorialStep, {
+          element: lit,
+          heading: "Samouczek · 2 z 3",
+          title: "Wyposażenie",
+          text: TEXT,
+          skip: { label: "Pomiń", onClick() {} },
+          main: { label: "Dalej", onClick() {} },
+        }),
+      ),
+    );
+    let failure = null;
+    try {
+      scrollTo(9999);
+      await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    } catch (error) {
+      failure = error.message.slice(0, 120);
+    }
+    assert.equal(failure, null);
+    assert.ok(frameOf(document), "the step stands");
+    // The page stands at its end, 818 - 480 = 338; the element in the window from 135.5 to 479.5, so the frame has
+    // room neither under nor above it, nor at the bottom of the window, and stands under it, out of the window:
+    // 479.5 + 12 = 491.5, in the coordinates of the window.
+    assert.equal(window.scrollY, 338);
+    assert.equal(frameOf(document).style.top, "491.5px");
   });
 });
 

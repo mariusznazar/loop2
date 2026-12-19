@@ -2055,8 +2055,9 @@ a.button {
  *
  * The frame is a block on `panel` with its text in `text`, framed in `accent`, with the corners of
  * `--radius-block` and the shadow of a step, the shadow the dimming leaves readable (D-40, D-42). It stands
- * in the coordinates of the page, so it moves with the page, and, stuck to the bottom of the window in the
- * phone layout, in the coordinates of the window. Its width is the mockup's, 380 px, and no more than the
+ * in the coordinates of the window, as the hole does, on every side of its element, so it never lengthens the
+ * page: a frame that lengthened it would move the end of the scroll, and with it its element and its own place,
+ * without end; the control places it anew at each scroll. Its width is the mockup's, 380 px, and no more than the
  * window less 8 px at each side, a layout dimension, which D-43 leaves out; its padding is that of a window
  * beside its anchor, 14 px and 16 px, which the mockup gives its step too (`.pop`). In it stand the small
  * heading in `text-label` at the size of a label, the title in `text-strong` at the emphasis weight and at the
@@ -2075,7 +2076,7 @@ a.button {
 }
 
 .tutorial-step {
-  position: absolute;
+  position: fixed;
   z-index: 3;
   box-sizing: border-box;
   width: 380px;
@@ -2089,10 +2090,6 @@ a.button {
   box-shadow: var(--tutorial-step-shadow);
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-.tutorial-step.stuck {
-  position: fixed;
 }
 
 .tutorial-step-heading {
