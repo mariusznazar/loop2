@@ -1,4 +1,4 @@
-// The field „Warunek” of the window of a rule and of a rule group as a list (D-288, D-306, D-516) on
+// The field „Warunek” of the editing of a rule and of a rule group as a list (D-288, D-306, D-516) on
 // jsdom through tests/view/page-document.mjs (D-264): the switch „wszystkie / którykolwiek”, the rows
 // of the conditions, each with its „⋯” and the menu under it, the bracket, the one open row with its
 // pick, which a click on a row opens and which no pick moves on from by itself (D-306). The frames
@@ -57,10 +57,10 @@ function programWith(condition, action, groupCondition = ALWAYS) {
 }
 
 /**
- * The window drawn in a root of its own and opened on `open`, as the program panel opens it, with a
- * page that takes each program the window hands over and draws the window again with it; `commits`
+ * The editing drawn in a root of its own and opened on `open`, as the program panel opens it, with a
+ * page that takes each program the editing hands over and draws the editing again with it; `commits`
  * keeps those programs in order. With `later`, the page draws the new program a moment after the
- * window hands it over, as the screen of a map run does, so the window is drawn once more with the
+ * editing hands it over, as the screen of a map run does, so the editing is drawn once more with the
  * program before the change.
  */
 async function mountWindow({ root }, program, open, { later = false } = {}) {
@@ -97,7 +97,7 @@ async function mountWindow({ root }, program, open, { later = false } = {}) {
 
 /**
  * `mountWindow`, and then the pick of the first row in the order the rows read opened by a click on
- * it: the window opens with no pick open (D-306), so a case that reads the controls of an open row
+ * it: the editing opens with no pick open (D-306), so a case that reads the controls of an open row
  * starts here.
  */
 async function mountOpen(page, program, open, options) {
@@ -119,7 +119,7 @@ function conditionField(root) {
     (each) =>
       each.querySelector(".rule-panel-label")?.textContent === "Warunek",
   );
-  assert.ok(field, "the window holds the field „Warunek”");
+  assert.ok(field, "the editing holds the field „Warunek”");
   return field;
 }
 /** The rows of the conditions, in the order the field draws them. */
@@ -238,9 +238,9 @@ const shape = (button) => [
 ];
 /** The words of a row of the field: the sentence of its condition. */
 const textsOf = (rows) => rows.map((row) => row.textContent);
-/** The condition of rule 1 in the last program the window handed the page. */
+/** The condition of rule 1 in the last program the editing handed the page. */
 function changedCondition(shown) {
-  assert.ok(shown.commits.length > 0, "the window handed the page a program");
+  assert.ok(shown.commits.length > 0, "the editing handed the page a program");
   return shown.commits.at(-1).groups[0].rules[0].condition;
 }
 
@@ -395,7 +395,7 @@ test("the field „Warunek” of a joined condition: the shared switch of joined
 // Breaks: a window that opens with a row already unfolded or the pick of the action open, as the window
 // opened on its first row before; a click on a row that opens no pick, opens it away from its row, or
 // leaves the focus on the page; one that lets two rows stand open.
-test("the window of a joined condition opens with no row open, and a click on a row unfolds its pick under it, one row at a time, with the focus on the chosen cell", async () => {
+test("the editing of a joined condition opens with no row open, and a click on a row unfolds its pick under it, one row at a time, with the focus on the chosen cell", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition"
   await withPage(async (page) => {
@@ -507,15 +507,15 @@ test("a pick in a row changes that row alone and moves to no other field, and En
         '.rule-panel-pick[aria-label="Czynność"]',
       ),
       null,
-      "after the target the window goes on to no other field",
+      "after the target the editing goes on to no other field",
     );
   });
 });
 
-// Breaks: the window of a group moving to another row, or closing the open row, after a pick or a
-// number; the pick of a group's row changing the group's other row; a group's window opening with a
+// Breaks: the editing of a group moving to another row, or closing the open row, after a pick or a
+// number; the pick of a group's row changing the group's other row; a group's editing opening with a
 // row unfolded.
-test("in the window of a group a pick in a row changes that row alone and the window stays on it", async () => {
+test("in the editing of a group a pick in a row changes that row alone and the editing stays on it", async () => {
   // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountWindow(
@@ -540,7 +540,7 @@ test("in the window of a group a pick in a row changes that row alone and the wi
     assert.deepEqual(
       openRows(page.root).map((row) => row.textContent),
       ["Temperatura poniżej 35 °C"],
-      "the window stays on that row",
+      "the editing stays on that row",
     );
     assert.ok(numberIn(openPart(page.root)), "its pick stays open");
     assert.equal(shown.closed, 0);
@@ -803,9 +803,9 @@ test("„+ warunek” and „+ nawias” under a bracket append at the end of th
   });
 });
 
-// Breaks: the pair of the window of a group changing a rule, or missing there; the window of a group
+// Breaks: the pair of the editing of a group changing a rule, or missing there; the editing of a group
 // leaving the new row closed.
-test("in the window of a group „+ warunek” appends to the group's condition and opens the new row", async () => {
+test("in the editing of a group „+ warunek” appends to the group's condition and opens the new row", async () => {
   // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
@@ -834,7 +834,7 @@ test("in the window of a group „+ warunek” appends to the group's condition 
 // itself and not the shared one, or named „Więcej” for each row, so that a reader of the screen cannot
 // tell the rows apart; the old controls left in what the open row unfolds; a menu that does not hold
 // the four actions in their order, or names them „W górę”, „W dół” or „Usuń” as those of the rule,
-// which stand in one window with them in the phone layout; „Usuń warunek” not destructive; an arrow at
+// which stand in one editing with them in the phone layout; „Usuń warunek” not destructive; an arrow at
 // an end of its list left on; the deletion of the only row of a condition left on.
 test("every row of a condition has the shared „⋯” named for its sentence, and its menu holds „Przesuń w górę”, „Przesuń w dół”, „W nawias” and the destructive „Usuń warunek”, a move at an end of its list and the deletion of the only row standing off", async () => {
   // decision: D-288 "Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again"
@@ -978,7 +978,7 @@ test("the top line of each list of two parts or more holds its „W nawias”, t
     assert.equal(
       topLineOf(topList(page.root)),
       null,
-      "the window of a group too; a list of one part has no „W nawias”",
+      "the editing of a group too; a list of one part has no „W nawias”",
     );
     const [bracket] = bracketsOf(page.root);
     assert.deepEqual(
@@ -1233,7 +1233,7 @@ test("„Przesuń w dół” and „Przesuń w górę” of the menu move the ro
   });
 });
 
-// Breaks: a deletion that asks first, closes the window or deletes another part; a bracket left empty,
+// Breaks: a deletion that asks first, closes the editing or deletes another part; a bracket left empty,
 // or a list at the top left holding one row; the focus dropped on the page, or given to a part other
 // than the row in the place of the one deleted, else the row before it, else „+ warunek” of its list.
 test("„Usuń warunek” of the menu deletes the row at once, a bracket whose last row goes going with it and a top list left with one row leaving that row alone; the focus goes to the row now in its place, else to the row before it, else to „+ warunek” of its list", async () => {
@@ -1252,7 +1252,7 @@ test("„Usuń warunek” of the menu deletes the row at once, a bracket whose l
       connective: "any",
       parts: [HUNGRY],
     });
-    assert.equal(shown.closed, 0, "the window stays");
+    assert.equal(shown.closed, 0, "the editing stays");
     const hungry = rowNamed(page.root, "Sytość poniżej 40 %");
     assert.equal(page.document.activeElement, hungry, "the row in its place");
     assert.deepEqual(textsOf(openRows(page.root)), ["Sytość poniżej 40 %"]);
@@ -1392,7 +1392,7 @@ test("„Usuń nawias” of a bracket holding the whole condition takes off its 
   });
 });
 
-// Breaks: a window whose page draws the new program a moment later, as the screen of a map run does,
+// Breaks: an editing whose page draws the new program a moment later, as the screen of a map run does,
 // that loses the open row or the focus after „W nawias”, a move or a deletion of the menu, or gives the
 // focus to a control of the program before the change.
 test("where the page draws the new program a moment later, „W nawias”, a move and „Usuń warunek” of the menu keep the open row and give the focus where they do at once", async () => {
@@ -1558,7 +1558,7 @@ test("the indent of a list in a list grows to the fourth list and no further; a 
 const drawnLater = () =>
   inAct(() => new Promise((done) => setTimeout(done, 10)));
 
-// Breaks: a window whose page draws the new program a moment later, as the screen of a map run does,
+// Breaks: an editing whose page draws the new program a moment later, as the screen of a map run does,
 // opening the first row in the meantime and keeping it open once the new row stands, so the pick that
 // follows changes the first row; the focus going into the first row's pick and then to the page.
 test("where the page draws the new program a moment later, „+ warunek” and „+ nawias” still open the new row with the focus on its pick, and the pick that follows changes the new row", async () => {

@@ -4,7 +4,7 @@
  * groups, the cells of the group shown, the number and the target where the condition has them and
  * „Gotowe z warunkiem”; the row of the action and the pick of the action in two steps, the action
  * and then its target where it takes one, with „Gotowe z czynnością”. The data of the picks come from
- * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the window with these.
+ * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
 import { useRef, useState } from "react";

@@ -334,7 +334,7 @@ test("while the program panel shows a saved program a click on „Teraz” picks
   });
 });
 
-// D-515, D-288. Catches a click on „Teraz” that closes the window of a rule being edited, or leaves
+// D-515, D-288. Catches a click on „Teraz” that closes the editing of a rule being edited, or leaves
 // it hidden under the tab picked: the edit stays open and in sight.
 test("while a rule group stands open for editing a click on „Teraz” picks „Program” and the edit stays open", async () => {
   // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288)"

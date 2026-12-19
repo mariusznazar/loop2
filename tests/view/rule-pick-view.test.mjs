@@ -1,5 +1,5 @@
 // The picks of the editing of a rule (D-306, D-290, D-124) on jsdom through tests/view/page-document.mjs
-// (D-264): the window opens with no pick open, a click on the row of a condition or of the action
+// (D-264): the editing opens with no pick open, a click on the row of a condition or of the action
 // unfolds its pick under it, the pick shows the names of its groups over the cells of one group, each
 // pick changes the rule at once and moves to no other field, one pick stands open at a time, and the
 // notes, times, prices and reasons stand at the cells. They stand against no code yet: Slice 12 draws
@@ -205,9 +205,9 @@ const actionOf = (shown) => shown.program.groups[0].rules[0].action;
 /** Opens the pick of the row of the action by a click on it, as the player does. */
 const openAction = (page) => press(actionRowOf(page.root));
 
-// Breaks: a window that opens with the first row of the condition already unfolded, or with the pick
-// of the action; a pick standing in the window of a group; the action row drawn pressed.
-test("the window of a rule and of a group opens with no pick open", async () => {
+// Breaks: an editing that opens with the first row of the condition already unfolded, or with the pick
+// of the action; a pick standing in the editing of a group; the action row drawn pressed.
+test("the editing of a rule and of a group opens with no pick open", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
   const closed = (page) => {
     assert.equal(conditionOpen(page.root), null, "no pick of a condition");
@@ -572,7 +572,7 @@ test("a pick of an action sets its first target at once, step „2” appears un
 });
 
 // Breaks: two picks open at once, a second click on a row that opens it again, „Gotowe z …” that folds
-// nothing or closes the window, a pick that stays after the player opens another row.
+// nothing or closes the editing, a pick that stays after the player opens another row.
 test("one pick stands open at a time, and a second click on its row, „Gotowe z warunkiem” or „Gotowe z czynnością” folds it", async () => {
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition — the groups of conditions, their cells, and the number field and the target where the condition has them — and a click on the row of the action opens under it the pick of the action in two steps, „1 Czynność” and, where the action takes a target, „2” under the question its data give, such as „Co zebrać?”; one pick stands open at a time, and „Gotowe z warunkiem”, „Gotowe z czynnością” or a click on the row it stands under folds it."
   await withPage(async (page) => {
@@ -639,7 +639,7 @@ test("one pick stands open at a time, and a second click on its row, „Gotowe z
       null,
       "„Gotowe z czynnością” folds it",
     );
-    assert.ok(panelOf(page.root), "the window stays open");
+    assert.ok(panelOf(page.root), "the editing stays open");
     assert.equal(shown.closed, 0);
     assert.equal(shown.commits.length, 0, "folding changes no rule");
   });
@@ -689,8 +689,8 @@ test("a pick of the value the rule holds commits nothing and moves to no other f
 });
 
 // Breaks: a number that Enter drops or that moves the pick on, a number left with no Enter that is
-// dropped, Escape that closes the window with the typed number lost.
-test("Enter or leaving the field confirms the number, Escape in it confirms it before the window closes, and none of them moves to another field", async () => {
+// dropped, Escape that closes the editing with the typed number lost.
+test("Enter or leaving the field confirms the number, Escape in it confirms it before the editing closes, and none of them moves to another field", async () => {
   // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
   await withPage(async (page) => {

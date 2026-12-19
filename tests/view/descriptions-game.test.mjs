@@ -1,9 +1,9 @@
 // The switch „Objaśnienia” in the game view (D-486) on jsdom through tests/view/page-document.mjs (D-264):
-// the game view is built as the page builds it, over the window's own lasting storage, and the window of
+// the game view is built as the page builds it, over the window's own lasting storage, and the editing of
 // a rule is opened on Programy by „+ reguła”, as the player opens it. What the cases hold is that the
 // game gives both program panels the setting, so the switch stands in the header of the program on
 // Programy and on the screen of a map run, on with nothing stored and off where an earlier page stored
-// it off, and no window of a rule holds one. The setting's refusals are its own test's
+// it off, and no editing of a rule holds one. The setting's refusals are its own test's
 // (tests/view/descriptions-setting.test.mjs). Real events and the look are the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
@@ -88,7 +88,7 @@ function viewOnRun() {
   return viewAt(running, "#/postac/1/przejscie");
 }
 
-/** The window of a rule the player opens with „+ reguła” on Programy. */
+/** The editing of a rule the player opens with „+ reguła” on Programy. */
 async function openedWindow(element) {
   const add = [...element.querySelectorAll(".programs-screen button")].find(
     (button) => button.textContent === "+ reguła",
@@ -96,11 +96,11 @@ async function openedWindow(element) {
   assert.ok(add !== undefined, "precondition: „+ reguła” stands on Programy");
   await press(add);
   const window = element.querySelector(".programs-screen .rule-panel");
-  assert.ok(window !== null, "precondition: the window of the rule stands");
+  assert.ok(window !== null, "precondition: the editing of the rule stands");
   return window;
 }
 
-/** The switches „Objaśnienia” of `root` that stand outside a window of a rule. */
+/** The switches „Objaśnienia” of `root` that stand outside an editing of a rule. */
 const headerSwitchesOf = (root) =>
   [...root.querySelectorAll("button")].filter(
     (button) =>
@@ -115,7 +115,7 @@ const windowHoldsSwitch = (window) =>
 
 // Breaks: a game view that gives its program panels no setting, so the player sees no switch and no
 // description, which every test of the panel alone still passes; and a switch that stays in the window.
-test("in the game, the header of Programy holds „Objaśnienia” pressed and a description in the cells of the window of a rule, which holds no switch, with nothing stored", async () => {
+test("in the game, the header of Programy holds „Objaśnienia” pressed and a description in the cells of the editing of a rule, which holds no switch, with nothing stored", async () => {
   // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
   await onPage({}, async () => {
     const view = await viewOnPrograms();

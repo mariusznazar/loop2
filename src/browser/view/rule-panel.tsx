@@ -8,7 +8,7 @@
  * each pick of an action. The panel
  * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
  * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
- * row — the first in the order the sentence reads, into brackets, when the window opens, and the one
+ * row — the first in the order the sentence reads, into brackets, when the editing opens, and the one
  * tapped or added by „+ warunek” or „+ nawias” after that; the field, which makes the edits of the list,
  * tells the editing where the open row stands after „W nawias”, a move or a deletion, and where the
  * copy of a map run is edited it is given the marks beside the conditions (D-300).
@@ -16,7 +16,7 @@
  * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
  * on the row of a condition or of the action opens its pick, a second click on the same row or „Gotowe z
- * …” folds it, and a pick of another row folds the one open. The page may open the window on a pick
+ * …” folds it, and a pick of another row folds the one open. The page may open the editing on a pick
  * (`field` of `RulePanelOpen`), which it does for a rule just added (D-124). A pick changes the rule at
  * once and moves to no other field, a pick of the value held committing nothing; the number is
  * confirmed by Enter or by leaving its field. Where the page gives it the setting of the switch
@@ -257,7 +257,7 @@ function wantedTarget(
 type OpenPick = "condition" | "action";
 
 /**
- * What stands open in the window: the row of the condition, null for the first in the order the
+ * What stands open in the editing: the row of the condition, null for the first in the order the
  * sentence reads; the pick that stands open, null for none; and the group of its cells the player
  * chose by its name, null for the group of the value the rule holds.
  */
@@ -268,7 +268,7 @@ type Shown = {
   group: string | null;
 };
 
-/** The pick the page asks the window to open on, null for none; the action's is none for a group. */
+/** The pick the page asks the editing to open on, null for none; the action's is none for a group. */
 function requestedPick(
   open: RulePanelOpen | null,
   rule: ProgramRule | undefined,
@@ -320,7 +320,7 @@ function useOpenField(
     group: string | null = null,
   ): void => setShown({ key: openKey, active, row: at, group });
   // A row just added stands only once the page draws the program that holds it, a moment later on the
-  // screen of a map run; until then the window draws the first row, and the focus waits.
+  // screen of a map run; until then the editing draws the first row, and the focus waits.
   const settled = current.row === null || row.join() === current.row.join();
   return {
     openKey,
@@ -369,11 +369,11 @@ function usePendingFocus(
 
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
-    /** The hint of the tutorial the window draws and tells its picks to; left out, none. */
+    /** The hint of the tutorial the editing draws and tells its picks to; left out, none. */
     hint?: EditingHint;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
-     * (D-486), which the cells of the window read; left out, its cells show no description.
+     * (D-486), which the cells of the editing read; left out, its cells show no description.
      */
     descriptions?: DescriptionsSetting;
   };

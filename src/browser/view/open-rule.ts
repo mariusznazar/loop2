@@ -101,7 +101,7 @@ export function useOpenRule({
 
   // The open rule belongs to the program shown: another shown leaves it.
   let open = openState;
-  // The question „Zapisać, odrzucić, wrócić?” closes the window as it appears, so that it is seen and
+  // The question „Zapisać, odrzucić, wrócić?” closes the editing as it appears, so that it is seen and
   // takes the focus.
   if (question !== questionSeen) {
     setQuestionSeen(question);

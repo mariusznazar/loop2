@@ -74,7 +74,7 @@ const ALWAYS_LIGHT = {
 };
 const LIGHT = "Zapal — ognisko";
 const EXPLORE = "Eksploruj";
-// The text of the window's sentence the copy's panel gives (D-302).
+// The text of the editing's sentence the copy's panel gives (D-302).
 const NOTE = "Zmiana zeruje passę tego przejścia.";
 
 /** The controls of the panel as the game view wires them: each a real simulation call. */
@@ -210,7 +210,7 @@ const buttonNamed = (root, text) =>
  */
 const isCellNamed = (name, text) =>
   name === text || name?.startsWith(`${text} (`) === true;
-/** A pick cell of the rule window, which holds its name in `.pick-cell-name`. */
+/** A pick cell of the editing of a rule, which holds its name in `.pick-cell-name`. */
 const cellNamed = (root, text) =>
   [...root.querySelectorAll("button")].find((button) =>
     isCellNamed(button.querySelector(".pick-cell-name")?.textContent, text),
@@ -245,7 +245,7 @@ const told = (game, name, id, from = 0) =>
     .slice(from)
     .some(([called, hint]) => called === name && hint === id);
 
-/** Gives the boxes a layout would: a frame of a hint near the top, a window of a rule over it. */
+/** Gives the boxes a layout would: a frame of a hint near the top, the editing of a rule where it stands. */
 function layOut(window) {
   window.Element.prototype.getBoundingClientRect = function box() {
     const [top, bottom] = this.closest(".rule-panel")
@@ -354,7 +354,7 @@ const ACTION_GROUP_NAMES = [
   "Czary",
 ];
 
-/** The rule the window of a rule is open on: the row of the rule with that identifier, its condition. */
+/** The rule the editing of a rule is open on: the row of the rule with that identifier, its condition. */
 const openRule = (game, id) =>
   click(rowOf(game.root, id).querySelector(".rule-condition"));
 
@@ -369,7 +369,7 @@ async function closeEditing(game) {
 }
 
 /**
- * Picks `label` as the action of the open window of a rule. The window opens with no pick open, so the
+ * Picks `label` as the action of the open editing of a rule. The editing opens with no pick open, so the
  * pick of the action is opened by a click on its row where it does not stand open yet, and the name of
  * the group of `label` is clicked until the cell stands.
  */

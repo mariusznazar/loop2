@@ -1,8 +1,8 @@
 // The switch „Objaśnienia” of the header of the program (D-486) on jsdom through
 // tests/view/page-document.mjs (D-264): that it stands in the header of the screen of a map run and of
-// Programy and in no window of a rule, what it says of its state, which cells of a pick show the
+// Programy and in no editing of a rule, what it says of its state, which cells of a pick show the
 // description of their data under their name while it is on, and that turning it changes no rule. The
-// header is the program panel as the game view builds it; the windows are the rule panel drawn over the
+// header is the program panel as the game view builds it; the editings are the rule panel drawn over the
 // same setting. The look, the layout of a cell and the touch of the phone layout are the browser check's
 // (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -60,7 +60,7 @@ function mapStorage() {
 }
 
 /**
- * Windows of the rule panel drawn on the page, each open on its own `open` over `program`, all with
+ * Editings of the rule panel drawn on the page, each open on its own `open` over `program`, all with
  * `descriptions` where it is given, with what they hand the page kept in `calls`.
  */
 async function mountWindows({ root }, program, opens, descriptions) {
@@ -134,7 +134,7 @@ async function mountPanels({ root }, descriptions) {
   return { panels, calls };
 }
 
-/** The switches „Objaśnienia” a program panel draws outside the windows of its rules. */
+/** The switches „Objaśnienia” a program panel draws outside the editings of its rules. */
 const headerSwitchesOf = (element) =>
   [...element.querySelectorAll("button")].filter(
     (button) =>
@@ -147,7 +147,7 @@ const topOf = (element) =>
     (button) => button.textContent,
   );
 
-/** Each cell of the open pick of a window, as its name and the description under it, or null. */
+/** Each cell of the open pick of an editing, as its name and the description under it, or null. */
 const cellsOf = (element) =>
   [...element.querySelectorAll(".pick-cell")].map((cell) => [
     cell.querySelector(".pick-cell-name").textContent,
@@ -160,16 +160,16 @@ const pillOf = (element, name) =>
     (button) => !button.matches(".pick-cell") && button.textContent === name,
   );
 
-/** The pick of the target of a condition in a window. */
+/** The pick of the target of a condition in an editing. */
 const conditionTargetsOf = (element) =>
   element.querySelector('.rule-panel-pick[aria-label="Cel warunku"]');
 
-/** The description of the cell named `name` in a window. */
+/** The description of the cell named `name` in an editing. */
 const descriptionOf = (element, name) =>
   cellsOf(element).find(([cellName]) => cellName === name)?.[1];
 
 // Breaks: a header with no switch on one of the two screens, a second switch on one screen, a switch
-// that stands under the list of rules and not in the header over it, one that still stands in a window
+// that stands under the list of rules and not in the header over it, one that still stands in an editing
 // of a rule, and a setting that starts off, so the cells of a new player show no description.
 test("the header of the program holds the switch „Objaśnienia” on the screen of a map run and on Programy, over the rules and pressed while the setting is on, and no window of a rule holds one", async () => {
   // decision: D-486 "The header of the program, on the screen of a map run and on the screen Programy, holds the switch „Objaśnienia”, one setting for both screens, which is on by default and which the browser remembers across reloads of the page."
@@ -208,7 +208,7 @@ test("the header of the program holds the switch „Objaśnienia” on the scree
           (button) => button.textContent === SWITCH,
         ),
         false,
-        "no switch anywhere in a window",
+        "no switch anywhere in an editing",
       );
     }
   });
@@ -309,10 +309,10 @@ test("while the switch is on, each cell of the pick of a condition, an action an
   });
 });
 
-// Breaks: a switch that changes the rule or moves a window to another field, a switch of one screen
-// that the other screen and the windows do not follow, and a change that the browser does not keep for
+// Breaks: a switch that changes the rule or moves an editing to another field, a switch of one screen
+// that the other screen and the editings do not follow, and a change that the browser does not keep for
 // the next page.
-test("turning the switch off in the header takes the descriptions out of the cells of every window and moves the other header with it, changes no rule, and is kept for the next page", async () => {
+test("turning the switch off in the header takes the descriptions out of the cells of every editing and moves the other header with it, changes no rule, and is kept for the next page", async () => {
   // decision: D-486 "While it is on, the legend of the colours of the rules stands over the list of rules of the program of the screen of a map run, going and coming back with that list, so that it does not stand while the editing of a rule or a rule group takes the place of the list (D-288), and each cell of the pick of an action, a condition and an item in the editing of a rule or a rule group (D-288), an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, neither the legend nor a description stands, and the notes under the targets of an action (D-306) stand either way."
   // decision: D-486 "The switch works alike in the computer layout and in the phone layout, so that the player reads a description before a pick, with no pointer over a cell and with no change of the rule."
   await withPage(async (page) => {
@@ -351,7 +351,7 @@ test("turning the switch off in the header takes the descriptions out of the cel
         "no cell is described",
       );
     assert.deepEqual(labels(ruleWindow), openBefore, "the same field is open");
-    assert.deepEqual(calls, [], "no rule changed and no window closed");
+    assert.deepEqual(calls, [], "no rule changed and no editing closed");
     assert.deepEqual(panelCalls, [], "no program changed");
     assert.equal(openDescriptionsSetting(storage).on(), false);
 
@@ -371,8 +371,8 @@ test("turning the switch off in the header takes the descriptions out of the cel
 });
 
 // Breaks: a header that draws a switch it cannot keep, where the page gives its panel no setting, and
-// a window that shows descriptions with no setting.
-test("a program panel given no setting draws no switch, and a window given none shows no description", async () => {
+// an editing that shows descriptions with no setting.
+test("a program panel given no setting draws no switch, and an editing given none shows no description", async () => {
   await withPage(async (page) => {
     const { panels } = await mountPanels(page, undefined);
     for (const mode of ["run", "programs"])

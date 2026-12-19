@@ -311,7 +311,7 @@ test("the tabs of the phone share the bar's width with the padding of the phone,
 // D-515, D-499. Catches the bar of the tabs under the content that scrolls beneath it, which its place
 // in the document would give the program's window, and a hint under the body row, which may lie over the
 // band or the bar, drawn under the bar.
-test("the bar of the tabs stands over the program column, which is a stacking context of its own and the box the window of a rule takes its width from, and a hint under the body row over the bar", async () => {
+test("the bar of the tabs stands over the program column, which is a stacking context of its own and the box the editing of a rule takes its width from, and a hint under the body row over the bar", async () => {
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const bar = screen.querySelector(".run-phone-tabs");

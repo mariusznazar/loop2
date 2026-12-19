@@ -12,7 +12,7 @@
  * place within its list, „W nawias”, which puts it alone into a new bracket, and the destructive „Usuń
  * warunek”. A condition of one row is a list of that row, with no top line. One row is the open row, the
  * one the edits address; while its pick stands open (`pickOpen`) it is selected in its group, and under
- * it stands what the window gives it to unfold — its pick of a condition, its number and its target.
+ * it stands what the editing gives it to unfold — its pick of a condition, its number and its target.
  * A move at an end of its list and „Usuń warunek” of the only row stand off, and „Usuń nawias” of a
  * bracket that holds the whole condition takes off its parentheses alone, keeping its rows. A row or a
  * list is named by its address, the path of `condition-edits.ts`, which the stylesheet does not read and
@@ -25,7 +25,7 @@
  * fall to the page"); where only the parentheses go, the open row stays open on its field and the focus
  * goes to the first row the bracket held; after „W nawias” of a row and a move it goes to the „⋯” of that
  * row in its new place (D-501), after „W nawias” of a list to that button in its new place. The focus
- * waits until the window draws the program the edit made, which the screen of a map run draws a moment
+ * waits until the editing draws the program the edit made, which the screen of a map run draws a moment
  * later. Nothing runs when the module is imported.
  */
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
@@ -85,7 +85,7 @@ function firstRow(condition: JoinedCondition): ConditionPath {
   return first === undefined ? [] : [0, ...firstRow(first)];
 }
 
-/** The row the window stands open on: `wanted` where it still names a row of `condition`, otherwise the first. */
+/** The row the editing stands open on: `wanted` where it still names a row of `condition`, otherwise the first. */
 export function openRowOf(
   condition: JoinedCondition,
   wanted: ConditionPath | null,
@@ -265,7 +265,7 @@ const listButton = (own: HTMLElement, path: ConditionPath, name: string) => {
 /**
  * The mark beside the condition at `path`, `marks` being the marks of the whole condition in its shape
  * (`judgeProgram`): true or false, or null where `marks` gives none for that place — a condition the
- * pick passed over, or marks of a program the window no longer draws.
+ * pick passed over, or marks of a program the editing no longer draws.
  */
 function markAt(
   marks: JoinedMark | undefined,
@@ -278,8 +278,8 @@ function markAt(
 }
 
 /**
- * The focus an edit asks for, given once the window draws `to`, the condition the edit made, with the
- * row at `open` open: the element `find` reads in the field. It is dropped where the window draws
+ * The focus an edit asks for, given once the editing draws `to`, the condition the edit made, with the
+ * row at `open` open: the element `find` reads in the field. It is dropped where the editing draws
  * a condition that is neither `to` nor `from`, the condition before the edit.
  */
 type WantedFocus = {
@@ -313,8 +313,8 @@ type ConditionFieldProps = {
   /** The address of the open row. */
   open: ConditionPath;
   /**
-   * Whether the open row stands unfolded: it is then pressed and holds what it unfolds under it. A
-   * window opens with no row unfolded (D-306), the open row being the one its edits address.
+   * Whether the open row stands unfolded: it is then pressed and holds what it unfolds under it. The
+   * editing opens with no row unfolded (D-306), the open row being the one its edits address.
    */
   pickOpen: boolean;
   /** What the open row unfolds: its pick, its number and its target. */
@@ -339,7 +339,7 @@ type ConditionFieldProps = {
   onPlaceRow: (path: ConditionPath, keep: boolean) => void;
 };
 
-/** The edits of the field's lists, each handing the window its program, the open row's place and the focus wanted. */
+/** The edits of the field's lists, each handing the editing its program, the open row's place and the focus wanted. */
 function fieldActs(
   field: ConditionFieldProps,
   wanted: RefObject<WantedFocus | null>,
@@ -740,7 +740,7 @@ function ConditionList({
 
 /**
  * The field „Warunek”: its label and the list of `condition`, the row at `open` open with `children`
- * under it, and the focus an edit of the list asks for, given once the window draws what it made.
+ * under it, and the focus an edit of the list asks for, given once the editing draws what it made.
  */
 export function ConditionField(props: ConditionFieldProps) {
   const { condition, open, pickOpen, children } = props;

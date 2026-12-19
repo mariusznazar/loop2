@@ -431,7 +431,7 @@ function RunScreenView({
 /**
  * Builds the screen once: `panel` is the program panel of this screen, which the screen places in
  * its program's area and updates with its map run (the game view holds a second program panel, for
- * Programy); the panel draws its rule panel under the row it changes. The header's controls go to
+ * Programy); the panel draws the editing of a rule in place of its list of rules. The header's controls go to
  * the game view, which turns each into a simulation call; „Wznów” of the band is the header's
  * `togglePause`, and „✕” of the window and Escape ask for the closing and move the focus to „Koniec
  * przejścia” in the header. The chronicle memory is

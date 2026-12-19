@@ -39,7 +39,7 @@ const UNSAVED_MARK = " — niezapisane zmiany";
 
 /**
  * The switch „Objaśnienia” of the header of the program (D-486, D-501), one setting for both screens:
- * pressing it turns the descriptions of the cells of every window on or off and changes no rule. Left
+ * pressing it turns the descriptions of the cells of every pick on or off and changes no rule. Left
  * out, the header draws none.
  */
 function DescriptionsSwitch({
