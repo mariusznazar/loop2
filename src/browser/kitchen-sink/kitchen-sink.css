@@ -15,8 +15,7 @@
  * The one rule of the game drawing keyboard focus (styles.css, D-47), repeated with the selector
  * of the page's sample of the focused state, its only other selector: whatever inside the wrapper
  * is none of the spans, the divisions and the options a control holds, none of the drawing of a
- * collapser's chevron, and none of the frame and the paragraphs round the „✕” of a hint's sample,
- * which is the control. Of the buttons of the switch of joined buttons only the second keeps the ring,
+ * collapser's chevron, and none of the paragraphs or the picture of a tutorial sample, which hold no control. Of the buttons of the switch of joined buttons only the second keeps the ring,
  * as the keyboard holds one button of the switch at a time.
  */
 :focus-visible,
@@ -334,55 +333,63 @@
 }
 
 /*
- * The samples of the hint frame (D-482): the samples side by side, each with its name under it,
- * and a line of made-up text under each stack that the frame covers in part, as it covers the screen.
+ * The samples of the tutorial (D-482, D-501): the made-up element a step lights up and a window stands over, the
+ * chooser of the samples, the picture at the top of a window, which the game draws from the camp, and the drawing
+ * under its title, made of icons of the resources. A step and a window dim the whole page, so the page shows one
+ * of them at a time; the samples stand in the flow of the page, with their captions beside them.
  */
-.hint-samples {
+.tutorial-samples {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-m);
 }
 
-.hint-figure {
-  margin: 0;
-  flex: 1 1 0;
-  min-width: 0;
+.tutorial-sample-anchor {
+  display: inline-block;
 }
 
-.hint-figure figcaption,
-.hint-reasons {
+.tutorial-sample-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.tutorial-sample-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.sample-subhead {
+  margin: var(--space-m) 0 var(--space-s);
+  font-size: var(--font-size-label);
   color: var(--text-label);
 }
 
-.hint-reasons {
-  flex-basis: 100%;
-  margin: 0;
+/* The reasons of the tutorial stand as lines of their own, wider than a sample's reason beside a control. */
+.tutorial-sample-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  color: var(--text-secondary);
 }
 
-.hint-sample-under {
-  margin: 0;
+.tutorial-sample-reasons .sample-reason {
+  max-width: none;
 }
 
-/*
- * The stack of the game takes no height, so a block that holds only it would be lower than the frames
- * and they would reach over the caption under it. The sample lays the stack and the line of text in
- * one grid cell, the stack taking its own height there, so the block is as high as the taller of the
- * two, however many hints stand in the stack and however the text of each breaks, and the frames
- * still lie over the line, as they lie over the screen.
- */
-.hint-sample {
-  display: grid;
+.sample-tutorial-picture {
+  display: block;
+  height: 96px;
+  background-color: var(--highlight);
 }
 
-.hint-sample > .hint-place,
-.hint-sample > .hint-sample-under {
-  grid-area: 1 / 1;
-  align-self: start;
-}
-
-.hint-sample > .hint-place {
-  height: auto;
+.sample-tutorial-drawing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
 }
 
 /*

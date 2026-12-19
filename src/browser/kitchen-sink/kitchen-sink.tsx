@@ -22,6 +22,7 @@ import { ControlsSection, emptyNumberInput } from "./control-samples.js";
 import { RolesSection } from "./role-samples.js";
 import { RunControlsSection } from "./run-control-samples.js";
 import { TilesSection } from "./tile-samples.js";
+import { TutorialSection } from "./tutorial-samples.js";
 
 /** The page's marker: it stands in this module and in the page's HTML, in no other file of src. */
 export const PAGE_MARKER = "loop2-kitchen-sink-page";
@@ -38,6 +39,7 @@ function Page() {
       <CardsSection />
       <FormsSection />
       <MenuSection />
+      <TutorialSection />
       <RolesSection />
       <TilesSection />
     </>
