@@ -1521,12 +1521,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu albo na wierszu ostrzeżeń pod nim; krok, przez który strona przewija się w bok.
 
-Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `first-rule.ts` i `pick-reading.ts`.
+Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `src/browser/sim/first-rule.ts` i `src/browser/sim/pick-reading.ts`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nie leżą na pasku menu ani na wierszu ostrzeżeń pod nim i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Powód: to miejsca, których gracz nie może stracić z oczu.
-- Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`tutorial-picture.tsx`, `tutorial-loop.tsx`, `tutorial-bracket.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
+- Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
 ### The screen Siedziba
 
@@ -1638,7 +1638,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Po „Puść w pętlę” albo „Puść mimo to” fokus dostaje kafelek postaci, na którą przeszedł wybór, a bez takiej nagłówek „Wyślij na wyprawę”, który poza tym nie stoi w kolejności klawiatury. Powód: reguła Focus does not fall to the page.
 - „Wróć do niego i je zakończ, żeby wysłać postać.” pod nieaktywnym „Wejdź jako {imię} →” jest odnośnikiem w `text-secondary`, jak reszta zdania. Powód: odnośnik to część zdania (D-287).
 - Pasek telefonu stoi za kartą i przykleja się do dołu okna (`position: sticky`), a na końcu strony spoczywa o krok odstępu pod kartą. Powód: koniec strony da się przewinąć spod paska, także wyższego.
-- Pasek telefonu leży nad ekranem i jego warstwami, ramkami podpowiedzi też. Powód: stoi stale (D-329), więc nic nie zasłania „Wejdź →”.
+- Pasek telefonu leży nad ekranem i jego warstwami; krok go omija jako strefę wolną (D-329). Powód: stoi stale, więc nic nie zasłania „Wejdź →”.
 - Pasek telefonu sięga krawędzi okna przez boczny odstęp, z odstępami makiety z tokenów; imię w `text-strong`, pod nim program w `text-secondary` drobnym, „Wejdź →” w wysokości zwykłego przycisku. Powód: większy jest tylko samotny przycisk karty (reguła Main button, secondary action and tab).
 - Przytrzymanie karty w oknie, zanik pasa, „jeszcze {n} →” i pasek telefonu sprawdza agent w przeglądarce, nie test. Powód: jsdom nie stosuje układu.
 

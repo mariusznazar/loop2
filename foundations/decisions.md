@@ -14681,7 +14681,7 @@ The step „Wyposażenie” of the first visit of Postać, where the tab „Wypo
 - **Origin:** none
 
 *Rationale:* A step lights up an element that stands on the screen, and the content of the tab „Wyposażenie” stands only while that tab is picked, so the step picks it, as its mockup does, which picks it and brings back nothing.
-*Rejected:* unknown
+*Rejected:* the step standing at the tab „Wyposażenie” while its content is hidden — it would light an element that is not on the screen; the step waiting until the player picks the tab, as a step of a later moment does (D-525) — a step of a first visit would not stand at all for a player who never picks it; the tab the player had picked before brought back after the steps — the mockup brings back nothing, and the screen would change under the player's eyes at the end of the path.
 
 ### D-523 — When does the window of the first skills stand?
 
@@ -14770,12 +14770,12 @@ Brought back, the window of the first skills (D-523) stands at the next entry to
 - **Based on:** none
 - **Relations:** derives from D-482 · derives from D-280
 - **Verification:** an agent compares a change with the decision:
-  - complies: „Pokaż podpowiedzi od nowa” clicked while the band of a discovery stands, and the step of a discovery standing at that band once the menu „Konto” closes; the window of the first skills standing again at the next entry to Postać that shows „Umiejętności”; the window of the first bracket standing at the closing of the menu „Konto”, over an editing with a bracket opened before the click
-  - violates: the step of a discovery waiting for the next discovery though the band still stands; the window of the first skills never standing again once the hints are brought back; the window of the first bracket standing over the open menu „Konto” and its sentence „Podpowiedzi wrócą, gdy przyjdzie ich chwila.”
+  - complies: „Pokaż podpowiedzi od nowa” clicked while the band of a discovery stands, and the step of a discovery standing at that band at once, with the menu „Konto” still open under it; the window of the first skills standing again at the next entry to Postać that shows „Umiejętności”; the window of the first bracket standing at the closing of the menu „Konto”, over an editing with a bracket opened before the click
+  - violates: the step of a discovery waiting for the next discovery though the band still stands, or waiting for the menu „Konto” to close; the window of the first skills never standing again once the hints are brought back; the window of the first bracket standing over the open menu „Konto” and its sentence „Podpowiedzi wrócą, gdy przyjdzie ich chwila.”
 - **Origin:** none
 
 *Rationale:* A discovery whose band still stands when the hints are brought back is an occurrence of its moment the player is looking at, so its step does not wait for a next discovery, which may come late or, where nothing is left to discover on the open maps, not at all (D-482). The button brings back every hint of the tutorial (D-280), so the moment of the window of the first skills is an entry to Postać on which the tab stands: the first standing of the tab comes once in a game, and with that moment the window would never come back. An entry to a screen does not last, so a player who brings the hints back on Postać gets the window at the next entry, as the steps of a screen at its next visit, while an editing with a bracket that stands open lasts as a band of a discovery does. The menu „Konto” stays open after the click with the sentence that the hints come back at their moments until the player closes it (D-285), and a window standing at once would lay that menu and its sentence under the dimming, out of reach, as the whole menu bar is.
-*Rejected:* unknown
+*Rejected:* the step of a discovery waiting for the next discovery, as before — a discovery whose band stands on the screen is the occurrence the player is looking at, and the next may come late or never; the window of the first skills never coming back, or coming back only at the first standing of the tab „Umiejętności”, which comes once in a game; the window of the first bracket standing at once over the open menu „Konto”, or closing the menu, or coming back only at an editing opened after the click — the dimming would lay the menu and its sentence out of reach, and a bracket that stands open would wait for a next editing it does not need.
 
 ### D-529 — What stays in the player's reach while a step or a window of the tutorial stands?
 
@@ -14809,7 +14809,7 @@ The character's name enters a text of the tutorial (D-482) only in the nominativ
 - **Origin:** none
 
 *Rationale:* A name the player types would have to be declined by the game, and a wrong form reads as an error, as D-329 rejects „Wejdź z {imię} →” for the card „Wyślij na wyprawę”; for the same reason the text holds no word whose form follows the sex of the character or of the player.
-*Rejected:* unknown
+*Rejected:* the name in the case a sentence asks for, „dla Ali”, „Ala będzie sama” — the game would have to decline a name the player types, and a wrong form reads as an error; a text with forms of the sex of the player, „czekają na ciebie, zielone już rozwiązałeś”, „żebyś mógł” — the game does not know the sex of the player or the character, so the text is worded without them.
 
 ## Withdrawn identifiers
 
