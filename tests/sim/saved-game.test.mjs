@@ -2487,7 +2487,7 @@ test("a map run that goes on comes back paused, at its game minute, pace and car
 // later one.
 // invariant: save-version
 test("a map run begun paused for the tutorial comes back with its mark, and one begun running without it", () => {
-  // decision: D-519 "The first map run the player starts in a game begins at its first game minute in the same pause as after „Pauza” and passes no game minute until the player clicks „Wznów”"
+  // decision: D-519 "A map run that the player's start began in the pause of the first paragraph carries a mark of it, which the saved game keeps"
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   const first = FIRST_RUN.game;
   assert.deepEqual(

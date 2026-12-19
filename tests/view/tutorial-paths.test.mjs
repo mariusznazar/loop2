@@ -386,6 +386,7 @@ test("steps of the first map run left in the middle by a reload stand again from
 // no tutorial at all; and a map run begun running taken for a first one, though a reload brings it
 // back paused at its first minute as well.
 test("a first map run left by a reload under its window, still paused at its first minute, gets the window and then the steps from step 1", async () => {
+  // decision: D-519 "After a reload of the page, the window and the steps of the first map run (D-482) stand on a map run that goes on only while it carries that mark, so a map run that comes back paused from the saved game (D-212) without it gets neither."
   const underWindow = reloaded(
     withShown(playerRun(idle()), "headquartersSteps"),
   );
@@ -410,6 +411,7 @@ test("a first map run left by a reload under its window, still paused at its fir
 // that a reload takes for the first map run and puts the window and the steps on.
 test("a later map run paused at once after the hints were brought back and left by a reload gets no window and no steps", async () => {
   // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts"
+  // decision: D-519 "After a reload of the page, the window and the steps of the first map run (D-482) stand on a map run that goes on only while it carries that mark"
   const shown = withShown(
     idle(),
     "headquartersSteps",
