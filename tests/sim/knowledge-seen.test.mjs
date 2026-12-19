@@ -63,28 +63,36 @@ test("an entering that finds no list grown hands back the very state it was give
   assert.equal(enterKnowledge(seen), seen);
 });
 
-test("an entering that finds one list grown sets every count to the length of its list and changes nothing it was given", () => {
-  // decision: D-531 "At each entering of the screen Wiedza the browser view passes that entering to a function of the simulation, which sets each count to the number of things of its kind and leaves the game state as it was where no kind has grown since, so that such an entering sends no save (D-207)."
-  const before = knowing(newGame(), { items: ["stick", "berry"] });
-  const state = frozen(structuredClone(before));
-  const entered = enterKnowledge(state);
-  assert.notEqual(entered, state);
-  assert.deepEqual(entered.knowledgeSeen, {
-    trees: 0,
-    actions: 1,
-    conditions: 1,
-    items: 2,
-    creatures: 0,
+/** A list of the Understanding that grew by one thing beyond the counts of a new game, for each kind. */
+const GROWN = {
+  trees: ["smallItemGathering", "tending"],
+  actions: ["explore", "gather"],
+  conditions: ["always", "chilled"],
+  items: ["stick", "berry"],
+  creatures: ["wolf"],
+};
+
+for (const [kind, list] of Object.entries(GROWN))
+  test(`an entering that finds only the list of ${kind} grown sets every count to the length of its list and changes nothing it was given`, () => {
+    // decision: D-531 "At each entering of the screen Wiedza the browser view passes that entering to a function of the simulation, which sets each count to the number of things of its kind and leaves the game state as it was where no kind has grown since, so that such an entering sends no save (D-207)."
+    const before = knowing(newGame(), { [kind]: list });
+    const state = frozen(structuredClone(before));
+    const entered = enterKnowledge(state);
+    assert.notEqual(entered, state);
+    assert.deepEqual(entered.knowledgeSeen, {
+      trees: 0,
+      actions: 1,
+      conditions: 1,
+      items: 0,
+      creatures: 0,
+      [kind]: list.length,
+    });
+    assert.deepEqual(state, before);
+    assert.deepEqual(
+      { ...entered, knowledgeSeen: null },
+      { ...before, knowledgeSeen: null },
+    );
   });
-  assert.deepEqual(state, before);
-  assert.deepEqual(
-    { ...entered, knowledgeSeen: null },
-    {
-      ...before,
-      knowledgeSeen: null,
-    },
-  );
-});
 
 test("an entering sets the counts of all five lists at once, and a second entering hands the state back", () => {
   // decision: D-531 "At each entering of the screen Wiedza the browser view passes that entering to a function of the simulation, which sets each count to the number of things of its kind and leaves the game state as it was where no kind has grown since, so that such an entering sends no save (D-207)."
