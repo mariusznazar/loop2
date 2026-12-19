@@ -58,6 +58,17 @@ function fakeAddress(hash) {
   return address;
 }
 
+/**
+ * The game with the steps of the first visits of Siedziba and Postać counted as shown (D-482): the cases here are
+ * about the focus of the screens, and a step standing over them would take the focus itself.
+ */
+function heldAsShown(state) {
+  return {
+    ...state,
+    hints: { ...state.hints, shown: ["headquartersSteps", "characterSteps"] },
+  };
+}
+
 /** The game of a team with one character, built in the page as a reload at `hash` builds it. */
 async function viewAt(hash) {
   const { createGameView } =
@@ -66,7 +77,7 @@ async function viewAt(hash) {
   const view = await inAct(() =>
     createGameView({
       client: { saveGame: () => new Promise(() => undefined) },
-      state: createCharacter(newGame(), "Ala").state,
+      state: heldAsShown(createCharacter(newGame(), "Ala").state),
       revision: 1,
       address,
       entry: "address",

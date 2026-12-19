@@ -1936,8 +1936,26 @@ const OLDER_VERSION = SAVED_GAME_VERSION - 1;
 const SAVED_MS = CLOCK_MS - 60_000;
 /** A new game with Ala in its team. */
 const newWithCharacter = () => createCharacter(newGame(), "Ala").state;
-/** The same game with Skraj lasu solved, which opens Las. */
-const withCharacter = () => withEdgeSolved(newWithCharacter());
+/**
+ * The same game with Skraj lasu solved, which opens Las, and the hints of the tutorial that stand at a first visit of
+ * Siedziba, Postać and Mapy and at the first skills counted as shown (D-482): the cases here are about the screens,
+ * and a step or a window standing over them would take their focus, hold them out of reach and add a save.
+ */
+const withCharacter = () => {
+  const state = withEdgeSolved(newWithCharacter());
+  return {
+    ...state,
+    hints: {
+      ...state.hints,
+      shown: [
+        "headquartersSteps",
+        "characterSteps",
+        "mapsSteps",
+        "skillsWindow",
+      ],
+    },
+  };
+};
 /** A game whose map run passes: Ala sent to the forest at the real date 0, unpaused. */
 const passing = () =>
   send(withCharacter(), { mapId: "forest", characterId: 1 }, 0).state;
@@ -4782,14 +4800,11 @@ test("„← {name}” in the header of a map run that goes on opens the charact
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character"
   // decision: D-283 "Leaving the screen of a manual map run pauses it as „Pauza” does"
   // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”"
-  const sent = send(
+  const game = send(
     eatingPoint(),
     { mapId: "forest", characterId: 1, programId: 1 },
     0,
   ).state;
-  // The window of the first skills would stand at this first entry to Postać with the tab „Umiejętności” (D-523) and
-  // hold the screen out of reach, so the game holds it as shown already.
-  const game = { ...sent, hints: { ...sent.hints, shown: ["skillsWindow"] } };
   await withStillClock(async () => {
     await onPage(async ({ root }) => {
       const held = heldClient();
