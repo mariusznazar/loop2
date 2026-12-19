@@ -60,7 +60,9 @@ async function withGame(body) {
 }
 
 const button = (root, text) =>
-  [...root.querySelectorAll("button")].find((each) => each.textContent === text);
+  [...root.querySelectorAll("button")].find(
+    (each) => each.textContent === text,
+  );
 
 test("the menu „Konto” tells the game that stands when it opens and when it closes, by the button and by Escape", async () => {
   // decision: D-528 "Brought back, the window of the first skills (D-523) stands at the next entry to the screen Postać on which the tab „Umiejętności” stands, and the window of the first bracket (D-524) at the next editing of a program rule or of a rule group in which a bracket stands: at once where such an editing is open when the hints are brought back, and, while the menu „Konto” with the button that brings them back still stands open (D-285), once the player closes it, where the editing with a bracket is still open."
