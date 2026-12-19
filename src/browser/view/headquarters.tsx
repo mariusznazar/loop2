@@ -15,7 +15,9 @@
  * among it, stays through a change of tab. The screen
  * sends nobody: a character is sent from the page of a map on the screen Mapy, which the bar's „Mapy” and
  * „Wybierz mapę →” on the card of a character in the camp open (D-53, D-330). It reads the manual map
- * run, whose character is not in the camp and whose minute its card shows.
+ * run, whose character is not in the camp and whose minute its card shows. For the steps of the first visit (D-482)
+ * the screen marks, with the attributes of the layer of the tutorial, the content of the tab „Drużyna”, the button of
+ * the tab „Skrzynka” and „Wybierz mapę →” on the card of the first character at the camp.
  *
  * The page holds the screen behind one boundary, `createHeadquarters` (D-36), as it holds the
  * screen Postać: an element of its own for the page to place, a first render that is synchronous,
@@ -32,7 +34,7 @@
  * the content of a tab, over the screen or in it, closes at a change of tab and at a leaving: a content
  * hands the boundary its way to close with `useClosesWithTab` (`tab-closers.ts`).
  */
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
@@ -59,7 +61,9 @@ import {
   useClosesWithTab,
   type TabClosers,
 } from "./tab-closers.js";
+import { firstPick } from "./send-lines.js";
 import { resurrectionPlaque } from "./team-lines.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 // The closers of the boundary stand in `tab-closers.ts`, so that the contents of the tabs take them from
 // there; the screen gives them on, as it always has, to those that import them from it.
@@ -305,6 +309,15 @@ function HeadquartersView({
 
   const chest = state.team.chest;
   const characters = state.team.characters;
+  // The step „Skrzynka” of the first visit lights up the button of that tab, which the shared bar of tabs draws, so
+  // the mark is put on it after each drawing (D-482).
+  useLayoutEffect(() => {
+    const buttons =
+      body.current?.querySelectorAll<HTMLElement>(".tabs > button");
+    buttons?.[1]?.setAttribute(TUTORIAL_MARKS.element, "headquartersChestTab");
+  });
+  // The card that carries the mark of „Wybierz mapę →” is the first of a character that takes a pick (D-482).
+  const pickCard = firstPick(state);
   const tabs: Tab<TabKey>[] = [
     {
       key: "team",
@@ -338,6 +351,7 @@ function HeadquartersView({
             <section
               className="headquarters-section headquarters-team card card-stack"
               hidden={tab !== "team"}
+              {...{ [TUTORIAL_MARKS.element]: "headquartersTeam" }}
             >
               {characters.length === 0 ? (
                 <p className="headquarters-empty">
@@ -352,6 +366,7 @@ function HeadquartersView({
                     key={character.id}
                     character={character}
                     state={state}
+                    pickMark={character.id === pickCard}
                     onStop={controls.stop}
                     onTake={controls.takePractice}
                   />
