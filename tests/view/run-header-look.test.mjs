@@ -371,17 +371,26 @@ test("in the phone layout „⋯” stands at the right edge of the row, and the
   });
 });
 
-// Catches the open menu „⋯” drawn under a hint of the tutorial, which the walk saw: the hints stand at
-// z-index 1 and 2 in the column, so the container of „⋯” stands over both.
-test("in the phone layout the container of „⋯” stands over the layers of the hints of the tutorial", async () => {
+// Catches the open menu „⋯” of the header drawn under the phone tabs of the map run: the tabs stand at
+// z-index 1 in the phone layout, and the menu drops down over them from the header, so the container of
+// „⋯” has to stand in a layer above the tabs.
+test("in the phone layout the container of „⋯” stands over the phone tabs of the map run, at z-index 3 over their 1", async () => {
   await withPage(async ({ document }) => {
     const container = await draw(document, sent(), true);
-    const layer = Number(
+    const tabs = document.createElement("div");
+    tabs.className = "run-phone-tabs";
+    const tabsLayer = Number(declared(tabs, "z-index", PHONE));
+    assert.equal(
+      tabsLayer,
+      1,
+      "precondition: the phone tabs stand at z-index 1",
+    );
+    const menuLayer = Number(
       declared(container.querySelector(".more-menu"), "z-index", PHONE),
     );
     assert.ok(
-      layer > 2,
-      `the layer ${layer} is over the hints' layers 1 and 2`,
+      menuLayer > tabsLayer,
+      `the container of „⋯” at ${menuLayer} stands over the tabs at ${tabsLayer}`,
     );
   });
 });

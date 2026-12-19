@@ -9,11 +9,14 @@ import {
   restart,
   send,
   setPace,
+  setPaused,
   setProgram,
   settleCompletion,
   settleDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { markHintShown } from "../../dist/browser/sim/hints.js";
+import { sendPlayer } from "../../dist/browser/sim/tutorial.js";
 import {
   createProgram,
   deleteProgram,
@@ -2188,6 +2191,18 @@ function inShapeOf22(document) {
   return copy;
 }
 
+/**
+ * A copy of `document` raised to the current version 23, its game as `inShapeOf22` leaves it, but for its
+ * manual map run, which holds the mark of a map run begun paused for the tutorial, unset (D-206, D-482,
+ * D-519).
+ */
+function inShapeOf23(document) {
+  const copy = inShapeOf22(document);
+  copy.version = 23;
+  if (copy.game.run) copy.game.run.pausedForTutorial = false;
+  return copy;
+}
+
 /** A list of conditions joined with „wszystkie”, and one joined with „którykolwiek” (D-491). */
 const allOf = (...parts) => ({ connective: "all", parts });
 const anyOf = (...parts) => ({ connective: "any", parts });
@@ -2251,7 +2266,7 @@ function joinedProgram(program, bracketed = 2) {
 }
 
 /**
- * The document of version 21, the one before the current version 22: version 20 with the conditions of its programs,
+ * The document of version 21, the one before version 22: version 20 with the conditions of its programs,
  * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
  * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
  * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has
@@ -2270,18 +2285,55 @@ const DOCUMENT_V21 = (() => {
   return document;
 })();
 
-/** The document of the current version 22: `DOCUMENT_V21` with its count of judging resets under its name. */
-const DOCUMENT = inShapeOf22(DOCUMENT_V21);
+/**
+ * The document of version 22, the one before the current version 23: `DOCUMENT_V21` with its count of
+ * judging resets under its name, and the hints of version 18 in its game.
+ */
+const DOCUMENT_V22 = inShapeOf22(DOCUMENT_V21);
+
+/**
+ * The document of the current version 23: `DOCUMENT_V21` raised to version 23, its game holding two
+ * hints of the tutorial, shown, by the identifiers of the data (D-482), and brought back, and its map
+ * run, at game minute 212, not marked as begun paused for the tutorial (D-519). The mark set stands in
+ * `FIRST_RUN` below, which only a map run in the pause of its first game minute holds.
+ */
+const DOCUMENT = (() => {
+  const document = inShapeOf23(DOCUMENT_V21);
+  document.game.hints = {
+    shown: ["headquartersSteps", "pickAnimation"],
+    restored: true,
+  };
+  return document;
+})();
 
 /** The document of `HEADQUARTERS_V20` as version 21, Ala having completed Las, where her earning loop goes. */
 const HEADQUARTERS_V21 = inShapeOf21(HEADQUARTERS_V20);
 
-/** `HEADQUARTERS_V21` as the current version 22. */
-const HEADQUARTERS = inShapeOf22(HEADQUARTERS_V21);
+/** `HEADQUARTERS_V21` as the current version 23. */
+const HEADQUARTERS = inShapeOf23(HEADQUARTERS_V21);
+
+/** A new game with the character „Ala” and Las open to her, no hint shown. */
+const newAlaGame = () =>
+  createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+
+const START_MS = 1_760_000_000_000;
+
+/** The start of Ala's map run on Las that the player makes. */
+const startOnForest = (state) =>
+  sendPlayer(state, { mapId: "forest", characterId: 1 }, START_MS).state;
+
+/** The document the game saves of `state`, stamped with its save time as every save is (D-248). */
+const saveOf = (state) => savedGame(withSaveTime(state, START_MS));
+
+/**
+ * The document the game saves of the first map run of a new game, begun by the player's start at its
+ * first game minute in the pause of „Pauza”, and marked as begun paused for the tutorial (D-519).
+ */
+const FIRST_RUN = saveOf(startOnForest(newAlaGame()));
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  // decision: D-482 "A hint that has been shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character"
+  // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const { copy } = DOCUMENT.game.run;
   for (const program of [copy.program, copy.base])
@@ -2314,12 +2366,16 @@ test("the server's save of the current version loads into the game it holds, its
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const save = {
-    version: 22,
+    version: SAVED_GAME_VERSION,
     revision: 3,
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 22 is the current version since the raise, so 21, 20, 19 and 14 are other ones.
+  // D-206: 23 is the current version since the raise, so 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 22 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 21 }), {
     ok: false,
     reason: "version",
@@ -2424,6 +2480,60 @@ test("a map run that goes on comes back paused, at its game minute, pace and car
   assert.equal(loaded.state.pace, 8);
   assert.equal(loaded.state.realMsCarry, 437.5);
   assert.deepEqual(loaded.state, { ...going.game, paused: true });
+});
+
+// Catches a load that drops the mark of a map run begun paused for the tutorial, or sets it on a map run
+// the player started running, so that a reload takes a later map run for the first or the first for a
+// later one.
+// invariant: save-version
+test("a map run begun paused for the tutorial comes back with its mark, and one begun running without it", () => {
+  // decision: D-519 "A map run that the player's start began in the pause of the first paragraph carries a mark of it, which the saved game keeps"
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
+  const first = FIRST_RUN.game;
+  assert.deepEqual(
+    [first.run.pausedForTutorial, first.run.minute, first.paused],
+    [true, 0, true],
+    "precondition: the first map run waits in the pause of its first minute, marked",
+  );
+  assert.deepEqual(loadSavedGame(structuredClone(FIRST_RUN)), {
+    ok: true,
+    state: first,
+  });
+  const later = saveOf(
+    startOnForest(markHintShown(newAlaGame(), "firstRunWindow")),
+  );
+  assert.equal(
+    later.game.run.pausedForTutorial,
+    false,
+    "precondition: a later map run begins running, unmarked",
+  );
+  // A later map run paused at its first game minute holds no mark: the pause is the player's.
+  const pausedAtOnce = saveOf(setPaused(later.game, true).state);
+  assert.deepEqual(loadSavedGame(structuredClone(pausedAtOnce)), {
+    ok: true,
+    state: pausedAtOnce.game,
+  });
+});
+
+// Catches a load that takes a mark of the pause for the tutorial on a map run the player has resumed:
+// such a document, which no game writes, would bring the window and the steps back on that map run.
+// invariant: save-version
+test("a map run marked as begun paused for the tutorial while the game is not paused is refused whole as shape", () => {
+  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
+  assertRefused(
+    "a mark on a map run at its first minute that is not paused",
+    changed((document) => (document.game.paused = false), FIRST_RUN),
+    "shape",
+  );
+  const resumedAndPaused = changed((document) => {
+    document.game.paused = false;
+    document.game.run.pausedForTutorial = false;
+  }, FIRST_RUN);
+  assert.deepEqual(
+    loadSavedGame(resumedAndPaused),
+    { ok: true, state: { ...resumedAndPaused.game, paused: true } },
+    "the same map run unmarked loads, paused as D-212 gives",
+  );
 });
 
 test("a map run that ended comes back as it ended", () => {
@@ -2584,8 +2694,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 21 is the current version since the raise, so 20 and 0 stand in for another one.
-  for (const version of [0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, -1]) {
+  // D-206: 23 is the current version since the raise, so 22 and the earlier ones stand in for another one.
+  for (const version of [
+    0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, -1,
+  ]) {
     assertRefused(
       `version ${version}`,
       { ...structuredClone(DOCUMENT), version },
@@ -2961,7 +3073,35 @@ test("the document of version 19 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 21 is the one before the current version 22, which names its count of judging
+// The document of version 22 is the one before the current version 23, which the hints of the tutorial
+// raise: the load refuses it as another version before it reads any of its game (D-206).
+// invariant: save-version
+test("the document of version 22 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V22.version, 22);
+  assertRefused(
+    "the document of version 22",
+    structuredClone(DOCUMENT_V22),
+    "version",
+  );
+  assertRefused(
+    "the document of version 22 with no manual map run",
+    { ...structuredClone(HEADQUARTERS), version: 22 },
+    "version",
+  );
+  assertRefused(
+    "the document of version 22 with the hints of the current version",
+    { ...structuredClone(DOCUMENT), version: 22 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 22 held under the current version",
+    { ...structuredClone(DOCUMENT_V22), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// The document of version 21 is the one before version 22, which names its count of judging
 // resets `judgingResets`; the load refuses it as another version before it reads any of its game (D-206, D-463).
 // invariant: save-version
 test("the document of version 21 is refused as version, whatever its game holds", () => {
@@ -2998,8 +3138,9 @@ test("the document of version 20 is refused as version, whatever its game holds"
   );
   // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
   // the game of version 20 takes the current version's shape as it stands, its count of judging resets
-  // under its name of version 22; only its number refuses it.
-  const renamed = inShapeOf22(DOCUMENT_V20);
+  // under its name and the hints of the current version; only its number refuses it.
+  const renamed = inShapeOf23(DOCUMENT_V20);
+  renamed.game.hints = structuredClone(DOCUMENT.game.hints);
   assert.deepEqual(loadSavedGame(structuredClone(renamed)), {
     ok: true,
     state: renamed.game,
@@ -5018,21 +5159,23 @@ const NOT_HINTS = {
   "with an own __proto__ beside the two keys": (hints) =>
     defineProto(hints, []),
   "with the shown list of none": (hints) => (hints.shown = null),
-  "with the shown list as one identifier": (hints) => (hints.shown = "streak"),
+  "with the shown list as one identifier": (hints) =>
+    (hints.shown = "headquartersSteps"),
   "with the shown list as an object": (hints) =>
-    (hints.shown = { streak: true }),
-  "with a hint the data lack": (hints) => (hints.shown = ["streak", "weather"]),
+    (hints.shown = { headquartersSteps: true }),
+  "with a hint the data lack": (hints) =>
+    (hints.shown = ["headquartersSteps", "weather"]),
   "with the key every object inherits as a hint": (hints) =>
     (hints.shown = ["toString"]),
   "with __proto__ as a hint": (hints) => (hints.shown = ["__proto__"]),
-  "with a hint in other letter case": (hints) => (hints.shown = ["Streak"]),
+  "with a hint in other letter case": (hints) => (hints.shown = ["Campfire"]),
   "with a hint as a number": (hints) => (hints.shown = [1]),
   "with a hint of none": (hints) => (hints.shown = [null]),
   "with a hint twice": (hints) =>
-    (hints.shown = ["streak", "whoGoes", "streak"]),
-  "with a hole in the shown list": (hints) => (hints.shown[3] = "chill"),
+    (hints.shown = ["headquartersSteps", "pickAnimation", "headquartersSteps"]),
+  "with a hole in the shown list": (hints) => (hints.shown[3] = "campfire"),
   "with a key added to the shown list": (hints) =>
-    (hints.shown.extra = "chill"),
+    (hints.shown.extra = "campfire"),
   "with the mark of their restoring as text": (hints) =>
     (hints.restored = "true"),
   "with the mark of their restoring as a number": (hints) =>
@@ -5049,6 +5192,27 @@ Object.assign(CRAFTED, {
 
 for (const [what, change] of Object.entries(NOT_HINTS))
   CRAFTED[`hints ${what}`] = (document) => change(document.game.hints);
+
+Object.assign(CRAFTED, {
+  // The mark of a map run begun paused for the tutorial (D-519): a truth value on the manual map run
+  // alone, set only while that map run stands in the pause of its first game minute; the document's map
+  // run is paused at game minute 212.
+  "the map run without the mark of its pause for the tutorial": (document) =>
+    delete document.game.run.pausedForTutorial,
+  "the mark of the pause for the tutorial as text": (document) =>
+    (document.game.run.pausedForTutorial = "false"),
+  "the mark of the pause for the tutorial as a number": (document) =>
+    (document.game.run.pausedForTutorial = 1),
+  "the mark of the pause for the tutorial of none": (document) =>
+    (document.game.run.pausedForTutorial = null),
+  "the mark of the pause for the tutorial on a map run past its first game minute":
+    (document) => (document.game.run.pausedForTutorial = true),
+  "the mark of the pause for the tutorial on the map run of an earning loop": (
+    document,
+  ) => (document.game.loops[2].run.pausedForTutorial = false),
+  "the mark of the pause for the tutorial among the hints": (document) =>
+    (document.game.hints.pausedForTutorial = true),
+});
 
 /** The skill „Opatrywanie małych ran” of a character of a document: Ala's has practice 110, four points, one rank of „Mocniejszy zwój” and one of „Ucisk” bought. */
 const tendingOf = (character) => character.skills.tending;
@@ -6252,6 +6416,7 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.loops.2.run.character.gear.back",
     "game.team.characters.0.completedMaps.0",
     "game.run.characterCompletedMap",
+    "game.run.pausedForTutorial",
     "game.programs.1.program.groups.1.condition.connective",
     "game.programs.1.program.groups.1.condition.parts.1.parts.1.item",
     "game.run.copy.program.groups.0.condition.parts.1.parts.0.kind",
@@ -6261,7 +6426,7 @@ test("no value a document can hold, at any place of it, throws out of the load",
       reached.includes(place),
       `precondition: the sweep reaches ${place}`,
     );
-  for (const document of [DOCUMENT, HEADQUARTERS, changed(dead)]) {
+  for (const document of [DOCUMENT, HEADQUARTERS, changed(dead), FIRST_RUN]) {
     const places = placesIn(document);
     assert.ok(places.length > 50, "precondition: the sweep reaches the game");
     for (const path of places) {
@@ -6456,7 +6621,7 @@ test("a new game holds no earning loop, no stopped earning loop, no report and n
 
 // Catches a new game that counts a hint as shown, which its player would then never see.
 test("a new game holds no hint counted as shown and none brought back", () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once"
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
   assert.deepEqual(newGame().hints, { shown: [], restored: false });
 });
 

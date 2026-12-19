@@ -1,12 +1,12 @@
 /**
  * The head of the program panel (D-166, D-173, D-169): on the screen of a map run the list „Program:”
- * with the switch of the character, the list's actions, the question „Zapisać, odrzucić, wrócić?”
- * while it stands, the copy's section with its save buttons, the name field and the stack of the
- * hints of the column, over the editor; on the screen Programy the sentence about a waiting map run
+ * with the switch of the character, the list's actions, among them the button „▶ Jak {imię} wybiera” of
+ * the animation of the pick (D-518), the question „Zapisać, odrzucić, wrócić?” while it stands, the copy's section with its save buttons and the name field, over the editor; on the screen Programy the sentence about a waiting map run
  * and the name of the saved program shown. The components hold no state and ask for every change
  * through their props. Nothing runs when the module is imported.
  */
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
+import { HINTS, NAME_PLACE, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
   copyHasUnsavedChanges,
@@ -33,6 +33,10 @@ import {
 } from "./program-panel-parts.js";
 import { useRunScreenSnapshot } from "./run-screen-reading.js";
 import { useDescribed } from "./rule-editing.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The name of the copy's section for the tutorial: the element the step of the changed copy lights up while the line „Niezapisane zmiany.” stands (D-482). */
+const UNSAVED_BAR_MARK: HintElement = "unsavedBar";
 
 /** What the copy's position reads after the program's name while the copy has unsaved changes. */
 const UNSAVED_MARK = " — niezapisane zmiany";
@@ -103,6 +107,16 @@ function EndQuestionSlot({
   );
 }
 
+/**
+ * The text of the button of the animation of the pick, „▶ Jak {imię} wybiera”, from the data with the
+ * name of the character of the map run in the nominative (D-518, D-530). Pure.
+ */
+function pickButtonText(state: GameState): string {
+  const id = state.run?.character.id;
+  const name = state.team.characters.find((each) => each.id === id)?.name;
+  return HINTS.pickAnimation.playButton.replaceAll(NAME_PLACE, name ?? "");
+}
+
 type RunHeadProps = {
   state: GameState;
   /** The list's position of what the panel shows: „copy” or a saved program's number. */
@@ -114,8 +128,8 @@ type RunHeadProps = {
   /** The editing of a rule or of a group stands in place of the list: the copy's section does not stand (D-171). */
   editingStands: boolean;
   endQuestion: EndQuestionSource | null;
-  /** The stack of the hints of the column of the program, drawn right under the copy's section. */
-  hintStack: ReactNode;
+  /** Asks for the animation of the pick (D-518); left out, the header draws no button for it. */
+  playPick?: (() => void) | undefined;
   naming: Naming | null;
   refusal: ProgramNameRefusal | null;
   actions: PanelActions;
@@ -135,9 +149,8 @@ type RunHeadProps = {
 /**
  * The head of the screen of a map run: the list „Program:” with the switch of the character, the
  * list's actions, the question of „Zakończ” while it stands, the copy's section with its save buttons
- * (not while the editing of a rule stands in place of the list), the name field where one is open, and
- * under them the stack of the hints of the column, over the editor. A component of its own, so that ProgramPanelView stays under
- * the threshold of a function; it holds no state, and it asks for every change through its props.
+ * (not while the editing of a rule stands in place of the list) and the name field where one is open, over the
+ * editor. A component of its own, so that ProgramPanelView stays under the threshold of a function; it holds no state, and it asks for every change through its props.
  */
 export function RunHead({
   state,
@@ -147,7 +160,7 @@ export function RunHead({
   unsaved,
   editingStands,
   endQuestion,
-  hintStack,
+  playPick,
   naming,
   refusal,
   actions,
@@ -226,12 +239,22 @@ export function RunHead({
           </>
         )}
         <DescriptionsSwitch descriptions={descriptions} />
+        {copyShown && !editingStands && playPick !== undefined ? (
+          <ReactButton
+            text={pickButtonText(state)}
+            variant="small"
+            onClick={playPick}
+          />
+        ) : null}
       </div>
       {endQuestion === null ? null : (
         <EndQuestionSlot state={state} source={endQuestion} />
       )}
       {copyShown && run && !editingStands ? (
-        <div className="copy-section">
+        <div
+          className="copy-section"
+          {...(unsaved ? { [TUTORIAL_MARKS.element]: UNSAVED_BAR_MARK } : {})}
+        >
           <h2 className="copy-heading">{copyProgramName(state)}</h2>
           {unsaved ? <p className="copy-line">Niezapisane zmiany.</p> : null}
           <div className="copy-save">
@@ -301,8 +324,6 @@ export function RunHead({
           />
         </div>
       )}
-      {/* After the name field, not before it: a frame of a hint lies over what follows the stack, and the field stays in reach (D-482). */}
-      {hintStack}
     </>
   );
 }

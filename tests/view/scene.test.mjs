@@ -360,7 +360,7 @@ function filterOf(element) {
 test("the greys: the whole scene at the player's pause, the mage after a death, the extinguished fire; every other stop in colour", async () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
   // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   await withPage(async (page) => {
     const PAUSE = "grayscale(1) brightness(0.5)";
@@ -704,7 +704,7 @@ test("a walk cut by an action that leads nowhere stops the mage where it has rea
 // the mage's sheets, the fire's or the mage's walk, at the player's pause, a discovery, a death or a
 // completion; and a scene going on whose animations stand.
 test("every stop holds every animation of the scene where it is, and a scene going on runs them", async () => {
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   await withPage(async (page) => {
     const animated = (scene) => [
@@ -1201,7 +1201,7 @@ test("no effect without exactly one end of a gathering in a reading that has a p
 test("an effect whose turn comes at a stop is dropped, and one running stands still with the scene at a stop", async () => {
   // decision: D-367 "Any other reading starts none"
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   await withPage(async (page) => {
     const atDiscovery = await reading(page, GATHER_STICK, {
       before: 0,
@@ -1804,7 +1804,7 @@ test("the fire's element stays the same when its flame turns small", async () =>
 // D-322. Catches a pause that leaves the tint or the frost out of its grey: they lie in the
 // scene, so the pause's filter on the scene greys them with the rest.
 test("the pause greys the tint and the frost with the whole scene, because they lie inside it", async () => {
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   await withPage(async (page) => {
     const scene = await drawn(
       page,
@@ -2626,7 +2626,7 @@ test("the wolf runs in from the right edge at the reading whose events carry the
 // pause and after it, and only the end of the run's animation ends it.
 test("a pause and a resumption within the 300 ms of the wolf's run in keep the run, and only the end of its animation ends it", async () => {
   // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   await withPage(async (page) => {
     const { draw, scene } = await mounted(
       page,
@@ -2655,7 +2655,7 @@ test("a pause and a resumption within the 300 ms of the wolf's run in keep the r
 // scuffle that moves at a stop.
 test("at the stop at a discovery the wolf stands beside the mage with no run in, and every stop holds its frames and the cloud's", async () => {
   // decision: D-322 "At the stop at a discovery that the first attack makes"
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   await withPage(async (page) => {
     const stopped = {
       ...inCombat(),

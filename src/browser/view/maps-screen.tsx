@@ -21,7 +21,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { HINTS, type HintId } from "../sim/data/hints.js";
 import type { JudgingIds, JudgingRecord } from "../sim/judging-record.js";
 import { rowProgram } from "../sim/programs.js";
 import type {
@@ -31,9 +30,6 @@ import type {
   MapId,
   ProgramId,
 } from "../sim/types.js";
-import { focusClearOfHints, ReactHints } from "./controls/react-hint.js";
-import { useStandingHints } from "./hint-reading.js";
-import type { HintTracker, StandingHint } from "./hint-tracker.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";
@@ -82,18 +78,7 @@ export type MapsScreenControls = {
    * back (D-439); the page counts the time first and remembers the judging's record (D-409, D-440, D-441).
    */
   judge(characterId: CharacterId, mapId: MapId, programId: ProgramId): Judging;
-  /**
-   * The tracker of the hints of the tutorial, as far as the screen asks it: which hints stand, and
-   * which stood and were closed (D-482). A screen given none draws no hint.
-   */
-  hints?: MapsScreenHints;
 };
-
-/** What the screen asks of the tracker of the hints. */
-export type MapsScreenHints = Pick<
-  HintTracker,
-  "subscribe" | "standing" | "stood" | "closed"
->;
 
 export type MapsScreenOptions = {
   controls: MapsScreenControls;
@@ -110,30 +95,6 @@ export type MapsScreen = {
   /** Unmounts the screen and takes it out of the page. */
   dispose(): void;
 };
-
-/**
- * Hint 1 of the tutorial (D-482), drawn at the list „Program” of the picked character in the card
- * „Wyślij na wyprawę” when the page of an open map is on show; nothing without a tracker. Its place
- * takes no height, and the frame lies over the top of the list, „Wejdzie: …” and the warning of a
- * clipped plan, so the tiles, the heading of the card and „Wejdź jako {imię} →” stay uncovered (the
- * frame is the shared control of styleguide rule "States of shared controls").
- */
-function WhoHint({
-  tracker,
-  hints,
-}: {
-  tracker: MapsScreenHints | undefined;
-  hints: readonly StandingHint[];
-}) {
-  if (tracker === undefined) return null;
-  return (
-    <ReactHints
-      hints={hints.map(({ id }) => ({ id, text: HINTS[id].text }))}
-      onClose={(id) => tracker.closed(id as HintId)}
-      onShown={(id) => tracker.stood(id as HintId)}
-    />
-  );
-}
 
 /** Whether two triples of a character, a program and a map are the same one; a missing one is no triple. */
 function sameIds(first: JudgingIds | null, second: JudgingIds | null): boolean {
@@ -214,7 +175,7 @@ function useJudging(
       return;
     }
     const element = (asked === "judge" ? judgeButton : loopButton).current;
-    if (element !== null && !element.disabled) focusClearOfHints(element);
+    if (element !== null && !element.disabled) element.focus();
   });
 
   /** The first click of a button: the page judges after the browser has painted the waiting button. */
@@ -385,15 +346,9 @@ function MapsView({
           ? null
           : (tiles.current.get(picked)?.querySelector("button") ?? null);
       const target = tile ?? cardHeading.current;
-      if (target !== null) focusClearOfHints(target);
+      if (target !== null) target.focus();
     },
   );
-  // The page of an open map is the fact the moment of hint 1 begins with (D-482). The screen reads
-  // the hints of its own place alone, so that no other hint draws it while one of its acts runs.
-  const whoHints = useStandingHints(controls.hints, {
-    mapCard: open !== null,
-    places: ["whoGoesProgram"],
-  });
   if (open === null)
     return (
       <div className="screen maps-screen card-stack">
@@ -426,7 +381,7 @@ function MapsView({
               mapId={open}
               picked={picked}
               readRecord={(ids) => props.readRecord(ids)}
-              hint={<WhoHint tracker={controls.hints} hints={whoHints} />}
+              hint={null}
               headingRef={cardHeading}
               onPickCharacter={setPick}
               onPickProgram={(characterId, programId) =>

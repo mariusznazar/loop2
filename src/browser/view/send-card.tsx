@@ -10,7 +10,9 @@
  * character takes a pick the card holds no list and no line of a character, and the main button stands
  * inactive as „Wejdź →”; a team with no character has the sentence of D-329 in place of the tiles. In the
  * computer layout the stylesheet holds the card in the window and bounds it by the window's height, its
- * result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s.
+ * result scrolling in its area (D-504); the bar of the phone is `maps-phone-bar.tsx`'s. The card carries the mark
+ * the third step of the tutorial lights up, and the row of the main button the mark of a zone that step keeps
+ * clear (D-482).
  *
  * The card knows nothing of what the pick is made of, nor of what the judging has made: the screen keeps
  * them and passes them in, with the words and the roles that `send-lines.ts` and `judging-lines.ts` give
@@ -52,6 +54,7 @@ import {
   tileLine,
 } from "./send-lines.js";
 import { programPositions } from "./team-lines.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import {
   emptyLoopMark,
   entersLine,
@@ -348,7 +351,10 @@ export function SendCard(props: SendCardProps) {
       : characters.find((listed) => listed.id === picked);
   const empty = emptyTeamSentence(state);
   return (
-    <section className="card send-card">
+    <section
+      className="card send-card"
+      {...{ [TUTORIAL_MARKS.element]: "mapSendCard" }}
+    >
       <h3
         className="send-card-heading section-heading"
         tabIndex={-1}
@@ -376,7 +382,7 @@ export function SendCard(props: SendCardProps) {
       {character === undefined ? null : (
         <PickedLines props={props} character={character} />
       )}
-      <div className="send-card-enter">
+      <div className="send-card-enter" {...{ [TUTORIAL_MARKS.clear]: "" }}>
         <ReactButton
           kind="main"
           variant="large"

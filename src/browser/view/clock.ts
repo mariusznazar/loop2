@@ -1,11 +1,11 @@
 import {
   passRealTime,
-  send,
   settleCompletion,
   settleDeath,
   type GameResult,
 } from "../sim/game.js";
 import { catchUp, passLoops, startLoop } from "../sim/loop.js";
+import { sendPlayer } from "../sim/tutorial.js";
 import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
 
 /** Access to the one game state the app holds; `apply` replaces it with a simulation result. */
@@ -29,8 +29,10 @@ export type Clock = {
    */
   moment(): number;
   /**
-   * Sends a character, passing the real date of the reading it makes first to the simulation as
-   * the send's real time; the program number, where given, goes to the simulation's send with it.
+   * Sends a character as the player's „Wejdź” does, passing the real date of the reading it makes
+   * first to the simulation as the send's real time; the program number, where given, goes to the
+   * simulation's send with it. The first map run of a game, and the first after the hints are brought
+   * back, begins paused at its first game minute, every other begins running (D-519).
    */
   send(ids: {
     mapId: MapId;
@@ -113,7 +115,7 @@ export function startClock(
     send(ids) {
       if (!running) return;
       flush();
-      store.apply(send(store.get(), ids, moment));
+      store.apply(sendPlayer(store.get(), ids, moment));
     },
     startLoop(ids) {
       if (!running) return;

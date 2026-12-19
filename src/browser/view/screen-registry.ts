@@ -2,7 +2,8 @@
  * The registry of the game's screens, outside React (D-280, D-281, D-283): a table with one entry
  * for each screen of the game view, through which the view shows a screen, draws the screens after a
  * result of the simulation and after a reading of the clock, picks the element that gets the
- * keyboard's focus and cleans up. A new screen is one more entry of the table; no function of the
+ * keyboard's focus, tells of each screen shown and whether it is an entry, which the tracker of the
+ * hints of the tutorial takes its visits from, and cleans up. A new screen is one more entry of the table; no function of the
  * view names it. The registry knows no screen but Przejście, whose way back the page is told of
  * (`ScreenPlace`): an entry tells it which kinds of `Screen` it holds, whether its instance lives
  * always or only while the player is on it, and how to build it. Nothing here runs when the module
@@ -88,6 +89,15 @@ export type ScreenRegistryOptions = {
   state(): GameState;
   /** The page is told where the player is, at the first screen and at each change. */
   onPlace(place: ScreenPlace): void;
+  /**
+   * Where given, told of each screen shown, at the first and at each change, with whether the change
+   * is an entry to a screen: the first screen, a screen of another entry and, of a `while-shown` entry,
+   * a screen of another key, as the address of one character after another's; a move between two
+   * screens of one entry and key, as from the catalogue of Mapy to the page of a map, is none
+   * (styleguide, "A screen is entered by a change of its address"). It is told before the instances
+   * are built, so it hears of an entry before anything the entered screen does at its build.
+   */
+  onMove?(screen: Screen, entering: boolean): void;
 };
 
 export type ScreenRegistry = {
@@ -167,6 +177,8 @@ export function createScreenRegistry(
 
   let current: Screen = options.first;
   entryOf(current);
+  /** Whether a screen has been shown: until then the next show is an entry. */
+  let shownOnce = false;
   /** The place the page was last told. */
   let told: ScreenPlace | null = null;
   let disposed = false;
@@ -256,7 +268,14 @@ export function createScreenRegistry(
     const hash = screenAddress(next);
     if (how === "go") address.go(hash);
     else if (how === "replace") address.replace(hash);
+    const entering =
+      !shownOnce ||
+      currentEntry !== nextEntry ||
+      (nextEntry.lives === "while-shown" &&
+        nextEntry.key(next) !== nextEntry.key(current));
+    shownOnce = true;
     current = next;
+    options.onMove?.(next, entering);
     for (const entry of entries) {
       if (entry.lives !== "while-shown") continue;
       const held = living.get(entry);

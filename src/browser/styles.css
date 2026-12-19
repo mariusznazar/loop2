@@ -244,7 +244,10 @@ header .failure-line {
   grid-template-columns: 1fr;
   gap: var(--space-xl);
   align-items: start;
-  /* The layers inside a screen, the frames of its hints among them, stay under the menu „Konto”. */
+  /*
+   * The layers inside a screen stay under the menu „Konto” and under what lies over the screen from the body
+   * of the page — the blocks over the screen and the step of the tutorial with its dimming.
+   */
   isolation: isolate;
 }
 
@@ -1309,10 +1312,10 @@ a.button {
 }
 
 /*
- * The „✕” of a block over the screen — a hint of the tutorial, the end-of-run window and the other
- * blocks (D-44, D-482, D-370): a sign alone with no frame and no side padding, which is at least as
- * wide as it is high, `--control-height` in the computer layout and `--touch-target-min` in the phone
- * layout (the block `@media (width < 1280px)` below), so a pointer meets it where the sign is drawn.
+ * The „✕” of a block over the screen — the end-of-run window and the other blocks (D-44, D-370): a sign
+ * alone with no frame and no side padding, which is at least as wide as it is high, `--control-height` in
+ * the computer layout and `--touch-target-min` in the phone layout (the block `@media (width < 1280px)`
+ * below), so a pointer meets it where the sign is drawn.
  */
 .button.close {
   border-width: 0;
@@ -2039,59 +2042,221 @@ a.button {
 }
 
 /*
- * The frame of a hint of the tutorial (D-482; its accent frame D-40 and D-499, its shared control D-44; styleguide rule "Hints of the tutorial"): the stack of
- * the hints stands in one place that takes no height, so the hints move nothing under them. Each hint is a
- * block on `panel` laid over the screen as a layer, with its frame in `accent`, its corners of `--radius-block`,
- * its text in `text` and its „✕” at the right end of its first line, and no shadow outside a step that dims the
- * screen; it is as wide as the area it lies in. The frame stands `--space-2xs` inside the edges of the block, so
- * `panel` lies on both its sides and it keeps its contrast also where the block lies over the picture of the
- * scene (D-42); it takes no
- * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
- * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
- * menu bar or its menu „Konto”.
+ * The step of the tutorial (D-501, D-482; its block over the screen D-40 and D-499, its buttons D-274 and
+ * D-275), the React control of `react-tutorial-step.tsx`, which draws its two parts into the body of the page,
+ * outside every screen and its layers, so it moves nothing. The layers over the page from the body: the blocks
+ * over the screen at z-index 2 (over-screen.css), and over them the step at z-index 3, its hole first and its
+ * frame over it; the row of warnings under the menu bar stands over the step while one stands (D-529), and so does
+ * the open menu „Konto” (D-528).
+ *
+ * The hole stands on the rectangle of the element the step lights up, in the coordinates of the window, with
+ * the corners of a control, as the mockup lights its element (`samouczek.html`, `.spot`): the element stays
+ * lit, and the hole's shadow, reaching beyond every edge of the window, dims the rest of the page in
+ * `--tutorial-step-dim`, the menu bar with it (D-529). A shadow takes no pointer, and neither does the hole.
+ *
+ * The frame is a block on `panel` with its text in `text`, framed in `accent`, with the corners of
+ * `--radius-block` and the shadow of a step, the shadow the dimming leaves readable (D-40, D-42). It stands
+ * in the coordinates of the window, as the hole does, on every side of its element, so it never lengthens the
+ * page: a frame that lengthened it would move the end of the scroll, and with it its element and its own place,
+ * without end; the control places it anew at each scroll. Its width is the mockup's, 380 px, and no more than the
+ * window less 8 px at each side, a layout dimension, which D-43 leaves out; its padding is that of a window
+ * beside its anchor, 14 px and 16 px, which the mockup gives its step too (`.pop`). In it stand the small
+ * heading in `text-label` at the size of a label, the title in `text-strong` at the emphasis weight and at the
+ * size of a heading, the text, whose words of a role stand in that role at the emphasis weight, a word the
+ * mockup sets in bold in `text-strong` (`.pop b`, `.k-now`, `.k-next`, `.k-warn`), and the row of its buttons:
+ * the secondary action at the left, the plain button and the main button at the right, a row that wraps where
+ * the frame is too narrow for it. A name typed by the player breaks inside the frame. Each button holds the
+ * touch target of the phone layout by the rule of every `.button` there.
  */
-.hint-place {
-  height: 0;
-}
-
-.hint {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-s);
-  box-sizing: border-box;
-  min-width: 0;
-  padding: calc(var(--space-2xs) + var(--frame-width) + var(--space-m));
-  border-radius: var(--radius-block);
-  background: var(--panel);
-  color: var(--text);
-}
-
-.hint::before {
-  content: "";
-  position: absolute;
-  inset: var(--space-2xs);
-  border: var(--frame-width) solid var(--accent);
-  border-radius: calc(var(--radius-block) - var(--space-2xs));
+.tutorial-step-hole {
+  position: fixed;
+  z-index: 3;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 100vmax var(--tutorial-step-dim);
   pointer-events: none;
 }
 
-.hint-text {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
+.tutorial-step {
+  position: fixed;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 380px;
+  max-width: calc(100% - 2 * var(--space-s));
+  padding: var(--over-window-padding-block) var(--over-window-padding-inline);
+  border: var(--frame-width) solid;
+  border-color: var(--accent);
+  border-radius: var(--radius-block);
+  background-color: var(--panel);
+  color: var(--text);
+  box-shadow: var(--tutorial-step-shadow);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
+.tutorial-step-heading {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+.tutorial-step-title,
+.tutorial-window-title {
+  margin: var(--space-2xs) 0 var(--space-xs);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.tutorial-window-title {
+  font-size: var(--font-size-tutorial-window-title);
+}
+
+.tutorial-step-text {
+  margin: 0;
+}
+
+.tutorial-word {
+  font-weight: var(--font-weight-emphasis);
+}
+
+.tutorial-word.running {
+  color: var(--running);
+}
+
+.tutorial-word.positive {
+  color: var(--positive);
+}
+
+.tutorial-word.warning {
+  color: var(--warning);
+}
+
+.tutorial-word.strong {
+  color: var(--text-strong);
+}
+
+.tutorial-step-buttons,
+.tutorial-window-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+  margin-top: var(--space-m);
+}
+
+.tutorial-step-actions,
+.tutorial-window-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  margin-left: auto;
+}
+
 /*
- * The frame in the phone layout (D-396): the frame keeps the width of its area, the text breaks inside it,
- * and „✕” holds the touch target's minimum; the rule of every `.button` above gives the minimum already, and
- * this block names the frame's own button as well.
+ * The window of the tutorial (D-501, D-482, D-529; its block over the screen D-40 and D-499, its picture D-272),
+ * the React control of `react-tutorial-window.tsx`: a dimming layer over the whole window page, drawn into the
+ * body of the page as the step's hole is, and the window on it, which the control places in the room the header
+ * leaves below it, so the frame never lies on the menu bar or the row of warnings. The dimming takes no pointer,
+ * so the wheel and a finger still reach the page and its strips (D-529).
+ *
+ * The frame is a block on `panel` framed in `accent`, with the corners and the shadow of the tutorial's window
+ * (`--radius-end-window`, `--shadow-end-window`, the mockup's `.modal`), 520 px wide and no wider than the window
+ * less the step's distance at each side; where it is taller than its room, it scrolls inside. Its picture stands at
+ * the top, across the whole frame, its heading is in `accent` at the size of a label, in capitals with the letters
+ * spaced, and its title at the mockup's 22 px (`.modal .k`, `.modal h2`); the weight and the role of the title, the
+ * text and the buttons are those of the step, and the points stand numbered, as the mockup's `.modal ol`.
  */
-@media (width < 1280px) {
-  .hint .button {
-    min-width: var(--touch-target-min);
-    min-height: var(--touch-target-min);
+.tutorial-window-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  background-color: var(--tutorial-window-dim);
+  pointer-events: none;
+}
+
+.tutorial-window {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: 520px;
+  max-width: calc(100% - 2 * var(--space-s));
+  overflow-y: auto;
+  padding: var(--over-window-padding-block) var(--over-window-padding-inline);
+  border: var(--frame-width) solid;
+  border-color: var(--accent);
+  border-radius: var(--radius-end-window);
+  background-color: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-end-window);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tutorial-window-picture {
+  margin: calc(-1 * var(--over-window-padding-block))
+    calc(-1 * var(--over-window-padding-inline)) var(--space-m);
+  overflow: hidden;
+  border-radius: var(--radius-end-window) var(--radius-end-window) 0 0;
+}
+
+.tutorial-window-heading {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: var(--tutorial-window-heading-letter-spacing);
+}
+
+.tutorial-window-points {
+  margin: var(--space-s) 0 0;
+  padding-inline-start: var(--space-l);
+}
+
+.tutorial-window-points li + li {
+  margin-top: var(--space-2xs);
+}
+
+.tutorial-window-note {
+  margin-top: var(--space-m);
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+}
+
+.tutorial-window-drawing {
+  margin-top: var(--space-m);
+}
+
+/*
+ * The row of warnings under the menu bar while a step or a window stands (D-529): its text lies over the dimming, so a
+ * warning of a failed save stays readable; with no step it keeps its place in the flow and no layer.
+ */
+body:has(> .tutorial-step-hole) header .save-line,
+body:has(> .tutorial-step-hole) header .failure-line,
+body:has(> .tutorial-window-dim) header .save-line,
+body:has(> .tutorial-window-dim) header .failure-line {
+  position: relative;
+  z-index: 4;
+}
+
+/*
+ * The open menu „Konto” while a step stands: a step of a later moment stands while it is open (D-528) and leaves
+ * everything in reach (D-482), so the menu lies over the dimming and over the frame, which keeps off it as a zone,
+ * and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
+ */
+body:has(> .tutorial-step-hole) header .account-menu-block {
+  z-index: 4;
+}
+
+/*
+ * The scroll that brings the element of a step into the window (D-529) is smooth only where the
+ * system's setting asks for no less motion, the page and every frame in it, while a step stands.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.tutorial-step),
+  :root:has(.tutorial-step) * {
+    scroll-behavior: smooth;
   }
 }

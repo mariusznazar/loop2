@@ -487,7 +487,7 @@ function ConditionAdds({
 }
 
 /** The line beside the switch of a list, what its connective asks of the parts. */
-const CONNECTIVE_LINES = {
+export const CONNECTIVE_LINES = {
   all: "muszą być spełnione naraz",
   any: "wystarczy jeden",
 } as const satisfies Record<ConnectiveId, string>;
@@ -605,11 +605,20 @@ function RowMenu({
   );
 }
 
-/** The mark beside a condition: ✓ in `positive` where it holds now, ✗ in `text-label` where it does not (D-300). */
-function ConditionMark({ holds }: { holds: boolean }) {
+/**
+ * The mark beside a condition: ✓ in `positive` where it holds now, ✗ in `text-label` where it does not (D-300); the
+ * place that draws it, such as the drawing of frames in the window of the first bracket, gives its class.
+ */
+export function ConditionMark({
+  holds,
+  className = "condition-mark",
+}: {
+  holds: boolean;
+  className?: string;
+}) {
   return (
     <span
-      className={holds ? "condition-mark holds" : "condition-mark fails"}
+      className={holds ? `${className} holds` : `${className} fails`}
       role="img"
       aria-label={holds ? "spełniony teraz" : "niespełniony teraz"}
     >

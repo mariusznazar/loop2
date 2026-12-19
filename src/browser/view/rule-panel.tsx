@@ -3,9 +3,7 @@
  * D-289, D-290, D-293, D-296, D-299, D-300, D-302, D-306). The program panel draws it in place of the
  * list of rules (`program-panel.tsx`); the parts that frame it
  * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
- * sections, its bottom and its hint of the tutorial — are those of `rule-editing.tsx`. Where the page
- * gives it that hint (`hint`, D-482), the editing draws its frame right under the bar and tells it
- * each pick of an action. The panel
+ * sections and its bottom — are those of `rule-editing.tsx`. The panel
  * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
  * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
  * row — the first in the order the sentence reads, into brackets, when the editing opens, and the one
@@ -32,12 +30,14 @@
  */
 import {
   type RefObject,
+  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import type { MoveHint } from "./chronicle-entries.js";
+import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { ruleSigns } from "../sim/game.js";
 import type {
@@ -87,9 +87,11 @@ import {
   closeConfirmingTyped,
   editingCrumb,
   ruleAsSentence,
+  useBracketWindow,
   useDescribed,
-  type EditingHint,
 } from "./rule-editing.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -369,14 +371,39 @@ function usePendingFocus(
 
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
-    /** The hint of the tutorial the editing draws and tells its picks to; left out, none. */
-    hint?: EditingHint;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
      */
     descriptions?: DescriptionsSetting;
+    /**
+     * The tracker of the hints of the tutorial, which the editing tells the action the player picks (D-482):
+     * the step on the campfire stands at the row of the action at the pick of crafting, lighting or feeding the
+     * campfire. Left out, the editing tells nothing.
+     */
+    hints?: Pick<TutorialTracker, "report">;
   };
+
+/**
+ * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened on a rule that
+ * holds the action has picked none, and another rule, another group or a closed editing starts with none. It is told to the
+ * tracker of the hints while it holds, and taken back when the editing goes (D-482). Gives the call that records a pick.
+ */
+function usePickedAction(
+  openKey: string,
+  hints: Pick<TutorialTracker, "report"> | undefined,
+) {
+  const [picked, setPicked] = useState<{
+    key: string;
+    action: ActionId;
+  } | null>(null);
+  const action = picked?.key === openKey ? picked.action : null;
+  useEffect(() => {
+    hints?.report({ pickedAction: action });
+  }, [hints, action]);
+  useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
+  return (value: ActionId): void => setPicked({ key: openKey, action: value });
+}
 
 /** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
 export function RulePanelView({
@@ -386,8 +413,8 @@ export function RulePanelView({
   copy,
   onCommit,
   onClose,
-  hint,
   descriptions,
+  hints,
 }: RulePanelViewProps) {
   const groupIndex =
     open === null
@@ -412,6 +439,8 @@ export function RulePanelView({
   const crumbId = useId();
   const described = useDescribed(descriptions);
   const pendingFocus = usePendingFocus(own, opened);
+  const pickedAction = usePickedAction(opened.openKey, hints);
+  const bracketMark = useBracketWindow(condition, hints);
 
   if (open === null || group === undefined || condition === undefined)
     return null;
@@ -455,7 +484,7 @@ export function RulePanelView({
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
-    if (field === "action") hint?.picked(value);
+    if (field === "action") pickedAction(value as ActionId);
     const next = changedProgram(
       state,
       program,
@@ -526,6 +555,7 @@ export function RulePanelView({
       className="rule-panel"
       ref={own}
       aria-labelledby={crumbId}
+      {...bracketMark}
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         // A menu „⋯” that stands open closes itself on this Escape, and the editing stays (D-501).
@@ -539,7 +569,6 @@ export function RulePanelView({
         crumb={editingCrumb(groupIndex, group.name, index)}
         onBack={close}
       />
-      {hint?.frame}
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">{ruleAsSentence(rule)}</p>
       )}
@@ -565,13 +594,15 @@ export function RulePanelView({
       {action === null ? null : (
         <RuleEditingSection heading="Co robi">
           <div className="rule-panel-field">
-            <ActionRow
-              state={state}
-              action={action}
-              open={active === "action"}
-              described={described}
-              onToggle={openAction}
-            />
+            <div {...{ [TUTORIAL_MARKS.element]: "ruleActionPick" }}>
+              <ActionRow
+                state={state}
+                action={action}
+                open={active === "action"}
+                described={described}
+                onToggle={openAction}
+              />
+            </div>
             {active === "action" ? (
               <ActionPickView
                 {...edits}

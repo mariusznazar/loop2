@@ -148,28 +148,6 @@ test("the frame is a grid of three columns with the gaps of the frame between it
   });
 });
 
-// Catches the stack of hints under „Teraz”, which takes no height, taking a row or a gap of the grid
-// of the frame, so that „Potem” and everything under it would move down as a hint comes and goes.
-test("a stack of hints under Teraz stands in the row of Teraz at its bottom edge, so no row of the frame is its own", async () => {
-  await withPage(async ({ document }) => {
-    const place = createElement("div", { className: "hint-place" });
-    const { container } = await draw(document, exploring(), {
-      underNow: place,
-    });
-    const frame = container.querySelector(".now-frame");
-    const stack = frame.querySelector(".hint-place");
-    assert.notEqual(stack, null, "precondition: the stack stands in the frame");
-    const rows = [
-      container.querySelector(".scene-place"),
-      nowOf(container),
-      stack,
-      nextOf(container),
-    ].map((part) => declared(part, "grid-row"));
-    assert.deepEqual(rows, ["1", "2", "2", "3"]);
-    assert.equal(declared(stack, "align-self"), "end");
-  });
-});
-
 // Catches the card's padding narrowing the place of the scene in the phone layout: the place reaches
 // out over the padding of the card of a dense place by the same step, so that at a page area 360 px
 // wide the scene stands whole at 336 px while the two rows keep the padding.

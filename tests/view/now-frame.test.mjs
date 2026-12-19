@@ -191,7 +191,7 @@ test("while an action goes on Teraz draws a bar under the action and its minutes
 
 // Catches a bar under a wait, in the minutes of an attack or after the end, where D-334 gives none.
 test("Teraz draws no bar while the character waits, in the minutes of an attack and after a death", async () => {
-  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”, with no rule, no minutes and no bar."
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone, or „Walczy z” and the name of another creature, as D-147 gives, with no icon, no number of a rule, no minutes and no bar."
   // decision: D-334 "After the end of the map run it holds no bar either"
   await withPage(async ({ document }) => {

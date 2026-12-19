@@ -10,21 +10,16 @@
  * panel, and the panel reads the question from it as the screen reads the window (D-407); the panel
  * of Programy is given neither and never draws it. The panel holds the rule list, or, while a rule or a
  * rule group is open, the editing of it in place of the list (D-288), the open rule a state of the
- * panel; while the editing stands the copy's section and the hints of the column stand none. Where its
- * controls carry the tracker of the hints of the tutorial (D-482), the screen of a map run draws the
- * stack of the hints of the column of the program right under the copy's section, and tells the
- * tracker which stood and which the player closed; on either screen the editing holds the hint of its
- * second place (`rule-editing.tsx`), and an editing closed onto a row under a frame gives the focus to
- * the frame's „✕”. The panel asks the game for every
+ * panel; while the editing stands the copy's section stands none. The panel asks the game for every
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
- * panels. Nothing runs when the module is imported.
+ * panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
+ * first map run (D-482). Nothing runs when the module is imported.
  */
 import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { HINTS, type HintId } from "../sim/data/hints.js";
 import { ruleSigns, type GameEvent } from "../sim/game.js";
 import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
 import { mapRunEnded } from "../sim/run.js";
@@ -37,9 +32,6 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
-import { ReactHints } from "./controls/react-hint.js";
-import { useStandingHints } from "./hint-reading.js";
-import type { StandingHint } from "./hint-tracker.js";
 import { offeredItems } from "./program-editor.js";
 import { useOpenRule } from "./open-rule.js";
 import { ProgramsHead, RunHead } from "./program-head.js";
@@ -52,17 +44,14 @@ import {
 } from "./program-panel-parts.js";
 import { RuleListView } from "./rule-list.js";
 import { RulePanelView } from "./rule-panel.js";
-import {
-  endRunEditingHints,
-  useDescribed,
-  useEditingHint,
-  type EditingHintTracker,
-} from "./rule-editing.js";
+import { useDescribed } from "./rule-editing.js";
 import {
   useRunScreenSnapshot,
   type RunScreenReading,
 } from "./run-screen-reading.js";
 import { TripPlanView } from "./trip-plan.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+import type { TutorialTracker } from "./tutorial-tracker.js";
 
 /** What the panel's controls ask for; the game view turns each into a simulation call. */
 export type ProgramPanelControls = {
@@ -89,20 +78,17 @@ export type ProgramPanelControls = {
   /** „Przełącz postać na ten program”, called only for a saved program the copy does not belong to. */
   switchProgram(programId: ProgramId): void;
   /**
-   * The tracker of the hints of the tutorial, as far as the panel asks it: which hints stand, and
-   * which stood and were closed (D-482). A panel given none draws no hint.
-   */
-  readonly hints?: PanelHints;
-  /**
    * The setting of the switch „Objaśnienia” in the header of the program and of the descriptions in the
    * cells of its windows, one memory of the page for both panels (D-486). A panel given none draws no
    * switch and no description.
    */
   readonly descriptions?: DescriptionsSetting;
+  /**
+   * The tracker of the hints of the tutorial, which the editing of a rule tells the action the player picks
+   * (D-482). A panel given none tells nothing.
+   */
+  readonly hints?: Pick<TutorialTracker, "report">;
 };
-
-/** What the panel asks of the tracker of the hints. */
-type PanelHints = EditingHintTracker;
 
 /**
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
@@ -185,18 +171,10 @@ const NO_GROUPS: readonly GroupId[] = [];
 const NO_QUESTION: RunScreenReading = {
   subscribe: () => () => undefined,
   snapshot: (() => {
-    const none = { question: null, windowShown: false };
+    const none = { question: null, windowShown: false, pick: null };
     return () => none;
   })(),
 };
-
-/** The hints of the stack of the column of the program, in the order the stack shows them. */
-const COLUMN_ORDER: readonly HintId[] = [
-  "discovery",
-  "campfire",
-  "copyChange",
-  "ruleOrder",
-];
 
 /**
  * `shown`, with the saved program the copy of the map run belongs to given as the copy: the screen of
@@ -309,37 +287,6 @@ function savedShown(
     : { kind: "saved", programId: state.programs[0].id };
 }
 
-/** The hints of `standing`, those of the stack of the column of the program, in its order. Pure. */
-function columnHints(standing: readonly StandingHint[]): HintId[] {
-  return standing
-    .map(({ id }) => id)
-    .sort((a, b) => COLUMN_ORDER.indexOf(a) - COLUMN_ORDER.indexOf(b));
-}
-
-/**
- * The stack of the hints of the column of the program, with their words from the data; nothing without
- * a tracker. The stack stays drawn while it holds no hint, so that it can give the focus its place as
- * its last hint goes.
- */
-function ColumnHints({
-  tracker,
-  ids,
-}: {
-  tracker: PanelHints | undefined;
-  ids: readonly HintId[];
-}) {
-  if (tracker === undefined) return null;
-  return (
-    <ReactHints
-      hints={ids.map((id) => ({ id, text: HINTS[id].text }))}
-      onClose={(id) => tracker.closed(id as HintId)}
-      onShown={(id) => tracker.stood(id as HintId)}
-      // „+ reguła” puts the editing in place of the list in the act whose edit draws the stack.
-      countsNextFrame
-    />
-  );
-}
-
 type ProgramPanelViewProps = {
   mode: ProgramPanelMode;
   state: GameState;
@@ -348,10 +295,10 @@ type ProgramPanelViewProps = {
   folding: Folding;
   /** The source of the question of „Zakończ” in a panel of a map run; null where the panel draws none. */
   endQuestion?: EndQuestionSource | null;
-  /** The tracker of the hints of the tutorial; left out, the panel draws none. */
-  hints?: PanelHints;
   /** The setting of the switch „Objaśnienia” in its header and of its windows; left out, none (D-486). */
   descriptions?: DescriptionsSetting;
+  /** The tracker of the hints, which the editing of a rule tells its picks of an action; left out, none. */
+  hints?: ProgramPanelControls["hints"];
 };
 
 /**
@@ -367,11 +314,13 @@ export function ProgramPanelView({
   actions,
   folding,
   endQuestion = null,
-  hints,
   descriptions,
+  hints,
 }: ProgramPanelViewProps) {
   const key = shownValue(shown);
-  const { question } = useRunScreenSnapshot(endQuestion?.state ?? NO_QUESTION);
+  const { question, pick } = useRunScreenSnapshot(
+    endQuestion?.state ?? NO_QUESTION,
+  );
   const memory = useSyncExternalStore(folding.subscribe, folding.snapshot);
   const described = useDescribed(descriptions);
   const list = useRef<HTMLSelectElement>(null);
@@ -418,19 +367,8 @@ export function ProgramPanelView({
       list.current?.focus();
   }
 
-  const editingHint = useEditingHint(
-    hints,
-    mode === "run",
-    state,
-    followed !== null && followed.ruleId !== null,
-  );
-  const columnStanding = useStandingHints(hints, {
-    mapCard: false,
-    places: ["programColumn"],
-  });
-
-  // The editing stands in place of the list (D-288): the copy's section, the hints of the column and
-  // the list go while it stands, and come back with the list (D-171, D-517).
+  // The editing stands in place of the list (D-288): the copy's section and the list go while it
+  // stands, and the list comes back with it closed (D-171).
   const editingStands = followed !== null;
   const switchTo =
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
@@ -445,8 +383,8 @@ export function ProgramPanelView({
         copy={copyShown}
         onCommit={actions.edit}
         onClose={closeRule}
-        hint={editingHint}
         descriptions={descriptions}
+        hints={hints}
       />
     ) : null;
 
@@ -460,14 +398,7 @@ export function ProgramPanelView({
         unsaved={unsaved}
         editingStands={editingStands}
         endQuestion={endQuestion}
-        hintStack={
-          <ColumnHints
-            tracker={hints}
-            // The stack stands under the copy's heading, so a saved program shown has none, and none
-            // stands while the editing does.
-            ids={copyShown && !editingStands ? columnHints(columnStanding) : []}
-          />
-        }
+        playPick={endQuestion?.answers.playPick}
         naming={naming}
         refusal={refusal}
         actions={actions}
@@ -489,7 +420,13 @@ export function ProgramPanelView({
   return (
     <>
       {head}
-      <div className="program-editing" ref={editing}>
+      <div
+        className="program-editing"
+        ref={editing}
+        {...(mode === "run"
+          ? { [TUTORIAL_MARKS.element]: "runEmptyProgram" }
+          : {})}
+      >
         {mode === "programs" ? (
           <TripPlanView
             key={key}
@@ -506,6 +443,8 @@ export function ProgramPanelView({
             folded={folded}
             signs={copyShown ? ruleSigns(state) : null}
             legend={copyShown && described}
+            pick={copyShown ? pick : null}
+            copyOfRun={mode === "run" && copyShown}
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}
@@ -536,6 +475,9 @@ export function createProgramPanel(
   const element = document.createElement("section");
   // A dense place: a card on it or inside it takes the dense padding (styles.css).
   element.className = "program-panel dense-place";
+  // The program of the first map run is what its step lights up; the panel of Programy is no such program (D-482).
+  if (mode === "run")
+    element.setAttribute(TUTORIAL_MARKS.element, "runProgram");
   const root = createRoot(element);
   let state: GameState | null = null;
   let shown: ShownProgram = { kind: "saved", programId: 1 };
@@ -555,8 +497,8 @@ export function createProgramPanel(
           actions={actions}
           folding={folding}
           endQuestion={endQuestion}
-          hints={controls.hints}
           descriptions={controls.descriptions}
+          hints={controls.hints}
         />,
       );
     });
@@ -622,14 +564,6 @@ export function createProgramPanel(
           ? nextShown(shown, previous, next, events)
           : savedShown(next, shown);
       draw();
-      // A map run stopped or ended ends a hint begun in a window on its screen; either panel may
-      // be the one given the result that says so.
-      if (
-        controls.hints !== undefined &&
-        (events.some((event) => event.kind === "mapRunEnded") ||
-          (next.run !== null && mapRunEnded(next.run)))
-      )
-        endRunEditingHints(controls.hints);
     },
     showProgram(programId: ProgramId): void {
       const named: ShownProgram = { kind: "saved", programId };

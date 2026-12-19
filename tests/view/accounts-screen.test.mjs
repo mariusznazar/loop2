@@ -869,7 +869,7 @@ test("the login card is a card with its sentence about the game in the size of a
 // Catches the heading of a form left in the size of a panel's heading, drawn with the belt of a section,
 // and the secondary action changed in its look or its size by the new sizes.
 test("the heading of a form of the card is a title of 24 px with no belt, and the secondary actions keep their look", async () => {
-  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address."
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address."
   await withPage(async (page) => {
     const { declared } = await openLoginCard(page);
     const forgotten = [...page.root.querySelectorAll("button")].find(

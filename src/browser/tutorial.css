@@ -1,0 +1,134 @@
+/*
+ * The stylesheet of the tutorial (D-482): the picture at the top of a window that opens a new part of the game.
+ * The band's picture (`.camp`) comes from headquarters.css and the frames of its fire and of its characters from
+ * styles.css; this file adds only the amber layer over the picture, which reads its value from the design tokens
+ * of tokens.css by var(--…); and the drawing of the loop in the window of the first map run (`tutorial-loop.tsx`).
+ * The page links this file after styles.css.
+ */
+
+.tutorial-picture {
+  position: relative;
+  overflow: hidden;
+}
+
+.tutorial-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tutorial-picture-layer);
+  pointer-events: none;
+}
+
+/* The band's own space under it separates it from the heading of Siedziba; the window's picture is just the 96 px. */
+.tutorial-picture .camp {
+  margin-bottom: 0;
+}
+
+/* The loop of the pick in the window of the first map run: three boxes one under the other, an arrow between each pair. */
+.tutorial-loop {
+  padding: var(--space-m);
+  border-radius: var(--radius-block);
+  background-color: var(--highlight);
+  color: var(--text);
+}
+
+.tutorial-loop-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tutorial-loop-step {
+  display: flex;
+  flex-direction: column;
+}
+
+.tutorial-loop-step + .tutorial-loop-step::before {
+  content: "↓" / "";
+  align-self: center;
+  margin: var(--space-2xs) 0;
+  color: var(--accent);
+}
+
+.tutorial-loop-box {
+  padding: var(--space-s) var(--space-m);
+  border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-block);
+  background-color: var(--panel);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+/* The third box is the action, which runs: the colour of „Teraz”. */
+.tutorial-loop-step:last-child .tutorial-loop-box {
+  border-color: var(--running);
+}
+
+.tutorial-loop-again {
+  margin: var(--space-s) 0 0;
+  font-size: var(--font-size-label);
+  color: var(--text-label);
+  text-align: center;
+}
+
+.tutorial-loop-again::before {
+  content: "↑ " / "";
+  color: var(--accent);
+}
+
+/*
+ * The example of frames in the window of the first bracket (`tutorial-bracket.tsx`, D-524): the whole condition is a frame on
+ * `highlight` with its edge in `divider`, and a list in it, a bracket, a frame set in it on `bracket` with a dashed edge in
+ * `bracket-border`, as the editing of a rule draws a condition (`program-panel.css`). The window's picture slot gives the
+ * example the full width of the window; the padding stands in the example's own rule.
+ */
+.tutorial-bracket {
+  padding: var(--space-m) var(--space-l) 0;
+  color: var(--text);
+}
+
+.tutorial-bracket-frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-s);
+  background: var(--highlight);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-block);
+  color: var(--text);
+}
+
+.tutorial-bracket-inner {
+  background: var(--bracket);
+  border: var(--frame-width) dashed var(--bracket-border);
+}
+
+.tutorial-bracket-label {
+  margin: 0;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+.tutorial-bracket-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.tutorial-bracket-mark.holds {
+  color: var(--positive);
+}
+
+.tutorial-bracket-mark.fails {
+  color: var(--text-label);
+}
+
+.tutorial-bracket-sentence {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.tutorial-bracket-word {
+  font-size: var(--font-size-detail);
+  color: var(--text-label);
+}

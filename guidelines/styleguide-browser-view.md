@@ -256,15 +256,15 @@ współczynnika kontrastu z WCAG 2.2 (D-42):
 - `control-border` i `focus` mają co najmniej 3:1 na `page`, `panel`,
   `highlight`, `rule-winning` i `rule-running`, `focus` także na `bracket`,
   a `bracket-border` na `bracket`, `highlight` i `panel` (D-40, D-42);
-- ramka bloku, który leży nad ekranem, w `accent` — ramki podpowiedzi
-  samouczka, podniesionej kopii przeciąganej reguły, menu „Konto”, okna końca przejścia,
+- ramka bloku, który leży nad ekranem, w `accent` — kroku i okna samouczka, podniesionej kopii przeciąganej reguły, menu „Konto”, okna końca przejścia,
   okienka i arkusza szczegółów przedmiotu, objaśnienia plakietki wskrzeszeń,
   okna „Autorzy grafiki” i menu „⋯” — ma
   co najmniej 3:1 wobec kolorów, których dotyka (D-40, D-42): na `page`, `panel`
   i `highlight` daje to para `accent`, a wierszy na `rule-winning`
   i `rule-running` pod kopią przeciąganej reguły i `bracket` pod menu „⋯” wiersza
   warunku żadna para testu z `accent` nie wymienia, więc przy zmianie jednej
-  z tych wartości sprawdza je przegląd.
+  z tych wartości sprawdza je przegląd. Przyciemnienie pod krokiem i oknem samouczka
+  nie ma progu, póki stoją, a krok, okno i podświetlony element go mają (D-42).
   Okienko i arkusz szczegółów przedmiotu, objaśnienie plakietki, okno „Autorzy
   grafiki” i menu „⋯” nie rzucają cienia, a pod arkuszem na telefonie ekran nie jest
   przyciemniony: blok, którego samouczek nie przyciemnia, odcina się od ekranu
@@ -314,7 +314,7 @@ z jego testem.
 
 - **Decision:** D-38 · D-44 · D-507 · D-514 · D-509 · D-265 · D-173 · D-97 · D-222 · D-274 · D-275 · D-276 · D-279 · D-285 · D-288 · D-289 · D-291 · D-39 · D-40 · D-43 · D-47 · D-401 · D-402 · D-411 · D-323 · D-329 · D-439 · D-337 · D-450 · D-461 · D-482 · D-486 · D-42 · D-499 · D-500 · D-501 · D-296 · D-396 · D-217 · D-503 · D-505 · D-287 · D-130 · D-334 · D-516
 - **Invariant:** none
-- **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; „✕” ramki podpowiedzi pod kursorem dostaje tło `highlight`, a ramka się nie zmienia; główny przycisk pod kursorem zachowuje wypełnienie i podkreśla tekst.
+- **Good:** Pole liczby z błędnym wpisem pokazuje ramkę i komunikat pod polem w `warning`; główny przycisk formularza czekającego na serwer jest wyłączony i pokazuje „Logowanie…”, a przycisk „Wyślij ponownie” czekający na serwer — „Wysyłanie…”; przycisk „Oceń na 12 ziarnach” na czas liczenia oceny wyłączony i z napisem „Oceniam…”, choć na serwer nie czeka; zdanie po prośbie o odnośnik stoi pod formularzem w `text` z belką po lewej w kolorze tego zdania; kafelek pustego miejsca wyposażenia pokazuje bladą nazwę miejsca w `text-label`, a wybrany ma ramkę w `selected`; główny przycisk pod kursorem zachowuje wypełnienie i podkreśla tekst.
 - **Bad:** Lista wyboru bez pozycji, która na stronie wszystkich stanów nie ma ani próbki stanu pustego, ani powodu, że stan nie dotyczy; główny przycisk, który pod kursorem dostaje tło `highlight`.
 
 Wspólne kontrolki stoją w `src/browser/view/controls/`, a ekrany budują z nich
@@ -652,22 +652,18 @@ Kontrolki odstępujące od tej listy stanów:
   serwer. Powód odstępstwa: wspólny przycisk jest prostokątem 40 px bez własnego tła, a przycisk
   objaśnienia to pigułka o w pełni zaokrąglonych końcach ze stałym tłem. Cel dotyku w układzie
   telefonu trzyma jak każdy przycisk.
-- `src/browser/view/controls/react-hint.tsx`
-  — ramka podpowiedzi samouczka (D-44, D-482; reguła Hints of the tutorial) — wspólna kontrolka,
-  której samej się nie klika: jedyną kontrolką w niej jest „✕”, zwykły wspólny przycisk bez ramki
-  i bez bocznego odstępu, wysoki jak zwykły przycisk i co najmniej tak szeroki, jak wysoki.
-  Default, w spoczynku — tło `panel`, tekst
-  w `text`, ramka w `accent` (D-40), a poza krokiem samouczka, który przyciemnia ekran, bez
-  cienia, bo cień przyciemniłby tekst, który zostaje pod ręką, poniżej progu
-  D-42. Hover — „✕” pod kursorem dostaje tło `highlight`, jak każdy zwykły
-  przycisk, a ramka i tekst zostają bez zmiany. Visible focus — obwódka z reguły Visible focus na
-  „✕”; ramka fokusu nie bierze. Disabled nie dotyczy: „✕” nie jest wyłączany ani zabierany z zasięgu,
-  a sama ramka nie jest przyciskiem;
-  error nie dotyczy, bo ramka nie ma wpisu; empty nie dotyczy, bo ramka nie stoi bez tekstu i nie
-  ma listy; loading nie dotyczy, bo ramka nie czeka na serwer. W układzie telefonu ramka ma
-  szerokość swojego obszaru, tekst łamie się w niej, a „✕” trzyma cel dotyku `--touch-target-min`.
-  Powód odstępstwa: ramka nie jest przyciskiem ani polem, więc jej stany nie wynikają z postaci
-  żadnej z kontrolek wyżej.
+- `src/browser/view/controls/react-tutorial-step.tsx` i `src/browser/view/controls/react-tutorial-window.tsx`
+  — krok i okno samouczka (D-501, D-482; reguła Hints of the tutorial) — wspólne kontrolki,
+  których samych się nie klika: kontrolkami w nich są zwykłe wspólne przyciski, akcja
+  poboczna, zwykły i główny (D-274, D-275). Default, w spoczynku — tło `panel`, tekst
+  w `text`, ramka w `accent` (D-40) i cień kroku albo okna, bo ekran pod nimi jest
+  przyciemniony (D-42). Hover, visible focus i disabled to stany ich przycisków, według
+  reguł tych przycisków i reguły Visible focus; przycisk nie jest wyłączany ani zabierany
+  z zasięgu. Error nie dotyczy, bo kontrolka nie ma wpisu; empty nie dotyczy, bo nie stoi
+  bez tekstu i nie ma listy; loading nie dotyczy, bo nie czeka na serwer. W układzie
+  telefonu ramka nie jest szersza niż strona, tekst łamie się w niej, a przyciski trzymają
+  cel dotyku `--touch-target-min`. Powód odstępstwa: krok i okno nie są przyciskiem ani
+  polem, więc ich stany nie wynikają z postaci żadnej z kontrolek wyżej.
 
 Kontrolka, która odstępuje od listy stanów, stoi tu ze swoją ścieżką i powodem;
 reguła nie powtarza listy kontrolek, którą trzyma kod. Przegląd porównuje stany
@@ -797,10 +793,9 @@ zużycia i z napisem dłuższym niż wiersz przy 360 px, na `highlight` z ramką
 w `divider` (D-501, D-130), komórkę wyboru
 także z opisem pod nazwą (D-486), przycisk niszczący z ramką w `danger`
 w spoczynku, pod kursorem, przy fokusie i wyłączony, gdy czeka na serwer
-(D-44, D-402) — ramkę podpowiedzi samouczka (D-44, D-482) na `panel` z ramką
-w `accent` i z tekstem zmyślonym: w spoczynku, z „✕” pod kursorem i przy fokusie,
-a przy pozostałych stanach z powodem, dla którego nie dotyczą (reguła States of
-shared controls) — próbkę karty sekcji z nagłówkiem sekcji (`text-strong`,
+(D-44, D-402) — krok i okno samouczka (D-501, D-482) na `panel` z ramką
+w `accent` i z tekstem zmyślonym: w spoczynku, a przy pozostałych stanach
+z powodem, dla którego nie dotyczą (reguła States of shared controls) — próbkę karty sekcji z nagłówkiem sekcji (`text-strong`,
 rozmiar nagłówka sekcji, belka w `accent` po lewej) i z nagłówkiem grupy
 wewnątrz niej (`text-strong`, rozmiar treści, bez belki, licznik
 w `text-secondary`) — formularze
@@ -1169,7 +1164,7 @@ które rysuje makieta miejsca, w którym stoi:
 - przycisk ze znakiem, którego makiety nie rysują, bierze rozmiar narysowanego
   przycisku ze znakiem z tego samego rodzaju miejsca: w kolumnie programu,
   w edytorze na ekranie Programy, także „↑” i „↓” „Planu wyprawy” — kwadrat 32 × 32 px; w blokach nad ekranem — „✕” okna
-  końca przejścia i ramki podpowiedzi — wysokość zwykłego przycisku, bez ramki
+  końca przejścia — wysokość zwykłego przycisku, bez ramki
   i bez bocznego odstępu, a szerokość co najmniej równa tej wysokości (40 × 40 px
   w układzie komputera, 48 × 48 px w układzie telefonu), jak „✕” okienka szczegółów
   przedmiotu w makiecie Siedziby; strona wszystkich stanów pokazuje go w tym rozmiarze.
@@ -1250,7 +1245,7 @@ i nie bierze koloru tekstu obok (D-510). Nie są nią ramki edycji, warunku
 i nawiasu, z przerywaną krawędzią nawiasu w `bracket-border`: nie wyróżniają
 tekstu (D-288, D-40). Nie są nią też belka
 po lewej nagłówka sekcji ani ramka bloku, który leży nad ekranem, jak ramka
-podpowiedzi samouczka: obejmuje blok, a nie tekst w nim, i stoi w `accent`
+kroku i okna samouczka: obejmuje blok, a nie tekst w nim, i stoi w `accent`
 (D-499, D-40). Nie są nią też, na ekranie Mapy, ramka kółka mapy — w `positive`
 przy rozwiązanej, w `accent` przy tej, która czeka, w `divider` przy kłódce — i ramka
 karty „Wyślij na wyprawę” w `accent`: każda obejmuje kółko albo kartę, nie tekst obok
@@ -1495,7 +1490,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-517 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-300 · D-301 · D-302 · D-303 · D-304 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** Tło `highlight` pod kursorem na wierszu reguły, która wygrywa; „Usuń warunek” w wierszu warunku obok jego zdania.
@@ -1521,12 +1516,17 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-517 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
-- **Good:** Podpowiedź w ramce `accent` ze wspólnej kontrolki.
-- **Bad:** Ekran z własną ramką podpowiedzi.
+- **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
+- **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu albo na wierszu ostrzeżeń pod nim; krok, przez który strona przewija się w bok.
 
-Wzorcem jest kod `src/browser/view/controls/react-hint.tsx` i `src/browser/view/hint-moments.ts`.
+Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `src/browser/sim/first-rule.ts` i `src/browser/sim/pick-reading.ts`.
+
+Reguły, których nie mówi decyzja ani reguła ogólna:
+
+- Ramka kroku i okno nie leżą na pasku menu ani na wierszu ostrzeżeń pod nim i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
 ### The screen Siedziba
 
@@ -1604,7 +1604,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** W „Co daje” rozwiązane mapy pierwsze w grupie.
 - **Bad:** Kółko nieznalezione przygaszone przezroczystością; „niedźwiedź: 24 z 120”.
 
-Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; karta w `src/browser/view/send-card.tsx`; podpowiedź 1 z `src/browser/view/controls/react-hint.tsx`.
+Plik: `src/browser/view/maps-screen.tsx` z `src/browser/maps-screen.css` — obszary, kolumny strony mapy; karta w `src/browser/view/send-card.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1638,7 +1638,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Po „Puść w pętlę” albo „Puść mimo to” fokus dostaje kafelek postaci, na którą przeszedł wybór, a bez takiej nagłówek „Wyślij na wyprawę”, który poza tym nie stoi w kolejności klawiatury. Powód: reguła Focus does not fall to the page.
 - „Wróć do niego i je zakończ, żeby wysłać postać.” pod nieaktywnym „Wejdź jako {imię} →” jest odnośnikiem w `text-secondary`, jak reszta zdania. Powód: odnośnik to część zdania (D-287).
 - Pasek telefonu stoi za kartą i przykleja się do dołu okna (`position: sticky`), a na końcu strony spoczywa o krok odstępu pod kartą. Powód: koniec strony da się przewinąć spod paska, także wyższego.
-- Pasek telefonu leży nad ekranem i jego warstwami, ramkami podpowiedzi też. Powód: stoi stale (D-329), więc nic nie zasłania „Wejdź →”.
+- Pasek telefonu leży nad ekranem i jego warstwami; krok go omija jako strefę wolną (D-329). Powód: stoi stale, więc nic nie zasłania „Wejdź →”.
 - Pasek telefonu sięga krawędzi okna przez boczny odstęp, z odstępami makiety z tokenów; imię w `text-strong`, pod nim program w `text-secondary` drobnym, „Wejdź →” w wysokości zwykłego przycisku. Powód: większy jest tylko samotny przycisk karty (reguła Main button, secondary action and tab).
 - Przytrzymanie karty w oknie, zanik pasa, „jeszcze {n} →” i pasek telefonu sprawdza agent w przeglądarce, nie test. Powód: jsdom nie stosuje układu.
 
@@ -1649,7 +1649,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Good:** Edytor po prawej listy programów, w telefonie pod nią.
 - **Bad:** Kopia przejścia w edytorze na ekranie Programy.
 
-Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` — lista; panel `src/browser/view/program-panel.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`, podpowiedź `src/browser/view/controls/react-hint.tsx`.
+Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` — lista; panel `src/browser/view/program-panel.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 
@@ -1671,7 +1671,7 @@ Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 - **Good:** Plakietka nad głową maga nad odcieniem, w swoich kolorach.
 - **Bad:** Szron pod odcieniem.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ruch sceny, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene.tsx`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`, podpowiedź `src/browser/view/controls/react-hint.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ruch sceny, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene.tsx`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 

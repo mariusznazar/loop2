@@ -522,6 +522,13 @@ export type GameMapRun = MapRun & {
    */
   characterCompletedMap: boolean;
   /**
+   * Whether the player's start began this map run paused for the tutorial (D-519) and it still stands
+   * in that pause, at its first game minute: set by `sendPlayer`, dropped by „Wznów” and by the first
+   * game minute passed. A load brings every map run that goes on back paused (D-212), so after a reload
+   * the mark alone tells the first map run from a later one the player paused at once.
+   */
+  pausedForTutorial: boolean;
+  /**
    * How the run's death was settled; null until `settleDeath` settles it, and null on a run with no
    * death. A settlement held is what keeps a death from being settled twice.
    */

@@ -513,7 +513,7 @@ test("a running map run is going", () => {
 });
 
 test("the player's pause stops the scene, which is then greyed", () => {
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   const state = {
     ...doing({ kind: "explore" }),
     paused: true,
@@ -524,7 +524,7 @@ test("the player's pause stops the scene, which is then greyed", () => {
 
 test("a loaded map run comes back paused, so it stands as at a pause", () => {
   // decision: D-212 "A manual map run of a loaded saved game state that goes on comes back at the game minute of the save, paused"
-  // decision: D-322 "While the player's pause holds a map run, the scene is greyed"
+  // decision: D-322 "While the player's pause holds a map run"
   const running = sent();
   assert.equal(
     running.paused,

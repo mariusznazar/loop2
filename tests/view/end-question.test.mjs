@@ -207,7 +207,17 @@ const twoPrograms = () =>
   createProgram(createCharacter(withEdgeSolved(newGame()), "Ala").state).state;
 /** Ala's map run of the forest under program 1, going on, the copy the program as it stands. */
 const going = () => send(twoPrograms(), SENT, 0).state;
-const paused = () => setPaused(going(), true).state;
+/**
+ * The map run of `going`, paused at its first game minute. A map run paused there that the game does not hold the
+ * window and steps of the first map run as shown for stands under that window (D-519), so the game holds them.
+ */
+const paused = () => {
+  const state = setPaused(going(), true).state;
+  return {
+    ...state,
+    hints: { ...state.hints, shown: ["firstRunWindow", "firstRunSteps"] },
+  };
+};
 /** The copy's group renamed „Zmieniony”: a change of the copy alone, so the copy holds unsaved changes. */
 const renamed = (state) => {
   const program = structuredClone(state.run.copy.program);
@@ -863,11 +873,7 @@ test("the question stands under the band of a discovery and directly above the h
     await press(headerButton(root, "Zakończ"));
     const place = placeOf(root);
     assert.deepEqual(place.area, ["discovery-band", "run-program-place"]);
-    // The stack of the hints of the copy takes no height; where it stands is the hint cases'.
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     const question = questionOf(root);
     const heading = byClass(place.panelElement, "copy-heading")[0];
     assert.equal(heading.textContent, "Program");
@@ -883,10 +889,7 @@ test("the question stands under the band of a discovery and directly above the h
     const place = placeOf(root);
     // No band once the map run has ended: the window of the end names the discovery (D-122).
     assert.deepEqual(place.area, ["run-program-place"]);
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     assert.equal(byClass(runScreenOf(root), "discovery-band").length, 0);
     await inAct(() => view.dispose());
   });
@@ -895,10 +898,7 @@ test("the question stands under the band of a discovery and directly above the h
     await press(headerButton(root, "Zakończ"));
     const place = placeOf(root);
     assert.deepEqual(place.area, ["run-program-place"]);
-    assert.deepEqual(
-      place.panel.filter((name) => name !== "hint-place"),
-      order,
-    );
+    assert.deepEqual(place.panel, order);
     await inAct(() => view.dispose());
   });
 });

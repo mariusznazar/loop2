@@ -24,6 +24,7 @@ import {
   PART_SEPARATOR,
   nowProgress,
   nowRows,
+  waitsInPause,
   type NextRow,
   type NowRow,
 } from "./now-lines.js";
@@ -138,32 +139,33 @@ function RuleRow({
 }
 
 /**
- * „Teraz” and then „Potem” as two sibling rows, with `underNow` right under „Teraz”, for the world
- * area to place under the scene. They draw nothing while the state holds no map run.
+ * „Teraz” and then „Potem” as two sibling rows, for the world area to place under the scene. They draw
+ * nothing while the state holds no map run.
  */
 export function NowRows({
   state,
   onShowRule,
-  underNow,
 }: {
   state: GameState;
   /** Called with the number of the rule a row names, when the player clicks the row or presses Enter or Space on it. */
   onShowRule: (ruleId: RuleId) => void;
-  /** What stands between the two rows. */
-  underNow?: ReactNode;
 }) {
   const run = state.run;
   const lines = nowAndNext(state);
   if (run === null || lines === null) return null;
   const program = run.copy.program;
-  const rows = nowRows(lines, program);
-  const progress = nowProgress(lines.now, state.realMsCarry);
+  const inPause = waitsInPause(state, lines);
+  const rows = nowRows(lines, program, inPause);
+  // In the pause of the first game minute the row names no rule and holds no bar (D-334).
+  const progress = inPause ? null : nowProgress(lines.now, state.realMsCarry);
   return (
     <>
       <RuleRow
         className="now-row"
         program={program}
-        ruleId={lines.now.kind === "action" ? lines.now.ruleId : null}
+        ruleId={
+          !inPause && lines.now.kind === "action" ? lines.now.ruleId : null
+        }
         onShowRule={onShowRule}
       >
         <span className="now-label">{NOW_LABEL}</span>
@@ -172,7 +174,6 @@ export function NowRows({
           <ActionBar key={run.current?.startMinute} progress={progress} />
         )}
       </RuleRow>
-      {underNow}
       <RuleRow
         className="next-row"
         program={program}

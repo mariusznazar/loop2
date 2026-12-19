@@ -304,7 +304,7 @@ test("after a death or a completion no plaque „teraz” stands, though the bar
 
 // Catches a plaque drawn for a rule of a wait, where no rule is picked and „Teraz” and „Potem” name none.
 test("a wait names no rule, so no plaque stands", async () => {
-  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”, with no rule, no minutes and no bar"
+  // decision: D-334 "While the character waits the row reads „Czeka — żadna reguła nie pasuje”"
   await withPage(async (page) => {
     const game = await wired(page, sentWith(group(1, ALWAYS, [BLOCKED])));
     assert.ok(rowOf(game.root, 10), "precondition: the rule is drawn");

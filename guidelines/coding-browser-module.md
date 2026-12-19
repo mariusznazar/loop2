@@ -29,7 +29,6 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/clock.ts`                        | copy        | —        |
 | `src/browser/view/combat-line.ts`                  | copy        | —        |
 | `src/browser/view/controls/react-button.tsx`       | copy        | —        |
-| `src/browser/view/controls/react-hint.tsx`         | copy        | —        |
 | `src/browser/view/controls/react-number-field.tsx` | copy        | —        |
 | `src/browser/view/controls/react-pick-cell.tsx`    | copy        | —        |
 | `src/browser/view/controls/react-select-list.tsx`  | copy        | —        |
@@ -50,9 +49,6 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/header-rows.tsx`                 | copy        | —        |
 | `src/browser/view/headquarters-entry.ts`           | do not copy | —        |
 | `src/browser/view/headquarters.tsx`                | copy        | —        |
-| `src/browser/view/hint-moments.ts`                 | copy        | —        |
-| `src/browser/view/hint-reading.ts`                 | copy        | —        |
-| `src/browser/view/hint-tracker.ts`                 | copy        | —        |
 | `src/browser/view/knowledge-entry.ts`              | copy        | —        |
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |
 | `src/browser/view/knowledge-screen.tsx`            | copy        | —        |
@@ -363,7 +359,7 @@ miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
 kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
 `ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell`,
-`ReactHints`, `ReactJoinedSwitch`, `ReactMoreMenu` i `ReactItemBadge`. `ReactSwitch` to przełącznik ustawienia (D-501): przycisk z
+`ReactTutorialStep`, `ReactTutorialWindow`, `ReactJoinedSwitch`, `ReactMoreMenu` i `ReactItemBadge`. `ReactTutorialStep` i `ReactTutorialWindow` to krok samouczka, który podświetla element na przyciemnionym ekranie i stoi obok niego, i okno samouczka pośrodku ekranu (D-501, D-482); teksty, miejsca i chwile stoją w danych gry, a zasięg i klawisze trzyma `tutorial-reach.ts` (D-529). `ReactSwitch` to przełącznik ustawienia (D-501): przycisk z
 `aria-pressed`, którego tor wypełnia się kolorem `accent`, gdy ustawienie
 jest włączone. `ReactTabBar` to pasek zakładek, który przewija się w bok, gdy
 zakładek jest więcej, niż mieści się w ramce (D-276). `ReactJoinedSwitch` to przełącznik złączonych przycisków `pace`, jak tempo po „Pauza”: grupa nazwana dla czytelnika ekranu, w której wybrany jest przycisk wartości w mocy; ekran podaje opcje i wartość, a kliknięcie pyta go o wartość przycisku (D-501). `ReactMoreMenu` to przycisk „⋯” z menu akcji i wierszy tekstu: otwiera je kliknięcie i klawiatura, zamykają Escape, kliknięcie poza nim, drugie kliknięcie „⋯” i wybór akcji, a fokus wraca jak w menu „Konto” (D-285), chyba że akcja z `takesFocus` bierze go sama; `shut` trzyma menu zamknięte (D-501). `ReactItemBadge` to plakietka przedmiotu: ikona z `assets/icons` jako maska i tekst obok, bez przycisku i bez stopu klawiatury (D-501). Opis zakładki to `description` w `counter` przycisku `tab`: tekst w `text-secondary` pod nazwą, czytany osobno po liczniku (D-276). Wyłączony przycisk traci

@@ -1936,8 +1936,29 @@ const OLDER_VERSION = SAVED_GAME_VERSION - 1;
 const SAVED_MS = CLOCK_MS - 60_000;
 /** A new game with Ala in its team. */
 const newWithCharacter = () => createCharacter(newGame(), "Ala").state;
-/** The same game with Skraj lasu solved, which opens Las. */
-const withCharacter = () => withEdgeSolved(newWithCharacter());
+/**
+ * The same game with Skraj lasu solved, which opens Las, and the hints of the tutorial that stand at a first visit of
+ * Siedziba, Postać and Mapy, at the first skills and at the first map run counted as shown (D-482): the cases here are
+ * about the screens, and a step or a window standing over them would take their focus, hold them out of reach and
+ * add a save, and a first map run that is not counted begins paused (D-519).
+ */
+const withCharacter = () => {
+  const state = withEdgeSolved(newWithCharacter());
+  return {
+    ...state,
+    hints: {
+      ...state.hints,
+      shown: [
+        "headquartersSteps",
+        "characterSteps",
+        "mapsSteps",
+        "skillsWindow",
+        "firstRunWindow",
+        "firstRunSteps",
+      ],
+    },
+  };
+};
 /** A game whose map run passes: Ala sent to the forest at the real date 0, unpaused. */
 const passing = () =>
   send(withCharacter(), { mapId: "forest", characterId: 1 }, 0).state;
@@ -1997,7 +2018,7 @@ test("„Pokaż podpowiedzi od nowa” in the page brings every hint of the stan
     const held = heldClient();
     const shownSome = {
       ...withCharacter(),
-      hints: { shown: ["whoGoes", "streak"], restored: false },
+      hints: { shown: ["headquartersSteps", "discovery"], restored: false },
     };
     await startPage(held);
     await held.answer("currentAccount", ACCOUNT);
@@ -4592,7 +4613,6 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
   // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
   // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
   // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page"
-  // decision: D-207 "The game also saves the game state right after a hint of the tutorial (D-482) comes to count as shown."
   // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   await onPage(async ({ root }) => {
     const held = heldClient();
@@ -4634,13 +4654,6 @@ test("a send leads to the screen of the map run and „Zakończ” to the screen
     );
     assert.equal(returnItem(root), null, "the map run is gone");
     await held.answer("saveGame", { kind: "saved", revision: 6 });
-    // Hints 2 and 3 stood on the screen of the map run, which „Zakończ” ends, so they come to count
-    // as shown, and one more save, sent after the answer, carries them (D-207).
-    assert.deepEqual(waitingCalls(held), ["saveGame"]);
-    const counted = held.calls.find((entry) => entry.name === "saveGame");
-    assert.deepEqual(counted.args[0].game.hints.shown, ["streak", "noRule"]);
-    assert.equal(counted.args[0].game.run, null);
-    await held.answer("saveGame", { kind: "saved", revision: 7 });
 
     await goBack(address);
     assert.equal(shownScreen(root), "character");
@@ -4669,7 +4682,12 @@ test("a player with one character, who has picked nothing, goes from Siedziba th
   // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
   await onPage(async ({ root }) => {
     const held = heldClient();
-    const address = await reloadedAt(held, "#/", newWithCharacter());
+    // The first map run of a game begins paused under its window (D-519); the case is about the three clicks, so the
+    // game holds that window and its steps as shown, and the map run begins running.
+    const address = await reloadedAt(held, "#/", {
+      ...newWithCharacter(),
+      hints: { shown: ["firstRunWindow", "firstRunSteps"], restored: false },
+    });
     assert.equal(shownScreen(root), "headquarters");
     assert.deepEqual(
       tagged(byClass(root, "headquarters")[0], "button")
@@ -6049,7 +6067,7 @@ test("the card opens on „Zaloguj się” with the name, the sentence, the swit
   // decision: D-259 "The login card opens on „Zaloguj się”."
   // decision: D-259 "The switch stands only in „Zaloguj się” and „Załóż konto”, where the form has no heading; „Nie pamiętam hasła” and „Ustaw nowe hasło” have a heading and no switch, and the ways out of them are „Wróć do logowania” and „Anuluj”."
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card"
-  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card — is a secondary action: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address"
+  // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions: underlined text in `text-secondary` without a frame, and a button still, since it changes the state of the screen and has no address"
   await onPage(async ({ root }) => {
     const held = heldClient();
     await openCard(root, held.client);

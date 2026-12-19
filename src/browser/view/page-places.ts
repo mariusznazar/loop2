@@ -17,6 +17,7 @@ import {
   createPageSentences,
   type PageSentenceValue,
 } from "./page-sentences.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { createWaitingScreen, type Waiting } from "./waiting-screen.js";
 
 /** What the bar holds while no game stands: the game's name alone (D-262, D-280). */
@@ -184,10 +185,20 @@ export type PagePlaces = {
 export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
   const { root } = options;
   const header = document.createElement("header");
+  // What the page shows; changed only by `change`.
+  let state: PageState = { kind: "checking", waiting: options.waiting };
+  // Whether the menu „Konto” stands open, for a game built while it does.
+  let menuOpen = false;
   const bar = createMenuBar({
     client: options.client,
     onLogout: options.onLogout,
     onRestoreHints: options.onRestoreHints,
+    // The game that stands hears whether the menu „Konto” stands open, so that a window or a path of
+    // steps brought back waits for the menu to close, while a step of a later moment does not (D-528).
+    onAccountMenu: (open) => {
+      menuOpen = open;
+      if (state.kind === "game") state.view.accountMenu(open);
+    },
     props: NAME_ALONE,
   });
   // The row of the failure: drawn now, hidden, and only shown at an error (D-323, D-407). It stands
@@ -197,6 +208,11 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
 
   const main = document.createElement("main");
   main.className = "app-main";
+
+  // The menu bar and the block of the screens are what a modal hint of the tutorial takes out of reach;
+  // the row of the failure and the line of saving carry no mark, so they stay light (D-529).
+  bar.element.setAttribute(TUTORIAL_MARKS.reach, "");
+  main.setAttribute(TUTORIAL_MARKS.reach, "");
 
   // The page's sentences above the game, in a root of their own that stands in `main` before the
   // game's element; they stand only in a game, where the state holds them.
@@ -208,8 +224,6 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     waiting: options.waiting,
   });
 
-  // What the page shows; changed only by `change`.
-  let state: PageState = { kind: "checking", waiting: options.waiting };
   // What the bar was last given.
   let drawnBar: MenuBarProps = NAME_ALONE;
   // What the row of sentences was last given.
@@ -266,8 +280,10 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     if (
       next.kind === "game" &&
       !(previous.kind === "game" && previous.view === next.view)
-    )
+    ) {
       header.append(next.view.saveLine);
+      if (menuOpen) next.view.accountMenu(true);
+    }
     if (
       next.kind === "card" &&
       !(previous.kind === "card" && previous.card === next.card)

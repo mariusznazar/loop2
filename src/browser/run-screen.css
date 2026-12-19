@@ -55,8 +55,7 @@
 /*
  * The world draws no box of its own (D-311, D-334; styleguide rule "Section headings, group headings and
  * cards"): its parts are the card of the scene with „Teraz / Potem” and the body row on the page, and its
- * goods, two cards, stand under it by the grid, as the mock-up draws them, so no card stands in another. The
- * area keeps its class, which the hints of the tutorial read as the area they lie in.
+ * goods, two cards, stand under it by the grid, as the mock-up draws them, so no card stands in another.
  */
 .screen-area.run-world {
   min-height: 0;
@@ -118,27 +117,6 @@
 
   .run-tabs-table {
     overflow-x: visible;
-  }
-}
-
-/*
- * The stack of hints right under the header (D-482; styleguide rules "The screen of a map run", which
- * place the areas of the screen, and "Hints of the tutorial" for the hint itself): its place
- * has no height but takes a gap of the screen's grid, which the areas after it take back, so that nothing
- * moves and the frames start at the top of the world. It is as wide as the column of the world.
- */
-.run-screen > .hint-place {
-  max-width: 706px;
-}
-
-.run-screen > .hint-place + .run-screen-areas {
-  margin-top: calc(-1 * var(--space-xl));
-}
-
-/* The phone layout (D-396): the world is as wide as the screen, and so is the stack under the header. */
-@media (width < 1280px) {
-  .run-screen > .hint-place {
-    max-width: none;
   }
 }
 
@@ -452,9 +430,9 @@
   }
 
   /*
-   * „⋯” stands at the right edge, and its open menu lies over the hint of the tutorial and the other
-   * parts of the screen drawn after the header in their layers (the hints stand at z-index 1 and 2 in
-   * the column), so the layer of the container is above them: z-index 3.
+   * „⋯” stands at the right edge, and its open menu lies over the tabs of the phone layout, which stand
+   * at z-index 1, and over the other parts of the screen drawn after the header in their layers, so the
+   * layer of the container is above them: z-index 3.
    */
   .run-header > .button.main {
     min-width: var(--touch-target-min);
@@ -722,9 +700,7 @@
  * own (`subgrid`), so the action of „Potem” stands under that of „Teraz”. The place of the scene keeps
  * what its own rules below say of its width, so the padding of the card narrows the rows and not the
  * scene; the 4 px under it, with the gap, make the 10 px between the scene and „Teraz” that the
- * mock-up draws. The rows stand in rows of the grid of their own, and the stack of hints under „Teraz”,
- * which takes no height, stands in the row of „Teraz” at its bottom edge, so it takes no row and no
- * gap, and „Potem” does not move when a hint comes or goes (D-482).
+ * mock-up draws. The rows stand in rows of the grid of their own.
  */
 .now-frame {
   display: grid;
@@ -742,13 +718,8 @@
   margin-bottom: var(--space-xs);
 }
 
-.now-frame > .now-row,
-.now-frame > .hint-place {
+.now-frame > .now-row {
   grid-row: 2;
-}
-
-.now-frame > .hint-place {
-  align-self: end;
 }
 
 .now-frame > .next-row {
@@ -980,15 +951,6 @@
   .body-cells {
     flex-direction: column;
   }
-}
-
-/*
- * The stack of hints under the cells of the body row, or under the open explanation (D-482): its place has
- * no height but takes a gap of the row, which it takes back, so that nothing moves and the frames start
- * right under what stands above them.
- */
-.body-row > .hint-place {
-  margin-top: calc(-1 * var(--space-xs));
 }
 
 /*
@@ -2412,8 +2374,7 @@
  * held: the band, the place of the program, the chronicle and the table. The place of the program is the
  * box the editing of a rule takes its width from and a stacking context of its own, so that editing
  * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
- * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
- * body row (D-482), which the document draws before it.
+ * line 121) and stays above the content that scrolls under it.
  */
 @media (width < 1280px) {
   .run-program-place {
@@ -2423,10 +2384,5 @@
 
   .run-phone-tabs {
     z-index: 1;
-  }
-
-  .body-row > .hint-place {
-    position: relative;
-    z-index: 2;
   }
 }

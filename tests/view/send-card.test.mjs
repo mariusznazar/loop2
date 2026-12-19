@@ -851,7 +851,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut, 
 // picked, and one active while a character takes no pick.
 test("„Wejdź jako {imię} →” is the large main button, and its click hands the page the picked character, the map and the program its list shows", async () => {
   // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character"
-  // decision: D-274 "On the page of a map the main button stands at „Wejdź jako {imię} →” of the card „Wyślij na wyprawę”"
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę”"
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [, second] = state.programs;
@@ -2782,7 +2782,7 @@ const barProgram = (root) =>
 // plain button.
 test("the bar of the phone stands on the page of a map after the card, with the name and the program of the picked character and „Wejdź →” in the main look, as large as a plain button", async () => {
   // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
-  // decision: D-274 "On the page of a map the main button stands at „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and, in the phone layout, at „Wejdź →” in the bar pinned to the bottom of the screen, which does what that button does (D-329), though neither sends a form."
+  // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout"
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [first, second] = state.programs;

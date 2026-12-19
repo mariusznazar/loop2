@@ -17,12 +17,12 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { FormsSection, MenuSection } from "./account-samples.js";
 import { CardsSection } from "./card-samples.js";
-import { HintsSection } from "./hint-samples.js";
 import { PickStateSamples } from "./pick-samples.js";
 import { ControlsSection, emptyNumberInput } from "./control-samples.js";
 import { RolesSection } from "./role-samples.js";
 import { RunControlsSection } from "./run-control-samples.js";
 import { TilesSection } from "./tile-samples.js";
+import { TutorialSection } from "./tutorial-samples.js";
 
 /** The page's marker: it stands in this module and in the page's HTML, in no other file of src. */
 export const PAGE_MARKER = "loop2-kitchen-sink-page";
@@ -39,9 +39,9 @@ function Page() {
       <CardsSection />
       <FormsSection />
       <MenuSection />
+      <TutorialSection />
       <RolesSection />
       <TilesSection />
-      <HintsSection />
     </>
   );
 }

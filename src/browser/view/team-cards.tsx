@@ -18,6 +18,7 @@ import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { screenAddress } from "./screen-address.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
 
 /** The message under the name field when the name typed is empty once trimmed. */
@@ -37,6 +38,8 @@ function ArchetypeIcon({ icon }: { icon: string }) {
 type CardProps = {
   character: Character;
   state: GameState;
+  /** The card carries the mark of „Wybierz mapę →” for the step of the first visit (D-482). */
+  pickMark?: boolean;
   onStop: (characterId: CharacterId) => void;
   onTake: (characterId: CharacterId) => void;
 };
@@ -146,12 +149,19 @@ function CardReport({
 function CardFoot({
   character,
   state,
-}: Pick<PartProps, "character" | "state">) {
+  pickMark,
+}: Pick<PartProps, "character" | "state"> & { pickMark: boolean }) {
   if (state.loops[character.id] !== undefined) return null;
   return (
     <div className="team-member-foot">
       {inCamp(state, character.id) ? (
-        <a className="button main" href={screenAddress({ kind: "maps" })}>
+        <a
+          className="button main"
+          href={screenAddress({ kind: "maps" })}
+          {...(pickMark
+            ? { [TUTORIAL_MARKS.element]: "headquartersPickMap" }
+            : {})}
+        >
           Wybierz mapę →
         </a>
       ) : (
@@ -173,7 +183,13 @@ function CardFoot({
  * as controls of their own (D-280). Once a stop or a take takes its button away, the focus goes to the
  * link, the element of the card that stays (styleguide, "Focus does not fall to the page").
  */
-export function TeamCard({ character, state, onStop, onTake }: CardProps) {
+export function TeamCard({
+  character,
+  state,
+  pickMark = false,
+  onStop,
+  onTake,
+}: CardProps) {
   const name = useRef<HTMLAnchorElement>(null);
   const generation = generationLabel(character.generation);
   const archetype = ARCHETYPES[character.archetypeId];
@@ -219,7 +235,7 @@ export function TeamCard({ character, state, onStop, onTake }: CardProps) {
         name={name}
         onTake={onTake}
       />
-      <CardFoot character={character} state={state} />
+      <CardFoot character={character} state={state} pickMark={pickMark} />
     </li>
   );
 }

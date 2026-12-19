@@ -1,5 +1,4 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
-import { restoreHints } from "../sim/hints.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
@@ -29,6 +28,7 @@ import {
   type Screen,
 } from "./screen-address.js";
 import { createStateStore, type KeptGame } from "./state-store.js";
+import { createTutorialLayer } from "./tutorial-layer.js";
 
 export type { KeptGame, ScreenPlace };
 
@@ -115,9 +115,16 @@ export type GameView = {
   keep(): KeptGame;
   /**
    * Brings every hint of the tutorial back (D-280, D-482): the hints that counted as shown count
-   * no more. A moment of saving, as any act of the player (D-207).
+   * no more, and the tracker of the hints hears of it, so that a moment that lasts stands at once
+   * and an entry that goes on waits for the next (D-528). A moment of saving, as any act of the
+   * player (D-207).
    */
   restoreHints(): void;
+  /**
+   * The menu „Konto” of the page stands open or is closed; the tracker of the hints holds a hint that
+   * begins to stand while it stands open and lets it stand when it closes (D-528).
+   */
+  accountMenu(open: boolean): void;
   /**
    * Stops the game taking any change, for good (D-323): after an error that no code of the game
    * handled the store rejects every later result of the simulation, so the clock and the buttons
@@ -251,6 +258,17 @@ export function createGameView(options: GameViewOptions): GameView {
     }
   }
 
+  // The screen the registry shows now; none before it has shown its first.
+  let shown: Screen | null = null;
+  // The layer of the tutorial is a root of React of its own over the page, which draws the hint the
+  // tracker says stands (D-482, D-407); it goes with the game.
+  const tutorial = createTutorialLayer({
+    game: store,
+    pick: screenState,
+    gameElement: element,
+    screen: () => shown,
+  });
+
   // The table of screens, in the order they stand in the document.
   const registry = createScreenRegistry({
     element,
@@ -277,6 +295,13 @@ export function createGameView(options: GameViewOptions): GameView {
     address,
     state: () => store.get(),
     onPlace: (place) => options.onScreen(place),
+    // The tracker of the hints takes the visits of the screens from the registry (D-520), and the layer
+    // of the tutorial the screen whose character a hint speaks of.
+    onMove: (screen, entering) => {
+      shown = screen;
+      store.hints.moved(screen, entering);
+      tutorial.screenMoved();
+    },
   });
 
   // The browser's back and forward, and a link of the bar: the address names the screen; one that
@@ -308,9 +333,11 @@ export function createGameView(options: GameViewOptions): GameView {
     keep: () => store.keep(),
     restoreHints(): void {
       if (disposed) return;
-      store.act((take) =>
-        take({ state: restoreHints(store.get()), events: [] }),
-      );
+      store.hints.restore();
+    },
+    accountMenu(open: boolean): void {
+      if (disposed) return;
+      store.hints.report({ accountMenu: open });
     },
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
@@ -321,6 +348,7 @@ export function createGameView(options: GameViewOptions): GameView {
       if (disposed) return;
       disposed = true;
       stopListening();
+      tutorial.dispose();
       store.dispose();
       registry.dispose();
       element.remove();

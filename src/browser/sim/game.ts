@@ -1,4 +1,5 @@
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
+import { withFirstRuleWritten } from "./first-rule.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { hasNoPractice, newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
@@ -13,7 +14,6 @@ import {
   programInRepertoire,
   repertoireOf,
   suppressedOn,
-  withFirstChillRule,
 } from "./understanding.js";
 import { CREATURES } from "./data/creatures.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
@@ -385,6 +385,7 @@ function startRun(
         deposited: null,
         solvedMapRun,
         characterCompletedMap,
+        pausedForTutorial: false,
         deathSettlement: null,
         completionSettlement: null,
       },
@@ -635,14 +636,17 @@ export function end(state: GameState): GameResult {
 
 /**
  * Pauses or resumes the map run in progress; without one, nothing changes. Resuming is the player
- * moving on, so what the last game minute of a discovery revealed is cleared with it.
+ * moving on, so what the last game minute of a discovery revealed is cleared with it, and so is the
+ * mark of a map run begun paused for the tutorial, which a later „Pauza” does not set again.
  */
 export function setPaused(state: GameState, paused: boolean): GameResult {
-  if (!state.run) return { state, events: [] };
-  return {
-    state: { ...state, paused, ...(!paused && { discovery: null }) },
-    events: [],
+  const { run } = state;
+  if (!run) return { state, events: [] };
+  const resumed = !paused && {
+    discovery: null,
+    ...(run.pausedForTutorial && { run: { ...run, pausedForTutorial: false } }),
   };
+  return { state: { ...state, paused, ...resumed }, events: [] };
 }
 
 /**
@@ -842,7 +846,7 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * between the minute's last effect and the pick, so the pick that ends the minute is made from the
  * copy and the Understanding as they then stand; at the first chill, where the copy holds no rule
  * with the action "Eksploruj", the rule "Zawsze → Eksploruj" enters the copy, its base and the
- * copy's program while it is on the list (`withFirstChillRule`). The span stops at the character's
+ * copy's program while it is on the list (`withFirstRuleWritten`). The span stops at the character's
  * death or at the whole minute of a discovery, which leaves the game paused; where the minute of a
  * completion or a death is also a discovery's, the game holds the discovery and is not paused
  * (D-122). A map run that meets the solving condition completes once the minute's discovery has
@@ -892,28 +896,9 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     if (found) {
       current = { ...current, understanding: found.understanding };
       if (found.chill && !holdsRuleWith(copy.program, "explore")) {
-        const written = withFirstChillRule(copy.program);
-        const owner = programById(current.programs, copy.programId);
-        current = {
-          ...current,
-          ruleCounts: reconcileCounts(
-            current.ruleCounts,
-            copy.program,
-            written,
-          ),
-          ...(owner && {
-            programs: withProgramContent(
-              current.programs,
-              owner.id,
-              withFirstChillRule(owner.program),
-            ),
-          }),
-        };
-        copy = {
-          ...copy,
-          program: written,
-          base: withFirstChillRule(copy.base),
-        };
+        const wrote = withFirstRuleWritten(current, copy);
+        current = wrote.state;
+        copy = wrote.copy;
       }
       program = programOf(
         current,
@@ -964,6 +949,8 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     deposited: null,
     solvedMapRun: state.run.solvedMapRun,
     characterCompletedMap: state.run.characterCompletedMap,
+    // A game minute has passed, so the map run has left the pause of its first one.
+    pausedForTutorial: false,
     deathSettlement: null,
     completionSettlement: null,
   };

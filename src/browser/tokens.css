@@ -323,6 +323,31 @@
   --item-badge-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html lines 90–91 (`.pack` and `.pslot`, `gap:6px`): between the badges and inside one */
   --item-badge-icon-size: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 92 (`.pslot img`, `width:16px;height:16px`): the side of the icon of a badge of an item */
   --font-size-scene-badge: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 72 (`.scene .bubble`, `font-size:12px`): the words of the badge over the head of the mage */
+
+  /* The tutorial: the picture at the top of a window that opens a new part of the game, the dimming under a
+     step and under a window, the shadow of a step's frame, and the title and the small heading of a window
+     (D-482, D-272) */
+  --font-size-tutorial-window-title: 22px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 181 and postac.html line 157 (`.modal h2`, `font-size:22px`): the title of a window of the tutorial */
+  --tutorial-window-heading-letter-spacing: 0.08em; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 180 and postac.html line 156 (`.modal .k`, `letter-spacing:.08em`): the spacing of the letters of the small heading of a window of the tutorial, set in capitals */
+  --tutorial-picture-layer: rgba(
+    232,
+    168,
+    56,
+    0.12
+  ); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 153 (`.modal .art::after`, `background:rgba(232,168,56,.12)`): the amber layer over the picture at the top of a window of the tutorial, the value of `accent` at 12 % */
+  --tutorial-step-dim: rgba(
+    0,
+    0,
+    0,
+    0.7
+  ); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 167 (`.spot`, `box-shadow:0 0 0 9999px rgba(0,0,0,.7)`): the dimming that lies under the step of the tutorial, outside the element it frames */
+  --tutorial-window-dim: rgba(
+    0,
+    0,
+    0,
+    0.75
+  ); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 175 (`.modal-bg`, `background:rgba(0,0,0,.75)`): the dimming that lies under the window of the tutorial */
+  --tutorial-step-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 169 (`.pop`, `box-shadow:0 8px 24px rgba(0,0,0,.5)`): the shadow of the frame of a step of the tutorial */
 }
 
 @font-face {

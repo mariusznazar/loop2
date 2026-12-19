@@ -18,6 +18,17 @@ const entryPoint = fileURLToPath(
   new URL("../dist/server/main.js", import.meta.url),
 );
 
+// A bound on the wait for one start of the server process, not a speed claim: a start that takes half
+// a second alone has taken longer than 5 s in the full run, which runs many test files at once, and a
+// loaded computer may take longer still.
+const START_BOUND_MS = 20000;
+
+/**
+ * The bound of a case that starts the server process `starts` times: each start within its own bound,
+ * and one more bound for the rest of the case.
+ */
+const boundFor = (starts) => ({ timeout: (starts + 1) * START_BOUND_MS });
+
 async function freePort() {
   const probe = createServer();
   await new Promise((resolve, reject) => {
@@ -92,7 +103,7 @@ async function configurationFixture(t) {
 async function refusedStart(environment) {
   const result = spawnSync(process.execPath, [entryPoint], {
     encoding: "utf8",
-    timeout: 5000,
+    timeout: START_BOUND_MS,
     env: {
       ...environment,
       LOOP2_LISTEN_HOST: "127.0.0.1",
@@ -106,123 +117,136 @@ async function refusedStart(environment) {
   return result;
 }
 
-test("exits with an error instead of reporting ready when its listening port is occupied", async () => {
-  const blocker = createServer();
-  await new Promise((resolve, reject) => {
-    blocker.once("error", reject);
-    blocker.listen(0, "127.0.0.1", resolve);
-  });
-  const { port } = blocker.address();
+test(
+  "exits with an error instead of reporting ready when its listening port is occupied",
+  boundFor(1),
+  async () => {
+    const blocker = createServer();
+    await new Promise((resolve, reject) => {
+      blocker.once("error", reject);
+      blocker.listen(0, "127.0.0.1", resolve);
+    });
+    const { port } = blocker.address();
 
-  try {
-    const result = spawnSync(process.execPath, [entryPoint], {
-      encoding: "utf8",
-      // A bound on the wait, not a speed claim: a loaded computer may take
-      // longer than 5 s to start the process.
-      timeout: 20000,
+    try {
+      const result = spawnSync(process.execPath, [entryPoint], {
+        encoding: "utf8",
+        timeout: START_BOUND_MS,
+        env: {
+          ...cleanEnvironment(),
+          LOOP2_LISTEN_HOST: "127.0.0.1",
+          LOOP2_LISTEN_PORT: String(port),
+        },
+      });
+
+      assert.equal(result.error, undefined, result.error?.message);
+      assert.notEqual(
+        result.status,
+        0,
+        "server process must report a startup failure",
+      );
+      assert.match(
+        result.stderr,
+        new RegExp(String.raw`127\.0\.0\.1:${port}(?!\d)`),
+      );
+      assert.match(result.stderr, /EADDRINUSE/);
+      assert.doesNotMatch(result.stdout, /Loop: http:/);
+    } finally {
+      await new Promise((resolve, reject) =>
+        blocker.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+  },
+);
+
+test(
+  "listens on the address given by LOOP2_LISTEN_HOST and LOOP2_LISTEN_PORT",
+  boundFor(1),
+  async () => {
+    const port = await freePort();
+    const child = spawn(process.execPath, [entryPoint], {
       env: {
         ...cleanEnvironment(),
         LOOP2_LISTEN_HOST: "127.0.0.1",
         LOOP2_LISTEN_PORT: String(port),
       },
+      stdio: ["ignore", "pipe", "pipe"],
     });
-
-    assert.equal(result.error, undefined, result.error?.message);
-    assert.notEqual(
-      result.status,
-      0,
-      "server process must report a startup failure",
-    );
-    assert.match(
-      result.stderr,
-      new RegExp(String.raw`127\.0\.0\.1:${port}(?!\d)`),
-    );
-    assert.match(result.stderr, /EADDRINUSE/);
-    assert.doesNotMatch(result.stdout, /Loop: http:/);
-  } finally {
-    await new Promise((resolve, reject) =>
-      blocker.close((error) => (error ? reject(error) : resolve())),
-    );
-  }
-});
-
-test("listens on the address given by LOOP2_LISTEN_HOST and LOOP2_LISTEN_PORT", async () => {
-  const port = await freePort();
-  const child = spawn(process.execPath, [entryPoint], {
-    env: {
-      ...cleanEnvironment(),
-      LOOP2_LISTEN_HOST: "127.0.0.1",
-      LOOP2_LISTEN_PORT: String(port),
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  try {
-    const line = await new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error("no readiness line within 5s")),
-        5000,
-      );
-      let out = "";
-      child.stdout.on("data", (chunk) => {
-        out += chunk;
-        if (out.includes("\n")) {
+    try {
+      const line = await new Promise((resolve, reject) => {
+        const timer = setTimeout(
+          () =>
+            reject(
+              new Error(`no readiness line within ${START_BOUND_MS / 1000}s`),
+            ),
+          START_BOUND_MS,
+        );
+        let out = "";
+        child.stdout.on("data", (chunk) => {
+          out += chunk;
+          if (out.includes("\n")) {
+            clearTimeout(timer);
+            resolve(out.trim());
+          }
+        });
+        child.once("exit", (code) => {
           clearTimeout(timer);
-          resolve(out.trim());
-        }
+          reject(new Error(`server exited early with ${code}`));
+        });
       });
-      child.once("exit", (code) => {
-        clearTimeout(timer);
-        reject(new Error(`server exited early with ${code}`));
-      });
-    });
-    assert.equal(line, `Loop: http://127.0.0.1:${port}`);
-  } finally {
-    child.kill();
-  }
-});
+      assert.equal(line, `Loop: http://127.0.0.1:${port}`);
+    } finally {
+      child.kill();
+    }
+  },
+);
 
 for (const value of ["0", "65536", "abc", "3000x", ""]) {
-  test(`rejects LOOP2_LISTEN_PORT=${JSON.stringify(value)} without a readiness line`, () => {
-    // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
-    // decision: D-252 "A log line of its Node.js code is one JSON object on one line, written through `console` with no library and under fixed field names"
-    const result = spawnSync(process.execPath, [entryPoint], {
-      encoding: "utf8",
-      timeout: 5000,
-      env: { ...cleanEnvironment(), LOOP2_LISTEN_PORT: value },
-    });
+  test(
+    `rejects LOOP2_LISTEN_PORT=${JSON.stringify(value)} without a readiness line`,
+    boundFor(1),
+    () => {
+      // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
+      // decision: D-252 "A log line of its Node.js code is one JSON object on one line, written through `console` with no library and under fixed field names"
+      const result = spawnSync(process.execPath, [entryPoint], {
+        encoding: "utf8",
+        timeout: START_BOUND_MS,
+        env: { ...cleanEnvironment(), LOOP2_LISTEN_PORT: value },
+      });
 
-    assert.equal(result.error, undefined, result.error?.message);
-    assert.notEqual(
-      result.status,
-      0,
-      "invalid port must make the process exit non-zero",
-    );
-    assert.ok(
-      result.stderr.includes(JSON.stringify(value)),
-      `stderr must name the value: ${result.stderr}`,
-    );
-    assert.doesNotMatch(result.stdout, /Loop: http:/);
-    // D-252: a start that fails is a failure the server handled, so
-    // it goes the one way of writing, as one JSON object on one line.
-    const lines = result.stderr.split(/\r?\n/).filter((line) => line !== "");
-    assert.equal(lines.length, 1, result.stderr);
-    const { failure, kind, code, place, listen } = JSON.parse(lines[0]);
-    assert.match(failure, /LOOP2_LISTEN_PORT/);
-    assert.deepEqual(
-      { kind, code, place, listen },
-      {
-        kind: "ReasonedFailure",
-        code: "INVALID_LISTEN_PORT",
-        place: "main.start",
-        listen: value,
-      },
-    );
-  });
+      assert.equal(result.error, undefined, result.error?.message);
+      assert.notEqual(
+        result.status,
+        0,
+        "invalid port must make the process exit non-zero",
+      );
+      assert.ok(
+        result.stderr.includes(JSON.stringify(value)),
+        `stderr must name the value: ${result.stderr}`,
+      );
+      assert.doesNotMatch(result.stdout, /Loop: http:/);
+      // D-252: a start that fails is a failure the server handled, so
+      // it goes the one way of writing, as one JSON object on one line.
+      const lines = result.stderr.split(/\r?\n/).filter((line) => line !== "");
+      assert.equal(lines.length, 1, result.stderr);
+      const { failure, kind, code, place, listen } = JSON.parse(lines[0]);
+      assert.match(failure, /LOOP2_LISTEN_PORT/);
+      assert.deepEqual(
+        { kind, code, place, listen },
+        {
+          kind: "ReasonedFailure",
+          code: "INVALID_LISTEN_PORT",
+          place: "main.start",
+          listen: value,
+        },
+      );
+    },
+  );
 }
 
 test(
   "production missing settings and partial or invalid explicit configuration refuse readiness",
-  { timeout: 60000 },
+  boundFor(24),
   async (t) => {
     // invariant: account-startup-configuration
     // decision: D-111 "The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents"
@@ -320,7 +344,7 @@ test(
 
 test(
   "each mail setting that is invalid refuses readiness naming the setting and nothing of its value",
-  { timeout: 60000 },
+  boundFor(4),
   async (t) => {
     // invariant: account-startup-configuration
     // decision: D-111 "The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents"
@@ -386,7 +410,7 @@ test(
 
 test(
   "the SMTP password file must be a small non-empty UTF-8 regular file without control characters and is refused without echoing its contents",
-  { timeout: 60000 },
+  boundFor(1),
   async (t) => {
     // invariant: account-startup-configuration
     // decision: D-111 "The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents"
@@ -533,7 +557,7 @@ test(
 
 test(
   "configured startup refuses unknown schema and unavailable database before readiness",
-  { timeout: 20000 },
+  boundFor(2),
   async (t) => {
     // invariant: account-database-schema
     // decision: D-111 "The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents"
@@ -572,7 +596,7 @@ function startFailure(result) {
 
 test(
   "a start that fails names the setting and the original error's kind and code, so that two causes of one setting read apart",
-  { timeout: 20000 },
+  boundFor(3),
   async (t) => {
     // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
     // decision: D-252 "A log line of its Node.js code is one JSON object on one line, written through `console` with no library and under fixed field names"
@@ -625,7 +649,7 @@ for (const [mode, origin] of [
 ]) {
   test(
     `${origin} no code of the server handled ends it with one line of its kind, code and place`,
-    { timeout: 20000 },
+    boundFor(1),
     async (t) => {
       // decision: D-253 "Each process that touches the data of accounts — the server, `account-block`, `account-previous-save`, `account-role` and `account-backup` — has one last-resort handler of its own, which writes the kind, the code and the place of what no code handled"
       // D-253. Faults: no handler, so the default print
@@ -640,7 +664,7 @@ for (const [mode, origin] of [
         ["--import", standin, entryPoint],
         {
           encoding: "utf8",
-          timeout: 15000,
+          timeout: START_BOUND_MS,
           env: {
             ...f.environment,
             LOOP2_CHECK_STANDIN: mode,
@@ -663,7 +687,7 @@ for (const [mode, origin] of [
 
 test(
   "configured process becomes ready with public health response and exits on shutdown",
-  { timeout: 20000 },
+  boundFor(1),
   async (t) => {
     // decision: D-110 "Explicit local loopback-proxy mode trusts only a loopback peer, requires forwarded https and uses the actual peer as identity, while direct mode trusts no forwarding and anonymous static and health requests require no proxy metadata"
     // decision: D-111 "After configuration and required resources validate, a start with neither listen variable set retains `127.0.0.1:3000` and the existing occupied-address error, and startup failure or shutdown disposes opened resources"
@@ -692,7 +716,7 @@ test(
       await new Promise((resolve, reject) => {
         const deadline = setTimeout(
           () => reject(new Error(`Readiness timeout: ${stderr}`)),
-          5000,
+          START_BOUND_MS,
         );
         child.stdout.on("data", () => {
           if (stdout.includes(`Loop: http://127.0.0.1:${port}`)) {

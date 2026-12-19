@@ -3,7 +3,7 @@
  * current game state, takes every result of the simulation, and, for an act of the player that
  * depends on the passing of time, makes the reading of the clock before the act runs. It holds the
  * clock and the saver of the game, so a moment of saving follows each change an act makes, and the
- * tracker of the hints of the tutorial, which it tells of each result and send (D-482). It draws
+ * tracker of the hints of the tutorial, which it tells of each result, send and stop (D-482). It draws
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
  * Nothing here runs when the module is imported.
  */
@@ -14,7 +14,10 @@ import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
 import type { CopyAct } from "./chronicle-entries.js";
 import { startClock } from "./clock.js";
 import { createGameSaver, type LogoutSave } from "./game-saver.js";
-import { createHintTracker, type HintTracker } from "./hint-tracker.js";
+import {
+  createTutorialTracker,
+  type TutorialTracker,
+} from "./tutorial-tracker.js";
 
 /** The current game state as a saved document, with the revision the saver last saw. */
 export type KeptGame = {
@@ -66,10 +69,11 @@ export type StateStore = {
   /** Whether `halt()` was called: the store takes no result any more (D-323). */
   halted(): boolean;
   /**
-   * The tracker of the hints of the tutorial (D-482): the screens ask it which hints stand and tell
-   * it what they drew and closed; a hint it counts as shown goes through `act`.
+   * The tracker of the hints of the tutorial (D-482): the layer of the tutorial reads from it the one
+   * hint that stands, and the screens tell it what they see; a hint it counts as shown goes through
+   * `act`, so a save follows it (D-207).
    */
-  readonly hints: HintTracker;
+  readonly hints: TutorialTracker;
   /**
    * An act of the player that depends on time: the clock makes one reading first, which may itself
    * take a result, and then `body` runs with the `take` of the act. Each result `take` replaces the
@@ -78,7 +82,11 @@ export type StateStore = {
   act(body: (take: Take) => void): void;
   /** An act of the player with no reading before it: a new character, a bought branch rank and one taken back (D-409). */
   actWithoutCatchUp(body: (take: Take) => void): void;
-  /** Sends a character into a manual map run; the clock's reading comes first (D-207). */
+  /**
+   * Sends a character into a manual map run as the player's „Wejdź” does; the clock's reading comes
+   * first (D-207). The first map run of a game, and the first after the hints are brought back, begins
+   * paused at its first game minute (D-519).
+   */
   send(ids: {
     mapId: MapId;
     characterId: CharacterId;
@@ -184,7 +192,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     clock.flush();
     body(takeAsAct);
   };
-  const hints = createHintTracker({
+  const hints = createTutorialTracker({
     get: () => state,
     act,
     halted: () => halted,
@@ -203,7 +211,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       const before = state;
       clock.send(ids);
       if (state !== before) saver.moment();
-      // A „Wejdź” that sent the character; the clock's reading before it starts no map run.
+      // A „Wejdź” that sent the character, paused where it is the first map run; the clock's reading
+      // before it starts no map run.
       if (before.run === null && state.run !== null) hints.sent();
     },
     startLoop(ids) {

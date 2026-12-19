@@ -12,8 +12,7 @@
  * Rules and whole groups move by a drag of their whole row or header on the pointer events (D-288,
  * D-297, D-270), the line „tu wyląduje” showing where they would land; the drag is the Hook of
  * `rule-drag.ts`, and the list draws its line over the rows, where it moves none of them. „+ grupa” at
- * the foot of the list adds a group (D-304). Where the control the focus goes to after an edit lies under
- * a frame of a hint, the focus goes to the frame's „✕” (`focusClearOfHints`). The program panel draws it
+ * the foot of the list adds a group (D-304). The program panel draws it
  * as `RuleListView` in its own tree. Nothing runs when the module is imported.
  *
  * Where the page gives it the signs of the copy of a map run (`signs`, from `ruleSigns` of the
@@ -22,19 +21,36 @@
  * and header carries the bar of its condition and, in a row, the reason it cannot start. On that copy
  * alone the row of the rule the row „Teraz” names carries the plaque „teraz”, and the row of the rule
  * the row „Potem” names the plaque „potem”, both read from `nowAndNext` (D-334, D-335).
+ *
+ * Where the page gives it a play of the animation of the pick (`pick`, D-518) each row the pick read is
+ * lit in its turn from the top and carries what the pick found, the rows and what they found read from the
+ * function of the simulation that picks the rule; the list works out no mark itself. The timing and the
+ * setting for reduced motion are the stylesheet's (`program-panel.css`), so the list reads no setting.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { HintElement } from "../sim/data/hints.js";
 import { nowAndNext } from "../sim/game.js";
 import type { RuleSigns } from "../sim/game.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
-import { focusClearOfHints } from "./controls/react-hint.js";
+import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
 import { useRuleDrag } from "./rule-drag.js";
-import type { ListParts, PlaqueRules, RuleListTarget } from "./rule-row.js";
+import {
+  pickMarks,
+  useAmberMark,
+  type ListParts,
+  type PickPlay,
+  type PlaqueRules,
+  type RuleListTarget,
+} from "./rule-row.js";
 import { GroupSection } from "./rule-row.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The element of the tutorial the animation of the pick stands at: the list of the copy's program (D-518, D-525). */
+const LIST_MARK: HintElement = "programList";
 
 /** What the page gives the list; every call of `update` gives it whole. */
 export type RuleListProps = {
@@ -57,6 +73,18 @@ export type RuleListProps = {
    * none stands.
    */
   legend?: boolean;
+  /**
+   * The play of the animation of the pick asked for (D-518): the rows the pick reads, from `readPick` of
+   * the simulation, and the number of the play. Each row the pick read is lit in its turn and marked with
+   * what the pick found; a number not drawn before starts the animation anew from the top. Left out or
+   * null, no row is marked.
+   */
+  pick?: PickPlay | null;
+  /**
+   * Whether the list is the program of the copy of a map run, which the animation of the pick plays over:
+   * the list then carries the mark of the element that animation's step stands at (D-525).
+   */
+  copyOfRun?: boolean;
 };
 
 export type RuleListHandlers = {
@@ -75,12 +103,16 @@ export type RuleListHandlers = {
 /**
  * The rules the plaques stand at, worked out once for the list: only on the copy of a map run (where
  * `signs` is given), and „teraz” only while „Teraz” names a rule, so none after a death or a
- * completion, in a wait or in a fight (D-334, D-335, `rule-state-from-pick`).
+ * completion, in a wait, in a fight or in the pause of the first game minute (D-334, D-335,
+ * `rule-state-from-pick`).
  */
 function plaqueRules(state: GameState, signs: RuleSigns | null): PlaqueRules {
   const lines = signs === null ? null : nowAndNext(state);
   return {
-    now: lines?.now.kind === "action" ? lines.now.ruleId : null,
+    now:
+      lines?.now.kind === "action" && !waitsInPause(state, lines)
+        ? lines.now.ruleId
+        : null,
     next: lines?.next.kind === "rule" ? lines.next.ruleId : null,
   };
 }
@@ -184,6 +216,8 @@ export function RuleListView({
   folded,
   signs = null,
   legend = false,
+  pick = null,
+  copyOfRun = false,
   onCommit,
   onOpen,
   onFoldedChange,
@@ -200,6 +234,7 @@ export function RuleListView({
   }
 
   const drag = useRuleDrag({ program, root, commit });
+  const amber = useAmberMark(state, program, folded, signs);
 
   // A control that holds focus and leaves (a dropped rule's row) loses it, so the focus goes to the
   // control the edit names once the new program is drawn.
@@ -210,7 +245,7 @@ export function RuleListView({
     for (const key of keys) {
       const element = controls.current.get(key);
       if (element !== undefined && !(element as HTMLButtonElement).disabled) {
-        focusClearOfHints(element);
+        element.focus();
         return;
       }
     }
@@ -250,6 +285,8 @@ export function RuleListView({
     folded,
     signs,
     plaques: plaqueRules(state, signs),
+    pick: pickMarks(pick, program, folded),
+    amber,
     drag,
     track,
     onOpen,
@@ -260,6 +297,7 @@ export function RuleListView({
     <div
       className="rule-list"
       ref={root}
+      {...(copyOfRun ? { [TUTORIAL_MARKS.element]: LIST_MARK } : {})}
       onClickCapture={drag.swallowClick}
       onContextMenu={drag.holdMenu}
     >

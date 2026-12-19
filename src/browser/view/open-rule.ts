@@ -9,7 +9,6 @@
  */
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import type { Program } from "../sim/types.js";
-import { focusClearOfHints } from "./controls/react-hint.js";
 import { focusAfterDeletion } from "./rule-editing.js";
 import type { RuleListTarget } from "./rule-row.js";
 import type { RulePanelOpen } from "./rule-panel.js";
@@ -171,8 +170,7 @@ export function useOpenRule({
     }
     if (target instanceof HTMLElement) {
       scrollInto(target, "nearest");
-      // The row may lie under a frame of a hint, which holds it out of reach.
-      focusClearOfHints(target);
+      target.focus();
     }
   });
 

@@ -7,8 +7,8 @@
  * under the other in the order of the document, the right column last. Each part is a card with the heading
  * of a section; a part the map lacks is not drawn (D-327). Every word and number comes from the pure lines
  * of `map-lines.ts`, which take them from the map's data and the functions of the simulation (D-333): the
- * page writes them out and names no map, region, resource or creature. Nothing here runs when the module is
- * imported.
+ * page writes them out and names no map, region, resource or creature. The section „Cel” carries the mark the
+ * second step of the tutorial lights up (D-482). Nothing here runs when the module is imported.
  */
 import type { CSSProperties, ReactNode } from "react";
 import { MAPS } from "../sim/data/maps.js";
@@ -25,6 +25,7 @@ import {
   terrainRows,
 } from "./map-lines.js";
 import { regionPictureStyle } from "./region-strips.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** An icon of the icon directory drawn as a mask in the colour of the text beside it (D-43). */
 function Icon({ name }: { name: string }) {
@@ -37,10 +38,24 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-/** A part of the page: a card with the heading of a section over what it holds (D-327, D-499). */
-function Part({ name, children }: { name: string; children: ReactNode }) {
+/**
+ * A part of the page: a card with the heading of a section over what it holds (D-327, D-499); `mark` is the name
+ * of the element of the tutorial the part is, where a step lights it up (D-482).
+ */
+function Part({
+  name,
+  mark,
+  children,
+}: {
+  name: string;
+  mark?: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="card map-page-part">
+    <section
+      className="card map-page-part"
+      {...(mark === undefined ? {} : { [TUTORIAL_MARKS.element]: mark })}
+    >
       <h3 className="map-page-part-name section-heading">{name}</h3>
       {children}
     </section>
@@ -57,7 +72,7 @@ function Goal({ mapId }: { mapId: MapId }) {
   const bars = goalBars(map);
   const hold = holdRow(map);
   return (
-    <Part name="Cel">
+    <Part name="Cel" mark="mapGoal">
       <p className="map-page-goal">{goalSentence(mapId)}</p>
       {bars.length === 0 ? null : (
         <ul className="map-page-bars">

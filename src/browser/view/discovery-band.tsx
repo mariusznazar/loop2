@@ -3,14 +3,19 @@
  * minute revealed in the role `discovery`, the sentence about the program rule the game wrote where
  * the copy holds it, and „Wznów”. It is a component with no boundary of its own: the screen of a map
  * run renders it above the program from the game state it was given and answers its one callback,
- * which is the screen's to carry out. Its text is `discoveryBandText`, which the chronicle writes
+ * which is the screen's to carry out. It carries the mark of the step of the discovery and of the campfire (D-482). Its text is `discoveryBandText`, which the chronicle writes
  * into the entry of the discovery too (D-345). It builds no element after the pattern of the DOM
  * modules (D-265). Nothing runs when the module is imported.
  */
+import type { HintElement } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/game.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { discoveryBandText } from "./discovery-band-text.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
+
+/** The name of the band for the tutorial: the element the steps of a discovery and of the campfire light up (D-482). */
+const BAND_MARK: HintElement = "discoveryBand";
 
 /** What the screen gives the band; every render gives it whole. */
 export type DiscoveryBandProps = {
@@ -39,7 +44,10 @@ export function DiscoveryBand({
   if (text === null) return null;
   if (state.run !== null && mapRunEnded(state.run)) return null;
   return (
-    <div className={card ? "discovery-band card" : "discovery-band"}>
+    <div
+      className={card ? "discovery-band card" : "discovery-band"}
+      {...{ [TUTORIAL_MARKS.element]: BAND_MARK }}
+    >
       <p className="discovery-band-text">{text}</p>
       <ReactButton text="Wznów" variant="dense" onClick={() => onResume()} />
     </div>

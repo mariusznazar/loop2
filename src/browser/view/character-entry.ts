@@ -14,7 +14,8 @@ export type CharacterEntryOptions = {
   readonly store: Pick<
     StateStore,
     "get" | "moment" | "act" | "actWithoutCatchUp"
-  >;
+  > &
+    Partial<Pick<StateStore, "hints">>;
 };
 
 /** Makes the entry of Postać. */
@@ -64,6 +65,8 @@ export function createCharacterEntry(
             take(takeOffPiece(store.get(), characterId, slot)),
           );
         },
+        // The step „Wyposażenie” of the first visit picks the tab it lights up (D-522).
+        ...(store.hints === undefined ? {} : { hints: store.hints }),
         props: props(),
       });
       return {

@@ -33,6 +33,7 @@ import {
   type RulePickCell,
 } from "./rule-picks.js";
 import { actionSentence, namesResource } from "./rule-sentence.js";
+import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {
@@ -428,7 +429,8 @@ export function ActionRow({
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
  * the names of the six groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
- * so. „Gotowe z czynnością” ends it.
+ * so. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
+ * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
  */
 export function ActionPickView({
   state,
@@ -443,7 +445,7 @@ export function ActionPickView({
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const step = actionTargetStep(state, action);
   return (
-    <div className="rule-panel-action-open">
+    <div className="rule-panel-action-open" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <p className="rule-panel-step">
         <span className="rule-panel-step-number">1</span> {FIELD_LABELS.action}
       </p>

@@ -238,7 +238,7 @@ for (const [change, program] of Object.entries(CHANGES)) {
 }
 
 test("the first chill writes the rule of D-123 into the program of the copy and raises its content revision by one, and no other program's", () => {
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) included"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123)"
   const empty = {
     groups: [{ id: 1, name: "Program", condition: ALWAYS, rules: [] }],
     tripPlan: { take: [], bring: [] },

@@ -1,0 +1,100 @@
+// The picture at the top of a window that opens a new part of the game (D-272, D-389, D-482) in React, on jsdom
+// through tests/view/page-document.mjs (D-264): the middle of the band of Siedziba, the clearing with the fire in
+// the middle, the chest at the right and the character at the left, at twice its pixels and 96 px high, under
+// the amber layer of the stylesheet of the tutorial. Its fire burns and stands still under the setting for
+// reduced motion by the rule the band already has in styles.css; what a window shows and where it stands are
+// the walk of a later slice, and a jsdom test does not show the layout (D-88).
+import { assert, inAct, withPage } from "./page-document.mjs";
+import {
+  gameStylesheetNames,
+  gameStylesheetText,
+} from "./game-stylesheets.mjs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import { TutorialPicture } from "../../dist/browser/view/tutorial-picture.js";
+import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+
+/** The new game with one character, „Ala”, who stands at the camp: no map run and no earning loop. */
+function oneAtCamp() {
+  return createCharacter(withEdgeSolved(newGame()), "Ala").state;
+}
+
+/** Draws the picture of the state into the page and hands the page to the case. */
+function drawn(state, check) {
+  return withPage(async ({ root }) => {
+    const reactRoot = createRoot(root);
+    await inAct(() =>
+      reactRoot.render(createElement(TutorialPicture, { state })),
+    );
+    try {
+      check(root);
+    } finally {
+      await inAct(() => reactRoot.unmount());
+    }
+  });
+}
+
+// Catches a picture drawn at a size other than the band's: the band of Siedziba is a picture of 672 × 48 px drawn at
+// twice its pixels, so the window's picture is 1344 px wide and 96 px high (D-389); a picture of another height
+// stands in the window at the wrong size.
+test("the picture of a window is the band of Siedziba at twice its pixels, 96 px high", async () => {
+  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high"
+  await drawn(oneAtCamp(), (root) => {
+    const picture = root.querySelector(".tutorial-picture");
+    assert.ok(picture, "the window's picture stands on the page");
+    const camp = picture.querySelector(".camp");
+    assert.ok(camp, "the band of Siedziba is drawn in it");
+    assert.equal(camp.style.height, "96px");
+    const background = camp.querySelector("img.camp-background");
+    assert.equal(background.getAttribute("width"), "1344");
+    assert.equal(background.getAttribute("height"), "96");
+  });
+});
+
+// Catches a picture that draws the chest or the fire at the wrong side, or that drops the character: the
+// clearing's middle holds the fire, the character stands to its left and the chest to its right.
+test("the picture shows the character at the left of the fire, the fire in the middle and the chest at the right", async () => {
+  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high, under the row of warnings below the menu bar and over the heading „Siedziba”, drawn at twice the pixels of its picture: a snow clearing in full light and with no tint, composed of the pictures of the pack Pixel Crawler from which the forest of the scene is composed, with a burning campfire in the middle, the chest and the characters at the camp"
+  await drawn(oneAtCamp(), (root) => {
+    const camp = root.querySelector(".tutorial-picture .camp");
+    const parts = [...camp.children].map((child) => child.className);
+    assert.deepEqual(parts, [
+      "camp-background",
+      "camp-team",
+      "camp-fire",
+      "camp-stores",
+    ]);
+    assert.equal(camp.querySelectorAll(".camp-team .camp-member").length, 1);
+    assert.ok(camp.querySelector(".camp-fire .scene-sheet"));
+    assert.ok(camp.querySelector(".camp-stores .camp-chest"));
+  });
+});
+
+// Catches a picture that gives the reader of the screen a name or a sign to read: the band is a picture, hidden
+// from assistive technology, with no text on it.
+test("the picture of a window is a picture only: hidden from readers of the screen, with no text on it", async () => {
+  // decision: D-272 "Text stands on a solid background, never on a picture"
+  await drawn(oneAtCamp(), (root) => {
+    const picture = root.querySelector(".tutorial-picture");
+    assert.equal(
+      picture.querySelector(".camp").getAttribute("aria-hidden"),
+      "true",
+    );
+    assert.equal(picture.textContent.trim(), "");
+  });
+});
+
+// Catches a stylesheet that is not linked after the game's, so that the rules of the window's picture would be
+// taken over by the band's, or the amber layer missing over the picture.
+test("the tutorial's stylesheet is linked after the game's and lays the amber layer over the picture", () => {
+  // decision: D-421 "Each screen and every other part that several screens use has a stylesheet of its own"
+  const names = gameStylesheetNames();
+  assert.ok(names.indexOf("tutorial.css") > names.indexOf("styles.css"));
+  const text = gameStylesheetText();
+  assert.match(
+    text,
+    /\.tutorial-picture::after\s*\{[^}]*background:\s*var\(--tutorial-picture-layer\)/,
+  );
+});

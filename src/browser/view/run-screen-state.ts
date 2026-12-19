@@ -1,14 +1,15 @@
 /**
  * The state of the screen Przejście that the game view alone remembers, outside React (D-173, D-311,
- * D-322, D-324, D-368, D-371): the question „Zapisać, odrzucić, wrócić?”, the end-of-run window,
- * the window's wait for the scene's effect and the focus owed to a window opened before the game
- * stood in the page. All of it is a memory of the page, never of the game state or the save. The
+ * D-322, D-324, D-368, D-371, D-518): the question „Zapisać, odrzucić, wrócić?”, the end-of-run
+ * window, the window's wait for the scene's effect, the play of the animation of the pick and the
+ * focus owed to a window opened before the game stood in the page. All of it is a memory of the page, never of the game state or the save. The
  * module decides what stands; it calls no screen, no act of the store and no registry. What stands
- * is also read through `snapshot()`, a value that stays the same until the question or whether the
- * window is shown changes, and each such change calls the listeners of `subscribe()`, whichever
+ * is also read through `snapshot()`, a value that stays the same until the question, whether the
+ * window is shown or the play of the pick changes, and each such change calls the listeners of `subscribe()`, whichever
  * method or result made it (D-407). Nothing here runs when the module is imported.
  */
 import { mapRunEnded } from "../sim/game.js";
+import { readPick, type PickRow } from "../sim/pick-reading.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import type { MapId } from "../sim/types.js";
 import { endEffectBegins } from "./scene-picture.js";
@@ -32,12 +33,24 @@ export type RunScreenStateOptions = {
   reducedMotion(): boolean;
 };
 
-/** What stands on the screen Przejście: the question and whether the end-of-run window is shown. */
+/**
+ * The play of the animation of the pick standing (D-518): the rows the pick read when the play began,
+ * from the function of the simulation that picks the rule, and the number of the play, which grows at
+ * each play asked for, so that a play asked for again starts from the top.
+ */
+export type PickPlaying = {
+  readonly round: number;
+  readonly rows: readonly PickRow[];
+};
+
+/** What stands on the screen Przejście: the question, whether the end-of-run window is shown and the play of the pick. */
 export type RunScreenSnapshot = {
   /** The question standing, or null. */
   readonly question: EndQuestion | null;
   /** Whether the end-of-run window stands over the screen, as `windowShown()` gives it. */
   readonly windowShown: boolean;
+  /** The play of the animation of the pick standing, or null (D-518). */
+  readonly pick: PickPlaying | null;
 };
 
 export type RunScreenState = {
@@ -50,17 +63,26 @@ export type RunScreenState = {
    */
   windowShown(): boolean;
   /**
+   * Starts the animation of the pick from the top over the rows the pick reads in the game state now,
+   * whether or not one plays, and says whether it started: it does not without a map run or after halt
+   * (D-518). The pause of a map run that goes on is the entry's act, which the state does not make.
+   */
+  playPick(): boolean;
+  /** Ends the animation of the pick and takes its marks off; nothing where none plays (D-518). */
+  stopPick(): void;
+  /**
    * A result the store took. Where it ended the manual map run the window opens, and waits for the
    * scene's effect where the player is on the screen, the events carry one and the system's setting
    * leaves effects in; where no ended map run stands, the wait ends. The question goes where the copy
-   * no longer holds unsaved changes (D-173, D-322).
+   * no longer holds unsaved changes (D-173, D-322). A result that starts or ends a map run, or leaves
+   * none, ends the play of the pick with it (D-518).
    */
   taken(taken: Taken): void;
   /** The player comes onto the screen: the window opens where the map run has ended (D-368, D-371). */
   entered(): void;
   /**
    * The player leaves the screen: the question closes unless the game is halted, the wait for the
-   * effect ends and the player is off the screen (D-324, D-283).
+   * effect and the play of the pick end and the player is off the screen (D-324, D-283).
    */
   left(): void;
   /**
@@ -93,13 +115,13 @@ export type RunScreenState = {
    */
   takeOwedFocus(connected: boolean): boolean;
   /**
-   * Calls `listener` after each change of the question or of whether the window is shown, whichever
-   * method or result made it; a call that changes neither calls none. Returns the way to stop.
+   * Calls `listener` after each change of the question, of whether the window is shown or of the play
+   * of the pick, whichever method or result made it; a call that changes neither calls none. Returns the way to stop.
    */
   subscribe(listener: () => void): () => void;
   /**
-   * What stands now: the same value until the question or whether the window is shown changes, so
-   * that React can read it through `useSyncExternalStore`.
+   * What stands now: the same value until the question, whether the window is shown or the play of
+   * the pick changes, so that React can read it through `useSyncExternalStore`.
    */
   snapshot(): RunScreenSnapshot;
 };
@@ -126,6 +148,9 @@ export function createRunScreenState(
   /** Whether the player is on the screen of the map run. */
   let onScreen = false;
   let focusOwed = false;
+  /** The play of the pick standing, and the number the last play asked for had. */
+  let pick: PickPlaying | null = null;
+  let rounds = 0;
 
   /** Closes the question without telling the listeners; the public methods do that after it. */
   function closeQuestionNow(): boolean {
@@ -147,13 +172,18 @@ export function createRunScreenState(
   }
 
   const listeners = new Set<() => void>();
-  let shown: RunScreenSnapshot = { question, windowShown: windowShown() };
+  let shown: RunScreenSnapshot = { question, windowShown: windowShown(), pick };
 
   /** Holds `shown` to what stands now and calls the listeners where it has changed. */
   function settle(): void {
     const now = windowShown();
-    if (question === shown.question && now === shown.windowShown) return;
-    shown = { question, windowShown: now };
+    if (
+      question === shown.question &&
+      now === shown.windowShown &&
+      pick === shown.pick
+    )
+      return;
+    shown = { question, windowShown: now, pick };
     for (const listener of [...listeners]) listener();
   }
 
@@ -167,9 +197,32 @@ export function createRunScreenState(
   return {
     question: () => question,
     windowShown,
+    playPick() {
+      return settled(() => {
+        const rows = game.halted() ? null : readPick(game.get());
+        if (rows === null) return false;
+        rounds += 1;
+        pick = { round: rounds, rows };
+        return true;
+      });
+    },
+    stopPick() {
+      settled(() => {
+        pick = null;
+      });
+    },
     taken({ endedRun, result }) {
       settled(() => {
-        const { state } = result;
+        const { state, events } = result;
+        // A map run that starts or ends takes the play with it, whatever ended it (D-518).
+        if (
+          state.run === null ||
+          events.some(
+            (event) =>
+              event.kind === "mapRunStarted" || event.kind === "mapRunEnded",
+          )
+        )
+          pick = null;
         // The window opens at the game minute a map run ends, once the scene's effect of the end has
         // played where it plays one. The end and the restart of the map run leave no ended map run,
         // which is where it stands no more (D-368, D-322).
@@ -198,6 +251,7 @@ export function createRunScreenState(
       settled(() => {
         closeQuestionNow();
         effectPending = false;
+        pick = null;
         onScreen = false;
       });
     },

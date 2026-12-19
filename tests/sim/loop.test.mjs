@@ -226,6 +226,7 @@ const MANUAL_ONLY = [
   "deposited",
   "solvedMapRun",
   "characterCompletedMap",
+  "pausedForTutorial",
   "deathSettlement",
   "completionSettlement",
 ];

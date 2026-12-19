@@ -2,7 +2,13 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { NowAndNext, NowLine } from "../sim/game.js";
-import type { Action, DeathCause, Program, RuleId } from "../sim/types.js";
+import type {
+  Action,
+  DeathCause,
+  GameState,
+  Program,
+  RuleId,
+} from "../sim/types.js";
 import { ruleNumber } from "./program-editor.js";
 import { actionSentence } from "./rule-sentence.js";
 
@@ -14,6 +20,8 @@ export const NEXT_LABEL = "Potem";
 
 /** What „Teraz” says of a wait, and the chronicle at the start of one (D-334, D-340). */
 export const WAIT_TEXT = "Czeka — żadna reguła nie pasuje";
+/** What „Teraz” says of a map run that stands in the pause of its first game minute while a rule would win (D-334). */
+export const PAUSE_WAIT_TEXT = "Czeka — pauza";
 const NO_WINNER_TEXT = "żadna reguła nie pasuje — postać stanie";
 /** What „Teraz” says of a map run ended in death, by its cause (D-334). */
 const DEATH_TEXTS: Record<DeathCause, string> = {
@@ -117,13 +125,33 @@ function nowRow(line: NowLine, program: Program): NowRow {
 }
 
 /**
- * The parts of the rows „Teraz” and „Potem” for what `nowAndNext` names, with the program of the copy
- * of the map run, which numbers the rules as the editor does (D-334, D-335). Pure.
+ * Whether „Teraz” reads „Czeka — pauza” (D-334): the map run stands paused at its first game minute, no
+ * minute of the character's action has passed, and a rule of the program would win — the action the
+ * simulation has picked for that minute, or the wait with a rule that wins at the next. A first minute with
+ * no winning rule is a wait as any other. Pure.
  */
-export function nowRows(lines: NowAndNext, program: Program): NowRows {
+export function waitsInPause(state: GameState, lines: NowAndNext): boolean {
+  if (state.run === null || !state.paused || state.run.minute !== 0)
+    return false;
+  if (lines.now.kind === "action") return true;
+  return lines.now.kind === "wait" && lines.next.kind === "rule";
+}
+
+/**
+ * The parts of the rows „Teraz” and „Potem” for what `nowAndNext` names, with the program of the copy
+ * of the map run, which numbers the rules as the editor does (D-334, D-335). Where `inPause` is true
+ * (`waitsInPause`), „Teraz” reads the pause with no rule, no minutes and no icon. Pure.
+ */
+export function nowRows(
+  lines: NowAndNext,
+  program: Program,
+  inPause = false,
+): NowRows {
   const next = lines.next;
   return {
-    now: nowRow(lines.now, program),
+    now: inPause
+      ? { icon: null, text: PAUSE_WAIT_TEXT, role: "text", right: null }
+      : nowRow(lines.now, program),
     next:
       next.kind === "rule"
         ? {
