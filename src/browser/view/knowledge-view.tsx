@@ -7,8 +7,8 @@
  *
  * The tab that stands at the entering is the first in which something new waits, else „Czynności”
  * (D-534). The counts seen, the tab picked and the trees that stand open are the view's own state, kept
- * through a change of tab and through a drawing again. The page does not draw this view yet: Slice 18
- * puts it in place of the screen `knowledge-screen.tsx`.
+ * through a change of tab and through a drawing again. The page reaches this view through the boundary
+ * `createKnowledgeScreen` of `knowledge-screen.tsx`, which gives it the counts of the entering.
  *
  * The view is built behind one boundary, `createKnowledgeView`, as the other screens are: an element of
  * its own, a first render that is synchronous, `update(props)`, `focus()` and `dispose()`. Nothing runs
@@ -73,6 +73,9 @@ function KnowledgeScreenView({
   );
   const [open, setOpen] = useState<readonly SkillId[]>([]);
   const tabs = knownTabs(understanding, seen);
+  const freshTrees = (tabs.find((tab) => tab.kind === "trees")?.trees ?? [])
+    .filter((tree) => tree.isNew)
+    .map((tree) => tree.id);
   const current: KnownTab | undefined =
     tabs.find((tab) => tab.kind === chosen) ?? tabs[0];
   const bar: Tab<KnowledgeTabKind>[] = tabs.map((tab) => ({
@@ -102,6 +105,7 @@ function KnowledgeScreenView({
           understanding={understanding}
           open={open}
           onToggle={toggle}
+          fresh={freshTrees}
         />
       ) : (
         <KnowledgeKindTab tiles={current.things} />

@@ -2,13 +2,21 @@
 // holds before the entering, passes the entering to the function of the simulation through the store
 // of the game state, and gives the screen the counts read before it. These tests run the entry on
 // jsdom through tests/view/page-document.mjs (D-264, D-268) with the real store and a stand-in client
-// that counts the saves; they prove what the store takes and what the entry hands the screen, never
-// what the screen draws (D-88).
+// that counts the saves. What the entry hands the screen is read from what the screen draws of it: the
+// plaques „nowe” stand on the things beyond the counts read before the entering, and on no other (D-531).
+// The look of the plaques is the browser check's (D-88).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeEntry } from "../../dist/browser/view/knowledge-entry.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
+
+/** The names of the things drawn with the plaque „nowe” on the screen the element holds. */
+const newNames = (element) =>
+  [...element.querySelectorAll(".thing-tile")]
+    .filter((node) => node.querySelector(".plaque-new") !== null)
+    .map((node) => node.querySelector(".thing-name").textContent);
 
 /** Gives the page's continuations their turns. */
 async function turns() {
@@ -120,7 +128,7 @@ test("the screen is given the counts the game held before the entering, not thos
         1,
         "precondition: the entering set the count",
       );
-      assert.deepEqual(instance.seen, NO_COUNTS);
+      assert.deepEqual(newNames(instance.element), [ITEMS.berry.name]);
       await inAct(() => instance.dispose());
     },
   );
@@ -141,7 +149,7 @@ test("a drawing again sets nothing and sends no save", async () => {
       await turns();
       assert.equal(store.get(), after);
       assert.equal(sent.length, 1);
-      assert.deepEqual(instance.seen, NO_COUNTS);
+      assert.deepEqual(newNames(instance.element), [ITEMS.berry.name]);
       await inAct(() => instance.dispose());
     },
   );
@@ -173,7 +181,8 @@ test("a thing gained during a visit stands beyond the counts at the next enterin
       assert.equal(sent.length, 2, "precondition: the gain saved once");
       const second = await inAct(() => entry.build());
       await turns();
-      assert.deepEqual(second.seen, { ...NO_COUNTS, items: 1 });
+      // The berry was seen at the first entering; only the stick is beyond the count it left.
+      assert.deepEqual(newNames(second.element), [ITEMS.stick.name]);
       assert.equal(store.get().knowledgeSeen.items, 2);
       assert.equal(sent.length, 3);
       await inAct(() => second.dispose());

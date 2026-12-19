@@ -34,8 +34,6 @@ export function createKnowledgeEntry(
       const knowledge = createKnowledgeScreen({ props: props(), seen });
       const instance = {
         element: knowledge.element,
-        // The counts the screen was given for this visit, for the tests of the entering.
-        seen: knowledge.seen,
         drawResult: () => knowledge.update(props()),
         // The Understanding changes with no reading of the clock, so a reading draws nothing.
         drawReading() {},

@@ -28,6 +28,8 @@ import {
 export type KnownTreesProps = {
   /** The Understanding the trees are read from. */
   understanding: Understanding;
+  /** The trees gained since the player's last visit, each carrying the plaque „nowe” in its row (D-534). */
+  fresh?: readonly SkillId[];
   /** The trees that stand open, the screen's own state; each is drawn with its branches. */
   open: readonly SkillId[];
   /** Opens the tree that stands folded, or folds the one that stands open, by its identifier. */
@@ -35,7 +37,12 @@ export type KnownTreesProps = {
 };
 
 /** The list of the known trees, in the order of the data, each folded or open as `open` says. */
-export function KnownTrees({ understanding, open, onToggle }: KnownTreesProps) {
+export function KnownTrees({
+  understanding,
+  open,
+  onToggle,
+  fresh = [],
+}: KnownTreesProps) {
   const trees = knownTrees(understanding);
   return (
     <ul className="knowledge-trees">
@@ -44,6 +51,7 @@ export function KnownTrees({ understanding, open, onToggle }: KnownTreesProps) {
           key={tree.id}
           tree={tree}
           isOpen={open.includes(tree.id)}
+          isNew={fresh.includes(tree.id)}
           onToggle={() => onToggle(tree.id)}
         />
       ))}
@@ -58,10 +66,12 @@ export function KnownTrees({ understanding, open, onToggle }: KnownTreesProps) {
 function Tree({
   tree,
   isOpen,
+  isNew,
   onToggle,
 }: {
   tree: KnownTree;
   isOpen: boolean;
+  isNew: boolean;
   onToggle: () => void;
 }) {
   return (
@@ -71,6 +81,12 @@ function Tree({
       <div className="knowledge-tree-row collapser-row" onClick={onToggle}>
         <ReactButton kind="collapser" label={tree.name} expanded={isOpen} />
         <span className="knowledge-tree-name">{tree.name}</span>
+        {isNew ? (
+          <>
+            {" "}
+            <span className="plaque-new">nowe</span>
+          </>
+        ) : null}
         <span className="knowledge-tree-branches">{tree.branches}</span>
       </div>
       {isOpen ? (

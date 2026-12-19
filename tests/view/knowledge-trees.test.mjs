@@ -3,7 +3,7 @@
 // descriptions and prices, and that an open tree stays open when the game state is drawn again. The
 // trees are drawn by `KnownTrees` in src/browser/view/knowledge-trees.tsx and reached here through the
 // screen, which keeps which trees stand open. The rest of the screen is tested in
-// tests/view/knowledge-screen.test.mjs. Real keys, focus and the layout of the two areas are the
+// tests/view/knowledge-view.test.mjs. Real keys, focus and the layout of the tabs are the
 // browser check's (D-88); the collapser at the start of a tree's row is a native button, which a browser
 // presses with Enter and Space.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -71,12 +71,10 @@ test("the right area lists the known trees in the order of the data, each folded
       stateKnowing({ trees: ["kicking", "smallItemGathering", "exploration"] }),
     );
     assert.deepEqual(
-      texts(page.root, ".knowledge-skills .knowledge-area-name"),
-      ["Umiejętności"],
-    );
-    assert.deepEqual(
-      texts(page.root, ".knowledge-skills .knowledge-area-count"),
-      ["3 drzewa"],
+      all(page.root, ".tab-bar .tabs > button").map((tab) =>
+        tab.textContent.replace(/Coś nowego|\s+/g, ""),
+      ),
+      ["Umiejętności3drzewa"],
     );
     assert.deepEqual(
       all(page.root, ".knowledge-tree-row").map((row) => [
@@ -115,7 +113,7 @@ test("the right area lists the known trees in the order of the data, each folded
     }
     assert.doesNotMatch(page.root.textContent, /[▸▾]/);
     assert.equal(all(page.root, ".knowledge-branch").length, 0, "all folded");
-    assert.equal(all(page.root, ".screen-area").length, 2, "two areas");
+    assert.equal(all(page.root, ".screen-area").length, 0, "no area of the old look");
   });
 });
 
@@ -295,12 +293,14 @@ test("an open tree stays open when the game state is drawn again, and a screen b
     assert.equal(rowsOf(page.root).length, 2, "the new tree stands");
     assert.equal(rowsOf(page.root)[0].getAttribute("aria-expanded"), "true");
     assert.equal(rowsOf(page.root)[1].getAttribute("aria-expanded"), "false");
-    assert.deepEqual(texts(page.root, ".knowledge-area-count"), [
-      "1 poznana rzecz",
-      "2 drzewa",
-    ]);
+    assert.deepEqual(
+      all(page.root, ".tab-bar .tabs > button").map((tab) =>
+        tab.textContent.replace(/Coś nowego|\s+/g, ""),
+      ),
+      ["Przedmioty1", "Umiejętności2drzewa"],
+    );
     await inAct(() => screen.dispose());
-    assert.equal(all(page.root, ".knowledge-screen").length, 0, "taken down");
+    assert.equal(all(page.root, ".knowledge-view").length, 0, "taken down");
     await mount(page, state);
     assert.equal(rowsOf(page.root)[0].getAttribute("aria-expanded"), "false");
     assert.equal(all(page.root, ".knowledge-branch").length, 0);

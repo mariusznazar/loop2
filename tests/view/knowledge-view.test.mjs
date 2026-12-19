@@ -2,8 +2,8 @@
 // (D-264): the title with its sentence, the bar of its four tabs with their counters, the tab that stands
 // at an entering, the dot and the plaques of what is new, the trees' state kept through a change of tab,
 // and that the view shows no level, practice, points or „Kup” and changes no game state. The look of the
-// title, the bar and the grid is the browser check's (D-88), and the screen is not yet drawn by the page:
-// Slice 18 puts it there.
+// title, the bar and the grid is the browser check's (D-88); the page reaches the view through the
+// boundary `createKnowledgeScreen`, which the last cases of this file call.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
@@ -12,6 +12,7 @@ import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeView } from "../../dist/browser/view/knowledge-view.js";
+import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
 
 /** The state of a new game with the Understanding the case gives, every list empty but the ones named. */
 function stateKnowing(lists = {}) {
@@ -192,6 +193,48 @@ test("a thing gained while the view stands is marked new when the view is drawn 
       view.update({ state: stateKnowing({ items: [ITEM_A, ITEM_B] }) });
     });
     assert.deepEqual(newNames(page.root), [ITEMS[ITEM_B].name]);
+  });
+});
+
+test("a tree gained since the last visit carries the plaque „nowe” beside its name in its row, and no other tree does", async () => {
+  // decision: D-534 "A skill tree that the Understanding gained since the player's last visit to the screen (D-531) carries the plaque „nowe” beside its name in its row, the same plaque as on the tile of a thing (D-535), and puts the dot of its tab (D-416) beside the name of the tab „Umiejętności”."
+  // Catches a row of a new tree with no plaque, a plaque on the row of a tree the player knew at the last
+  // visit, and a plaque on every row.
+  const [SECOND_TREE] = Object.keys(SKILLS).slice(1);
+  await withPage(async (page) => {
+    await mount(
+      page,
+      stateKnowing({ trees: [TREE, SECOND_TREE] }),
+      { ...noCounts, trees: 1 },
+    );
+    const plaques = [...page.root.querySelectorAll(".knowledge-tree-row")].map(
+      (row) => row.querySelector(".plaque-new")?.textContent ?? null,
+    );
+    assert.deepEqual(plaques, [null, "nowe"]);
+  });
+});
+
+test("the boundary of the screen draws the frame with the counts it is given", async () => {
+  // decision: D-531 "Through the whole visit the screen shows as new each thing that lies beyond the counts the game state held before that entering, a thing the Understanding gains while the screen stands included."
+  // Catches a boundary that draws the old areas, or that takes the counts it is given for none: the tab
+  // bar and the plaque of the new item would then stand missing.
+  await withPage(async (page) => {
+    let screen = null;
+    await inAct(() => {
+      screen = createKnowledgeScreen({
+        props: { state: stateKnowing({ items: [ITEM_A, ITEM_B] }) },
+        seen: { ...noCounts, items: 1 },
+      });
+      page.root.append(screen.element);
+    });
+    assert.notEqual(page.root.querySelector(".knowledge-view .tab-bar"), null);
+    assert.equal(page.root.querySelector(".knowledge-areas"), null, "no old area");
+    assert.deepEqual(newNames(page.root), [ITEMS[ITEM_B].name]);
+    await inAct(() => {
+      screen.update({ state: stateKnowing({ items: [ITEM_A, ITEM_B] }) });
+    });
+    assert.deepEqual(newNames(page.root), [ITEMS[ITEM_B].name]);
+    await inAct(() => screen.dispose());
   });
 });
 

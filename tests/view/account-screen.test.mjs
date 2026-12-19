@@ -4217,7 +4217,7 @@ function shownScreen(root) {
   if (shows("run-screen")) return "run";
   if (shows("headquarters")) return "headquarters";
   if (shows("programs-screen")) return "programs";
-  if (shows("knowledge-screen")) return "knowledge";
+  if (shows("knowledge-view")) return "knowledge";
   return null;
 }
 
@@ -4406,7 +4406,15 @@ test("the item Wiedza of the bar opens the screen Wiedza, which the bar marks an
         .map(([text]) => text),
       ["Wiedza"],
     );
-    // A tree the player opens stands folded again at the next entering of the screen.
+    // A tree the player opens stands folded again at the next entering of the screen. The trees stand in
+    // the tab Umiejętności, which the entering does not always pick.
+    const trees = () =>
+      press(
+        [...root.querySelectorAll(".tab-bar .tabs > button")].find((tab) =>
+          tab.textContent.startsWith("Umiejętności"),
+        ),
+      );
+    await trees();
     const row = () =>
       byClass(root, "knowledge-tree")[0].querySelector("button");
     assert.equal(row().getAttribute("aria-expanded"), "false");
@@ -4414,8 +4422,9 @@ test("the item Wiedza of the bar opens the screen Wiedza, which the bar marks an
     assert.equal(row().getAttribute("aria-expanded"), "true");
     await follow(address, "#/");
     assert.equal(shownScreen(root), "headquarters");
-    assert.equal(byClass(root, "knowledge-screen-host").length, 0);
+    assert.equal(byClass(root, "knowledge-view-host").length, 0);
     await follow(address, item[1]);
+    await trees();
     assert.equal(row().getAttribute("aria-expanded"), "false");
   });
 });
