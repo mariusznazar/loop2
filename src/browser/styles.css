@@ -601,6 +601,25 @@ a.button {
 }
 
 /*
+ * The dot of a tab that holds something new (D-499, D-276): a round mark in `discovery` beside the
+ * name of the tab. Its words „Coś nowego” stay for the reader of the screen and do not show, so the
+ * dot is only its colour.
+ */
+.tab-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--tab-dot-size);
+  height: var(--tab-dot-size);
+  margin-left: var(--tab-dot-gap);
+  border-radius: 50%;
+  background: var(--discovery);
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/*
  * The bar of tabs (D-276), the React control of `react-tab-bar.tsx`: a frame that stays at the top of
  * the window while the content under it scrolls, on the background of the surface it stands on —
  * `page`, or `panel` where the place says so — with the thin line in `divider` under all its tabs;
@@ -928,6 +947,70 @@ a.button {
 .button.item-tile:disabled,
 .button.item-tile:disabled .item-count {
   color: var(--text-disabled);
+}
+
+/*
+ * The tile of a thing (D-535): a kind of the shared button in a grid of Wiedza, the icon over the name
+ * of the thing, the name breaking between its words and never cut. Its width is the grid's; it stands
+ * always on `highlight`, framed in `control-border`, and keeps that look under the pointer. While its
+ * card stands open it is framed 2 px in `accent`, which `aria-expanded` says (D-499). The plaque „nowe”
+ * sits in its upper right corner where the thing is new (D-534). The touch target of the phone layout
+ * is the one every `.button` holds, in the block `@media (width < 1280px)` below.
+ */
+.button.thing-tile {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2xs);
+  border-style: solid;
+  border-width: var(--frame-width);
+  border-color: var(--control-border);
+  border-radius: var(--radius-thing-tile);
+  background: var(--highlight);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+.button.thing-tile .icon-mask {
+  width: var(--thing-tile-icon-size);
+  height: var(--thing-tile-icon-size);
+}
+
+.button.thing-tile .thing-name {
+  min-width: 0;
+  font-size: var(--font-size-thing-tile-name);
+  line-height: var(--thing-tile-name-line-height);
+  overflow-wrap: break-word;
+}
+
+.button.thing-tile[aria-expanded="true"] {
+  border-color: var(--accent);
+  border-width: var(--bar-width);
+}
+
+.button.thing-tile .plaque-new {
+  position: absolute;
+  top: var(--thing-tile-plaque-offset);
+  right: var(--thing-tile-plaque-offset);
+}
+
+/*
+ * The plaque „nowe” (D-534, D-535): a pill filled with `discovery`, its word in `page`. It stands in
+ * the tile at its corner, and beside the name of a tree or in a card as a plain pill.
+ */
+.plaque-new {
+  display: inline-block;
+  padding: var(--thing-tile-plaque-padding-block) var(--thing-tile-plaque-padding-inline);
+  border-radius: var(--radius-pill);
+  background: var(--discovery);
+  color: var(--page);
+  font-size: var(--font-size-thing-tile-plaque);
+  white-space: nowrap;
 }
 
 /*
@@ -1780,6 +1863,7 @@ a.button {
   .button.tile:hover:not(:disabled),
   .button.pick-cell.pick-tile:hover:not(:disabled),
   .button.item-tile:hover:not(:disabled),
+  .button.thing-tile:hover:not(:disabled),
   .button.explain:hover:not(:disabled) {
     background: var(--highlight);
   }
