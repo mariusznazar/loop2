@@ -1027,7 +1027,7 @@ a.button {
 
 /*
  * The class of the place of a row of a condition (D-288): the box that holds the button with the sentence
- * of a condition in the field „Warunek” of the window of a rule and of a rule group, whose row is padded
+ * of a condition in the field „Warunek” of the editing of a rule and of a rule group, whose row is padded
  * less than a plain button and is as high as its text and padding, not 40 px. The control knows no screen
  * (D-395), so the screen gives the class to its box. In the phone layout the block below gives the row
  * the touch target's height.
@@ -1221,10 +1221,10 @@ a.button {
  * a dense place and its lower select list; the pace button, lower than a plain one, in the size of a
  * detail and with that padding, which the buttons of the switch of joined buttons below replace by
  * their own padding and the size of a label; a button of a sign alone as a square; the „✕” of a block
- * over the screen, with no frame and no side padding, at least as wide as high; the pills of the switch of the connective and
- * of the filters of the chronicle, round at their ends, since `1lh` is more than half their height;
+ * over the screen, with no frame and no side padding, at least as wide as high; the pill of the filters of the chronicle,
+ * round at their ends, since `1lh` is more than half their height;
  * and the larger main button. In the phone layout the block below gives each of them the touch
- * target's height, the larger main button keeping its own, and the pills become buttons.
+ * target's height, the larger main button keeping its own, and the pill becomes a button.
  */
 .button.small {
   min-height: var(--control-height-small);
@@ -1321,18 +1321,10 @@ a.button {
   min-width: var(--control-height);
 }
 
-.button.combiner-pill,
 .button.filter-pill {
   min-height: 0;
   border-radius: 1lh;
   font-size: var(--font-size-pill);
-}
-
-.button.combiner-pill {
-  padding: var(--pill-padding-block) var(--pill-padding-inline);
-}
-
-.button.filter-pill {
   padding: var(--space-2xs) var(--pill-padding-inline);
 }
 
@@ -1633,7 +1625,6 @@ a.button {
   .button.small,
   .button.pace,
   .button.square,
-  .button.combiner-pill,
   .button.filter-pill,
   .button.pick-cell,
   .condition-row-place > .button,
@@ -1660,6 +1651,15 @@ a.button {
   .tabs > .button.tab {
     flex: 1 0 0%;
     min-width: max-content;
+  }
+
+  /*
+   * The height of the whole bar in this layout: a tab of the touch target and the room the container
+   * keeps round its tabs less what hangs below (see the rule of `.tabs` above), the line under them
+   * lying over that room. A place that holds something under the bar reads it from here.
+   */
+  :root {
+    --tab-bar-height: calc(var(--touch-target-min) + var(--space-xs));
   }
 
   /*
@@ -1715,7 +1715,6 @@ a.button {
     inset: calc(-1 * (var(--space-xs) + var(--frame-width)));
   }
 
-  .button.combiner-pill,
   .button.filter-pill {
     border-radius: var(--radius-control);
   }
@@ -2048,9 +2047,7 @@ a.button {
  * `panel` lies on both its sides and it keeps its contrast also where the block lies over the picture of the
  * scene (D-42); it takes no
  * pointer, being drawn over the block. The hints of the stack stand one under another, and a block lies over
- * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1), which
- * the window of a rule over the stack, drawn later in the same layer, covers in turn (z-index 1 of
- * `.rule-panel`). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
+ * what stands under it, the positioned parts drawn after it, such as the scene, included (z-index 1). The layer stays inside the screen (`isolation` of `.screen`), so no frame lies over the
  * menu bar or its menu „Konto”.
  */
 .hint-place {

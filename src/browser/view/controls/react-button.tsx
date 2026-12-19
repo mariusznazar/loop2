@@ -39,8 +39,8 @@ export type ReactButtonKind =
  * screen (D-395): „small” — the small button; „dense” — the narrower side padding of a dense place;
  * „pace” — a pace button, lower than a plain one, with smaller text and the side padding of a dense
  * place; „square” — a button of a sign alone as a square; „close” — the „✕” of a block over the
- * screen, with no frame and no side padding, at least as wide as high; „combiner-pill” and „filter-pill” — the small pills of
- * the switch of the connective and of the filters of the chronicle; „large” — the larger main button;
+ * screen, with no frame and no side padding, at least as wide as high; „filter-pill” — the small pill of
+ * the filters of the chronicle; „large” — the larger main button;
  * „slot” — the tile of a slot of the gear at its size of 64 px (D-461); „tall” — the dashed button at
  * least 150 px high. A link may carry the same classes beside `button`.
  */
@@ -50,7 +50,6 @@ export type ReactButtonVariant =
   | "pace"
   | "square"
   | "close"
-  | "combiner-pill"
   | "filter-pill"
   | "large"
   | "slot"

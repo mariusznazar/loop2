@@ -29,7 +29,7 @@
  *   2 × 16 px and 2 × 1 px: 672 + 34 = 706 px.
  * - The program takes the rest of the content, at least 320 px; with the gap of 16 px between the
  *   columns that is 622 px in content 1344 px wide, and in a window 1280 px wide, the content
- *   1248 px, 526 px. The rule panel opens in the program under its row and takes no column of its own.
+ *   1248 px, 526 px. The editing of a rule stands in the program in place of the list and takes no column of its own.
  *   The 320 px and the 526 px hold in a browser that draws no classic scrollbar. A media query counts
  *   a classic scrollbar of 15 to 17 px in the window's width, so with one the program is that much
  *   narrower: about 511 px in a window 1280 px wide.
@@ -83,7 +83,7 @@
 }
 
 /*
- * The area of the program is the box the window of a rule or of a rule group takes its width from: it
+ * The area of the program is the box the editing of a rule or of a rule group takes its width from: it
  * stands over the column of the program (`program-panel.css`, D-311). In the phone layout the area draws no
  * box, and the place of the program, a card of its own across the width of the screen, is that box (the
  * block at the end of this file).
@@ -2410,7 +2410,7 @@
  * The layers of the one column of the phone layout (D-396, D-515, D-311, D-276, D-482). The areas draw
  * no box in this layout, so the screen gives the shared card (`.card` of styles.css) to the items they
  * held: the band, the place of the program, the chronicle and the table. The place of the program is the
- * box the window of a rule takes its width from and a stacking context of its own, so that window
+ * box the editing of a rule takes its width from and a stacking context of its own, so that editing
  * scrolls under the bar of the tabs and not over it. The bar has no frame of its own (`przejscie.html`
  * line 121) and stays above the content that scrolls under it, and under a hint under the cells of the
  * body row (D-482), which the document draws before it.

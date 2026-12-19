@@ -228,7 +228,7 @@
 
 /*
  * The rule list of the program editor (D-292, D-293, D-295, D-297, D-93, D-279; the styleguide rules
- * "Program editor" and "The screen Programy" name them, all but D-297): over the groups the line
+ * "Program editor and the editing of a rule" and "The screen Programy" name them, all but D-297): over the groups the line
  * „sprawdzany od góry — …” with „zwiń wszystkie” beside it, the legend of the colours where the page
  * draws it and, in the phone layout, the sentence of the hold. In a row the condition, content to read,
  * stands in `text`, one sentence that breaks with the width, the „→” in `text-label`, the action in
@@ -646,6 +646,9 @@
 
 .rule-drag-lift {
   position: fixed;
+  left: calc(var(--drag-left) * 1vw);
+  top: calc(var(--drag-top) * 1vh);
+  width: calc(var(--drag-width) * 1vw);
   z-index: 3;
   box-sizing: border-box;
   margin: 0;
@@ -693,7 +696,7 @@
 
 /*
  * The rule panel, the editing of a rule or of a rule group (D-288, D-290, D-293, D-302, D-306; the
- * styleguide rules "The window of a rule and of a rule group" and "Program editor"): a block on
+ * styleguide rule "Program editor and the editing of a rule"): a block on
  * `panel` with its text in `text`, in a frame of `--frame-width` in `accent`, which sets it off from
  * the column it stands in, and with its corners of `--radius-window`. It casts no shadow, since it lies
  * over nothing: it stands in the flow of the area of the program in place of the list of rules, the
@@ -934,8 +937,8 @@
 }
 
 /*
- * The field „Warunek” as frames (D-288, D-306, D-516; styleguide rule "The window of a rule and of a
- * rule group"), which `condition-field.tsx` draws. The whole condition is a frame on `highlight` with
+ * The field „Warunek” as frames (D-288, D-306, D-516; styleguide rule "Program editor and the editing of a
+ * rule"), which `condition-field.tsx` draws. The whole condition is a frame on `highlight` with
  * its edge in `divider` holding its list, and a bracket, a list in a list, a frame set in it, on
  * `bracket` with a dashed edge in `bracket-border`, up to the fourth list (the rules after the
  * bracket give a deeper one). In a bracket the place sets `--place-control-border` to that edge, so a
@@ -1070,6 +1073,8 @@
   flex-direction: column;
   gap: var(--space-s);
   padding: var(--space-s) 0 var(--space-s) var(--space-m);
+  color: var(--text);
+  background: var(--panel);
   border-left: var(--bar-width) solid var(--selected);
 }
 
@@ -1227,11 +1232,11 @@
 
   /*
    * On the screen of a map run the bar of the tabs of the phone layout is held at the top of the page
-   * (`run-screen.css`, `.run-phone-tabs`) and is as high as a tab of the touch target and the room
-   * round its tabs, so the bar of the editing is held under it and not behind it.
+   * (`run-screen.css`, `.run-phone-tabs`) and is `--tab-bar-height` high (`styles.css`), so the bar of
+   * the editing is held under it and not behind it.
    */
   .run-program-place .rule-panel-top {
-    top: calc(var(--touch-target-min) + var(--space-xs));
+    top: var(--tab-bar-height);
   }
 
   .condition-connective {
@@ -1257,8 +1262,6 @@
   .condition-item-row > .condition-body > .condition-open {
     grid-column: 1 / -1;
     padding-left: var(--space-s);
-    background: var(--panel);
-    color: var(--text);
   }
 
   .rule-panel-action-open {

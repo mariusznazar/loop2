@@ -192,12 +192,16 @@ function scrollStep(top: number, bottom: number, height: number): number {
  * It stands in the list's own layer, `layer`, so that it takes the look of the list's rows and stays
  * under the line „tu wyląduje”, which a copy in the page's body would cover wherever a part of the
  * screen sets the list in a layer of its own; at the left and width of what it copies. The pointer's
- * place in the window is no design value, so it is written in pixels.
+ * place in the window is no design value, so it is set in the custom properties `--drag-left`,
+ * `--drag-width` and `--drag-top` as plain numbers of hundredths of the window's width or height,
+ * which the stylesheet turns into lengths in `vw` and `vh`, units the window itself measures in:
+ * no length stands in a string written here, and none in the stylesheet in `px`.
  */
 function liftOf(
   source: HTMLElement,
   box: DOMRect,
   layer: HTMLElement,
+  view: Window,
 ): HTMLElement {
   const lift = source.cloneNode(true) as HTMLElement;
   for (const each of [lift, ...lift.querySelectorAll("*")])
@@ -206,8 +210,14 @@ function liftOf(
   lift.classList.add(LIFT_CLASS);
   lift.setAttribute("aria-hidden", "true");
   lift.setAttribute("inert", "");
-  lift.style.setProperty("left", `${box.left}px`);
-  lift.style.setProperty("width", `${box.width}px`);
+  lift.style.setProperty(
+    "--drag-left",
+    String((box.left / view.innerWidth) * 100),
+  );
+  lift.style.setProperty(
+    "--drag-width",
+    String((box.width / view.innerWidth) * 100),
+  );
   layer.append(lift);
   return lift;
 }
@@ -263,7 +273,7 @@ function followPress(
     timer = null;
     const box = source.getBoundingClientRect();
     held = {
-      lift: liftOf(source, box, hooks.layer),
+      lift: liftOf(source, box, hooks.layer, view),
       offset: at.y - box.top,
       height: box.height,
       landing: null,
@@ -310,7 +320,10 @@ function followPress(
 
   function follow(): void {
     if (held === null) return;
-    held.lift.style.setProperty("top", `${at.y - held.offset}px`);
+    held.lift.style.setProperty(
+      "--drag-top",
+      String(((at.y - held.offset) / view.innerHeight) * 100),
+    );
     place();
     if (frame === null && stepOf(held) !== 0)
       frame = view.requestAnimationFrame(scrollFrame);

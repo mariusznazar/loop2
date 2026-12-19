@@ -1,5 +1,5 @@
 /**
- * The field „Warunek” of the window of a rule and of a rule group as frames (D-288, D-306, D-516): the
+ * The field „Warunek” of the editing of a rule and of a rule group as frames (D-288, D-306, D-516): the
  * whole condition is a frame holding its list, and a bracket, a list in a list, a frame set in it
  * (`program-panel.css`), up to the fourth list; a deeper list stands at the indent of the list it is in
  * and writes its depth. A list of two parts or more, a bracket and a list from the fifth have a top
@@ -16,8 +16,8 @@
  * A move at an end of its list and „Usuń warunek” of the only row stand off, and „Usuń nawias” of a
  * bracket that holds the whole condition takes off its parentheses alone, keeping its rows. A row or a
  * list is named by its address, the path of `condition-edits.ts`, which the stylesheet does not read and
- * the field finds its controls by. The window (`rule-panel.tsx`) holds which row is open and on which
- * field; this module makes the edits of the list and hands each program to the window, with the address
+ * the field finds its controls by. The editing (`rule-panel.tsx`) holds which row is open and on which
+ * field; this module makes the edits of the list and hands each program to the editing, with the address
  * the open row stands at after it: the row the menu was pressed on after „W nawias” and a move, which
  * keep its field (D-306); a deleted open row gives way to the row that takes the focus, else to the
  * first. A deletion asks nothing (D-303), and the focus goes to the row now in the place of the part
@@ -307,7 +307,7 @@ type FieldActs = {
   remove: (path: ConditionPath, bracket: boolean) => void;
 };
 
-/** What the window gives the field: the rule or the group, and where its changes go. */
+/** What the editing gives the field: the rule or the group, and where its changes go. */
 type ConditionFieldProps = {
   condition: JoinedCondition;
   /** The address of the open row. */

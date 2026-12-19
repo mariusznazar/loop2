@@ -16,9 +16,3 @@ export type PickCell<Value> = {
   greyed: boolean;
   reason: string | null;
 };
-
-/** The cells of one group of actions, or one section of conditions (`name` null: a section bears none). */
-export type PickSection<Value> = {
-  name: string | null;
-  cells: PickCell<Value>[];
-};

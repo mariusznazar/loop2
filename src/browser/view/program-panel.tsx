@@ -68,7 +68,7 @@ import { TripPlanView } from "./trip-plan.js";
 export type ProgramPanelControls = {
   /**
    * An edit of the copy the map run carries out. `move` says which rule or group the player moved,
-   * where the edit is a move by „↑”, „↓” or a drop; it is for the chronicle and never reaches the
+   * where the edit is a drop of a drag; it is for the chronicle and never reaches the
    * simulation. An edit of a saved program carries none.
    */
   editCopy(program: Program, move?: MoveHint): void;

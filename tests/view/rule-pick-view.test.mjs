@@ -338,6 +338,28 @@ test("a click on the row of a condition unfolds under it the names of the four g
 // Breaks: a name of a group that changes the rule, a group that does not change the cells, or a group
 // pick that moves the pick to the number field; a pick in another group that leaves the row on the old
 // kind or moves on to the number.
+// Breaks: a search field or a row „ostatnio” put above the cells of the pick of conditions, or a value
+// such as „teraz 3” put beside a condition, in its row or in the open pick, outside a map run.
+test("the open pick of conditions holds no field to type text in, no row „ostatnio” and no current value", async () => {
+  // decision: D-299 "The pick of the rule panel holds no search field and no row of recent picks"
+  // decision: D-300 "No current value, such as „teraz 3”, stands beside a condition"
+  for (const held of [STICKS_BELOW_8, COLD, ALWAYS]) {
+    await withPage(async (page) => {
+      await mountPanel(page, programWith(held, EXPLORE));
+      await press(rowsOf(page.root)[0]);
+      assert.ok(conditionOpen(page.root), "the pick stands open");
+      assert.deepEqual(
+        [...panelOf(page.root).querySelectorAll("input")].map(
+          (input) => input.type,
+        ),
+        held === STICKS_BELOW_8 || held === COLD ? ["number"] : [],
+        "the number of the condition is the only field",
+      );
+      assert.doesNotMatch(panelOf(page.root).textContent, /ostatnio|teraz/);
+    });
+  }
+});
+
 test("a click on the name of a group shows its cells and changes no rule, and a pick of a cell changes the rule at once and moves to no other field", async () => {
   // decision: D-290 "Each pick shows the names of its groups in a row over the cells of one group at a time"
   // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."

@@ -49,7 +49,7 @@ export type ChronicleEntry = {
 
 /**
  * Which rule or rule group the player moved in an edit of the copy, as the program editor knows it
- * at „↑”, „↓” and a drop: a swap of two neighbours leaves the copies unable to tell which one moved.
+ * at a drop: a swap of two neighbours leaves the copies unable to tell which one moved.
  */
 export type MoveHint =
   { kind: "rule"; ruleId: RuleId } | { kind: "group"; groupId: GroupId };

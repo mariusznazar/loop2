@@ -18,6 +18,7 @@ import { createRoot } from "react-dom/client";
 import { FormsSection, MenuSection } from "./account-samples.js";
 import { CardsSection } from "./card-samples.js";
 import { HintsSection } from "./hint-samples.js";
+import { PickStateSamples } from "./pick-samples.js";
 import { ControlsSection, emptyNumberInput } from "./control-samples.js";
 import { RolesSection } from "./role-samples.js";
 import { RunControlsSection } from "./run-control-samples.js";
@@ -34,6 +35,7 @@ function Page() {
       </header>
       <ControlsSection />
       <RunControlsSection />
+      <PickStateSamples />
       <CardsSection />
       <FormsSection />
       <MenuSection />

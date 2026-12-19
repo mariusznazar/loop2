@@ -1,5 +1,5 @@
 /**
- * The switch of a setting, a shared control in React (D-501, D-265), such as „Opisy” of the window of
+ * The switch of a setting, a shared control in React (D-501, D-265), such as „Objaśnienia” of the editing of
  * a rule (D-486): a button with `aria-pressed` whose text is its label alone, with a track and its
  * knob before it. The classes and attributes it draws are what `styles.css` reads, so the stylesheet
  * stays the one place of the look; `tests/view/shared-controls.test.mjs` holds each state of it.

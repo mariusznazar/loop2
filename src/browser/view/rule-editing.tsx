@@ -167,7 +167,7 @@ type BottomProps = {
  * The element of the list that takes the focus once the rule or the group the editing was open on is
  * deleted (styleguide rule "Focus does not fall to the page"): the row now in the rule's place, else
  * the row before it, else the header of its group; for a group, the header of the group now in its
- * place, else of the group before it, else „+ dodaj grupę”. The page gives it once the list is back.
+ * place, else of the group before it, else „+ grupa”. The page gives it once the list is back.
  */
 export function focusAfterDeletion(
   list: Element,

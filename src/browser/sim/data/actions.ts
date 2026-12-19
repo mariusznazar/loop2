@@ -29,7 +29,7 @@ export type ActionDef = {
   label: string;
   /**
    * One short sentence of what the action does, which holds no number and no origin that another field
-   * of the data holds (D-487); the window of a rule shows it under the name of its cell (D-486).
+   * of the data holds (D-487); the pick of the editing of a rule shows it under the name of its cell (D-486).
    */
   description: string;
   /** The group of the program editor's pick the action stands in; a new action names one. */

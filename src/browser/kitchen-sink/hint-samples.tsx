@@ -63,7 +63,7 @@ export function HintsSection() {
         </figure>
         <p className="hint-reasons">
           {reason(
-            "Wyłączony: ramka nie jest przyciskiem i nie ma stanu wyłączenia; jej „✕” jest poza zasięgiem, gdy okno reguły albo grupy reguł zakrywa go w całości, więc wtedy nie widać go i nie ma wyglądu wyłączenia; zakryty tylko w części zostaje w zasięgu (D-482).",
+            "Wyłączony: nie dotyczy, ramka nie jest przyciskiem, a jej „✕” nie jest wyłączany ani zabierany z zasięgu (D-482).",
           )}{" "}
           {reason("Błąd: nie dotyczy, ramka nie ma wpisu.")}{" "}
           {reason(

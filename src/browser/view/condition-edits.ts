@@ -407,8 +407,9 @@ export function withConditionWrapped(
 }
 
 /**
- * An arrow of the row at `path`: it changes places with the part before it (-1) or after it (1) in
- * its list, a bracket whole. Null at the ends of the list and for a bracket, which has no arrows.
+ * The move of the row at `path`, „W górę” or „W dół” of its „⋯”: it changes places with the part before
+ * it (-1) or after it (1) in its list, a bracket whole. Null at the ends of the list and for a bracket,
+ * which is not moved by this.
  */
 export function withConditionRowMoved(
   program: Program,
@@ -432,7 +433,7 @@ export function withConditionRowMoved(
 }
 
 /**
- * „Usuń” of the row at `path`, with each bracket it leaves empty. Null for the last row of the
+ * „Usuń warunek” of the row at `path`, with each bracket it leaves empty. Null for the last row of the
  * condition, which is never left empty.
  */
 export function withoutConditionRow(

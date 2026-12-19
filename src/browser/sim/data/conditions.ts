@@ -5,7 +5,7 @@ export type ConditionDef = {
   label: string;
   /**
    * One short sentence of when the condition holds, which holds no number that another field of the
-   * data holds (D-487); the window of a rule shows it under the name of its cell (D-486).
+   * data holds (D-487); the pick of the editing of a rule shows it under the name of its cell (D-486).
    */
   description: string;
   /**

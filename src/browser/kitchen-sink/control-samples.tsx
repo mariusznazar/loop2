@@ -330,7 +330,7 @@ const PICK_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
 
 /**
  * A pick cell of the rule panel in each state, chosen or not (D-288, D-289), and with the description
- * the switch „Opisy” puts under its name or with none (D-486). Its action and its description are
+ * the switch „Objaśnienia” puts under its name or with none (D-486). Its action and its description are
  * made-up samples; the greyed state carries a reason of the panel, under the description where one
  * stands, and the icon greys with the cell while the description keeps its colour.
  */
@@ -750,14 +750,6 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   [
     "„✕” bloku nad ekranem",
     buttonSample("✕", { variant: "close" }, NOT_APPLYING.buttonLoading),
-  ],
-  [
-    "Pigułka łącznika wybrana",
-    buttonSample(
-      "wszystkie",
-      { variant: "combiner-pill", selected: true },
-      NOT_APPLYING.buttonLoading,
-    ),
   ],
   [
     "Pigułka filtra",

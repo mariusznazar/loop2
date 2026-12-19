@@ -1,7 +1,7 @@
 /**
  * The picks of the rule panel's editing as data (D-290, D-306): the named groups of the cells of a
- * condition and of an action, the two steps of an action's pick, the note under each target of a map
- * run, and the first target a kind of action picks. Built from the game state, with nothing drawn; the
+ * condition and of an action, the two steps of an action's pick and the note under each target of a
+ * map run. Built from the game state, with nothing drawn; the
  * cells of each pick and the reasons a cell stands greyed are made here too (D-289).
  */
 import {
@@ -14,12 +14,13 @@ import {
   CONDITION_GROUPS,
   CONDITIONS,
   type ConditionGroupId,
+  type ConditionTarget,
 } from "../sim/data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
-import { takesItem } from "../sim/action-targets.js";
+import { conditionTarget, takesItem } from "../sim/action-targets.js";
 import { fittedPlaces } from "../sim/program.js";
 import { branchActionAvailable } from "../sim/skills.js";
 import {
@@ -149,22 +150,19 @@ function conditionCells(
   held: Condition,
 ): PickCell<ConditionKind>[] {
   const known = editorRepertoire(state).conditions;
-  const named = {
-    hereBelow: knownResources(state).some((resource) => resource.onMap),
-    itemBelow: offeredItems(state).length > 0,
-    itemAtLeast: offeredItems(state).length > 0,
+  const named: Record<ConditionTarget, boolean> = {
+    resource: knownResources(state).some((resource) => resource.onMap),
+    item: offeredItems(state).length > 0,
+    gear: true,
+    none: true,
   };
   return (Object.keys(CONDITIONS) as ConditionKind[])
     .filter((kind) => known.includes(kind) || kind === held.kind)
     .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
     .map((kind) => {
-      const reason =
-        (kind === "hereBelow" ||
-          kind === "itemBelow" ||
-          kind === "itemAtLeast") &&
-        !named[kind]
-          ? PICK_REASONS.noTarget
-          : null;
+      const reason = named[conditionTarget(kind)]
+        ? null
+        : PICK_REASONS.noTarget;
       return {
         value: kind,
         label: CONDITIONS[kind].label,
@@ -346,24 +344,4 @@ export function actionTargetStep(state: GameState, held: Action): TargetStep {
       note: targetNote(state, held.kind, cell.value, cell.greyed),
     })),
   };
-}
-
-/**
- * The action a pick of `kind` sets in a rule (D-290): a kind that takes a target gets its first target
- * that can be picked, in the order the pick offers them; null where it takes one and none can be
- * picked. Pure.
- */
-export function actionOfKind(
-  state: GameState,
-  kind: ActionKind,
-): Action | null {
-  if (takesResource(kind)) {
-    const resource = offeredResources(state)[0];
-    return resource === undefined ? null : { kind, resource };
-  }
-  if (takesItem(kind)) {
-    const item = knownTargets(state, kind)[0];
-    return item === undefined ? null : { kind, item };
-  }
-  return { kind };
 }

@@ -56,7 +56,7 @@ function spanOf(element: Element): Span {
 }
 
 /**
- * Whether the box `part` lies under the box `cover`, a frame of a hint or a window of a rule: the
+ * Whether the box `part` lies under the box `cover`, a frame of a hint or a bar of the editing of a rule: the
  * two meet from the top to the bottom. A part that only touches an edge does not. Pure.
  */
 export function liesUnder(

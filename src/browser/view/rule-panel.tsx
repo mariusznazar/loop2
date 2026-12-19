@@ -116,11 +116,11 @@ export type RulePanelProps = {
 
 export type RulePanelHandlers = {
   /**
-   * Called with the whole new program after each change, with the hint of a move where „↑” or „↓” of
-   * the window moved its rule or its group (the chronicle reads it).
+   * Called with the whole new program after each change. The editing moves no rule or group, so the
+   * hint of a move, which the chronicle reads, comes only from a drag of the list.
    */
   onCommit: (program: Program, move?: MoveHint) => void;
-  /** Called when the player asks to close the panel, by „✕” or Escape. */
+  /** Called when the player asks to close the panel, by „Gotowe”, „← Program” or Escape. */
   onClose: () => void;
 };
 
@@ -285,7 +285,7 @@ function requestedPick(
 }
 
 /**
- * The row and the pick open in the window of `open`, set anew whenever the page opens another rule,
+ * The row and the pick open in the editing of `open`, set anew whenever the page opens another rule,
  * group or pick: the first row, with no pick open or with the one the opener names. A rule is named by
  * its number alone, so a rule moved to another group keeps the row and the pick it stood on. A row the
  * condition no longer holds gives way to the first. `show` sets the pick, the row and the group shown.

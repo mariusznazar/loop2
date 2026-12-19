@@ -1731,17 +1731,6 @@ const VARIANT_CASES = [
     phone: "var(--touch-target-min)",
   },
   {
-    variant: "combiner-pill",
-    computer: {
-      height: "0px",
-      block: "var(--pill-padding-block) var(--pill-padding-inline)",
-      side: "var(--pill-padding-block) var(--pill-padding-inline)",
-      font: "var(--font-size-pill)",
-      radius: "1lh",
-    },
-    phone: "var(--touch-target-min)",
-  },
-  {
     variant: "filter-pill",
     computer: {
       height: "0px",
@@ -1807,14 +1796,11 @@ test("the close variant has no frame, and a pill takes the corners of a button i
   await withStyledPage(async ({ document, button }) => {
     const close = await button({ text: "✕", variant: "close" });
     assert.equal(resolved(document, close, ["border-width"]), "0px");
-    for (const variant of ["combiner-pill", "filter-pill"]) {
-      const pill = await button({ text: "wszystkie", variant });
-      assert.equal(
-        sizeOf(document, pill, [PHONE]).radius,
-        "var(--radius-control)",
-        variant,
-      );
-    }
+    const pill = await button({ text: "Walka", variant: "filter-pill" });
+    assert.equal(
+      sizeOf(document, pill, [PHONE]).radius,
+      "var(--radius-control)",
+    );
   });
 });
 

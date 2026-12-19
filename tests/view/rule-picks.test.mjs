@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import {
-  actionOfKind,
   actionPickGroups,
   actionTargetStep,
   conditionPickGroups,
@@ -218,21 +217,4 @@ test("a target of a striking action or a crafting action carries no note in a ma
   assert.equal(targetOf(craft, "rope").note, null);
   // Written from the data: „Wytwórz” takes the minutes of the recipe of its target, 10 for the rope.
   assert.equal(targetOf(craft, "rope").time, "10 min");
-});
-
-test("the first target that can be picked is set by the pick of its kind", () => {
-  const state = newKnowingGame();
-  assert.deepEqual(actionOfKind(state, "explore"), { kind: "explore" });
-  assert.deepEqual(actionOfKind(state, "strike"), {
-    kind: "strike",
-    item: "stick",
-  });
-  assert.deepEqual(actionOfKind(state, "tend"), {
-    kind: "tend",
-    item: "bandage",
-  });
-  assert.deepEqual(actionOfKind(inForest(), "gather"), {
-    kind: "gather",
-    resource: "stick",
-  });
 });

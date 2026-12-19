@@ -359,7 +359,7 @@ i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka teks
 otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
 Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
 miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
-`combiner-pill`, `filter-pill`, `large`, `slot` albo `tall`. Wspólne
+`filter-pill`, `large`, `slot` albo `tall`. Wspólne
 kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTabBar`, `ReactTextField`, `ReactPasswordField`, `ReactFormWarning`,
 `ReactFormNote`, `ReactSelectList`, `ReactNumberField`, `ReactPickCell`,

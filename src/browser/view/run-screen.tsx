@@ -10,8 +10,8 @@
  * area under the drawing, with the tabs „Kronika” and „Teren” and the chronicle or the
  * table of revealed tiles under the tab picked (D-311, D-346). The grid of the computer layout puts the
  * world, the goods under it and the area with the tabs under them in the left column and the program in
- * the right one. A rule panel opens in the
- * program panel, under its row (D-288), and changes neither the tabs nor the tab picked. The
+ * the right one. The editing of a rule stands in the
+ * program panel, in place of the list of rules (D-288), and changes neither the tabs nor the tab picked. The
  * question „Zapisać, odrzucić, wrócić?” of „Zakończ” is the program panel's: it stands inside the
  * panel, just above the heading of the copy, and the panel reads it from the state of the screen
  * Przejście itself. The end-of-run window (D-368) stands over the screen of an ended map run while
