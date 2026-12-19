@@ -7,7 +7,9 @@ import type { CharacterId, GameState, MapId, ProgramId } from "./types.js";
  * Starts a map run for the player as `send` does; where the window of the first map run does not count
  * as shown — the first map run of a game, and the first after the hints are brought back — the map run
  * stands at its first game minute in the same pause as after „Pauza”, until the player resumes it
- * (D-519). Every other start begins running; „Restart” keeps calling `restart`, which does.
+ * (D-519), marked as begun so, so that a reload, which brings every map run back paused (D-212), still
+ * tells it from a later one. Every other start begins running; „Restart” keeps calling `restart`, which
+ * does.
  */
 export function sendPlayer(
   state: GameState,
@@ -16,7 +18,10 @@ export function sendPlayer(
 ): GameResult {
   const sent = send(state, ids, realMs);
   if (sent.state.hints.shown.includes("firstRunWindow")) return sent;
-  return { ...sent, state: setPaused(sent.state, true).state };
+  const paused = setPaused(sent.state, true).state;
+  // `send` has just started the map run, so the state holds one.
+  const run = { ...paused.run!, pausedForTutorial: true };
+  return { ...sent, state: { ...paused, run } };
 }
 
 /**

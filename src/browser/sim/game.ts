@@ -385,6 +385,7 @@ function startRun(
         deposited: null,
         solvedMapRun,
         characterCompletedMap,
+        pausedForTutorial: false,
         deathSettlement: null,
         completionSettlement: null,
       },
@@ -635,14 +636,17 @@ export function end(state: GameState): GameResult {
 
 /**
  * Pauses or resumes the map run in progress; without one, nothing changes. Resuming is the player
- * moving on, so what the last game minute of a discovery revealed is cleared with it.
+ * moving on, so what the last game minute of a discovery revealed is cleared with it, and so is the
+ * mark of a map run begun paused for the tutorial, which a later „Pauza” does not set again.
  */
 export function setPaused(state: GameState, paused: boolean): GameResult {
-  if (!state.run) return { state, events: [] };
-  return {
-    state: { ...state, paused, ...(!paused && { discovery: null }) },
-    events: [],
+  const { run } = state;
+  if (!run) return { state, events: [] };
+  const resumed = !paused && {
+    discovery: null,
+    ...(run.pausedForTutorial && { run: { ...run, pausedForTutorial: false } }),
   };
+  return { state: { ...state, paused, ...resumed }, events: [] };
 }
 
 /**
@@ -945,6 +949,8 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     deposited: null,
     solvedMapRun: state.run.solvedMapRun,
     characterCompletedMap: state.run.characterCompletedMap,
+    // A game minute has passed, so the map run has left the pause of its first one.
+    pausedForTutorial: false,
     deathSettlement: null,
     completionSettlement: null,
   };

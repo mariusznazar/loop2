@@ -245,25 +245,19 @@ function visitLets(
 
 /**
  * Whether the state the game is built from holds a first map run whose window or steps a reload left
- * standing: a map run goes on and its steps do not count as shown, while its window does, or while
- * the map run stands paused at its first game minute. Nothing else leaves them so, since the window
- * and the steps keep everything out of reach and the map run paused until their last step, so the
- * steps stand again from step 1, after the window where it does not count, while that map run goes
- * on. A map run during which the hints were brought back is taken only where it still stands paused
- * at its first game minute, which a first map run alone does unless the player paused at once.
+ * standing: a map run goes on, still marked as begun paused for the tutorial (D-519), and its steps do
+ * not count as shown. The window and the steps keep everything out of reach and the map run paused
+ * until their last step, which resumes it and so takes the mark off, so the steps stand again from
+ * step 1, after the window where it does not count. A load brings every map run that goes on back
+ * paused (D-212), so a later map run the player paused at its first game minute differs from the first
+ * by the mark alone.
  */
 function leftByReload(state: GameState): boolean {
-  const { shown } = state.hints;
-  if (
-    state.run === null ||
-    !mapRunGoesOn(state) ||
-    shown.includes("firstRunSteps")
-  )
-    return false;
-  // A reload under the window, which counts at its button, leaves neither counted: the map run then
-  // still stands paused at its first game minute, as the first map run begins (D-519).
   return (
-    shown.includes("firstRunWindow") || (state.paused && state.run.minute === 0)
+    state.run !== null &&
+    state.run.pausedForTutorial &&
+    mapRunGoesOn(state) &&
+    !state.hints.shown.includes("firstRunSteps")
   );
 }
 

@@ -16,9 +16,12 @@ import {
   send,
   setPaused,
   setProgram,
+  withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { restoreHints } from "../../dist/browser/sim/hints.js";
 import { stopLoop } from "../../dist/browser/sim/loop.js";
-import { writeFirstRule } from "../../dist/browser/sim/tutorial.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { sendPlayer, writeFirstRule } from "../../dist/browser/sim/tutorial.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createMapsEntry } from "../../dist/browser/view/maps-entry.js";
 import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
@@ -49,6 +52,16 @@ const idle = () => createCharacter(emptyTeam(), "Ala").state;
 
 /** Ala's map run in Las at game minute 0; its copy holds no rule. */
 const running = () => send(idle(), SENT, 0).state;
+
+/** Ala's map run in Las as the player's „Wejdź” starts it from `state` (D-519). */
+const playerRun = (state) => sendPlayer(state, SENT, 0).state;
+
+/** The state a reload of the page builds the game from: `state` saved with its save time and loaded back (D-212). */
+const reloaded = (state) => {
+  const loaded = loadSavedGame(savedGame(withSaveTime(state, CLOCK_MS)));
+  assert.equal(loaded.ok, true, "precondition: the save loads");
+  return loaded.state;
+};
 
 /** `state` with the hints `shown` counted as shown, never brought back. */
 const withShown = (state, ...shown) => ({
@@ -355,8 +368,12 @@ test("on the screen of the first map run the window stands, „Pokaż mi ekran�
 // Catches the steps of the first map run lost at a reload in their middle, standing again at a step
 // other than the first, or standing on another screen than that of the map run.
 test("steps of the first map run left in the middle by a reload stand again from step 1 on the screen of that map run", async () => {
-  const reloaded = withShown(running(), "headquartersSteps", "firstRunWindow");
-  await onGame(reloaded, HEADQUARTERS, async ({ store, hints, registry }) => {
+  // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them"
+  // The window counted at its button, and the map run still waits paused at its first minute.
+  const middle = reloaded(
+    withShown(playerRun(idle()), "headquartersSteps", "firstRunWindow"),
+  );
+  await onGame(middle, HEADQUARTERS, async ({ store, hints, registry }) => {
     assert.equal(hints.standing(), null, "Siedziba shows");
     registry.show(RUN, "go");
     assert.deepEqual(hints.standing(), { id: "firstRunSteps", step: 0 });
@@ -366,23 +383,59 @@ test("steps of the first map run left in the middle by a reload stand again from
 });
 
 // Catches a first map run left by a reload under its window, which counts only at its button, with
-// no tutorial at all; and a map run that has gone on taken for a first one.
+// no tutorial at all; and a map run begun running taken for a first one, though a reload brings it
+// back paused at its first minute as well.
 test("a first map run left by a reload under its window, still paused at its first minute, gets the window and then the steps from step 1", async () => {
-  const underWindow = setPaused(
-    withShown(running(), "headquartersSteps"),
-    true,
-  ).state;
+  const underWindow = reloaded(
+    withShown(playerRun(idle()), "headquartersSteps"),
+  );
   await onGame(underWindow, RUN, async ({ store, hints }) => {
     assert.deepEqual(hints.standing(), { id: "firstRunWindow" });
     hints.press("firstRunWindow", "next");
     assert.deepEqual(hints.standing(), { id: "firstRunSteps", step: 0 });
     assert.deepEqual(walkSteps(store, hints), counted(7, 1, 2, 3, 4, 5, 6, 7));
   });
+  const begunRunning = reloaded(withShown(running(), "headquartersSteps"));
+  assert.deepEqual(
+    [begunRunning.paused, begunRunning.run.minute],
+    [true, 0],
+    "precondition: the reload brings it back paused at its first minute",
+  );
+  await onGame(begunRunning, RUN, async ({ hints }) => {
+    assert.equal(hints.standing(), null, "the map run began running");
+  });
+});
+
+// Catches a later map run, paused by the player at its first minute after the hints were brought back,
+// that a reload takes for the first map run and puts the window and the steps on.
+test("a later map run paused at once after the hints were brought back and left by a reload gets no window and no steps", async () => {
+  // decision: D-482 "Brought back, the steps of a screen return at its next visit, those of the first map run at the next map run the player starts"
+  const shown = withShown(
+    idle(),
+    "headquartersSteps",
+    "mapsSteps",
+    "firstRunWindow",
+    "firstRunSteps",
+  );
+  const later = playerRun(shown);
+  assert.equal(later.paused, false, "precondition: a later map run runs");
+  const pausedAtOnce = setPaused(restoreHints(later), true).state;
+  assert.deepEqual(
+    [pausedAtOnce.run.minute, pausedAtOnce.hints.shown],
+    [0, []],
+    "precondition: paused at its first minute, every hint brought back",
+  );
+  await onGame(reloaded(pausedAtOnce), RUN, async ({ hints }) => {
+    assert.equal(hints.standing(), null);
+  });
+  // The map run the player starts next is the first after the bringing back: its window stands.
   await onGame(
-    withShown(running(), "headquartersSteps"),
-    RUN,
-    async ({ hints }) => {
-      assert.equal(hints.standing(), null, "the map run is not paused");
+    end(reloaded(pausedAtOnce)).state,
+    MAP,
+    async ({ store, hints, registry }) => {
+      store.send(SENT);
+      registry.show(RUN, "go");
+      assert.deepEqual(hints.standing(), { id: "firstRunWindow" });
     },
   );
 });

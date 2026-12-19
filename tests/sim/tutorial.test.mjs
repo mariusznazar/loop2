@@ -1,5 +1,6 @@
 // What the simulation gives the tutorial: the start of a map run the player makes, which begins in
-// the pause when the window of the first map run is not yet shown, and the step of the first rule,
+// the pause when the window of the first map run is not yet shown, marked so until it leaves that
+// pause, and the step of the first rule,
 // which writes „Zawsze → Eksploruj” as the game writes the rule of the first chill. Expectations
 // come from D-519, D-482, D-123, D-442, D-440 and the invariant player-map-run-pace in
 // foundations/; every expected number is written out here.
@@ -79,8 +80,67 @@ test("the start is the start of `send` but for the pause, with its events", () =
   const state = newTeamGame();
   const sent = send(state, SENT, REAL_MS);
   const started = sendPlayer(state, SENT, REAL_MS);
-  assert.deepEqual(started.state, { ...sent.state, paused: true });
+  assert.deepEqual(started.state, {
+    ...sent.state,
+    paused: true,
+    run: { ...sent.state.run, pausedForTutorial: true },
+  });
   assert.deepEqual(started.events, sent.events);
+});
+
+// The mark of a map run begun paused for the tutorial, which the saved game keeps, so that after a reload
+// the tutorial tells the first map run from a later one the player paused at once.
+
+// Catches a start that marks no map run, or marks one that begins running.
+test("the player's start marks the map run it begins paused for the tutorial, and no other", () => {
+  assert.equal(
+    sendPlayer(newTeamGame(), SENT, REAL_MS).state.run.pausedForTutorial,
+    true,
+  );
+  assert.equal(
+    send(newTeamGame(), SENT, REAL_MS).state.run.pausedForTutorial,
+    false,
+  );
+  const shown = markHintShown(newTeamGame(), "firstRunWindow");
+  assert.equal(
+    sendPlayer(shown, SENT, REAL_MS).state.run.pausedForTutorial,
+    false,
+  );
+  const brought = restoreHints(shown);
+  assert.equal(
+    sendPlayer(brought, SENT, REAL_MS).state.run.pausedForTutorial,
+    true,
+    "the first map run after the hints are brought back",
+  );
+});
+
+// Catches a mark left on a map run the player has resumed, which a „Pauza” at its first minute would then
+// pass for the pause of the tutorial.
+test("„Wznów” takes the mark off, and „Pauza” at the first game minute does not put it back", () => {
+  const first = sendPlayer(newTeamGame(), SENT, REAL_MS).state;
+  const resumed = setPaused(first, false).state;
+  assert.equal(resumed.run.pausedForTutorial, false);
+  const pausedAgain = setPaused(resumed, true).state;
+  assert.equal(
+    pausedAgain.run.minute,
+    0,
+    "precondition: still its first minute",
+  );
+  assert.equal(pausedAgain.run.pausedForTutorial, false);
+  assert.equal(
+    setPaused(first, true).state.run.pausedForTutorial,
+    true,
+    "a „Pauza” in the pause keeps it",
+  );
+});
+
+// Catches a mark carried past the first game minute, or into the map run a „Restart” begins.
+test("a game minute passed and „Restart” each leave the map run unmarked", () => {
+  const first = sendPlayer(newTeamGame(), SENT, REAL_MS).state;
+  const passed = advanceMinutes(first, 1).state;
+  assert.equal(passed.run.minute, 1, "precondition: a game minute passed");
+  assert.equal(passed.run.pausedForTutorial, false);
+  assert.equal(restart(first).state.run.pausedForTutorial, false);
 });
 
 test("the start takes the program the player names, as `send` does", () => {

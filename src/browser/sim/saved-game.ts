@@ -1428,6 +1428,7 @@ const GAME_MAP_RUN_KEYS = [
   "deposited",
   "solvedMapRun",
   "characterCompletedMap",
+  "pausedForTutorial",
   "deathSettlement",
   "completionSettlement",
 ] as const;
@@ -1647,6 +1648,7 @@ function mapRun(value: unknown, records: Records): GameMapRun {
     deposited: deposited(read.deposited, bringPlan, run.completion !== null),
     solvedMapRun,
     characterCompletedMap,
+    pausedForTutorial: flag(read.pausedForTutorial),
     deathSettlement: deathSettlement(
       read.deathSettlement,
       run.death !== null,
@@ -1903,6 +1905,9 @@ function game(value: unknown): GameState {
   const realMsCarry = finite(read.realMsCarry, 0);
   if (realMsCarry >= 1000) refuse();
   if (!run && (paused || discovery !== null || realMsCarry !== 0)) refuse();
+  // The mark of a pause for the tutorial stands only on a map run in the pause of its first game minute (D-519).
+  if (run?.pausedForTutorial && (!paused || run.minute > 0 || mapRunEnded(run)))
+    refuse();
   if (!PACES.includes(read.pace as number)) refuse();
 
   const manual = run ? [run.character.id] : [];
