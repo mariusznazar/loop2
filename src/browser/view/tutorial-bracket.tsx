@@ -12,16 +12,8 @@ import type { ReactNode } from "react";
 import { CONNECTIVES } from "../sim/data/conditions.js";
 import type { HintBracketWindow } from "../sim/data/hints.js";
 import type { ConditionList } from "../sim/types.js";
+import { CONNECTIVE_LINES } from "./condition-field.js";
 import { conditionSentence } from "./rule-sentence.js";
-
-/**
- * The line beside the name of a frame, what its connective asks of the parts. The editing of a rule writes the same two
- * lines (`CONNECTIVE_LINES` in `condition-field.tsx`), which that module does not export.
- */
-const CONNECTIVE_LINES = {
-  all: "muszą być spełnione naraz",
-  any: "wystarczy jeden",
-} as const satisfies Record<ConditionList["connective"], string>;
 
 /** The mark of a condition that holds now, the one of the data. */
 const HOLDS = "✓";

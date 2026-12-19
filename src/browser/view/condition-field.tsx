@@ -487,7 +487,7 @@ function ConditionAdds({
 }
 
 /** The line beside the switch of a list, what its connective asks of the parts. */
-const CONNECTIVE_LINES = {
+export const CONNECTIVE_LINES = {
   all: "muszą być spełnione naraz",
   any: "wystarczy jeden",
 } as const satisfies Record<ConnectiveId, string>;
