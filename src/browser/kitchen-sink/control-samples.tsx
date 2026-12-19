@@ -9,7 +9,6 @@
 import { createRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ConditionNumber } from "../sim/program.js";
-import { RESOURCES } from "../sim/data/resources.js";
 import { ReactButton } from "../view/controls/react-button.js";
 import type {
   CellBar,
@@ -17,7 +16,6 @@ import type {
   ReactButtonKind,
   ReactButtonVariant,
   TabCounter,
-  TileFace,
 } from "../view/controls/react-button.js";
 import { ReactJoinedSwitch } from "../view/controls/react-joined-switch.js";
 import type { JoinedSwitchOption } from "../view/controls/react-joined-switch.js";
@@ -38,7 +36,8 @@ import {
   JUDGE_BUTTON_TEXT,
   JUDGING_WAITING_TEXT,
 } from "../view/judging-lines.js";
-import { Forced, reason, Section } from "./sample-parts.js";
+import { Forced, NOT_APPLYING, reason, Section } from "./sample-parts.js";
+import { TILE_KIND_CONTROLS } from "./tile-kind-samples.js";
 import type { State } from "./sample-parts.js";
 
 /** The seven states, in the order of the styleguide's rule, with their names on the page. */
@@ -51,45 +50,6 @@ const STATES: readonly (readonly [State, string])[] = [
   ["empty", "pusty"],
   ["loading", "ładowanie"],
 ];
-
-/** Why a state does not apply, in the words of the styleguide's rule. */
-const NOT_APPLYING = {
-  buttonError: "Nie dotyczy: przycisk nie ma niepoprawnej wartości.",
-  buttonEmpty: "Nie dotyczy: przycisk nie ma pozycji ani wpisu.",
-  listError: "Nie dotyczy: lista podaje tylko poprawne pozycje.",
-  buttonLoading:
-    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz (D-44).",
-  secondaryLoading:
-    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; akcja poboczna jest wtedy wyłączona (D-275).",
-  tabLoading:
-    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; zakładka jest wtedy wyłączona, z linią wyboru (D-276).",
-  mainLoading:
-    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; ten przycisk nie wysyła formularza, a wyłączony wygląda jak każdy wyłączony (D-274).",
-  linkError: "Nie dotyczy: odnośnik nie ma niepoprawnej wartości.",
-  linkEmpty: "Nie dotyczy: odnośnik nie ma pozycji ani wpisu.",
-  linkDisabled: "Nie dotyczy: odnośnika nie da się wyłączyć.",
-  linkLoading: "Nie dotyczy: odnośnik nie czeka na serwer.",
-  listLoading:
-    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma listy wyboru (D-44).",
-  pickError: "Nie dotyczy: komórka nie ma wpisu, który mógłby być błędny.",
-  pickEmpty: "Nie dotyczy: komórka jest jedną pozycją, nie listą.",
-  pickLoading:
-    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma komórki wyboru (D-44).",
-  numberLoading:
-    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma pola liczby (D-44).",
-  collapserDisabled: "Nie dotyczy: żaden stan gry nie wyłącza zwijaka (D-500).",
-  collapserError: "Nie dotyczy: zwijak nie ma wpisu.",
-  collapserEmpty: "Nie dotyczy: zwijak nie ma listy ani wpisu.",
-  collapserLoading: "Nie dotyczy: zwijak nie czeka na serwer.",
-  switchError: "Nie dotyczy: przełącznik nie ma wpisu.",
-  switchEmpty: "Nie dotyczy: przełącznik nie ma listy.",
-  switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
-  barOfTabs:
-    "Nie dotyczy: pod kursorem, z fokusem i wyłączone są zakładki, nie pasek (D-276).",
-  barError: "Nie dotyczy: pasek nie ma wpisu.",
-  barEmpty: "Nie dotyczy: pasek nie stoi bez zakładek.",
-  barLoading: "Nie dotyczy: pasek nie czeka na serwer.",
-};
 
 /**
  * What the loading state of a button shows: the reason the state does not apply to it, or the
@@ -394,111 +354,6 @@ function characterTileSample(chosen: boolean) {
   };
 }
 
-/** Why a state does not apply to a tile of the gear, in the words of the styleguide's rule. */
-const TILE_NOT_APPLYING = {
-  error: "Nie dotyczy: kafelek nie ma wpisu, który mógłby być błędny.",
-  loading:
-    "Nie dotyczy: kafelek nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-461).",
-  emptyItem:
-    "Nie dotyczy: kafelek z przedmiotem ma ikonę; pusty kafelek miejsca jest w wierszu niżej (D-461).",
-};
-
-/** The icon file of the made-up item of the tile samples: the first resource's, never named here (D-18). */
-const TILE_ICON = Object.values(RESOURCES)[0].icon;
-
-/**
- * A tile of a slot of the gear in each state, chosen or not (D-44, D-461). A tile that holds an item
- * shows its icon, and it does not apply in the state empty; a tile of an empty slot shows its pale
- * name, which is its state empty, so that state applies to it. The item and the slot are made up.
- */
-function tileSample(
-  face: TileFace,
-  selected: boolean,
-  emptyReason: string | null,
-) {
-  return (state: State): ReactNode => {
-    if (state === "error") return reason(TILE_NOT_APPLYING.error);
-    if (state === "loading") return reason(TILE_NOT_APPLYING.loading);
-    if (state === "empty" && emptyReason !== null) return reason(emptyReason);
-    return (
-      <Forced state={state}>
-        <ReactButton
-          kind="tile"
-          variant="slot"
-          tile={face}
-          selected={selected}
-          disabled={state === "disabled"}
-        />
-      </Forced>
-    );
-  };
-}
-
-/** Why a state does not apply to an item tile, in the words of the styleguide's rule (D-503). */
-const ITEM_TILE_NOT_APPLYING = {
-  empty:
-    "Nie dotyczy: kafel jest jednym przedmiotem, nie listą; siatka bez przedmiotów nie ma kafli (D-503).",
-  loading:
-    "Nie dotyczy: kafel nie czeka na serwer, a kontrolka tego rodzaju nie ma tekstu oczekiwania (D-503).",
-};
-
-/**
- * An item tile of the chest in each state, with its count or without one, and with its details open or
- * shut. The item is made up; its count stands in the corner, and the tile names it for a reader of the
- * screen as the screen does, „{nazwa}: {n}”.
- */
-function itemTileSample(count: string | undefined, expanded: boolean) {
-  return (state: State): ReactNode => {
-    if (state === "error") return reason(NOT_APPLYING.buttonError);
-    if (state === "empty") return reason(ITEM_TILE_NOT_APPLYING.empty);
-    if (state === "loading") return reason(ITEM_TILE_NOT_APPLYING.loading);
-    return (
-      <Forced state={state}>
-        <ReactButton
-          kind="item-tile"
-          icon={TILE_ICON}
-          title={ITEM_NAME}
-          label={count === undefined ? ITEM_NAME : `${ITEM_NAME}: ${count}`}
-          count={count}
-          expanded={expanded}
-          disabled={state === "disabled"}
-        />
-      </Forced>
-    );
-  };
-}
-
-/**
- * The explanation button in a state, the text of the plaque of the resurrection, with its explanation
- * shut or open, and with the text in `danger` where the screen marks it (D-217).
- */
-function explainSample(text: string, danger: boolean, expanded: boolean) {
-  return (state: State): ReactNode => {
-    if (state === "error") return reason(NOT_APPLYING.buttonError);
-    if (state === "empty") return reason(NOT_APPLYING.buttonEmpty);
-    if (state === "loading") return reason(NOT_APPLYING.buttonLoading);
-    return (
-      <Forced state={state}>
-        <ReactButton
-          kind="explain"
-          text={text}
-          danger={danger}
-          expanded={expanded}
-          disabled={state === "disabled"}
-        />
-      </Forced>
-    );
-  };
-}
-
-/** The made-up item of the chest samples, its name and its icon. */
-const ITEM_NAME = "Przykładowy przedmiot";
-const ITEM_TILE: TileFace = {
-  icon: TILE_ICON,
-  name: "Ręka główna: przykładowy przedmiot",
-};
-const SLOT_TILE: TileFace = { slotName: "Ręka główna" };
-
 /**
  * The select list in a state, of the plain size or the lower one of a dense place; it keeps the
  * position chosen in its own state, as a screen would.
@@ -784,28 +639,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
     characterTileSample(false),
   ],
   ["Kafelek postaci wybrany", characterTileSample(true)],
-  [
-    "Kafelek z przedmiotem",
-    tileSample(ITEM_TILE, false, TILE_NOT_APPLYING.emptyItem),
-  ],
-  [
-    "Kafelek z przedmiotem wybrany",
-    tileSample(ITEM_TILE, true, TILE_NOT_APPLYING.emptyItem),
-  ],
-  ["Kafelek pustego miejsca", tileSample(SLOT_TILE, false, null)],
-  ["Kafelek pustego miejsca wybrany", tileSample(SLOT_TILE, true, null)],
-  ["Kafel przedmiotu", itemTileSample("3", false)],
-  ["Kafel przedmiotu otwarty", itemTileSample("3", true)],
-  ["Kafel przedmiotu bez liczby", itemTileSample(undefined, false)],
-  ["Przycisk objaśnienia", explainSample("♥ Wskrzeszenia 3 z 3", false, false)],
-  [
-    "Przycisk objaśnienia otwarty",
-    explainSample("♥ Wskrzeszenia 3 z 3", false, true),
-  ],
-  [
-    "Przycisk objaśnienia bez użyć",
-    explainSample("♥ Wskrzeszenia 0 z 3", true, false),
-  ],
+  ...TILE_KIND_CONTROLS,
   [
     "Komórka wiersza ciała",
     cellSample({ share: 0.7, fillRole: "satiety-fill" }),

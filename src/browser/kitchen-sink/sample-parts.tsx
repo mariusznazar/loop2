@@ -100,3 +100,42 @@ export function IconMask({
     />
   );
 }
+
+/** Why a state does not apply, in the words of the styleguide's rule. */
+export const NOT_APPLYING = {
+  buttonError: "Nie dotyczy: przycisk nie ma niepoprawnej wartości.",
+  buttonEmpty: "Nie dotyczy: przycisk nie ma pozycji ani wpisu.",
+  listError: "Nie dotyczy: lista podaje tylko poprawne pozycje.",
+  buttonLoading:
+    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz (D-44).",
+  secondaryLoading:
+    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; akcja poboczna jest wtedy wyłączona (D-275).",
+  tabLoading:
+    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; zakładka jest wtedy wyłączona, z linią wyboru (D-276).",
+  mainLoading:
+    "Nie dotyczy: na serwer czeka tylko przycisk, który wysyła formularz; ten przycisk nie wysyła formularza, a wyłączony wygląda jak każdy wyłączony (D-274).",
+  linkError: "Nie dotyczy: odnośnik nie ma niepoprawnej wartości.",
+  linkEmpty: "Nie dotyczy: odnośnik nie ma pozycji ani wpisu.",
+  linkDisabled: "Nie dotyczy: odnośnika nie da się wyłączyć.",
+  linkLoading: "Nie dotyczy: odnośnik nie czeka na serwer.",
+  listLoading:
+    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma listy wyboru (D-44).",
+  pickError: "Nie dotyczy: komórka nie ma wpisu, który mógłby być błędny.",
+  pickEmpty: "Nie dotyczy: komórka jest jedną pozycją, nie listą.",
+  pickLoading:
+    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma komórki wyboru (D-44).",
+  numberLoading:
+    "Nie dotyczy: żaden formularz, który czeka na serwer, nie ma pola liczby (D-44).",
+  collapserDisabled: "Nie dotyczy: żaden stan gry nie wyłącza zwijaka (D-500).",
+  collapserError: "Nie dotyczy: zwijak nie ma wpisu.",
+  collapserEmpty: "Nie dotyczy: zwijak nie ma listy ani wpisu.",
+  collapserLoading: "Nie dotyczy: zwijak nie czeka na serwer.",
+  switchError: "Nie dotyczy: przełącznik nie ma wpisu.",
+  switchEmpty: "Nie dotyczy: przełącznik nie ma listy.",
+  switchLoading: "Nie dotyczy: przełącznik nie czeka na serwer.",
+  barOfTabs:
+    "Nie dotyczy: pod kursorem, z fokusem i wyłączone są zakładki, nie pasek (D-276).",
+  barError: "Nie dotyczy: pasek nie ma wpisu.",
+  barEmpty: "Nie dotyczy: pasek nie stoi bez zakładek.",
+  barLoading: "Nie dotyczy: pasek nie czeka na serwer.",
+};
