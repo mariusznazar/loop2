@@ -503,6 +503,88 @@
 }
 
 /*
+ * The animation of the pick (D-518; `PickLight` and `PickWords` in `rule-row.tsx`): the rows the pick
+ * reads light one after another from the top, and each stays marked with what the pick found. Row n
+ * (its `--scan-step`, counted over the rows drawn) lights at n times the time of a row and the mark
+ * stands from then on. The time of a row is 900 ms, as the mockup runs it (`samouczek.html`, line 364,
+ * `setInterval(…, 900)`). Under a setting for reduced motion every mark stands at once and no light
+ * runs: the hiding and the animation stand only inside the block that allows motion, so the setting
+ * is read here and not in TypeScript (D-04 gives it to the scene alone). A mark is the pill of a
+ * plaque in the colour of what it says: `positive` for what is found fit, `text-secondary` for
+ * what is found unfit and `warning` where the rule holds and cannot start, each frame the colour of
+ * its word (D-279), as on every background of a row. The mockup fills the pill of a found-fit row with
+ * `positive`, a pair of colours the styleguide's table of roles does not hold.
+ */
+.scanning {
+  position: relative;
+}
+
+.scan-light,
+.scan-mark {
+  --scan-row-time: 900ms;
+}
+
+.scan-light {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--bar-width) var(--text-strong);
+}
+
+.scan-mark {
+  padding: var(--rule-plaque-padding-block) var(--rule-plaque-padding-inline);
+  border-width: var(--frame-width);
+  border-style: solid;
+  border-color: currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-rule-plaque);
+  font-weight: var(--font-weight-emphasis);
+  white-space: nowrap;
+}
+
+.scan-mark-met {
+  color: var(--positive);
+}
+
+.scan-mark-unmet {
+  color: var(--text-secondary);
+}
+
+.scan-mark-blocked {
+  color: var(--warning);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan-light {
+    display: block;
+    visibility: hidden;
+    animation: scan-light var(--scan-row-time) step-end
+      calc(var(--scan-step) * var(--scan-row-time));
+  }
+
+  .scan-mark {
+    visibility: hidden;
+    animation: scan-mark 0s step-end
+      calc(var(--scan-step) * var(--scan-row-time)) forwards;
+  }
+}
+
+/* The light is on for the time of its row, and the mark is there for good once its row has lit. */
+@keyframes scan-light {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes scan-mark {
+  to {
+    visibility: visible;
+  }
+}
+
+/*
  * The sentence of a row and the text of a header as a column (D-288; `RuleRow` and `GroupHeader` in
  * `rule-row.tsx`), standing after the number, whose box is as wide in every row and header, so the
  * sentences of every rule and group start at one place. The condition is one text that breaks with the

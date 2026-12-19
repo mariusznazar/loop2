@@ -13,8 +13,9 @@ import type {
   ReactNode,
 } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
-import type { HintElement } from "../sim/data/hints.js";
+import { HINTS, type HintElement } from "../sim/data/hints.js";
 import type { RuleSigns } from "../sim/game.js";
+import type { PickRow } from "../sim/pick-reading.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
   GameState,
@@ -139,6 +140,96 @@ export type ListEdits = {
 };
 
 /**
+ * A play of the animation of the pick the page asks the list for (D-518): the rows the function of the
+ * simulation that picks the rule read, each with what it found (`readPick`), and the number of the
+ * play. A play asked for again has a number the list has not drawn yet, which starts the animation
+ * anew from the top; the same number drawn again leaves it where it stands.
+ */
+export type PickPlay = { round: number; rows: readonly PickRow[] };
+
+/** The tone of a mark of the pick: found fit, found unfit, or found fit but unable to start. */
+type MarkTone = "met" | "unmet" | "blocked";
+
+/** One mark of the pick on a row: the step the row lights at, the words and the tone of the words. */
+type PickMark = { step: number; words: string; tone: MarkTone };
+
+/** The marks of one play by the row they stand on, keyed `group:{id}` and `rule:{id}`. */
+export type PickMarks = {
+  round: number;
+  marks: ReadonlyMap<string, PickMark>;
+};
+
+/** What the pick found of a row, as the words the data give it (`HINTS.pickAnimation.marks`) and their tone. */
+function markOf(found: PickRow["found"]): Omit<PickMark, "step"> {
+  const words = HINTS.pickAnimation.marks;
+  switch (found) {
+    case "holds":
+      return { words: words.groupMet, tone: "met" };
+    case "skipped":
+      return { words: words.groupSkipped, tone: "unmet" };
+    case "doesNotHold":
+      return { words: words.noMatch, tone: "unmet" };
+    case "cannotStart":
+      return { words: words.cannotStart, tone: "blocked" };
+    case "wins":
+      return { words: words.wins, tone: "met" };
+  }
+}
+
+/**
+ * The marks of a play over the rows the list draws now: a row the pick read is marked with what it
+ * found, and the steps count only the rows that are drawn, so a rule in a folded group, which has no
+ * row, takes no step and the lighting does not wait for it. Null with no play.
+ */
+export function pickMarks(
+  play: PickPlay | null,
+  program: Program,
+  folded: readonly GroupId[],
+): PickMarks | null {
+  if (play === null) return null;
+  const drawn = new Set<string>();
+  for (const group of program.groups) {
+    drawn.add(`group:${group.id}`);
+    if (folded.includes(group.id)) continue;
+    for (const each of group.rules) drawn.add(`rule:${each.id}`);
+  }
+  const marks = new Map<string, PickMark>();
+  for (const row of play.rows) {
+    const key = `${row.kind}:${row.id}`;
+    if (drawn.has(key))
+      marks.set(key, { step: marks.size, ...markOf(row.found) });
+  }
+  return { round: play.round, marks };
+}
+
+/**
+ * The lighting of a row the pick reads, drawn over the row for the time of one step; the stylesheet
+ * gives it none where the setting for motion asks for less. The row draws it under the play's number
+ * as its key, so a new play draws it anew and the animation begins again.
+ */
+function PickLight({ mark }: { mark: PickMark }) {
+  return (
+    <span
+      className="scan-light"
+      aria-hidden="true"
+      style={{ "--scan-step": mark.step } as CSSProperties}
+    />
+  );
+}
+
+/** What the pick found of a row, in words, which stands from the step of its row on (`PickLight`). */
+function PickWords({ mark }: { mark: PickMark }) {
+  return (
+    <span
+      className={`scan-mark scan-mark-${mark.tone}`}
+      style={{ "--scan-step": mark.step } as CSSProperties}
+    >
+      {mark.words}
+    </span>
+  );
+}
+
+/**
  * What the rows and the groups of one drawing of the list share: the props the page gave, the drag,
  * the references of the focus, and the edits. It is made again at each drawing, so a row reads the
  * current program and never a stale one.
@@ -149,6 +240,8 @@ export type ListParts = {
   folded: readonly GroupId[];
   signs: RuleSigns | null;
   plaques: PlaqueRules;
+  /** The marks of the animation of the pick being played, or null where none plays (D-518). */
+  pick: PickMarks | null;
   /** The rule whose amber bar carries the mark of the step „Pomarańczowy pasek” (D-527); null where none does. */
   amber: RuleId | null;
   drag: RuleDrag;
@@ -249,8 +342,9 @@ type RowProps = {
  * the state of the rule (D-308).
  */
 function RuleRow({ parts, group, groupIndex, index }: RowProps) {
-  const { state, counts, signs, drag, track, onOpen } = parts;
+  const { state, counts, signs, drag, track, onOpen, pick } = parts;
   const each = group.rules[index];
+  const mark = pick?.marks.get(`rule:${each.id}`);
   const plaqueWords = [
     parts.plaques.now === each.id ? "teraz" : null,
     parts.plaques.next === each.id ? "potem" : null,
@@ -273,7 +367,7 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
     <li
       className={`rule-list-row${standing}${
         judged === undefined ? "" : ` bar-${judged.bar}`
-      }${lifted ? " lifted" : ""}`}
+      }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}`}
       data-rule={each.id}
       {...(parts.amber === each.id
         ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
@@ -292,6 +386,9 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
         drag.press(event, { kind: "rule", id: each.id })
       }
     >
+      {pick === null || mark === undefined ? null : (
+        <PickLight key={pick.round} mark={mark} />
+      )}
       <RowText onOpen={openRule}>
         <Grip />
         <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
@@ -314,6 +411,9 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
               </span>
               {judged?.reason == null ? null : (
                 <span className="rule-reason">{judged.reason}</span>
+              )}
+              {pick === null || mark === undefined ? null : (
+                <PickWords key={pick.round} mark={mark} />
               )}
             </span>
           </span>
@@ -341,14 +441,17 @@ type GroupProps = {
  * since the header around it folds nothing; the cover behind it opens the group as its text does (D-296).
  */
 function GroupHeader({ parts, group, groupIndex }: GroupProps) {
-  const { counts, folded, signs, drag, track, onOpen, edits } = parts;
+  const { counts, folded, signs, drag, track, onOpen, edits, pick } = parts;
   const summary = groupSummary(group, counts);
   const isFolded = folded.includes(group.id);
   const openGroup = () => onOpen({ groupId: group.id, ruleId: null });
   const bar = signs?.judgement.groups[group.id];
+  const mark = pick?.marks.get(`group:${group.id}`);
   return (
     <div
-      className={`rule-list-header${bar === undefined ? "" : ` bar-${bar}`}`}
+      className={`rule-list-header${bar === undefined ? "" : ` bar-${bar}`}${
+        mark === undefined ? "" : " scanning"
+      }`}
       tabIndex={0}
       ref={track(`group:${group.id}:open`)}
       onClick={(event) => {
@@ -363,6 +466,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         drag.press(event, { kind: "group", id: group.id })
       }
     >
+      {pick === null || mark === undefined ? null : (
+        <PickLight key={pick.round} mark={mark} />
+      )}
       <span className="rule-list-fold">
         <Gap onOpen={openGroup} />
         <ReactButton
@@ -387,6 +493,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
                 <span className="rule-list-count">
                   {countText(summary.executed)}
                 </span>
+              )}
+              {pick === null || mark === undefined ? null : (
+                <PickWords key={pick.round} mark={mark} />
               )}
             </span>
           </span>
