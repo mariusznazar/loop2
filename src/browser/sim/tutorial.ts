@@ -1,10 +1,6 @@
 import { send, setPaused, type GameResult } from "./game.js";
-import { holdsRuleWith, withFirstChillRule } from "./understanding.js";
-import {
-  programById,
-  reconcileCounts,
-  withProgramContent,
-} from "./programs.js";
+import { withFirstRuleWritten } from "./first-rule.js";
+import { holdsRuleWith } from "./understanding.js";
 import type { CharacterId, GameState, MapId, ProgramId } from "./types.js";
 
 /**
@@ -37,28 +33,9 @@ export function writeFirstRule(state: GameState): GameResult {
   if (!run) throw new Error("writeFirstRule: there is no map run");
   const { copy } = run;
   if (holdsRuleWith(copy.program, "explore")) return { state, events: [] };
-  const written = withFirstChillRule(copy.program);
-  const owner = programById(state.programs, copy.programId);
+  const wrote = withFirstRuleWritten(state, copy);
   return {
-    state: {
-      ...state,
-      ruleCounts: reconcileCounts(state.ruleCounts, copy.program, written),
-      ...(owner && {
-        programs: withProgramContent(
-          state.programs,
-          owner.id,
-          withFirstChillRule(owner.program),
-        ),
-      }),
-      run: {
-        ...run,
-        copy: {
-          ...copy,
-          program: written,
-          base: withFirstChillRule(copy.base),
-        },
-      },
-    },
+    state: { ...wrote.state, run: { ...run, copy: wrote.copy } },
     events: [],
   };
 }
