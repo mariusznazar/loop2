@@ -1,5 +1,4 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
-import { restoreHints } from "../sim/hints.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
@@ -115,7 +114,9 @@ export type GameView = {
   keep(): KeptGame;
   /**
    * Brings every hint of the tutorial back (D-280, D-482): the hints that counted as shown count
-   * no more. A moment of saving, as any act of the player (D-207).
+   * no more, and the tracker of the hints hears of it, so that a moment that lasts stands at once
+   * and an entry that goes on waits for the next (D-528). A moment of saving, as any act of the
+   * player (D-207).
    */
   restoreHints(): void;
   /**
@@ -308,9 +309,7 @@ export function createGameView(options: GameViewOptions): GameView {
     keep: () => store.keep(),
     restoreHints(): void {
       if (disposed) return;
-      store.act((take) =>
-        take({ state: restoreHints(store.get()), events: [] }),
-      );
+      store.hints.restore();
     },
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
