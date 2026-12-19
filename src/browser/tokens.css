@@ -348,6 +348,24 @@
     0.75
   ); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 175 (`.modal-bg`, `background:rgba(0,0,0,.75)`): the dimming that lies under the window of the tutorial */
   --tutorial-step-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/samouczek.html line 169 (`.pop`, `box-shadow:0 8px 24px rgba(0,0,0,.5)`): the shadow of the frame of a step of the tutorial */
+
+  /* The tile of a thing in Wiedza, its plaque „nowe”, the dot of a tab that holds something new, and the
+     step tiles of a branch */
+  --thing-tile-icon-size: 34px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 71 (`.tile .ic`, `width:34px;height:34px`): the side of the icon of a thing in its tile */
+  --font-size-thing-tile-name: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 72 (`.tile .nm`, `font-size:14px`): the name of a thing under its icon in its tile */
+  --thing-tile-name-line-height: 1.25; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 72 (`.tile .nm`, `line-height:1.25`): the line height of the name of a thing in its tile */
+  --radius-thing-tile: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 68 (`.tile`, `border-radius:8px`): the corners of the tile of a thing */
+  --font-size-thing-tile-plaque: 11px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 61 (`.badge-new`, `font-size:11px`): the word „nowe” on the plaque of a thing that is new */
+  --thing-tile-plaque-padding-block: 0; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 61 (`.badge-new`, `padding:0 7px`): over and under the word of the plaque */
+  --thing-tile-plaque-padding-inline: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 61 (`.badge-new`, `padding:0 7px`): at the sides of the word of the plaque */
+  --thing-tile-plaque-offset: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 73 (`.tile .badge-new`, `top:6px;right:6px`): from the upper edge and the right edge of the tile to its plaque */
+  --tab-dot-size: 7px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 44 (`.newdot`, `width:7px;height:7px`): the dot of a tab that holds something new */
+  --tab-dot-gap: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 44 (`.newdot`, `margin-left:5px`): between the name of a tab and its dot */
+  --radius-step-tile: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 119 (`.rank`, `border-radius:6px`): the corners of the step tile of a branch */
+  --step-tile-padding-block: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 119 (`.rank`, `padding:5px 10px`): over and under the content of a step tile */
+  --step-tile-padding-inline: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 119 (`.rank`, `padding:5px 10px`): at the sides of the content of a step tile */
+  --step-tile-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 118 (`.ranks`, `gap:6px`): between the step tiles of a branch */
+  --font-size-step-numeral: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 120 (`.rank .r`, `font-size:12px`): the numeral of a step tile */
 }
 
 @font-face {
