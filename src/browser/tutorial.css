@@ -1,0 +1,19 @@
+/*
+ * The stylesheet of the tutorial (D-482): the picture at the top of a window that opens a new part of the game.
+ * The band's picture (`.camp`) comes from headquarters.css and the frames of its fire and of its characters from
+ * styles.css; this file adds only the amber layer over the picture, which reads its value from the design tokens
+ * of tokens.css by var(--…). The page links this file after styles.css.
+ */
+
+.tutorial-picture {
+  position: relative;
+  overflow: hidden;
+}
+
+.tutorial-picture::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tutorial-picture-layer);
+  pointer-events: none;
+}
