@@ -6,8 +6,7 @@
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
- * (D-407). What the screen gives it for the place under the cells, its hints (D-482), stands right
- * under them, or under the explanation while one stands open. It draws from the map run it is given, the map's data included. The world area draws it
+ * (D-407). It draws from the map run it is given, the map's data included. The world area draws it
  * between „Potem” and the cards of the backpack and the drawing.
  *
  * The row moves by CSS alone (run-screen.css): a value below its threshold pulses, which goes on while
@@ -19,7 +18,7 @@
  * it, as it does when the screen is hidden. How game time stands comes as the scene's standing, marked on
  * the row for the stylesheet. Nothing runs when the module is imported.
  */
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/game.js";
@@ -53,8 +52,6 @@ export type BodyRowCellsProps = {
   pace: Pace;
   /** How the scene stands, so how game time stands: the row's motion that stands with it reads it. */
   standing: SceneStanding;
-  /** What stands right under the four cells, or under the open explanation. */
-  underCells?: ReactNode;
   /** The name of the element a step of the tutorial lights up on the row, which the area gives; left out, the row carries none (D-482). */
   mark?: HintElement;
 };
@@ -239,7 +236,6 @@ export function BodyRowCells({
   events,
   pace,
   standing,
-  underCells,
   mark,
 }: BodyRowCellsProps) {
   const [open, setOpen] = useState<BodyCellId | null>(null);
@@ -299,7 +295,6 @@ export function BodyRowCells({
           {explanation}
         </p>
       )}
-      {underCells}
     </div>
   );
 }

@@ -2258,7 +2258,7 @@ function joinedProgram(program, bracketed = 2) {
 }
 
 /**
- * The document of version 21, the one before the current version 22: version 20 with the conditions of its programs,
+ * The document of version 21, the one before version 22: version 20 with the conditions of its programs,
  * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
  * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
  * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has

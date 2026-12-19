@@ -139,19 +139,16 @@ function RuleRow({
 }
 
 /**
- * „Teraz” and then „Potem” as two sibling rows, with `underNow` right under „Teraz”, for the world
- * area to place under the scene. They draw nothing while the state holds no map run.
+ * „Teraz” and then „Potem” as two sibling rows, for the world area to place under the scene. They draw
+ * nothing while the state holds no map run.
  */
 export function NowRows({
   state,
   onShowRule,
-  underNow,
 }: {
   state: GameState;
   /** Called with the number of the rule a row names, when the player clicks the row or presses Enter or Space on it. */
   onShowRule: (ruleId: RuleId) => void;
-  /** What stands between the two rows. */
-  underNow?: ReactNode;
 }) {
   const run = state.run;
   const lines = nowAndNext(state);
@@ -177,7 +174,6 @@ export function NowRows({
           <ActionBar key={run.current?.startMinute} progress={progress} />
         )}
       </RuleRow>
-      {underNow}
       <RuleRow
         className="next-row"
         program={program}

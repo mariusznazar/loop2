@@ -9,7 +9,7 @@
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
-import { createElement } from "react";
+import { Fragment, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import {
   createCharacter,
@@ -27,8 +27,9 @@ const SENT = { mapId: "forest", characterId: 1 };
 /** What the world area gives the row besides the run, at a reading with no blow: no events, 1×, going. */
 const STILL = { events: [], pace: 1, standing: "going" };
 /**
- * What the world area puts under the row: the backpack's card, which the row no longer draws (To do 9).
- * Here a stand-in placed right after the row, so that the cases read where an open explanation stands.
+ * What the world area puts under the row: the backpack's card, which the row no longer draws (To do 9), and
+ * which the area places after the row, as its sibling. Here a stand-in placed right after the row, so that the
+ * cases read where an open explanation stands.
  */
 const UNDER = createElement(
   "p",
@@ -69,11 +70,12 @@ async function draw(document, state) {
   const show = (next) =>
     inAct(() =>
       root.render(
-        createElement(BodyRowCells, {
-          run: next.run,
-          ...STILL,
-          underCells: UNDER,
-        }),
+        createElement(
+          Fragment,
+          null,
+          createElement(BodyRowCells, { run: next.run, ...STILL }),
+          UNDER,
+        ),
       ),
     );
   await show(state);
@@ -125,8 +127,9 @@ test("a click on the satiety cell opens its explanation under the four cells, an
       open.previousElementSibling,
       container.querySelector(".body-cells"),
     );
+    assert.equal(open.nextElementSibling, null, "it ends the row");
     assert.equal(
-      open.nextElementSibling,
+      open.parentElement.nextElementSibling,
       container.querySelector(".stand-in-under-row"),
     );
     assert.equal(satiety.getAttribute("aria-expanded"), "true");
@@ -158,7 +161,11 @@ test("an open explanation stands in the flow of the row, between the cells and w
     assert.equal(open.parentElement, row);
     assert.deepEqual(
       [...row.children].map((part) => part.getAttribute("class")),
-      ["body-cells", "body-explanation", "stand-in-under-row"],
+      ["body-cells", "body-explanation"],
+    );
+    assert.equal(
+      row.nextElementSibling.getAttribute("class"),
+      "stand-in-under-row",
     );
     const rowStyle = window.getComputedStyle(row);
     assert.deepEqual(
@@ -223,8 +230,9 @@ test("a click on the health cell opens the explanation of health under the four 
       open.previousElementSibling,
       container.querySelector(".body-cells"),
     );
+    assert.equal(open.nextElementSibling, null, "it ends the row");
     assert.equal(
-      open.nextElementSibling,
+      open.parentElement.nextElementSibling,
       container.querySelector(".stand-in-under-row"),
     );
     assert.equal(health.getAttribute("aria-expanded"), "true");
