@@ -4782,11 +4782,14 @@ test("„← {name}” in the header of a map run that goes on opens the charact
   // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character"
   // decision: D-283 "Leaving the screen of a manual map run pauses it as „Pauza” does"
   // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”"
-  const game = send(
+  const sent = send(
     eatingPoint(),
     { mapId: "forest", characterId: 1, programId: 1 },
     0,
   ).state;
+  // The window of the first skills would stand at this first entry to Postać with the tab „Umiejętności” (D-523) and
+  // hold the screen out of reach, so the game holds it as shown already.
+  const game = { ...sent, hints: { ...sent.hints, shown: ["skillsWindow"] } };
   await withStillClock(async () => {
     await onPage(async ({ root }) => {
       const held = heldClient();
