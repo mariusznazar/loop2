@@ -483,7 +483,7 @@ test("a „Restart” ends the moments of the run it stops, and a hint that stoo
 // Catches the end of the stopped run's moments told after the screens drew the next run, so that a
 // frame of the next run is taken for one of the stopped run and counted at once.
 test("a hint that stood only on the run a „Restart” started is not counted at that „Restart”", async () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
   await onStore(
     passing(),
     async ({ store }) => {

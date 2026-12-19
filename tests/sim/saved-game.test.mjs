@@ -2281,7 +2281,7 @@ const HEADQUARTERS = inShapeOf22(HEADQUARTERS_V21);
 
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  // decision: D-482 "A hint that has been shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character"
+  // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const { copy } = DOCUMENT.game.run;
   for (const program of [copy.program, copy.base])
@@ -6456,7 +6456,7 @@ test("a new game holds no earning loop, no stopped earning loop, no report and n
 
 // Catches a new game that counts a hint as shown, which its player would then never see.
 test("a new game holds no hint counted as shown and none brought back", () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once"
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
   assert.deepEqual(newGame().hints, { shown: [], restored: false });
 });
 

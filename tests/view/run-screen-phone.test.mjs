@@ -648,7 +648,7 @@ function twoRulesSent() {
 // D-482. Catches the content of „Program” shown while another tab is picked, which counts a hint the
 // player never saw, and a stack that stays uncounted once „Program” is shown.
 test("a hint of the program's column stands hidden under another tab and counts nothing, and once „Program” is shown it stands and counts", async () => {
-  // decision: D-482 "A hint counts as shown only once it has stood on the screen at least once."
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
   await withPage(async (page) => {
     setWidth(page.window, PHONE);
     const sizes = drivenSizes(page.window);
