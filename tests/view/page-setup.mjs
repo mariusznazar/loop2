@@ -4,6 +4,7 @@
 // limit and the window stand before react-dom loads, and it takes `assert` from there.
 import {
   assert,
+  fire,
   inAct,
   press,
   settle,
@@ -12,9 +13,21 @@ import {
 } from "./page-document.mjs";
 import { mock } from "node:test";
 import { ABOUT } from "../../dist/browser/sim/data/about.js";
-import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import {
+  advanceMinutes,
+  createCharacter,
+  mapRunEnded,
+  newGame,
+  send,
+  setPaused,
+  settleDeath,
+} from "../../dist/browser/sim/game.js";
+import { createProgram, pickProgram } from "../../dist/browser/sim/programs.js";
 import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  completedByAll,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 
 /**
  * The intervals a game in the page keeps running: its clock and its saver's check every 30 real
@@ -618,3 +631,107 @@ export async function loggingOutPage(held) {
   ]);
   return logout;
 }
+
+// --- what the tests of the saved game state and of the screens by address share ----------------
+
+export const CONFLICT =
+  "Gra została zapisana w innej przeglądarce. Wczytano ten zapis.";
+export const OTHER_VERSION =
+  "Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.";
+
+/** The version before `VERSION`, which D-206 makes another version: the save of a game whose team held its one resurrection as a moment of readiness. */
+export const OLDER_VERSION = SAVED_GAME_VERSION - 1;
+
+/**
+ * A game whose map run ended in Ala's death, the pause of each discovery lifted by the player, the
+ * death settled as the game's clock settles it; the load refuses a death unsettled (D-221).
+ */
+/** The map run of `start`, Ala's passing one unless given, ended in a death, settled. */
+export function ended(start = passing()) {
+  let state = start;
+  for (let round = 0; round < 50 && !mapRunEnded(state.run); round += 1)
+    state = advanceMinutes(setPaused(state, false).state, 5000).state;
+  assert.ok(state.run.death, "precondition: the map run ended in a death");
+  return settleDeath(state, 1_760_000_000_000).state;
+}
+
+/** The header's line of saving, or null while it says nothing. */
+export function saveLine(root) {
+  const header = childrenOf(root).find((child) => child.localName === "header");
+  return byClass(header, "save-line").find(shown) ?? null;
+}
+
+/** Ala in the team and a second program, „Program 2”, on the list. */
+export const twoPrograms = () => createProgram(withCharacter()).state;
+/** Ala's map run of the forest under program 1, paused, as a loaded map run comes back. */
+export const pausedRun = () =>
+  setPaused(
+    send(twoPrograms(), { mapId: "forest", characterId: 1, programId: 1 }, 0)
+      .state,
+    true,
+  ).state;
+
+/** The input the page names `label` for assistive technology. */
+export function inputLabelled(root, label) {
+  const input = all(root).find(
+    (element) =>
+      element.localName === "input" &&
+      element.getAttribute("aria-label") === label,
+  );
+  assert.ok(input, `a field „${label}” stands`);
+  return input;
+}
+
+/** The button the page names `label` for assistive technology. */
+export function buttonLabelled(root, label) {
+  const button = all(root).find(
+    (element) =>
+      element.localName === "button" &&
+      element.getAttribute("aria-label") === label,
+  );
+  assert.ok(button, `a button „${label}” stands`);
+  return button;
+}
+
+/** The two programs with Ala's eating tree known and its first threshold, 15, reached. */
+export const eatingPoint = () => {
+  const state = twoPrograms();
+  return {
+    ...state,
+    understanding: { ...state.understanding, trees: ["eating"] },
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        skills: { ...character.skills, eating: { practice: 15, ranks: {} } },
+      })),
+    },
+  };
+};
+
+/** The select list the page names `label` for assistive technology. */
+export const listLabelled = (root, label) =>
+  all(root).find(
+    (element) =>
+      element.localName === "select" &&
+      element.getAttribute("aria-label") === label,
+  );
+
+export function pickOn(list, value) {
+  list.value = value;
+  fire(list, "change");
+}
+
+/** Ala with the forest solved and the second program picked on her row (D-170). */
+export const solvedAla = () =>
+  pickProgram(
+    completedByAll({
+      ...twoPrograms(),
+      solvedMaps: ["forestEdge", "forest"],
+    }),
+    1,
+    2,
+  ).state;
+
+/** The screen Programy, shown or not. */
+export const programsScreenOf = (root) => byClass(root, "programs-screen")[0];
