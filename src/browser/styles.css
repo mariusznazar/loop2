@@ -410,10 +410,10 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * thirteen looks beside the plain one: the destructive button, the button in `positive`, the button
+ * fourteen looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
  * cell of the body row, the tile of a slot of the gear, the dashed button, the item tile, the
- * explanation button, the collapser and the
+ * tile of a thing, the explanation button, the collapser and the
  * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
  * and the switch of a setting are controls of their own, below too.
  */
@@ -960,10 +960,10 @@ a.button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2xs);
+  gap: var(--space-s);
   width: 100%;
   min-width: 0;
-  padding: var(--space-2xs);
+  padding: var(--space-m) var(--space-s);
   border-style: solid;
   border-width: var(--frame-width);
   border-color: var(--control-border);

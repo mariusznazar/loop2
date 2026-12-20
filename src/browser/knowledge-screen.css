@@ -29,7 +29,7 @@
  * The row of a tree (D-416), as the row of a tree on the screen Postać but with no level, bar or
  * points: across the area, set apart from its neighbours by a thin line in `divider`, the collapser
  * (D-500, styles.css) at its start, the name in `text-strong` and „{n} gałęzi” at the right edge in
- * `text-secondary`, a note. A click anywhere on the row opens or
+ * `text-label`, a note. A click anywhere on the row opens or
  * folds the tree; the row, of the class `collapser-row`, takes the pointer's cursor and `highlight`.
  */
 .knowledge-tree {
@@ -133,7 +133,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
-  min-width: 0;
+  min-width: 80px;
+  text-align: center;
   padding: var(--step-tile-padding-block) var(--step-tile-padding-inline);
   border-width: var(--frame-width);
   border-style: solid;
@@ -180,7 +181,7 @@
   display: grid;
   grid-template-columns: repeat(
     auto-fill,
-    minmax(var(--knowledge-tile-min), 1fr)
+    minmax(118px, 1fr)
   );
   gap: var(--space-s);
   list-style: none;
@@ -196,12 +197,11 @@
 
 /*
  * The tab of a kind with the card of the tile picked (D-416, D-499, D-535; knowledge-kind-tab.tsx). In the
- * computer layout the grid takes the room the card leaves and the card stands at its right, as wide as the
- * right column of the page of a map, 380 px as the mockup wiedza.html (line 64) draws it, with
- * `--map-side-column-width` the one token that holds that width. The card is a card of a section, on `panel`
+ * computer layout the grid takes the room the card leaves and the card stands at its right, 380 px wide as the
+ * mockup wiedza.html (line 64) draws it, a dimension of this layout that no token holds. The card is a card of a section, on `panel`
  * framed in `divider`, and it stays under the bar of tabs while a long grid scrolls: its distance from the
- * top is the height of that bar, a tab and the room under it (`--tab-height`, `--space-xs`, the sum the
- * phone layout gives the bar as `--tab-bar-height` in styles.css), and the gap of the grid. In the phone
+ * top is the height of that bar, a tab and the room under it (`--tab-height`, `--space-xs`, the bar's makeup
+ * that the phone layout takes from the touch target as `--tab-bar-height` in styles.css), and the gap of the grid. In the phone
  * layout the tab draws no card beside the grid, and the card stands in the sheet of over-screen.css.
  */
 .knowledge-view {
@@ -214,8 +214,8 @@
 
 .knowledge-kind-body.with-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--map-side-column-width);
-  gap: var(--space-m);
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-l);
   align-items: start;
 }
 
