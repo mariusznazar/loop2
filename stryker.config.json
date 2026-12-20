@@ -117,6 +117,7 @@
       "tests/sim/tree-entry.test.mjs",
       "tests/sim/trip.test.mjs",
       "tests/sim/tutorial.test.mjs",
+      "tests/sim/understanding-order.test.mjs",
       "tests/sim/weakening.test.mjs",
       "tests/sim/weapon-wear-runs.test.mjs",
       "tests/sim/weapon-wear.test.mjs",
