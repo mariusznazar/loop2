@@ -12,6 +12,9 @@ import {
 } from "./page-document.mjs";
 import { mock } from "node:test";
 import { ABOUT } from "../../dist/browser/sim/data/about.js";
+import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
+import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 /**
  * The intervals a game in the page keeps running: its clock and its saver's check every 30 real
@@ -505,4 +508,113 @@ export function pageSentences(root) {
       element.textContent,
       element.classList.contains("positive") ? "positive" : "warning",
     ]);
+}
+
+export const OUTDATED = "Gra została zaktualizowana. Odśwież stronę.";
+
+/** The version of the shape of the saved game state this game writes and loads (D-206). */
+export const VERSION = SAVED_GAME_VERSION;
+
+/** The moment the saves the server hands back were saved at; the load refuses a document without one. */
+export const SAVED_MS = CLOCK_MS - 60_000;
+/** A new game with Ala in its team. */
+export const newWithCharacter = () => createCharacter(newGame(), "Ala").state;
+/**
+ * The same game with Skraj lasu solved, which opens Las, and the hints of the tutorial that stand at a first visit of
+ * Siedziba, Postać and Mapy, at the first skills and at the first map run counted as shown (D-482): the cases here are
+ * about the screens, and a step or a window standing over them would take their focus, hold them out of reach and
+ * add a save, and a first map run that is not counted begins paused (D-519).
+ */
+export const withCharacter = () => {
+  const state = withEdgeSolved(newWithCharacter());
+  return {
+    ...state,
+    hints: {
+      ...state.hints,
+      shown: [
+        "headquartersSteps",
+        "characterSteps",
+        "mapsSteps",
+        "skillsWindow",
+        "firstRunWindow",
+        "firstRunSteps",
+      ],
+    },
+  };
+};
+/** A game whose map run passes: Ala sent to the forest at the real date 0, unpaused. */
+export const passing = () =>
+  send(withCharacter(), { mapId: "forest", characterId: 1 }, 0).state;
+/** A game state as plain JSON, as it travels in a save. */
+export const plain = (state) => JSON.parse(JSON.stringify(state));
+/** The server's answer holding a save of `game` at `revision`, stamped at its save (D-248). */
+export const saveOf = (game, revision, version = VERSION) => ({
+  ok: true,
+  value: { version, revision, game: plain({ ...game, saveTimeMs: SAVED_MS }) },
+});
+/** What the page sends to save `game` on the basis of `basedOn`, stamped by the clock (D-248). */
+export const submission = (game, basedOn) => ({
+  version: VERSION,
+  basedOn,
+  game: plain({ ...game, saveTimeMs: CLOCK_MS }),
+});
+
+/** The arguments of the oldest call of `name` still waiting. */
+export function argsOf(held, name) {
+  const entry = held.calls.find((call) => call.name === name);
+  assert.ok(entry, `no ${name} call is waiting`);
+  return entry.args;
+}
+
+/**
+ * The page signed in as ALA with her save of a passing map run at revision 4; the player picks 4×,
+ * and the save of that answers that there is no session. Returns the state that save carried.
+ */
+export async function expiredPage(held) {
+  await startPage(held);
+  await held.answer("currentAccount", ACCOUNT);
+  await held.answer("loadSavedGame", saveOf(passing(), 4));
+  await press(buttonNamed(pageDocument().body, "4×"));
+  await settle();
+  // The map run came back paused (D-212), and the pace is the player's change.
+  const kept = { ...passing(), paused: true, pace: 4 };
+  assert.deepEqual(argsOf(held, "saveGame"), [submission(kept, 4)]);
+  await held.answer("saveGame", { kind: "signed-out" });
+  return kept;
+}
+
+/**
+ * A fault of the code inside the real load, for as long as it lasts, its error quoting `quoted`: a
+ * language function fails on the saved document alone, which no value of a document can make it do.
+ * Returns what `console.error` got meanwhile and the way to end the fault.
+ */
+export function faultInLoad(quoted) {
+  const ownKeys = Reflect.ownKeys;
+  const error = mock.method(console, "error", () => {});
+  Reflect.ownKeys = (value) => {
+    if (Object.hasOwn(value, "version") && Object.hasOwn(value, "game"))
+      throw new TypeError(`a fault of the code at ${quoted}`);
+    return ownKeys(value);
+  };
+  return {
+    lines: () => error.mock.calls.map((call) => call.arguments.join(" ")),
+    end() {
+      Reflect.ownKeys = ownKeys;
+      error.mock.restore();
+    },
+  };
+}
+
+/** The page signed in with a loaded map run, „Wyloguj” of the open menu clicked; returns the button. */
+export async function loggingOutPage(held) {
+  await startPage(held);
+  await held.answer("currentAccount", ACCOUNT);
+  await held.answer("loadSavedGame", saveOf(passing(), 4));
+  const logout = await logoutOf(pageDocument().body);
+  await press(logout);
+  assert.equal(logout.textContent, "Wylogowywanie…");
+  assert.deepEqual(argsOf(held, "saveGame"), [
+    submission({ ...passing(), paused: true }, 4),
+  ]);
+  return logout;
 }

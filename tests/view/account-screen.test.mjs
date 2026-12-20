@@ -13,18 +13,19 @@ import {
 } from "./page-document.mjs";
 import {
   ACCOUNT,
-  accountButton,
   all,
+  argsOf,
   assertAboveTheForm,
   assertInOrder,
   assertNameAloneOnBar,
   buttonNamed,
   byClass,
-  cardOf,
   childrenOf,
   CLOCK_MS,
   CONFIRMED,
+  expiredPage,
   fakeAddress,
+  faultInLoad,
   fillReset,
   forms,
   GAME_INTERVALS,
@@ -34,10 +35,12 @@ import {
   heldClient,
   INVALID_LINK,
   LINK,
+  loggingOutPage,
   logoutOf,
   mainOf,
   menuIsOpen,
   menuSentences,
+  newWithCharacter,
   NO_CONNECTION,
   NO_SAVE,
   NO_SESSION,
@@ -45,20 +48,26 @@ import {
   noticeTexts,
   onPage,
   openMenu,
+  OUTDATED,
   pageDocument,
   pageSentences,
+  passing,
+  plain,
   RESET_LINK,
   resetFormOf,
+  saveOf,
   sendForm,
   shown,
   shownAlerts,
   shownSentences,
-  signedOutPage,
   signIn,
   startPage,
+  submission,
   tagged,
   UNCONFIRMED_ACCOUNT,
+  VERSION,
   waitingCalls,
+  withCharacter,
 } from "./page-setup.mjs";
 import { mock, test } from "node:test";
 import {
@@ -93,15 +102,11 @@ import {
 } from "../../dist/browser/sim/saved-game.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
-import {
-  withEdgeSolved,
-  completedByAll,
-} from "../sim/understanding-fixture.mjs";
+import { completedByAll } from "../sim/understanding-fixture.mjs";
 
 // --- the saved game state -------------------------------------------------------------------
 
 const EXPIRED = "Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.";
-const OUTDATED = "Gra została zaktualizowana. Odśwież stronę.";
 const CONFLICT =
   "Gra została zapisana w innej przeglądarce. Wczytano ten zapis.";
 const OTHER_VERSION =
@@ -113,84 +118,14 @@ const OTHER_ACCOUNT = {
   value: { id: "b2", email: "ola@example.com", emailConfirmed: true },
 };
 
-/** The version of the shape of the saved game state this game writes and loads (D-206). */
-const VERSION = SAVED_GAME_VERSION;
 /** The version before `VERSION`, which D-206 makes another version: the save of a game whose team held its one resurrection as a moment of readiness. */
 const OLDER_VERSION = SAVED_GAME_VERSION - 1;
-/** The moment the saves the server hands back were saved at; the load refuses a document without one. */
-const SAVED_MS = CLOCK_MS - 60_000;
-/** A new game with Ala in its team. */
-const newWithCharacter = () => createCharacter(newGame(), "Ala").state;
-/**
- * The same game with Skraj lasu solved, which opens Las, and the hints of the tutorial that stand at a first visit of
- * Siedziba, Postać and Mapy, at the first skills and at the first map run counted as shown (D-482): the cases here are
- * about the screens, and a step or a window standing over them would take their focus, hold them out of reach and
- * add a save, and a first map run that is not counted begins paused (D-519).
- */
-const withCharacter = () => {
-  const state = withEdgeSolved(newWithCharacter());
-  return {
-    ...state,
-    hints: {
-      ...state.hints,
-      shown: [
-        "headquartersSteps",
-        "characterSteps",
-        "mapsSteps",
-        "skillsWindow",
-        "firstRunWindow",
-        "firstRunSteps",
-      ],
-    },
-  };
-};
-/** A game whose map run passes: Ala sent to the forest at the real date 0, unpaused. */
-const passing = () =>
-  send(withCharacter(), { mapId: "forest", characterId: 1 }, 0).state;
-/** A game state as plain JSON, as it travels in a save. */
-const plain = (state) => JSON.parse(JSON.stringify(state));
-/** The server's answer holding a save of `game` at `revision`, stamped at its save (D-248). */
-const saveOf = (game, revision, version = VERSION) => ({
-  ok: true,
-  value: { version, revision, game: plain({ ...game, saveTimeMs: SAVED_MS }) },
-});
-/** What the page sends to save `game` on the basis of `basedOn`, stamped by the clock (D-248). */
-const submission = (game, basedOn) => ({
-  version: VERSION,
-  basedOn,
-  game: plain({ ...game, saveTimeMs: CLOCK_MS }),
-});
-
 /** The submission of the first save after a refused load: the same, with the mark. */
 // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
 const markedSubmission = (game, basedOn) => ({
   ...submission(game, basedOn),
   afterRefusedLoad: true,
 });
-
-/** The arguments of the oldest call of `name` still waiting. */
-function argsOf(held, name) {
-  const entry = held.calls.find((call) => call.name === name);
-  assert.ok(entry, `no ${name} call is waiting`);
-  return entry.args;
-}
-
-/**
- * The page signed in as ALA with her save of a passing map run at revision 4; the player picks 4×,
- * and the save of that answers that there is no session. Returns the state that save carried.
- */
-async function expiredPage(held) {
-  await startPage(held);
-  await held.answer("currentAccount", ACCOUNT);
-  await held.answer("loadSavedGame", saveOf(passing(), 4));
-  await press(buttonNamed(pageDocument().body, "4×"));
-  await settle();
-  // The map run came back paused (D-212), and the pace is the player's change.
-  const kept = { ...passing(), paused: true, pace: 4 };
-  assert.deepEqual(argsOf(held, "saveGame"), [submission(kept, 4)]);
-  await held.answer("saveGame", { kind: "signed-out" });
-  return kept;
-}
 
 // Catches a click on „Pokaż podpowiedzi od nowa” that does not reach the standing game, through the
 // page's call or the game view's act: the hints counted as shown stay so, and nothing is saved.
@@ -285,28 +220,6 @@ test("a sign-in to another account after a 401 on a save drops the kept state an
 });
 
 const LOAD_FAILED = "Nie udało się wczytać gry. Spróbuj ponownie.";
-
-/**
- * A fault of the code inside the real load, for as long as it lasts, its error quoting `quoted`: a
- * language function fails on the saved document alone, which no value of a document can make it do.
- * Returns what `console.error` got meanwhile and the way to end the fault.
- */
-function faultInLoad(quoted) {
-  const ownKeys = Reflect.ownKeys;
-  const error = mock.method(console, "error", () => {});
-  Reflect.ownKeys = (value) => {
-    if (Object.hasOwn(value, "version") && Object.hasOwn(value, "game"))
-      throw new TypeError(`a fault of the code at ${quoted}`);
-    return ownKeys(value);
-  };
-  return {
-    lines: () => error.mock.calls.map((call) => call.arguments.join(" ")),
-    end() {
-      Reflect.ownKeys = ownKeys;
-      error.mock.restore();
-    },
-  };
-}
 
 // D-213, D-96. Catches the error taken for a refusal, which starts a new game and saves it over the
 // player's save; a game built or a save sent while the sentence stands; the error's text in the
@@ -1958,20 +1871,6 @@ test("a conflict drops the game, asks for the server's save and builds from it w
     ]);
   });
 });
-
-/** The page signed in with a loaded map run, „Wyloguj” of the open menu clicked; returns the button. */
-async function loggingOutPage(held) {
-  await startPage(held);
-  await held.answer("currentAccount", ACCOUNT);
-  await held.answer("loadSavedGame", saveOf(passing(), 4));
-  const logout = await logoutOf(pageDocument().body);
-  await press(logout);
-  assert.equal(logout.textContent, "Wylogowywanie…");
-  assert.deepEqual(argsOf(held, "saveGame"), [
-    submission({ ...passing(), paused: true }, 4),
-  ]);
-  return logout;
-}
 
 // D-97. Catches a session ended after a failed save, a logout held back by a refusal that is for
 // good, the update sentence missing, and the expiry path skipped at logout. D-259, D-261: one form
@@ -3879,255 +3778,5 @@ test("browserAddress goes to a fragment with a new entry, replaces one without, 
     window.history.back();
     await again;
     assert.deepEqual(heard, ["", "#/postac/1"], "removed, it hears nothing");
-  });
-});
-
-// --- the page around the card -------------------------------------------------------------------
-// D-261, D-262, D-381.
-
-/** The page's own two parts, in the body beside the card. */
-function pageParts(root) {
-  const child = (name) =>
-    childrenOf(root).find((element) => element.localName === name);
-  return [child("header"), child("main")];
-}
-
-/** Whether the header and the place of the screen show, as the same word for each. */
-const partsShown = (root) => pageParts(root).map(shown);
-
-/** The waiting text that shows, or undefined. */
-const waitingText = (root) =>
-  byClass(root, "session-check-text").find(shown)?.textContent;
-
-// D-262. Catches the card inside `main` or under the header, and a waiting screen that loses the
-// header. D-27, D-262: catches a footer, whatever it holds, standing at the page's body on a waiting
-// screen or over the game.
-test("the card stands alone in the page's body, and the screens before and after it keep the header and have no footer", async () => {
-  // decision: D-262 "Nothing stands on the screen of the login card but the card over the picture of D-272, not even the header."
-  // decision: D-262 "The waiting screens — „Sprawdzanie logowania…”, „Potwierdzanie adresu…”, the warning with „Spróbuj ponownie” and the moment after a sign-in that succeeded — stand outside the card, with the header, for a signed-in player too."
-  // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await startPage(held);
-    assert.equal(waitingText(root), "Sprawdzanie logowania…");
-    assert.equal(
-      tagged(root, "footer").length,
-      0,
-      "no footer on a waiting screen",
-    );
-    assert.equal(
-      byClass(root, "credits-section").length,
-      0,
-      "no credits on a waiting screen",
-    );
-    assert.deepEqual(partsShown(root), [true, true]);
-
-    await held.answer("currentAccount", NO_SESSION);
-    const card = byClass(root, "account-card-screen")[0];
-    assert.ok(card, "the card stands");
-    assert.equal(card.parentElement, root);
-    assert.ok(shown(card));
-    assert.deepEqual(partsShown(root), [false, false]);
-    assert.equal(tagged(root, "h1").filter(shown).length, 1, "one name shows");
-
-    await signIn(held, ACCOUNT);
-    assert.equal(cardOf(root), undefined);
-    assert.equal(card.parentElement, null);
-    assert.equal(waitingText(root), "Sprawdzanie logowania…");
-    assert.deepEqual(partsShown(root), [true, true]);
-    assert.equal(tagged(root, "footer").length, 0, "no footer after sign-in");
-    assert.equal(
-      byClass(root, "credits-section").length,
-      0,
-      "no credits after sign-in",
-    );
-
-    await held.answer("loadSavedGame", NO_SAVE);
-    assert.equal(gameShown(root), true);
-    assert.deepEqual(partsShown(root), [true, true]);
-    assert.equal(tagged(root, "footer").length, 0, "no footer over the game");
-    assert.equal(
-      byClass(root, "credits-section").length,
-      0,
-      "the game holds no folded section of credits: that stands on the login card alone",
-    );
-    assert.ok(
-      tagged(root, "button").some(
-        (button) => button.textContent === "Autorzy grafiki",
-      ),
-      "Siedziba holds the link that opens the credits in a window",
-    );
-    assert.equal(tagged(root, "details").length, 0, "no details element");
-  });
-});
-
-// D-280. Catches the game's name left as a title of its own beside the bar, an item
-// or „Konto” on a waiting screen, and a bar over the game that lacks its items or its menu.
-test("the header holds the menu bar: the game's name alone on every waiting screen, the items and „Konto” over the game", async () => {
-  // decision: D-277 "The menu bar marks the place the player is at"
-  // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await startPage(held);
-    assertNameAloneOnBar(root, "the session check");
-    await held.answer("currentAccount", NO_CONNECTION);
-    assertNameAloneOnBar(root, "the warning with its retry");
-    await press(buttonNamed(root, "Spróbuj ponownie"));
-    await held.answer("currentAccount", ACCOUNT);
-    assertNameAloneOnBar(root, "the wait for the saved game state");
-    await held.answer("loadSavedGame", NO_SAVE);
-
-    const header = pageParts(root)[0];
-    const bars = byClass(root, "menu-bar");
-    assert.equal(bars.length, 1, "one bar stands");
-    assert.ok(header.contains(bars[0]), "the bar stands in the header");
-    assert.equal(tagged(header, "h1").length, 0, "no title beside the bar");
-    const items = byClass(bars[0], "menu-bar-item");
-    assert.deepEqual(
-      items.map((item) => [item.textContent, item.getAttribute("href")]),
-      [
-        ["Siedziba", "#/"],
-        ["Mapy", "#/mapy"],
-        ["Programy", "#/programy"],
-        ["Wiedza", "#/wiedza"],
-      ],
-    );
-    assert.deepEqual(
-      items.map((item) => item.getAttribute("aria-current")),
-      ["page", null, null, null],
-      "the bar marks Siedziba",
-    );
-    assert.ok(accountButton(root), "„Konto” stands");
-    assert.equal(menuIsOpen(root), false, "the menu stands closed");
-  });
-});
-
-// D-96, D-225, D-262, D-381 (on what closes a card). Catches a card left
-// standing over a waiting screen, or under it the page still hidden.
-test("the card of a reset link stands alone at once, and each way out of it shows the page again", async () => {
-  // decision: D-262 "Nothing stands on the screen of the login card but the card over the picture of D-272, not even the header."
-  // decision: D-262 "The waiting screens — „Sprawdzanie logowania…”, „Potwierdzanie adresu…”, the warning with „Spróbuj ponownie” and the moment after a sign-in that succeeded — stand outside the card, with the header, for a signed-in player too."
-  // decision: D-381 "The card takes no focus when it opens — the page moves focus to it only after a confirmed logout, after a logout the server answers with no session, after a password was set, after an emailed link the server refused and after „Anuluj” of the form „Ustaw nowe hasło” — and the card closes from its own handlers of an answer and of a click, never while it is being drawn."
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await startPage(held, fakeAddress(RESET_LINK));
-    assert.deepEqual(partsShown(root), [false, false]);
-    assert.ok(shown(cardOf(root)));
-
-    await press(buttonNamed(root, "Anuluj"));
-    assert.equal(cardOf(root), undefined);
-    assert.deepEqual(partsShown(root), [true, true]);
-    assert.equal(waitingText(root), "Sprawdzanie logowania…");
-
-    await held.answer("currentAccount", ACCOUNT);
-    await held.answer("loadSavedGame", NO_SAVE);
-    assert.equal(gameShown(root), true);
-    assert.deepEqual(partsShown(root), [true, true]);
-  });
-
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await startPage(held, fakeAddress(RESET_LINK));
-    const form = resetFormOf(root);
-    await fillReset(form);
-    await sendForm(form.form);
-    await held.answer("setPassword", INVALID_LINK);
-    assert.equal(cardOf(root), undefined);
-    assert.equal(waitingText(root), "Sprawdzanie logowania…");
-    assert.deepEqual(partsShown(root), [true, true]);
-  });
-});
-
-// D-96, D-213, D-381. Catches a failed load of the kept state that leaves the card
-// standing, its sentence and „Spróbuj ponownie” out of sight, since no waiting screen comes first.
-test("an error of the code in the load of the kept state closes the card, so its warning and retry show", async () => {
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry."
-  // decision: D-262 "The waiting screens — „Sprawdzanie logowania…”, „Potwierdzanie adresu…”, the warning with „Spróbuj ponownie” and the moment after a sign-in that succeeded — stand outside the card, with the header, for a signed-in player too."
-  // decision: D-381 "The card takes no focus when it opens — the page moves focus to it only after a confirmed logout, after a logout the server answers with no session, after a password was set, after an emailed link the server refused and after „Anuluj” of the form „Ustaw nowe hasło” — and the card closes from its own handlers of an answer and of a click, never while it is being drawn."
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await expiredPage(held);
-    const fault = faultInLoad("the-quoted-value");
-    try {
-      await signIn(held, ACCOUNT);
-    } finally {
-      fault.end();
-    }
-    assert.equal(cardOf(root), undefined);
-    assert.deepEqual(partsShown(root), [true, true]);
-    assert.ok(shown(buttonNamed(root, "Spróbuj ponownie")));
-  });
-});
-
-// D-211, D-381. Catches a sign-in with a kept state, the one that shows the game with no
-// waiting screen before it, leaving the card over the game.
-test("a sign-in that goes straight back to the kept game closes the card", async () => {
-  // decision: D-211 "After a sign-in to the same account the game sends that state and goes on from it, a manual map run in it coming back as D-96 and D-212 give"
-  // decision: D-381 "The card takes no focus when it opens — the page moves focus to it only after a confirmed logout, after a logout the server answers with no session, after a password was set, after an emailed link the server refused and after „Anuluj” of the form „Ustaw nowe hasło” — and the card closes from its own handlers of an answer and of a click, never while it is being drawn."
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await expiredPage(held);
-    await signIn(held, ACCOUNT);
-    assert.equal(cardOf(root), undefined);
-    assert.equal(gameShown(root), true);
-    assert.deepEqual(partsShown(root), [true, true]);
-  });
-});
-
-// D-381: focus() is called after a confirmed logout and after a password was set, and no other
-// opening of the card moves focus. Catches a call of focus() added to `showForms` itself.
-test("a card opened by the session check or by an expired save takes no focus", async () => {
-  // decision: D-381 "The card takes no focus when it opens — the page moves focus to it only after a confirmed logout, after a logout the server answers with no session, after a password was set, after an emailed link the server refused and after „Anuluj” of the form „Ustaw nowe hasło” — and the card closes from its own handlers of an answer and of a click, never while it is being drawn."
-  await onPage(async () => {
-    const held = heldClient();
-    await signedOutPage(held);
-    assert.equal(pageDocument().activeElement, pageDocument().body);
-  });
-  await onPage(async () => {
-    const held = heldClient();
-    await expiredPage(held);
-    assert.equal(pageDocument().activeElement, pageDocument().body);
-  });
-});
-
-// D-261: „Gra została zaktualizowana. Odśwież stronę.” stays when the visitor switches, and
-// a sentence leaves at a change between the card and the game. Catches a warning in another role,
-// a sentence lost at a press, and a pending sentence that also comes back above the game.
-test("the page's sentence stays in the card through a press of the switch, in warning as an alert, and leaves when the game comes", async () => {
-  // decision: D-156 "The game page the link opens sends the token to the account server in a request meeting D-104, also without a session, and shows „Potwierdzanie adresu…” in `text-secondary`, then „Adres e-mail potwierdzony.” in `positive`, „Odnośnik jest nieważny albo wygasł.” in `warning`, or, when the request gets neither answer, the account client's sentence of its failure in `warning` with the token kept in the page's address for a reload, above the account forms for a signed-out player"
-  // decision: D-260 "A change of state at the switch of the login card empties every field and removes every message of the card's forms and moves focus to the address field of the form it opened, as the button „Nie pamiętam hasła” does, and the page's one sentence (D-261) stays."
-  // decision: D-261 "The one sentence of the page that D-97, D-156, D-160, D-211 and D-225 put above the account forms stands in the login card, above the switch, and above the form where no switch stands."
-  // decision: D-261 "It stays while the card changes state and leaves only at a change between the card and the game."
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await loggingOutPage(held);
-    await held.answer("saveGame", { kind: "outdated" });
-    await held.answer("logout", { ok: true, value: null });
-    const [notice] = noticeOf(root);
-    assert.equal(notice.textContent, OUTDATED);
-    assert.equal(notice.getAttribute("role"), "alert");
-    assert.equal(notice.classList.contains("warning"), true);
-
-    await press(buttonNamed(root, "Załóż konto"));
-    assert.deepEqual(noticeTexts(root), [OUTDATED]);
-    assertAboveTheForm(root, noticeOf(root)[0]);
-
-    await press(buttonNamed(root, "Zaloguj się"));
-    await signIn(held, ACCOUNT);
-    assert.deepEqual(noticeTexts(root), []);
-    await held.answer("loadSavedGame", NO_SAVE);
-    assert.deepEqual(pageSentences(root), []);
-  });
-
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    await startPage(held, fakeAddress(LINK));
-    await held.answer("confirmEmail", CONFIRMED);
-    await held.answer("currentAccount", NO_SESSION);
-    assert.deepEqual(noticeTexts(root), ["Adres e-mail potwierdzony."]);
-    await signIn(held, ACCOUNT);
-    await held.answer("loadSavedGame", NO_SAVE);
-    assert.equal(gameShown(root), true);
-    assert.deepEqual(pageSentences(root), []);
   });
 });
