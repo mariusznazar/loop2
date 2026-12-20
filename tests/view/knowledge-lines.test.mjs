@@ -58,22 +58,6 @@ test("a counter takes the singular after 1, the few form after 2 to 4 and 22 to 
   }
 });
 
-// Catches a base value or a line of origin given to an action or a creature, which have none on the
-// screen; the facts of an item and the campfire are read in their own test file.
-test("an action and a creature give no line of where they come from and no base values", () => {
-  const tabs = knownTabs(
-    understanding({ actions: ["eat"], creatures: ["bear"] }),
-    seen(),
-  );
-  const things = tabs.flatMap((tab) => tab.things);
-  for (const key of ["eat", "bear"]) {
-    const thing = things.find((candidate) => candidate.key === key);
-    assert.ok(thing !== undefined, `${key} stands on the screen`);
-    assert.deepEqual(thing.origins, [], key);
-    assert.equal(thing.values, null, key);
-  }
-});
-
 // Catches trees in the order of discovery and not of the data, a tree the player does not know, and a
 // branch of another tree; the prices of the ranks written in turn, a one-rank branch with one price.
 test("the known trees stand in the order of the data, each with its branches, their ranks and the price of each rank", () => {

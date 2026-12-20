@@ -6,7 +6,7 @@
 // part reads it, from the page area, `window.innerWidth`. The look of the tiles, the columns of the grid, the
 // width of the card, its sticking and the height of the sheet are the browser check's (D-88), and the tab draws
 // nothing of the game state: its things are given. Each thing is chosen by its identifier in the game's data, and
-// its name and description are written out here from that data (D-73).
+// its name is written out here from that data (D-73).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createKnowledgeKindTab } from "../../dist/browser/view/knowledge-kind-tab.js";
@@ -33,13 +33,10 @@ const tile = (key, name, isNew = false) => ({
   key,
   icon: `${key}-icon`,
   name,
-  description: "",
-  origins: [],
-  values: null,
   isNew,
 });
 
-// The things of the cases, by identifier; the name and the description of each are those of its row of the data.
+// The things of the cases, by identifier; the name of each is that of its row of the data.
 const STICK = tile("stick", "patyk");
 const BERRY = tile("berry", "jagoda", true);
 const WOLF = tile("wolf", "wilk");

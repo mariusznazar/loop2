@@ -1,9 +1,9 @@
 /**
  * The words and the lists of the screen Wiedza (D-416): the things of the Understanding, each with its
- * description and, for an item and the campfire, where it comes from and its base values (D-487), the
- * counters of the tabs, and the skill trees the player knows with their branches, the prices of each
- * rank and the line of the steps of a branch whose data give a number, all drawn from the data and
- * from what the Understanding holds. Nothing here draws or changes anything; each function is pure and
+ * key, icon and name, the counters of the tabs, and the skill trees the player knows with their
+ * branches, the prices of each rank and the line of the steps of a branch whose data give a number, all
+ * drawn from the data and from what the Understanding holds; the facts of a thing are
+ * `knowledge-card-facts.ts`'s. Nothing here draws or changes anything; each function is pure and
  * nothing runs when the module is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
@@ -20,25 +20,12 @@ import {
 import type { KnowledgeSeen, Understanding } from "../sim/types.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
-import {
-  campfireBaseValues,
-  campfireOrigins,
-  itemBaseValues,
-  itemOrigins,
-} from "./knowledge-facts.js";
 
-/**
- * One thing of the Understanding: what keys it in its list, its icon file, its name and its
- * description from the data, and, for an item and the campfire, the lines of where it comes from and of
- * its base values (`knowledge-facts.ts`); an action and a creature have none of the two.
- */
+/** One thing of the Understanding: what keys it in its list, its icon file and its name from the data. */
 export type KnownThing = {
   key: string;
   icon: string;
   name: string;
-  description: string;
-  origins: string[];
-  values: string | null;
 };
 
 /** One step of a branch in its line of steps: „I”, „75 %”, „1 pkt”. */
@@ -108,9 +95,6 @@ function actionThings(list: Understanding["actions"]): KnownThing[] {
     key: kind,
     icon: ACTIONS[kind].icon,
     name: ACTIONS[kind].label,
-    description: ACTIONS[kind].description,
-    origins: [],
-    values: null,
   }));
 }
 
@@ -122,17 +106,11 @@ function itemThings(list: Understanding["items"]): KnownThing[] {
           key: id,
           icon: CAMPFIRE.icon,
           name: CAMPFIRE.name,
-          description: CAMPFIRE.description,
-          origins: campfireOrigins(),
-          values: campfireBaseValues(),
         }
       : {
           key: id,
           icon: ITEMS[id].icon,
           name: ITEMS[id].name,
-          description: ITEMS[id].description,
-          origins: itemOrigins(id),
-          values: itemBaseValues(id),
         },
   );
 }
@@ -143,9 +121,6 @@ function creatureThings(list: Understanding["creatures"]): KnownThing[] {
     key: id,
     icon: CREATURES[id].icon,
     name: CREATURES[id].name,
-    description: CREATURES[id].description,
-    origins: [],
-    values: null,
   }));
 }
 
