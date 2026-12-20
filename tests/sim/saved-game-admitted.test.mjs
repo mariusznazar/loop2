@@ -369,6 +369,7 @@ test("entries of the backpack out of the data's order load as they stand", () =>
 // today's data: „Przedmiot poniżej” takes 0 to 50 and „Sytość poniżej” whole numbers there.
 test("a saved program whose condition numbers lie beyond today's range or step loads as it stands", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
+  // decision: D-376 "A number that a stored program already holds is read by the program check as the load of a saved game state reads it (D-213), as any finite number kept as it stands, whether the load reads it or an edit leaves it as it was, an edit leaving a number as it was where the program before the edit holds that number in a condition of the same kind; a number the player writes or changes meets the range and the step above"
   const base = teamDocument();
   const withCondition = (condition) => (game) => {
     game.programs[0].program = programFromRules({
@@ -409,7 +410,7 @@ function loaded(document) {
 // and one that lets the player write a number beyond the range: the condition the edit leaves as it was
 // is read as the load reads it, and a number the edit writes as the editor reads it (D-376).
 test("a loaded program with a condition beyond today's range takes an edit of another rule, and refuses that condition edited beyond the range", () => {
-  // decision: D-213 "The load refuses a document only where it is badly formed"
+  // decision: D-376 "A number that a stored program already holds is read by the program check as the load of a saved game state reads it (D-213), as any finite number kept as it stands, whether the load reads it or an edit leaves it as it was, an edit leaving a number as it was where the program before the edit holds that number in a condition of the same kind; a number the player writes or changes meets the range and the step above"
   const document = changed(teamDocument(), (game) => {
     game.programs[0].program = beyondRange(80);
   });
@@ -438,7 +439,7 @@ test("a loaded program with a condition beyond today's range takes an edit of an
 
 // Catches an edit of the copy of a map run that reads its untouched condition by today's range and throws.
 test("the copy of a loaded map run with a condition beyond today's range takes an edit of another rule, and refuses that condition edited beyond the range", () => {
-  // decision: D-213 "The load refuses a document only where it is badly formed"
+  // decision: D-376 "A number that a stored program already holds is read by the program check as the load of a saved game state reads it (D-213), as any finite number kept as it stands, whether the load reads it or an edit leaves it as it was, an edit leaving a number as it was where the program before the edit holds that number in a condition of the same kind; a number the player writes or changes meets the range and the step above"
   const document = changed(foughtDocument(), (game) => {
     game.run.copy.program = beyondRange(80);
     game.ruleCounts = { 1: 0, 2: 0 };
