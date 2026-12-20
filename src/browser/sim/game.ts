@@ -20,8 +20,8 @@ import { CREATURES } from "./data/creatures.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
 import { MAPS, type MapDef } from "./data/maps.js";
+import { checkProgram } from "./program-check.js";
 import {
-  checkProgram,
   emptyProgram,
   FIRST_PROGRAM_NAME,
   programById,
@@ -135,7 +135,10 @@ export type ResurrectionStock = {
  */
 export function resurrectionAt(team: Uses, nowMs: number): ResurrectionStock {
   const { spent, nextReturnMs } = usesAt(team, nowMs);
-  return { usesLeft: BALANCE.resurrectionUses - spent, nextReturnMs };
+  return {
+    usesLeft: Math.max(0, BALANCE.resurrectionUses - spent),
+    nextReturnMs,
+  };
 }
 
 /** Whether a map's prerequisite maps are all in this game's solved-map record. */
@@ -462,10 +465,14 @@ export function newGame(madeAtMs = 0): GameState {
 export function setProgram(state: GameState, program: Program): GameResult {
   const run = state.run;
   if (run) {
-    return withCopyProgram(state, run, checkProgram(program, run));
+    return withCopyProgram(
+      state,
+      run,
+      checkProgram(program, run, run.copy.program),
+    );
   }
   const edited = teamProgram(state);
-  const checked = checkProgram(program, null);
+  const checked = checkProgram(program, null, edited.program);
   return {
     state: {
       ...state,

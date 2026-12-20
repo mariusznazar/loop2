@@ -17,6 +17,14 @@ export function pieceCount(pieces: Partial<Record<ItemId, number>>): number {
   return Object.values(pieces).reduce((sum, count) => sum + count, 0);
 }
 
+/**
+ * The pieces the chest has room for: its capacity less the pieces it holds, and 0 for a chest at or above
+ * its capacity, which a lowered capacity or a loaded document leaves and which reads as full (D-386).
+ */
+export function chestRoom(chest: Chest): number {
+  return Math.max(0, BALANCE.chestCapacity - pieceCount(chest.pieces));
+}
+
 /** One shared budget, spent in list order, including a partial row. Sources stay untouched. */
 export function clipTrip(
   plan: readonly TripEntry[],
@@ -121,7 +129,7 @@ export function tripLoot(
     Math.min(
       backpackCap(run.character),
       map.carryOut ?? Infinity,
-      BALANCE.chestCapacity - pieceCount(chest.pieces),
+      chestRoom(chest),
     ),
   );
 }

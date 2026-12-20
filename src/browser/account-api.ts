@@ -1,6 +1,13 @@
 // The browser's client of the account API: relative requests, a bounded wait, and one typed result
 // for every outcome. It holds no identity, reads no cookie and touches no DOM or game state.
 
+import {
+  hasExactKeys,
+  isPlainObject,
+  listWithoutHoles,
+  ownData,
+} from "./sim/document-checks.js";
+
 /** The role of an account: only the exact word `owner` makes an owner (D-410). */
 export type AccountRole = "player" | "owner";
 
@@ -116,6 +123,8 @@ export interface SavedGameSubmission {
   /** The revision of the saved game state the browser last saw; 0 when it saw none. */
   readonly basedOn: number;
   readonly game: object;
+  /** Marks the first save after a refused load; sent only when `true` (D-204, D-206). */
+  readonly afterRefusedLoad?: boolean;
 }
 
 /** The outcome of one save; only `failed` carries the account client's failure. */
@@ -212,6 +221,11 @@ function parseJson(text: string): unknown {
   }
 }
 
+/** The value of an own key of a checked object; an inherited key gives undefined. */
+function fieldOf(object: object, key: string): unknown {
+  return ownData(object, key)?.value;
+}
+
 function isRefusalCode(value: unknown): value is RefusalCode {
   return refusalCodes.some((code) => code === value);
 }
@@ -219,8 +233,9 @@ function isRefusalCode(value: unknown): value is RefusalCode {
 /** The server's own message is shown only with a known code; otherwise the status chooses. */
 function refusal(reply: Reply): AccountFailure {
   const body = parseJson(reply.text);
-  if (typeof body === "object" && body !== null && !Array.isArray(body)) {
-    const { code, error } = body as Record<string, unknown>;
+  if (isPlainObject(body)) {
+    const code = fieldOf(body, "code");
+    const error = fieldOf(body, "error");
     if (isRefusalCode(code) && typeof error === "string" && error !== "") {
       return { kind: "refused", status: reply.status, code, message: error };
     }
@@ -241,12 +256,9 @@ function unexpected(reply: Reply): AccountFailure {
   };
 }
 
-function objectOf(text: string): Record<string, unknown> | null {
+function objectOf(text: string): object | null {
   const body = parseJson(text);
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return null;
-  }
-  return body as Record<string, unknown>;
+  return isPlainObject(body) ? body : null;
 }
 
 function isConfirmationMessage(value: unknown): value is ConfirmationMessage {
@@ -259,13 +271,16 @@ function roleOf(value: unknown): AccountRole {
 }
 
 /** The fields of an account, copied; any other property is dropped. */
-function accountOfBody(body: Record<string, unknown>): Account | null {
-  const { id, email, emailConfirmed, previousSaveAllowed } = body;
+function accountOfBody(body: object): Account | null {
+  const id = fieldOf(body, "id");
+  const email = fieldOf(body, "email");
+  const emailConfirmed = fieldOf(body, "emailConfirmed");
+  const previousSaveAllowed = fieldOf(body, "previousSaveAllowed");
   if (typeof id !== "string" || id === "") return null;
   if (typeof email !== "string" || email === "") return null;
   if (typeof emailConfirmed !== "boolean") return null;
   if (typeof previousSaveAllowed !== "boolean") return null;
-  const role = roleOf(body.role);
+  const role = roleOf(fieldOf(body, "role"));
   return { id, email, emailConfirmed, previousSaveAllowed, role };
 }
 
@@ -275,16 +290,16 @@ function isAccountRole(value: unknown): value is AccountRole {
 
 /** One entry of the list: exactly its four fields, each of its own kind (D-411). */
 function panelAccountOf(value: unknown): PanelAccount | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return null;
-  }
-  const fields = value as Record<string, unknown>;
+  if (!isPlainObject(value)) return null;
   if (
-    !hasExactKeys(fields, ["email", "role", "blocked", "previousSaveAllowed"])
+    !hasExactKeys(value, ["email", "role", "blocked", "previousSaveAllowed"])
   ) {
     return null;
   }
-  const { email, role, blocked, previousSaveAllowed } = fields;
+  const email = fieldOf(value, "email");
+  const role = fieldOf(value, "role");
+  const blocked = fieldOf(value, "blocked");
+  const previousSaveAllowed = fieldOf(value, "previousSaveAllowed");
   if (typeof email !== "string" || email === "") return null;
   if (!isAccountRole(role)) return null;
   if (typeof blocked !== "boolean") return null;
@@ -296,8 +311,8 @@ function panelAccountOf(value: unknown): PanelAccount | null {
 function panelAccountsOf(text: string): PanelAccount[] | null {
   const body = objectOf(text);
   if (body === null || !hasExactKeys(body, ["accounts"])) return null;
-  const { accounts } = body;
-  if (!Array.isArray(accounts)) return null;
+  const accounts = listWithoutHoles(fieldOf(body, "accounts"));
+  if (accounts === undefined) return null;
   const list: PanelAccount[] = [];
   for (const entry of accounts) {
     const account = panelAccountOf(entry);
@@ -315,7 +330,7 @@ function isPanelOutcome(value: unknown): value is PanelOutcome {
 function panelOutcomeOf(text: string): PanelOutcome | null {
   const body = objectOf(text);
   if (body === null || !hasExactKeys(body, ["outcome"])) return null;
-  const { outcome } = body;
+  const outcome = fieldOf(body, "outcome");
   return isPanelOutcome(outcome) ? outcome : null;
 }
 
@@ -328,7 +343,7 @@ function registeredAccountOf(text: string): RegisteredAccount | null {
   const body = objectOf(text);
   if (body === null) return null;
   const account = accountOfBody(body);
-  const { confirmationMessage } = body;
+  const confirmationMessage = fieldOf(body, "confirmationMessage");
   if (account === null || !isConfirmationMessage(confirmationMessage)) {
     return null;
   }
@@ -336,7 +351,9 @@ function registeredAccountOf(text: string): RegisteredAccount | null {
 }
 
 function messageOf(text: string): ConfirmationMessage | null {
-  const confirmationMessage = objectOf(text)?.confirmationMessage;
+  const body = objectOf(text);
+  const confirmationMessage =
+    body === null ? undefined : fieldOf(body, "confirmationMessage");
   return isConfirmationMessage(confirmationMessage)
     ? confirmationMessage
     : null;
@@ -422,41 +439,31 @@ async function noContentRequest(
   return { ok: true, value: null };
 }
 
-function hasExactKeys(
-  value: Record<string, unknown>,
-  keys: readonly string[],
-): boolean {
-  const own = Object.keys(value);
-  return own.length === keys.length && keys.every((key) => key in value);
-}
-
 function isPositiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
-}
-
-function isGameObject(value: unknown): value is object {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** The `save` of a load answer: null, or exactly a version, a revision and a game object. */
 function savedGameOf(text: string): { readonly save: SavedGame | null } | null {
   const body = objectOf(text);
   if (body === null || !hasExactKeys(body, ["save"])) return null;
-  const { save } = body;
+  const save = fieldOf(body, "save");
   if (save === null) return { save: null };
-  if (!isGameObject(save)) return null;
-  const fields = save as Record<string, unknown>;
-  if (!hasExactKeys(fields, ["version", "revision", "game"])) return null;
-  const { version, revision, game } = fields;
+  if (!isPlainObject(save)) return null;
+  if (!hasExactKeys(save, ["version", "revision", "game"])) return null;
+  const version = fieldOf(save, "version");
+  const revision = fieldOf(save, "revision");
+  const game = fieldOf(save, "game");
   if (!isPositiveInteger(version) || !isPositiveInteger(revision)) return null;
-  if (!isGameObject(game)) return null;
+  if (!isPlainObject(game)) return null;
   return { save: { version, revision, game } };
 }
 
 function revisionOf(text: string): number | null {
   const body = objectOf(text);
   if (body === null || !hasExactKeys(body, ["revision"])) return null;
-  return isPositiveInteger(body.revision) ? body.revision : null;
+  const revision = fieldOf(body, "revision");
+  return isPositiveInteger(revision) ? revision : null;
 }
 
 async function loadSavedGame(
@@ -481,13 +488,13 @@ function previousSavedGameOf(
 ): { readonly previous: PreviousSavedGame | null } | null {
   const body = objectOf(text);
   if (body === null || !hasExactKeys(body, ["previous"])) return null;
-  const { previous } = body;
+  const previous = fieldOf(body, "previous");
   if (previous === null) return { previous: null };
-  if (!isGameObject(previous)) return null;
-  const fields = previous as Record<string, unknown>;
-  if (!hasExactKeys(fields, ["version", "game"])) return null;
-  const { version, game } = fields;
-  if (!isPositiveInteger(version) || !isGameObject(game)) return null;
+  if (!isPlainObject(previous)) return null;
+  if (!hasExactKeys(previous, ["version", "game"])) return null;
+  const version = fieldOf(previous, "version");
+  const game = fieldOf(previous, "game");
+  if (!isPositiveInteger(version) || !isPlainObject(game)) return null;
   return { previous: { version, game } };
 }
 
@@ -516,8 +523,13 @@ async function saveGame(
   submission: SavedGameSubmission,
   timeoutMs: number,
 ): Promise<SaveOutcome> {
-  const { version, basedOn, game } = submission;
-  const body = JSON.stringify({ version, basedOn, game });
+  const { version, basedOn, game, afterRefusedLoad } = submission;
+  // The mark travels only where it is true; a missing field reads as false on the server (D-204).
+  const fields =
+    afterRefusedLoad === true
+      ? { version, basedOn, game, afterRefusedLoad: true }
+      : { version, basedOn, game };
+  const body = JSON.stringify(fields);
   // The browser refuses a larger keepalive body, so the limit is measured before sending.
   if (new TextEncoder().encode(body).length > maxSaveBodyBytes) {
     return { kind: "too-large" };

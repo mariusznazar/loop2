@@ -26,7 +26,7 @@ import {
 import {
   checkProgram,
   ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { newWear } from "../../dist/browser/sim/wear.js";
 import {

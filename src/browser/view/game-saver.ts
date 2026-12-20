@@ -56,6 +56,11 @@ export type GameSaverOptions = {
    * przeglądarce. Wczytano ten zapis.” stands from the start until a save succeeds (D-209).
    */
   readonly afterConflict?: boolean;
+  /**
+   * The game was built after a refused load, so every save request carries `afterRefusedLoad: true`
+   * until one is answered `saved` (D-204, D-206). The mark does not depend on `afterConflict`.
+   */
+  readonly afterRefusedLoad?: boolean;
   /** Another browser saved first: the page drops this game and loads the server's save. */
   onConflict(): void;
   /** The server holds a newer version: the saver has stopped for good; the game stays. */
@@ -101,6 +106,11 @@ export type GameSaver = {
   saveBeforeLogout(): Promise<LogoutSave>;
   /** The revision of the saved game state the saver last saw. */
   revision(): number;
+  /**
+   * Whether the requests it sends still carry the mark of the first save after a refused load: true
+   * until one is answered `saved`, also after a halt that took no stored save (D-206, D-211).
+   */
+  marked(): boolean;
   /** Stops the saver for good: its timers and its listener go, and later answers are ignored. */
   dispose(): void;
 };
@@ -111,6 +121,8 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
   let baseline = options.state;
   let revision = options.revision;
   let inFlight = false;
+  /** The requests sent now carry the mark of the first save after a refused load (D-206). */
+  let marked = options.afterRefusedLoad === true;
   /** A moment came while a request was in flight. */
   let pending = false;
   /** Failed saves one after another, which choose the wait before the next retry. */
@@ -160,7 +172,11 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       // The state read stays the baseline: only its document holds the save time (D-248).
       baseline = state;
       const stamped = withSaveTime(state, options.moment());
-      request = client.saveGame({ ...savedGame(stamped), basedOn: revision });
+      request = client.saveGame({
+        ...savedGame(stamped),
+        basedOn: revision,
+        ...(marked ? { afterRefusedLoad: true } : {}),
+      });
     } catch (error) {
       notSent(error, forLogout);
       return;
@@ -218,6 +234,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     }
     if (outcome.kind === "saved") {
       revision = outcome.revision;
+      marked = false;
       failures = 0;
       logoutFailed = false;
       setSentence(null);
@@ -293,6 +310,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       return promise;
     },
     revision: () => revision,
+    marked: () => marked,
     dispose() {
       disposed = true;
       listeners.clear();

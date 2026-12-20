@@ -1976,6 +1976,13 @@ const submission = (game, basedOn) => ({
   game: plain({ ...game, saveTimeMs: CLOCK_MS }),
 });
 
+/** The submission of the first save after a refused load: the same, with the mark. */
+// decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+const markedSubmission = (game, basedOn) => ({
+  ...submission(game, basedOn),
+  afterRefusedLoad: true,
+});
+
 /** The names of the client's calls still waiting, oldest first. */
 const waitingCalls = (held) => held.calls.map((entry) => entry.name);
 
@@ -3647,7 +3654,7 @@ test("a refused save starts a new game with its one-time sentence above it, afte
       assert.ok(shown(byClass(root, "headquarters")[0]), name);
       assert.deepEqual(
         argsOf(held, "saveGame"),
-        [submission(newGame(CLOCK_MS), 7)],
+        [markedSubmission(newGame(CLOCK_MS), 7)],
         name,
       );
       await held.answer("saveGame", { kind: "saved", revision: 8 });
@@ -3772,7 +3779,7 @@ test("a conflict drops the game, asks for the server's save and builds from it w
     assert.deepEqual(pageNotices(root), [OTHER_VERSION]);
     assert.equal(saveLine(root), null);
     assert.deepEqual(argsOf(held, "saveGame"), [
-      submission(newGame(CLOCK_MS), 6),
+      markedSubmission(newGame(CLOCK_MS), 6),
     ]);
   });
 });

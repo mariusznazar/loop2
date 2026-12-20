@@ -25,11 +25,16 @@ export function signedOut(failure: AccountFailure): boolean {
   return failure.kind === "refused" && failure.status === 401;
 }
 
-/** What a game is built from: its state, the revision it is based on, and a refused save. */
+/**
+ * What a game is built from: its state, the revision it is based on, and a refused save. A kept
+ * state carries the mark of the first save after a refused load while that mark is still pending
+ * (D-206, D-211), so a game built from it is marked too.
+ */
 export type GameStart = {
   readonly state: GameState;
   readonly revision: number;
   readonly refused: SavedGameRefusal | null;
+  readonly afterRefusedLoad?: boolean;
 };
 
 /** What the acts on a standing game call back in the page. */

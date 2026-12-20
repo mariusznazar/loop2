@@ -15,12 +15,13 @@ import type { ItemBadge } from "./controls/react-item-badge.js";
 /**
  * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n}/{limit} ciosów”, as in
  * „Patyk — 6/8 ciosów”, {limit} being the blows its data give (`blowLimit`) and {n} those blows less the
- * blows `wear` says its kind has lost. Pure. A kind kept piece by piece has no count here: its words are
+ * blows `wear` says its kind has lost. A weapon worn past its limit, which a loaded document may hold (D-386),
+ * reads with no blow left, 0. Pure. A kind kept piece by piece has no count here: its words are
  * `pieceWords`, and a counted item that is no weapon has none (`mainHandWords`).
  */
 export function wearWords(item: CountedWeaponId, wear: Wear): string {
   const limit = blowLimit(item);
-  const left = limit - wear[item];
+  const left = Math.max(limit - wear[item], 0);
   return `${capitalized(ITEMS[item].name)} — ${left}/${limit} ciosów`;
 }
 
@@ -34,10 +35,17 @@ function damageCount(damage: number): string {
   return `${damage} ${noun}`;
 }
 
-/** „{Przedmiot} — {n}/{limit}”, the start of the words of a piece: {limit} its own limit (`wearLimit`) and {n} that limit less its wear. */
+/**
+ * What a piece has left: its limit less its wear, held at 0, since a piece worn past its limit, which a
+ * loaded document may hold (D-386), has nothing left and no negative count.
+ */
+function leftOf(piece: Piece): number {
+  return Math.max(wearLimit(piece) - piece.wear, 0);
+}
+
+/** „{Przedmiot} — {n}/{limit}”, the start of the words of a piece: {limit} its own limit (`wearLimit`) and {n} what it has left (`leftOf`). */
 function nameAndLeft(piece: Piece): string {
-  const limit = wearLimit(piece);
-  return `${capitalized(ITEMS[piece.kind].name)} — ${limit - piece.wear}/${limit}`;
+  return `${capitalized(ITEMS[piece.kind].name)} — ${leftOf(piece)}/${wearLimit(piece)}`;
 }
 
 /**
@@ -59,7 +67,7 @@ function usesWords(piece: Piece): string {
  */
 export function pieceNumbers(piece: Piece): string {
   const row = ITEMS[piece.kind];
-  const left = `${wearLimit(piece) - piece.wear}/${wearLimit(piece)}`;
+  const left = `${leftOf(piece)}/${wearLimit(piece)}`;
   if (row.tool !== undefined)
     return `${left} użyć, ${piece.numbers.shortening!} min szybciej`;
   if (row.clothing !== undefined)

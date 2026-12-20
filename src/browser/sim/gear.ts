@@ -8,7 +8,7 @@ import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
 import { BALANCE } from "./data/balance.js";
 import { keptPieceByPiece, samePiece, type Piece } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
-import { pieceCount } from "./trip.js";
+import { chestRoom, pieceCount } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
 import type { GameResult } from "./game.js";
 import type {
@@ -360,7 +360,7 @@ export function teamAtRunEnd(
   const wear = taken ? newWear() : { ...runCharacter.wear };
   const pieces = { ...team.chest.pieces };
   const chestPieces = [...team.chestPieces];
-  let room = BALANCE.chestCapacity - pieceCount(pieces);
+  let room = chestRoom(team.chest);
   let changed = before.changedSlots.length > 0 || !sameWear(before.wear, wear);
   for (const slot of gearSlots()) {
     const left = taken ? null : runCharacter.gear[slot];

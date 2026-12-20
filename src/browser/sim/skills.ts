@@ -41,7 +41,7 @@ export function copySkills(skills: CharacterSkills): CharacterSkills {
   );
 }
 
-/** Each reached threshold grants one level and one point; unused practice remains visible. */
+/** Each reached threshold grants one level and one point; unused practice remains visible. Points spent above those granted leave none (D-386). */
 export function skillProgress(
   skills: CharacterSkills,
   id: SkillId,
@@ -65,7 +65,7 @@ export function skillProgress(
   return {
     level: reached + 1,
     next: thresholds[reached] ?? null,
-    points: reached - spent,
+    points: Math.max(0, reached - spent),
   };
 }
 

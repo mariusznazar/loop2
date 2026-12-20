@@ -21,7 +21,7 @@ import {
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
-import { checkProgram } from "../../dist/browser/sim/programs.js";
+import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {

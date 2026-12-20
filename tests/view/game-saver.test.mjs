@@ -693,6 +693,141 @@ test("a loaded paused game sends nothing, and a save of it changes nothing the 3
   });
 });
 
+// --- the mark of the first save after a refused load -----------------------------------------
+
+/** The submission of a marked save: the same document, with the mark beside its three fields. */
+const markedOf = (state, basedOn) => ({
+  ...submissionOf(state, basedOn),
+  afterRefusedLoad: true,
+});
+
+test("a saver built after a refused load marks its first save and the retry after a failure, and sends no mark once a save is answered saved", async () => {
+  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    saver.moment();
+    assert.deepEqual(held.sent[0], markedOf(game.state, 3), "the first save");
+    await held.answer(FAILED);
+    mock.timers.tick(5_000);
+    assert.deepEqual(
+      held.sent[1],
+      markedOf(game.state, 3),
+      "the retry after a failure",
+    );
+    await held.answer(SAVED(4));
+    saver.moment();
+    assert.deepEqual(
+      held.sent[2],
+      submissionOf(game.state, 4),
+      "after a stored save, unmarked",
+    );
+    saver.dispose();
+  });
+});
+
+test("the mark stays pending after a save answered no session before any stored save, and a stored save ends it", async () => {
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    saver.moment();
+    await held.answer({ kind: "signed-out" });
+    assert.equal(calls.signedOut, 1);
+    assert.equal(saver.marked(), true, "no save stored: still pending");
+    saver.dispose();
+  });
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    saver.moment();
+    await held.answer(SAVED(4));
+    assert.equal(saver.marked(), false, "a stored save ends it");
+    saver.dispose();
+  });
+});
+
+test("a save refused as too large keeps the mark until a save is answered saved", async () => {
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    saver.moment();
+    await held.answer({ kind: "too-large" });
+    saver.moment();
+    assert.deepEqual(held.sent[1], markedOf(game.state, 3));
+    assert.equal(saver.marked(), true);
+    await held.answer(SAVED(4));
+    assert.equal(saver.marked(), false);
+    saver.dispose();
+  });
+});
+
+test("a moment waiting behind the marked request is sent after its answer without the mark", async () => {
+  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    saver.moment();
+    game.act(setPace(game.state, 4));
+    saver.moment();
+    await held.answer(SAVED(4));
+    assert.equal(held.sent.length, 2);
+    assert.deepEqual(
+      held.sent[1],
+      submissionOf(game.state, 4),
+      "the moment after the answer",
+    );
+    saver.dispose();
+  });
+});
+
+test("a saver built after a refused load marks the save before a logout while no save is stored, also after a conflict", async () => {
+  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
+  for (const extra of [
+    { afterRefusedLoad: true },
+    { afterConflict: true, afterRefusedLoad: true },
+  ]) {
+    await onPage(async () => {
+      const held = heldClient();
+      const game = gameOf(withCharacter());
+      const { saver } = saverOf(held, game, 0, extra);
+      const report = saver.saveBeforeLogout();
+      assert.deepEqual(held.sent[0], markedOf(game.state, 0));
+      await held.answer(SAVED(1));
+      assert.deepEqual(await report, { kind: "saved" });
+      saver.dispose();
+    });
+  }
+});
+
+test("a saver built without the mark sends no mark on any save, the retries included", async () => {
+  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  for (const extra of [{}, { afterRefusedLoad: false }]) {
+    await onPage(async () => {
+      const held = heldClient();
+      const game = gameOf(withCharacter());
+      const { saver } = saverOf(held, game, 3, extra);
+      saver.moment();
+      await held.answer(FAILED);
+      mock.timers.tick(5_000);
+      assert.equal(held.sent.length, 2);
+      for (const sent of held.sent) {
+        assert.deepEqual(sent, submissionOf(game.state, 3));
+      }
+      saver.dispose();
+    });
+  }
+});
+
 // --- before logout ---------------------------------------------------------------------------
 
 test("before logout the saver waits for the request in flight, then sends the current state and reports it saved", async () => {

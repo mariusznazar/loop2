@@ -452,10 +452,28 @@ test("nature energy does not come back above its cap of 100", () => {
   }
 });
 
-// Invariant nature-energy-range: the mage's nature energy lies between 0 and its cap in the data,
-// 100, at every game minute. Two map runs on Las are read minute by minute: one well fed from a
-// full energy, where every game minute gives energy back at the cap, and one hungry, lighting a
-// stick as long as it can, so that its energy reaches 0 and the program goes on picking.
+// Invariant nature-energy-range: a nature energy above the cap, 100, as a loaded game state may hold
+// (D-386), is raised by no game minute, well fed or hungry. Catches a regain that skips the cap for an
+// energy already above it.
+test("nature energy above its cap of 100 is raised by no game minute", () => {
+  // invariant: nature-energy-range
+  for (const satiety of [100, 30]) {
+    const { state } = advanceMinutes(
+      sentWith({ body: body(37, satiety, 100), natureEnergy: 150 }),
+      1,
+    );
+    assert.ok(
+      state.run.natureEnergy <= 150,
+      `satiety ${satiety}: ${state.run.natureEnergy}`,
+    );
+  }
+});
+
+// Invariant nature-energy-range: from a start within its cap in the data, 100, the mage's nature
+// energy lies between 0 and that cap at every game minute. Two map runs on Las are read minute by
+// minute: one well fed from a full energy, where every game minute gives energy back at the cap, and
+// one hungry, lighting a stick as long as it can, so that its energy reaches 0 and the program goes
+// on picking.
 test("nature energy stays between 0 and its cap of 100 at every game minute", () => {
   // invariant: nature-energy-range
   const LIGHTING = programFromRules(

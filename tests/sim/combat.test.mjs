@@ -10,7 +10,7 @@ import { actionPrice, judgeProgram } from "../../dist/browser/sim/program.js";
 import {
   checkProgram,
   ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 

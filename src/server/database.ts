@@ -100,11 +100,13 @@ export interface SavedGame {
 }
 
 // A save names the version of its shape (D-210) and the revision it is based
-// on, 0 when its browser saw no saved game state (D-209).
+// on, 0 when its browser saw no saved game state (D-209). The mark of the first
+// save after a refused load (D-399) is absent where the caller sends none.
 export interface SaveRequest {
   version: number;
   basedOn: number;
   game: string;
+  afterRefusedLoad?: boolean;
 }
 
 export type SaveOutcome =
@@ -789,7 +791,9 @@ export class AccountDatabase {
       save.version < 1 ||
       !Number.isSafeInteger(save.basedOn) ||
       save.basedOn < 0 ||
-      typeof save.game !== "string"
+      typeof save.game !== "string" ||
+      (save.afterRefusedLoad !== undefined &&
+        typeof save.afterRefusedLoad !== "boolean")
     ) {
       throw new Error("Invalid saved game");
     }
@@ -804,9 +808,13 @@ export class AccountDatabase {
         return { outcome: "outdated" };
       const storedRevision = stored?.revision ?? 0;
       if (storedRevision !== save.basedOn) return { outcome: "conflict" };
-      // An accepted save of a higher version replaces the stored one, which
-      // becomes the previous save first, in this same transaction (D-210).
-      if (stored && stored.version < save.version)
+      // An accepted save of a higher version, or the first save after a refused
+      // load, replaces the stored one, which becomes the previous save first, in
+      // this same transaction (D-210, D-399).
+      if (
+        stored &&
+        (stored.version < save.version || save.afterRefusedLoad === true)
+      )
         this.movePreviousSave(accountId);
       const revision = storedRevision + 1;
       this.connection

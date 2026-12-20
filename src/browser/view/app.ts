@@ -203,6 +203,9 @@ function showGame(
     state: start.state,
     revision: start.revision,
     afterConflict: conflict,
+    // The server tells the first save after a refused load only by this mark (D-206), and a kept state
+    // (D-211) built after a refused load carries it, so a save that never reached the server keeps it.
+    afterRefusedLoad: start.refused !== null || start.afterRefusedLoad === true,
     address: page.address,
     entry: memory.entry,
     onScreen(next) {
@@ -233,7 +236,8 @@ function showGame(
     logout: { kind: "idle", sentence: null },
     reset: { kind: "idle" },
   });
-  // A refused save is replaced at once, so its sentence does not come back (D-96).
+  // A refused save is replaced at once, so its sentence does not come back (D-96). The save that
+  // replaces it is marked, so the server moves the refused one to the previous save (D-206).
   if (saveAtOnce || start.refused !== null) view.saveNow();
 }
 
@@ -287,13 +291,19 @@ function enter(page: Page, named: Account): void {
   const { memory } = page;
   if (memory.kept?.accountId === named.id) {
     memory.latest += 1;
-    const start = startFrom(memory.kept.document, memory.kept.revision, named);
+    const kept = memory.kept;
+    const start = startFrom(kept.document, kept.revision, named);
     if (start === null) {
       loadFailed(page.places);
       return;
     }
     memory.kept = null;
-    showGame(page, named, start, true);
+    showGame(
+      page,
+      named,
+      { ...start, afterRefusedLoad: kept.afterRefusedLoad },
+      true,
+    );
     return;
   }
   memory.kept = null;

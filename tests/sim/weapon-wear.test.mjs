@@ -465,7 +465,7 @@ const PLACES = {
 };
 
 // invariant: save-version
-test("the counts of blows load back from the character, the map run's character and the result of a fight, the stick's one blow below its limit, which the character's ranks do not raise", () => {
+test("the counts of blows load back from the character, the map run's character and the result of a fight, the stick's one blow below its limit and at the limit, which the character's ranks do not raise", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon, which lasts between map runs"
   const document = documentAtTheEdge();
   const game = document.game;
@@ -484,15 +484,19 @@ test("the counts of blows load back from the character, the map run's character 
       (exchange) => exchange.characterAction?.broke,
     ),
   );
+  // The stick at its limit: the load reads no limit of blows from the data, so the count loads as it stands.
+  for (const [place, read] of Object.entries(PLACES)) {
+    const atLimit = changed((document) => {
+      read(document).stick = STICK_BLOWS;
+    });
+    assert.equal(loadSavedGame(atLimit).ok, true, `at the limit, at ${place}`);
+  }
 });
 
 // invariant: save-version
-test("a count of blows at its weapon's limit, below 0, fractional, beyond the safe integers or no number, a weapon missing or another item counted is refused as shape, at each of its places", () => {
+test("a count of blows below 0, fractional, beyond the safe integers or no number, a weapon missing or another item counted is refused as shape, at each of its places", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const crafted = {
-    "the stick at its limit, which „Mocne wiązanie” does not raise": (wear) => {
-      wear.stick = STICK_BLOWS;
-    },
     "the club, kept piece by piece, counted beside the stick": (wear) => {
       wear.club = 0;
     },

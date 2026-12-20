@@ -16,11 +16,11 @@ import {
   copyHasUnsavedChanges,
   createProgram,
   switchProgram,
-  checkProgram,
   saveCopyIntoProgram,
   saveCopyAsNewProgram,
   programHasChangesCopyLacks,
 } from "../../dist/browser/sim/programs.js";
+import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   fullUnderstanding,

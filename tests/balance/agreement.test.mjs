@@ -15,7 +15,7 @@ import {
   runOnce,
   startOf,
 } from "../../balance/engine.mjs";
-import { checkProgram } from "../../dist/browser/sim/programs.js";
+import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import {
   always,
   explore,

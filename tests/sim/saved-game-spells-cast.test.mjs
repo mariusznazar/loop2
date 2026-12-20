@@ -1,14 +1,16 @@
 // What the spells leave in a game state the game itself made, saved and loaded back, against the skills
 // of the map run's character: the Otulina „Otul” casts, of minutes or, with „Druga skóra”, of blows; the
 // turns of an encounter „Zawierucha” took from the creature; and the damage of a turn of „Podmuch” or
-// „Zawierucha”. The states are made by the game's functions: a character created, the ranks bought with
+// „Zawierucha”. A crafted state that the rules would not make, such as more minutes than the skills give or a
+// lost turn with no „Zawierucha” before it, loads back as it stands (D-213, D-386). The states are made by the
+// game's functions: a character created, the ranks bought with
 // `buyBranch`, the map run sent and its game minutes passed; the practice that pays for the ranks is
 // written into the team's character, and the result of an encounter, made by `resolveCombat`, is set as
 // the map run's last combat, as the other tests of the saved game do. The expectations come from D-58
 // („Otul” gives 60 minutes, 20 more for each rank of „Dłuższa otulina”, and with „Druga skóra” an
 // Otulina of 3 blows), D-140 (the creature loses its next two turns to „Zawierucha”), D-144 („Podmuch”
 // and „Zawierucha” deal no damage), D-386 (the load admits every game state the game's own functions
-// make) and D-213 (a crafted document is refused) in foundations/decisions.md.
+// make) and D-213 (a crafted document is refused only where it is badly built) in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -90,14 +92,6 @@ function assertLoads(name, document) {
   );
 }
 
-function assertRefused(name, document) {
-  let result;
-  assert.doesNotThrow(() => {
-    result = loadSavedGame(document);
-  }, `${name}: the load threw`);
-  assert.deepEqual(result, { ok: false, reason: "shape" }, name);
-}
-
 /** `document` with `change` made to a copy of its game. */
 function changed(document, change) {
   const copy = structuredClone(document);
@@ -116,14 +110,13 @@ const LONGER = (ranks) => ({
 });
 
 // invariant: save-version
-// Catches a load that refuses the Otulina the game casts, of minutes at its most or of blows, or a game
-// that writes an Otulina its own load refuses, as one of a form the load does not know; and a load that
-// takes more minutes than the map run's character could cast, or blows from a character that never
-// bought „Druga skóra”, so that a crafted save gives the mage warmth the game never gives it.
-test("the Otulina „Otul” casts loads back at its most, and a minute more, or blows the character did not buy, is refused whole as shape", () => {
+// Catches a load that refuses the Otulina the game casts, of minutes at its most or of blows, which the game's
+// own states must load back as they were; and a load that refuses or changes a crafted Otulina of more minutes
+// than the map run's character could cast, or of blows from a character that never bought „Druga skóra”: such
+// a state the rules would not make loads back as it stands (D-213, D-386).
+test("the Otulina „Otul” casts load back at its most, and a minute more, or blows the character did not buy, load back as they stand", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows."
   // „Otul” lands in game minute 5, so the Otulina stands there at its most, and the result of the
   // encounter resolved then keeps its minutes (D-141).
   for (const [ranks, most] of [
@@ -146,14 +139,14 @@ test("the Otulina „Otul” casts loads back at its most, and a minute more, or
       ["the map run", (game, value) => (game.run.wrap = value)],
       ["the result", (game, value) => (fought(game).wrap = value)],
     ]) {
-      assertRefused(
+      assertLoads(
         `${name}: ${most + 1} minutes in ${place}`,
         changed(document, (game) =>
           set(game, { kind: "timed", minutesLeft: most + 1 }),
         ),
       );
       for (const blows of [1, 3])
-        assertRefused(
+        assertLoads(
           `${name}: ${blows} blows with no „Druga skóra”, in ${place}`,
           changed(document, (game) =>
             set(game, { kind: "lasting", blowsLeft: blows }),
@@ -174,12 +167,12 @@ test("the Otulina „Otul” casts loads back at its most, and a minute more, or
     "precondition: cast and kept through minutes 6 to 8",
   );
   assertLoads("„Druga skóra”", document);
-  assertRefused(
+  assertLoads(
     "„Druga skóra”: 4 blows",
     changed(document, (game) => (game.run.wrap.blowsLeft = 4)),
   );
   // The other tree of the bought branch does not open the blows: „Zawierucha” is no „Druga skóra”.
-  assertRefused(
+  assertLoads(
     "blows with a branch of another tree bought",
     changed(
       documentOf(
@@ -199,13 +192,12 @@ const creatureKinds = (result) =>
   result.exchanges.map((turn) => turn.creatureAction?.kind ?? null);
 
 // invariant: save-version
-// Catches a load that refuses the turns the creature lost to „Zawierucha”, or one that takes a lost turn
-// in an encounter in which the character never cast it, so that a crafted save takes the creature's
-// turns for a spell the mage did not cast.
-test("an encounter whose turns „Zawierucha” took loads back, and a lost turn in an encounter with no „Zawierucha” is refused whole as shape", () => {
+// Catches a load that refuses the turns the creature lost to „Zawierucha” in the game's own encounter, which
+// must load back; and a load that refuses or changes a crafted lost turn with no „Zawierucha” before it, which
+// the rules would not make and the load keeps as it stands (D-213, D-386).
+test("an encounter whose turns „Zawierucha” took loads back, and a lost turn in an encounter with no „Zawierucha” loads back as it stands", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-140 "After „Zawierucha” the creature loses its next two turns and the encounter goes on."
   const { state, program } = playing({
     practice: { gustSpell: 55 },
     branches: ["galeOpening"],
@@ -226,11 +218,11 @@ test("an encounter whose turns „Zawierucha” took loads back, and a lost turn
       for (const turn of fought(game).exchanges)
         if (turn.characterAction?.action.kind === "gale") change(turn);
     });
-  assertRefused(
+  assertLoads(
     "each cast of „Zawierucha” a kick",
     everyCast((turn) => (turn.characterAction.action = { kind: "kick" })),
   );
-  assertRefused(
+  assertLoads(
     "each turn of „Zawierucha” with no action of the character",
     everyCast((turn) => (turn.characterAction = null)),
   );
@@ -243,7 +235,7 @@ test("an encounter whose turns „Zawierucha” took loads back, and a lost turn
     "precondition: no lost turn",
   );
   assertLoads("an encounter of kicks", kicks);
-  assertRefused(
+  assertLoads(
     "a lost turn in an encounter of kicks",
     changed(kicks, (game) => {
       fought(game).exchanges[1].creatureAction = { kind: "lost" };
@@ -252,12 +244,11 @@ test("an encounter whose turns „Zawierucha” took loads back, and a lost turn
 });
 
 // invariant: save-version
-// Catches a load that takes damage in a turn of a spell whose data give it none, so that a crafted save
-// records a blow „Podmuch” or „Zawierucha” never dealt.
-test("a turn of „Podmuch” or „Zawierucha” loads back with no damage, and with any damage is refused whole as shape", () => {
+// Catches a load that refuses or changes the damage of a turn of a spell that the game gives none: a crafted
+// save with such damage is a state the rules would not make, which the load keeps as it stands (D-213, D-386).
+test("a turn of „Podmuch” or „Zawierucha” loads back with no damage, and with damage the game gives none loads back as it stands", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140)."
   const gale = playing({
     practice: { gustSpell: 55 },
     branches: ["galeOpening"],
@@ -275,7 +266,7 @@ test("a turn of „Podmuch” or „Zawierucha” loads back with no damage, and
     assert.equal(cast.damage, 0, `precondition: ${name} dealt none`);
     assertLoads(name, document);
     for (const damage of [6, 0.5])
-      assertRefused(
+      assertLoads(
         `${name} with ${damage} damage`,
         changed(document, (game) => {
           fought(game).exchanges.find(

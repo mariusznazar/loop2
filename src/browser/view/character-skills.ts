@@ -89,7 +89,7 @@ export function rankValue(
 
 /**
  * The words of a tile of a branch on the screen Postać (D-199), each part on its own: the name, the
- * ranks bought and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
+ * ranks bought (at most all ranks) and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
  * {v}” (the value alone once fully bought, null at a branch with no number), the price of the next
  * rank (null once fully bought), and the heading of its tier „od poziomu {n}” with whether the
  * character's level of the skill reaches that tier (D-494, D-496).
@@ -111,6 +111,8 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
   const branch: BranchDef = BRANCHES[id];
   const rank = branchRank(character.skills, id);
   const maxRank = branch.costs.length;
+  // A rank above the prices, which a change of the data that drops a price leaves, reads as full (D-386).
+  const filled = Math.min(rank, maxRank);
   let value: string | null = null;
   if (branch.preview) {
     value = `teraz ${rankValue(branch.preview, rank)}`;
@@ -119,9 +121,9 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
   }
   return {
     name: branch.name,
-    rank,
+    rank: filled,
     maxRank,
-    dots: "●".repeat(rank) + "○".repeat(maxRank - rank),
+    dots: "●".repeat(filled) + "○".repeat(maxRank - filled),
     description: branch.description,
     value,
     price: branch.costs[rank] ?? null,

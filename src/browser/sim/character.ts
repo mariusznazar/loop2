@@ -39,6 +39,19 @@ export function backpackCap(
   return character.traits.carryingCapacity + raise;
 }
 
+/**
+ * The pieces the backpack has room for: its height less the pieces it holds, and 0 for a backpack at or
+ * above its height, which a loaded document leaves and which reads as full (D-386).
+ */
+export function backpackRoom(
+  character: Pick<RunCharacter, "traits" | "gear" | "backpack">,
+): number {
+  return Math.max(
+    0,
+    backpackCap(character) - backpackCount(character.backpack),
+  );
+}
+
 /** The slots of the gear in the order of the data. */
 export function gearSlots(): GearSlot[] {
   return Object.keys(GEAR_SLOTS) as GearSlot[];

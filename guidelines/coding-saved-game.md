@@ -69,21 +69,34 @@ export function copyDocument(document: { items: number[] }): { items: number[] }
 
 ### Odmowa zamiast wyjątku
 
-- **Decision:** D-213 · D-206
+- **Decision:** D-213 · D-206 · D-386 · D-403
 - **Invariant:** save-version
-- **Good:** Spreparowany dokument bieżącej wersji dostaje odmowę z powodem `shape`, a dokument innej wersji powód `version`.
-- **Bad:** Wczytanie rzuca wyjątek na nieoczekiwanym kształcie, uzupełnia brakujący klucz, zamiast odmówić, albo odpowiada odmową na błąd własnego kodu.
+- **Good:** Dokument bieżącej wersji z obcym kluczem dostaje odmowę z powodem `shape`, dokument innej wersji powód `version`, a dobrze zbudowany dokument ze skrzynią ponad pojemnością z danych wczytuje się taki, jaki jest.
+- **Bad:** Wczytanie rzuca wyjątek na nieoczekiwanym kształcie, uzupełnia brakujący klucz, zamiast odmówić, odpowiada odmową na błąd własnego kodu albo odmawia dobrze zbudowanemu dokumentowi za liczbę ponad limitem z danych lub przycina ją do limitu.
 
 Funkcja wczytująca przyjmuje wartość `unknown` i oddaje stan gry albo odmowę
 z jednym z powodów `version`, `archetype`, `shape`; żadna wartość, jaką może
 zawierać dokument, nie powoduje wyjątku. Kolejność
 powodów: wartość bez całkowitej `version` to `shape`, inna wersja niż bieżąca to
-`version`, postać o archetypie spoza danych to `archetype`, a wszystko, czego nie
-dopuszczają typy stanu gry, listy zamknięte i dane, to `shape`. Czytaj dokument
-ściśle: każdy klucz obecny i żaden obcy, tylko własne klucze, liczby o zakresie
-swojego typu, identyfikatory z danych, odwołania, za którymi idzie symulacja,
-i brak luk w listach. Brakujących kluczy nie uzupełniaj. Wolno odmówić
-więcej, niewolno mniej. Przy błędzie nie zwracaj części stanu.
+`version`, postać o archetypie spoza danych to `archetype`, a dokument poza tym
+źle zbudowany to `shape`. Wczytanie odmawia tylko dokumentowi źle zbudowanemu
+i czyta go ściśle: każdy klucz obecny i żaden obcy, tylko własne klucze, liczby
+o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
+symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
+miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego
+samego dokumentu między sobą, która nie czyta danych gry — minuta przebiegu
+zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłuższa
+passa nie mniejsza od bieżącej i nie większa od minuty, liczba ukończonych
+przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
+postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
+które trzyma Zrozumienie tego dokumentu — a dokument, którego pola tak się nie
+zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
+dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
+przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
+ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
+dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-403); kolejny taki
+wyjątek wymaga zmiany D-213, nie osądu autora zmiany. Brakujących kluczy nie
+uzupełniaj. Przy błędzie nie zwracaj części stanu.
 
 Błąd kodu nie jest odmową. Wczytanie zamienia na odmowę tylko własne przerwanie
 czytania i odmowę sprawdzenia programów, a każdy inny błąd oddaje wywołującemu
@@ -92,7 +105,7 @@ widok zapisuje błąd w konsoli bez jego treści i pokazuje zdanie z D-96.
 
 ### Wersja podnoszona razem z kształtem
 
-- **Decision:** D-206 · D-213 · D-369 · D-144 · D-494
+- **Decision:** D-206 · D-213 · D-369 · D-386
 - **Invariant:** save-version
 - **Good:** Zmiana `GameState` albo typu, do którego prowadzi, podnosi stałą wersji, a dokument zapisany w teście ma nową wersję i nowy kształt.
 - **Bad:** Zmiana kształtu stanu gry zostawia wersję bez zmian albo przepisuje dokument w teście bez podniesienia wersji.
@@ -105,47 +118,50 @@ Test zapisanego dokumentu bieżącej wersji (`tests/sim/saved-game.test.mjs`)
 wypełnia każdą gałąź opcjonalną, sprawdza, że dokument wczytuje się w opisany
 stan gry, i że stała jest równa wersji zapisanej obok. Zmiana kształtu każe
 ścisłemu wczytaniu odmówić temu dokumentowi, więc test czerwienieje. Dokument
-w teście przepisz tylko razem z podniesieniem wersji; poprzednie dokumenty
-zostają w teście i każdy jest odrzucany jako inna wersja. Przegląd sprawdza
-tę parę. Test nie podnosi wersji sam: podniesienie jest decyzją autora zmiany.
+w teście przepisz tylko razem z podniesieniem wersji, a wersję, która przestaje
+być bieżąca, trzyma w teście jej mały dokument, odrzucany jako inna wersja,
+cokolwiek niesie jego gra; każda poprzednia wersja ma taki dokument. Przegląd
+sprawdza tę parę. Test nie podnosi wersji sam: podniesienie jest decyzją autora zmiany.
 Dokument w teście wolno przepisać bez podniesienia wersji tylko wtedy, gdy
 żaden zapis stanu gry bieżącej wersji nie istnieje nigdzie, bo zmiana jeszcze
 nie trafiła na żaden serwer; komentarz nad dokumentem w teście mówi o tym
 wyjątku.
 
-Wczytanie sprawdza też wobec danych: dopuszczalne tempa, szerokość i wysokość
-planszy każdej mapy (liczbę pól), identyfikatory map, zasobów, przedmiotów,
-stworzeń, rodzajów działań i warunków, umiejętności postaci i gałęzi ich
-drzew, identyfikatory podpowiedzi samouczka, górną granicę energii natury,
-pojemność skrzyni, wysokość plecaka postaci przebiegu mapy (D-64), liczbę użyć
-wskrzeszenia drużyny (zużytych użyć nie może być więcej, także w rozliczeniu
-śmierci, która zużyła użycie), predyspozycje
-archetypu postaci, liczbę cen każdej gałęzi (najwyższą rangę), progi
-wprawy, od których zależą punkty do wydania na rangi, rangę gałęzi tylko od poziomu jej rzędu, do którego sięga wprawa tego samego rekordu (D-494), oraz granicę ciosów
-każdej broni liczonej w sztukach (dziś patyka): licznik ciosów postaci, postaci przebiegu i wyniku walki jest mniejszy od
-granicy, jaką dają ciosy z danych broni, bez rang „Mocne wiązanie”, które
-działają przy wytworzeniu egzemplarza (D-145, D-473), więc obniżenie ciosów broni w danych odrzuca zapis, którego
-licznik stoi na nowej granicy albo nad nią. Broń trzymana egzemplarzami nie ma licznika. Wysokość plecaka licz funkcją `backpackCap` z cech i wyposażenia postaci przebiegu mapy, nie z samej cechy `carryingCapacity`: nie mogą jej przekraczać sztuki plecaka tej postaci, wszystkie przedmioty razem, ani w przebiegu ręcznym, ani w przebiegu pętli zarobkowej, sztuki plecaka wyniku walki (licz jego wysokość z cech tej postaci i z wyposażenia, które trzyma sam wynik) ani to, z czym postać weszła w przebieg ręczny, a dokument, w którym któraś z tych liczb ją przekracza, dostaje `shape`. Zużycie każdego egzemplarza, także ubrania, tarczy i narzędzia, stoi przy nim i wczytanie sprawdza, że jest liczbą całkowitą od 0 i mniejszą od liczby, na której ten egzemplarz pęka (ciosów broni i tarczy, minut ubrania, użyć narzędzia), bo zużycie równe tej liczbie albo wyższe oznacza egzemplarz już pęknięty. Liczba egzemplarzy każdego rodzaju trzymanego egzemplarzami musi być równa liczbie jego egzemplarzy w każdym miejscu, w którym stoją (skrzynce, plecaku przebiegu, plecaku wyniku walki i wyposażeniu), a każde miejsce wyposażenia, także z ubraniem i tarczą, trzyma egzemplarz wtedy i tylko wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego rodzaju; inaczej dokument jest odrzucany jako `shape`. Wczytanie czyta liczby egzemplarza według jego rodzaju, dokładnie te, które rodzaj nazywa: obrażenia i ciosy broni, izolację i minuty ubrania, redukcję i ciosy tarczy, skrócenie czynności i użycia narzędzia (D-469, D-471). Z przedziałem, z którego losuje je wytworzenie, ich nie porównuje: sprawdza tylko zakres ich typu, liczbę całkowitą od najmniejszej wartości danej liczby (obrażenia i redukcja od 0, ciosy, minuty, użycia i skrócenie narzędzia od 1, izolacja, w pełnych procentach, od 0 i najwyżej 100, D-58), bo zmiana szerokości przedziału albo premii w danych odrzuciłaby egzemplarze, które gra sama zrobiła (D-472, D-386). Otulina przebiegu mapy i wyniku walki jest nieobecna albo jedną z dwóch postaci, każdą z własnym kluczem, a wczytanie sprawdza ją wobec umiejętności postaci przebiegu mapy, bo przebieg trzyma umiejętności postaci z początku przebiegu (D-200): pozostałe pełne minuty, od 1 do tylu, ile daje „Otul” tej postaci — minuty z danych i z każdej rangi „Dłuższa otulina” i „Trwała otulina”, którą kupiła (bez rang 60, z dwiema rangami „Dłuższej otuliny” 100, a z nimi i z „Trwałą otuliną” 130) — albo pozostałe ciosy, tylko u postaci, która kupiła „Druga skóra”, od 1 do jej ciosów (dziś 3); liczba spoza tego zakresu, ułamkowa albo nieskończona, ciosy postaci, która „Drugiej skóry” nie kupiła, postać spoza listy, klucz obcy i brak klucza dają `shape` (D-58, D-386). Wynik walki jest jednym z wyników zamkniętej listy, także ucieczką Podmuchem (`characterFled`, D-146); tura utracona przez stworzenie (`lost`) niesie sam swój rodzaj i stoi tylko w starciu, w którym postać rzuciła „Zawierucha”, bo ona odbiera stworzeniu tury (D-140); obrażenia czynności postaci w turze „Podmuch” albo „Zawierucha” są równe 0, jak w turze „Załóż” i „Ucisk”, a inne dają `shape` (D-144); obrażenia „Odskocz” powyżej 0 wymagają kupionej rangi „Kontra” w umiejętnościach postaci przebiegu mapy, której tura to jest, bez porównania z liczbą rang (D-144); energia natury wyniku jest liczbą od 0 do górnej granicy energii natury z danych, włącznie z nią. Kolejność tur z postacią pierwszą (`characterFirst`) jest wartością logiczną, prawdziwą tylko u postaci, która kupiła „Rozbłysk” w umiejętności, której mapa przebiegu nie wygasza, a tura bez czynności stworzenia stoi tylko jako ostatnia tura wyniku `creatureDefeated` albo `characterFled`, z czynnością postaci (D-140). Zmiana którejś
-z tych rzeczy nie podnosi wersji sama (poza dodaniem albo usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje grę, jakiej reguły już nie robią; te ją podnoszą), ale dokumenty bieżącej wersji, które
-jej już nie spełniają, są odrzucane jako uszkodzone (powód `shape`, zdanie
-„Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.”), nie jako
-inna wersja.
+Wobec danych gry wczytanie czyta tylko to, co należy do budowy dokumentu:
+identyfikatory map, zasobów, przedmiotów, stworzeń, rodzajów działań
+i warunków, umiejętności postaci, gałęzi (każdą pod umiejętnością, do której
+drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; cel czynności
+w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
+symulacja czyta jego własność; tempo z zamkniętej
+listy i liczbę pól planszy każdej mapy, za którymi idzie symulacja; przedmiot
+w miejscu wyposażenia, do którego pasuje, bo symulacja czyta przedmiot miejsca
+jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
+egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,
+D-471), każda w zakresie swojego typu (obrażenia i redukcja od 0, ciosy,
+minuty, użycia i skrócenie narzędzia od 1, izolacja, w pełnych procentach, od 0
+i najwyżej 100, D-58), i ze zużyciem od 0 i mniejszym od jego własnej liczby, na
+której pęka (ciosów broni i tarczy, minut ubrania, użyć narzędzia), bo zużycie
+równe tej liczbie oznacza egzemplarz już pęknięty. Liczba egzemplarzy każdego
+rodzaju trzymanego egzemplarzami jest równa liczbie jego egzemplarzy w każdym
+miejscu, w którym stoją (skrzynce, plecaku przebiegu, plecaku wyniku walki
+i wyposażeniu), a każde miejsce wyposażenia trzyma egzemplarz wtedy i tylko
+wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego
+rodzaju; inaczej dokument dostaje `shape`.
 
-W przebiegu mapy na mapie, której dane wygaszają umiejętności (D-120),
-wczytanie odmawia jako `shape` tego, co daje tam tylko wygaszona umiejętność:
-Otuliny, gdy mapa wygasza „Otul”; trwającej czynności, której na tej mapie nie
-zaczyna żaden wybór, także „Dorzuć”, gdy mapa wygasza zapalanie ogniska; tury
-walki z wygaszoną czynnością postaci; wyniku `characterFled`, gdy mapa wygasza
-każdą czynność kończącą starcie ucieczką; ogniska z minutami palenia i płonącego
-przedmiotu, których nie ma czym tam zapalić; minut policzonych w rekordzie
-ręcznego przebiegu na wygaszoną czynność; i wprawy w wygaszonej umiejętności,
-zebranej w przebiegu, w wyniku walki albo w pętli zarobkowej na tej mapie.
-Niezapalone ognisko, które postać tam zbudowała, i umiejętności z rangami,
-z którymi postać weszła, zostają, wygaszone także. Czy czynność jest wygaszona,
-wczytanie sądzi po parze czasownika i celu (`suppressedPair`), jak repertuar,
-więc para, którą rośnie też niewygaszona umiejętność, przechodzi (D-386). Lista
-wygaszonych umiejętności stoi w danych mapy, więc jej zmiana, jak zmiana innej
-z tych rzeczy, sama wersji nie podnosi.
+Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
+`checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym
+samym odczytem, którym edytor czyta warunek, którego edycja nie ruszyła (D-376,
+D-459). Stan ponad limitem z danych znaczy
+pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
+Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
+usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
+grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
+bieżącej wersji, chyba że zmienia to, co według akapitu wyżej wczytanie czyta
+z danych: dokument bieżącej wersji, który po takiej zmianie przestaje się z tym
+zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — jest
+odrzucany jako uszkodzony
+(powód `shape`, zdanie „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od
+nowa.”), nie jako inna wersja.
 
 ## Examples
 
@@ -155,7 +171,8 @@ z tych rzeczy, sama wersji nie podnosi.
 każdą wartość sprawdzają i zwracają nową: `fields` wymaga dokładnie podanych
 własnych kluczy, `list` listy bez luk, `oneOf` klucza listy zamkniętej danych,
 a `finite`, `integer` i `count` liczby o swoim zakresie. Program czyta sprawdzenie programów
-z `programs.ts`; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
+z `program-check.ts` przez `checkStoredProgram`: jak edytor, lecz liczbę i miejsce
+warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
 tego pliku, a komunikat tej odmowy nie zamienia obiektu na tekst, bo obiekt
 z dokumentu może tego odmówić. Każda odmowa przerywa czytanie wyjątkiem
 `Refused`, własnym tego pliku, który łapie jedna funkcja eksportowana,
@@ -167,26 +184,21 @@ go nie ma, a wczytanie przyjmuje oba.
 ### Plan wyprawy i skrzynia
 
 Plan wyprawy programu (`tripPlan`, listy `take` i `bring`) czyta sprawdzenie
-programów z `programs.ts`, to samo, przez które gra przyjmuje plan od gracza:
+programów z `program-check.ts`, to samo, przez które gra przyjmuje plan od gracza:
 każda liczność jest bezpieczną liczbą całkowitą od 1 (D-181), więc gra nie
 trzyma liczności, której wczytanie by odmówiło. Zamrożony plan wynoszenia
 przebiegu (`bringPlan`) i to, co ukończenie włożyło do skrzyni (`deposited`),
 czyta `tripList`: przedmiot z danych, każdy najwyżej raz na liście, liczność
-bezpieczna od 1. `deposited` jest `null` dokładnie wtedy, gdy przebieg nie ma ukończenia,
-a przy ukończeniu jego pozycje idą w kolejności `bringPlan`, każda najwyżej
-w zaplanowanej liczności (D-179, D-189). Skrzynię czyta `chest`: sztuki według
-przedmiotu, klucz z liczbą 0 dozwolony, razem nie więcej niż pojemność
-skrzyni z danych.
+bezpieczna od 1. `deposited` jest `null` dokładnie wtedy, gdy przebieg nie ma
+ukończenia, a przy ukończeniu jego pozycje idą w kolejności `bringPlan`, każda
+najwyżej w zaplanowanej liczności (D-179, D-189). Skrzynię czyta `chest`: sztuki według
+przedmiotu, klucz z liczbą 0 dozwolony, w dowolnej liczbie.
 
 ### Umiejętności postaci i wprawa
 
 Umiejętności postaci drużyny i postaci przebiegu czyta `characterSkills`:
-tylko umiejętności z predyspozycji archetypu postaci (dla postaci przebiegu
-archetyp jej postaci z drużyny), każda z wprawą od 0 i rangami gałęzi
-własnego drzewa, ranga od 1 do liczby cen gałęzi i tylko wtedy, gdy wprawa
-tej umiejętności sięga poziomu rzędu gałęzi (D-494), kupiona tylko w drzewie,
-które zawiera Zrozumienie, i nie więcej wydanych punktów, niż dały osiągnięte
-progi wprawy (D-191, D-200). Drzewa Zrozumienia i odkrycia (`trees`) są listą
+umiejętności z danych, każda z wprawą od 0 i rangami gałęzi własnego drzewa,
+ranga od 1, kupiona tylko w drzewie, które zawiera Zrozumienie (D-191, D-200). Drzewa Zrozumienia i odkrycia (`trees`) są listą
 umiejętności z danych, każda raz (D-195). Wprawę przebiegu i walki czyta
 `practice`: klucz umiejętności z danych, wartość od 1, bo działanie dodaje
 wprawę po jednej (D-193). Działanie `patrol` (Obchód) przechodzi przez

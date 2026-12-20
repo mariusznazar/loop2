@@ -1,4 +1,4 @@
-import { backpackCap, backpackCount } from "./character.js";
+import { backpackRoom } from "./character.js";
 import { CREATURES, type CreatureId } from "./data/creatures.js";
 import type { Backpack, RunCharacter, TripEntry } from "./types.js";
 
@@ -32,11 +32,11 @@ export function lootBeaten(
   const row = CREATURES[creature].loot;
   if (row.length === 0) return { character, event: null };
   const backpack: Backpack = { ...character.backpack };
-  let room = backpackCap(character) - backpackCount(character.backpack);
+  let room = backpackRoom(character);
   const taken: TripEntry[] = [];
   const lost: TripEntry[] = [];
   for (const { item, count } of row) {
-    const kept = Math.min(count, Math.max(room, 0));
+    const kept = Math.min(count, room);
     room -= kept;
     backpack[item] += kept;
     if (kept > 0) taken.push({ item, count: kept });

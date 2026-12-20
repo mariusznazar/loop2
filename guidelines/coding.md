@@ -325,6 +325,28 @@ z nim. Wymaganie gry, które kod wykonuje, stoi w fundamencie, a komentarz najwy
 podaje jego numer obok powodu. Reguła obejmuje cały kod, także testy i skrypty.
 Przegląd każdej zmiany porównuje z nią komentarze, które zmiana wnosi.
 
+### Checking a document from outside
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Czytnik poprzednich programów sprawdza klucze, listy i własne wartości dokumentu funkcjami z `src/browser/sim/document-checks.ts` i sam odpowiada na ich wynik pominięciem pozycji.
+- **Bad:** Plik czyta dokument spoza programu — zapis gry, poprzednie programy, odpowiedź serwera — własną kopią funkcji sprawdzającej klucze, typ obiektu, własne wartości albo luki w liście.
+
+Każdy kod, który czyta dokument przychodzący spoza programu — dziś zapis gry,
+poprzednie programy i odpowiedzi serwera kont — sprawdza go wspólnymi funkcjami
+sprawdzającymi z `src/browser/sim/document-checks.ts`, a nie kopią własną:
+`isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość,
+`undefined` albo wynik logiczny (`isPlainObject` i `hasExactKeys`), nigdy nie
+rzucają, a własne klucze czytają przez `Reflect.ownKeys`, więc klucz dziedziczony
+się nie liczy, a własny `__proto__` tak. Odpowiedź na porażkę zostaje po stronie
+wywołującego: `src/browser/sim/saved-game.ts` odmawia,
+`src/browser/sim/previous-programs.ts` pomija pozycję, a
+`src/browser/account-api.ts` oddaje `null` jako odpowiedź, której nie rozumie.
+Nie pisz w czytniku funkcji, która powtarza którąś ze wspólnych; gdy czytnik
+potrzebuje sprawdzenia, którego wspólne funkcje nie dają w całości — na przykład
+innego zestawu kluczy niż dokładnie podany — dopisz je do tego pliku z przypadkiem
+w `tests/sim/document-checks.test.mjs`.
+
 ### Reformatting commits
 
 - **Decision:** none

@@ -692,6 +692,17 @@ nothing passed to it. An error of its own code is no refusal: it leaves the load
 which the browser view writes to the console without its text, and the saved game state on the server and the
 unsaved game state in the page's memory stay as they stand, while the player gets the sentence of D-96.
 
+The load refuses a document only where it is badly formed — a key missing, foreign or not its own,
+a number of a wrong type or out of its range, an identifier the game's data do not hold, a
+reference the simulation follows that leads nowhere, a hole in a list, or a count of pieces other
+than the pieces in the places they stand in — and it loads as it stands a well-formed game state
+that today's rules and data of the game would not make, trimming and repairing nothing. The
+agreement of fields of the same document with each other that reads no game data belongs to the
+build of the document, and a document whose fields disagree so is refused. The one exception
+is the refusal of a game state in which the game cannot go on, today only the Understanding
+without „Zawsze” and „Eksploruj” (D-403), and a further such refusal takes a change of this
+decision.
+
 - **Scope:** simulation, browser-view, agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-28 · derives from D-04 · derives from D-206
@@ -699,16 +710,25 @@ unsaved game state in the page's memory stay as they stand, while the player get
   beside a copy of the state, changing nothing of it; a document of the current version, also as
   the server hands it back, loading into the state it describes; a document refused as of another
   version, as naming an archetype missing from the data or as of a shape the game does not admit,
-  a crafted document of the current version refused whole; no value a document can hold, at any
+  a crafted document of the current version refused whole; a well-formed document that today's
+  rules and data would not make — a chest and backpacks above their capacity, ranks the rules of
+  buying would not give, a stick that lost more blows than the data give, an Otulina and turns of
+  a fight beyond what the skills and the actions give, what only a suppressed skill gives, entries
+  of the backpack out of the data's order and condition numbers beyond today's range — loading as
+  exactly the game it holds, nothing cut down; no value a document can hold, at any
   place of it, throwing out of the load; the load changing nothing passed to it; an error of the
   code in the load leaving it as that error, and on the page leaving the save on the server and
   the kept state as they stand, building no game, writing one line to the console without the
-  error's text and showing the sentence of D-96. For the exemplar, its kind guidelines and the load
-  standing inside the simulation, an agent compares a change with the part no test holds:
+  error's text and showing the sentence of D-96. For the exemplar, its kind guidelines, the load
+  standing inside the simulation, the agreement of fields of one document and a further refusal of
+  a well-formed game state, an agent compares a change with the part no test holds:
   - complies: saved-game guidelines identify the first implementation as exemplar and draw the
-    kind's boundary with simulation modules as the content-data guidelines draw theirs
+    kind's boundary with simulation modules as the content-data guidelines draw theirs; a document
+    whose minutes of the actions of a map run do not sum to the minute of that map run refused as
+    of a shape the game does not admit
   - violates: the load of a saved game state written in the browser view; a second exemplar for the
-    kind
+    kind; a new refusal of a well-formed game state that the load gains with no change of this
+    decision
 - **Origin:** none
 
 *Rationale:* the first file that reads data from outside the simulation into the game state gives
@@ -720,11 +740,34 @@ state intact, not playing meanwhile. An error of the code in the load would othe
 damaged save, and the game would overwrite the saved game state at once with a new game, leaving the
 owner no trace; when this was decided no known input reached that path, but it ends in the
 overwriting of existing data. The browser view, not the simulation, writes the thrown
-error to the console, because the simulation has no access to the console.
+error to the console, because the simulation has no access to the console. The trust boundary of
+the load asks that no document makes the game throw or harms the server, not that a game state
+agrees with today's balance: a crafted game state costs its own player alone (D-07), and a game
+state above a limit of the data is borne by the simulation, which keeps the limits at the move
+(D-386). A check of a game state against today's rules and data refuses the saves of players at
+every deployment that tightens the data without raising the version, and makes every change of a
+rule ask for a second change of the load by hand. The load trims nothing, since the silent removal of
+what a player holds would be a silent fault. The agreement of fields of one document reads no game
+data, so no change of the balance or of the data ever makes it refuse; it refuses a crafted
+document or one a fault of the game wrote. The Understanding without „Zawsze” and „Eksploruj”
+leaves a game in which the character never explores (D-403), so its refusal stays, named narrowly,
+so that a further exception is a decision and not the judgement of the author of a change.
 *Rejected:* the load in the browser view, which then replaces the game state itself — the breach of
 D-04; a lenient load that fills missing keys — a migration by another name, against discarding
 another version whole; an error of the code answered as a refusal, as it was, with a line in the
-console — the player plays on, but loses the saved game state.
+console — the player plays on, but loses the saved game state; the load left as it was, also
+checking a game state against today's rules and data, with a refused saved game state only kept
+as the previous save — a change of the rules still refuses saves, and the load grows with the rules; a middle
+way, in which the checks without which the game would throw or compute a value out of its type
+stay and those that say only that today's rules would not make the state go, judged check by
+check — the author of a change has to know how the simulation behaves on a state beyond the
+limits, every change of the simulation can void that judgement silently, and a second copy of the
+rules comes back as a second copy of what the simulation knows, with no test keeping it, which
+does not hold with hundreds of maps and items; the refusal of the Understanding without „Zawsze”
+and „Eksploruj” dropped — the save loads, the character never explores, and the player gets no
+explanation of why; the agreement of fields of one document dropped as rules of the game — the
+load is shorter by a few checks, but a document at odds with itself enters the game, and no test
+of a state above the limits covers it.
 
 ### D-351 — How does loop2 keep the imports of its parts within the dependencies its part map allows?
 
@@ -2708,7 +2751,7 @@ The session cookie uses SameSite=Strict, and every state-changing route requires
   duplicate Origin refused also when the Host and forwarded host headers name the foreign one; a
   body of text, form or parameterized media, a compressed one, one over 16 KiB and one that is empty,
   broken or no object refused, while JSON with a charset passes; a save body with a field missing,
-  added, naming an account or of another type, and a reset body with any field, refused with nothing
+  a foreign field added, naming an account or of another type, and a reset body with any field, refused with nothing
   stored or moved; a stored game text of at most 65 536 bytes counted after re-serializing, a larger
   one refused with nothing stored, and neither the table of saved game states nor that of previous
   saves holding a text over 65 536 bytes; every route the application answers with a method other
@@ -3012,7 +3055,7 @@ Blocking an account sets its state, deletes its sessions and marks all its email
 
 Setting a password by a password-reset link is one transaction that reads whether the link still works, its account's blocked state included, and either changes nothing or replaces the account's password hash, deletes its sessions and marks all its password-reset links as no longer working, and a session write that names a password hash stores nothing once the account holds another.
 
-Writing a saved game state reads its account's blocked state, its stored version and its stored revision in the transaction that writes it and writes nothing when the account is blocked or D-209 or D-210 refuses the save, and, when the save passes and the stored saved game state is of a lower version, moves the stored one into the previous save in that same transaction, replacing the one it held (D-210). The reset of the game reads the account's blocked state, its privilege and its saved game state in the transaction that moves the saved game state into the previous save and removes it from its table, and changes nothing when the account is blocked, lacks the privilege or holds no saved game state (D-402).
+Writing a saved game state reads its account's blocked state, its stored version and its stored revision in the transaction that writes it and writes nothing when the account is blocked or D-209 or D-210 refuses the save, and, when the save passes and the stored saved game state is of a lower version (D-210) or the save is marked as the first after a refused load (D-399), moves the stored one into the previous save in that same transaction, replacing the one it held. The reset of the game reads the account's blocked state, its privilege and its saved game state in the transaction that moves the saved game state into the previous save and removes it from its table, and changes nothing when the account is blocked, lacks the privilege or holds no saved game state (D-402).
 
 Granting and revoking the privilege is one write by the account's address, which reports whether the account was changed, already was so or does not exist (D-400). Giving and taking the role is one write by the account's address, which reports the same three outcomes and ends no session and stops no link (D-410). The block of the owner panel reads the account's role in the transaction that marks the account, and changes nothing for an account with the owner role (D-137).
 
@@ -3025,7 +3068,7 @@ Blocking keeps the account's saved game state and its previous save.
 - **Origin:** none
 
 *Rationale:* A block committed while a login is in progress either deletes the session that login stored or makes its write store nothing. A login or a registration stores its session twice, once in its route and once as the library ends the request, and a registration waits on its message between the two, so a reset committed there would see the second store put back what it deleted; the comparison of password hashes in the statement that writes holds for every store, as the block's does, however far apart they stand and whichever connection commits. The hash travels beside the session and never in its stored data; a session written without naming one is unguarded, and the guard rests on the library handing both stores the same session object. Reading the link in the transaction that sets the password means a block, a later link or an expiry during the hashing either comes first, so the finished hash is dropped, or comes after and finds the password changed. A reset removes every session of the account in the same transaction as the change of the hash and signs nobody in, so whoever took over the old password does not go on playing, and the player signs in with the new one; accepted with it: a player playing in a second browser sees „Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.” (D-211) at the next save, the unsaved state waiting in that tab for a sign-in. Emailed links stay after their use until they have expired and are an hour old, because they also count account messages against D-105 (D-161). Reading the block in the transaction that records a link means a block either comes first, so nothing is recorded or sent, or comes after and marks the recorded link as no longer working, so a message already on its way carries a link that does not work. Reading the block, the version and the revision in the transaction that writes a saved game state means no save lands between the check and the write; a blocked player's saved game state waits for the unblock. The move of the previous save is one copy and the usual write in one transaction, so a thrown error leaves the stored saved game state and the previous save as they were, and reading the block, the privilege and the saved game state in the transaction of the reset of the game means no save lands between the check and the move. The block of the owner panel reads the role in the transaction that marks the account, since a check in the route and a block in another transaction would race with the command that gives the role.
-*Rejected:* deleting an emailed link on use or block — loses the count of messages D-105 limits, so a blocked account's later messages escape the hourly count; session touch implemented as an upsert — revives logout; deleting a blocked account's sessions without guarding the session write — a login in progress at the block stores its session afterwards; resting on the order of turns of the event loop instead of guarding the session write at a reset — a condition on a stretch of route and library code no test can see, which a later wait reopens without a sign and a registration already breaks for as long as its message takes; a credential stamp in the session's stored data — changes the narrow payload and puts a value derived from the password in every session row; a generation column on accounts compared in the statement — a schema step for nothing the password hash does not already do; a second store unable to insert, by an update-only write or by remembering stored session objects — closes only the second store, keeps a premise about turns for the first, and departs from the library's upsert; overriding `save` on the session object so that the library's second store does nothing — a route patching an object the library owns; marking admitted attempts at a reset — a second memory of what the database already holds, which does not reach a registration; an outcome for each reason a password-reset link does not work — one refusal is all the route may give, so reasons have nowhere to go; signing the player in at once after a reset — against the OWASP advice and one more way of making a session, from a link opened on someone else's computer too; leaving the sessions after a reset — whoever took the password goes on playing after it is changed, and the player has no way to throw them out.
+*Rejected:* deleting an emailed link on use or block — loses the count of messages D-105 limits, so a blocked account's later messages escape the hourly count; session touch implemented as an upsert — revives logout; deleting a blocked account's sessions without guarding the session write — a login in progress at the block stores its session afterwards; resting on the order of turns of the event loop instead of guarding the session write at a reset — a condition on a stretch of route and library code no test can see, which a later wait reopens without a sign and a registration already breaks for as long as its message takes; a credential stamp in the session's stored data — changes the narrow payload and puts a value derived from the password in every session row; a generation column on accounts compared in the statement — a schema step for nothing the password hash does not already do; a second store unable to insert, by an update-only write or by remembering stored session objects — closes only the second store, keeps a premise about turns for the first, and departs from the library's upsert; overriding `save` on the session object so that the library's second store does nothing — a route patching an object the library owns; marking admitted attempts at a reset — a second memory of what the database already holds, which does not reach a registration; an outcome for each reason a password-reset link does not work — one refusal is all the route may give, so reasons have nowhere to go; signing the player in at once after a reset — against the OWASP advice and one more way of making a session, from a link opened on someone else's computer too; leaving the sessions after a reset — whoever took the password goes on playing after it is changed, and the player has no way to throw them out; the save after a refused load moving the stored saved game state only where the previous save is empty or holds a document of the same version — where it holds a document from before a raising of the version, the refused saved game state is lost, kept nowhere; a place of its own for the refused saved game state — a new table in the database, who reads it, its removal with the account and the limit of D-104, and undoing it is a change of the database's schema the other way.
 
 ### D-436 — What does a command of the operator do with a file in which the server has set up no account database?
 
@@ -3834,7 +3877,11 @@ The browser loads and sends whole saved game states through HTTPS request-respon
 using JSON and the browser's `fetch()` API. It loads its account's saved game state with
 `GET /api/saved-game`, whose success answers either that saved game state with the version of its
 shape and its revision or that the account has none, and replaces it with `PUT /api/saved-game`,
-whose body holds the version of the shape, the revision the browser last saw and the game.
+whose body holds the version of the shape, the revision the browser last saw and the game. The
+body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with
+the value `true`, and the server takes a body of the three fields alone or of the three and
+`afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and
+reads a missing `afterRefusedLoad` as `false`.
 
 - **Scope:** browser-view, account-server
 - **Based on:** HTTP Semantics, request and response model (https://www.rfc-editor.org/rfc/rfc9110.html, read 2026-10-04) · JSON data interchange format (https://www.rfc-editor.org/rfc/rfc8259.html, read 2026-10-04) · Fetch Standard, browser request API (https://fetch.spec.whatwg.org/, read 2026-10-04) · GraphQL September 2025 specification, schema and operations (https://spec.graphql.org/September2025/, read 2026-10-04) · WebSocket Protocol, persistent bidirectional connection (https://www.rfc-editor.org/rfc/rfc6455.html, read 2026-10-04)
@@ -3842,9 +3889,12 @@ whose body holds the version of the shape, the revision the browser last saw and
 - **Verification:** invariants: saved-state-http-exchange. tests: `GET /api/saved-game` answering
   `null` for an account with none and otherwise the saved game state with its version and revision,
   and `PUT /api/saved-game` taking the version, the basis and the game, on the server and in the
-  browser's client, which sends the load with no body and the save with exactly those three fields.
-  An agent compares a change with the part no invariant and no test holds, the public HTTPS
-  endpoint:
+  browser's client, which sends the load with no body, an unmarked save with exactly those three
+  fields and a marked save with them and `afterRefusedLoad: true` in the body; the server taking the
+  three fields alone, or with `afterRefusedLoad`, as a save, a missing or `false` mark moving
+  nothing, and refusing as an invalid request, with nothing stored or moved, a mark that is a text,
+  a number, `null`, an object or a list. An agent compares a change with the part no invariant and
+  no test holds, the public HTTPS endpoint:
   - complies: the browser loads the game and exchanges saved states through an HTTPS address
   - violates: a deployed game sends saved states to an HTTP address visible to the browser
 - **Origin:** none
@@ -3854,14 +3904,17 @@ Request-response exchange covers this without an operation schema or a lasting c
 need for live server messages can be met by reviewing this choice; resolving two browsers'
 conflicting saves still requires a separate game rule whichever transport is used, which D-209
 gives. An account without a saved game state gets a success of its own, so the browser never takes
-a missing route for a missing saved game state.
+a missing route for a missing saved game state. The mark of the first save after a refused load
+stands in the body, the save's only input (D-209), only where it is `true`, so a tab open across the
+deployment that brought the mark, which sends the three fields alone, saves on as unmarked.
 *Rejected:* GraphQL over HTTPS — adds an operation schema without a current need to select
 different pieces of a server-side game model; WebSocket — adds connection recovery and message
 acknowledgements without a current need for the server to push live game events; 404 for an account
 with no saved game state — an unmatched `/api/` request answers with an API error too (D-05), so a
 server without the route would read as no saved game state and the first save of a new game would
 overwrite a real one; `POST` for the save — a replacement of the whole saved game state reads as
-`PUT`.
+`PUT`; for the form of the mark of the first save after a refused load, what was weighed is
+unknown.
 
 ### D-205 — Where are player accounts and saved game states stored?
 
@@ -3905,7 +3958,17 @@ The judgings the browser remembers (D-441) are no part of the saved game state: 
 game state takes none of them along, and the game started anew shows none of those remembered for
 the game discarded.
 
-- **Scope:** simulation, browser-view
+The server keeps as the previous save (D-399) also the saved game state that the load refused,
+whatever the reason of the refusal, a saved game state loaded after a conflict (D-209) included,
+once it accepts the first save after the refusal (D-399); where it refuses that save, as one of a
+lower version than the stored saved game state (D-210), nothing moves and the refused saved game
+state stays the current one.
+The browser marks the first save after every refused load — of another version, of an archetype
+missing from the data or of a shape the game does not admit — whether the load read a saved game
+state the server sent or the unsaved game state kept in the page's memory (D-211), and the server
+knows that save by its mark, not by its version, reading nothing of the game.
+
+- **Scope:** simulation, browser-view, account-server
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: save-version. tests: the saved document the game writes carrying
@@ -3920,7 +3983,19 @@ the game discarded.
   an archetype the data lack or as shape, and for the game before „Zacznij od zera”, gone from the
   storage once the game started anew opens them where they stand under the current version of the
   stored form, that game made at the moment of the clock, and the
-  same triple judged in a game made at another moment showing no mark.
+  same triple judged in a game made at another moment showing no mark; the save the page sends at
+  once after a load refused as another version, as an archetype the data lack or as shape, after a
+  conflict too, and the save of the kept state after a sign-in, carrying the mark, and the save after
+  a load that succeeded carrying none; the saver of a game built after a refused load marking its
+  first save, its retries after a failure, after a save answered with no session before any stored
+  save and after one refused as too large, and the save before a logout, until a save is answered
+  saved, and no save after it; the server moving the stored saved game state into the previous slot
+  at a marked save of the same version and at none unmarked. For the server reading nothing of the
+  game to tell the first save after a refused load, an agent compares a change with the part no
+  invariant and no test holds:
+  - complies: the server telling the first save after a refused load by `afterRefusedLoad` alone,
+    the game passing through as the text it stores
+  - violates: the server telling the first save after a refused load by reading the game
 - **Origin:** none
 
 *Rationale:* loading a saved game state whose shape the game no longer describes gives faults that
@@ -3934,7 +4009,7 @@ identifier of its archetype, not a copy of its skills, and the catalogue of arch
 game data, so a retuning of the catalogue acts backward on a saved state; an archetype missing from
 the game data leaves its character with nothing to act on, and the state is discarded whole. The
 choice is to be looked at again when a release that changes the shape of the save is planned after
-players other than the game's author hold saved game states on the server. The operator counted on 2026-11-13, with a read-only command in the `loop2` container, that the saved games on the server belong to 5 accounts, all the operator's, and to no account of another person.
+players other than the game's author hold saved game states on the server. The operator counted on 2026-11-13, with a read-only command in the `loop2` container, that the saved games on the server belong to 5 accounts, all the operator's, and to no account of another person. A saved game state of the same version that the load refuses, as of an archetype the data lack or as of a shape the game does not admit, is replaced at once by the save of the new game, which moves nothing by its version, so unless the server keeps it the player's progress is lost and only the backups of the database remain; the server cannot tell the first save after a refusal from any other save of the same version (D-07, D-210), so the browser, which knows it, marks it, and a saved game state loaded after a conflict is marked as well, since a tab open across a deployment that tightened the data can refuse it and save a new game over it. The mark stays on every save until one is stored, since a first request that fails and goes again unmarked would replace the refused saved game state with no copy. A saved game state refused as another version because it is newer than the tab is not overwritten at all: the first save of the new game is of a lower version and refused (D-210), so nothing needs keeping.
 *Rejected:* a saved game state without a version number — an older shape can load silently and cause
 faults that cannot be diagnosed; keeping programs from a saved game state of another version in the
 load itself — protects the player's work but requires separate compatibility handling in the load,
@@ -3944,7 +4019,10 @@ first play from zero, judge whether the game and its elements read clearly and o
 programs; the previous save kept only on accounts with the privilege — an account granted the
 privilege later has nothing to pull; a list of skills saved with the character instead of the
 identifier of its archetype — it would freeze the character against the game data exactly when the
-data change, which they did every evening when this was decided.
+data change, which they did every evening when this was decided; the server moving the stored saved
+game state into the previous save at every save of the same version, with no mark — the server does
+not know that a save is the first after a refusal, so it would copy at every save the game makes by
+itself, and the one previous save would be overwritten again and again with the current game.
 
 ### D-207 — When does the game save the game state on the server?
 
@@ -4139,7 +4217,8 @@ the two numbers and reading nothing of the game.
 *Rationale:* the server compares one number and computes nothing of the game (D-07), at the cost of
 knowing the version of the save it takes and of one state of the screen more. The version is
 compared first, so an old tab whose basis is also stale is told to reload instead of loading a saved
-game state its code cannot read. The move happens only at the accepted save of a higher version, the
+game state its code cannot read. Of the saves whose version differs from the stored one, the move
+happens only at the accepted save of a higher version, the
 act that replaces a saved game state its code can no longer read, so the document that the new
 version replaces keeps its programs for the pull of D-401, at the cost of one more write in the
 transaction of the save.
@@ -4258,33 +4337,37 @@ The load of a saved game state admits every game state the game's own functions 
 
 The moment the game was made (D-04) is a moment the game state stores too, which the load takes as a safe integer of milliseconds of any sign without comparing it with any clock, and the load takes the content revision of each program (D-442) as any safe integer from 0, comparing it with nothing, and the function that makes a new game refuses a moment that is no safe integer with a RangeError.
 
-A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death. Lowering the number of uses in the balance data makes the load refuse a saved game state only where more uses are spent than the new number, in the team or in the settlement of a death, so a saved game state with an end-of-run window open after a death stays loadable.
+A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death. Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give.
+
+The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-213 · derives from D-221 · derives from D-248
-- **Verification:** tests: game states the game's own functions make — of manual map runs going on and ended, earning loops through a death, a stop and the next map run, the report of the catch-up, a settled death, an append of programs, a discovery and the largest trip count — loading back from their saved documents as they were; a save time, the moment the game was made and the team's moment of the next return at zero or below zero loading, and stored as given when a death or a first completion is settled; the moment the game was made far ahead loading too, and a program's content revision of 0 and above; the function that stamps a save time, the ones that settle a death, of a manual map run and of an earning loop's map run, the one that settles a first completion and the one that makes a new game refusing a moment that is no safe integer with a RangeError, and the settling of a death or of a first completion returning the very game state, whatever the moment, where there is nothing to settle; a save made after spent uses came back holding only the uses still spent at the save moment and the moment of the next, the uses reckoned from the save moment on the same as from the state saved; a number of uses lowered in the balance data after a save refusing a game with more uses spent than the new number, in the team or in the settlement of a death, and loading one with no more, an end-of-run window open after a first death included, and a settlement holding the uses spent after its death, none below one and none above the number of the data. For the load comparing no moment with a clock and for the game states no test plays, an agent compares a change with the part no test holds:
+- **Verification:** invariants: over-limit-game-state · nature-energy-range. tests: game states the game's own functions make — of manual map runs going on and ended, earning loops through a death, a stop and the next map run, the report of the catch-up, a settled death, an append of programs, a discovery and the largest trip count — loading back from their saved documents as they were; a save time, the moment the game was made and the team's moment of the next return at zero or below zero loading, and stored as given when a death or a first completion is settled; the moment the game was made far ahead loading too, and a program's content revision of 0 and above; the function that stamps a save time, the ones that settle a death, of a manual map run and of an earning loop's map run, the one that settles a first completion and the one that makes a new game refusing a moment that is no safe integer with a RangeError, and the settling of a death or of a first completion returning the very game state, whatever the moment, where there is nothing to settle; a save made after spent uses came back holding only the uses still spent at the save moment and the moment of the next, the uses reckoned from the save moment on the same as from the state saved; a settlement holding the uses spent after its death, none below one; uses of the resurrection spent above the number of the data, in the team and in the settlement of a death, loading as they stand, nothing cut down, and leaving none to spend, in the team's stock and in the cost line of the end of a run; nature energy above its cap loading as it stands; a chest, backpacks, nature energy, a stick's blows, an Otulina and ranks above the limits of the data borne through the steps of play, a chest and a backpack above their limits taking no piece more and no count of free places reckoned below zero, and the screens reading a chest, nature energy, a worn piece and a rank above their limits as full or exhausted, never with a negative number. For the load comparing no moment with a clock and for the game states no test plays, an agent compares a change with the part no invariant and no test holds:
   - complies: a save time far beyond the present loaded as it stands; a new kind of game state a function of the game makes loading back from its saved document
   - violates: a load that compares a moment with the clock; a game state made by the game's own functions in a play that the load refuses
 - **Origin:** none
 
-*Rationale:* a saved game state that the load refuses is discarded whole (D-206), so a game that writes one replaces the player's progress with a new game. The browser's clock dates a save (D-248) and a device clock set before 1970 reads below zero, so a load that refused a moment below zero would discard a save the game itself wrote; a moment far in the future costs its own player alone (D-07), so the load compares no moment with a clock. The moment a function stores is checked where it enters the game state, because a number the load would refuse must never reach a document. The clock passes its reading to the function that settles a death and to the one that settles a first completion at every step, a step with no death or completion included, so a reading there is not looked at. The moment the game was made is the browser's clock read when the page made the game, so it stands where any reading of that clock may stand, and the content revision only rises from 0, so the load asks no more of either. The uses of the resurrection are held as the count spent and not yet returned at the moment of the save, and the settlement of a death holds the uses spent after it, so that the number of uses in the balance data can be tuned, a number expected to change when the first walls are measured, without the player losing a whole save for it: a count of uses left would stand above a lowered number at once, in the team and in the window of the end of a run alike. The load repairs no state, so where more is spent than the new number it refuses, and elsewhere it loads what the save holds.
-*Rejected:* a load that refuses a moment below zero or beyond the present — a device clock set before 1970 reads below zero, and the refusal would discard a save the game itself wrote and start the player anew; a check of the moment against the clock at the load — the load takes no real time (D-247) and a forged moment costs its own player alone (D-07); the team holding the uses left — at every change of the number of uses in the data the game refuses saved games, at a raise all those with a full stock; the settlement of a death holding the uses left and checked against a lowered number — a save with an end-of-run window open after a first death is refused although it holds no more spent than the new number, and the player loses the whole save for an ordinary tuning of a number of the data; the uses left cut to the new number at the load — it repairs a state, which the load of a saved game state never does.
+*Rationale:* a saved game state that the load refuses is discarded whole (D-206), so a game that writes one replaces the player's progress with a new game. The browser's clock dates a save (D-248) and a device clock set before 1970 reads below zero, so a load that refused a moment below zero would discard a save the game itself wrote; a moment far in the future costs its own player alone (D-07), so the load compares no moment with a clock. The moment a function stores is checked where it enters the game state, because a number the load would refuse must never reach a document. The clock passes its reading to the function that settles a death and to the one that settles a first completion at every step, a step with no death or completion included, so a reading there is not looked at. The moment the game was made is the browser's clock read when the page made the game, so it stands where any reading of that clock may stand, and the content revision only rises from 0, so the load asks no more of either. The uses of the resurrection are held as the count spent and not yet returned at the moment of the save, and the settlement of a death holds the uses spent after it, so that the number of uses in the balance data can be tuned, a number expected to change when the first walls are measured, without the player losing a whole save for it: a count of uses left would stand above a lowered number at once, in the team and in the window of the end of a run alike. The load repairs no state, so it loads what the save holds, also more spent than a lowered number, which leaves no use to spend until enough return. A limit of the balance data is kept where a move would pass it, as a full chest takes no more pieces, so a game state above a limit, which a lowered number of the data or a crafted document leaves, is borne by the simulation as full or exhausted and costs its own player alone (D-07), while a check of the load would refuse a whole save for an ordinary tuning of a number.
+*Rejected:* a load that refuses a moment below zero or beyond the present — a device clock set before 1970 reads below zero, and the refusal would discard a save the game itself wrote and start the player anew; a check of the moment against the clock at the load — the load takes no real time (D-247) and a forged moment costs its own player alone (D-07); the team holding the uses left — at every change of the number of uses in the data the game refuses saved games, at a raise all those with a full stock; the settlement of a death holding the uses left and checked against a lowered number — a save with an end-of-run window open after a first death is refused although it holds no more spent than the new number, and the player loses the whole save for an ordinary tuning of a number of the data; the uses left cut to the new number at the load — it repairs a state, which the load of a saved game state never does; the load left as it was, refusing a saved game state with more uses spent than the number of the data, with a refused saved game state only kept as the previous save — a change of the balance still refuses saves; a middle way, in which the load keeps the checks of the limits without which the game would throw or compute a value out of its type, judged check by check — the author of a change has to know how the simulation behaves on a state beyond the limits, every change of the simulation can void that judgement silently, and no test keeps it.
 
 ### D-399 — Which saved game state does the server keep beside the current one?
 
-The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left. The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them, held to the limit of D-104 and removed only with its account, and the server computes nothing of it (D-07). No other act writes it — not a save of the same version as the stored one, a first save, a refused save, the blocking or unblocking of the account, the granting or revoking of the privilege or a load — and the load of the game never reads it, so the game loads the saved game state of D-204 alone.
+The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210), an accepted save marked as the first after a refused load (D-206) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left. The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them, held to the limit of D-104 and removed only with its account, and the server computes nothing of it (D-07). No other act writes it — not an unmarked save of the same version as the stored one, a first save, a save the server refuses, the blocking or unblocking of the account, the granting or revoking of the privilege or a load — and the load of the game never reads it, so the game loads the saved game state of D-204 alone.
+
+An accepted save marked as the first after a refused load moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game.
 
 - **Scope:** account-server, simulation
 - **Based on:** none
 - **Relations:** derives from D-07 · derives from D-205 · derives from D-206
-- **Verification:** invariants: previous-save-slot · player-save-isolation. tests: one previous save kept also for an account without the privilege, a later move by a save of a higher version or by a reset replacing it; the previous save holding the version, the revision and the game as stored, at most 65 536 bytes, removed with its account; blocking, unblocking, granting and revoking the privilege writing nothing into it, and the previous save standing while the privilege is off and there again when it is granted. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: previous-save-slot · player-save-isolation. tests: one previous save kept also for an account without the privilege, a later move by a save of a higher version or by a reset replacing it; the previous save holding the version, the revision and the game as stored, at most 65 536 bytes, removed with its account; blocking, unblocking, granting and revoking the privilege writing nothing into it, and the previous save standing while the privilege is off and there again when it is granted; an accepted save marked as the first after a refused load moving the stored saved game state into the previous save whatever the versions, in the database and through the save route, also in place of a previous save of a higher version than the stored one, while a first marked save, an unmarked save of the same version, a save marked `false` and a marked save the server refuses as blocked, outdated or conflicting move nothing. An agent compares a change with the part no invariant and no test holds:
   - complies: the load of the game reading the saved game state of `GET /api/saved-game` alone; the server copying the stored text into the previous save without reading the game
   - violates: the load of the game reading the previous save or falling back to it; a previous save written by a load; the server parsing the game of the previous save
 - **Origin:** none
 
-*Rationale:* a version of the save that changes makes the game discard the saved game state of its players (D-206), and the programs in it are the work a player writes again; keeping the replaced document where a later act can read its programs costs a table and up to 64 KiB more per player (D-104). The server keeps it for every account, so an account that is granted the privilege later has something to pull, and keeps one, so the cost stays bounded and the server holds no history to explain. The two moves are the acts that replace a player's saved game state with another game, and each is a copy of stored text made by comparing numbers of versions, reading nothing of the game (D-07). Accepted with it: two raisings of the version before the pull, or a reset before it, replace the older previous save and its programs; the programs of saved game states replaced before the server kept previous saves cannot be recovered.
-*Rejected:* the previous save kept only on accounts with the privilege — an account that is granted the privilege later has nothing to pull; the server keeping nothing and the game offering the programs only at the moment it discards a saved game state — one occasion, so the player cannot first play from zero and judge whether the game and its elements read clearly; the previous save in columns of the row of the current saved game state — the reset removes that row and the previous save has to outlive it, and the saved game state stays out of the row every login reads (D-112); a row for each move, a history of previous saves — more to store and to read than one previous save needs; the incoming save stored as the previous save — it contradicts the reset, after which the previous save is the game the player started anew from.
+*Rationale:* a version of the save that changes makes the game discard the saved game state of its players (D-206), and the programs in it are the work a player writes again; keeping the replaced document where a later act can read its programs costs a table and up to 64 KiB more per player (D-104). The server keeps it for every account, so an account that is granted the privilege later has something to pull, and keeps one, so the cost stays bounded and the server holds no history to explain. The three moves are the acts that replace a player's saved game state with another game, and each is a copy of stored text that reads nothing of the game (D-07). The move at a marked save keeps every saved game state the load refused that the new game replaces, by the move the server already makes and with no change of the database, and a previous save from before a raising of the version that it replaces is the same loss as two raisings of the version already bring. Accepted with it: two raisings of the version before the pull, a reset before it, or a marked save before it, replace the older previous save and its programs; two refusals of the load in a row, before anyone restores the saved game state by hand, replace the first refused saved game state, which holds the player's real progress, with the second, a new game that holds almost nothing, which is rare while the load refuses only a badly formed or crafted document (D-213); the programs of saved game states replaced before the server kept previous saves cannot be recovered.
+*Rejected:* the previous save kept only on accounts with the privilege — an account that is granted the privilege later has nothing to pull; the server keeping nothing and the game offering the programs only at the moment it discards a saved game state — one occasion, so the player cannot first play from zero and judge whether the game and its elements read clearly; the previous save in columns of the row of the current saved game state — the reset removes that row and the previous save has to outlive it, and the saved game state stays out of the row every login reads (D-112); a row for each move, a history of previous saves — more to store and to read than one previous save needs; the incoming save stored as the previous save — it contradicts the reset, after which the previous save is the game the player started anew from; the save after a refused load moving the stored saved game state only where the previous save is empty or holds a document of the same version — where it holds a document from before a raising of the version, the refused saved game state is lost, kept nowhere; a place of its own for the refused saved game state — a new table in the database, a wider change of this decision, a choice of who reads it, the operator by hand or the button of D-401, its removal with the account and the limit of D-104, and undoing it is a change of the database's schema the other way.
 
 ### D-400 — What is the previous-save privilege and who gives it?
 
@@ -4319,7 +4402,7 @@ Before that check, the reader translates in a program each kind of action that a
   - violates: the previous save loaded as a game by the load of D-206; the reading of the programs written into `src/browser/sim/saved-game.ts`
 - **Origin:** none
 
-*Rationale:* a program is the player's work, and a raising of the version should cost the player the shape of the game, not the programs; the pull brings them back when the player asks, after playing from zero and judging whether the game reads clearly, which only a button available at any time allows. The reader stands apart from the load so that the load stays whole or nothing (D-206, D-213) and the pull is a second act that reads less: it takes programs, one by one, because a program of an older version may lack what the game has since required, such as a trip plan, or may name an action or an item that the game's data no longer holds, and one refused program must not refuse the rest. A version above the game's current one is unreadable, since its shape is unknown to this code; one from 1 up to the current is read, the current one included, because the reset puts a document of the current version in the previous save. An item is read strictly, as every version wrote it, so a document that does not look like one the game wrote gives a skip and no guess; the `id` and the content revision of an item are neither used nor checked, since the program takes a number of the present game and starts at the content revision 0, as every program made does (D-442). Each program passes the check of the editor, so none appended is one the editor would refuse or the load would discard. The names of the skipped programs come from the document and are shown as text only. A kind of action that a change rewrote into a verb with a target is translated before the check, so the program the player wrote comes back with the action that took its place; the translation reads programs alone, never the game state, and it stands in front of the check of the editor, which it does not bypass. „Zasil — ognisko” named no item, and it fed the stick, the one fuel the game had where a program wrote it, so it is translated with the stick as its target. Accepted with it: the strict reading gains its first exception, a step towards translating old content, and each later change that rewrites a former action adds a row to the translation. The button fetches the previous save again when pressed, so the pull works on what the server holds then. Accepted with it: a second press appends the programs again, as copies; a program the check refuses stays in the previous save and is not appended; two raisings of the version or a reset before the pull replace the previous save and its programs.
+*Rationale:* a program is the player's work, and a raising of the version should cost the player the shape of the game, not the programs; the pull brings them back when the player asks, after playing from zero and judging whether the game reads clearly, which only a button available at any time allows. The reader stands apart from the load so that the load stays whole or nothing (D-206, D-213) and the pull is a second act that reads less: it takes programs, one by one, because a program of an older version may lack what the game has since required, such as a trip plan, or may name an action or an item that the game's data no longer holds, and one refused program must not refuse the rest. A version above the game's current one is unreadable, since its shape is unknown to this code; one from 1 up to the current is read, the current one included, because the reset and a save marked as the first after a refused load (D-399) put a document of the current version in the previous save. An item is read strictly, as every version wrote it, so a document that does not look like one the game wrote gives a skip and no guess; the `id` and the content revision of an item are neither used nor checked, since the program takes a number of the present game and starts at the content revision 0, as every program made does (D-442). Each program passes the check of the editor, so none appended is one the editor would refuse or the load would discard. The names of the skipped programs come from the document and are shown as text only. A kind of action that a change rewrote into a verb with a target is translated before the check, so the program the player wrote comes back with the action that took its place; the translation reads programs alone, never the game state, and it stands in front of the check of the editor, which it does not bypass. „Zasil — ognisko” named no item, and it fed the stick, the one fuel the game had where a program wrote it, so it is translated with the stick as its target. Accepted with it: the strict reading gains its first exception, a step towards translating old content, and each later change that rewrites a former action adds a row to the translation. The button fetches the previous save again when pressed, so the pull works on what the server holds then. Accepted with it: a second press appends the programs again, as copies; a program the check refuses stays in the previous save and is not appended; two raisings of the version, a reset or a save marked as the first after a refused load before the pull replace the previous save and its programs.
 *Rejected:* the button only under the message „Zapis pochodził z innej wersji gry…” — one occasion, at the moment of loading; the programs appended in place of the whole list — the programs written after the start from zero are lost; one program the check refuses stopping the whole pull — one old program blocks the rest; a lenient load of a saved game state of an older version — a migration by another name, which D-213 refuses; the reader inside the saved-game code — it would change the guideline of that kind and D-213 for a function that is no load; reading the whole game state of the older document and picking the programs out of it — it reads what the game is not to read of a document of another version; items read leniently, any other key ignored — the items had one shape up to version 8 and another, with the content revision, from version 9, each version writing its own whole, so items read strictly by their version skip one by one the same way; the reader left with no translation, a program with a former action skipped and named in the sentence beside the button — after an update the player gets almost no program back and writes the rest anew, against what the button is for.
 
 ### D-402 — How does an account with the privilege start the game from zero?
@@ -6693,10 +6776,9 @@ While Otulina lasts, the body gains 0.1 °C in each game minute, wherever the ch
   rank of „Dłuższa otulina” for 80, the campfire and Otulina warming together up to 37.0 °C; with
   „Druga skóra” the Otulina holding 3 blows and warming through any number of minutes, none of which
   passes, and breaking at the third blow of the creature; no map run begun anew holding an Otulina,
-  and the saved game loading back the Otulina „Otul” casts and refusing one of more minutes or blows
-  than the character's skills give; on Las, the percents of the pieces of clothing worn on the head,
-  the torso and the legs adding, and the body cooling by the cooling of its map times 100 less their
-  sum, divided by 100; pieces whose percents add up past the cap of the body's data taking away the
+  and the saved game loading back the Otulina „Otul” casts; on Las, the percents of the pieces of
+  clothing worn on the head, the torso and the legs adding, and the body cooling by the cooling of
+  its map times 100 less their sum, divided by 100; pieces whose percents add up past the cap of the body's data taking away the
   cap and no more; and a piece of clothing carried in the backpack and a shield held in the second
   hand leaving the body cooling as with nothing worn.
 - **Origin:** none
@@ -7102,7 +7184,7 @@ The backpack's cap counts the pieces of all items together, and its height is th
   is other than 15; a new character's carrying capacity of 15; the height raised by the item worn
   on „Plecy” by the pieces its data give — in the backpack's cap, in what a send, the first map run
   of an earning loop and a judging take in, in what a completion brings out, in what a beaten
-  attack leaves, in what the load of a saved game state admits and in the height that the warning
+  attack leaves and in the height that the warning
   of a cut trip plan reads on the page of a map and beside „Restart” — with carrying capacity left
   as it is, and nothing raised by that item while it lies in the backpack. For a gathering and the
   badges of the backpack under the scene with that item worn and for the character skill trees having
@@ -7345,8 +7427,7 @@ An exception to the first strike of the side that attacked is the character with
   setting the lost turns back to two; the record reading the turns in the order the encounter gave
   them, the mage's action before the creature's where it acted first, and a turn the creature loses
   reading its getting up; the saved game loading back a result in which the mage acted first and a
-  turn lost to „Zawierucha”, and refusing the mage first without „Rozbłysk” and a lost turn where
-  the character has no „Zawierucha”. For where a creature's behaviour comes from, an agent compares
+  turn lost to „Zawierucha”. For where a creature's behaviour comes from, an agent compares
   a change with the part no test and no invariant holds:
   - complies: a new creature added to data together with its pairs of condition and action, which
     the engine reads as it reads the wolf's
@@ -8571,8 +8652,8 @@ over as a rule outside the repertoire (D-126).
   and in a judging, the copy keeping the rule and the actions of that skill standing outside its
   repertoire; a bought branch of that skill doing nothing there, neither opening its action nor
   changing a minute, a price, a blow, a reach or the order of the turns, while the character keeps
-  its ranks in the map run and after it; the load of a saved game refusing what only a suppressed
-  skill gives; and an action that a skill the map does not suppress grows too staying unsuppressed,
+  its ranks in the map run and after it; and an action that a skill the map does not suppress
+  grows too staying unsuppressed,
   each beside the same on a map that suppresses nothing.
 - **Origin:** none
 
@@ -9315,9 +9396,11 @@ A condition that takes a number accepts it from a minimum to a maximum, both inc
 
 The condition on the number of pieces of a thing in the backpack that making asks for, „mam co najmniej N sztuk”, holds while the count it reads is at the number or above it, its range and its step standing in its row of the game's data. It is „Mam co najmniej”, from 1 to 50 pieces in steps of 1, with 1 at first.
 
+A number that a stored program already holds is read by the program check as the load of a saved game state reads it (D-213), as any finite number kept as it stands, whether the load reads it or an edit leaves it as it was, an edit leaving a number as it was where the program before the edit holds that number in a condition of the same kind; a number the player writes or changes meets the range and the step above.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-23 · derives from D-175
+- **Relations:** derives from D-18 · derives from D-23 · derives from D-175 · derives from D-213
 - **Verification:** tests: each condition that takes a number holding while the value it reads is
   below the number and not at it, „Mam co najmniej” alone holding while the count it reads is at the
   number or above it; the program check taking each such condition's numbers from its
@@ -9325,11 +9408,14 @@ The condition on the number of pieces of a thing in the backpack that making ask
   finite number, and keeping a temperature as the decimal with tenths, in a rule and in a group's
   condition; the number field of the rule panel taking each condition's range and step; the number
   each condition starts with in the program editor and in the rule a discovery adds; „Zdrowie
-  poniżej” and „Przeciwnik ma poniżej” taking 0 to 100 by 1, from 50 and 10.
+  poniżej” and „Przeciwnik ma poniżej” taking 0 to 100 by 1, from 50 and 10; a saved program with
+  a number beyond its condition's range or off its step loading as it stands, an edit of another
+  rule of a loaded program, on the list and in the copy of a map run, keeping that number, and the
+  same edit refusing the number changed to one beyond the range.
 - **Origin:** none
 
-*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote.
-*Rejected:* the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes.
+*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo
 
 ### D-380 — Which words name each refusal of an action?
 
@@ -9737,8 +9823,8 @@ The chest belongs to a team and has a cap on the total count of pieces, by the s
 - **Based on:** none
 - **Relations:** none
 - **Verification:** invariants: character-team · trip-transfer. tests: the chest held by the team,
-  with a cap on the count of the pieces of all its items together, a chest above it refused at a
-  load and a completion depositing no more than the room the pieces of another item leave; a
+  with a cap on the count of the pieces of all its items together, and a completion depositing no
+  more than the room the pieces of another item leave; a
   character holding no chest of its own.
 - **Origin:** none
 
@@ -12536,7 +12622,7 @@ The window scrolls in itself while its buttons — „Restart” with the warnin
 
 ### D-369 — What does a manual map run keep of itself for the end-of-run window, and how does a load read it?
 
-A manual map run keeps, in the map run of the game state and so in the saved game state, and not in the plain map run that earning loops share, three things for the end-of-run window (D-368): the longest streak, the greatest value its streak held at the end of a game minute; the game minutes it passed by what the character was doing, each game minute counted once, to what the character was doing at its start, as a count for every kind of a closed list — the kinds of the data's ordinary actions, a wait and a fight — so that the counts sum to the game minute; and the items the character entered with, the entries of the backpack the send gave it, in the order of the data's items. The record begins at the start of the map run and again at „Restart”, and the load of a saved game state refuses a record whose longest streak lies below the streak going on or above the game minute, whose counts are not exactly those of the closed list or do not sum to the game minute, or whose items are out of the order of the data's items or add up to more pieces than the character carries.
+A manual map run keeps, in the map run of the game state and so in the saved game state, and not in the plain map run that earning loops share, three things for the end-of-run window (D-368): the longest streak, the greatest value its streak held at the end of a game minute; the game minutes it passed by what the character was doing, each game minute counted once, to what the character was doing at its start, as a count for every kind of a closed list — the kinds of the data's ordinary actions, a wait and a fight — so that the counts sum to the game minute; and the items the character entered with, the entries of the backpack the send gave it, in the order of the data's items. The record begins at the start of the map run and again at „Restart”, and the load of a saved game state refuses a record whose longest streak lies below the streak going on or above the game minute, or whose counts are not exactly those of the closed list or do not sum to the game minute.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -12549,10 +12635,9 @@ A manual map run keeps, in the map run of the game state and so in the saved gam
   kinds of the closed list, the counts summing to the game minute however the span is split; the
   items in the order of the data's items, as the send gave them, an empty list for an empty
   backpack; the record starting from 0 and the send's items at the start and at „Restart”; the load
-  refusing a longest streak below the streak going on or above the game minute, counts off the
-  closed list or not summing to the game minute, and items out of order or above the height of the
-  character's backpack (D-64), the carrying capacity raised by the item worn on „Plecy”, and
-  admitting each edge.
+  refusing a longest streak below the streak going on or above the game minute and counts off the
+  closed list or not summing to the game minute, admitting each edge, and loading as they stand
+  items out of the order of the data's items.
 - **Origin:** none
 
 *Rationale:* the window tells how near the map run came, where its time went and what the character entered with, and all three must come back after a load (D-212), so they stand in the game state, and not in the chronicle, which lives in the memory of the page and is lost at a load (D-339). The game state holds the counters of how many times each rule fired (D-93), which the window reads for „Nie zadziałały ani razu”, so the record adds only the three. The sections of the window and their rows come from the end of the old Loop, the model of this window. Everything the window shows comes back after a load but „Ostatnie minuty”, which come from the chronicle and so show what it holds. They stand in the manual map run alone, since every earning loop would otherwise carry and save them, and the saved game state would grow with the number of earning loops against the limits of D-207 and D-208 for nothing the earning loops use. The longest streak is read at the end of every game minute, the one in which the map run ends included, so a fall of the streak that ends the map run does not lose it. The kinds are those of the simulation and the grouping the window shows is the view's, so a new action needs no wording in the simulation. The load is strict, as D-213 asks, so a record whose counting disagrees with the game minute is refused and not shown. Accepted with it: a wrong counting reaches saved documents until a new version of the save drops them (D-206); a sound document refused where the counting has an exception nobody found, the player starting anew as D-206 gives; the saved game state growing by the record and its version rising once for it, as the version rises once in the change that alters the shape of the game state, which discards a saved game state of the older version, the player's programs in it included (D-206); the version rising again in every later change that adds an ordinary action to the data or removes one, since the kinds of the ordinary actions are the keys of the counts, so each such change alters the shape of the record and discards every saved game state of the older version in full (D-206).
@@ -14240,17 +14325,17 @@ For an item of a pocket kept piece by piece, such as the hatchet, „Załóż �
 
 ### D-459 — What does the condition „Puste — {miejsce}” ask?
 
-The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty. A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it.
+The condition „Puste — {miejsce}” holds when the place it names holds nothing; „Puste — Kieszeń” holds when at least one pocket is empty. A program names a place of the gear only by its kind, never by the number or the position of a pocket, and the targets of the condition are the places some item of the data fits, a place gaining its target when the first item starts to fit it. A place that a stored program already names is read by the program check as the load of a saved game state reads it (D-213), as any place of the gear, also one no item fits, whether the load reads it or an edit leaves it as it was, an edit leaving a place as it was where the program before the edit names that place in a condition „Puste”.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-451 · derives from D-443 · derives from D-456
-- **Verification:** tests: the condition holding when the main hand is empty and failing when it holds a piece, „Kieszeń” holding it with one empty pocket among three; the targets of the condition standing at the places some item fits — with the data of the game, which fit an item to each place of the gear, „Plecy” among them, so all seven are targets of „Puste” in the check of a program and in the pick of the editor, and on data on which no item fits the second hand, the head, the torso, the legs or the back, the main hand and the pocket alone in the check, in the pick of the editor and in that of the rule panel; a program naming a pocket by its number or position refused, and a place no item of the data fits refused and not offered. For the rule that fills the pockets, which no test holds as a whole yet, an agent compares a change with the decision:
-  - complies: the rule „Puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full
-  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty
+- **Relations:** derives from D-451 · derives from D-443 · derives from D-456 · derives from D-213
+- **Verification:** tests: the condition holding when the main hand is empty and failing when it holds a piece, „Kieszeń” holding it with one empty pocket among three; the targets of the condition standing at the places some item fits — with the data of the game, which fit an item to each place of the gear, „Plecy” among them, so all seven are targets of „Puste” in the check of a program and in the pick of the editor, and on data on which no item fits the second hand, the head, the torso, the legs or the back, the main hand and the pocket alone in the check, in the pick of the editor and in that of the rule panel; a program naming a pocket by its number or position refused, and a place no item of the data fits refused in a program the player writes and not offered. For the rule that fills the pockets, which no test holds as a whole yet, and for a stored place no item fits, which today's data, fitting an item to every place, cannot make, an agent compares a change with the decision:
+  - complies: the rule „Puste — Kieszeń” → „Załóż — opatrunek” putting bandages into the pockets one by one until the pockets are full; a saved program naming „Puste — Plecy” loading after the data fit no item to the back, and an edit of another rule of it accepted
+  - violates: the same rule putting a bandage into a pocket that is already full, or stopping with a pocket empty; such a saved program refused at the load, or an edit of another rule of it refused or throwing
 - **Origin:** none
 
-*Rationale:* a rule that puts something on when nothing is in the hand needs exactly this condition, and one condition for every place serves it. A program names a thing of the world by its kind, so the three pockets are one target, and the targets follow the items of the data as those of an action do. Accepted with it: the condition does not say „no club in the hand though a stick is there”, which a later change may add with a second weapon.
+*Rationale:* a rule that puts something on when nothing is in the hand needs exactly this condition, and one condition for every place serves it. A program names a thing of the world by its kind, so the three pockets are one target, and the targets follow the items of the data as those of an action do. A place a stored program names is read as the load reads it, for the reason D-376 gives for a stored number: read against the fittings of later data, it would refuse the save or make every edit of the program throw. Accepted with it: the condition does not say „no club in the hand though a stick is there”, which a later change may add with a second weapon.
 *Rejected:* from the start a condition „Nie ma w miejscu — {rzecz}” — two picks in one condition, with no use of it today.
 
 ### D-460 — How is the gear of a character in an earning loop merged at the end of a map run?

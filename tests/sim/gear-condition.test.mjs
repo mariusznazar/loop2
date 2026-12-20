@@ -13,7 +13,7 @@ import {
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
-import { ProgramCheckError } from "../../dist/browser/sim/programs.js";
+import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { withNoItemFitting, WORN_PLACES } from "./unfitted-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";

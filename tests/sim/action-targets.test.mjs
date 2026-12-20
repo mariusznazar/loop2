@@ -25,7 +25,7 @@ import { actionPrice } from "../../dist/browser/sim/program.js";
 import {
   checkProgram,
   ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { practiced } from "../../dist/browser/sim/skills.js";
 import {
