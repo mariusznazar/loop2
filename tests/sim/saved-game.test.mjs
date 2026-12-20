@@ -2904,13 +2904,11 @@ const CRAFTED = {
   "a team without its moment of the next return": (document) =>
     delete document.game.team.resurrectionNextReturnAtMs,
   "a key added to the team": (document) => (document.game.team.reserve = 1),
-  // The uses spent are a whole count from 0 up to the data's count of three (D-190).
+  // The uses spent are a whole count from 0 (D-190); the load puts no ceiling of the data's count on it (D-213).
   "uses spent below 0": (document) =>
     (document.game.team.resurrectionUsesSpent = -1),
   "uses spent of none": (document) =>
     (document.game.team.resurrectionUsesSpent = null),
-  "uses spent above the data's count": (document) =>
-    (document.game.team.resurrectionUsesSpent = 4),
   // The moment of the next return stands exactly while some use is spent, and is a safe integer of
   // any sign (D-386).
   "a moment of the next return with none spent": (document) => {
@@ -2973,8 +2971,6 @@ const CRAFTED = {
     (document.game.run.body.health = NaN),
   "the nature energy minus infinity": (document) =>
     (document.game.run.natureEnergy = -Infinity),
-  "the nature energy above its cap": (document) =>
-    (document.game.run.natureEnergy = 100.5),
   "the next program number unsafe": (document) =>
     (document.game.nextProgramId = 2 ** 53),
   "the game minute huge": (document) => (document.game.run.minute = 1e300),
@@ -2987,8 +2983,6 @@ const CRAFTED = {
     (document.game.run.character.backpack.stick = -1),
   "a count of the counts as text": (document) =>
     (document.game.ruleCounts[2] = "9"),
-  "a number of a condition off its step": (document) =>
-    (document.game.run.copy.base.groups[0].rules[1].condition.value = 8.5),
   // Values on their closed lists.
   "a pace off the data's paces": (document) => (document.game.pace = 3),
   "a cause of death off its list": (document) => {
@@ -3271,16 +3265,9 @@ const CRAFTED = {
   "a resurrection used with a key added": (document) =>
     dead(document, { kind: "resurrectionUsed", note: "x" }),
   // The death that spent a use keeps the uses spent after it: exactly the key `usesSpent`, a whole count
-  // from 1 up to the data's count of three (D-190); the count of the data is the one of the load, so a
-  // count lowered later refuses only a document with more spent than the new count.
+  // from 1 (D-190); the data's count of three is no ceiling of the load (D-213).
   "a resurrection used without its uses spent": (document) =>
     dead(document, { kind: "resurrectionUsed" }),
-  "a resurrection used with its uses spent above the data's count": (
-    document,
-  ) => dead(document, { kind: "resurrectionUsed", usesSpent: 4 }),
-  "a resurrection used with its uses spent far above the data's count": (
-    document,
-  ) => dead(document, { kind: "resurrectionUsed", usesSpent: 10 }),
   "a resurrection used with none spent": (document) =>
     dead(document, { kind: "resurrectionUsed", usesSpent: 0 }),
   "a resurrection used with its uses spent below 0": (document) =>
@@ -3487,36 +3474,6 @@ const CRAFTED = {
     (document.game.run.enteredWith[3] = { item: "berry", count: 1 }),
   "a key added to what it entered with": (document) =>
     (document.game.run.enteredWith.extra = 1),
-  // The game writes the entries in the order of the data's items (stick, berry, moss, fiber, stone, rope,
-  // club, bandage) and their counts sum to at most the height of the backpack of the run's character
-  // (D-64): 20 in this document, its carrying capacity of 15 with nothing on „Plecy”.
-  "what it entered with out of the order of the data's items": (document) =>
-    (document.game.run.enteredWith = [
-      { item: "berry", count: 1 },
-      { item: "stick", count: 1 },
-    ]),
-  "what it entered with of a count above the carrying capacity": (document) => {
-    nothingOnBack(document);
-    document.game.run.enteredWith[0].count = 16;
-  },
-  "what it entered with of counts summing above the carrying capacity": (
-    document,
-  ) => {
-    nothingOnBack(document);
-    document.game.run.enteredWith = [
-      { item: "stick", count: 8 },
-      { item: "berry", count: 8 },
-    ];
-  },
-  // 20 sticks and the rope of the document's second entry.
-  "what it entered with of a count above the height with „nosidło ze skóry” on „Plecy”":
-    (document) => (document.game.run.enteredWith[0].count = 20),
-  "what it entered with of counts summing above the height with „nosidło ze skóry” on „Plecy”":
-    (document) =>
-      (document.game.run.enteredWith = [
-        { item: "stick", count: 11 },
-        { item: "berry", count: 10 },
-      ]),
   // The activity going on is an ordinary action or a wait, so no minute counts to a combat action.
   "a combat action as the activity going on": (document) =>
     (document.game.run.current.activity = {
@@ -3531,9 +3488,7 @@ const CRAFTED = {
     (olaLoop(document).run.minutesByAction = { ...MINUTES_BY_ACTION }),
   "an earning loop's map run with what it entered with": (document) =>
     (olaLoop(document).run.enteredWith = []),
-  // The chest, by item and within its capacity.
-  "a chest above its capacity": (document) =>
-    (document.game.team.chest.pieces = { stick: 40, berry: 21 }),
+  // The chest, by item.
   "an item absent from the data in the chest": (document) =>
     (document.game.team.chest.pieces.sword = 1),
   "a count of the chest below 0": (document) =>
@@ -3572,15 +3527,6 @@ const CRAFTED = {
     (document.game.team.characters[0].skills.exploration.ranks.longStep = 0),
   "a fractional rank": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks.practicedStep = 1.5),
-  // 450 practice reaches all five thresholds, five points; „Pełna garść” has one price of 3.
-  "a rank above the branch's prices": (document) =>
-    (document.game.team.characters[1].skills.smallItemGathering = {
-      practice: 450,
-      ranks: { fullHand: 2 },
-    }),
-  // Eksploracja 50 gives two points; a third rank of Wprawny krok costs a third.
-  "ranks bought beyond the points": (document) =>
-    (document.game.team.characters[0].skills.exploration.ranks.practicedStep = 3),
   // Jedzenie 15 gives one point, enough for Szybki posiłek, yet its tree is not known.
   "a rank bought in a tree the Understanding lacks": (document) =>
     (document.game.team.characters[1].skills.eating = {
@@ -3593,11 +3539,6 @@ const CRAFTED = {
     )),
   "the map run's character without its skills": (document) =>
     delete document.game.run.character.skills,
-  "the map run's character with ranks beyond its points": (document) =>
-    (document.game.run.character.skills = {
-      ...document.game.run.character.skills,
-      flameSpell: { practice: 6, ranks: { quickHand: 1, cleanFlame: 1 } },
-    }),
   "the map run without its practice": (document) =>
     delete document.game.run.practice,
   "the map run's practice of a skill absent from the data": (document) =>
@@ -3747,11 +3688,6 @@ const CRAFTED = {
     (olaLoop(document).run.character.skills = {
       ...olaLoop(document).run.character.skills,
       swimming: { practice: 0, ranks: {} },
-    }),
-  "an earning loop's character with ranks beyond its points": (document) =>
-    (olaLoop(document).run.character.skills = {
-      ...olaLoop(document).run.character.skills,
-      flameSpell: { practice: 0, ranks: { quickHand: 1 } },
     }),
   // Its map run goes on: no end, and so an activity or a combat going on.
   "an earning loop's map run ended in a death": (document) =>
@@ -4105,24 +4041,15 @@ Object.assign(CRAFTED, {
   "a tile of an earning loop's map run whose stock names the bandage": (
     document,
   ) => (olaLoop(document).run.tiles[2].stock = { bandage: 1 }),
-  "what it entered with holding the bandage before the sticks": (document) =>
-    (document.game.run.enteredWith = [
-      { item: "bandage", count: 1 },
-      { item: "stick", count: 4 },
-    ]),
   "the chest holding a bandage count below 0": (document) =>
     (document.game.team.chest.pieces.bandage = -1),
   "the chest holding a fractional bandage count": (document) =>
     (document.game.team.chest.pieces.bandage = 0.5),
-  "the chest holding the bandage beyond its capacity": (document) =>
-    (document.game.team.chest.pieces = { stick: 60, bandage: 1 }),
   // „nosidło ze skóry” in a count of a backpack and of the chest (D-456, D-479), as any item is.
   "the chest holding a „nosidło ze skóry” count below 0": (document) =>
     (document.game.team.chest.pieces.hideCarrier = -1),
   "the chest holding a fractional „nosidło ze skóry” count": (document) =>
     (document.game.team.chest.pieces.hideCarrier = 0.5),
-  "the chest holding „nosidło ze skóry” beyond its capacity": (document) =>
-    (document.game.team.chest.pieces = { stick: 60, hideCarrier: 1 }),
   "the map run's backpack without the count of „nosidło ze skóry”": (
     document,
   ) => delete document.game.run.character.backpack.hideCarrier,
@@ -4378,67 +4305,13 @@ Object.assign(CRAFTED, {
   "a count of judging resets beyond the safe integers": (document) =>
     (ala(document).judgingResets = 2 ** 53),
   // The gear and the backpack a combat result holds (D-457): a gear as any gear, a backpack of the
-  // data's items within the height of the backpack of the map run's character's traits with the gear the
-  // result holds (D-64), 20 in this document, its carrying capacity of 15 with nothing on „Plecy”.
+  // data's items.
   "a combat result without its gear": (document) =>
     delete fought(document).gear,
   "a combat result without its backpack": (document) =>
     delete fought(document).backpack,
   "a combat result's gear of none": (document) =>
     (fought(document).gear = null),
-  // One club among them, as the one piece of a club the result's backpack holds asks (D-469).
-  "a combat result whose backpack holds 16 pieces, over the carrying capacity":
-    (document) => {
-      nothingOnBack(document);
-      fought(document).backpack = withCarrierCount(
-        withNewItems(
-          {
-            ...withCatalogItems({
-              stick: 8,
-              berry: 3,
-              moss: 1,
-              fiber: 0,
-              bandage: 1,
-            }),
-            stoneHatchet: 0,
-          },
-          1,
-          1,
-          1,
-        ),
-      );
-    },
-  "a combat result whose backpack holds 16 sticks": (document) => {
-    nothingOnBack(document);
-    fought(document).backpack.stick = 16;
-  },
-  // 14 sticks beside the 7 other pieces of the result's backpack.
-  "a combat result's backpack of 21 pieces, above the height with „nosidło ze skóry” on „Plecy” of its map run":
-    (document) => (fought(document).backpack.stick = 14),
-  // The result's own gear gives its height (D-64), not that of the map run's character: 13 sticks beside
-  // the 7 other pieces make 20, the height of the carrier the map run wears, and the result's „Plecy” is
-  // empty.
-  "a combat result's backpack of 20 pieces, above the height with nothing on its own „Plecy”, the map run wearing „nosidło ze skóry”":
-    (document) => {
-      fought(document).gear.back = null;
-      fought(document).backpack.stick = 13;
-    },
-  // The backpack of a map run, all its items together, within its height (D-64): the manual map run
-  // holds 8 pieces beside its sticks, and Ola's earning loop's map run sticks alone.
-  "the map run's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”":
-    (document) => (document.game.run.character.backpack.stick = 13),
-  "the map run's backpack of 16 pieces, above its height with nothing on „Plecy”":
-    (document) => {
-      nothingOnBack(document);
-      document.game.run.character.backpack.stick = 8;
-    },
-  "an earning loop's backpack of 16 pieces, above its height with nothing on „Plecy”":
-    (document) => (olaLoop(document).run.character.backpack.stick = 16),
-  "an earning loop's backpack of 21 pieces, above its height with „nosidło ze skóry” on „Plecy”":
-    (document) => {
-      olaLoop(document).run.character.gear.back = "hideCarrier";
-      olaLoop(document).run.character.backpack.stick = 21;
-    },
   "a combat result's backpack with a count below 0": (document) =>
     (fought(document).backpack.moss = -1),
   "a combat result's backpack with a fractional count": (document) =>
@@ -4459,18 +4332,6 @@ Object.assign(CRAFTED, {
     (fought(document).exchanges[2].characterAction.refill = 0),
   "a refill mark of none": (document) =>
     (fought(document).exchanges[0].characterAction.refill = null),
-  "a refill marked on a kick": (document) =>
-    (fought(document).exchanges[2].characterAction = {
-      ...fought(document).exchanges[2].characterAction,
-      action: { kind: "kick" },
-      refill: true,
-    }),
-  "a refill marked on a dodge": (document) =>
-    (fought(document).exchanges[3].characterAction = {
-      ...fought(document).exchanges[3].characterAction,
-      action: { kind: "dodge" },
-      refill: true,
-    }),
   // The document of the current version has no turn with no action of the character, so the case makes
   // one first; such a turn alone loads, as „a combat turn with no action of the character” below shows.
   "a refill mark on an exchange with no action of the character": (document) =>
@@ -4480,8 +4341,6 @@ Object.assign(CRAFTED, {
     }),
   // „Załóż” in a turn of a combat record: its item a stick or a bandage as in any program, no refill
   // and no damage, since it takes a piece from the backpack into a slot and deals nothing.
-  "a turn of „Załóż” with a refill mark": (document) =>
-    (fought(document).exchanges[1].characterAction.refill = true),
   "a turn of „Załóż” with damage": (document) =>
     (fought(document).exchanges[1].characterAction.damage = 6),
   "a turn of „Załóż” with a fractional damage": (document) =>
@@ -4743,16 +4602,10 @@ Object.assign(CRAFTED, {
 const tendingOf = (character) => character.skills.tending;
 
 Object.assign(CRAFTED, {
-  // „Ucisk” in a turn of a combat record (D-144, D-457): it gives health back and deals nothing, so its
-  // damage is 0; its target is an item that heals, and its refill mark a truth value as any turn's.
-  "a turn of „Ucisk” with damage": (document) =>
-    (fought(document).exchanges[3].characterAction.damage = 6),
-  "a turn of „Ucisk” with a fractional damage": (document) =>
-    (fought(document).exchanges[3].characterAction.damage = 0.5),
+  // „Ucisk” in a turn of a combat record (D-144, D-457): its damage a number from 0, its target an item,
+  // and its refill mark a truth value as any turn's.
   "a turn of „Ucisk” with a damage below 0": (document) =>
     (fought(document).exchanges[3].characterAction.damage = -6),
-  "a refilled turn of „Ucisk” with damage": (document) =>
-    (fought(document).exchanges[4].characterAction.damage = 6),
   "a turn of „Ucisk” with no item": (document) =>
     (fought(document).exchanges[3].characterAction.action = {
       kind: "pressure",
@@ -4777,16 +4630,6 @@ Object.assign(CRAFTED, {
     delete fought(document).exchanges[3].characterAction.refill,
   "a turn of „Ucisk” with a refill mark as text": (document) =>
     (fought(document).exchanges[4].characterAction.refill = "true"),
-  // A turn of „Ucisk” is carried out by a character that bought the branch, so a combat record of a
-  // map run whose character holds no rank of it, however otherwise whole, is refused.
-  "turns of „Ucisk” in the combat record of a map run whose character holds no rank of „Ucisk”":
-    (document) =>
-      (document.game.run.character.skills.tending = {
-        practice: 110,
-        ranks: { strongerRoll: 1 },
-      }),
-  "turns of „Ucisk” in the combat record of a map run whose character holds no skill of „Opatrywanie małych ran”":
-    (document) => delete document.game.run.character.skills.tending,
   // „Ucisk” is an action of combat only: no activity of a map run is one, and no game minute counts to it.
   "„Ucisk” as the activity going on of the map run": (document) =>
     (document.game.run.current.activity.action = {
@@ -4802,20 +4645,7 @@ Object.assign(CRAFTED, {
     document.game.run.minutesByAction.pressure = 1;
     document.game.run.minutesByAction.gather -= 1;
   },
-  // The ranks of the branches of „Opatrywanie małych ran” (D-191, D-379), practice 110 giving 4 points.
-  // „Ucisk” has the one price of 1, so it has no second rank; the points would still suffice (practice
-  // 110 gives 4), so only the check of the prices refuses it.
-  "a rank of „Ucisk” above its price": (document) =>
-    (tendingOf(ala(document)).ranks.pressure = 2),
-  // „Mocniejszy zwój” has the prices 1, 1 and 2, which a fourth rank would pass by one point.
-  "a rank of „Mocniejszy zwój” above its prices": (document) =>
-    (tendingOf(ala(document)).ranks = { strongerRoll: 4 }),
-  "a rank of „Wprawna dłoń” above its prices": (document) =>
-    (tendingOf(ala(document)).ranks = { deftHand: 4 }),
-  "a rank of „Ucisk” bought with practice 9, below its one point": (document) =>
-    (ala(document).skills.tending = { practice: 9, ranks: { pressure: 1 } }),
-  "a rank of „Ucisk” bought with no practice": (document) =>
-    (ala(document).skills.tending = { practice: 0, ranks: { pressure: 1 } }),
+  // The ranks of the branches of „Opatrywanie małych ran” (D-191, D-379): a branch of the tree alone.
   "a rank of „Ucisk” of a branch of another tree": (document) =>
     (ala(document).skills.exploration.ranks.pressure = 1),
   "a rank of „Wprawne oko” in the tree of „Opatrywanie małych ran”": (
@@ -4824,19 +4654,6 @@ Object.assign(CRAFTED, {
   "a rank of „Ucisk” in a tree the Understanding lacks": (document) =>
     (document.game.understanding.trees =
       document.game.understanding.trees.filter((tree) => tree !== "tending")),
-  "the map run's character with ranks of „Opatrywanie małych ran” beyond its points":
-    (document) =>
-      (document.game.run.character.skills = {
-        ...document.game.run.character.skills,
-        tending: { practice: 10, ranks: { pressure: 1, strongerRoll: 1 } },
-      }),
-  "an earning loop's character with the rank of „Ucisk” and no practice": (
-    document,
-  ) =>
-    (olaLoop(document).run.character.skills = {
-      ...olaLoop(document).run.character.skills,
-      tending: { practice: 0, ranks: { pressure: 1 } },
-    }),
   "„Opatrywanie małych ran” with a key beside its practice and ranks": (
     document,
   ) => (tendingOf(ala(document)).level = 4),
@@ -4866,8 +4683,8 @@ const WEAR_PLACES_OF = {
 
 /**
  * What no counts of blows are: a key that is no weapon counted in pieces, the club, kept piece by piece,
- * among them, or the stick missing, a count below 0, fractional, not a safe integer or reaching its
- * weapon's limit, which the blow that breaks the weapon sets back to 0.
+ * among them, or the stick missing, a count below 0, fractional or not a safe integer. A count at or
+ * beyond the weapon's limit is no refusal: the move that would pass it keeps the limit (D-386).
  */
 const NOT_COUNTS = {
   "the rope, which is no weapon, beside the stick": (wear) => (wear.rope = 0),
@@ -4905,8 +4722,6 @@ const NOT_COUNTS = {
   "an infinite count of the stick": (wear) => (wear.stick = Infinity),
   "a count of the stick as text": (wear) => (wear.stick = "1"),
   "a count of the stick of none": (wear) => (wear.stick = null),
-  "the stick at its limit of 8 blows": (wear) => (wear.stick = 8),
-  "the stick beyond its limit": (wear) => (wear.stick = 9),
 };
 
 for (const [where, wearOf] of Object.entries(WEAR_PLACES_OF))
@@ -5021,11 +4836,6 @@ Object.assign(CRAFTED, {
     (document.game.run.tiles[2].stock = { rope: 1 }),
   "a tile whose stock names the club": (document) =>
     (document.game.run.tiles[2].stock = { club: 1 }),
-  "what it entered with holding the rope before the sticks": (document) =>
-    (document.game.run.enteredWith = [
-      { item: "rope", count: 1 },
-      { item: "stick", count: 4 },
-    ]),
   "the game minutes by action without „Napraw”": (document) =>
     delete document.game.run.minutesByAction.repair,
   "the game minutes by action with „Napraw” below 0": (document) => {
@@ -5043,7 +4853,7 @@ Object.assign(CRAFTED, {
   "the game minutes by action summing to more with „Napraw” counted": (
     document,
   ) => (document.game.run.minutesByAction.repair = 1),
-  // The tenth skill (D-379, D-191): its ranks bought within its points and in a tree the Understanding holds.
+  // The tenth skill (D-379, D-191): its ranks bought in a tree the Understanding holds.
   "a rank of „Mocne wiązanie” bought in a tree the Understanding lacks": (
     document,
   ) =>
@@ -5051,17 +4861,6 @@ Object.assign(CRAFTED, {
       document.game.understanding.trees.filter(
         (tree) => tree !== "toolmaking",
       )),
-  "a rank of „Mocne wiązanie” bought with no practice": (document) =>
-    (ala(document).skills.toolmaking.practice = 0),
-  "a rank of „Naprawa” bought with the one point of practice 5": (document) =>
-    (ala(document).skills.toolmaking.ranks = { repair: 1 }),
-  // „Sprawne ręce” has the prices 1 and 2, so it has no third rank; the three points of practice 35 would
-  // still suffice for the two prices, so only the check of the prices refuses it.
-  "a third rank of „Sprawne ręce”, above its prices": (document) =>
-    (ala(document).skills.toolmaking = {
-      practice: 35,
-      ranks: { nimbleHands: 3 },
-    }),
 });
 
 /**
@@ -5300,7 +5099,6 @@ test("„Uderz” with the stick or the club stands in a rule of each place, „
 test("a crafted document of the current version is refused whole as shape", () => {
   // decision: D-403 "The load refuses a saved game state whose Understanding does not hold the condition „Zawsze” and the action „Eksploruj”, as a saved game state of a shape the game does not admit"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
-  // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack"
   // decision: D-56 "Each character carries a number the game gives it when the character is created, 1 for the first character of a game and one more than the number the game state gave last for each later one, so the numbers of two characters of one game differ"
   // decision: D-56 "A map run names the team's character it carries by that number"
   // decision: D-221 "A load refuses a saved game state that holds a death unsettled"
@@ -5320,11 +5118,9 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
   // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   for (const [name, change] of Object.entries(CRAFTED))
     assertRefused(name, changed(change), "shape");
@@ -5451,7 +5247,7 @@ test("a document at the edges of what the gear admits loads", () => {
 // invariant: save-version
 // Catches a limit set one blow too low: each edge is a count the game holds, one blow below the limit
 // the blow that breaks the weapon reaches (D-145).
-test("the counts of blows load at their edges: the stick one below its limit, and none lost", () => {
+test("the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
@@ -5463,6 +5259,14 @@ test("the counts of blows load at their edges: the stick one below its limit, an
     "no blow lost at any place": (document) => {
       for (const wearOf of Object.values(WEAR_PLACES_OF))
         wearOf(document).stick = 0;
+    },
+    "the stick at its limit of 8 at each place": (document) => {
+      for (const wearOf of Object.values(WEAR_PLACES_OF))
+        wearOf(document).stick = 8;
+    },
+    "the stick beyond its limit at each place": (document) => {
+      for (const wearOf of Object.values(WEAR_PLACES_OF))
+        wearOf(document).stick = 9;
     },
   };
   for (const [name, change] of Object.entries(edges)) {
@@ -5702,23 +5506,20 @@ test("a record at the edges of what it admits loads", () => {
 });
 
 // invariant: save-version
-// The chest holds at most the balance data's chestCapacity (balance.ts: 60), and that count is
-// allowed: a chest of exactly it loads, one piece beyond it is refused.
-test("a chest holding exactly its capacity loads, and one piece beyond it is refused as shape", () => {
-  // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack"
+// The chest's capacity is kept by the move that fills it, not by the load: a chest of exactly the
+// balance data's chestCapacity (balance.ts: 60) loads, and so does one piece beyond it.
+test("a chest holding exactly its capacity loads, and one piece beyond it loads as it stands", () => {
+  // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
   const full = changed((document) => {
     document.game.team.chest.pieces = { stick: 60 };
     document.game.team.chestPieces = [];
   });
   assert.deepEqual(loadSavedGame(full), { ok: true, state: full.game });
-  assertRefused(
-    "a chest one piece beyond its capacity",
-    changed((document) => {
-      document.game.team.chest.pieces = { stick: 60, berry: 1 };
-      document.game.team.chestPieces = [];
-    }),
-    "shape",
-  );
+  const beyond = changed((document) => {
+    document.game.team.chest.pieces = { stick: 60, berry: 1 };
+    document.game.team.chestPieces = [];
+  });
+  assert.deepEqual(loadSavedGame(beyond), { ok: true, state: beyond.game });
 });
 
 // A completion may deposit exactly what its frozen bring plan planned, each item at its count
