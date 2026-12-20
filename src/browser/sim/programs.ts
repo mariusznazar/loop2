@@ -41,7 +41,7 @@ function shown(value: unknown): string {
 }
 
 /** The resources a program may name: the run's map's, or without a run those of any map. */
-function allowedResources(run: MapRun | null): ReadonlySet<string> {
+export function allowedResources(run: MapRun | null): ReadonlySet<string> {
   const maps: MapDef[] = run ? [MAPS[run.mapId]] : Object.values(MAPS);
   return new Set(
     maps.flatMap((map) => map.resources.map((resource) => resource.id)),
@@ -268,7 +268,10 @@ export function checkJoinedCondition(
   return checkTopCondition(value, allowedResources(run));
 }
 
-function checkAction(value: unknown, allowed: ReadonlySet<string>): Action {
+export function checkAction(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): Action {
   if (!isObject(value))
     throw new ProgramCheckError("program: a rule has no action");
   switch (value.kind) {

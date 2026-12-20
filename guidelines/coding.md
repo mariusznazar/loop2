@@ -325,6 +325,23 @@ z nim. Wymaganie gry, które kod wykonuje, stoi w fundamencie, a komentarz najwy
 podaje jego numer obok powodu. Reguła obejmuje cały kod, także testy i skrypty.
 Przegląd każdej zmiany porównuje z nią komentarze, które zmiana wnosi.
 
+### Checking a document from outside
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Czytnik poprzednich programów sprawdza klucze, listy i własne wartości dokumentu funkcjami z `src/browser/sim/document-checks.ts` i sam odpowiada na ich wynik pominięciem pozycji.
+- **Bad:** Plik czyta dokument spoza programu — zapis gry, poprzednie programy, odpowiedź serwera — własną kopią funkcji sprawdzającej klucze, typ obiektu, własne wartości albo luki w liście.
+
+Kod, który czyta dokument spoza programu, sprawdza go wspólnymi funkcjami
+sprawdzającymi z `src/browser/sim/document-checks.ts`, a nie kopią własną:
+`isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość
+albo `undefined`, nigdy nie rzucają, a własne klucze czytają przez
+`Reflect.ownKeys`, więc klucz dziedziczony się nie liczy, a własny `__proto__`
+tak. Odpowiedź na porażkę zostaje po stronie wywołującego: `saved-game.ts`
+odmawia, `previous-programs.ts` pomija pozycję. Brakującą funkcję dopisz do tego
+pliku z przypadkiem w `tests/sim/document-checks.test.mjs`, zamiast pisać ją
+w czytniku.
+
 ### Reformatting commits
 
 - **Decision:** none

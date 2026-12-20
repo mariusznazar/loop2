@@ -64,6 +64,7 @@ The part computes the game: the game state, the map run, the character's program
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/previous-programs.ts
+  src/browser/sim/document-checks.ts
 
 ## account-server
 

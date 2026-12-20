@@ -22,10 +22,21 @@ import {
 import { GEAR_SLOTS } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
 import { actsFirst, isCombatSpell } from "./combat-spells.js";
+import {
+  hasExactKeys,
+  isPlainObject,
+  listWithoutHoles,
+  ownData,
+} from "./document-checks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import { combatDamage, combatItem, healsInCombat } from "./program.js";
-import { checkProgram, ProgramCheckError } from "./programs.js";
+import {
+  allowedResources,
+  checkAction,
+  checkProgram,
+  ProgramCheckError,
+} from "./programs.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";
@@ -148,18 +159,15 @@ function refuse(): never {
 
 /** An object made by an object literal or JSON.parse: neither a list nor of another prototype. */
 function plainObject(value: unknown): object {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    refuse();
-  const prototype: unknown = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null) refuse();
+  if (!isPlainObject(value)) refuse();
   return value;
 }
 
 /** The value of an own data key; an inherited key, an accessor or no key is not admitted. */
 function own(object: object, key: string): unknown {
-  const descriptor = Object.getOwnPropertyDescriptor(object, key);
-  if (!descriptor || !("value" in descriptor)) refuse();
-  return descriptor.value as unknown;
+  const read = ownData(object, key);
+  if (!read) refuse();
+  return read.value;
 }
 
 /** The values of a plain object whose own keys are exactly `keys`, `__proto__` included. */
@@ -168,9 +176,7 @@ function fields<K extends string>(
   keys: readonly K[],
 ): Record<K, unknown> {
   const object = plainObject(value);
-  const names = Reflect.ownKeys(object);
-  if (names.length !== keys.length || !keys.every((key) => names.includes(key)))
-    refuse();
+  if (!hasExactKeys(object, keys)) refuse();
   const read = {} as Record<K, unknown>;
   for (const key of keys) read[key] = own(object, key);
   return read;
@@ -178,13 +184,9 @@ function fields<K extends string>(
 
 /** The items of a list with no hole and no key besides its indexes and its length. */
 function list(value: unknown): unknown[] {
-  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype)
-    refuse();
-  const items: readonly unknown[] = value;
-  if (Reflect.ownKeys(items).length !== items.length + 1) refuse();
-  return Array.from({ length: items.length }, (_, index) =>
-    own(items, String(index)),
-  );
+  const items = listWithoutHoles(value);
+  if (!items) refuse();
+  return items;
 }
 
 /** The own keys of a plain object with their values, each key a text. */
@@ -301,23 +303,22 @@ function program(value: unknown): Program {
   }
 }
 
-/** An action of the closed list, read by the program check as an action of a program rule. */
+/** The resources of the program check without a map run: those of any map, as `checkProgram(value, null)`. */
+const RESOURCES_OF_ANY_MAP = allowedResources(null);
+
+/**
+ * An action of the closed list, read by the program check as an action of a program rule; `matches`
+ * refuses the key the check would drop.
+ */
 function action(value: unknown): Action {
-  const always = { kind: "always" };
-  const [group] = program({
-    groups: [
-      {
-        id: 1,
-        name: "",
-        condition: always,
-        rules: [{ id: 1, condition: always, action: value }],
-      },
-    ],
-    nextGroupId: 2,
-    nextRuleId: 2,
-    tripPlan: { take: [], bring: [] },
-  }).groups;
-  return group.rules[0].action;
+  try {
+    const checked = checkAction(value, RESOURCES_OF_ANY_MAP);
+    matches(value, checked);
+    return checked;
+  } catch (error) {
+    if (error instanceof ProgramCheckError) refuse();
+    throw error;
+  }
 }
 
 /** A trip list: items of the data, each at most once, each count a safe integer from 1 up (D-181). */
@@ -1678,8 +1679,8 @@ function characterKey(
 
 /**
  * The earning loop of `characterId`: its program by the program check, and a `MapRun` of that
- * character that stands on a map it has completed (D-241, D-490), since no earning loop's map run
- * adds to those. All its map runs stand on one map, so the practice it gathered holds none in a
+ * character that goes on, as the loop's map run does (D-241), and stands on a map it has completed
+ * (D-490), since no earning loop's map run adds to those. All its map runs stand on one map, so the practice it gathered holds none in a
  * skill that map suppresses (D-120).
  */
 function earningLoop(
@@ -2033,10 +2034,10 @@ function savedDocument(value: unknown): Record<"version" | "game", unknown> {
 
 /**
  * The game state of a saved document, the `save` the server hands back with its revision or a
- * document kept in page memory, or the reason it gives none: a value with no whole `version` is
- * `shape`, another version than the current one is `version`, a readable team naming an archetype
- * the data lacks is `archetype`, and anything else the types, closed lists and data do not admit is
- * `shape` (D-213). A map run that goes on comes back paused, and one that ended as it ended; no
+ * document kept in page memory, or the reason it gives none, checked in this order: a value with no
+ * whole `version` is `shape`, another version than the current one is `version`, a readable team
+ * naming an archetype the data lacks is `archetype`, and anything else the types, closed lists and
+ * data do not admit is `shape` (D-213). A map run that goes on comes back paused, and one that ended as it ended; no
  * real time enters the load. No value a document can hold makes it throw, while an error of this
  * code is no refusal and leaves as the error it is. It changes nothing passed to it and shares
  * nothing with it.

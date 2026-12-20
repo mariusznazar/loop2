@@ -1,5 +1,11 @@
 import type { ItemAction } from "./action-targets.js";
 import { FORMER_ACTION_ITEMS } from "./data/items.js";
+import {
+  hasExactKeys,
+  isPlainObject,
+  listWithoutHoles,
+  ownData,
+} from "./document-checks.js";
 import { checkProgram, ProgramCheckError } from "./programs.js";
 import { SAVED_GAME_VERSION } from "./saved-game.js";
 import type { Program } from "./types.js";
@@ -19,43 +25,6 @@ export type PreviousPrograms =
   { ok: false } | { ok: true; items: PreviousItem[] };
 
 const UNREADABLE: PreviousPrograms = { ok: false };
-
-function isPlainObject(value: unknown): value is object {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    return false;
-  const prototype: unknown = Object.getPrototypeOf(value);
-  return prototype === Object.prototype || prototype === null;
-}
-
-/** The value of an own data key; an inherited key, an accessor or no key gives undefined. */
-function ownData(object: object, key: string): { value: unknown } | undefined {
-  const descriptor = Object.getOwnPropertyDescriptor(object, key);
-  return descriptor && "value" in descriptor
-    ? { value: descriptor.value as unknown }
-    : undefined;
-}
-
-/** Whether the object's own keys are exactly `keys`, no key besides them and none missing. */
-function hasExactKeys(object: object, keys: readonly string[]): boolean {
-  const names = Reflect.ownKeys(object);
-  return (
-    names.length === keys.length && keys.every((key) => names.includes(key))
-  );
-}
-
-/** A list with no hole and no key besides its indexes and its length; undefined for any other value. */
-function listWithoutHoles(value: unknown): unknown[] | undefined {
-  if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype)
-    return undefined;
-  if (Reflect.ownKeys(value).length !== value.length + 1) return undefined;
-  const items: unknown[] = [];
-  for (let index = 0; index < value.length; index += 1) {
-    const slot = ownData(value, String(index));
-    if (!slot) return undefined;
-    items.push(slot.value);
-  }
-  return items;
-}
 
 /** A version the document may carry: a safe integer from 1 up to the current version, itself included. */
 function readableVersion(value: unknown): value is number {
