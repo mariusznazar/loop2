@@ -45,10 +45,7 @@ The part computes the game: the game state, the map run, the character's program
   tests/invariants/test_simulation_isolation.py
   tests/invariants/test_simulation_inputs.py
   tests/invariants/test_content_identifiers.py
-  tests/invariants/test_program_rule_pick.py
   tests/invariants/test_restart_seed.py
-  tests/invariants/test_program_closed_lists.py
-  tests/invariants/test_program_world_reference.py
   tests/invariants/test_character_team.py
   tests/invariants/test_minute_span_split.py
   tests/invariants/test_streak_program_change.py

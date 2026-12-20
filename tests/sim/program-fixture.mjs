@@ -32,3 +32,22 @@ export function programRules(program) {
 export function ruleActivity(action) {
   return { kind: "rule", ruleId: 1, action };
 }
+
+/**
+ * The program a game state edits and carries out (D-164): the copy of the map run during a map
+ * run, else the program of the list the team goes with (the one last entered with while it is on
+ * the list, else the first).
+ */
+export function heldProgram(state) {
+  if (state.run) return state.run.copy.program;
+  const saved =
+    state.programs.find((entry) => entry.id === state.lastEnteredProgram) ??
+    state.programs[0];
+  return saved.program;
+}
+
+/** Every program a game state holds: the programs of the list and, during a map run, the copy. */
+export function heldPrograms(state) {
+  const programs = state.programs.map((entry) => entry.program);
+  return state.run ? [...programs, state.run.copy.program] : programs;
+}
