@@ -65,9 +65,6 @@ async function mount({ window, root }, tiles, width = COMPUTER) {
 const tilesOf = (root) => [...root.querySelectorAll(".thing-tile")];
 const framed = (root) =>
   tilesOf(root).map((node) => node.getAttribute("aria-expanded"));
-/** The names the tile buttons show, in order. */
-const namesOf = (root) =>
-  tilesOf(root).map((node) => node.querySelector(".thing-name").textContent);
 /** The names the cards drawn on the page show: one beside the grid or one in the sheet. */
 const cardNames = (document) =>
   [...document.querySelectorAll(".item-details-name")].map(
