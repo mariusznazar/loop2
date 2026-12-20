@@ -60,8 +60,9 @@ const paths = {
   browserFailure: "/api/browser-failure",
 };
 
-// The body limit of the nine small routes and of the save route, and the most
-// the server stores of one player's game, all in bytes (D-104).
+// The body limit of the thirteen small routes (the nine POST routes here and
+// the four of the owner panel in owner-routes.ts) and of the save route, and the
+// most the server stores of one player's game, all in bytes (D-104).
 export const accountBodyLimit = 16 * 1024;
 const savedGameLimit = 64 * 1024;
 
