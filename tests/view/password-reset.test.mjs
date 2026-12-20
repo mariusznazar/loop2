@@ -1,7 +1,7 @@
 // The reset link in the page's address and the meaning of the server's answer to setting a
 // password (D-224, D-225). The pure reading
 // of the fragment and the sorting of each answer; the screen and the page are proved in
-// account-screen.test.mjs on jsdom (D-264, D-88).
+// page-emailed-links.test.mjs on jsdom (D-264, D-88).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

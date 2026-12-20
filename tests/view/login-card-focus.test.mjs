@@ -1,6 +1,6 @@
 // The focus on the login card after a refused emailed link and after „Anuluj” of the form „Ustaw
 // nowe hasło” (D-381, D-225). The page runs on jsdom through tests/view/page-document.mjs, as
-// account-screen.test.mjs does (D-264): these cases prove which element the page focuses, never a
+// page-emailed-links.test.mjs does (D-264): these cases prove which element the page focuses, never a
 // real browser's focus, which the check by hand covers (D-88).
 import {
   assert,

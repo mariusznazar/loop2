@@ -288,7 +288,6 @@ const programsShown = (root) =>
 // while the counts stand beside „Program 2”, and `#/programy/{n}` no longer showing program n.
 test("after „Zakończ” the bar's „Programy” shows the program the copy belonged to, and `#/programy/{n}` still shows program n", async () => {
   // decision: D-281 "An address names a screen in the fragment after `#`"
-  // decision: D-173 "„Zapisz” saves the copy as „Zapisz w programie” does, replacing the changes its program holds that the copy lacks, or, where its program was deleted, as a new program under the first free name with no name field, and ends the map run; „Odrzuć” ends it with no save; „Wróć” closes the question and leaves the map run as it was"
   // decision: D-93 "Before the game's first manual map run the rules show no counts; after a manual map run ends in death or in a completion its counts remain beside the copy's rules, and after „Zakończ” beside the rules of the program the copy belongs to"
   await onPage(async ({ root }) => {
     const held = heldClient();
