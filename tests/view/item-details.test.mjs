@@ -12,7 +12,9 @@ import {
   ItemDetails,
   ThingDetails,
 } from "../../dist/browser/view/item-details.js";
-import { itemFacts } from "../../dist/browser/view/chest-lines.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { KnowledgeCard } from "../../dist/browser/view/knowledge-card.js";
+import { itemFacts } from "../../dist/browser/view/knowledge-card-facts.js";
 
 /** The values of the stick that the shared part takes from its caller, written out from the game's data (D-503). */
 const STICK = {
@@ -151,7 +153,7 @@ test("the details of a counted item show its icon, its name, the count in the ch
 
 // Catches the words of the piece's line with the name of the item in front of them, which the name above
 // already gives, a count of the piece's own in place of the count of the item in the chest, and a missing
-// count for the second of two clubs.
+// count for the second of two clubs. The origin line reads as the card of Wiedza reads it, a number joined to its noun.
 test("the details of a club give its numbers in one line with no name of a field, and the count of the clubs in the chest", async () => {
   // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ document }) => {
@@ -170,7 +172,7 @@ test("the details of a club give its numbers in one line with no name of a field
     ]);
     assert.deepEqual(
       texts(host, ".item-details-facts dd")[0],
-      "Wytwórz (1 kamień, 1 patyk, 1 sznur)",
+      "Wytwórz (1\u00a0kamień, 1\u00a0patyk, 1\u00a0sznur)",
     );
     await inAct(() => root.unmount());
   });
@@ -283,7 +285,7 @@ test("ItemDetails of the chest draws the same content as the shared part with th
       createElement(ThingDetails, {
         ...STICK,
         piece: null,
-        facts: itemFacts("stick"),
+        facts: itemFacts("stick").facts,
         inChest: 4,
       }),
     );
@@ -294,5 +296,35 @@ test("ItemDetails of the chest draws the same content as the shared part with th
     );
     await inAct(() => chest.root.unmount());
     await inAct(() => shared.root.unmount());
+  });
+});
+
+// Catches the chest's details and the card of Wiedza that give the same item different words, such as a number
+// joined to its noun in one and not in the other.
+test("for every item the chest's details and the card of Wiedza hold the same facts, word for word", async () => {
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416)"
+  const factsOf = (host) =>
+    [
+      ...host.querySelectorAll(
+        ".item-details-facts dt, .item-details-facts dd",
+      ),
+    ].map((node) => node.textContent);
+  await withPage(async ({ document }) => {
+    for (const id of Object.keys(ITEMS)) {
+      const chest = await draw(
+        document,
+        createElement(ItemDetails, { item: id, piece: null, inChest: 1 }),
+      );
+      const card = await draw(
+        document,
+        createElement(KnowledgeCard, {
+          thing: { kind: "item", id },
+          solvedMaps: [],
+        }),
+      );
+      assert.deepEqual(factsOf(chest.host), factsOf(card.host), id);
+      await inAct(() => chest.root.unmount());
+      await inAct(() => card.root.unmount());
+    }
   });
 });

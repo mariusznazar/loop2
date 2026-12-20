@@ -1,20 +1,9 @@
-// The tiles of the chest, its share of the cap, and the facts of an item's details (D-503, D-475, D-474,
-// D-184, D-416, D-487): pure functions of the chest, its pieces and the data. The expected values are
-// written out here from the data and the decisions, not computed by the code under test (D-73). The facts
-// are compared with the lines the screen Wiedza writes (knowledge-facts.ts), which the code under test
-// does not compute.
+// The tiles of the chest and its share of the cap (D-503, D-475, D-474, D-184): pure functions of the chest,
+// its pieces and the data. The expected values are written out here from the data and the decisions, not
+// computed by the code under test (D-73).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import {
-  chestShare,
-  chestTiles,
-  itemFacts,
-} from "../../dist/browser/view/chest-lines.js";
-import {
-  itemBaseValues,
-  itemOrigins,
-} from "../../dist/browser/view/knowledge-facts.js";
+import { chestShare, chestTiles } from "../../dist/browser/view/chest-lines.js";
 
 /** A club of the data as the chest keeps it: its damage, its blows and the wear the blows it has borne. */
 const club = (wear, numbers = { damage: 12, blows: 20 }) => ({
@@ -79,36 +68,4 @@ test("the share of the chest is the pieces of all items together over its cap of
   assert.equal(chestShare({ pieces: { stick: 4, club: 2 } }), 6 / 60);
   assert.equal(chestShare({ pieces: { stick: 12 } }), 12 / 60);
   assert.equal(chestShare({ pieces: {} }), 0);
-});
-
-// Catches the facts cut at the wrong colon, a name joined back with a different separator, and a word of
-// the screen Wiedza lost on the way to the pair. The expected pairs are written out from the data: a stick
-// is gathered from the tiles of maps, and as fuel, a thing to light and a weapon it gives the numbers below.
-test("the facts of a stick are where it comes from and its base values, each split at its first colon", () => {
-  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”"
-  assert.deepEqual(itemFacts("stick"), [
-    { name: "Skąd", value: "Zbierz z kafelków mapy" },
-    {
-      name: "Bazowo, bez wprawy i umiejętności",
-      value:
-        "w ognisku +20 min palenia · po zapaleniu pali się 3 min · grzeje 0,15 °C na minutę · 6 obrażeń na cios · wytrzymuje 8 ciosów",
-    },
-  ]);
-});
-
-// Catches a pair built from a line of the screen Wiedza that is dropped, split twice, or added where the
-// screen writes none. The lines are those the screen Wiedza writes for each item, and no item is left out.
-test("for each item the pairs are the lines the screen Wiedza writes, split at the first colon, none lost and none added", () => {
-  // decision: D-487 "The line of where a thing comes from names the actions, items and creatures the data give"
-  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416)"
-  for (const id of Object.keys(ITEMS)) {
-    const lines = [...itemOrigins(id), itemBaseValues(id)].filter(
-      (line) => line !== null,
-    );
-    assert.deepEqual(
-      itemFacts(id).map(({ name, value }) => `${name}: ${value}`),
-      lines,
-      `the facts of ${id}`,
-    );
-  }
 });

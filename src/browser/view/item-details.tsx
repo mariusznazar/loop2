@@ -3,7 +3,7 @@
  * the chest and, later, the card of Wiedza take (`ThingDetails`): the icon in its square, the name with its
  * plaque „nowe” where the thing is new, the count of the item in the chest where the card gives one, the
  * description from the data, the numbers of a piece in the words of its kind, the pairs of the facts
- * (`itemFacts`) and a closing sentence where it is given. It draws the content only; the window or the sheet
+ * (`itemFacts` of `knowledge-card-facts.ts`, the one the card of Wiedza takes too) and a closing sentence where it is given. It draws the content only; the window or the sheet
  * around it, its close control and its place stand with the screen that shows it. Its stylesheet is
  * `src/browser/item-details.css`.
  * Nothing runs when the module is imported.
@@ -11,9 +11,8 @@
 import { type CSSProperties, Fragment } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { Piece } from "../sim/pieces.js";
-import { itemFacts } from "./chest-lines.js";
 import { capitalized } from "./capitalized.js";
-import type { Fact } from "./knowledge-card-facts.js";
+import { itemFacts, type Fact } from "./knowledge-card-facts.js";
 import { pieceNumbers } from "./gear-lines.js";
 import { NEW_PLAQUE_WORD } from "./controls/react-button.js";
 
@@ -109,7 +108,7 @@ export function ItemDetails({ item, piece, inChest }: ItemDetailsProps) {
       name={capitalized(row.name)}
       description={row.description}
       piece={piece}
-      facts={itemFacts(item)}
+      facts={itemFacts(item).facts}
       inChest={inChest}
     />
   );
