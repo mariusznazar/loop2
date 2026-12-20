@@ -88,6 +88,11 @@ export type GameViewOptions = {
    * this browser remembers for the game (D-441).
    */
   readonly afterConflict?: boolean;
+  /**
+   * The game was built after a refused load (D-206), so its saves carry the mark until one is answered
+   * saved; the mark stays pending through a kept state (`keep`).
+   */
+  readonly afterRefusedLoad?: boolean;
   /** The page's address, which the view reads its screen from and writes it to (D-281). */
   readonly address: PageAddress;
   /** How the page came to build the game. */
@@ -193,6 +198,7 @@ export function createGameView(options: GameViewOptions): GameView {
     state: options.state,
     revision: options.revision,
     afterConflict: options.afterConflict ?? false,
+    afterRefusedLoad: options.afterRefusedLoad ?? false,
     client: options.client,
     onConflict: () => options.onConflict(),
     onOutdated: () => options.onOutdated(),

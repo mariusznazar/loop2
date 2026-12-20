@@ -89,7 +89,7 @@ function loopingPair() {
  * store sends are kept in `sent`, each answered at once. `delays` lists the intervals the game
  * registered, in the order it registered them.
  */
-async function onStore(state, body, { revision = 0 } = {}) {
+async function onStore(state, body, { revision = 0, afterRefusedLoad } = {}) {
   await withPage(async () => {
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
@@ -122,6 +122,7 @@ async function onStore(state, body, { revision = 0 } = {}) {
     const store = createStateStore({
       state,
       revision,
+      afterRefusedLoad,
       client: {
         saveGame(submission) {
           sent.push(submission);
@@ -344,6 +345,43 @@ test("keep reads the clock first and gives the state as a document with the save
       assert.equal(kept.document.game.run.minute, 1);
     },
     { revision: 7 },
+  );
+});
+
+// decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+// Catches a kept state that drops the mark still pending, so a game built later from it would send its
+// first save unmarked; and a mark that outlives the save answered saved.
+test("keep carries the mark of the first save after a refused load while it is pending", async () => {
+  await onStore(passing(), async ({ store }) => {
+    assert.equal(
+      store.keep().afterRefusedLoad,
+      false,
+      "a game built unmarked keeps no mark",
+    );
+  });
+  await onStore(
+    passing(),
+    async ({ store, sent }) => {
+      assert.equal(
+        store.keep().afterRefusedLoad,
+        true,
+        "the mark is pending from the start",
+      );
+      store.saveNow();
+      await turns();
+      assert.equal(sent.length, 1);
+      assert.equal(
+        sent[0].afterRefusedLoad,
+        true,
+        "precondition: the save is marked",
+      );
+      assert.equal(
+        store.keep().afterRefusedLoad,
+        false,
+        "a save answered saved ends the mark",
+      );
+    },
+    { afterRefusedLoad: true },
   );
 });
 

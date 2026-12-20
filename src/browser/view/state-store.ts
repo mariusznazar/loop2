@@ -23,6 +23,11 @@ import {
 export type KeptGame = {
   readonly document: SavedGame;
   readonly revision: number;
+  /**
+   * Whether the saver's mark of the first save after a refused load is still pending (D-206), so a
+   * game built from this kept state is marked until one of its saves is answered saved.
+   */
+  readonly afterRefusedLoad: boolean;
 };
 
 /** One result the store took, with what the game view needs to draw it and to remember it. */
@@ -44,6 +49,8 @@ export type StateStoreOptions = {
   readonly revision: number;
   /** The game was built from the server's save after a conflict (D-209). */
   readonly afterConflict?: boolean;
+  /** The game was built after a refused load, so its saves carry the mark until one is answered saved (D-206). */
+  readonly afterRefusedLoad?: boolean;
   /** The account client the saver saves through. */
   readonly client: Pick<AccountClient, "saveGame">;
   /** Another browser saved first: the page drops this game and loads the server's save. */
@@ -174,6 +181,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     state,
     revision: options.revision,
     afterConflict: options.afterConflict ?? false,
+    afterRefusedLoad: options.afterRefusedLoad ?? false,
     onConflict: () => options.onConflict(),
     onOutdated: () => options.onOutdated(),
     onSignedOut: () => options.onSignedOut(),
@@ -226,6 +234,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       return {
         document: savedGame(withSaveTime(state, clock.moment())),
         revision: saver.revision(),
+        afterRefusedLoad: saver.marked(),
       };
     },
     saveNow: () => saver.moment(),
