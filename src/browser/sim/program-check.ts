@@ -3,7 +3,7 @@ import { ITEMS } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
 import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
 import { conditionNumber, fittedPlaces, onStep } from "./program.js";
-import type { GearPlace } from "./data/gear.js";
+import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import type {
   Action,
   Condition,
@@ -133,18 +133,79 @@ function checkNumber(kind: Condition["kind"], value: unknown): number {
 
 /**
  * How a condition's resource, number and place are read: by the editor against the resources
- * allowed and today's range, step and fitted places of the data; the load of a saved game reads
- * them by their identifier and type alone (D-213).
+ * allowed and today's range, step and fitted places of the data (D-376); a stored condition by its
+ * identifier and type alone (D-213).
  */
-export type ConditionReading = {
+type ConditionReading = {
   resources: ReadonlySet<string>;
   number: (kind: Condition["kind"], value: unknown) => number;
   place: (value: unknown) => GearPlace;
 };
 
-/** The editor's reading of a condition, over the resources `allowed`. */
-function editorReading(allowed: ReadonlySet<string>): ConditionReading {
-  return { resources: allowed, number: checkNumber, place: checkPlace };
+/**
+ * The reading of a stored condition, over the resources `allowed`: a finite number as it stands and a
+ * place of the gear's data, so that a range, a step or a fitting the data narrow later refuses no
+ * program the game once took. The load of a saved game reads every condition so, and an edit the
+ * conditions it leaves as they were.
+ */
+function storedReading(allowed: ReadonlySet<string>): ConditionReading {
+  return {
+    resources: allowed,
+    number: (_kind, value) => {
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      throw new ProgramCheckError(`program: ${shown(value)} is not a number`);
+    },
+    place: (value) => {
+      if (typeof value === "string" && Object.hasOwn(GEAR_PLACES, value))
+        return value as GearPlace;
+      throw new ProgramCheckError(
+        `program: place ${shown(value)} is not a place of the gear`,
+      );
+    },
+  };
+}
+
+/** The kind and the number or place of each condition of `program`, at any depth of its lists. */
+function heldConditions(program: Program | null): Set<string> {
+  const held = new Set<string>();
+  const visit = (condition: JoinedCondition): void => {
+    if ("parts" in condition) condition.parts.forEach(visit);
+    else if ("value" in condition)
+      held.add(`${condition.kind} ${condition.value}`);
+    else if ("place" in condition)
+      held.add(`${condition.kind} ${condition.place}`);
+  };
+  for (const group of program?.groups ?? []) {
+    visit(group.condition);
+    for (const rule of group.rules) visit(rule.condition);
+  }
+  return held;
+}
+
+/**
+ * The editor's reading of a condition, over the resources `allowed`. A number or a place that
+ * `previous`, the program before the edit, already holds in a condition of the same kind is one the
+ * edit left as it was, read as stored; any other is one the player wrote, read against today's data
+ * (D-376).
+ */
+function editorReading(
+  allowed: ReadonlySet<string>,
+  previous: Program | null,
+): ConditionReading {
+  const stored = storedReading(allowed);
+  const held = heldConditions(previous);
+  // Only a number or a text can stand in a condition the edit left as it was; an object from a
+  // document may refuse to become text, so it is never looked up.
+  const kept = (kind: string, value: unknown) =>
+    (typeof value === "number" || typeof value === "string") &&
+    held.has(`${kind} ${value}`);
+  return {
+    resources: allowed,
+    number: (kind, value) =>
+      kept(kind, value) ? stored.number(kind, value) : checkNumber(kind, value),
+    place: (value) =>
+      kept("emptyPlace", value) ? stored.place(value) : checkPlace(value),
+  };
 }
 
 function checkCondition(value: unknown, reading: ConditionReading): Condition {
@@ -273,7 +334,7 @@ export function checkJoinedCondition(
   value: unknown,
   run: MapRun | null,
 ): JoinedCondition {
-  return checkTopCondition(value, editorReading(allowedResources(run)));
+  return checkTopCondition(value, editorReading(allowedResources(run), null));
 }
 
 export function checkAction(
@@ -386,16 +447,28 @@ function checkTripList(value: unknown): TripEntry[] {
   });
 }
 
-/** A copy of the program built from the closed list; throws on anything outside it. */
-export function checkProgram(value: unknown, run: MapRun | null): Program {
-  return checkProgramBy(value, editorReading(allowedResources(run)));
+/**
+ * A copy of the program built from the closed list; throws on anything outside it. `previous`, the
+ * program an edit replaces, lets the conditions the edit left as they were stand as stored.
+ */
+export function checkProgram(
+  value: unknown,
+  run: MapRun | null,
+  previous: Program | null = null,
+): Program {
+  return checkProgramBy(value, editorReading(allowedResources(run), previous));
+}
+
+/**
+ * A program of a saved game state, read as `checkProgram` reads one without a map run, but every
+ * condition read as stored (D-213).
+ */
+export function checkStoredProgram(value: unknown): Program {
+  return checkProgramBy(value, storedReading(allowedResources(null)));
 }
 
 /** A copy of the program built from the closed list, its conditions read by `reading`. */
-export function checkProgramBy(
-  value: unknown,
-  reading: ConditionReading,
-): Program {
+function checkProgramBy(value: unknown, reading: ConditionReading): Program {
   if (!isObject(value) || !Array.isArray(value.groups))
     throw new ProgramCheckError("program: no list of groups");
   const nextGroupId = checkIdentity(value.nextGroupId);

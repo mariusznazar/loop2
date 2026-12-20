@@ -352,7 +352,7 @@ export function editProgram(
   program: Program,
 ): GameResult {
   const edited = requireProgram(state, programId, "editProgram");
-  const checked = checkProgram(program, null);
+  const checked = checkProgram(program, null, edited.program);
   return {
     state: {
       ...state,

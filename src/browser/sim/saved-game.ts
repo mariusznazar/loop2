@@ -14,7 +14,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import { fitsSlot, gearSlots } from "./character.js";
-import { GEAR_PLACES, GEAR_SLOTS } from "./data/gear.js";
+import { GEAR_SLOTS } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
 import {
   hasExactKeys,
@@ -27,9 +27,8 @@ import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
   allowedResources,
   checkAction,
-  checkProgramBy,
+  checkStoredProgram,
   ProgramCheckError,
-  type ConditionReading,
 } from "./program-check.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
@@ -272,23 +271,13 @@ function matches(value: unknown, canonical: unknown): void {
 const RESOURCES_OF_ANY_MAP = allowedResources(null);
 
 /**
- * How the load reads a program's conditions: a resource of any map, a finite number as it stands and
- * a place of the gear's data, so a range, a step or a fitting the data narrow later refuses no saved
- * program (D-213).
- */
-const SAVED_CONDITIONS: ConditionReading = {
-  resources: RESOURCES_OF_ANY_MAP,
-  number: (_kind, value) => finite(value),
-  place: (value) => oneOf(value, GEAR_PLACES),
-};
-
-/**
- * A program the program check admits as it stands, its conditions read by `SAVED_CONDITIONS`, with
- * its trip counts safe integers from 1 up (D-181) and no key besides those the check builds.
+ * A program the program check admits as it stands, its conditions read as stored, by type and
+ * identifier and not against today's range, step and fitting of the data (D-213), with its trip
+ * counts safe integers from 1 up (D-181) and no key besides those the check builds.
  */
 function program(value: unknown): Program {
   try {
-    const checked = checkProgramBy(value, SAVED_CONDITIONS);
+    const checked = checkStoredProgram(value);
     matches(value, checked);
     return checked;
   } catch (error) {

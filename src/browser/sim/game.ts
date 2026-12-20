@@ -462,10 +462,14 @@ export function newGame(madeAtMs = 0): GameState {
 export function setProgram(state: GameState, program: Program): GameResult {
   const run = state.run;
   if (run) {
-    return withCopyProgram(state, run, checkProgram(program, run));
+    return withCopyProgram(
+      state,
+      run,
+      checkProgram(program, run, run.copy.program),
+    );
   }
   const edited = teamProgram(state);
-  const checked = checkProgram(program, null);
+  const checked = checkProgram(program, null, edited.program);
   return {
     state: {
       ...state,

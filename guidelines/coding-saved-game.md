@@ -155,8 +155,9 @@ granicą energii natury, Otuliną, jaką dają umiejętności postaci, turami wa
 wobec gałęzi i tego, co dane czynności dają, kolejnością przedmiotów danych,
 tym, co daje tylko umiejętność wygaszona na mapie przebiegu (D-120), ani
 z zakresem, krokiem i dopasowaniem przedmiotów, które dane dają liczbie
-i miejscu warunku programu — warunek czyta `SAVED_CONDITIONS` po rodzaju,
-typie liczby i identyfikatorze miejsca. Stan ponad limitem z danych znaczy
+i miejscu warunku programu — warunek czyta `checkStoredProgram` po rodzaju,
+typie liczby i identyfikatorze miejsca, tym samym odczytem, którym edytor czyta
+warunek, którego edycja nie ruszyła. Stan ponad limitem z danych znaczy
 pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
 Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
 usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
@@ -176,8 +177,8 @@ nowa.”), nie jako inna wersja.
 każdą wartość sprawdzają i zwracają nową: `fields` wymaga dokładnie podanych
 własnych kluczy, `list` listy bez luk, `oneOf` klucza listy zamkniętej danych,
 a `finite`, `integer` i `count` liczby o swoim zakresie. Program czyta sprawdzenie programów
-z `program-check.ts`, `checkProgramBy`, z odczytem warunku `SAVED_CONDITIONS`: jak edytor,
-lecz liczbę i miejsce warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
+z `program-check.ts` przez `checkStoredProgram`: jak edytor, lecz liczbę i miejsce
+warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
 tego pliku, a komunikat tej odmowy nie zamienia obiektu na tekst, bo obiekt
 z dokumentu może tego odmówić. Każda odmowa przerywa czytanie wyjątkiem
 `Refused`, własnym tego pliku, który łapie jedna funkcja eksportowana,
