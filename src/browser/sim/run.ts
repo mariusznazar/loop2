@@ -54,6 +54,7 @@ import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import { wornInsulation, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
+import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
 import type {
   Action,
@@ -506,14 +507,8 @@ export type MinuteBeforePick = {
   picks: boolean;
 };
 
-/**
- * Whether the map run has ended: the character died or the map run completed. `purchaseOpen` in
- * skills.ts writes the same test out, since this module imports that one; a new kind of end goes
- * into both.
- */
-export function mapRunEnded(run: MapRun): boolean {
-  return run.death !== null || run.completion !== null;
-}
+// The test of an end lives in run-end.ts; the name stays importable from run.js.
+export { mapRunEnded };
 
 // The solving condition lives in solving.ts; these names stay importable from run.js.
 export { meetsSolving, solvingRequirements } from "./solving.js";
@@ -777,7 +772,6 @@ export function stepMinute(
   program: Program,
 ): { run: MapRun; events: GameEvent[] } {
   const stepped = minuteBeforePick(run, map);
-  if (mapRunEnded(run)) return { run, events: [] };
   const finished = finishMinute(stepped, map, program);
   return {
     run: finished.run,

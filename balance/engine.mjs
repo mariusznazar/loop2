@@ -302,9 +302,9 @@ function lootOf(run, equipment, program, map) {
 }
 
 /**
- * One map run, to its end or to `capMinutes`, started with the equipment `chest` gives by the
- * program's take list as a send to a map not yet solved takes it, and with the `gear` given (empty
- * where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
+ * One map run of the explicit `seed`, to its end or to `capMinutes`, started with the equipment
+ * `chest` gives by the program's take list as a send to a map not yet solved takes it, and with the
+ * `gear` given (empty where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
  * is discovered and no game minute pauses. Gives how the map run ended, `solved`, `death` with its
  * cause, or `cap`, and what it showed on the way.
  */
