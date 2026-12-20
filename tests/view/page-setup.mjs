@@ -816,3 +816,15 @@ export function shownScreen(root) {
 
 /** A click on the link to `hash`, inside act: the bar redraws at a change of screen. */
 export const follow = (address, hash) => inAct(() => address.follow(hash));
+
+/** The page signed in by a reload at `hash`, with `game` as the account's save at revision 4. */
+export async function reloadedAt(held, hash, game) {
+  const address = fakeAddress(hash);
+  await startPage(held, address);
+  await held.answer("currentAccount", ACCOUNT);
+  await held.answer("loadSavedGame", saveOf(game, 4));
+  return address;
+}
+
+/** The address of the screen of the map run of character 1. */
+export const RUN_ADDRESS = "#/postac/1/przejscie";
