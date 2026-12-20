@@ -38,8 +38,7 @@ function dodgingRun(skills, { worn = null, carried = [], held = null } = {}) {
     1,
     DODGE,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
+    { skills },
   );
   const gear = { ...run.character.gear };
   const gearPieces = { ...run.character.gearPieces };

@@ -129,11 +129,13 @@ function passed(state, ids, seed, cap = 4000) {
     seed,
     program,
     { mapId: ids.mapId, characterId: character.id },
-    { ...character.traits },
-    character.skills,
-    equipment.backpack,
-    character.gear,
-    character.wear,
+    {
+      traits: { ...character.traits },
+      skills: character.skills,
+      backpack: equipment.backpack,
+      gear: character.gear,
+      wear: character.wear,
+    },
   ).run;
   while (!mapRunEnded(run) && run.minute < cap)
     run = stepMinute(run, map, program).run;

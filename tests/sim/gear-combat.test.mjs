@@ -43,10 +43,7 @@ function carrying(program, sticks, gear) {
     1,
     program,
     { mapId, characterId: 1 },
-    undefined,
-    {},
-    { ...NO_PIECES, stick: sticks },
-    gear,
+    { skills: {}, backpack: { ...NO_PIECES, stick: sticks }, gear },
   ).run;
 }
 

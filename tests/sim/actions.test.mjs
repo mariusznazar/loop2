@@ -545,13 +545,17 @@ function repairer({
     1,
     program,
     { mapId: "forestEdge", characterId },
-    undefined,
-    skills,
-    { ...NO_PIECES, ...pieces },
-    { ...EMPTY_GEAR, mainHand: hand },
-    { stick: 0, ...counts },
-    Array.from({ length: pieces.club ?? 0 }, worn),
-    { ...NO_GEAR_PIECES, mainHand: hand === "club" ? worn() : null },
+    {
+      skills,
+      backpack: { ...NO_PIECES, ...pieces },
+      gear: { ...EMPTY_GEAR, mainHand: hand },
+      wear: { stick: 0, ...counts },
+      backpackPieces: Array.from({ length: pieces.club ?? 0 }, worn),
+      gearPieces: {
+        ...NO_GEAR_PIECES,
+        mainHand: hand === "club" ? worn() : null,
+      },
+    },
   ).run;
 }
 
