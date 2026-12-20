@@ -6,6 +6,7 @@ import { teamAfterDeath } from "./resurrection.js";
 import { mapRunEnded } from "./run-end.js";
 import { programById, rowProgram } from "./programs.js";
 import { mixSeed, nextSeed } from "./random.js";
+import { requireSafeMoment } from "./safe-moment.js";
 import { newMapRun, stepMinute, type GameEvent } from "./run.js";
 import { paidPractice, sumPractice } from "./skills.js";
 import { teamAtRunEnd } from "./gear.js";
@@ -330,11 +331,7 @@ function takeEnd(
   const found = loopOf(state, characterId);
   if (!found || !mapRunEnded(found.loop.run))
     return { state, events: [], kind: "none" };
-  if (!Number.isSafeInteger(nowMs)) {
-    throw new RangeError(
-      `endLoopRun: ${String(nowMs)} is not a safe integer moment`,
-    );
-  }
+  requireSafeMoment(nowMs, "endLoopRun");
   const { loop } = found;
   const run = loop.run;
   const events: GameEvent[] = [{ kind: "loopRunEnded", characterId }];
@@ -482,14 +479,6 @@ export type LoopPass = GameResult & { clockMs: number };
 
 const MS_PER_LOOP_MINUTE = BALANCE.loopMinuteRealSeconds * 1000;
 
-function assertMoment(name: string, momentMs: number): void {
-  if (!Number.isSafeInteger(momentMs)) {
-    throw new RangeError(
-      `${name}: ${String(momentMs)} is not a safe integer moment`,
-    );
-  }
-}
-
 /**
  * The whole game minutes of an earning loop from the loop clock `fromMs` to the reading `nowMs`, and
  * the clock's new value, `fromMs` plus those minutes; the rest shorter than a minute waits. A reading
@@ -501,8 +490,8 @@ export function loopSpan(
   fromMs: number,
   nowMs: number,
 ): { minutes: number; clockMs: number } {
-  assertMoment("loopSpan", fromMs);
-  assertMoment("loopSpan", nowMs);
+  requireSafeMoment(fromMs, "loopSpan");
+  requireSafeMoment(nowMs, "loopSpan");
   if (nowMs < fromMs) return { minutes: 0, clockMs: nowMs };
   const minutes = Math.floor((nowMs - fromMs) / MS_PER_LOOP_MINUTE);
   return { minutes, clockMs: fromMs + minutes * MS_PER_LOOP_MINUTE };
@@ -626,7 +615,7 @@ export function passLoops(
  * no earning loop, no whole minute or no save time, the very state is returned.
  */
 export function catchUp(state: GameState, nowMs: number): LoopPass {
-  assertMoment("catchUp", nowMs);
+  requireSafeMoment(nowMs, "catchUp");
   if (state.saveTimeMs === null || Object.keys(state.loops).length === 0)
     return { state, events: [], clockMs: nowMs };
   const fromMs = state.saveTimeMs;
