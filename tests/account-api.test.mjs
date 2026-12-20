@@ -1008,7 +1008,7 @@ async function withInheritedKey(key, value, run) {
 }
 
 // invariant: account-client-outcomes
-test("an answer is no success when a key it must hold is only inherited, and an own __proto__ key counts as a key", async () => {
+test("an answer is no success when a key it must hold is only inherited, or when it holds an own __proto__ beside its keys, and a refusal whose code is only inherited shows no code and no words of the server", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
     reply(response, 200, `{"save":{"revision":1,"game":{"a":1},"x":1}}`);
@@ -1055,6 +1055,18 @@ test("an answer is no success when a key it must hold is only inherited, and an 
   const ownProto = await within(client().saveGame(submission), "own-proto");
   assert.equal(ownProto.kind, "failed");
   assert.equal(ownProto.failure.kind, "unexpected");
+
+  respond = (_request, response) =>
+    reply(response, 401, '{"error":"Inherited code words"}');
+  const inheritedCode = await withInheritedKey(
+    "code",
+    "invalid-credentials",
+    () => within(calls.login(client()), "code"),
+  );
+  assert.equal(inheritedCode.ok, false);
+  assert.equal(inheritedCode.failure.kind, "refused");
+  assert.equal(inheritedCode.failure.code, null);
+  assert.doesNotMatch(inheritedCode.failure.message, /words/);
 });
 
 // Previous save routes (D-400, D-401, D-402).

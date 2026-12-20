@@ -703,7 +703,7 @@ const markedOf = (state, basedOn) => ({
 
 test("a saver built after a refused load marks its first save and the retry after a failure, and sends no mark once a save is answered saved", async () => {
   // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
-  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
     const game = gameOf(withCharacter());
@@ -729,7 +729,7 @@ test("a saver built after a refused load marks its first save and the retry afte
 });
 
 test("the mark stays pending after a save answered no session before any stored save, and a stored save ends it", async () => {
-  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
     const game = gameOf(withCharacter());
@@ -752,7 +752,7 @@ test("the mark stays pending after a save answered no session before any stored 
 });
 
 test("a save refused as too large keeps the mark until a save is answered saved", async () => {
-  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
     const game = gameOf(withCharacter());
@@ -770,7 +770,7 @@ test("a save refused as too large keeps the mark until a save is answered saved"
 
 test("a moment waiting behind the marked request is sent after its answer without the mark", async () => {
   // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
-  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
     const game = gameOf(withCharacter());
@@ -791,7 +791,7 @@ test("a moment waiting behind the marked request is sent after its answer withou
 
 test("a saver built after a refused load marks the save before a logout while no save is stored, also after a conflict", async () => {
   // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
-  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   for (const extra of [
     { afterRefusedLoad: true },
     { afterConflict: true, afterRefusedLoad: true },

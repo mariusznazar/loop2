@@ -11,7 +11,7 @@
 // numbers of one limit far above it in a copy; the last case raises all of them at once. The limits, as
 // the data give them today: the chest takes 60 pieces, the backpack 15, the team has 3 uses of its
 // resurrection, „Kontra” has two prices, a stick withstands 8 blows, nature energy tops at 100, and an
-// Otulina lasts at most 130 minutes. The steps of play: the catch-up of the earning loop after the save,
+// Otulina lasts at most 130 minutes, or 3 blows with „Druga skóra”, which Ola has not bought. The steps of play: the catch-up of the earning loop after the save,
 // the manual map run going on with its gatherings, a fight with the wolf, the earning loop going on, Ola's
 // stick taken off during it, so that the end of its map run gives that stick to the chest, a completion of
 // each map run depositing into the chest, the end of the manual map run, a piece put on and taken off, a
@@ -482,7 +482,8 @@ const natureEnergyAbove = (game) => {
 
 const otulinaAbove = (game) => {
   game.run.wrap = { kind: "timed", minutesLeft: 1000 };
-  game.loops[OLA].run.wrap = { kind: "timed", minutesLeft: 1000 };
+  // Ola bought no „Druga skóra”, so the data give her no Otulina of blows at all.
+  game.loops[OLA].run.wrap = { kind: "lasting", blowsLeft: 50 };
 };
 
 // Catches a free room of the chest reckoned below zero from a chest above its capacity, in what a
@@ -536,10 +537,11 @@ test("nature energy above its cap is borne through the steps of play", () => {
   assertBorne("150 of nature energy", natureEnergyAbove);
 });
 
-// Catches an Otulina longer than the data give that throws or reckons a number below zero as it wears off.
-test("an Otulina longer than the data give is borne through the steps of play", () => {
+// Catches an Otulina longer, or of more blows, than the data give that throws or reckons a number below zero
+// as it wears off.
+test("an Otulina longer or of more blows than the data give is borne through the steps of play", () => {
   // invariant: over-limit-game-state
-  assertBorne("an Otulina of 1000 minutes", otulinaAbove);
+  assertBorne("an Otulina of 1000 minutes and one of 50 blows", otulinaAbove);
 });
 
 // Catches a step of play that bears each limit alone and throws or reckons a number below zero where all

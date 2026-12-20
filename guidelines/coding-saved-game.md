@@ -148,16 +148,10 @@ i wyposażeniu), a każde miejsce wyposażenia trzyma egzemplarz wtedy i tylko
 wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego
 rodzaju; inaczej dokument dostaje `shape`.
 
-Stanu nie porównuje z danymi gry poza tym: z pojemnością skrzyni, wysokością
-plecaka, liczbą użyć wskrzeszenia, cenami gałęzi, progami wprawy, poziomem
-rzędu gałęzi (D-494), predyspozycjami archetypu, granicą ciosów broni, górną
-granicą energii natury, Otuliną, jaką dają umiejętności postaci, turami walki
-wobec gałęzi i tego, co dane czynności dają, kolejnością przedmiotów danych,
-tym, co daje tylko umiejętność wygaszona na mapie przebiegu (D-120), ani
-z zakresem, krokiem i dopasowaniem przedmiotów, które dane dają liczbie
-i miejscu warunku programu — warunek czyta `checkStoredProgram` po rodzaju,
-typie liczby i identyfikatorze miejsca, tym samym odczytem, którym edytor czyta
-warunek, którego edycja nie ruszyła. Stan ponad limitem z danych znaczy
+Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
+`checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym
+samym odczytem, którym edytor czyta warunek, którego edycja nie ruszyła (D-376,
+D-459). Stan ponad limitem z danych znaczy
 pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
 Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
 usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje

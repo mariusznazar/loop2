@@ -111,6 +111,8 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
   const branch: BranchDef = BRANCHES[id];
   const rank = branchRank(character.skills, id);
   const maxRank = branch.costs.length;
+  // A rank above the prices, which a change of the data that drops a price leaves, reads as full (D-386).
+  const filled = Math.min(rank, maxRank);
   let value: string | null = null;
   if (branch.preview) {
     value = `teraz ${rankValue(branch.preview, rank)}`;
@@ -121,7 +123,7 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
     name: branch.name,
     rank,
     maxRank,
-    dots: "●".repeat(rank) + "○".repeat(maxRank - rank),
+    dots: "●".repeat(filled) + "○".repeat(maxRank - filled),
     description: branch.description,
     value,
     price: branch.costs[rank] ?? null,

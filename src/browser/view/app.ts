@@ -203,7 +203,8 @@ function showGame(
     state: start.state,
     revision: start.revision,
     afterConflict: conflict,
-    // The first save after a refused load is marked (D-206), also one a kept state (D-211) carries.
+    // The server tells the first save after a refused load only by this mark (D-206), and a kept state
+    // (D-211) built after a refused load carries it, so a save that never reached the server keeps it.
     afterRefusedLoad: start.refused !== null || start.afterRefusedLoad === true,
     address: page.address,
     entry: memory.entry,

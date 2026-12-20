@@ -2748,7 +2748,7 @@ The session cookie uses SameSite=Strict, and every state-changing route requires
   duplicate Origin refused also when the Host and forwarded host headers name the foreign one; a
   body of text, form or parameterized media, a compressed one, one over 16 KiB and one that is empty,
   broken or no object refused, while JSON with a charset passes; a save body with a field missing,
-  added, naming an account or of another type, and a reset body with any field, refused with nothing
+  a foreign field added, naming an account or of another type, and a reset body with any field, refused with nothing
   stored or moved; a stored game text of at most 65 536 bytes counted after re-serializing, a larger
   one refused with nothing stored, and neither the table of saved game states nor that of previous
   saves holding a text over 65 536 bytes; every route the application answers with a method other
@@ -3957,7 +3957,10 @@ game state takes none of them along, and the game started anew shows none of tho
 the game discarded.
 
 The server keeps as the previous save (D-399) also the saved game state that the load refused,
-whatever the reason of the refusal, a saved game state loaded after a conflict (D-209) included.
+whatever the reason of the refusal, a saved game state loaded after a conflict (D-209) included,
+once it accepts the first save after the refusal (D-399); where it refuses that save, as one of a
+lower version than the stored saved game state (D-210), nothing moves and the refused saved game
+state stays the current one.
 The browser marks the first save after every refused load — of another version, of an archetype
 missing from the data or of a shape the game does not admit — whether the load read a saved game
 state the server sent or the unsaved game state kept in the page's memory (D-211), and the server
@@ -4002,7 +4005,7 @@ identifier of its archetype, not a copy of its skills, and the catalogue of arch
 game data, so a retuning of the catalogue acts backward on a saved state; an archetype missing from
 the game data leaves its character with nothing to act on, and the state is discarded whole. The
 choice is to be looked at again when a release that changes the shape of the save is planned after
-players other than the game's author hold saved game states on the server. The operator counted on 2026-11-13, with a read-only command in the `loop2` container, that the saved games on the server belong to 5 accounts, all the operator's, and to no account of another person. A saved game state of the same version that the load refuses, as of an archetype the data lack or as of a shape the game does not admit, is replaced at once by the save of the new game, which moves nothing by its version, so unless the server keeps it the player's progress is lost and only the backups of the database remain; the server cannot tell the first save after a refusal from any other save of the same version (D-07, D-210), so the browser, which knows it, marks it, and a saved game state loaded after a conflict is marked as well, since a tab open across a deployment that tightened the data can refuse it and save a new game over it.
+players other than the game's author hold saved game states on the server. The operator counted on 2026-11-13, with a read-only command in the `loop2` container, that the saved games on the server belong to 5 accounts, all the operator's, and to no account of another person. A saved game state of the same version that the load refuses, as of an archetype the data lack or as of a shape the game does not admit, is replaced at once by the save of the new game, which moves nothing by its version, so unless the server keeps it the player's progress is lost and only the backups of the database remain; the server cannot tell the first save after a refusal from any other save of the same version (D-07, D-210), so the browser, which knows it, marks it, and a saved game state loaded after a conflict is marked as well, since a tab open across a deployment that tightened the data can refuse it and save a new game over it. A saved game state refused as another version because it is newer than the tab is not overwritten at all: the first save of the new game is of a lower version and refused (D-210), so nothing needs keeping.
 *Rejected:* a saved game state without a version number — an older shape can load silently and cause
 faults that cannot be diagnosed; keeping programs from a saved game state of another version in the
 load itself — protects the player's work but requires separate compatibility handling in the load,

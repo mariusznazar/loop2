@@ -420,8 +420,8 @@ function practice(value: unknown): Practice {
  * tree, a key that names a branch of another tree being no branch of this one, and a rank only in a
  * tree among `trees`, those the Understanding of the same document holds — an agreement of the
  * document's own fields (D-213). What the data's rules of buying would have allowed — the prices,
- * the levels of practice, the tiers, the archetype — is not compared, so a rank they would not sell
- * loads as it stands.
+ * the levels of practice, the tiers, the archetype — is not compared, since a change of the
+ * data would otherwise refuse a save the game itself wrote (D-213).
  */
 function characterSkills(
   value: unknown,
@@ -795,8 +795,8 @@ const WRAPS: { [K in Wrap["kind"]]: (value: unknown) => Wrap } = {
 
 /**
  * The Otulina that lasts, or none (D-58): its whole minutes left or its whole blows left, from 1,
- * each form with its own key alone. What „Otul” and its branches give the character is not compared
- * (D-213).
+ * each form with its own key alone. What „Otul” and its branches give the character is not
+ * compared, since a change of the data would otherwise refuse a save the game itself wrote (D-213).
  */
 function wrap(value: unknown): Wrap | null {
   if (value === null) return null;
@@ -855,7 +855,8 @@ type Place = {
  * character on, and no other activity holds one; that tile neighbours the character's, or is the
  * character's where the map run completed in the minute the move ended (D-71, D-386) — the step
  * and the character's place agree as fields of one document (D-213). Whether a pick on its map
- * would start the activity is not compared.
+ * would start the activity is not compared, since a map's suppressed skills come from the data and a
+ * change of them would otherwise refuse a save the game wrote (D-120, D-213).
  */
 function currentActivity(
   value: unknown,
@@ -920,7 +921,8 @@ const CREATURE_ACTIONS: {
  * character holds. Its damage and marks agree with its own kind, as fields of one record that read
  * no game data (D-213): „Załóż” deals none (D-144) and only a strike breaks a weapon (D-145). What
  * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
- * or a map that lets it act — is not compared.
+ * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
+ * save the game itself wrote (D-213).
  */
 function characterAction(value: unknown): CombatCharacterAction {
   const read = fields(value, [
@@ -996,7 +998,8 @@ function exchanges(
 /**
  * The result of an encounter of a map run: its gear, backpack, practice, energy and Otulina, read as
  * a map run's are, and its turns. Who may act first, which turns the creature may lose and which
- * outcomes the map allows are not compared with the skills, the actions' data or the map (D-213).
+ * outcomes the map allows are not compared with the skills, the actions' data or the map, since a
+ * change of the data would otherwise refuse a save the game itself wrote (D-213).
  */
 function combatResult(value: unknown): CombatResult {
   const read = fields(value, [
@@ -1361,7 +1364,8 @@ function plainMapRun(
  * summing to the game minute, since each minute counts once; and the items the character entered
  * with, read as a trip list is. Those fields agree with the map run's own, reading no game data, so
  * a record that disagrees is of a document badly formed (D-213); what the map lets its character
- * do, the order of the data's items and the height of the backpack are not compared.
+ * do, the order of the data's items and the height of the backpack are not compared, since a change
+ * of the data would otherwise refuse a save the game itself wrote.
  */
 function record(
   read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,

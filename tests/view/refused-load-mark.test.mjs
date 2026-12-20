@@ -148,7 +148,7 @@ async function startedWithLoad(document) {
   return page;
 }
 
-/** The submission of a save, with the mark only where the case expects it. */
+/** Whether the save submitted at `index` carries the mark of the first save after a refused load. */
 const marked = (page, index) =>
   page.named("saveGame")[index].args[0].afterRefusedLoad === true;
 

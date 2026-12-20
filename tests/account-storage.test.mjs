@@ -1541,6 +1541,10 @@ test("a saved game state goes with its account, and a save for an unknown accoun
     ["a negative basis", { version: 1, basedOn: -1, game: "{}" }],
     ["a fractional basis", { version: 1, basedOn: 0.5, game: "{}" }],
     ["a game that is not text", { version: 1, basedOn: 1, game: {} }],
+    [
+      "a mark that is no boolean",
+      { version: 1, basedOn: 1, game: "{}", afterRefusedLoad: "true" },
+    ],
   ])
     assert.throws(
       () => database.writeSavedGame(account.id, given),
@@ -1565,7 +1569,7 @@ function storedPreviousSave(raw, accountId) {
 }
 
 // invariant: previous-save-slot
-test("a save of a higher version moves the stored save into the previous slot, a second move replaces it, and a first or same-version save moves nothing", async (t) => {
+test("a save of a higher version moves the stored save into the previous slot, a second move replaces it, and an unmarked first save or unmarked save of the same version moves nothing", async (t) => {
   // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210), an accepted save marked as the first after a refused load (D-206) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
   // decision: D-399 "The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them"
   // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1"
@@ -1578,7 +1582,7 @@ test("a save of a higher version moves the stored save into the previous slot, a
   assert.equal(
     database.readPreviousSavedGame(account.id),
     null,
-    "a first save moves nothing",
+    "an unmarked first save moves nothing",
   );
   assert.deepEqual(save(1, 1, '{"v":1,"second":true}'), {
     outcome: "saved",
@@ -1587,7 +1591,7 @@ test("a save of a higher version moves the stored save into the previous slot, a
   assert.equal(
     database.readPreviousSavedGame(account.id),
     null,
-    "a save of the same version moves nothing",
+    "an unmarked save of the same version moves nothing",
   );
 
   assert.deepEqual(save(2, 2, '{"v":2}'), { outcome: "saved", revision: 3 });
@@ -1680,7 +1684,7 @@ test("a save marked as the first after a refused load moves the stored save into
 });
 
 // invariant: previous-save-slot
-test("a marked save replaces a previous save of a higher version than the stored save, and an unmarked save of the same version moves nothing", async (t) => {
+test("a marked save replaces a previous save of a higher version than the stored save, and an unmarked save of the same version after it moves nothing", async (t) => {
   // decision: D-399 "An accepted save marked as the first after a refused load moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game"
   const { database, account } = await fixture(t);
   database.setPreviousSavePrivilege("player@example.test", true);
@@ -1727,6 +1731,17 @@ test("a marked save replaces a previous save of a higher version than the stored
     version: 1,
     revision: 2,
     game: '{"refused-again":1}',
+  });
+
+  // An unmarked save of the same version over the stored save moves nothing.
+  assert.deepEqual(save(1, 2, '{"unmarked":1}', false), {
+    outcome: "saved",
+    revision: 3,
+  });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 1,
+    revision: 1,
+    game: '{"fresh":1}',
   });
 });
 

@@ -184,8 +184,8 @@ export function stringFields<Name extends string>(
   return record as Record<Name, string>;
 }
 
-// The body holds exactly `version`, `basedOn` and `game`, each of the kind the
-// save route accepts, and may hold `afterRefusedLoad` as a boolean beside them
+// The body holds `version`, `basedOn` and `game`, each of the kind the save
+// route accepts, and besides them at most `afterRefusedLoad` as a boolean
 // (D-204); nothing is coerced and no field can name an account.
 function saveFields(body: unknown): {
   version: number;

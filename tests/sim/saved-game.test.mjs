@@ -43,8 +43,8 @@ import {
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
  * leggings, the leather tunic, the fur tunic and the hide shield. A backpack of the saved game holds
- * every item of the data, so the counts of a backpack written out with the items of its version gain
- * these eighteen; the chest may hold any subset of the items.
+ * every item of the data, so the counts of a backpack written out here gain these eighteen; the chest may
+ * hold any subset of the items.
  */
 const withCatalogItems = (counts) => ({
   ...counts,
@@ -3137,12 +3137,6 @@ const CRAFTED = {
     (document.game.programs[1].program.tripPlan.bring[0].item = "sword"),
   "a trip count of 0": (document) =>
     (document.game.programs[1].program.tripPlan.take[0].count = 0),
-  "a fractional trip count": (document) =>
-    (document.game.programs[1].program.tripPlan.take[0].count = 2.5),
-  "a trip count beyond the safe integers": (document) =>
-    (document.game.run.copy.program.tripPlan.take[0].count = 2 ** 53),
-  "a trip count as text": (document) =>
-    (document.game.programs[1].program.tripPlan.take[0].count = "2"),
   "the map run without its frozen bring plan": (document) =>
     delete document.game.run.bringPlan,
   "the map run without its deposit": (document) =>
@@ -3583,18 +3577,8 @@ const CRAFTED = {
     delete document.game.programs[0].contentRevision,
   "a content revision below 0": (document) =>
     (document.game.programs[0].contentRevision = -1),
-  "a fractional content revision": (document) =>
-    (document.game.programs[1].contentRevision = 1.5),
-  "a content revision as text": (document) =>
-    (document.game.programs[1].contentRevision = "4"),
   "a content revision of none": (document) =>
     (document.game.programs[1].contentRevision = null),
-  "a content revision not a number": (document) =>
-    (document.game.programs[0].contentRevision = NaN),
-  "a content revision infinite": (document) =>
-    (document.game.programs[0].contentRevision = Infinity),
-  "a content revision beyond the safe integers": (document) =>
-    (document.game.programs[1].contentRevision = 2 ** 53),
   "a content revision held in the content of a program": (document) =>
     (document.game.programs[0].program.contentRevision = 0),
   "a content revision held in the copy of a map run": (document) =>
@@ -4482,10 +4466,30 @@ const BAD_NUMBER_KINDS = {
 const ALL_BAD_NUMBER_KINDS = Object.keys(BAD_NUMBER_KINDS);
 
 /**
- * The fields of the document a bad number is checked in: the label of the field, the object holding it,
- * its key and the kinds of bad number checked in it today. Each pair of a field and a kind is one case.
+ * The fields of the document a bad number is checked in: the label of the field, the object holding it —
+ * which may differ by the kind of bad number, so that one field is checked in more than one holder — its
+ * key and the kinds of bad number checked in it today. Each pair of a field and a kind is one case.
  */
 const BAD_NUMBER_FIELDS = [
+  {
+    label: "a trip count",
+    holderOf: (document, kind) =>
+      (kind === "beyond the safe integers"
+        ? document.game.run.copy.program
+        : document.game.programs[1].program
+      ).tripPlan.take[0],
+    key: "count",
+    kinds: ["fractional", "as text", "beyond the safe integers"],
+  },
+  {
+    label: "a content revision",
+    holderOf: (document, kind) =>
+      document.game.programs[
+        kind === "not a number" || kind === "infinite" ? 0 : 1
+      ],
+    key: "contentRevision",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
   {
     label: "a revision",
     holderOf: (document) => document,
@@ -4574,7 +4578,7 @@ const BAD_NUMBER_FIELDS = [
 for (const { label, holderOf, key, kinds } of BAD_NUMBER_FIELDS)
   for (const kind of kinds)
     CRAFTED[`${label}, ${kind}`] = (document) => {
-      holderOf(document)[key] = BAD_NUMBER_KINDS[kind];
+      holderOf(document, kind)[key] = BAD_NUMBER_KINDS[kind];
     };
 
 Object.assign(CRAFTED, {

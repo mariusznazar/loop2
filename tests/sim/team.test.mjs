@@ -790,10 +790,12 @@ test("a count lowered from 3 to 1 after the save loads a game with two uses spen
       ok: true,
       state: withSaveTime(first, T0),
     });
+    const loaded = loadSavedGame(secondDocument);
+    assert.equal(loaded.ok, true, "two uses spent above a count of 1 load");
     assert.equal(
-      loadSavedGame(secondDocument).ok,
-      true,
-      "two uses spent above a count of 1 load",
+      resurrectionAt(loaded.state.team, T0 + 1_000).usesLeft,
+      0,
+      "two uses spent above a count of 1 leave none to spend",
     );
     BALANCE.resurrectionUses = 2;
     assert.equal(loadSavedGame(secondDocument).ok, true);
@@ -914,11 +916,11 @@ test("bringing the uses up to date at a save changes nothing the game reckons fr
   );
 });
 
-// A settlement whose uses spent equal the data's count loads, and one above it loads too, with none left to
-// spend (D-386).
+// A settlement whose uses spent equal the data's count loads, and one above it loads too (D-386).
 test("a settlement whose uses spent equal the data's count loads, and one above it loads as well", () => {
   // decision: D-386 "A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death."
-  // decision: D-386 "Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give."
+  // The uses left after such a settlement are read on the end-of-run window, held in
+  // tests/view/over-limit-lines.test.mjs.
   const settled = settleDeath(fell(practised()), T0).state;
   const withUsesSpent = (usesSpent) => {
     const copy = structuredClone(savedGame(withSaveTime(settled, T0)));

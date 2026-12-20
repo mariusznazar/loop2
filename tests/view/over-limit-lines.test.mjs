@@ -1,4 +1,5 @@
-// The view lines of the chest, of the gear, of the end-of-run window and of the body row for a game state
+// The view lines of the chest, of the gear, of the end-of-run window, of the body row and of the branch
+// tiles of the screen Postać for a game state
 // above a limit of the balance data, which the load admits (D-386): the share of the chest's cap reads as
 // full, the blows left of a weapon counted in pieces and of a piece kept past its limit read as exhausted,
 // the uses of the resurrection left after a death read as none, and nature energy above its cap reads as
@@ -13,6 +14,10 @@ import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { chestShare, chestTiles } from "../../dist/browser/view/chest-lines.js";
 import { bodyRowCells } from "../../dist/browser/view/body-row.js";
 import { endCostLine } from "../../dist/browser/view/end-window-lines.js";
+import {
+  branchCard,
+  branchTiers,
+} from "../../dist/browser/view/character-skills.js";
 import {
   gearBadges,
   mainHandWords,
@@ -121,4 +126,31 @@ test("a piece kept piece by piece worn past its limit reads 0 of its limit, in i
       text: "toporek pod ręką (Toporek — 0/30 użyć)",
     },
   ]);
+});
+
+// Catches the tile of a branch throwing for a rank above the number of its prices, which a change of the data
+// that drops a price leaves (`"○".repeat` of a negative count), and a huge rank throwing in the first
+// `repeat`: „Kontra” has two prices, so a rank of 3 or of the largest safe integer reads as both dots filled,
+// with nothing left to buy.
+test("a rank above the number of its branch's prices reads as full on the branch tile, with no price, and never throws", () => {
+  // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
+  const [character] = createCharacter(newGame(), "Ala").state.team.characters;
+  for (const rank of [3, Number.MAX_SAFE_INTEGER]) {
+    const above = {
+      ...character,
+      skills: {
+        ...character.skills,
+        dodging: { practice: 65, ranks: { counter: rank } },
+      },
+    };
+    const card = branchCard(above, "counter");
+    assert.equal(card.dots, "●●", `rank ${rank}`);
+    assert.equal(card.price, null, `rank ${rank}`);
+    assert.ok(
+      branchTiers(above, "dodging").some((tier) =>
+        tier.tiles.some(({ id }) => id === "counter"),
+      ),
+      `rank ${rank}: the tier of „Kontra” drawn`,
+    );
+  }
 });

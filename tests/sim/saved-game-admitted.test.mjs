@@ -5,10 +5,8 @@
 // suppress every spell tree of the mage — and changes one value of a copy to a number above a limit of the
 // data or to a state that only the data of today forbid; the document keeps every key, type, range,
 // identifier and reference, and its fields agree with each other, so the load gives back exactly the game
-// it holds. The numbers
-// above the limits are far above them: the chest takes 60 pieces, a stick withstands its blows of the data,
-// nature energy tops at 100, an Otulina lasts at most 130 minutes, and the team has 3 uses of its
-// resurrection.
+// it holds. The numbers above the limits are chosen far above what the data give, so that a later tuning of
+// the data leaves them above it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
