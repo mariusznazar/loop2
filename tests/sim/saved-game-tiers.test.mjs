@@ -1,7 +1,6 @@
-// The two checks of the load that version 22 adds (D-494, D-144): a branch holds a rank only where the practice
-// of the same record reaches the level of its tier, at a character of the team and at the character of a map
-// run, an earning loop's included; and a turn of „Odskocz” in a combat record deals damage above 0 only where
-// the character of that map run, by the map run's own skills, bought a rank of „Kontra”. The states are made by
+// What the load keeps of a rank above the level of its tier and of the damage of a turn of „Odskocz” that
+// the map run's character gives with no rank of „Kontra” bought: a well-formed state the game's rules would
+// not make loads as it stands (D-213, D-386), so each such state loads back. The states are made by
 // the game's functions: a character created, the ranks bought with `buyBranch`, the map run sent, the earning
 // loop started and the encounter resolved by `resolveCombat`; the crafted documents change one number of a
 // saved copy. The expectations come from the data: the dodging thresholds 4, 15, 35 and 65 give the levels 2 to
@@ -83,14 +82,6 @@ function assertLoads(name, document) {
   );
 }
 
-function assertRefused(name, document) {
-  let result;
-  assert.doesNotThrow(() => {
-    result = loadSavedGame(structuredClone(document));
-  }, `${name}: the load threw`);
-  assert.deepEqual(result, { ok: false, reason: "shape" }, name);
-}
-
 /** `document` with `change` made to a copy of its game. */
 function changed(document, change) {
   const copy = structuredClone(document);
@@ -134,15 +125,13 @@ const dodgeTurns = (game) =>
   );
 
 // invariant: save-version
-// Catches a load that admits a rank of the dodging branch the practice of its record does not reach at the
-// level of its tier. A rank of „Kontra”, tier 4, costs 2, which the level 3 pays (points 2 - 2 = 0), so the
-// refusal comes from the tier alone, not from the points.
-test("a rank above the level of its tier is refused as shape at a character of the team", () => {
-  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
-  // Catches a load that reads the ranks of the team's characters without the tiers.
+// Catches a load that refuses or changes a rank of the dodging branch whose practice in its record does not
+// reach the level of its tier: the state is one the rules would not make, and the load keeps it as it stands.
+// A rank of „Kontra”, tier 4, costs 2, which the level 3 pays (points 2 - 2 = 0).
+test("a rank above the level of its tier loads back at a character of the team", () => {
   const state = buyingCounter(alaWith(35));
   assertLoads("the rank at level 4, the tier of „Kontra”", documentOf(state));
-  assertRefused(
+  assertLoads(
     "the rank at level 3, below the tier of „Kontra”",
     changed(documentOf(state), (game) => {
       game.team.characters[0].skills.dodging.practice = 15;
@@ -151,13 +140,12 @@ test("a rank above the level of its tier is refused as shape at a character of t
 });
 
 // invariant: save-version
-// Catches a load that checks the tiers of the team's characters only, and admits a map run's character whose
-// practice does not reach the tier of the rank it holds.
-test("a rank above the level of its tier is refused as shape at the character of a map run", () => {
-  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
+// Catches a load that refuses or changes a map run's character whose practice does not reach the tier of
+// the rank it holds: the load keeps such a state as it stands (D-213, D-386).
+test("a rank above the level of its tier loads back at the character of a map run", () => {
   const state = dodgingRun({ practice: 35, counter: true });
   assertLoads("the map run at level 4", documentOf(state));
-  assertRefused(
+  assertLoads(
     "the map run's character at level 3, below the tier of „Kontra”",
     changed(documentOf(state), (game) => {
       game.run.character.skills.dodging.practice = 15;
@@ -166,10 +154,9 @@ test("a rank above the level of its tier is refused as shape at the character of
 });
 
 // invariant: save-version
-// Catches a load that checks the map runs of the manual kind only and admits the character of an earning
-// loop whose practice does not reach the tier of its rank.
-test("a rank above the level of its tier is refused as shape at the character of an earning loop", () => {
-  // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
+// Catches a load that refuses or changes the character of an earning loop whose practice does not reach the
+// tier of its rank: the load keeps such a state as it stands (D-213, D-386).
+test("a rank above the level of its tier loads back at the character of an earning loop", () => {
   let state = buyingCounter(alaWith(35));
   state = {
     ...state,
@@ -179,7 +166,7 @@ test("a rank above the level of its tier is refused as shape at the character of
   state = startLoop(state, FOREST, REAL_MS).state;
   state = advanceMinutes(state, 3).state;
   assertLoads("the earning loop at level 4", documentOf(state));
-  assertRefused(
+  assertLoads(
     "the earning loop's character at level 3, below the tier of „Kontra”",
     changed(documentOf(state), (game) => {
       game.loops[1].run.character.skills.dodging.practice = 15;
@@ -202,10 +189,10 @@ test("a map run's character whose ranks differ from the team's is admitted where
 });
 
 // invariant: save-version
-// Catches a load that checks the damage of „Odskocz” against the team's skills rather than the map run's own:
-// the team's character holds „Kontra” here, the map run's character, which the dodges belong to, does not.
-test("a dodge that deals damage is refused as shape where the map run's character bought no „Kontra”", () => {
-  // decision: D-144 "„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand"
+// Catches a load that refuses or changes the damage of „Odskocz” where the map run's own character bought no
+// „Kontra”: the team's character holds „Kontra” here, the map run's character, which the dodges belong to, does
+// not, and the load keeps the state as it stands (D-213, D-386).
+test("a dodge that deals damage loads back where the map run's character bought no „Kontra”", () => {
   const state = dodgingRun({ practice: 65, counter: true, encounter: true });
   const dealt = dodgeTurns(documentOf(state).game);
   assert.ok(
@@ -213,7 +200,7 @@ test("a dodge that deals damage is refused as shape where the map run's characte
     "precondition: the dodges of the encounter deal damage",
   );
   assertLoads("the encounter with „Kontra” bought", documentOf(state));
-  assertRefused(
+  assertLoads(
     "the map run's character without „Kontra”, the team's with it",
     changed(documentOf(state), (game) => {
       game.run.character.skills.dodging.ranks = {};

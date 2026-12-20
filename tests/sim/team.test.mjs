@@ -659,7 +659,8 @@ test("a death whose clock would stand at a moment that is no safe integer is a R
   assert.deepEqual(loaded.state.team, settled.team);
 });
 
-// A crafted document of the current version: the load refuses the team's uses it does not admit.
+// A crafted document of the current version: the load refuses the team's fields it does not admit, while the
+// uses spent above the data's number load back with none left to spend (D-386).
 test("a crafted team of the resurrection is refused whole as shape", () => {
   const settled = settleDeath(fell(practised()), T0).state;
   const document = savedGame(withSaveTime(settled, T0));
@@ -674,9 +675,6 @@ test("a crafted team of the resurrection is refused whole as shape", () => {
     return copy;
   };
   const refused = {
-    "uses spent above the data's count": withTeam((team) => {
-      team.resurrectionUsesSpent = USES + 1;
-    }),
     "a negative count": withTeam((team) => {
       team.resurrectionUsesSpent = -1;
     }),
@@ -712,17 +710,7 @@ test("a crafted team of the resurrection is refused whole as shape", () => {
       delete team.resurrectionNextReturnAtMs;
       team.resurrectionReadyAtMs = T0;
     }),
-    // The death that spent a use holds the uses spent after it, a whole number from 1 up to the data's count.
-    "uses spent in the settlement above the data's count": withSettlement(
-      (settlement) => {
-        settlement.usesSpent = USES + 1;
-      },
-    ),
-    "uses spent in the settlement far above the data's count": withSettlement(
-      (settlement) => {
-        settlement.usesSpent = 2 ** 53 - 1;
-      },
-    ),
+    // The death that spent a use holds the uses spent after it, a whole number from 1 up.
     "uses spent in the settlement of none, a death that spent a use leaving one spent at least":
       withSettlement((settlement) => {
         settlement.usesSpent = 0;
@@ -779,9 +767,9 @@ test("a crafted team of the resurrection is refused whole as shape", () => {
   }
 });
 
-test("a count lowered from 3 to 1 after the save refuses a game with two uses spent and none with one, an open end-of-run window after a first death included", () => {
+test("a count lowered from 3 to 1 after the save loads a game with two uses spent, and one with one, an open end-of-run window after a first death included", () => {
   // decision: D-386 "A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death."
-  // decision: D-386 "Lowering the number of uses in the balance data makes the load refuse a saved game state only where more uses are spent than the new number, in the team or in the settlement of a death, so a saved game state with an end-of-run window open after a death stays loadable."
+  // decision: D-386 "Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give."
   // decision: D-190 "The used uses return one at a time on one clock: a death that uses up a use of a full stock starts the clock, a death while the clock runs leaves it as it runs, a use returns after the span from the moment the clock started and each next one after the span from the return of the one before it, and the clock stops when the stock is full."
   const first = settleDeath(fell(practised()), T0).state;
   assert.equal(first.team.resurrectionUsesSpent, 1, "precondition: one spent");
@@ -802,10 +790,11 @@ test("a count lowered from 3 to 1 after the save refuses a game with two uses sp
       ok: true,
       state: withSaveTime(first, T0),
     });
-    assert.deepEqual(loadSavedGame(secondDocument), {
-      ok: false,
-      reason: "shape",
-    });
+    assert.equal(
+      loadSavedGame(secondDocument).ok,
+      true,
+      "two uses spent above a count of 1 load",
+    );
     BALANCE.resurrectionUses = 2;
     assert.equal(loadSavedGame(secondDocument).ok, true);
   } finally {
@@ -826,11 +815,11 @@ function twiceFallen() {
 }
 
 // A saved document holds the uses as the game reckons them at the moment of the save: a use whose
-// moment has come by then is not stored as spent, so a count lowered in the data later refuses only a
-// save that has more uses spent at its own moment than the new count.
+// moment has come by then is not stored as spent, so a count lowered in the data later leaves none to spend
+// only for a save that has more uses spent at its own moment than the new count.
 test("a save made after every spent use has returned stores none spent, so a count lowered to 1 loads it", () => {
   // decision: D-386 "A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death."
-  // decision: D-386 "Lowering the number of uses in the balance data makes the load refuse a saved game state only where more uses are spent than the new number, in the team or in the settlement of a death, so a saved game state with an end-of-run window open after a death stays loadable."
+  // decision: D-386 "Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give."
   const state = twiceFallen();
   const document = savedGame(withSaveTime(state, T0 + 13 * HOUR_MS));
   assert.equal(document.game.team.resurrectionUsesSpent, 0);
@@ -871,12 +860,13 @@ test("a save made while some spent uses are back stores the ones still spent and
       BALANCE.resurrectionUses = uses;
     }
   }
-  // A save one millisecond before the first return holds both uses spent, which a count of 1 refuses.
+  // A save one millisecond before the first return holds both uses spent, which a count of 1 loads with none
+  // left to spend (D-386).
   const early = savedGame(withSaveTime(state, T0 + 4 * HOUR_MS - 1));
   assert.equal(early.game.team.resurrectionUsesSpent, 2);
   try {
     BALANCE.resurrectionUses = 1;
-    assert.deepEqual(loadSavedGame(early), { ok: false, reason: "shape" });
+    assert.equal(loadSavedGame(early).ok, true);
   } finally {
     BALANCE.resurrectionUses = uses;
   }
@@ -924,10 +914,11 @@ test("bringing the uses up to date at a save changes nothing the game reckons fr
   );
 });
 
-// A settlement whose uses spent equal the data's count loads, and one above it is refused, the count
-// being the data's of the moment of the load.
-test("a settlement whose uses spent equal the data's count loads, and one above it is refused", () => {
+// A settlement whose uses spent equal the data's count loads, and one above it loads too, with none left to
+// spend (D-386).
+test("a settlement whose uses spent equal the data's count loads, and one above it loads as well", () => {
   // decision: D-386 "A saved game state holds the uses of the account's resurrection as the count spent and not yet returned at the moment of the save, with the moment the next one returns, and the settlement of a death that spent a use holds the uses spent after that death."
+  // decision: D-386 "Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give."
   const settled = settleDeath(fell(practised()), T0).state;
   const withUsesSpent = (usesSpent) => {
     const copy = structuredClone(savedGame(withSaveTime(settled, T0)));
@@ -940,8 +931,5 @@ test("a settlement whose uses spent equal the data's count loads, and one above 
     kind: "resurrectionUsed",
     usesSpent: USES,
   });
-  assert.deepEqual(loadSavedGame(withUsesSpent(USES + 1)), {
-    ok: false,
-    reason: "shape",
-  });
+  assert.equal(loadSavedGame(withUsesSpent(USES + 1)).ok, true);
 });

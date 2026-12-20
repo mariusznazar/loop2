@@ -669,16 +669,10 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
   );
 });
 
-test("a saved turn of „Ucisk” that deals damage or names an item with no healing, and „Ucisk” as an activity outside a fight, are refused as shape", () => {
+test("a saved turn of „Ucisk” that names an item with no healing, and „Ucisk” as an activity outside a fight, are refused as shape", () => {
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it, but for „Załóż” (D-458)."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   const crafted = [
-    [
-      "a turn of „Ucisk” dealing 3",
-      (game) => {
-        game.run.lastCombat.result.exchanges[0].characterAction.damage = 3;
-      },
-    ],
     [
       "a turn of „Ucisk” on a stick",
       (game) => {

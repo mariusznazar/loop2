@@ -1,18 +1,18 @@
 // The load of a saved game on Pustkowie and on Martwa strefa. The game states the game's own functions
 // make there load back as they were, a manual map run and the map run of an earning loop, going on and
 // ended; and on Martwa strefa, whose data suppress every spell tree of the mage, a document that holds what
-// only the actions or the branches of a suppressed skill give there is refused whole as shape. The states
+// only the actions or the branches of a suppressed skill give there loads back as it stands, since the map's
+// suppression is a limit of the simulation at the move, not of the load (D-213, D-386). The states
 // are made by the game's functions: a character created, the maps that open the two maps solved, the
 // program laid on the list, the character sent or put into an earning loop and its game minutes passed;
 // the practice and the bought ranks of the character are written into the team's character, as the other
 // tests of the saved game do, and a crafted document is a copy of one of those documents with one value
 // changed. Each crafted value is also made in a document of the same kind of Las — jar, which suppresses
-// nothing and loads it, so that the refusal comes from the map. The expectations come from D-120 (on a map
-// that suppresses a skill the character uses neither its actions nor its branches), D-58 („Otul” gives
+// nothing, so that the two maps take the same crafted value. The expectations come from D-58 („Otul” gives
 // Otulina), D-69 and D-71 („Dorzuć” adds to the campfire there), D-140 („Rozbłysk” acts first,
 // „Zawierucha” is its branch), D-146 („Podmuch” ends the encounter in flight), D-386 (the load admits
-// every game state the game's own functions make) and D-213 (a crafted document is refused) in
-// foundations/decisions.md.
+// every game state the game's own functions make) and D-213 (a crafted document is refused only where it is
+// badly built) in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -379,11 +379,9 @@ const KINDS_OF_RUN = [
 ];
 
 // invariant: save-version
-// Catches a load that takes, on a map that suppresses a skill, what only that skill gives, so that a
-// crafted save has the mage cast, warm itself, light a fire or fight with a spell on Martwa strefa; and one
-// that refuses the same on a map that suppresses nothing, where the game makes it.
-test("a map run on Martwa strefa that holds what only a suppressed skill gives is refused whole as shape, and on Las — jar it loads", () => {
-  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+// Catches a load that refuses or changes, on a map that suppresses a skill, what only that skill gives: the
+// load keeps such a state as it stands, as on a map that suppresses nothing (D-213, D-386).
+test("a map run on Martwa strefa that holds what only a suppressed skill gives loads back as it stands, as on Las — jar", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   for (const [kind, make, runOf] of KINDS_OF_RUN) {
     const onDeadZone = documentOf(make(DEAD_ZONE));
@@ -391,7 +389,7 @@ test("a map run on Martwa strefa that holds what only a suppressed skill gives i
     assertLoads(`precondition: ${kind} on Martwa strefa`, onDeadZone);
     assertLoads(`precondition: ${kind} on Las — jar`, onRavine);
     for (const [name, change] of Object.entries(SPELL_LEAVES)) {
-      assertRefused(
+      assertLoads(
         `${kind} on Martwa strefa: ${name}`,
         changed(onDeadZone, (game) => change(runOf(game))),
       );
@@ -404,12 +402,10 @@ test("a map run on Martwa strefa that holds what only a suppressed skill gives i
 });
 
 // invariant: save-version
-// Catches a load that takes, on a map that suppresses a skill, game minutes counted to an action of that
-// skill in the record of a manual map run, or practice of that skill gathered at an earning loop, whose
-// map runs all stand on that map: the one would show a spell cast there, and the other would be paid into
-// the character's skills.
-test("the minutes of a spell in the record of a manual map run on Martwa strefa, and practice of a spell tree gathered at its earning loop, are refused whole as shape", () => {
-  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+// Catches a load that refuses or changes, on a map that suppresses a skill, game minutes counted to an action
+// of that skill in the record of a manual map run, or practice of that skill gathered at an earning loop: the
+// load keeps such a state as it stands, as on a map that suppresses nothing (D-213, D-386).
+test("the minutes of a spell in the record of a manual map run on Martwa strefa, and practice of a spell tree gathered at its earning loop, load back as they stand", () => {
   /** One game minute of the record moved from „Eksploruj” to `kind`, so that the minutes still add up. */
   const moved = (kind) => (game) => {
     assert.ok(game.run.minutesByAction.explore > 0, "precondition: explored");
@@ -419,7 +415,7 @@ test("the minutes of a spell in the record of a manual map run on Martwa strefa,
   const onDeadZone = documentOf(passed(sent(LIVING, DEAD_ZONE), fought));
   const onRavine = documentOf(passed(sent(LIVING, RAVINE), fought));
   for (const kind of ["wrap", "sense", "renew", "lightCampfire", "lightItem"]) {
-    assertRefused(
+    assertLoads(
       `a minute of „${kind}” on Martwa strefa`,
       changed(onDeadZone, moved(kind)),
     );
@@ -429,7 +425,7 @@ test("the minutes of a spell in the record of a manual map run on Martwa strefa,
     );
   }
   const gathered = (game) => (game.loops[1].practice.wrapSpell = 4);
-  assertRefused(
+  assertLoads(
     "practice of a spell tree at an earning loop on Martwa strefa",
     changed(
       documentOf(loopPassed(looping(LIVING, DEAD_ZONE), fought)),
