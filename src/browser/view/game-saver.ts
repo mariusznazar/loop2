@@ -106,6 +106,11 @@ export type GameSaver = {
   saveBeforeLogout(): Promise<LogoutSave>;
   /** The revision of the saved game state the saver last saw. */
   revision(): number;
+  /**
+   * Whether the requests it sends still carry the mark of the first save after a refused load: true
+   * until one is answered `saved`, also after a halt that took no stored save (D-206, D-211).
+   */
+  marked(): boolean;
   /** Stops the saver for good: its timers and its listener go, and later answers are ignored. */
   dispose(): void;
 };
@@ -305,6 +310,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       return promise;
     },
     revision: () => revision,
+    marked: () => marked,
     dispose() {
       disposed = true;
       listeners.clear();
