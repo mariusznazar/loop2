@@ -117,6 +117,32 @@ test("a step at a program taller than the window scrolls the program's top to th
   );
 });
 
+// Catches a step that, where no scroll the page can make holds its frame whole in the window, leaves the page where it
+// stands, or scrolls its element's top under a zone fixed at the top of the window, or below a zone that stays in the
+// window but does not stand at its top, such as a bar pinned to its bottom.
+test("where no scroll holds the frame whole in the window, a step scrolls its element's top to the top of the window, below the zones fixed at its top", () => {
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window; where no scroll does so, it scrolls the element's top to the top of the window, below each zone fixed or stuck to the top of the window"
+  // An element as wide as the window, from 250 to 1750 of the page, with the page able to scroll 600 px: beside it the
+  // frame has no room (1280 + 12 > 1280, 0 - 12 - 380 < 8); under it the frame stands at 1762 - 600 = 1162 at the
+  // least, under the window; above it, from 250 - 12 - 200 = 38 at the most, on the zone fixed from 0 to 100 at every
+  // scroll. The element's top below that zone: 250 - 100 = 150; the bar pinned from 660 to 720 stays but is not at the
+  // top of the window.
+  assert.equal(
+    standingScroll({
+      element: { left: 0, top: 250, right: 1280, bottom: 1750 },
+      size: FRAME,
+      area: AREA,
+      zones: [
+        { rect: { left: 0, top: 0, right: 1280, bottom: 100 }, stays: true },
+        { rect: { left: 0, top: 660, right: 1280, bottom: 720 }, stays: true },
+      ],
+      phone: false,
+      scroll: { now: 0, max: 600 },
+    }),
+    150,
+  );
+});
+
 // Catches a step of a later moment that leaves the page where it stands though only a sliver of its element is in the
 // window (the band of a discovery, 21 of 187 px, after the hints are brought back from the top of the page on the
 // phone), or one that scrolls an element that stands in the window to its better part.
@@ -139,4 +165,31 @@ test("a step of a later moment scrolls to an element mostly out of the window wh
   assert.equal(later(600, 787), 0);
   // Wholly in the window, the frame above the element from 300 - 12 - 200 = 88: nothing.
   assert.equal(later(300, 487), 0);
+});
+
+// Catches a step of a later moment at an element taller than the window that asks for half of the element in the
+// window, more than the window can show beside the frame without a scroll, or one that leaves such an element where
+// less than half of the window's height of it stands in the window.
+test("a step of a later moment at an element taller than the window leaves it where half of the window's height of it stands in the window, and scrolls it in where less does", () => {
+  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window"
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window; where no scroll does so, it scrolls the element's top to the top of the window, below each zone fixed or stuck to the top of the window"
+  // A program 1000 px high, taller than the window's 720, at the right of the screen; half of the window is 360 px,
+  // half of the program 500 px.
+  const later = (top) =>
+    laterScroll({
+      element: { left: 660, top, right: 1272, bottom: top + 1000 },
+      size: FRAME,
+      area: AREA,
+      zones: [{ rect: HEADER, stays: false }],
+      phone: false,
+      scroll: { now: 0, max: 3000 },
+    });
+  // From 300: 720 - 300 = 420 px of it in the window, less than half of the program but more than half of the
+  // window. Above it the frame would lie on the header (300 - 12 - 200 = 88 < 116); at its left it stands whole in
+  // the window, from 660 - 12 - 380 = 268 and 300 to 500: nothing.
+  assert.equal(later(300), 0);
+  // From 400: 720 - 400 = 320 px of it in the window, less than half of the window. 1000 - 720 = 280 px of it stays
+  // out of the window at every scroll from 400 to 680, the least, and none of it above the window at the first of
+  // them alone: 400.
+  assert.equal(later(400), 400);
 });
