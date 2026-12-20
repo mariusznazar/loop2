@@ -178,7 +178,9 @@ cokolwiek niesie jego gra; z każdą następną wersją dochodzi kolejny.
 Wczytanie zapisanego stanu gry jest granicą, na której odmowa traci jedyną
 kopię danych, bo po odmowie gra zaczyna od nowa i zapisuje nowy stan w miejsce
 odrzuconego. Co się dzieje z odrzuconym zapisem,
-rozstrzygają D-206 i D-399: serwer trzyma go jako poprzedni zapis. Dotyczy to
+rozstrzygają D-206 i D-399: serwer trzyma go jako poprzedni zapis, gdy przyjmie
+pierwszy zapis po odmowie, a gdy odrzuci ten zapis jako starszej wersji niż
+przechowywany, odrzucony zapis zostaje bieżącym. Dotyczy to
 też niezapisanego stanu trzymanego w pamięci strony, bo te decyzje obejmują
 każde odrzucone wczytanie. Reguła odróżnia dokument źle zbudowany od
 niemożliwego według dzisiejszych reguł gry i danych: według D-213 i D-386
