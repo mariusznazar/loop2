@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -261,6 +262,59 @@ class WindowsProcessCleanup(unittest.TestCase):
                         support.kill_tree(process)
                 self.assertIsNotNone(process.poll(), "main process survived failed observation")
                 self.assertIsNone(sentinel.poll(), "partial failed output killed unrelated process")
+
+
+# A parent that starts a sleeping child holding none of its pipes, prints the child's process id
+# and exits at once, leaving the child running.
+PARENT_LEAVING_A_CHILD = (
+    "import subprocess, sys; "
+    "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'], "
+    "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, "
+    "close_fds=True); "
+    "print(child.pid, flush=True)"
+)
+
+
+def process_is_running(pid):
+    listing = subprocess.run(
+        ["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=60
+    ).stdout
+    return str(pid) in listing.split()
+
+
+@unittest.skipUnless(os.name == "nt", "the shortcut of kill_tree is taken only on Windows")
+class WindowsExitedProcessCleanup(unittest.TestCase):
+    def test_child_left_running_by_an_exited_process_is_killed(self):
+        process = support.popen([sys.executable, "-c", PARENT_LEAVING_A_CHILD], support.ROOT)
+        output, _ = process.communicate(timeout=30)
+        child = int(output.split()[0])
+        self.addCleanup(
+            subprocess.run,
+            ["taskkill", "/PID", str(child), "/F"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        # precondition: the parent has exited and its child still runs
+        self.assertIsNotNone(process.poll())
+        self.assertTrue(process_is_running(child))
+
+        support.kill_tree(process)
+
+        deadline = time.monotonic() + 10
+        while process_is_running(child) and time.monotonic() < deadline:
+            time.sleep(0.2)
+        self.assertFalse(process_is_running(child), "the child of the exited process survived")
+
+    def test_process_that_exited_with_no_child_starts_no_query(self):
+        process = support.popen([sys.executable, "-c", "pass"], support.ROOT)
+        process.communicate(timeout=30)
+        # precondition: the process has exited
+        self.assertIsNotNone(process.poll())
+
+        with patch.object(support.subprocess, "run") as started:
+            support.kill_tree(process)
+
+        started.assert_not_called()
 
 
 if __name__ == "__main__":
