@@ -657,80 +657,6 @@ test("„Spróbuj ponownie” is one button through a refusal, a retry and a nex
 
 // --- the forms ------------------------------------------------------------------------------
 
-// D-381: one form stands, so the lock of the whole card holds its field, its button and the switch.
-test("a sent login waits with the whole card locked, and a refusal leaves one warning under it and focus where the player sent it from", async () => {
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-514 "The button that sends a form reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” while the form waits for the server, for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło”"
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`, and the fields of the form whose button waits are disabled"
-  // decision: D-44 "A form's server refusal and loss of connection appear as one sentence"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const { "Zaloguj się": login } = await signedOutPage(held);
-    const [, password] = login.inputs;
-    await fillIn(root, "ala@example.com", "dwanaście znaków");
-    password.focus();
-    await sendForm(login.form);
-
-    assert.deepEqual(
-      held.calls.map(({ name, args }) => [name, ...args]),
-      [["login", "ala@example.com", "dwanaście znaków"]],
-    );
-    assert.equal(login.button.textContent, "Logowanie…");
-    assert.deepEqual(lockOf(cardOf(root)), Array(6).fill(true));
-    // Neither the form nor the switch does anything while it waits.
-    await press(buttonNamed(root, "Załóż konto"));
-    await sendForm(login.form);
-    assert.equal(held.calls.length, 1);
-    assert.deepEqual(Object.keys(forms(root)), ["Zaloguj się"]);
-
-    const refusal = {
-      ok: false,
-      failure: {
-        kind: "refused",
-        status: 401,
-        code: "invalid-credentials",
-        message: "Nieprawidłowy adres e-mail lub hasło.",
-      },
-    };
-    await held.answer("login", refusal);
-    assert.deepEqual(
-      shownAlerts(root).map((alert) => alert.textContent),
-      [refusal.failure.message],
-    );
-    assert.ok(shown(login.warning));
-    assert.equal(login.button.textContent, "Zaloguj się");
-    assert.deepEqual(lockOf(cardOf(root)), Array(6).fill(false));
-    assert.equal(pageDocument().activeElement, password);
-    assert.equal(gameShown(root), false);
-  });
-});
-
-test("a lost connection on registration leaves one warning under that form and focus on its button", async () => {
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-514 "The button that sends a form reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” while the form waits for the server, for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło”"
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`, and the fields of the form whose button waits are disabled"
-  // decision: D-44 "A form's server refusal and loss of connection appear as one sentence"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const register = await registerPage(held);
-    await fillIn(
-      root,
-      "ala@example.com",
-      "dwanaście znaków",
-      "dwanaście znaków",
-    );
-    register.button.focus();
-    await sendForm(register.form);
-    assert.equal(register.button.textContent, "Zakładanie konta…");
-    await held.answer("register", NO_CONNECTION);
-    assert.ok(shown(register.warning));
-    assert.equal(register.warning.textContent, NO_CONNECTION.failure.message);
-    assert.equal(shownAlerts(root).length, 1);
-    assert.equal(register.button.textContent, "Załóż konto");
-    assert.equal(pageDocument().activeElement, register.button);
-  });
-});
-
 // D-381: no state outlives the card, so a typed password leaves with it; the next card opens with empty
 // fields.
 test("a created account enters the game at once, and the page keeps no password", async () => {
@@ -772,17 +698,25 @@ test("a created account enters the game at once, and the page keeps no password"
   });
 });
 
-test("a registration the server would refuse sends nothing and marks the field at fault", async () => {
+// The card hands nothing on after a refusal; only the page can show that it builds no game then.
+test("a login the server refuses leaves the page on the card with no game", async () => {
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry."
   await onPage(async ({ root }) => {
     const held = heldClient();
-    const register = await registerPage(held);
-    const [email, password] = register.inputs;
-    await fillIn(root, "ala@example.com", "za krótkie", "za krótkie");
-    await sendForm(register.form);
-    assert.equal(held.calls.length, 0);
-    assert.equal(password.getAttribute("aria-invalid"), "true");
-    assert.equal(email.getAttribute("aria-invalid"), null);
-    assert.equal(pageDocument().activeElement, password);
+    const { "Zaloguj się": login } = await signedOutPage(held);
+    await fillIn(root, "ala@example.com", "dwanaście znaków");
+    await sendForm(login.form);
+    await held.answer("login", {
+      ok: false,
+      failure: {
+        kind: "refused",
+        status: 401,
+        code: "invalid-credentials",
+        message: "Nieprawidłowy adres e-mail lub hasło.",
+      },
+    });
+    assert.equal(gameShown(root), false);
+    assert.deepEqual(Object.keys(forms(root)), ["Zaloguj się"]);
   });
 });
 
@@ -895,33 +829,6 @@ test("the button under „Zaloguj się” puts in its place one form with an emp
   });
 });
 
-test("a request waits with its field and every button of the screen locked, and sends nothing twice", async () => {
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-514 "The button that sends a form reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” while the form waits for the server, for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło”"
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`, and the fields of the form whose button waits are disabled"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const request = await requestPage(held);
-    await fillIn(root, "ala@example.com");
-    request.inputs[0].focus();
-    await sendForm(request.form);
-
-    assert.deepEqual(
-      held.calls.map(({ name, args }) => [name, ...args]),
-      [["requestPasswordReset", "ala@example.com"]],
-    );
-    assert.equal(request.button.textContent, "Wysyłanie…");
-    assert.equal(request.inputs[0].disabled, true);
-    assert.equal(request.button.disabled, true);
-    assert.equal(
-      buttonNamed(pageDocument().body, "Wróć do logowania").disabled,
-      true,
-    );
-    await sendForm(request.form);
-    assert.equal(held.calls.length, 1);
-  });
-});
-
 // D-381: one form stands, so the button locks with it.
 test("while a login waits, the button „Nie pamiętam hasła” is locked with the form and opens nothing", async () => {
   // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
@@ -961,103 +868,6 @@ test("an address not written as name@domain gets its sentence under the field, n
     assert.equal(request.button.disabled, false);
     assert.equal(pageDocument().activeElement, email);
     assert.equal(noteShown(request), false);
-  });
-});
-
-test("a well-formed address gets the one sentence of the reset under the form in a status, with the field empty and the form and „Wróć do logowania” staying", async () => {
-  // decision: D-105 "Above either limit no message is sent and the player is told to try later, by the sentence of D-157 for a confirmation message and, for a password-reset message, by the ending of the one answer of D-222"
-  // decision: D-222 "Every request for a password-reset link whose address is well formed under D-99 gets one and the same answer, which leaves before any work on an account and without waiting for the mail server, so neither its content nor its time tells what became of the request; the page then shows „Jeśli to konto ma potwierdzony adres, wysłaliśmy na niego odnośnik."
-  // decision: D-222 "Every request for a password-reset link whose address is well formed under D-99 gets one and the same answer, which leaves before any work on an account and without waiting for the mail server, so neither its content nor its time tells what became of the request; the page then shows „Jeśli to konto ma potwierdzony adres, wysłaliśmy na niego odnośnik. Gdy wiadomość nie przyjdzie, spróbuj ponownie później.” under the form „Nie pamiętam hasła”, in `text` with a bar on its left in its own colour (D-279) and never in `positive`, and the form stays with its address field empty and with „Wróć do logowania”"
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-44 "A form's server refusal and loss of connection appear as one sentence below the form in `warning`"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const request = await requestPage(held);
-    const [email] = request.inputs;
-    await fillIn(root, "  nieznany@example.com ");
-    email.focus();
-    await sendForm(request.form);
-    await held.answer("requestPasswordReset", REQUESTED);
-
-    assert.ok(request.note, "the note stands in the form");
-    assert.equal(request.note.getAttribute("role"), "status");
-    assert.equal(request.note.textContent, RESET_SENTENCE);
-    assert.ok(shown(request.note));
-    assert.equal(email.value, "");
-    assert.equal(email.disabled, false);
-    assert.equal(request.button.textContent, "Wyślij odnośnik");
-    assert.equal(request.button.disabled, false);
-    assert.equal(shown(request.warning), false);
-    assert.equal(shownAlerts(root).length, 0);
-    assert.deepEqual(Object.keys(forms(root)), ["Nie pamiętam hasła"]);
-    assert.equal(buttonNamed(root, "Wróć do logowania").disabled, false);
-    assert.equal(pageDocument().activeElement, email);
-
-    // Asking again removes the sentence while the new request is under way.
-    await fillIn(root, "ala@example.com");
-    await sendForm(request.form);
-    assert.equal(noteShown(request), false);
-  });
-});
-
-test("a refusal or a lost connection on a request stands as the form's warning, keeps the address and returns focus to where it was sent from", async () => {
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-44 "A form's server refusal and loss of connection appear as one sentence"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const request = await requestPage(held);
-    const [email] = request.inputs;
-    await fillIn(root, "ala@example.com");
-    email.focus();
-    await sendForm(request.form);
-    await held.answer("requestPasswordReset", REQUEST_REFUSED);
-    assert.ok(shown(request.warning));
-    assert.equal(request.warning.textContent, REQUEST_REFUSED.failure.message);
-    assert.equal(noteShown(request), false);
-    assert.equal(email.value, "ala@example.com");
-    assert.equal(email.disabled, false);
-    assert.equal(request.button.textContent, "Wyślij odnośnik");
-    assert.equal(pageDocument().activeElement, email);
-
-    request.button.focus();
-    await sendForm(request.form);
-    assert.equal(shown(request.warning), false);
-    await held.answer("requestPasswordReset", NO_CONNECTION);
-    assert.equal(request.warning.textContent, NO_CONNECTION.failure.message);
-    assert.equal(shownAlerts(root).length, 1);
-    assert.equal(email.value, "ala@example.com");
-    assert.equal(pageDocument().activeElement, request.button);
-  });
-});
-
-// D-96: „Wróć do logowania” brings back „Zaloguj się”, the one form that goes back to it.
-test("„Wróć do logowania” brings back „Zaloguj się”, and nothing typed, no sentence and no warning survives a second visit", async () => {
-  // decision: D-96 "A signed-out visitor sees one card on a picture of the game: the game's name, one sentence about the game from the game's data, a switch between „Zaloguj się” and „Załóż konto”, the form of the state picked — email and password with the button „Nie pamiętam hasła”, or email, password and repeated password — and the folded credits, with neither headquarters nor program panel visible; that button puts in the card the form „Nie pamiętam hasła” with an empty field „Adres e-mail” and the buttons „Wyślij odnośnik” and „Wróć do logowania”, the last of which brings back „Zaloguj się”, and a page opened by a password-reset link shows the form „Ustaw nowe hasło” (D-225) in the card, for a signed-in player too, and builds no game while that form stands."
-  // decision: D-260 "A change of state at the switch of the login card empties every field and removes every message of the card's forms and moves focus to the address field of the form it opened, as the button „Nie pamiętam hasła” does, and the page's one sentence (D-261) stays."
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const request = await requestPage(held);
-    await fillIn(root, "ala@example.com");
-    await sendForm(request.form);
-    await held.answer("requestPasswordReset", REQUESTED);
-    await fillIn(root, "druga@example.com");
-    await sendForm(request.form);
-    await held.answer("requestPasswordReset", REQUEST_REFUSED);
-    await fillIn(root, "trzecia@example.com");
-    assert.ok(shown(request.warning));
-
-    await press(buttonNamed(root, "Wróć do logowania"));
-    const back = forms(root);
-    assert.deepEqual(Object.keys(back), ["Zaloguj się"]);
-    assert.equal(pageDocument().activeElement, back["Zaloguj się"].inputs[0]);
-    for (const input of back["Zaloguj się"].inputs)
-      assert.equal(input.value, "");
-
-    await press(buttonNamed(root, "Nie pamiętam hasła"));
-    const again = forms(root)["Nie pamiętam hasła"];
-    assert.equal(again.inputs[0].value, "");
-    assert.equal(shown(again.warning), false);
-    assert.equal(noteShown(again), false);
   });
 });
 
@@ -1666,72 +1476,19 @@ test("with a reset token in the address the page shows the form at once, asking 
   });
 });
 
-test("a sent form waits with its fields and „Anuluj” locked, sends the token and both passwords once and keeps the fragment", async () => {
+// The card is given its token; only the page reads it from the address fragment.
+test("the form of a reset link sends the token the page read from the address with both passwords", async () => {
   // decision: D-224 "The game page reads the token from the fragment of its address and sends it only with the form „Ustaw nowe hasło”, in a request meeting D-104."
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  // decision: D-514 "The button that sends a form reads „Logowanie…”, „Zakładanie konta…”, „Wysyłanie…” or „Ustawianie…” while the form waits for the server, for the corresponding form — „Zaloguj się”, „Załóż konto”, „Nie pamiętam hasła” or „Ustaw nowe hasło”"
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`, and the fields of the form whose button waits are disabled"
   await onPage(async ({ root }) => {
     const held = heldClient();
-    const address = fakeAddress(RESET_LINK);
-    await startPage(held, address);
+    await startPage(held, fakeAddress(RESET_LINK));
     const form = resetFormOf(root);
     await fillReset(form);
-    form.inputs[0].focus();
     await sendForm(form.form);
-
     assert.deepEqual(
       held.calls.map(({ name, args }) => [name, ...args]),
       [["setPassword", RESET_TOKEN, NEW_PASSWORD, NEW_PASSWORD]],
     );
-    assert.equal(form.button.textContent, "Ustawianie…");
-    assert.equal(form.button.disabled, true);
-    assert.deepEqual(
-      form.inputs.map((input) => input.disabled),
-      [true, true],
-    );
-    const cancel = buttonNamed(root, "Anuluj");
-    assert.equal(cancel.disabled, true);
-    // A second send and a click on the locked „Anuluj” do nothing.
-    await sendForm(form.form);
-    await press(cancel);
-    assert.equal(held.calls.length, 1);
-    assert.equal(address.cleared, 0);
-    assert.deepEqual(Object.keys(forms(root)), ["Ustaw nowe hasło"]);
-  });
-});
-
-test("a password the server would refuse sends nothing, marks the field at fault, takes focus there and keeps the link", async () => {
-  // decision: D-98 "Registration's repeated password and the repeated new password of a password reset equal the password exactly, a new password keeps to these rules with registration's sentences"
-  await onPage(async ({ root }) => {
-    const held = heldClient();
-    const address = fakeAddress(RESET_LINK);
-    await startPage(held, address);
-    const form = resetFormOf(root);
-
-    await fillReset(form, "krótkie", "krótkie");
-    await sendForm(form.form);
-    assert.equal(
-      fieldMessage(form.inputs[0]),
-      "Hasło musi mieć od 12 do 128 znaków.",
-    );
-    assert.equal(fieldMessage(form.inputs[1]), null);
-    assert.equal(pageDocument().activeElement, form.inputs[0]);
-
-    await fillReset(form, NEW_PASSWORD, "inne hasło 123");
-    await sendForm(form.form);
-    assert.equal(fieldMessage(form.inputs[0]), null);
-    assert.equal(
-      fieldMessage(form.inputs[1]),
-      "Powtórzone hasło różni się od hasła.",
-    );
-    assert.equal(pageDocument().activeElement, form.inputs[1]);
-
-    assert.deepEqual(held.calls, []);
-    assert.equal(address.cleared, 0);
-    assert.equal(address.hash(), RESET_LINK);
-    assert.equal(form.button.disabled, false);
-    assert.equal(buttonNamed(root, "Anuluj").disabled, false);
   });
 });
 
@@ -1863,54 +1620,6 @@ test("„Anuluj” clears the fragment first and opens the page as usual with th
     assert.equal(gameShown(root), true);
     assert.deepEqual(pageSentences(root), []);
   });
-});
-
-test("a failure that is no change and no refused link keeps the form, the fragment and the link, with the client's sentence under the form and focus back where the player sent it from", async () => {
-  // decision: D-225 "No connection or a full password gate leaves the form, one sentence under it and the link working."
-  // decision: D-381 "While a form waits for the server's answer the whole card is locked, every field and button, the switch and „Nie pamiętam hasła” included, with the folded credits alone staying usable; a second send before the lock is drawn changes nothing, a press of the switch at the state already shown clears nothing and moves no focus, and when the lock lifts focus returns to the control the player sent from, or to the button of the form."
-  for (const [name, failure] of Object.entries(KEEPING_FAILURES)) {
-    await onPage(async ({ root }) => {
-      const held = heldClient();
-      const address = fakeAddress(RESET_LINK);
-      await startPage(held, address);
-      const form = resetFormOf(root);
-      await fillReset(form);
-      form.inputs[1].focus();
-      await sendForm(form.form);
-      await held.answer("setPassword", failure);
-
-      assert.deepEqual(Object.keys(forms(root)), ["Ustaw nowe hasło"], name);
-      assert.equal(shown(form.warning), true, name);
-      assert.equal(form.warning.textContent, failure.failure.message, name);
-      assert.equal(address.cleared, 0, name);
-      assert.equal(address.hash(), RESET_LINK, name);
-      assert.equal(pageDocument().activeElement, form.inputs[1], name);
-      assert.equal(form.button.textContent, "Ustaw hasło", name);
-      assert.equal(form.button.disabled, false, name);
-      assert.deepEqual(
-        form.inputs.map((input) => [input.disabled, input.value]),
-        [
-          [false, NEW_PASSWORD],
-          [false, NEW_PASSWORD],
-        ],
-        name,
-      );
-      assert.equal(buttonNamed(root, "Anuluj").disabled, false, name);
-      assert.deepEqual(held.calls, [], name);
-
-      // The link still works: the same token goes out again, from the button this time.
-      form.button.focus();
-      await sendForm(form.form);
-      assert.deepEqual(
-        held.calls.map(({ name: call, args }) => [call, ...args]),
-        [["setPassword", RESET_TOKEN, NEW_PASSWORD, NEW_PASSWORD]],
-        name,
-      );
-      assert.equal(shown(form.warning), false, name);
-      await held.answer("setPassword", failure);
-      assert.equal(pageDocument().activeElement, form.button, name);
-    });
-  }
 });
 
 // --- the saved game state -------------------------------------------------------------------
@@ -6569,7 +6278,7 @@ test("a sent login locks the whole card, and a refusal leaves one warning under 
   // decision: D-44 "A form's server refusal and loss of connection appear as one sentence"
   await onPage(async ({ root }) => {
     const held = heldClient();
-    await openCard(root, held.client);
+    const { entered } = await openCard(root, held.client);
     await fillIn(root, " ala@example.com ", `  ${STORED_PASSWORD}  `);
     const [, password] = inputsIn(root);
     password.focus();
@@ -6596,6 +6305,7 @@ test("a sent login locks the whole card, and a refusal leaves one warning under 
       [LOGIN_REFUSED.failure.message],
     );
     assert.equal(formIn(root).contains(shownAlerts(root)[0]), true);
+    assert.deepEqual(entered, [], "a refusal hands no account on");
     assert.equal(submitIn(root).textContent, "Zaloguj się");
     assert.deepEqual(new Set(lockOf(root)).size, 1, "all alike");
     assert.equal(lockOf(root)[0], false);
@@ -6788,6 +6498,8 @@ test("a request checks its address first and waits with its field and every butt
     assert.equal(lockOf(root).length, 3, "a field and two buttons");
     assert.equal(new Set(lockOf(root)).size, 1, "all alike");
     assert.equal(lockOf(root)[0], true);
+    await sendForm(formIn(root));
+    assert.equal(held.calls.length, 1, "nothing is sent twice");
     await press(buttonNamed(root, "Wróć do logowania"));
     assert.deepEqual(headingTexts(root), ["Nie pamiętam hasła"]);
   });
@@ -6847,11 +6559,14 @@ test("a refusal or a lost connection on a request stands as the warning, keeps t
     );
     assert.deepEqual(shownMessages(root), [REQUEST_REFUSED.failure.message]);
     assert.equal(email.value, "ala@example.com");
+    assert.equal(email.disabled, false);
+    assert.equal(submitIn(root).textContent, "Wyślij odnośnik");
     assert.equal(pageDocument().activeElement, email);
 
     const button = submitIn(root);
     button.focus();
     await sendForm(formIn(root));
+    assert.deepEqual(shownMessages(root), [], "the next send removes it");
     await held.answer("requestPasswordReset", NO_CONNECTION);
     assert.deepEqual(shownMessages(root), [NO_CONNECTION.failure.message]);
     assert.equal(email.value, "ala@example.com");
@@ -6872,6 +6587,10 @@ test("nothing typed and no sentence survives leaving „Nie pamiętam hasła” 
     await held.answer("requestPasswordReset", REQUESTED);
     await fillIn(root, "druga@example.com");
     assert.deepEqual(shownMessages(root), [RESET_SENTENCE]);
+    await sendForm(formIn(root));
+    await held.answer("requestPasswordReset", REQUEST_REFUSED);
+    await fillIn(root, "trzecia@example.com");
+    assert.deepEqual(shownMessages(root), [REQUEST_REFUSED.failure.message]);
 
     await press(buttonNamed(root, "Wróć do logowania"));
     await press(buttonNamed(root, "Nie pamiętam hasła"));
@@ -6905,6 +6624,7 @@ test("a sent „Ustaw nowe hasło” waits with the whole card locked, sends the
     await sendForm(formIn(root));
     await press(buttonNamed(root, "Anuluj"));
     assert.equal(held.calls.length, 1);
+    assert.deepEqual(headingTexts(root), ["Ustaw nowe hasło"]);
     assert.deepEqual(steps, []);
     assert.equal(address.hash(), RESET_LINK);
   });
@@ -7011,6 +6731,8 @@ test("a failure that is no change and no refused link keeps the form and the lin
 
       assert.deepEqual(steps, [], name);
       assert.equal(address.hash(), RESET_LINK, name);
+      assert.deepEqual(headingTexts(root), ["Ustaw nowe hasło"], name);
+      assert.deepEqual(held.calls, [], name);
       assert.deepEqual(shownMessages(root), [failure.failure.message], name);
       assert.equal(pageDocument().activeElement, repeated, name);
       assert.equal(submitIn(root).textContent, "Ustaw hasło", name);
