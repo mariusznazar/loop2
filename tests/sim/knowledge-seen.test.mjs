@@ -63,7 +63,7 @@ test("an entering that finds no list grown hands back the very state it was give
   assert.equal(enterKnowledge(seen), seen);
 });
 
-/** A list of the Understanding that grew by one thing beyond the counts of a new game, for each kind. */
+/** A list of the Understanding longer than the count of a new game, for each kind. */
 const GROWN = {
   trees: ["smallItemGathering", "tending"],
   actions: ["explore", "gather"],

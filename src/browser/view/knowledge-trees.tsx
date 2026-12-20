@@ -18,7 +18,7 @@
  */
 import type { SkillId } from "../sim/data/skills.js";
 import type { Understanding } from "../sim/types.js";
-import { ReactButton } from "./controls/react-button.js";
+import { NEW_PLAQUE_WORD, ReactButton } from "./controls/react-button.js";
 import {
   knownTrees,
   type KnownBranch,
@@ -83,7 +83,7 @@ function Tree({
         <ReactButton kind="collapser" label={tree.name} expanded={isOpen} />
         <span className="knowledge-tree-title">
           <span className="knowledge-tree-name">{tree.name}</span>
-          {isNew ? <span className="plaque-new">nowe</span> : null}
+          {isNew ? <span className="plaque-new">{NEW_PLAQUE_WORD}</span> : null}
         </span>
         <span className="knowledge-tree-branches">{tree.branches}</span>
       </div>

@@ -1,7 +1,7 @@
 // The order of the five lists of the Understanding (D-531, invariant understanding-order): each of
 // trees, actions, conditions, items and creatures grows only by a discovery, which adds things after
-// the last thing of its kind, and every other function of the simulation that returns a game state
-// leaves each list as it found it. The Understandings below are laid out by hand in an order that is
+// the last thing of its kind, and the other functions that carry a game state through a game, listed in
+// the case below, leave each list as they found it. The Understandings below are laid out by hand in an order that is
 // no order of the data, so a list the code sorts, a thing it puts before the last of its kind or one
 // it drops shows as a difference from the hand-written list.
 import assert from "node:assert/strict";
@@ -299,7 +299,7 @@ test("a span of minutes through every discovery of a manual map run only ever ap
   );
 });
 
-test("every other function of the simulation that returns a game state leaves the five lists as it found them", () => {
+test("each of the listed functions that carry a game state through a game leaves the five lists as it found them", () => {
   // invariant: understanding-order
   // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
   // Everything the data lists is held, so nothing is left to discover: the lists stand turned round
