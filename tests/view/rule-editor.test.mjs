@@ -20,7 +20,7 @@ import {
   setPace,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import {
   fullUnderstanding,
   newKnowingGame,

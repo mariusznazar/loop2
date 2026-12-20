@@ -14,7 +14,7 @@ import type {
 } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
-import type { RuleSigns } from "../sim/run-readings.js";
+import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import { actionTarget } from "../sim/skills.js";
 import type {

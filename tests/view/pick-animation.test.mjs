@@ -17,7 +17,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { readPick } from "../../dist/browser/sim/pick-reading.js";
 import { RuleListView } from "../../dist/browser/view/rule-list.js";
 import {

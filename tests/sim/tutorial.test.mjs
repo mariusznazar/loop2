@@ -13,7 +13,7 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
-import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readings.js";
+import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { markHintShown, restoreHints } from "../../dist/browser/sim/hints.js";
 import {
   copyHasUnsavedChanges,

@@ -43,7 +43,7 @@ wytyczne kodowania.
 | `src/browser/sim/random.ts`            | copy        | —        |
 | `src/browser/sim/resurrection.ts`      | copy        | —        |
 | `src/browser/sim/run-end.ts`           | copy        | —        |
-| `src/browser/sim/run-readings.ts`      | copy        | —        |
+| `src/browser/sim/run-readouts.ts`      | copy        | —        |
 | `src/browser/sim/run-record.ts`        | copy        | —        |
 | `src/browser/sim/run.ts`               | copy        | —        |
 | `src/browser/sim/safe-moment.ts`       | copy        | —        |

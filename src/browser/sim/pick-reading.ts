@@ -1,4 +1,4 @@
-import { ruleSigns } from "./run-readings.js";
+import { ruleSigns } from "./run-readouts.js";
 import type { GameState, GroupId, RuleId } from "./types.js";
 
 /**

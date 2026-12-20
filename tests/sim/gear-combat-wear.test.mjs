@@ -15,7 +15,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { judgeProgram } from "../../dist/browser/sim/program.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
