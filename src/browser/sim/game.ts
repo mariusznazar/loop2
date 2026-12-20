@@ -14,6 +14,7 @@ import { newWear } from "./wear.js";
 import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
 import {
   discover,
+  type Discovered,
   holdsRuleWith,
   newUnderstanding,
   programInRepertoire,
@@ -55,6 +56,7 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  RunRecord,
   Traits,
   Understanding,
 } from "./types.js";
@@ -572,15 +574,15 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * between the minute's last effect and the pick, so the pick that ends the minute is made from the
  * copy and the Understanding as they then stand; at the first chill, where the copy holds no rule
  * with the action "Eksploruj", the rule "Zawsze → Eksploruj" enters the copy, its base and the
- * copy's program while it is on the list (`withFirstRuleWritten`). The span stops at the character's
- * death or at the whole minute of a discovery, which leaves the game paused; where the minute of a
- * completion or a death is also a discovery's, the game holds the discovery and is not paused
- * (D-122). A map run that meets the solving condition completes once the minute's discovery has
- * taken hold: the completion deposits the bring list (D-189), gives the character the gear the run
- * left (D-183) and pays practice only for a run not marked `characterCompletedMap` (D-489); a death
- * pays nothing. A death and the renewal of the resurrection at a first completion stay unsettled
- * here, since this function knows no real time: whoever passes game time calls `settleDeath` and
- * `settleCompletion`, as a saved document holding a death unsettled is refused at the load (D-221).
+ * copy's program while it is on the list (`withFirstRuleWritten`). The span
+ * stops at the character's death or at the whole minute of a discovery, which leaves the game
+ * paused; where the minute of a completion or a death is also a discovery's, the game holds the
+ * discovery and is not paused (D-122). A map run that meets the solving condition completes once
+ * the minute's discovery has taken hold, and the completion is settled in its game minute as
+ * `completionSettled` gives; a death pays nothing. A death and the renewal of the resurrection at a
+ * first completion stay unsettled here, since this function knows no real time: whoever passes game
+ * time calls `settleDeath` and `settleCompletion`, as a saved document holding a death unsettled is
+ * refused at the load (D-221).
  */
 export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (
@@ -595,44 +597,74 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
   if (!state.run || mapRunEnded(state.run) || minutes === 0)
     return { state, events: [] };
   const map = mapOf(state.run.mapId);
+  const span = passMinutes(state, state.run, map, minutes);
+  const run = runAfterSpan(state.run, span);
+  let next: GameState = { ...span.state, run };
+  if (span.revealed)
+    next = { ...next, discovery: span.revealed, paused: !mapRunEnded(run) };
+  if (run.completion) next = completionSettled(next, run, map);
+  return {
+    state: { ...next, ruleCounts: countStarts(next.ruleCounts, span.events) },
+    events: span.events,
+  };
+}
+
+/** What a span of game minutes leaves, before its map run is put back into the game state. */
+type Span = {
+  /**
+   * The game state as the discoveries of the span left it: the Understanding, and the programs and
+   * the counts where the first chill wrote its rule; its map run is still the one before the span.
+   */
+  state: GameState;
+  /** The map run after the last minute of the span. */
+  run: MapRun;
+  record: RunRecord;
+  copy: ProgramCopy;
+  /** What the minute that stopped the span revealed; null where no discovery stopped it. */
+  revealed: Understanding | null;
+  events: GameEvent[];
+};
+
+/**
+ * The minutes of a span from the map run `start` of `state`, each up to the pick, the discovery of
+ * the minute, and the rest of the minute, until the span ends, the map run ends or a discovery stops
+ * it. The program of the pick is the copy as the character can carry it out, read anew where a
+ * discovery took hold.
+ */
+function passMinutes(
+  state: GameState,
+  start: GameMapRun,
+  map: MapDef,
+  minutes: number,
+): Span {
   const events: GameEvent[] = [];
   let current = state;
-  let run: MapRun = state.run;
-  let record = recordOf(state.run);
-  let copy = state.run.copy;
-  let program = programOf(
-    current,
-    copy.program,
-    run.character.id,
-    run.character.skills,
-    state.run.mapId,
-  );
+  let run: MapRun = start;
+  let record = recordOf(start);
+  let copy = start.copy;
+  const programNow = () =>
+    programOf(
+      current,
+      copy.program,
+      run.character.id,
+      run.character.skills,
+      start.mapId,
+    );
+  let program = programNow();
   let revealed: Understanding | null = null;
-  let completed = false;
   for (let minute = 0; minute < minutes; minute += 1) {
     const stepped = minuteBeforePick(run, map);
     events.push(...stepped.events);
     const beforeUnderstanding = current.understanding;
     const found = discover(
-      current.understanding,
+      beforeUnderstanding,
       run,
       stepped.run,
       stepped.events,
     );
     if (found) {
-      current = { ...current, understanding: found.understanding };
-      if (found.chill && !holdsRuleWith(copy.program, "explore")) {
-        const wrote = withFirstRuleWritten(current, copy);
-        current = wrote.state;
-        copy = wrote.copy;
-      }
-      program = programOf(
-        current,
-        copy.program,
-        run.character.id,
-        run.character.skills,
-        state.run.mapId,
-      );
+      ({ state: current, copy } = discoveryHeld(current, copy, found));
+      program = programNow();
     }
     const finished = finishMinute(stepped, map, program);
     // Collect the entire minute once in catalog order, including its attack, after the
@@ -664,76 +696,118 @@ export function advanceMinutes(state: GameState, minutes: number): GameResult {
     events.push(...ending);
     record = nextRecord(record, run, finished.run);
     run = finished.run;
-    completed = run.completion !== null;
     if (mapRunEnded(run) || revealed) break;
   }
-  const endedRun = {
-    ...run,
-    ...record,
-    copy,
-    bringPlan: state.run.bringPlan,
+  return { state: current, run, record, copy, revealed, events };
+}
+
+/**
+ * The discovery of a minute taking hold before its pick: what it revealed enters the Understanding,
+ * and at the first chill, where the copy holds no rule with the action "Eksploruj", the game writes
+ * the rule "Zawsze → Eksploruj" as `withFirstRuleWritten` gives it.
+ */
+function discoveryHeld(
+  state: GameState,
+  copy: ProgramCopy,
+  found: Discovered,
+): { state: GameState; copy: ProgramCopy } {
+  const understood = { ...state, understanding: found.understanding };
+  return found.chill && !holdsRuleWith(copy.program, "explore")
+    ? withFirstRuleWritten(understood, copy)
+    : { state: understood, copy };
+}
+
+/** The map run `start` after the span: its last minute with the record, the copy and the marks the span kept. */
+function runAfterSpan(start: GameMapRun, span: Span): GameMapRun {
+  return {
+    ...span.run,
+    ...span.record,
+    copy: span.copy,
+    bringPlan: start.bringPlan,
     deposited: null,
-    solvedMapRun: state.run.solvedMapRun,
-    characterCompletedMap: state.run.characterCompletedMap,
+    solvedMapRun: start.solvedMapRun,
+    characterCompletedMap: start.characterCompletedMap,
     // A game minute has passed, so the map run has left the pause of its first one.
     pausedForTutorial: false,
     deathSettlement: null,
     completionSettlement: null,
   };
-  const deposited = completed
-    ? tripLoot(endedRun, current.team.chest, map)
-    : null;
-  if (deposited) {
-    const brought = depositTrip(
-      current.team.chest,
-      current.team.chestPieces,
-      run.character.backpackPieces,
-      deposited,
-    );
-    current = {
-      ...current,
-      team: {
-        ...current.team,
-        chest: brought.chest,
-        chestPieces: brought.chestPieces,
-      },
-    };
-    // The gear and the counts of blows the map run left become the character's in the game minute of
-    // the completion (D-183, D-145).
-    const team = teamAtRunEnd(
-      current.team,
-      run.character.id,
-      run.character,
-      false,
-    );
-    current = { ...current, team };
-  }
+}
+
+/**
+ * The completion of `run` settled in its game minute, each step on the state the step before left:
+ * the bring list deposited into the chest (D-189), the gear and the counts of blows the run left
+ * given to the character (D-183, D-145), the map solved, and practice paid (D-489).
+ */
+function completionSettled(
+  state: GameState,
+  run: GameMapRun,
+  map: MapDef,
+): GameState {
+  const deposited = withTripDeposited(state, run, map);
+  const geared = withGearReturned(deposited, run);
+  const solved = withMapSolved(geared, run.mapId);
+  return withPracticePaid(solved, run);
+}
+
+/** The bring list clipped as every completion clips it, deposited into the chest and held by the run (D-189). */
+function withTripDeposited(
+  state: GameState,
+  run: GameMapRun,
+  map: MapDef,
+): GameState {
+  const deposited = tripLoot(run, state.team.chest, map);
+  const brought = depositTrip(
+    state.team.chest,
+    state.team.chestPieces,
+    run.character.backpackPieces,
+    deposited,
+  );
   return {
-    state: {
-      ...current,
-      ...(revealed && { discovery: revealed, paused: !mapRunEnded(run) }),
-      ...(completed &&
-        !current.solvedMaps.includes(run.mapId) && {
-          solvedMaps: [...current.solvedMaps, run.mapId],
-        }),
-      ...(completed &&
-        !endedRun.characterCompletedMap && {
-          team: {
-            ...current.team,
-            characters: current.team.characters.map((character) =>
-              character.id === run.character.id
-                ? {
-                    ...character,
-                    completedMaps: [...character.completedMaps, run.mapId],
-                    skills: paidPractice(character.skills, run.practice),
-                  }
-                : character,
-            ),
-          },
-        }),
-      run: { ...endedRun, deposited },
-      ruleCounts: countStarts(current.ruleCounts, events),
+    ...state,
+    team: {
+      ...state.team,
+      chest: brought.chest,
+      chestPieces: brought.chestPieces,
     },
-    events,
+    run: { ...run, deposited },
+  };
+}
+
+/** The gear and the counts of blows the map run left, the character's whatever the bring list and the exit cap (D-183, D-145). */
+function withGearReturned(state: GameState, run: GameMapRun): GameState {
+  return {
+    ...state,
+    team: teamAtRunEnd(state.team, run.character.id, run.character, false),
+  };
+}
+
+/** The map among the solved maps of the game, once. */
+function withMapSolved(state: GameState, mapId: MapId): GameState {
+  return state.solvedMaps.includes(mapId)
+    ? state
+    : { ...state, solvedMaps: [...state.solvedMaps, mapId] };
+}
+
+/**
+ * The practice of the run paid to its character, with the map among the maps it completed, only for
+ * a run not marked `characterCompletedMap`: the mark set at the start settles it (D-489, D-214).
+ */
+function withPracticePaid(state: GameState, run: GameMapRun): GameState {
+  if (run.characterCompletedMap) return state;
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) =>
+        character.id === run.character.id
+          ? {
+              ...character,
+              completedMaps: [...character.completedMaps, run.mapId],
+              skills: paidPractice(character.skills, run.practice),
+            }
+          : character,
+      ),
+    },
   };
 }

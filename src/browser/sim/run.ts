@@ -50,6 +50,7 @@ import { skillsOn } from "./understanding.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
 import type {
+  Action,
   Activity,
   Backpack,
   Campfire,
@@ -338,6 +339,145 @@ function extinguishedEvents(
 }
 
 /**
+ * What an activity that ends leaves of its map run: the fields of a landing on the campfire or the
+ * backpack, the tiles, the generator of gathering and the practice. Each kind of action gives it
+ * whole and new, so that no field stands in two copies of which one would go stale.
+ */
+type ActivityLeft = Landing &
+  Pick<MapRun, "tiles" | "gatherRandom" | "practice">;
+
+/** What the landing of an action leaves, and the events of the landing in their order. */
+type Landed = { left: ActivityLeft; events: GameEvent[] };
+
+/**
+ * The landing of `action` in `minute`, from what the minute left before it: a gathering, an
+ * exploring, „Wyczuj”, a move onto `stepTo`, or an action on the campfire or the backpack. Practice
+ * is added only where the effect takes hold (D-193).
+ */
+function actionLanded(
+  left: ActivityLeft,
+  action: Action,
+  stepTo: Hex | null,
+  skills: CharacterSkills,
+  minute: number,
+): Landed {
+  if (action.kind === "gather" || action.kind === "patrol") {
+    const gathered = finishGathering(
+      {
+        tiles: left.tiles,
+        character: left.character,
+        gatherRandom: left.gatherRandom,
+      },
+      action.resource,
+      action.kind === "patrol",
+      skills,
+    );
+    // A piece moved into the backpack is the successful effect (D-66); a worn tool is no such effect.
+    const moved = gathered.character.backpack !== left.character.backpack;
+    return {
+      left: {
+        ...left,
+        tiles: gathered.tiles,
+        character: gathered.character,
+        gatherRandom: gathered.gatherRandom,
+        practice: moved ? practiced(left.practice, action.kind) : left.practice,
+      },
+      events:
+        gathered.broken === null
+          ? []
+          : [{ kind: "pieceBroke", minute, item: gathered.broken }],
+    };
+  }
+  if (action.kind === "explore") return explored(left, skills, minute);
+  if (action.kind === "sense") return sensedHere(left, action, skills, minute);
+  if (stepTo)
+    return {
+      left: { ...left, character: { ...left.character, at: { ...stepTo } } },
+      events: [
+        {
+          kind: "moved",
+          minute,
+          from: { ...left.character.at },
+          to: { ...stepTo },
+        },
+      ],
+    };
+  const used = finishUse(left, action, skills);
+  return {
+    left:
+      used === left
+        ? used
+        : {
+            ...used,
+            practice: practiced(used.practice, action.kind, targetItem(action)),
+          },
+    events: [],
+  };
+}
+
+/**
+ * The landing of an exploring: the character's tile revealed, and with „Zwiad” its neighbours too,
+ * each with its event. A tile already revealed gives nothing to reveal and so no practice (D-25).
+ */
+function explored(
+  left: ActivityLeft,
+  skills: CharacterSkills,
+  minute: number,
+): Landed {
+  const at = left.character.at;
+  const here = tileAt(left.tiles, at);
+  if (!here || here.revealed) return { left, events: [] };
+  const targets =
+    skillBonus(skills, "scout") > 0
+      ? [here, ...neighbours(left.tiles, at)]
+      : [here];
+  const events: GameEvent[] = [];
+  const tiles = left.tiles.map((tile) => {
+    if (tile.revealed || !targets.includes(tile)) return tile;
+    events.push({ kind: "tileRevealed", minute, at: { ...tile.at } });
+    return { ...tile, revealed: true };
+  });
+  return {
+    left: { ...left, tiles, practice: practiced(left.practice, "explore") },
+    events,
+  };
+}
+
+/**
+ * The landing of „Wyczuj”: it pays its energy whatever it finds and practises only where it reveals
+ * (D-25), so it pays here and not through `finishUse`, which pays only where an effect takes hold.
+ * Short of its price it lands with no effect (D-177).
+ */
+function sensedHere(
+  left: ActivityLeft,
+  action: Extract<Action, { kind: "sense" }>,
+  skills: CharacterSkills,
+  minute: number,
+): Landed {
+  const cost = natureEnergyCost(action, skills);
+  if (left.natureEnergy < cost) return { left, events: [] };
+  const cast = sensed(
+    left.tiles,
+    { at: left.character.at, skills },
+    action.resource,
+    senseRadius(skills),
+    minute,
+  );
+  return {
+    left: {
+      ...left,
+      tiles: cast.tiles,
+      natureEnergy: paidNatureEnergy(left.natureEnergy, cost),
+      practice:
+        cast.events.length > 0
+          ? practiced(left.practice, action.kind)
+          : left.practice,
+    },
+    events: cast.events,
+  };
+}
+
+/**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
  * Otulina, its cooling slowed by the clothing worn, D-58, D-481), then the world, then the finish
  * of the current activity where it ends in this minute. Where the character dies the step stops
@@ -371,7 +511,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     wornInsulation(run.character),
   );
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
-  let character = wornMinute(run.character);
+  const character = wornMinute(run.character);
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
   const natureEnergy = regainedNatureEnergy(
     run.natureEnergy,
@@ -425,15 +565,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     };
 
   const finished = run.current;
-  const events: GameEvent[] = [
-    ...lossEvents,
-    ...worldEvents,
-    { kind: "activityFinished", minute, activity: finished.activity },
-  ];
-  let tiles = world.tiles;
-  let gatherRandom = run.gatherRandom;
-  let practice = run.practice;
-  let landed: Landing = {
+  const before: ActivityLeft = {
     character,
     body,
     natureEnergy,
@@ -441,90 +573,28 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     campfires: world.campfires,
     burningItems: world.burningItems,
     pieceRandom: run.pieceRandom,
+    tiles: world.tiles,
+    gatherRandom: run.gatherRandom,
+    practice: run.practice,
   };
-
-  if (finished.activity.kind === "rule") {
-    const action = finished.activity.action;
-    if (action.kind === "gather" || action.kind === "patrol") {
-      const gathered = finishGathering(
-        { tiles, character, gatherRandom },
-        action.resource,
-        action.kind === "patrol",
-        skills,
-      );
-      // A piece moved into the backpack is the successful effect (D-66); a worn tool is no such effect.
-      if (gathered.character.backpack !== character.backpack)
-        practice = practiced(practice, action.kind);
-      ({ tiles, character, gatherRandom } = gathered);
-      if (gathered.broken !== null)
-        events.push({ kind: "pieceBroke", minute, item: gathered.broken });
-    } else if (action.kind === "explore") {
-      const at = run.character.at;
-      const here = tileAt(world.tiles, at);
-      if (here && !here.revealed) {
-        const targets =
-          skillBonus(skills, "scout") > 0
-            ? [here, ...neighbours(world.tiles, at)]
-            : [here];
-        tiles = world.tiles.map((tile) => {
-          if (tile.revealed || !targets.includes(tile)) return tile;
-          events.push({ kind: "tileRevealed", minute, at: { ...tile.at } });
-          return { ...tile, revealed: true };
-        });
-        practice = practiced(practice, action.kind);
-      }
-    } else if (action.kind === "sense") {
-      // „Wyczuj” pays at its landing whatever it finds, and practises only where it reveals (D-25).
-      const cost = natureEnergyCost(action, skills);
-      if (natureEnergy >= cost) {
-        const cast = sensed(
-          tiles,
-          { at: character.at, skills },
-          action.resource,
-          senseRadius(skills),
+  const landed =
+    finished.activity.kind === "rule"
+      ? actionLanded(
+          before,
+          finished.activity.action,
+          finished.stepTo,
+          skills,
           minute,
-        );
-        tiles = cast.tiles;
-        events.push(...cast.events);
-        if (cast.events.length > 0) practice = practiced(practice, action.kind);
-        const paid = paidNatureEnergy(natureEnergy, cost);
-        landed = { ...landed, natureEnergy: paid };
-      }
-    } else if (finished.stepTo) {
-      const to = finished.stepTo;
-      character = { ...character, at: { ...to } };
-      events.push({
-        kind: "moved",
-        minute,
-        from: { ...run.character.at },
-        to: { ...to },
-      });
-    } else {
-      const used = finishUse(landed, action, skills);
-      if (used !== landed)
-        practice = practiced(practice, action.kind, targetItem(action));
-      landed = used;
-      character = landed.character;
-    }
-  }
-
+        )
+      : { left: before, events: [] };
   return {
-    run: {
-      ...run,
-      minute,
-      tiles,
-      character,
-      body: landed.body,
-      natureEnergy: landed.natureEnergy,
-      wrap: landed.wrap,
-      campfires: landed.campfires,
-      burningItems: landed.burningItems,
-      gatherRandom,
-      pieceRandom: landed.pieceRandom,
-      practice,
-      streak,
-    },
-    events,
+    run: { ...run, minute, ...landed.left, streak },
+    events: [
+      ...lossEvents,
+      ...worldEvents,
+      { kind: "activityFinished", minute, activity: finished.activity },
+      ...landed.events,
+    ],
     picks: true,
   };
 }
