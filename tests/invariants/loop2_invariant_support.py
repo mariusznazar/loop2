@@ -163,12 +163,62 @@ def _windows_descendants(root_pid, since):
     return found
 
 
+def _windows_child_running(parent_pid):
+    """Whether a running process names parent_pid as its parent, read from one snapshot of the
+    process list that starts no process; True where the snapshot cannot be read to its end."""
+    import ctypes
+    from ctypes import wintypes
+
+    class ProcessEntry(ctypes.Structure):
+        _fields_ = [
+            ("dwSize", wintypes.DWORD),
+            ("cntUsage", wintypes.DWORD),
+            ("th32ProcessID", wintypes.DWORD),
+            ("th32DefaultHeapID", ctypes.c_size_t),
+            ("th32ModuleID", wintypes.DWORD),
+            ("cntThreads", wintypes.DWORD),
+            ("th32ParentProcessID", wintypes.DWORD),
+            ("pcPriClassBase", wintypes.LONG),
+            ("dwFlags", wintypes.DWORD),
+            ("szExeFile", wintypes.WCHAR * 260),
+        ]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+    kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+    for step in (kernel32.Process32FirstW, kernel32.Process32NextW):
+        step.restype = wintypes.BOOL
+        step.argtypes = [wintypes.HANDLE, ctypes.POINTER(ProcessEntry)]
+    kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+    snapshot = kernel32.CreateToolhelp32Snapshot(0x2, 0)  # TH32CS_SNAPPROCESS
+    if snapshot is None or snapshot == ctypes.c_void_p(-1).value:
+        return True
+    try:
+        entry = ProcessEntry()
+        entry.dwSize = ctypes.sizeof(ProcessEntry)
+        more = kernel32.Process32FirstW(snapshot, ctypes.byref(entry))
+        if not more:
+            return True
+        while more:
+            if entry.th32ParentProcessID == parent_pid and entry.th32ProcessID != parent_pid:
+                return True
+            more = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
+        return ctypes.get_last_error() != 18  # ERROR_NO_MORE_FILES: the list was read whole
+    finally:
+        kernel32.CloseHandle(snapshot)
+
+
 def kill_tree(process):
     """Kill a started process and everything it started, also when it has already exited and
     left a child running (npm exits; the node server it started may not)."""
     try:
         if os.name == "nt":
             since = getattr(process, "loop2_started", time.time())
+            # The query below starts PowerShell, which takes most of a second on Windows; a
+            # process that has exited and left no running child has no tree to find, and the
+            # query would find none, since it walks down from the children of that process.
+            if process.poll() is not None and not _windows_child_running(process.pid):
+                return
             try:
                 descendants = _windows_descendants(process.pid, since)
             finally:
