@@ -437,3 +437,11 @@ export const CHANGED = { ok: true, value: null };
 
 /** The names of the client's calls still waiting, oldest first. */
 export const waitingCalls = (held) => held.calls.map((entry) => entry.name);
+
+/** Signs the signed-out page in as `account`: fills the card's form, sends it and gives the answer. */
+export async function signIn(held, account) {
+  const page = pageDocument().body;
+  await fillIn(page, account.value.email, "dwanaście znaków");
+  await sendForm(forms(page)["Zaloguj się"].form);
+  await held.answer("login", account);
+}
