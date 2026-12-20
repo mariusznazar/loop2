@@ -2874,11 +2874,7 @@ const CRAFTED = {
   },
   "a revision of 0": (document) => (document.revision = 0),
   "a revision below 0": (document) => (document.revision = -1),
-  "a fractional revision": (document) => (document.revision = 2.5),
-  "a revision as text": (document) => (document.revision = "3"),
   "a revision of none": (document) => (document.revision = null),
-  "a revision beyond the safe integers": (document) =>
-    (document.revision = 2 ** 53),
   "a wait holding a rule's number": (document) =>
     (document.game.run.current.activity = { kind: "wait", ruleId: 2 }),
   "a key added to the game": (document) => (document.game.gold = 100),
@@ -2909,22 +2905,12 @@ const CRAFTED = {
     delete document.game.team.resurrectionNextReturnAtMs,
   "a key added to the team": (document) => (document.game.team.reserve = 1),
   // The uses spent are a whole count from 0 up to the data's count of three (D-190).
-  "uses spent fractional": (document) =>
-    (document.game.team.resurrectionUsesSpent = 1.5),
   "uses spent below 0": (document) =>
     (document.game.team.resurrectionUsesSpent = -1),
-  "uses spent as text": (document) =>
-    (document.game.team.resurrectionUsesSpent = "2"),
   "uses spent of none": (document) =>
     (document.game.team.resurrectionUsesSpent = null),
-  "uses spent not a number": (document) =>
-    (document.game.team.resurrectionUsesSpent = NaN),
-  "uses spent infinite": (document) =>
-    (document.game.team.resurrectionUsesSpent = Infinity),
   "uses spent above the data's count": (document) =>
     (document.game.team.resurrectionUsesSpent = 4),
-  "uses spent beyond the safe integers": (document) =>
-    (document.game.team.resurrectionUsesSpent = 2 ** 53),
   // The moment of the next return stands exactly while some use is spent, and is a safe integer of
   // any sign (D-386).
   "a moment of the next return with none spent": (document) => {
@@ -2936,30 +2922,14 @@ const CRAFTED = {
   },
   "a moment of the next return missing with some spent": (document) =>
     (document.game.team.resurrectionNextReturnAtMs = null),
-  "a moment of the next return fractional": (document) =>
-    (document.game.team.resurrectionNextReturnAtMs = 1.5),
-  "a moment of the next return as text": (document) =>
-    (document.game.team.resurrectionNextReturnAtMs = "1760000028800000"),
-  "a moment of the next return not a number": (document) =>
-    (document.game.team.resurrectionNextReturnAtMs = NaN),
-  "a moment of the next return infinite": (document) =>
-    (document.game.team.resurrectionNextReturnAtMs = Infinity),
-  "a moment of the next return beyond the safe integers": (document) =>
-    (document.game.team.resurrectionNextReturnAtMs = 2 ** 53),
   "a moment of the next return below the safe integers": (document) =>
     (document.game.team.resurrectionNextReturnAtMs = -(2 ** 53)),
   "a generation of 0": (document) =>
     (document.game.team.characters[0].generation = 0),
   "a generation below 0": (document) =>
     (document.game.team.characters[0].generation = -1),
-  "a fractional generation": (document) =>
-    (document.game.team.characters[0].generation = 1.5),
-  "a generation as text": (document) =>
-    (document.game.team.characters[0].generation = "2"),
   "a generation of none": (document) =>
     (document.game.team.characters[0].generation = null),
-  "a generation beyond the safe integers": (document) =>
-    (document.game.team.characters[0].generation = 2 ** 53),
   "a key added to a rule of a program": (document) =>
     (document.game.programs[0].program.groups[0].rules[0].note = "x"),
   "a key added to a condition of the copy": (document) =>
@@ -3448,16 +3418,8 @@ const CRAFTED = {
     (document.game.run.longestStreak = 213),
   "a longest streak below 0": (document) =>
     (document.game.run.longestStreak = -1),
-  "a fractional longest streak": (document) =>
-    (document.game.run.longestStreak = 40.5),
-  "a longest streak as text": (document) =>
-    (document.game.run.longestStreak = "40"),
   "a longest streak of none": (document) =>
     (document.game.run.longestStreak = null),
-  "a longest streak not a number": (document) =>
-    (document.game.run.longestStreak = NaN),
-  "a longest streak beyond the safe integers": (document) =>
-    (document.game.run.longestStreak = 2 ** 53),
   "game minutes by action of none": (document) =>
     (document.game.run.minutesByAction = null),
   "game minutes by action as a list": (document) =>
@@ -3602,10 +3564,6 @@ const CRAFTED = {
     delete document.game.team.characters[1].skills.kicking.ranks,
   "practice below 0": (document) =>
     (document.game.team.characters[1].skills.kicking.practice = -1),
-  "fractional practice": (document) =>
-    (document.game.team.characters[1].skills.kicking.practice = 1.5),
-  "practice beyond the safe integers": (document) =>
-    (document.game.team.characters[1].skills.kicking.practice = 2 ** 53),
   "a branch absent from the data": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks.flight = 1),
   "a rank of a branch of another tree": (document) =>
@@ -3668,13 +3626,6 @@ const CRAFTED = {
   "the game without its save time": (document) =>
     delete document.game.saveTimeMs,
   "a save time of none": (document) => (document.game.saveTimeMs = null),
-  "a fractional save time": (document) => (document.game.saveTimeMs = 0.5),
-  "a save time as text": (document) =>
-    (document.game.saveTimeMs = "1760000000000"),
-  "a save time not a number": (document) => (document.game.saveTimeMs = NaN),
-  "a save time infinite": (document) => (document.game.saveTimeMs = Infinity),
-  "a save time beyond the safe integers": (document) =>
-    (document.game.saveTimeMs = 2 ** 53),
   "a save time below the safe integers": (document) =>
     (document.game.saveTimeMs = -(2 ** 53)),
   // The moment the game was made (D-04, D-386): a safe integer of any sign, so a document without it, or
@@ -3682,16 +3633,6 @@ const CRAFTED = {
   "the game without the moment it was made": (document) =>
     delete document.game.madeAtMs,
   "a moment of the game of none": (document) => (document.game.madeAtMs = null),
-  "a fractional moment of the game": (document) =>
-    (document.game.madeAtMs = 0.5),
-  "a moment of the game as text": (document) =>
-    (document.game.madeAtMs = "1759900000000"),
-  "a moment of the game not a number": (document) =>
-    (document.game.madeAtMs = NaN),
-  "a moment of the game infinite": (document) =>
-    (document.game.madeAtMs = Infinity),
-  "a moment of the game beyond the safe integers": (document) =>
-    (document.game.madeAtMs = 2 ** 53),
   "a moment of the game below the safe integers": (document) =>
     (document.game.madeAtMs = -(2 ** 53)),
   // The content revision of a program (D-442): beside its number, name and content, a safe integer from
@@ -3885,14 +3826,8 @@ const CRAFTED = {
     olaLoop(document).completed = 0;
   },
   "a run number below 0": (document) => (olaLoop(document).runNumber = -4),
-  "a fractional run number": (document) => (olaLoop(document).runNumber = 4.5),
-  "a run number as text": (document) => (olaLoop(document).runNumber = "4"),
   "a run number of none": (document) => (olaLoop(document).runNumber = null),
-  "a run number beyond the safe integers": (document) =>
-    (olaLoop(document).runNumber = 2 ** 53),
   "completions below 0": (document) => (olaLoop(document).completed = -1),
-  "fractional completions": (document) => (olaLoop(document).completed = 1.5),
-  "completions as text": (document) => (olaLoop(document).completed = "3"),
   "completions equal to the run number": (document) =>
     (olaLoop(document).completed = 4),
   "completions above the run number": (document) =>
@@ -3920,34 +3855,17 @@ const CRAFTED = {
     olaLoop(document).inARow = 0;
     olaLoop(document).loopRecord = -1;
   },
-  "a fractional run in a row": (document) => (olaLoop(document).inARow = 1.5),
-  "a fractional loop record": (document) =>
-    (olaLoop(document).loopRecord = 3.5),
-  "a run in a row as text": (document) => (olaLoop(document).inARow = "2"),
-  "a loop record as text": (document) => (olaLoop(document).loopRecord = "3"),
   "a run in a row of none": (document) => (olaLoop(document).inARow = null),
   "a loop record of none": (document) => (olaLoop(document).loopRecord = null),
-  "a loop record not a number": (document) =>
-    (olaLoop(document).loopRecord = NaN),
-  "a loop record infinite": (document) =>
-    (olaLoop(document).loopRecord = Infinity),
-  "a loop record beyond the safe integers": (document) =>
-    (olaLoop(document).loopRecord = 2 ** 53),
   // Its practice, by `practice`.
   "an earning loop's practice of a skill absent from the data": (document) =>
     (olaLoop(document).practice.swimming = 1),
   "an earning loop's practice at 0": (document) =>
     (olaLoop(document).practice.kicking = 0),
-  "an earning loop's practice fractional": (document) =>
-    (olaLoop(document).practice.exploration = 2.5),
   // The practice waiting at an earning loop is what „Odbierz” pays, so no value that could pay more than the
   // earning loop gathered is admitted: a negative one, one beyond the safe integers, one as text.
   "an earning loop's practice below 0": (document) =>
     (olaLoop(document).practice.exploration = -1),
-  "an earning loop's practice beyond the safe integers": (document) =>
-    (olaLoop(document).practice.exploration = 2 ** 53),
-  "an earning loop's practice as text": (document) =>
-    (olaLoop(document).practice.exploration = "12"),
   "the practice of an earning loop's map run without it": (document) =>
     delete olaLoop(document).run.practice,
   "the practice of an earning loop's map run below 0": (document) =>
@@ -4689,6 +4607,116 @@ for (const key of ["trees", "actions", "conditions", "items", "creatures"]) {
     CRAFTED[`the count of ${key} ${what}`] = (document) =>
       (document.game.knowledgeSeen[key] = structuredClone(value));
 }
+
+/**
+ * One value of each kind of bad number. The load refuses a number of these kinds whatever field holds it,
+ * so one value stands for every field of the matrix below.
+ */
+const BAD_NUMBER_KINDS = {
+  fractional: 1.5,
+  "as text": "2",
+  "not a number": NaN,
+  infinite: Infinity,
+  "beyond the safe integers": 2 ** 53,
+};
+
+const ALL_BAD_NUMBER_KINDS = Object.keys(BAD_NUMBER_KINDS);
+
+/**
+ * The fields of the document a bad number is checked in: the label of the field, the object holding it,
+ * its key and the kinds of bad number checked in it today. Each pair of a field and a kind is one case.
+ */
+const BAD_NUMBER_FIELDS = [
+  {
+    label: "a revision",
+    holderOf: (document) => document,
+    key: "revision",
+    kinds: ["fractional", "as text", "beyond the safe integers"],
+  },
+  {
+    label: "uses spent",
+    holderOf: (document) => document.game.team,
+    key: "resurrectionUsesSpent",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
+  {
+    label: "a moment of the next return",
+    holderOf: (document) => document.game.team,
+    key: "resurrectionNextReturnAtMs",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
+  {
+    label: "a generation",
+    holderOf: (document) => document.game.team.characters[0],
+    key: "generation",
+    kinds: ["fractional", "as text", "beyond the safe integers"],
+  },
+  {
+    label: "a save time",
+    holderOf: (document) => document.game,
+    key: "saveTimeMs",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
+  {
+    label: "a moment of the game",
+    holderOf: (document) => document.game,
+    key: "madeAtMs",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
+  {
+    label: "a longest streak",
+    holderOf: (document) => document.game.run,
+    key: "longestStreak",
+    kinds: [
+      "fractional",
+      "as text",
+      "not a number",
+      "beyond the safe integers",
+    ],
+  },
+  {
+    label: "a run number",
+    holderOf: (document) => olaLoop(document),
+    key: "runNumber",
+    kinds: ["fractional", "as text", "beyond the safe integers"],
+  },
+  {
+    label: "completions",
+    holderOf: (document) => olaLoop(document),
+    key: "completed",
+    kinds: ["fractional", "as text"],
+  },
+  {
+    label: "a run in a row",
+    holderOf: (document) => olaLoop(document),
+    key: "inARow",
+    kinds: ["fractional", "as text"],
+  },
+  {
+    label: "a loop record",
+    holderOf: (document) => olaLoop(document),
+    key: "loopRecord",
+    kinds: ALL_BAD_NUMBER_KINDS,
+  },
+  {
+    label: "the kicking practice",
+    holderOf: (document) => document.game.team.characters[1].skills.kicking,
+    key: "practice",
+    kinds: ["fractional", "beyond the safe integers"],
+  },
+  {
+    label: "an earning loop's practice",
+    holderOf: (document) => olaLoop(document).practice,
+    key: "exploration",
+    kinds: ["fractional", "as text", "beyond the safe integers"],
+  },
+];
+
+for (const { label, holderOf, key, kinds } of BAD_NUMBER_FIELDS)
+  for (const kind of kinds)
+    CRAFTED[`${label}, ${kind}`] = (document) => {
+      holderOf(document)[key] = BAD_NUMBER_KINDS[kind];
+    };
 
 Object.assign(CRAFTED, {
   // The mark of a map run begun paused for the tutorial (D-519): a truth value on the manual map run
