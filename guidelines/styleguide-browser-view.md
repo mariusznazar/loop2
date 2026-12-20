@@ -1263,7 +1263,7 @@ tekstu, przy którym stoi.
 - **Good:** Paski kart wiersza ciała w `calc(var(--bar-width) * 3)` z promieniem połowy tej grubości.
 - **Bad:** Pasek „Na co poszedł czas” wysoki na `--space-s`; pasek najdłuższej passy w klasie innej niż pasek wymagania w nagłówku.
 
-Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości; u paska wprawy drzewa jest to token `--radius-tree-bar`, 3 px, który zmiany `--bar-width` nie rusza. Powód: jeden token trzyma stosunki pasków — pasek wprawy i nad głową dwa razy grubsze od paska w nagłówku (D-513), „Teraz” cieńszy, jak rysuje makieta.
+Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania w nagłówku ekranu przejścia i paska najdłuższej passy w oknie końca, w tej samej klasie; 2 dla paska „Teraz”; 3 dla paska nad głową maga, pasków kart wiersza ciała i paska wprawy drzewa na ekranie Postać; 4 dla paska „Na co poszedł czas”. Końce, poza paskiem czasu, zaokrągla promień połowy grubości; u paska wprawy drzewa jest to token `--radius-tree-bar`, 3 px, który zmiany `--bar-width` nie rusza. Powód: jeden token trzyma stosunki pasków (D-513).
 
 ### A name typed by the player breaks in its row
 
@@ -1275,8 +1275,7 @@ Grubość paska gry to `calc(var(--bar-width) * n)`: n = 1.5 dla paska wymagania
 Tekst, który wpisał gracz, taki jak imię postaci, nazwa albo adres konta, może
 nie mieć spacji, więc wiersz, który go pokazuje, łamie go w swoim obrębie, a nie
 przepuszcza poza siebie, nie ucina i nie przewija. Reguła dotyczy każdego
-wiersza z takim tekstem, także nowego. Powód: wpis bez spacji nie ma gdzie się
-złamać sam, więc bez tej reguły długie imię wypycha wiersz poza ekran.
+wiersza z takim tekstem, także nowego. Powód: wpis bez spacji nie łamie się sam.
 
 Dotyczy to także zdania, które taką nazwę albo taki adres wymienia. Wyjątek:
 lista wyboru (`select`) nie łamie nazwy, tylko ją ucina, bo natywne pole wyboru
@@ -1312,9 +1311,7 @@ powierzchni, a reguła Visible focus zostaje jedyną regułą obwódki (D-47).
 - **Bad:** Fokus przeniesiony na ekran przejścia przewija stronę, tak że pasek menu wychodzi nad górną krawędź okna.
 
 Gdy otwiera się ekran przejścia, pasek menu stoi w polu widzenia: przeniesienie
-fokusu klawiatury na ten ekran nie przewija strony. Powód: strona przewinięta
-przy wejściu chowa pasek menu nad krawędzią okna, a z nim drogę do innych
-ekranów.
+fokusu klawiatury na ten ekran nie przewija strony. Powód: pasek menu jest drogą do innych ekranów.
 
 ### Menu bar, the menu „Konto” and the list of programs
 
@@ -1414,7 +1411,7 @@ wobec tej reguły i wobec strony wszystkich stanów.
 
 Blok, który leży nad ekranem bez warstwy pod sobą — menu „Konto” (reguła Menu bar, the menu „Konto” and the list of programs), objaśnienie plakietki wskrzeszeń w obu układach, okienko szczegółów przedmiotu i okno „Autorzy grafiki” w układzie komputera — zamyka kliknięcie albo dotknięcie poza nim, a to kliknięcie albo dotknięcie działa tam, gdzie trafiło: kliknięcie innego kafla od razu pokazuje jego szczegóły, kliknięcie zakładki ją przełącza, kliknięcie karty postaci otwiera ekran Postać. Powód: gracz nie powtarza kliknięcia, żeby zrobić to, w co trafił.
 
-Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło; zamknięty kliknięciem poza nim zostawia fokus tam, gdzie padło kliknięcie, a temu, co go otworzyło, gdy to miejsce fokusu nie przyjmuje (reguła Focus does not fall to the page). Powód: fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
+Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „✕”, blok oddaje fokus temu, co go otworzyło; zamknięty kliknięciem poza nim zostawia fokus tam, gdzie padło kliknięcie, a temu, co go otworzyło, gdy to miejsce fokusu nie przyjmuje  (reguła Focus does not fall to the page).
 
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”. Zamyka się też przy przewinięciu strony i przy zmianie układu na szerokości 1280 px. Po „✕”, Escape albo dotknięciu warstwy fokus wraca na kafel, który go otworzył (reguła Focus does not fall to the page).
 
@@ -1521,7 +1518,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu albo na wierszu ostrzeżeń pod nim; krok, przez który strona przewija się w bok.
@@ -1531,6 +1528,7 @@ Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/control
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nie leżą na pasku menu ani na wierszu ostrzeżeń pod nim i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Miejsce ramki kroku przy jego elemencie i przewinięcie strony, które krok robi, by objąć oba, określa D-536, a resztę D-501, D-482, D-525 i D-529; strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
 ### The screen Siedziba

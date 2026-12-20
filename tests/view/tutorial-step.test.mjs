@@ -1,4 +1,4 @@
-// The step of the tutorial, a shared control in React (D-501, D-482, D-40, D-499, D-274, D-275, D-529), on jsdom
+// The step of the tutorial, a shared control in React (D-501, D-482, D-40, D-499, D-274, D-275, D-529, D-536), on jsdom
 // through tests/view/page-document.mjs (D-264): its frame with the small heading, the title, the text whose parts
 // carry their roles and its buttons; the dimming that lies over the page outside its element; the place of the
 // frame beside its element, under it, above it where there is no room under, and stuck to the bottom of the window
@@ -21,9 +21,8 @@ import { createMenuBar } from "../../dist/browser/view/menu-bar.js";
 
 // --- the place of the frame, from rectangles ------------------------------------------------------
 
-// The frame stands 12 px from its element (the mockup's `r.bottom + 12`, samouczek.html, `showPop`) and at least
-// 8 px from the left and the right edge of the window (its `Math.max(8, …)`); stuck to the bottom of the window in
-// the phone layout it stands 8 px over that edge.
+// The frame stands 12 px from its element and at least 8 px from the left and the right edge of the window; stuck to
+// the bottom of the window in the phone layout it stands 8 px over that edge (D-536).
 const COMPUTER_AREA = { width: 1280, height: 720 };
 const PHONE_AREA = { width: 360, height: 640 };
 const FRAME = { width: 380, height: 150 };
@@ -31,6 +30,7 @@ const PHONE_FRAME = { width: 344, height: 180 };
 
 // Catches a frame set elsewhere than under its element where the window holds it there, or set at another distance.
 test("the frame stands 12 px under its element where the window has room for it there", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   assert.deepEqual(
     stepPlace({
@@ -46,6 +46,7 @@ test("the frame stands 12 px under its element where the window has room for it 
 
 // Catches a frame that runs off the bottom of the window where it fits above its element.
 test("where the window has no room under the element, the frame stands 12 px above it", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   // Under: 600 + 12 + 150 = 762 > 720.
   assert.deepEqual(
@@ -62,6 +63,7 @@ test("where the window has no room under the element, the frame stands 12 px abo
 
 // Catches a frame laid on a zone it is told to keep clear, such as the bar pinned to the bottom of Mapy.
 test("a frame that would lie on a zone kept clear under its element stands above the element", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // Under: 272 to 422, on the zone from 400 to 460; above: 200 - 12 - 150 = 38.
   assert.deepEqual(
     stepPlace({
@@ -77,6 +79,7 @@ test("a frame that would lie on a zone kept clear under its element stands above
 
 // Catches a frame that makes the page scroll to the side, or that crosses the left edge of the window.
 test("the frame stands at least 8 px from the left and the right edge of the window", () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window"
   const at = (left) =>
     stepPlace({
       element: { left, top: 200, right: left + 100, bottom: 260 },
@@ -94,6 +97,7 @@ test("the frame stands at least 8 px from the left and the right edge of the win
 // Catches the phone layout sticking the frame to the bottom of the window over its element, or the computer layout
 // sticking it at all.
 test("in the phone layout a frame with no room under its element sticks to the bottom of the window, unless it would lie on the element", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   // The element in the window: under 520 + 12 + 180 = 712 > 640; stuck from 640 - 8 - 180 = 452, on the element;
   // above 380 - 12 - 180 = 188.
@@ -131,6 +135,7 @@ test("in the phone layout a frame with no room under its element sticks to the b
 // Catches a frame laid on the menu bar or the row of warnings under it where the element stands near the top of the
 // page and no room under it is left in the window.
 test("a frame that would lie on the header of the page stands under its element, out of the window, rather than on the header", () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings"
   // Under: 600 + 12 + 150 = 762 > 720; above: 230 - 12 - 150 = 68, on the header down to 100; no room at either side
   // (1100 + 12 + 380 > 1272, 100 - 12 - 380 < 8).
   assert.deepEqual(
@@ -148,6 +153,7 @@ test("a frame that would lie on the header of the page stands under its element,
 // Catches a frame set above its element across the top edge of the window, where it stands in the window under
 // the element no better, rather than under it, where it moves with the element into sight.
 test("a frame that would cross the top edge of the window above its element stands under it, out of the window", () => {
+  // decision: D-536 "Where none of those places holds it, the frame stands 12 px under its element, else 12 px above it, partly or wholly out of the window"
   // Under: 650 + 12 + 150 = 812 > 720; above: 50 - 12 - 150 = -112; no room at either side.
   assert.deepEqual(
     stepPlace({
@@ -164,6 +170,7 @@ test("a frame that would cross the top edge of the window above its element stan
 // Catches a frame that, where no side holds it in the window, covers its element or a zone kept clear rather than
 // standing out of the window.
 test("where neither side holds the frame in the window and a zone kept clear lies under the element, the frame stands above it, out of the window", () => {
+  // decision: D-536 "Where none of those places holds it, the frame stands 12 px under its element, else 12 px above it, partly or wholly out of the window"
   // An element taller than the window: under 612 to 792 lies on the bar from 560; stuck lies on the element;
   // above from -100 - 12 - 180 = -292.
   assert.deepEqual(
@@ -178,7 +185,7 @@ test("where neither side holds the frame in the window and a zone kept clear lie
   );
 });
 
-// The page of a map in the phone layout at 360 × 740 px, as slice 28's walk measured it: the section „Cel” scrolled to
+// The page of a map in the phone layout at 360 × 740 px, the section „Cel” scrolled to
 // the middle of the window, from 275 to 464, the header of the page down to 116 and the bar pinned to the bottom of
 // the window from 667, which the step keeps clear; the frame 344 × 231.
 const GOAL = { left: 8, top: 275, right: 352, bottom: 464 };
@@ -190,6 +197,7 @@ const GOAL_FRAME = { width: 344, height: 231 };
 // Catches a frame laid on a zone kept clear, such as the bar pinned to the bottom of the page of a map with
 // „Wejdź →”, or on its element, where no side of the element has room in the window as the page stands.
 test("where no side of the element has room off the zones, the frame stands under the element past the zone it would lie on, on neither", () => {
+  // decision: D-536 "Where none of those places holds it, the frame stands 12 px under its element, else 12 px above it, partly or wholly out of the window, where it lies on neither its element nor a zone kept clear, and where both would lie on a zone, under its element past each zone it would lie on, so that it never covers its element"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   // Under, 476 to 707, and stuck, 501 to 732, lie on the bar; above, 32 to 263, on the header; above out of the window
   // lies on the header too. The frame stands under the element past the bar, from its bottom, 740: out of the window,
@@ -209,6 +217,7 @@ test("where no side of the element has room off the zones, the frame stands unde
 // Catches a step that leaves its frame on its element or on a zone where a scroll of the page would give it room,
 // or one that scrolls elsewhere than as near to the middle of the window as that room allows.
 test("when a step stands where no side has room, the page scrolls as little past the middle as lets the frame stand under the element, off the zones", () => {
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window"
   // The header moves with the page, the bar stays at the bottom of the window. The element stands at the middle
   // already (369.5 against 370); under it the frame needs 464 - by + 12 + 231 <= 667, so by >= 40; above it the
   // frame lies on the header at every scroll, and stuck on the bar.
@@ -231,6 +240,7 @@ test("when a step stands where no side has room, the page scrolls as little past
 // Catches an element taller than the window can hold with its frame for which the step scrolls nowhere useful, or
 // lays the frame on its element or on a zone where a scroll gives it room beside the element.
 test("an element too tall to stand whole in the window with its frame off the zones is scrolled so that the frame stands beside it, off the zones, a part of the element out of the window", () => {
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window"
   // The element 600 px high in a window 740 high with the bar from 667: element, frame (12 + 231) and bar never fit
   // together. Under the element the frame stands off the bar once 800 - by + 12 + 231 <= 667, so by >= 376: the
   // element from -176 to 424, its top 176 px out of the window, the least any such scroll leaves out; above it the
@@ -541,6 +551,7 @@ test("the dimming lies over the page round the element, which stands lit in a ho
 // moves its element. The frame stands in the coordinates of the window, as the hole does, so it lengthens no page,
 // and takes its place anew at each scroll of the page.
 test("the frame stands 12 px under its element in the coordinates of the window, and moves with it when the page scrolls", async () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800, scrollY: 300 });
@@ -709,6 +720,7 @@ test("the frame takes its place anew when the window changes its size", async ()
 // Catches a frame in the phone layout that runs off the bottom of the window where it could stick there, or one
 // stuck there in the coordinates of the page, so that it would scroll away with the page.
 test("in the phone layout a frame with no room under its element sticks to the bottom of the window", async () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
   // decision: D-501 "The screens build every hint of the tutorial (D-482) from two shared controls: the step, which lights up its element on the dimmed screen and stands beside it, and the window in the middle of the screen."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 360, height: 640, scrollY: 900 });
@@ -727,6 +739,7 @@ test("in the phone layout a frame with no room under its element sticks to the b
 
 // Catches a frame laid on the menu bar or the row of warnings, which stand in the header of the page.
 test("the frame keeps off the header of the page, which holds the menu bar and the row of warnings", async () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings"
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 720 });
     frameSize(window, FRAME);
@@ -744,6 +757,7 @@ test("the frame keeps off the header of the page, which holds the menu bar and t
 
 // Catches a frame laid on a zone the place of the step asks it to keep clear.
 test("the frame keeps off each zone the step is given to keep clear", async () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”, and each zone the screen gives the step, such as a bar pinned to the bottom of the window"
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 720 });
     frameSize(window, FRAME);
@@ -763,6 +777,8 @@ test("the frame keeps off each zone the step is given to keep clear", async () =
 // Catches a step that does not bring its element into view, scrolls it elsewhere than to the middle of the window,
 // or scrolls the page again at every drawing, so that the player could not scroll it away.
 test("when it stands, the step scrolls its element to the middle of the window once, and again for a new element", async () => {
+  // decision: D-536 "When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window"
+  // decision: D-536 "A scroll of the player afterwards is the player's, and the step scrolls the page again only when it stands at another element."
   // decision: D-529 "While a step or a window of the tutorial stands, the scrolling of the page and of the strip of a region by the wheel, by a finger and by the keys of scrolling — the arrows, Page Up and Page Down, Home and End — stays"
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800 });
@@ -790,6 +806,7 @@ test("when it stands, the step scrolls its element to the middle of the window o
 // the window, and so takes the header of the map run with „Pauza” out of it; or one that leaves an element wholly out
 // of the window unseen; or one that scrolls such an element further than brings it and its frame into the window.
 test("a step of a later moment scrolls the page only where most of its element stands out of the window, and then as little as brings both in", async () => {
+  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window"
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   const scrollsAt = async (rect) => {
     let scrolls = null;
@@ -824,6 +841,7 @@ test("a step of a later moment scrolls the page only where most of its element s
 // Catches a step of a later moment whose element stands partly in the window while its frame has no place in it, left
 // so that the player has to scroll to find „Rozumiem”.
 test("a step of a later moment whose frame has no place in the window as the page stands scrolls the least that brings it in", async () => {
+  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window"
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800, scrollY: 300 });
@@ -844,6 +862,7 @@ test("a step of a later moment whose frame has no place in the window as the pag
 // Catches a step of a later moment whose frame lies on the open menu „Konto”, or whose dimming lies over that menu, so
 // that „Wyloguj” no longer answers a click while the step stands (fix after „Pokaż podpowiedzi od nowa”, D-528).
 test("a step of a later moment keeps its frame off the open menu „Konto”, which stands over the dimming", async () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”"
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1280, height: 720 });
@@ -897,6 +916,7 @@ test("a step of a later moment keeps its frame off the open menu „Konto”, wh
 // Catches a step on the page of a map in the phone layout that lays its frame on the bar pinned to the bottom of the
 // window, which holds „Wejdź →”, rather than scrolling the page so that the frame stands under the element.
 test("on a page with a bar pinned to the bottom of the window, the step scrolls so that its frame stands under its element, off the bar", async () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”, and each zone the screen gives the step, such as a bar pinned to the bottom of the window"
   // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 360, height: 740, scrollY: 300 });
