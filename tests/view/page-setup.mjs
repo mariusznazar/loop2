@@ -22,6 +22,7 @@ import {
   setPaused,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
 import { createProgram, pickProgram } from "../../dist/browser/sim/programs.js";
 import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
 import {
@@ -735,3 +736,83 @@ export const solvedAla = () =>
 
 /** The screen Programy, shown or not. */
 export const programsScreenOf = (root) => byClass(root, "programs-screen")[0];
+
+/** The row of the character named `name` in the headquarters under `root`. */
+export function rowOf(root, name) {
+  const row = byClass(root, "team-member").find(
+    (candidate) =>
+      byClass(candidate, "team-member-name")[0].textContent === name,
+  );
+  assert.ok(row, `a row of ${name} stands`);
+  return row;
+}
+
+/** The card „Wyślij na wyprawę” of the page of a map of the screen Mapy under `root`. */
+export function sendCardOf(root) {
+  const [card] = byClass(root, "send-card");
+  assert.ok(card, "the card „Wyślij na wyprawę” stands");
+  return card;
+}
+
+/** The tile of the character named `name` in the card `card`, the button of its pick. */
+export function tileOf(card, name) {
+  const tile = byClass(card, "pick-tile").find(
+    (candidate) => byClass(candidate, "pick-cell-name")[0].textContent === name,
+  );
+  assert.ok(tile, `a tile of ${name} stands in the card`);
+  return tile;
+}
+
+/** The line under the name on the tile of the character named `name`: where it is, and the resurrection. */
+export const tileLineOf = (card, name) =>
+  byClass(tileOf(card, name), "pick-cell-line")[0];
+
+/** Ala, the first character, and Ola, the second, with the forest solved and Ala in an earning loop in it. */
+export function alaLoopingOlaFree() {
+  const solved = { ...eatingPoint(), solvedMaps: ["forestEdge", "forest"] };
+  const team = completedByAll(createCharacter(solved, "Ola").state);
+  return startLoop(team, { mapId: "forest", characterId: 1 }, 5).state;
+}
+
+/**
+ * The game of `state` built in the page without the account page around it, as a reload at
+ * `address` builds it; its element stands in the body.
+ */
+export async function viewOf(state, address = fakeAddress()) {
+  const { createGameView } =
+    await import("../../dist/browser/view/game-view.js");
+  const held = heldClient();
+  const view = await inAct(() =>
+    createGameView({
+      client: held.client,
+      state,
+      revision: 1,
+      address,
+      entry: "address",
+      onScreen: () => {},
+      onConflict: () => {},
+      onOutdated: () => {},
+      onSignedOut: () => {},
+    }),
+  );
+  pageDocument().body.append(view.element);
+  return { view, held };
+}
+
+/** The one screen of the game that shows, by what stands on it; null while none does. */
+export function shownScreen(root) {
+  const shows = (name) => {
+    const element = byClass(root, name)[0];
+    return element !== undefined && shown(element);
+  };
+  if (shows("character-screen")) return "character";
+  if (shows("maps-screen")) return "maps";
+  if (shows("run-screen")) return "run";
+  if (shows("headquarters")) return "headquarters";
+  if (shows("programs-screen")) return "programs";
+  if (shows("knowledge-view")) return "knowledge";
+  return null;
+}
+
+/** A click on the link to `hash`, inside act: the bar redraws at a change of screen. */
+export const follow = (address, hash) => inAct(() => address.follow(hash));
