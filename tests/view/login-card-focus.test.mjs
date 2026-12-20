@@ -11,6 +11,7 @@ import {
   withPage,
 } from "./page-document.mjs";
 import { mock, test } from "node:test";
+import { forms } from "./page-setup.mjs";
 
 /** The real date the page's clock reads; the game built by a signed-in player keeps its clock. */
 const CLOCK_MS = 1_760_000_000_000;
@@ -95,33 +96,6 @@ function heldClient() {
       await settle();
     },
   };
-}
-
-/**
- * The forms of the card under the name of their state, as `forms` of tests/view/page-setup.mjs reads
- * them for the cases of the page: the heading of a state without the switch, else the selected button
- * of the switch.
- */
-function forms(root) {
-  return Object.fromEntries(
-    byClass(root, "account-form").map((section) => {
-      const heading = [...section.children].find(
-        (child) => child.localName === "h2",
-      );
-      const selected = all(section.parentElement).find(
-        (element) => element.getAttribute("aria-pressed") === "true",
-      );
-      const form = all(section).find((element) => element.localName === "form");
-      return [
-        (heading ?? selected).textContent,
-        {
-          form,
-          inputs: all(form).filter((element) => element.localName === "input"),
-          button: all(form).find((element) => element.localName === "button"),
-        },
-      ];
-    }),
-  );
 }
 
 /** The page's address with a fragment the case sets, and a history of its own, as the page uses it. */
