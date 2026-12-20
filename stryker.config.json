@@ -34,6 +34,7 @@
       "tests/sim/condition-marks.test.mjs",
       "tests/sim/condition-tree.test.mjs",
       "tests/sim/conditions.test.mjs",
+      "tests/sim/content-identifiers.test.mjs",
       "tests/sim/content-revision.test.mjs",
       "tests/sim/copy-actions.test.mjs",
       "tests/sim/copy-save.test.mjs",

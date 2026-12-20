@@ -47,6 +47,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { programWithRules, programRules } from "./program-fixture.mjs";
+import { splitSource } from "./source-text.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SOURCE_DIRECTORY = "src/browser/sim/";
@@ -54,242 +55,28 @@ const GENERATOR_FILE = "src/browser/sim/random.ts";
 const BUILT_DIRECTORY = join(ROOT, "dist", "browser", "sim");
 const CODE_EXTENSIONS = [".ts", ".mts", ".cts", ".js", ".mjs", ".cjs"];
 
-// The cutting of TypeScript and JavaScript text into code, comments, strings, template text and
-// regular expressions that the scan of names needs, by the forms the two languages share. It is a
-// lexer written for this scan only, not a parser: it tells a regular expression from a division by
-// the last token before the `/`. `tests/invariants/source_lexer.py` is its twin for the test of
-// isolation.
-const REGEX_AFTER = new Set([..."(,=:[!&|?{};+-*%<>~^"]);
-const REGEX_AFTER_WORDS = new Set([
-  "return",
-  "typeof",
-  "case",
-  "do",
-  "else",
-  "in",
-  "of",
-  "new",
-  "delete",
-  "void",
-  "throw",
-  "yield",
-  "await",
-  "instanceof",
-]);
-
-/**
- * The text cut into [kind, text] pieces, kind being "code", "comment", "string", "template" or
- * "regex". A string keeps its quotes, a regular expression its flags, and a template piece its
- * marks: the backtick or the `}` that closes a substitution at its start, the backtick or the
- * `${` that opens a substitution at its end.
- */
-function segments(text) {
-  const out = [];
-  const braces = [];
-  const n = text.length;
-  let buf = "";
-  let i = 0;
-
-  const flush = () => {
-    if (buf) {
-      out.push(["code", buf]);
-      buf = "";
-    }
-  };
-
-  const lastCode = () => {
-    const all = [...out, ["code", buf]];
-    for (let k = all.length - 1; k >= 0; k -= 1) {
-      const [kind, piece] = all[k];
-      if (kind === "comment") continue;
-      if (kind === "template" && piece.endsWith("${")) return "{";
-      if (kind !== "code") return "x";
-      const stripped = piece.trimEnd();
-      if (stripped) return stripped;
-    }
-    return "";
-  };
-
-  // From a backtick or the brace closing a substitution, to the end of the template or the
-  // opening of its next substitution; returns where reading goes on.
-  const template = (start) => {
-    let j = start + 1;
-    while (j < n) {
-      if (text[j] === "\\") {
-        j += 2;
-        continue;
-      }
-      if (text[j] === "`") {
-        out.push(["template", text.slice(start, j + 1)]);
-        return j + 1;
-      }
-      if (text.startsWith("${", j)) {
-        out.push(["template", text.slice(start, j + 2)]);
-        braces.push(0);
-        return j + 2;
-      }
-      j += 1;
-    }
-    out.push(["template", text.slice(start)]);
-    return n;
-  };
-
-  // From the `/` that opens a regular expression, to the end of its flags.
-  const regexEnd = (start) => {
-    let j = start + 1;
-    let inClass = false;
-    while (j < n && text[j] !== "\n") {
-      if (text[j] === "\\") {
-        j += 2;
-        continue;
-      }
-      if (text[j] === "[") inClass = true;
-      else if (text[j] === "]") inClass = false;
-      else if (text[j] === "/" && !inClass) break;
-      j += 1;
-    }
-    j += 1;
-    while (j < n && /[\p{L}\p{N}_]/u.test(text[j])) j += 1;
-    return j;
-  };
-
-  const opensRegex = () => {
-    const before = lastCode();
-    const word = /([A-Za-z_$][\w$]*)$/.exec(before);
-    return (
-      before === "" ||
-      REGEX_AFTER.has(before[before.length - 1]) ||
-      (word !== null && REGEX_AFTER_WORDS.has(word[1]))
-    );
-  };
-
-  while (i < n) {
-    const c = text[i];
-    if (text.startsWith("//", i) || text.startsWith("/*", i)) {
-      flush();
-      let j;
-      if (text[i + 1] === "/") {
-        j = text.indexOf("\n", i);
-        if (j < 0) j = n;
-      } else {
-        j = text.indexOf("*/", i + 2);
-        j = j < 0 ? n : j + 2;
-      }
-      out.push(["comment", text.slice(i, j)]);
-      buf += " ";
-      i = j;
-      continue;
-    }
-    if (c === "'" || c === '"') {
-      let j = i + 1;
-      while (j < n && text[j] !== c && text[j] !== "\n") {
-        j += text[j] === "\\" ? 2 : 1;
-      }
-      flush();
-      out.push(["string", text.slice(i, j + 1)]);
-      i = j + 1;
-      continue;
-    }
-    if (c === "`") {
-      flush();
-      i = template(i);
-      continue;
-    }
-    if (c === "}" && braces.length > 0) {
-      if (braces[braces.length - 1] === 0) {
-        braces.pop();
-        flush();
-        i = template(i);
-        continue;
-      }
-      braces[braces.length - 1] -= 1;
-    }
-    if (c === "{" && braces.length > 0) braces[braces.length - 1] += 1;
-    if (c === "/" && opensRegex()) {
-      const j = regexEnd(i);
-      flush();
-      out.push(["regex", text.slice(i, j)]);
-      i = j;
-      continue;
-    }
-    buf += c;
-    i += 1;
-  }
-  flush();
-  return out;
-}
-
 /** Comments removed, the content of strings, template text and regular expressions blanked. */
 function codeOnly(text) {
-  return segments(text)
-    .map(([kind, piece]) => {
-      if (kind === "code") return piece;
-      if (kind === "string" || kind === "template") return " '' ";
-      if (kind === "regex") return " /re/ ";
-      return " ";
-    })
-    .join("");
-}
-
-/** The text of a string piece between its quotes, as written. */
-function stringBody(piece) {
-  const quote = piece[0];
-  let j = 1;
-  while (j < piece.length && piece[j] !== quote && piece[j] !== "\n") {
-    j += piece[j] === "\\" ? 2 : 1;
-  }
-  return piece.slice(1, j);
-}
-
-/** The body of a string with each backslash taken off and the character it escapes kept. */
-function unescaped(body) {
-  let out = "";
-  let j = 0;
-  while (j < body.length) {
-    if (body[j] === "\\") {
-      out += body.slice(j + 1, j + 2);
-      j += 2;
-    } else {
-      out += body[j];
-      j += 1;
-    }
-  }
-  return out;
-}
-
-/** The text of a template piece without its marks, escapes as written. */
-function templateText(piece) {
-  const text = piece.slice(1);
-  if (text.endsWith("${")) return text.slice(0, -2);
-  if (text.endsWith("`")) return text.slice(0, -1);
-  return text;
+  return splitSource(text).code.replace(/@S\d+@/g, " '' ");
 }
 
 /**
  * The texts of every string literal and every piece of template text, each as the readings a scan
- * for a name must not miss: a string as written between its quotes and with its escapes taken off
- * (`'cry\pto'` reads `crypto`); a template piece between its marks and with every backtick, `$`,
- * `{` and `}` taken off its two ends. A reading equal to another of the same piece stands once.
+ * for a name must not miss: a string with its escapes taken off (`'cry\pto'` reads `crypto`); a
+ * template piece as written and with every backtick, `$`, `{` and `}` taken off its two ends. A
+ * reading equal to another of the same piece stands once.
  */
 function stringValues(text) {
-  const values = [];
-  for (const [kind, piece] of segments(text)) {
-    let readings;
-    if (kind === "string") {
-      const body = stringBody(piece);
-      readings = [body, unescaped(body)];
-    } else if (kind === "template") {
-      readings = [templateText(piece), piece.replace(/^[`${}]+|[`${}]+$/g, "")];
-    } else {
-      continue;
-    }
-    values.push(
-      ...readings.filter(
-        (reading, index) => !readings.slice(0, index).includes(reading),
-      ),
+  const { strings, kinds } = splitSource(text);
+  return strings.flatMap((value, index) => {
+    const readings =
+      kinds[index] === "template"
+        ? [value, value.replace(/^[`${}]+|[`${}]+$/g, "")]
+        : [value];
+    return readings.filter(
+      (reading, at) => !readings.slice(0, at).includes(reading),
     );
-  }
-  return values;
+  });
 }
 
 const FORBIDDEN_NAMES = [
