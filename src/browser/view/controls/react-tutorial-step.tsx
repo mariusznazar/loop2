@@ -20,8 +20,8 @@
  * towards the middle of the window as far as the frame then stands beside it off every zone (`standingScroll`),
  * smoothly only where the stylesheet says the system's setting asks for no less motion,
  * since the view reads that setting in TypeScript for the scene alone (D-04). A step of a later moment stands while
- * the map run goes on and leaves every control in reach (D-482), so it scrolls the page only where its element stands
- * wholly out of the window or its frame has no place whole in it, and then as little as shows the element with its
+ * the map run goes on and leaves every control in reach (D-482), so it scrolls the page only where most of its element
+ * stands out of the window or its frame has no place whole in it (`laterScroll`), and then as little as shows the element with its
  * frame, so the player does not have to look for the step: a scroll to the middle would take the header of the map
  * run, with „Pauza”, out of the window at a chill or a discovery.
  *
@@ -264,6 +264,31 @@ export function standingScroll(input: StandingInput): number {
   return Math.min(high, Math.max(low, Math.round(element.top - freeTop)));
 }
 
+/**
+ * How far the page scrolls, in px, when a step of a later moment stands: none while the element stands in the window
+ * to its better part and the frame has a place whole in the window, as the page stands; else the least scroll that
+ * brings the element and the frame in (`standingScroll` with `nearest`). An element of which only a small part stands
+ * in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a
+ * sliver of what the step is about (D-482). Of an element taller than the window, half of the window is enough.
+ */
+export function laterScroll(input: Omit<StandingInput, "nearest">): number {
+  const { element, size, area, zones, phone } = input;
+  const visible =
+    Math.min(element.bottom, area.height) - Math.max(element.top, 0);
+  const wanted = Math.min(element.bottom - element.top, area.height) / 2;
+  if (visible > 0 && visible >= wanted) {
+    const place = stepPlace({
+      element,
+      size,
+      area,
+      keepClear: zones.map((zone) => zone.rect),
+      phone,
+    });
+    if (place.top >= 0 && place.top + size.height <= area.height) return 0;
+  }
+  return standingScroll({ ...input, nearest: true });
+}
+
 /** Whether one key of numbers comes before another, the first number deciding, then the next. */
 function before(one: readonly number[], other: readonly number[]): boolean {
   for (let index = 0; index < one.length; index += 1) {
@@ -360,18 +385,7 @@ function measuredStandingScroll(
     height: view.innerHeight,
   };
   const zones = zonesOf(element, keepClear);
-  if (later && rect.bottom > 0 && rect.top < area.height) {
-    const place = stepPlace({
-      element: rect,
-      size,
-      area,
-      keepClear: zones.map(rectOf),
-      phone: phoneLayout(),
-    });
-    if (place.top >= 0 && place.top + size.height <= area.height) return 0;
-  }
-  return standingScroll({
-    nearest: later,
+  const input: StandingInput = {
     element: rect,
     size,
     area,
@@ -387,7 +401,8 @@ function measuredStandingScroll(
       now: view.scrollY,
       max: document.documentElement.scrollHeight - view.innerHeight,
     },
-  });
+  };
+  return later ? laterScroll(input) : standingScroll(input);
 }
 
 /** The place of the hole and of the frame, from what the page measures now. */

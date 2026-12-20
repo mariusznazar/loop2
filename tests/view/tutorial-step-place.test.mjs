@@ -6,6 +6,7 @@
 import { assert } from "./page-document.mjs";
 import { test } from "node:test";
 import {
+  laterScroll,
   standingScroll,
   stepPlace,
 } from "../../dist/browser/view/controls/react-tutorial-step.js";
@@ -108,4 +109,27 @@ test("a step at a program taller than the window scrolls the program's top to th
     }),
     300,
   );
+});
+
+// Catches a step of a later moment that leaves the page where it stands though only a sliver of its element is in the
+// window (the band of a discovery, 21 of 187 px, after the hints are brought back from the top of the page on the
+// phone), or one that scrolls an element that stands in the window to its better part.
+test("a step of a later moment scrolls to an element mostly out of the window whose frame fits, as little as brings it in, and leaves one mostly in it", () => {
+  // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
+  const later = (top, bottom) =>
+    laterScroll({
+      element: { left: 100, top, right: 400, bottom },
+      size: FRAME,
+      area: AREA,
+      zones: [{ rect: HEADER, stays: false }],
+      phone: false,
+      scroll: { now: 0, max: 3000 },
+    });
+  // The band from 699 to 886: 21 px of its 187 stand in the window. Whole in the window from a scroll of 886 - 720 =
+  // 166, the frame above it from 533 - 12 - 200 = 321; any smaller scroll leaves a part of the band out.
+  assert.equal(later(699, 886), 166);
+  // 120 of 187 px in the window, the frame above the element from 600 - 12 - 200 = 388: nothing.
+  assert.equal(later(600, 787), 0);
+  // Wholly in the window, the frame above the element from 300 - 12 - 200 = 88: nothing.
+  assert.equal(later(300, 487), 0);
 });
