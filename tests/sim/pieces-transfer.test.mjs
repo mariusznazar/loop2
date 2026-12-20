@@ -496,13 +496,15 @@ test("a judging starts its twelve runs with the pieces that came first to the ch
       seed,
       reduced,
       { mapId: "forestDeep", characterId: ALA },
-      { ...character.traits },
-      character.skills,
-      backpackOf({ club: backpackPieces.length }),
-      character.gear,
-      character.wear,
-      backpackPieces,
-      character.gearPieces,
+      {
+        traits: { ...character.traits },
+        skills: character.skills,
+        backpack: backpackOf({ club: backpackPieces.length }),
+        gear: character.gear,
+        wear: character.wear,
+        backpackPieces,
+        gearPieces: character.gearPieces,
+      },
     ).run;
     while (!mapRunEnded(run) && run.minute < 4000)
       run = stepMinute(run, map, reduced).run;

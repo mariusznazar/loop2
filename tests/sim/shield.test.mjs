@@ -35,7 +35,7 @@ const shield = (blows, reduction = 2, wear = 0) => ({
  * and `carried` shields in its backpack, with `skills` bought.
  */
 function fighting(program, { worn = null, carried = [], skills = {} } = {}) {
-  const { run } = newMapRun(map, 1, program, ids, undefined, skills);
+  const { run } = newMapRun(map, 1, program, ids, { skills });
   const gear = { ...run.character.gear };
   const gearPieces = { ...run.character.gearPieces };
   const backpack = { ...run.character.backpack };

@@ -95,13 +95,19 @@ function runOf(
     1,
     program,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
-    { ...NO_ITEMS, stick: sticks, club: packed.length, rope: ropes },
-    gear,
-    wear,
-    packed,
-    { ...NO_GEAR_PIECES, mainHand: hand },
+    {
+      skills,
+      backpack: {
+        ...NO_ITEMS,
+        stick: sticks,
+        club: packed.length,
+        rope: ropes,
+      },
+      gear,
+      wear,
+      backpackPieces: packed,
+      gearPieces: { ...NO_GEAR_PIECES, mainHand: hand },
+    },
   ).run;
 }
 

@@ -89,8 +89,7 @@ function senseRun(tiles, skills = {}) {
     1,
     IDLE,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
+    { skills },
   );
   const placed = {
     ...run,
@@ -290,13 +289,17 @@ function renewRun(
     1,
     IDLE,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
-    { ...NO_ITEMS, club: packed.length },
-    { ...EMPTY_GEAR, mainHand: empty ? null : stick ? "stick" : "club" },
-    wear,
-    packed,
-    { ...NO_GEAR_PIECES, mainHand: stick || empty ? null : hand },
+    {
+      skills,
+      backpack: { ...NO_ITEMS, club: packed.length },
+      gear: {
+        ...EMPTY_GEAR,
+        mainHand: empty ? null : stick ? "stick" : "club",
+      },
+      wear,
+      backpackPieces: packed,
+      gearPieces: { ...NO_GEAR_PIECES, mainHand: stick || empty ? null : hand },
+    },
   );
   const ready = { ...run, natureEnergy: 50 };
   return { ...ready, current: ending(ready, action) };
