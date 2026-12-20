@@ -351,13 +351,16 @@ w `tests/sim/document-checks.test.mjs`.
 
 - **Decision:** none
 - **Invariant:** none
-- **Good:** Nowe polecenie operatora, które zmienia jedno konto bazy kont, czyta słowo działania i adres przez `readArguments`, otwiera bazę i wykonuje zmianę przez `changeAccountDatabase` i kończy się stałymi kodów wyjścia z `src/server/operator-command.ts`.
+- **Good:** Nowe polecenie operatora, które zmienia jedno konto bazy kont, czyta słowo działania i adres przez `readArguments`, otwiera bazę i wykonuje zmianę przez `changeAccountDatabase` i przy adresie, którego nie ma żadne konto, kończy się przez `stop()` ze stałą `exitNoAccount` z `src/server/operator-command.ts`.
 - **Bad:** Nowe polecenie operatora ma własną kopię `stop()`, `existingFile`, liczb kodów wyjścia albo zdania o brakującym pliku bazy.
 
 Nowe polecenie, które operator uruchamia na serwerze i które zmienia albo kopiuje
 bazę kont, bierze ze wspólnego modułu `src/server/operator-command.ts` to, co
 ten moduł daje: czytanie argumentów (`readArguments`), zatrzymanie z kodem
-wyjścia (`stop()` i stałe kodów), sprawdzenie pliku bazy (`existingFile`),
+wyjścia (`stop()` i stała `exitNoAccount` dla adresu, którego nie ma żadne
+konto; kody złego użycia, brakującego pliku bazy i nieudanej zmiany moduł
+nadaje sam w `readArguments` i `changeAccountDatabase`), sprawdzenie pliku
+bazy (`existingFile`),
 a polecenie, które zmienia jedno konto, także otwarcie bazy z jedną zmianą
 (`changeAccountDatabase`) razem ze zdaniami o brakującym pliku, o pliku bez
 tabel i o bazie, której nie dało się otworzyć ani zmienić. Nie kopiuj tego kodu
