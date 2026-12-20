@@ -445,3 +445,64 @@ export async function signIn(held, account) {
   await sendForm(forms(page)["Zaloguj się"].form);
   await held.answer("login", account);
 }
+
+export const TOKEN = "Zm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmFyZm9vYmE";
+export const LINK = `#confirm-email=${TOKEN}`;
+export const CONFIRMED = { ok: true, value: null };
+
+export function noticeOf(root) {
+  return byClass(root, "confirmation-notice").filter(shown);
+}
+
+/**
+ * The page's sentences shown under `root` — a confirmation's and a refused load's — in the order of
+ * the document, wherever the page places them.
+ */
+export const shownSentences = (root) =>
+  all(root).filter(
+    (element) =>
+      (element.classList.contains("confirmation-notice") ||
+        element.classList.contains("page-notice")) &&
+      shown(element),
+  );
+
+/** The page's `<main>`, the place of the screen. */
+export const mainOf = (root) =>
+  childrenOf(root).find((child) => child.localName === "main");
+
+/** The game's element, which holds its screens (D-280). */
+export const gameElementOf = (root) => byClass(root, "game-view")[0];
+
+/** The page's sentence in the card, above its switch and form (D-261). */
+export function assertAboveTheForm(root, notice) {
+  const card = cardOf(root);
+  assert.ok(card?.contains(notice), "the sentence stands in the card");
+  assertInOrder(card, [notice, tagged(card, "button")[0], formIn(card)]);
+}
+
+export const resetFormOf = (root) => forms(root)["Ustaw nowe hasło"];
+
+/** Types the new password twice into the form. */
+export async function fillReset(
+  form,
+  password = NEW_PASSWORD,
+  repeated = password,
+) {
+  await typeInto(form.inputs[0], password);
+  await typeInto(form.inputs[1], repeated);
+}
+
+/** The sentences the page puts above its screen, in order, with their roles. */
+export function pageSentences(root) {
+  return all(root)
+    .filter(
+      (element) =>
+        shown(element) &&
+        (element.classList.contains("confirmation-notice") ||
+          element.classList.contains("page-notice")),
+    )
+    .map((element) => [
+      element.textContent,
+      element.classList.contains("positive") ? "positive" : "warning",
+    ]);
+}
