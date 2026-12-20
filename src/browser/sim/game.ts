@@ -263,6 +263,9 @@ export function newGame(madeAtMs = 0): GameState {
  * running activity is left as it is, and the copy takes effect when the character next picks a
  * rule. A copy that differs from the one before it resets the streak and the count of beaten
  * attacks of a map run not ended, a streak above zero being returned as one event of its loss.
+ * It differs where its groups and rules, in their order, with their identities, conditions and
+ * actions, or its counters of identities do, so a change of the counters alone resets them too;
+ * the trip plan is no part of it.
  *
  * Without a map run, replaces the content of the program `teamProgram` gives, checked against the
  * resources of every map, and reconciles the counts that stand beside it.
@@ -399,8 +402,9 @@ export function send(
  * Ends the map run and starts a new one of the same map, character, traits and seed, carrying out
  * the copy record of the run it replaces as it is, unsaved changes included, with every count from
  * zero. A run ended before its completion and a death gives its gear to the character first, and
- * the new run starts with the character's gear (D-183); after a death that took everything it takes
- * the skills the team's character was left with.
+ * the new run starts with the character's gear (D-183). The new run takes the skills of the run it
+ * replaces, and the repertoire with them; after a death that took everything, the skills the team's
+ * character was left with, since the death's loss stands in the team and not in the run.
  */
 export function restart(state: GameState): GameResult {
   const run = requireRun(state, "restart");
@@ -423,8 +427,9 @@ export function restart(state: GameState): GameResult {
 
 /**
  * Ends the map run and drops its copy. The counts are reconciled against the copy's program, which
- * they then stand beside: a rule keeps its count where its condition and action are the same, else
- * it stands at 0; where the program is gone the counts are cleared. A run ended before its
+ * they then stand beside: a rule of the program keeps the count of the copy's rule of the same
+ * identity where the two have the same condition and action, else it stands at 0, whatever group or
+ * place either holds; where the program is gone the counts are cleared. A run ended before its
  * completion and a death gives its gear to the character, and its carried items are lost (D-183);
  * at a completion the gear and the bring list went already.
  */
@@ -574,7 +579,7 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
  * between the minute's last effect and the pick, so the pick that ends the minute is made from the
  * copy and the Understanding as they then stand; at the first chill, where the copy holds no rule
  * with the action "Eksploruj", the rule "Zawsze → Eksploruj" enters the copy, its base and the
- * copy's program while it is on the list (`withFirstRuleWritten`). The span
+ * copy's program while it is on the list, and no other program (`withFirstRuleWritten`). The span
  * stops at the character's death or at the whole minute of a discovery, which leaves the game
  * paused; where the minute of a completion or a death is also a discovery's, the game holds the
  * discovery and is not paused (D-122). A map run that meets the solving condition completes once

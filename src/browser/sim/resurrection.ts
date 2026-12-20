@@ -54,8 +54,9 @@ function usesAt(team: Uses, nowMs: number): UsesAt {
 }
 
 /**
- * Whether the team's resurrection has a use left at `nowMs`. A stock with a use spent still has one;
- * it is not "full", which the settlement kind `resurrectionReady` of a completion names.
+ * Whether the team's resurrection has a use left at `nowMs`, the uses whose moment has come counting
+ * as returned, that moment included. A stock with a use spent still has one; it is not "full", which
+ * the settlement kind `resurrectionReady` of a completion names.
  */
 export function resurrectionHasUse(team: Uses, nowMs: number): boolean {
   return usesAt(team, nowMs).spent < BALANCE.resurrectionUses;
@@ -102,13 +103,15 @@ export function withUsesAt(team: Team, nowMs: number): Team {
  * and an earning loop both settle by. `gathered` is the practice gathered at the character's
  * earning loop, `{}` where it has none. A character with no practice loses nothing the
  * resurrection would have guarded: the uses and the character stay as they are. Otherwise a use
- * that is left is spent and the character stays; the clock starts with the first spent use, and a
- * death settled at an earlier real moment after another never moves it back (D-240). With none left
- * the character loses all its practice and ranks and its generation grows by one. The gear and the
- * counts of blows are taken where no use is left at `nowMs`, a character with no practice
- * included, and given back otherwise, as `teamAtRunEnd` gives them (D-190, D-145). `nowMs` is taken
- * as a safe integer, which the caller checks; a moment of the clock beyond the safe integers is a
- * RangeError (D-386).
+ * that is left is spent and the character stays. A death on a full stock starts the clock, the next
+ * use returning the renewal after `nowMs`; a death while the clock runs leaves the moment of the next
+ * return as it stands, so a death settled at an earlier real moment after another never moves it
+ * back (D-190, D-240). With none left the character loses all its practice and ranks and its
+ * generation grows by one. The gear and the counts of blows are taken where no use is left at
+ * `nowMs`, a character with no practice included, and given back otherwise, the death that spends
+ * the last use included, as `teamAtRunEnd` gives them (D-190, D-145). `nowMs` is taken as a safe
+ * integer, which the caller checks; a moment of the clock beyond the safe integers is a RangeError
+ * (D-386).
  */
 export function teamAfterDeath(
   team: Team,
