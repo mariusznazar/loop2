@@ -1377,7 +1377,7 @@ On the map Skraj lasu, from a game whose Understanding holds every action and co
 
 ## previous-save-slot
 
-The account server moves a stored saved game state into the previous save only at an accepted save of a higher version and at the reset, refuses the reset to an account without the previous-save privilege with nothing moved, and answers the route of the previous save with 403 to such an account whatever its previous save holds.
+The account server moves a stored saved game state into the previous save only at an accepted save of a higher version, at an accepted save marked as the first after a refused load and at the reset, refuses the reset to an account without the previous-save privilege with nothing moved, and answers the route of the previous save with 403 to such an account whatever its previous save holds.
 
 - **Method:** test
 - **Rests on:** none
@@ -1503,6 +1503,16 @@ The setting of the switch „Objaśnienia” that the browser view reads from th
 - **Rests on:** none
 - **Derives from:** D-486
 - **Part:** browser-view
+- **Violated:** no
+
+## over-limit-game-state
+
+The simulation, on a game state in which every counter and every number that the balance data bound stands above its limit, throws no exception and computes no `NaN` and no negative number from those numbers through the next steps of play.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-386
+- **Part:** simulation
 - **Violated:** no
 
 ## Withdrawn identifiers

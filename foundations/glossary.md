@@ -272,7 +272,7 @@ The chronicle is the record the page keeps of a manual map run for the player to
 
 ## previous save
 
-A previous save is the one saved game state the server keeps beside an account's current one: the one an accepted save of a higher version or a reset replaced.
+A previous save is the one saved game state the server keeps beside an account's current one: the one an accepted save of a higher version, an accepted save marked as the first after a refused load or a reset replaced.
 
 - **Not:** none
 
