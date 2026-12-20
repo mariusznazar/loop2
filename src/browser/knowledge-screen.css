@@ -1,18 +1,14 @@
 /*
- * The stylesheet of the screen Wiedza (D-421): its heading, the Understanding with its groups and
- * things, and the skill trees with their branches. The columns of the two areas stand in styles.css
- * with those of Programy and Mapy. The page links it after styles.css, and it reads each value of
- * appearance from the design tokens of tokens.css by var(--…).
+ * The stylesheet of the screen Wiedza (D-421): its title, its view with the bar of tabs, the grid of
+ * tiles and the card of the tile picked, and the skill trees with their branches and steps. The page
+ * links it after styles.css, and it reads each value of appearance from the design tokens of tokens.css
+ * by var(--…).
  */
 
 /*
  * The screen Wiedza (D-416, D-281; styleguide rule "The screen Wiedza"): the title „Wiedza” in
- * `text-strong` as that of Siedziba is, over two areas as the columns of Mapy (in styles.css), one
- * under the other in the phone layout, a window under 1280 px (D-396, D-282). Each area is a card with
- * the heading of a section, and the names of the groups are headings of a group, both in styles.css; the
- * counters of the areas are notes, so `text-secondary`; the things stand in `text`
- * with their icons drawn as masks in that colour (D-291, D-43). The rows of the trees and their
- * branches follow below. Focus is the one :focus-visible rule of styles.css.
+ * `text-strong` as that of Siedziba is. The tabs and the grid stand in the view, and the rows of the
+ * trees and their branches follow below. Focus is the one :focus-visible rule of styles.css.
  */
 .knowledge-heading {
   margin: 0 0 var(--space-s);
@@ -21,34 +17,6 @@
   color: var(--text-strong);
 }
 
-.knowledge-area-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-xs) var(--space-s);
-  margin-bottom: var(--space-s);
-}
-
-/* The heading of an area stands in the row of its counter, which keeps the space under both. */
-.knowledge-area-name {
-  margin: 0;
-}
-
-.knowledge-area-count {
-  font-size: var(--font-size-label);
-  color: var(--text-secondary);
-}
-
-.knowledge-group {
-  margin-bottom: var(--space-m);
-}
-
-.knowledge-group-name {
-  margin-bottom: var(--space-xs);
-}
-
-.knowledge-things,
 .knowledge-trees,
 .knowledge-branches,
 .knowledge-steps {
@@ -58,59 +26,10 @@
 }
 
 /*
- * The things of a group stand in columns, as many as the width of the area holds and at least two:
- * a column is at least 12em wide, a width in which an icon and a name such as „Wytwórz — ognisko”
- * stand on one line, but at most half the area less the gap, so the narrowest area still holds two.
- * The things run along a row and then down, so the newest thing stands last. A longer name breaks
- * between its words in its column. The widths are layout dimensions (D-43).
- */
-.knowledge-things {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(12em, calc((100% - var(--space-m)) / 2)), 1fr)
-  );
-  column-gap: var(--space-m);
-}
-
-.knowledge-thing {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-xs);
-  padding: var(--space-2xs) 0;
-  color: var(--text);
-}
-
-/*
- * The words of a thing beside its icon (D-416, D-487): the name in
- * `text`, under it always its description in `text-secondary`, as the description of a branch on the
- * right, and under the description of an item and of the campfire the lines of where it comes from and
- * of its base values in `text-secondary` in the size of a detail, as the details of a row of „Co tu
- * jest” on the page of a map. Every line breaks between its words in the column of its thing, and a word
- * longer than the column breaks inside it, so no text crosses the column.
- */
-.knowledge-thing-words {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  min-width: 0;
-  overflow-wrap: break-word;
-}
-
-.knowledge-thing-description,
-.knowledge-thing-fact {
-  color: var(--text-secondary);
-}
-
-.knowledge-thing-fact {
-  font-size: var(--font-size-detail);
-}
-
-/*
  * The row of a tree (D-416), as the row of a tree on the screen Postać but with no level, bar or
  * points: across the area, set apart from its neighbours by a thin line in `divider`, the collapser
  * (D-500, styles.css) at its start, the name in `text-strong` and „{n} gałęzi” at the right edge in
- * `text-secondary`, a note as the counters of the areas are. A click anywhere on the row opens or
+ * `text-secondary`, a note. A click anywhere on the row opens or
  * folds the tree; the row, of the class `collapser-row`, takes the pointer's cursor and `highlight`.
  */
 .knowledge-tree {

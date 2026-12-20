@@ -1,5 +1,5 @@
 // The words and the lists of the screen Wiedza (D-416): the counters in the form their number takes,
-// the three groups of the Understanding in the order of discovery with the campfire among the items,
+// the things of the Understanding in the order of discovery with the campfire among the items,
 // and the known skill trees in the order of the data with their branches and the price of each rank.
 // Every expected value is written out here from the data the cases name, not computed by the code.
 import assert from "node:assert/strict";
@@ -7,12 +7,9 @@ import { test } from "node:test";
 import {
   branchesCounter,
   entryTab,
-  knownGroups,
   knownTabs,
-  knownThingCount,
   knownTrees,
   stepsCounter,
-  thingsCounter,
   treesCounter,
 } from "../../dist/browser/view/knowledge-lines.js";
 
@@ -41,86 +38,40 @@ const seen = (counts = {}) => ({
 test("a counter takes the singular after 1, the few form after 2 to 4 and 22 to 24, and the many form after the rest, 12 to 14 and 21 included", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop"
   const cases = [
-    [0, "0 poznanych rzeczy", "0 drzew", "0 gałęzi", "0 stopni"],
-    [1, "1 poznana rzecz", "1 drzewo", "1 gałąź", "1 stopień"],
-    [2, "2 poznane rzeczy", "2 drzewa", "2 gałęzie", "2 stopnie"],
-    [3, "3 poznane rzeczy", "3 drzewa", "3 gałęzie", "3 stopnie"],
-    [4, "4 poznane rzeczy", "4 drzewa", "4 gałęzie", "4 stopnie"],
-    [5, "5 poznanych rzeczy", "5 drzew", "5 gałęzi", "5 stopni"],
-    [8, "8 poznanych rzeczy", "8 drzew", "8 gałęzi", "8 stopni"],
-    [12, "12 poznanych rzeczy", "12 drzew", "12 gałęzi", "12 stopni"],
-    [13, "13 poznanych rzeczy", "13 drzew", "13 gałęzi", "13 stopni"],
-    [14, "14 poznanych rzeczy", "14 drzew", "14 gałęzi", "14 stopni"],
-    [21, "21 poznanych rzeczy", "21 drzew", "21 gałęzi", "21 stopni"],
-    [22, "22 poznane rzeczy", "22 drzewa", "22 gałęzie", "22 stopnie"],
+    [0, "0 drzew", "0 gałęzi", "0 stopni"],
+    [1, "1 drzewo", "1 gałąź", "1 stopień"],
+    [2, "2 drzewa", "2 gałęzie", "2 stopnie"],
+    [3, "3 drzewa", "3 gałęzie", "3 stopnie"],
+    [4, "4 drzewa", "4 gałęzie", "4 stopnie"],
+    [5, "5 drzew", "5 gałęzi", "5 stopni"],
+    [8, "8 drzew", "8 gałęzi", "8 stopni"],
+    [12, "12 drzew", "12 gałęzi", "12 stopni"],
+    [13, "13 drzew", "13 gałęzi", "13 stopni"],
+    [14, "14 drzew", "14 gałęzi", "14 stopni"],
+    [21, "21 drzew", "21 gałęzi", "21 stopni"],
+    [22, "22 drzewa", "22 gałęzie", "22 stopnie"],
   ];
-  for (const [count, things, trees, branches, steps] of cases) {
-    assert.equal(thingsCounter(count), things, `things ${count}`);
+  for (const [count, trees, branches, steps] of cases) {
     assert.equal(treesCounter(count), trees, `trees ${count}`);
     assert.equal(branchesCounter(count), branches, `branches ${count}`);
     assert.equal(stepsCounter(count), steps, `steps ${count}`);
   }
 });
 
-// Catches a group that stands in the order of the data and not of the discovery, the campfire left
-// out of the items or set apart, a condition counted among the things, and a group with no thing.
-test("the groups list the actions, items and creatures in the order of discovery, the campfire among the items, and leave a group with no thing out", () => {
-  // decision: D-416 "Its left area is as in the predecessor game, loop"
-  const held = understanding({
-    actions: ["wander", "explore"],
-    conditions: ["always"],
-    items: ["campfire", "stick"],
-    creatures: ["wolf"],
-  });
-  // What each thing says under its name has cases of its own below; this one reads the lists.
-  const listed = knownGroups(held).map(({ name, things }) => ({
-    name,
-    things: things.map(({ key, icon, name }) => ({ key, icon, name })),
-  }));
-  assert.deepEqual(listed, [
-    {
-      name: "Czynności",
-      things: [
-        { key: "wander", icon: "hiking", name: "Wędruj" },
-        { key: "explore", icon: "binoculars", name: "Eksploruj" },
-      ],
-    },
-    {
-      name: "Przedmioty",
-      things: [
-        { key: "campfire", icon: "campfire", name: "ognisko" },
-        { key: "stick", icon: "wood-stick", name: "patyk" },
-      ],
-    },
-    {
-      name: "Stworzenia",
-      things: [{ key: "wolf", icon: "wolf-head", name: "wilk" }],
-    },
-  ]);
-  assert.deepEqual(
-    knownGroups(understanding({ items: ["berry"] })).map((group) => group.name),
-    ["Przedmioty"],
+// Catches a base value or a line of origin given to an action or a creature, which have none on the
+// screen; the facts of an item and the campfire are read in their own test file.
+test("an action and a creature give no line of where they come from and no base values", () => {
+  const tabs = knownTabs(
+    understanding({ actions: ["eat"], creatures: ["bear"] }),
+    seen(),
   );
-  assert.deepEqual(knownGroups(understanding({ conditions: ["always"] })), []);
-  assert.deepEqual(knownGroups(understanding()), []);
-});
-
-// Catches a count of the things that adds the conditions or the trees, or leaves a list out.
-test("the number of things counts the actions, items and creatures, with no condition and no tree", () => {
-  // decision: D-416 "The counter „{n} poznanych rzeczy” counts the actions, items and creatures together, with no condition and no tree"
-  assert.equal(knownThingCount(understanding()), 0);
-  assert.equal(
-    knownThingCount(
-      understanding({
-        trees: ["exploration", "kicking"],
-        conditions: ["always", "temperatureBelow"],
-        actions: ["explore", "wander", "walkTo"],
-        items: ["campfire", "stick"],
-        creatures: ["wolf"],
-      }),
-    ),
-    6,
-  );
+  const things = tabs.flatMap((tab) => tab.things);
+  for (const key of ["eat", "bear"]) {
+    const thing = things.find((candidate) => candidate.key === key);
+    assert.ok(thing !== undefined, `${key} stands on the screen`);
+    assert.deepEqual(thing.origins, [], key);
+    assert.equal(thing.values, null, key);
+  }
 });
 
 // Catches trees in the order of discovery and not of the data, a tree the player does not know, and a

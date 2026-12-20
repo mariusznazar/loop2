@@ -1,10 +1,10 @@
 /**
- * The words and the lists of the screen Wiedza (D-416): the things of the Understanding in their
- * three groups, each with its description and, for an item and the campfire, where it comes from and
- * its base values (D-487), the counters, and the skill trees the player knows with their branches, the prices of
- * each rank and the line of the steps of a branch whose data give a number, all drawn from the data
- * and from what the Understanding holds. Nothing here draws or
- * changes anything; each function is pure and nothing runs when the module is imported.
+ * The words and the lists of the screen Wiedza (D-416): the things of the Understanding, each with its
+ * description and, for an item and the campfire, where it comes from and its base values (D-487), the
+ * counters of the tabs, and the skill trees the player knows with their branches, the prices of each
+ * rank and the line of the steps of a branch whose data give a number, all drawn from the data and
+ * from what the Understanding holds. Nothing here draws or changes anything; each function is pure and
+ * nothing runs when the module is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
@@ -40,9 +40,6 @@ export type KnownThing = {
   origins: string[];
   values: string | null;
 };
-
-/** A group of the left area: its name, which the screen heads with the number of its things, and the things. */
-export type KnownGroup = { name: string; things: KnownThing[] };
 
 /** One step of a branch in its line of steps: „I”, „75 %”, „1 pkt”. */
 export type KnownStep = { numeral: string; value: string; price: string };
@@ -90,11 +87,6 @@ function counted(
   return `${count} ${countedName(count, { one, few, many })}`;
 }
 
-/** „1 poznana rzecz”, „3 poznane rzeczy”, „13 poznanych rzeczy”. */
-export function thingsCounter(count: number): string {
-  return counted(count, "poznana rzecz", "poznane rzeczy", "poznanych rzeczy");
-}
-
 /** „1 drzewo”, „3 drzewa”, „8 drzew”. */
 export function treesCounter(count: number): string {
   return counted(count, "drzewo", "drzewa", "drzew");
@@ -108,20 +100,6 @@ export function branchesCounter(count: number): string {
 /** „1 stopień”, „3 stopnie”, „5 stopni”. */
 export function stepsCounter(count: number): string {
   return counted(count, "stopień", "stopnie", "stopni");
-}
-
-/**
- * The groups of the left area, each in the order of discovery, which is the order of the lists of
- * the Understanding, so the newest thing stands last; a group with no thing is left out. The
- * campfire stands among the items, as the Understanding records it. Names, icons and descriptions come
- * from the data, and an item and the campfire carry where they come from and their base values. Pure.
- */
-export function knownGroups(understanding: Understanding): KnownGroup[] {
-  return [
-    { name: "Czynności", things: actionThings(understanding.actions) },
-    { name: "Przedmioty", things: itemThings(understanding.items) },
-    { name: "Stworzenia", things: creatureThings(understanding.creatures) },
-  ].filter((group) => group.things.length > 0);
 }
 
 /** The actions of the Understanding as things, in the order of the list. Pure. */
@@ -169,15 +147,6 @@ function creatureThings(list: Understanding["creatures"]): KnownThing[] {
     origins: [],
     values: null,
   }));
-}
-
-/** The number of things the left area holds: actions, items and creatures together, no condition and no tree. Pure. */
-export function knownThingCount(understanding: Understanding): number {
-  return (
-    understanding.actions.length +
-    understanding.items.length +
-    understanding.creatures.length
-  );
 }
 
 /** The Roman numeral of a step, counted from 1: „I”, „II”, „III”, „IV”. Pure. */
