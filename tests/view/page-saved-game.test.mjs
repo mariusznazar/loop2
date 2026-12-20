@@ -114,7 +114,6 @@ const OTHER_ACCOUNT = {
 };
 
 /** The submission of the first save after a refused load: the same, with the mark. */
-// decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
 const markedSubmission = (game, basedOn) => ({
   ...submission(game, basedOn),
   afterRefusedLoad: true,
@@ -983,6 +982,7 @@ test("a refused save starts a new game with its one-time sentence above it, afte
   // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for the first two and „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.” for the last."
   // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew"
   // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
   const foreign = plain(withCharacter());
   foreign.team.characters[0].archetypeId = "nieznany";
   for (const [name, save, sentence] of [
@@ -1097,6 +1097,7 @@ test("a conflict drops the game, asks for the server's save and builds from it w
   // decision: D-208 "A save of the game state that succeeds shows nothing"
   // decision: D-212 "A manual map run of a loaded saved game state that goes on comes back at the game minute of the save, paused, with the pace of the save, and the player resumes it with „Wznów”"
   // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew"
+  // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
   await onPage(async ({ root, intervals }) => {
     const held = heldClient();
     await startPage(held);

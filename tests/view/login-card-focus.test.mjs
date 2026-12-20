@@ -98,8 +98,9 @@ function heldClient() {
 }
 
 /**
- * The forms of the card under the name of their state, as the account-screen cases read them: the
- * heading of a state without the switch, else the selected button of the switch.
+ * The forms of the card under the name of their state, as `forms` of tests/view/page-setup.mjs reads
+ * them for the cases of the page: the heading of a state without the switch, else the selected button
+ * of the switch.
  */
 function forms(root) {
   return Object.fromEntries(
