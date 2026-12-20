@@ -1002,7 +1002,8 @@ a.button {
  */
 .plaque-new {
   display: inline-block;
-  padding: var(--thing-tile-plaque-padding-block) var(--thing-tile-plaque-padding-inline);
+  padding: var(--thing-tile-plaque-padding-block)
+    var(--thing-tile-plaque-padding-inline);
   border-radius: var(--radius-pill);
   background: var(--discovery);
   color: var(--page);

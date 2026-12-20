@@ -85,7 +85,10 @@ test("the tile of a thing keeps its look under the pointer", async () => {
     const tile = container.querySelector(".button.thing-tile");
     assert.equal(underPointer(tile, "background"), "var(--highlight)");
     assert.equal(underPointer(tile, "border-color"), "var(--control-border)");
-    assert.equal(underPointer(tile, "border-width"), declared(tile, "border-width"));
+    assert.equal(
+      underPointer(tile, "border-width"),
+      declared(tile, "border-width"),
+    );
   });
 });
 
