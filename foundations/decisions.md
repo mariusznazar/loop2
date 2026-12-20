@@ -11048,8 +11048,8 @@ two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both
 ### D-291 — Which icon stands for an action?
 
 Each action has one icon, which stands for it in a program rule's row, in its cell of the pick,
-over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the
-screen Wiedza; an action with a target shows the icon of the action, never one of its target.
+over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza,
+above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -11057,7 +11057,7 @@ screen Wiedza; an action with a target shows the icon of the action, never one o
 - **Verification:** tests: every action of the data naming one icon; the icon of the action in a
   rule's row for „Eksploruj”, over the mage's head and in the rows „Teraz” and „Potem”, there the
   icon of „Zbierz” and never one of its target for „Zbierz — Patyk”; an icon in the cell of an
-  action in the pick; the icon of an action beside its name on the screen Wiedza. For the icon of a rule's row whose action has a target and the icon in a cell
+  action in the pick; the icon of an action on its tile and in its card on the screen Wiedza. For the icon of a rule's row whose action has a target and the icon in a cell
   of the pick being its action's own, an agent compares a change with the part no invariant and no
   test holds:
   - complies: the icon of „Zbierz” in the row „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk” and in
