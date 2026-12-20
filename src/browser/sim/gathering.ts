@@ -1,7 +1,7 @@
 // The end of a gathering of a map run (D-66, D-71): one draw of the gathering generator, which
 // moves one piece from the character's tile into the backpack on a hit. It returns a new state
 // and changes nothing passed to it.
-import { backpackCap, backpackCount } from "./character.js";
+import { backpackCap, backpackCount, backpackRoom } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { PATROL_LIMIT } from "./data/skills.js";
 import { tileAt } from "./hex.js";
@@ -93,7 +93,7 @@ function gatherPieces(
   const item: ItemId = resource;
   const amount = Math.min(
     pieces,
-    backpackCap(character) - backpackCount(character.backpack),
+    backpackRoom(character),
     patrol ? PATROL_LIMIT : 1 + skillBonus(skills, "gatherAmount"),
   );
   return {
