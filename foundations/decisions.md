@@ -1526,14 +1526,19 @@ the one case that grows to the limit on purpose, with 21 to 25 Node processes wo
 and the largest file of tests peaked at 1076 MiB, about half of the limit. Measured again on a
 computer with 20 cores and 32 GB of memory, with the stage of Node's tests run by itself and the
 working sets of its processes read every half second, that stage peaked at about 5.4 to 5.7 GiB
-summed with 105 test files on an imitation, the largest file of tests at 1279 MiB, and, once that
-file was split by what its tests cover, at about 5.1 to 5.5 GiB with 121 files, the largest at
-644 MiB, the one case that grows to the limit on purpose aside each time; no file was killed, and
-sixteen more files left the sum within a noise of about 300 MiB. These measurements are the
-product's own, and their record is not open to a reader of the repository. So the limit on each
-process, and not the number of files, is what keeps the memory of a run in bounds, and no count of
-files reopens the question; a kill shows in the run with no measurement, as a count did, and a file
-killed while none of its cases runs away is the sign that the limit no longer fits the files.
+summed with 111 test files on an imitation, the largest file on an imitation at 1279 MiB, and, once
+that file was split by what its tests cover, at about 5.1 to 5.5 GiB with 121 files, the largest
+file on an imitation at 644 MiB, the one case that grows to the limit on purpose aside each time; no
+file was killed, and ten more files left the sum within the spread between runs of the same files,
+about 350 to 450 MiB. A test on no imitation, `tests/sim/saved-game.test.mjs`, peaked at 1959 MiB in
+one of the three runs with 121 files and under 400 MiB in another; whether that is memory running
+away the measurement does not show. These measurements are the product's own, and their record is
+not open to a reader of the repository. The limit fired in none of these runs: the size of each
+file and the number of processes at once kept them in bounds. So no count of files is needed to
+keep the memory of a run in bounds, and none reopens the question; the limit on each process is
+what stands between a file that runs away and the machine, a kill shows in the run with no
+measurement, as a count did, and a file killed while none of its cases runs away is the sign that
+the limit no longer fits the files.
 D-77 stands: this limits one process's memory, not the
 time of a whole run. Accepted with it: a printed diff worse than Node's; a kill
 names the file and no case; the reading is a working set, which a machine short of memory can trim,
