@@ -351,7 +351,8 @@ komórki wiersza wartości), `tile` (kwadratowy przycisk miejsca wyposażenia),
 `dashed` (przerywany przycisk „+ nowa postać”, D-44, D-502), `collapser` (zwijak:
 kwadratowy przycisk ze strzałką zamiast tekstu, który składa i rozkłada wiersz,
 przy którym stoi, D-500), `item-tile` (kafel przedmiotu: kwadrat z ikoną przedmiotu
-i liczbą w rogu, D-44, D-503) i `explain` (przycisk objaśnienia: pigułka tekstu, która
+i liczbą w rogu, D-44, D-503), `thing-tile` (kafel rzeczy w siatce Wiedzy: ikona nad nazwą, szerokość
+z siatki, plakietka „nowe” w rogu, D-44, D-535) i `explain` (przycisk objaśnienia: pigułka tekstu, która
 otwiera objaśnienie, jak „♥ Wskrzeszenia”, ze znakiem „ⓘ” po tekście, D-44, D-217).
 Przycisk bez `kind` jest zwykły. Przycisk wybrany w grupie ma `selected`. Rozmiar
 miejsca ustawia `variant`: `small`, `dense`, `pace`, `square`, `close`,
@@ -362,7 +363,7 @@ kontrolki w `src/browser/view/controls/` to `ReactButton`, `ReactSwitch`,
 `ReactTutorialStep`, `ReactTutorialWindow`, `ReactJoinedSwitch`, `ReactMoreMenu` i `ReactItemBadge`. `ReactTutorialStep` i `ReactTutorialWindow` to krok samouczka, który podświetla element na przyciemnionym ekranie i stoi obok niego, i okno samouczka pośrodku ekranu (D-501, D-482); teksty, miejsca i chwile stoją w danych gry, a zasięg i klawisze trzyma `tutorial-reach.ts` (D-529). `ReactSwitch` to przełącznik ustawienia (D-501): przycisk z
 `aria-pressed`, którego tor wypełnia się kolorem `accent`, gdy ustawienie
 jest włączone. `ReactTabBar` to pasek zakładek, który przewija się w bok, gdy
-zakładek jest więcej, niż mieści się w ramce (D-276). `ReactJoinedSwitch` to przełącznik złączonych przycisków `pace`, jak tempo po „Pauza”: grupa nazwana dla czytelnika ekranu, w której wybrany jest przycisk wartości w mocy; ekran podaje opcje i wartość, a kliknięcie pyta go o wartość przycisku (D-501). `ReactMoreMenu` to przycisk „⋯” z menu akcji i wierszy tekstu: otwiera je kliknięcie i klawiatura, zamykają Escape, kliknięcie poza nim, drugie kliknięcie „⋯” i wybór akcji, a fokus wraca jak w menu „Konto” (D-285), chyba że akcja z `takesFocus` bierze go sama; `shut` trzyma menu zamknięte (D-501). `ReactItemBadge` to plakietka przedmiotu: ikona z `assets/icons` jako maska i tekst obok, bez przycisku i bez stopu klawiatury (D-501). Opis zakładki to `description` w `counter` przycisku `tab`: tekst w `text-secondary` pod nazwą, czytany osobno po liczniku (D-276). Wyłączony przycisk traci
+zakładek jest więcej, niż mieści się w ramce (D-276). `ReactJoinedSwitch` to przełącznik złączonych przycisków `pace`, jak tempo po „Pauza”: grupa nazwana dla czytelnika ekranu, w której wybrany jest przycisk wartości w mocy; ekran podaje opcje i wartość, a kliknięcie pyta go o wartość przycisku (D-501). `ReactMoreMenu` to przycisk „⋯” z menu akcji i wierszy tekstu: otwiera je kliknięcie i klawiatura, zamykają Escape, kliknięcie poza nim, drugie kliknięcie „⋯” i wybór akcji, a fokus wraca jak w menu „Konto” (D-285), chyba że akcja z `takesFocus` bierze go sama; `shut` trzyma menu zamknięte (D-501). `ReactItemBadge` to plakietka przedmiotu: ikona z `assets/icons` jako maska i tekst obok, bez przycisku i bez stopu klawiatury (D-501). Opis zakładki to `description` w `counter` przycisku `tab`: tekst w `text-secondary` pod nazwą, czytany osobno po liczniku (D-276); kropkę w `discovery` obok nazwy zakładki, w której czeka coś nowego, daje `fresh` w `counter` (D-416). Wyłączony przycisk traci
 fokus, więc ekran po odpowiedzi ustawia go na kontrolce, od której gracz zaczął.
 
 ### Gra na stronie i odpowiedzi serwera
