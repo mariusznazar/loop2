@@ -146,6 +146,10 @@ test("a rank above the number of its branch's prices reads as full on the branch
     const card = branchCard(above, "counter");
     assert.equal(card.dots, "●●", `rank ${rank}`);
     assert.equal(card.price, null, `rank ${rank}`);
+    // The screen-reader label reads „stopnie {rank} z {maxRank}” from these two numbers, so a rank
+    // above the prices must read as all of them, the way the dots do.
+    assert.equal(card.rank, 2, `rank ${rank}: the rank the label reads`);
+    assert.equal(card.maxRank, 2, `rank ${rank}`);
     assert.ok(
       branchTiers(above, "dodging").some((tier) =>
         tier.tiles.some(({ id }) => id === "counter"),

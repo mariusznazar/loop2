@@ -11,11 +11,12 @@
 // numbers of one limit far above it in a copy; the last case raises all of them at once. The limits, as
 // the data give them today: the chest takes 60 pieces, the backpack 15, the team has 3 uses of its
 // resurrection, „Kontra” has two prices, a stick withstands 8 blows, nature energy tops at 100, and an
-// Otulina lasts at most 130 minutes, or 3 blows with „Druga skóra”, which Ola has not bought. The steps of play: the catch-up of the earning loop after the save,
-// the manual map run going on with its gatherings, a fight with the wolf, the earning loop going on, Ola's
-// stick taken off during it, so that the end of its map run gives that stick to the chest, a completion of
-// each map run depositing into the chest, the end of the manual map run, a piece put on and taken off, a
-// rank bought, a death settled and the stop of the earning loop.
+// Otulina lasts at most 130 minutes, or 3 blows with „Druga skóra”, which Ola has not bought. The steps
+// of play: the catch-up of the earning loop after the save, the manual map run going on with its
+// gatherings, a fight with the wolf, the earning loop going on, Ola's stick taken off during it, so that
+// the end of its map run gives that stick to the chest, a completion of each map run depositing into the
+// chest, the end of the manual map run, a piece put on and taken off, a rank bought, a death settled and
+// the stop of the earning loop.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {

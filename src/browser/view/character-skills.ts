@@ -89,7 +89,7 @@ export function rankValue(
 
 /**
  * The words of a tile of a branch on the screen Postać (D-199), each part on its own: the name, the
- * ranks bought and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
+ * ranks bought (at most all ranks) and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
  * {v}” (the value alone once fully bought, null at a branch with no number), the price of the next
  * rank (null once fully bought), and the heading of its tier „od poziomu {n}” with whether the
  * character's level of the skill reaches that tier (D-494, D-496).
@@ -121,7 +121,7 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
   }
   return {
     name: branch.name,
-    rank,
+    rank: filled,
     maxRank,
     dots: "●".repeat(filled) + "○".repeat(maxRank - filled),
     description: branch.description,
