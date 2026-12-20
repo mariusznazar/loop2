@@ -1533,8 +1533,9 @@ file was killed, and ten more files left the sum within the spread between runs 
 about 350 to 450 MiB. A test on no imitation, `tests/sim/saved-game.test.mjs`, peaked at 1959 MiB in
 one of the three runs with 121 files and under 400 MiB in another; whether that is memory running
 away the measurement does not show. These measurements are the product's own, and their record is
-not open to a reader of the repository. The limit fired in none of these runs: the size of each
-file and the number of processes at once kept them in bounds. So no count of files is needed to
+not open to a reader of the repository. Apart from the one case that makes it fire on purpose, the
+limit fired in none of these runs: the size of each file and the number of processes at once kept
+them in bounds. So no count of files is needed to
 keep the memory of a run in bounds, and none reopens the question; the limit on each process is
 what stands between a file that runs away and the machine, a kill shows in the run with no
 measurement, as a count did, and a file killed while none of its cases runs away is the sign that
