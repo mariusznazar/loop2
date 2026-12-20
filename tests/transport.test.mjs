@@ -951,7 +951,10 @@ test(
 );
 
 // The save route is a state-changing route with its own body limit, 64 KiB
-// (D-104); the eight others keep 16 KiB.
+// (D-104); every other route keeps 16 KiB, which the case below checks on the
+// eight routes of guardedAccountPaths, while the reset route, which the list
+// leaves out, has it checked in its own case, and the four POST routes of the
+// owner panel in tests/owner-routes.test.mjs.
 const savedGame = "/api/saved-game";
 const savedGameReset = "/api/saved-game-reset";
 
@@ -1068,8 +1071,10 @@ test(
     }
 
     // The limits: a body over 16 KiB is within the save route's limit and is
-    // saved; every body over 64 KiB is refused. Each of the eight other routes
-    // refuses a body over 16 KiB (also in "refused state-changing requests").
+    // saved; every body over 64 KiB is refused. Each of the eight routes of
+    // guardedAccountPaths refuses a body over 16 KiB (also in "refused
+    // state-changing requests"); the reset route, not on that list, is checked
+    // in its own case.
     const valid = {
       ...proxyHeaders,
       Origin: origin,
