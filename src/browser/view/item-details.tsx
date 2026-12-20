@@ -15,6 +15,7 @@ import { itemFacts } from "./chest-lines.js";
 import { capitalized } from "./capitalized.js";
 import type { Fact } from "./knowledge-card-facts.js";
 import { pieceNumbers } from "./gear-lines.js";
+import { NEW_PLAQUE_WORD } from "./controls/react-button.js";
 
 export type ItemDetailsProps = {
   item: ItemId;
@@ -43,9 +44,6 @@ export type ThingDetailsProps = {
   /** The closing sentence under the facts, in `text-secondary`, where the card gives one. */
   closing?: string;
 };
-
-/** The word of the plaque that marks a thing new (D-535), the same word the tile of a thing draws. */
-const NEW_PLAQUE_WORD = "nowe";
 
 /**
  * The shared content of a card of a thing (D-503): the icon in its square, the name with its plaque, the count

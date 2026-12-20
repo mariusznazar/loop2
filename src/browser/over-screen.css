@@ -1,7 +1,7 @@
 /*
  * The block over the screen, a shared part of the view (D-499, D-40, D-503, D-396, D-421; styleguide
- * rules "A stylesheet of its own for each screen and each shared part" and "The screen
- * Siedziba"): the details of an item, the explanation of the plaque of the resurrections and the window
+ * rules "A stylesheet of its own for each screen and each shared part" and "A block over the screen
+ * closes where the click lands"): the details of an item, the explanation of the plaque of the resurrections and the window
  * „Autorzy grafiki”, in three forms that `src/browser/view/over-screen.tsx` draws — a window beside its
  * anchor, a sheet across the window at its lower edge, and a window in the middle of the screen. Each
  * stands on `panel` with its frame in `accent` and casts no shadow, and nothing under it is dimmed: a

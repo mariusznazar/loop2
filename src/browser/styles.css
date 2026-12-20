@@ -6,14 +6,14 @@
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
- * part with a stylesheet of its own: the columns of the screens Programy and Wiedza with their
- * @media, one selector list of two screens; the sentence `trip-warning`, which the screens
+ * part with a stylesheet of its own: the columns of the screen Programy with their
+ * @media; the sentence `trip-warning`, which the screens
  * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the scene and of
  * the picture band of Siedziba, with the keyframes `scene-frames`. The rules of the credits that name the
  * login card and Siedziba belong to the part credits.css.
  * The rules of each other screen and part stand in the stylesheet of that screen or part, which the
  * page links after this one; Programy, Mapy and Wiedza have a stylesheet of their own too, and the
- * rules Programy and Wiedza share that stand here are named above. It reads each value of appearance from the design
+ * columns of Programy that stand here are named above. It reads each value of appearance from the design
  * tokens of tokens.css by var(--…) (guidelines/styleguide-browser-view.md).
  * Layout values D-43 leaves out stand here: line-height, the @media threshold, widths and heights, and
  * the sizes of the columns of the layout grid. The rules of the phone layout stand in blocks
@@ -232,8 +232,7 @@ header .failure-line {
 /*
  * A screen of the game (D-280, D-282): a grid whose columns are areas of their own, each a block on
  * `panel` with text in `text`, so a narrower layout places them one under the other. Programy has
- * two, the list of programs and the program panel, with the list the narrower, and Wiedza has two of the
- * same widths, the Understanding and the skill trees; Mapy stands in one column of its own
+ * two, the list of programs and the program panel, with the list the narrower; Mapy stands in one column of its own
  * (maps-screen.css); Siedziba holds the
  * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
  * map run holds its header over a grid of three areas of its own, below. The screens that do not show
@@ -251,20 +250,18 @@ header .failure-line {
   isolation: isolate;
 }
 
-/* The columns of Programy and Wiedza, one selector list of two screens, stand here by the exception of D-421. */
-.screen.programs-screen,
-.screen.knowledge-areas {
+/* The columns of Programy stand here by the exception of D-421. */
+.screen.programs-screen {
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
 }
 
 /*
- * The phone layout of Programy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
- * areas of the two screens stand in one column, one under the other in the order of the document, the
+ * The phone layout of Programy (D-396, D-282): in a window narrower than 1280 px the
+ * areas of the screen stand in one column, one under the other in the order of the document, the
  * order of the computer layout from the left to the right.
  */
 @media (width < 1280px) {
-  .screen.programs-screen,
-  .screen.knowledge-areas {
+  .screen.programs-screen {
     grid-template-columns: 1fr;
   }
 }

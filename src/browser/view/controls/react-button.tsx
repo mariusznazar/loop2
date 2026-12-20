@@ -183,8 +183,8 @@ function ItemTileParts({ icon, count }: { icon: string; count?: string }) {
   );
 }
 
-/** The word of the plaque that marks a thing new (D-535). */
-const NEW_PLAQUE_WORD = "nowe";
+/** The word of the plaque that marks a thing new (D-535); the item details draw the same word. */
+export const NEW_PLAQUE_WORD = "nowe";
 
 /**
  * The face of the tile of a thing: its icon as a mask over its name, and, where the thing is new, the
