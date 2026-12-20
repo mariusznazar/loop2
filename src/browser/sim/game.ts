@@ -263,9 +263,10 @@ export function newGame(madeAtMs = 0): GameState {
  * running activity is left as it is, and the copy takes effect when the character next picks a
  * rule. A copy that differs from the one before it resets the streak and the count of beaten
  * attacks of a map run not ended, a streak above zero being returned as one event of its loss.
- * It differs where its groups and rules, in their order, with their identities, conditions and
- * actions, or its counters of identities do, so a change of the counters alone resets them too;
- * the trip plan is no part of it.
+ * It differs where its rule groups do, each whole and in their order — a group's identity, name,
+ * condition and rules, each rule with its identity, condition and action — or its counters of
+ * identities do, so a renamed group or a change of the counters alone resets them too; the trip
+ * plan is no part of it.
  *
  * Without a map run, replaces the content of the program `teamProgram` gives, checked against the
  * resources of every map, and reconciles the counts that stand beside it.
@@ -508,9 +509,10 @@ export function settleDeath(state: GameState, nowMs: number): GameResult {
  * Settles the completion of the map run at the real moment `nowMs`, once, as `settleDeath` settles
  * a death. A completion of a map the account had not solved when the run started (D-189) returns
  * one use of the team's resurrection where one is spent, and leaves a full stock as it is, as
- * `teamAfterFirstCompletion` gives it; the run holds which it was. With no map run, no completion, a completion of a solved map or a completion
- * settled, returns the very state it got, without reading `nowMs`; otherwise an unsafe `nowMs`, or
- * a moment of the clock beyond the safe integers, is a RangeError.
+ * `teamAfterFirstCompletion` gives it; the run holds which it was. With no map run, no
+ * completion, a completion of a solved map or a completion settled, returns the very state it got,
+ * without reading `nowMs`; otherwise an unsafe `nowMs`, or a moment of the clock beyond the safe
+ * integers, is a RangeError.
  */
 export function settleCompletion(state: GameState, nowMs: number): GameResult {
   const run = state.run;
