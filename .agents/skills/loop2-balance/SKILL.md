@@ -443,6 +443,12 @@ not suffice, the change stops in a blocked request and asks the human. The numbe
 does not change, and a reference program beyond what the change itself changes, are never changed. This
 rule binds every such change, also a later one.
 
+A change of the simulation that is not to change how the game plays — code moved from one file to
+another, a function rebuilt — shows that it changes none by one full run of `progression` before it
+and one after it, every map, seed and reference program as by default, whose results are identical.
+The tests of the gate alone do not show it: a change of the order in which a game minute's effects
+take hold can pass every test and still move what a map measures.
+
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts

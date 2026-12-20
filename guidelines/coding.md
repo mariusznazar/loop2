@@ -325,6 +325,34 @@ z nim. Wymaganie gry, które kod wykonuje, stoi w fundamencie, a komentarz najwy
 podaje jego numer obok powodu. Reguła obejmuje cały kod, także testy i skrypty.
 Przegląd każdej zmiany porównuje z nią komentarze, które zmiana wnosi.
 
+### Splitting a file along its parts
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Z pliku, który zbliża się do progu D-425, wychodzi do własnego pliku zegar wskrzeszenia razem z funkcjami, które zmieniają się z nim, a importy w kodzie i w testach wskazują nowy plik w tym samym commicie.
+- **Bad:** Plik pocięty w miejscu, w którym licznik linii schodzi pod próg, tak że funkcje zmieniające się razem stoją w dwóch plikach, a każdy z nich sięga do definicji drugiego.
+
+Plik, który trzeba podzielić, bo zbliża się do progu D-425, dziel po częściach,
+które zmieniają się osobno: wydziel część, która może zmieniać się sama, a każdą
+przeniesioną funkcję postaw w pliku z tym, z czym zmienia się razem. Importy
+w kodzie, w przyrządzie balansu, w skryptach i w testach przepnij w tym samym
+kroku co przenosiny. Reguła `### Size of a function and a file` mówi, kiedy
+przenosić; ta mówi, co. Powód: plik pocięty według długości rozdziela to, co
+zmienia się razem, więc każda następna zmiana tej części dotyka dwóch plików.
+
+### No re-export in the simulation
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Ekran bierze `mapRunEnded` z `src/browser/sim/run-end.ts`, w którym funkcja leży.
+- **Bad:** Plik symulacji po przenosinach wystawia dalej funkcję albo typ, które przeniósł do innego pliku, żeby stare importy działały bez zmiany.
+
+Plik symulacji nie re-eksportuje innego pliku: nie wystawia dalej funkcji, typu
+ani stałej, które definiuje inny plik. Kto ich potrzebuje — kod, przyrząd
+balansu, skrypt albo test — importuje je z pliku, w którym leżą. Powód: wzorzec
+modułu symulacji jest kopiowany razem z tym, co pokazuje, a re-eksport zostawia
+w starym miejscu odpowiedź za kod, który leży gdzie indziej.
+
 ### Checking a document from outside
 
 - **Decision:** none
