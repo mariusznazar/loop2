@@ -15,12 +15,13 @@ import type { ItemBadge } from "./controls/react-item-badge.js";
 /**
  * The words of the wear of a weapon counted in pieces (D-467): „{Przedmiot} — {n}/{limit} ciosów”, as in
  * „Patyk — 6/8 ciosów”, {limit} being the blows its data give (`blowLimit`) and {n} those blows less the
- * blows `wear` says its kind has lost. Pure. A kind kept piece by piece has no count here: its words are
+ * blows `wear` says its kind has lost. A weapon worn past its limit, which a loaded document may hold (D-386),
+ * reads with no blow left, 0. Pure. A kind kept piece by piece has no count here: its words are
  * `pieceWords`, and a counted item that is no weapon has none (`mainHandWords`).
  */
 export function wearWords(item: CountedWeaponId, wear: Wear): string {
   const limit = blowLimit(item);
-  const left = limit - wear[item];
+  const left = Math.max(limit - wear[item], 0);
   return `${capitalized(ITEMS[item].name)} — ${left}/${limit} ciosów`;
 }
 
