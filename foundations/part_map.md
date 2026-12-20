@@ -40,14 +40,11 @@ The part computes the game: the game state, the map run, the character's program
   tests/sim/**
   tests/invariants/program_fixture.py
   tests/invariants/test_simulation_randomness.py
-  tests/invariants/test_action_in_progress.py
-  tests/invariants/test_player_map_run_pace.py
   tests/invariants/test_simulation_isolation.py
   tests/invariants/test_simulation_inputs.py
   tests/invariants/test_content_identifiers.py
   tests/invariants/test_restart_seed.py
   tests/invariants/test_character_team.py
-  tests/invariants/test_minute_span_split.py
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/previous-programs.ts
