@@ -15,23 +15,15 @@
  * page and by the passing to the computer layout, and the focus goes back to the tile that opened it. The window
  * passing to the computer layout stands the tile touched last, or the first, picked; the window passing to the
  * phone layout leaves no sheet open. The tab reads what it is given and no game state; the tile picked and the
- * sheet are its own state (D-407).
- *
- * The tab is built behind one boundary, `createKnowledgeKindTab`, as the other screens are: an element of
- * its own for the view to place, a first render that is synchronous, `update(tiles)` and `dispose()`.
- * Nothing runs when the module is imported.
+ * sheet are its own state (D-407). Each tab of a kind is a component of its own in the view, which gives it
+ * a `key` of its kind, so the pick of a tab is forgotten when another tab stands. Nothing runs when the module
+ * is imported.
  */
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
-import { ACTIONS } from "../sim/data/actions.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
-import { CREATURES } from "../sim/data/creatures.js";
-import { ITEMS } from "../sim/data/items.js";
 import type { MapId } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { ReactButton } from "./controls/react-button.js";
-import { KnowledgeCard, type CardThing } from "./knowledge-card.js";
+import { KnowledgeCard } from "./knowledge-card.js";
 import type { KnownTile } from "./knowledge-lines.js";
 import { OverScreen, phoneLayout } from "./over-screen.js";
 
@@ -41,36 +33,6 @@ export type KnowledgeKindTabProps = {
   /** The maps the player has solved, for the card of a creature (D-416). */
   solvedMaps: readonly MapId[];
 };
-
-export type KnowledgeKindTab = {
-  /** The grid with its element, for the view to place. */
-  element: HTMLElement;
-  /** Draws the grid anew from the tiles it is given. */
-  update(props: KnowledgeKindTabProps): void;
-  /** Unmounts the grid and takes it out of the view. */
-  dispose(): void;
-};
-
-/**
- * The thing of the game's data a tile stands for, by the key of the tile, which is the identifier of the
- * thing in its list of the data; `null` for a key no list holds.
- */
-function cardThing(key: string): CardThing | null {
-  if (key === CAMPFIRE.id) return { kind: "campfire" };
-  if (Object.hasOwn(ACTIONS, key))
-    return { kind: "action", id: key as keyof typeof ACTIONS };
-  if (Object.hasOwn(ITEMS, key))
-    return { kind: "item", id: key as keyof typeof ITEMS };
-  if (Object.hasOwn(CREATURES, key))
-    return { kind: "creature", id: key as keyof typeof CREATURES };
-  return null;
-}
-
-/** The kind of the first thing of a tab, which tells one tab from another: the lists of two tabs share no key. */
-function tabKind(tiles: readonly KnownTile[]): CardThing["kind"] | null {
-  const first = tiles[0];
-  return first === undefined ? null : (cardThing(first.key)?.kind ?? null);
-}
 
 /** Whether the page area is that of the phone layout, drawn again when its width crosses 1280 px (D-396). */
 function usePhoneLayout(): boolean {
@@ -87,7 +49,7 @@ function usePhoneLayout(): boolean {
   return phone;
 }
 
-/** The card of the tile with the key given, or nothing for a key that is no tile of the tab. */
+/** The card of the tile, from the thing its list gave it, or nothing where no tile stands. */
 function CardOf({
   tile,
   solvedMaps,
@@ -95,28 +57,23 @@ function CardOf({
   tile: KnownTile | undefined;
   solvedMaps: readonly MapId[];
 }) {
-  const thing = tile === undefined ? null : cardThing(tile.key);
-  if (tile === undefined || thing === null) return null;
+  if (tile === undefined) return null;
   return (
-    <KnowledgeCard thing={thing} solvedMaps={solvedMaps} isNew={tile.isNew} />
+    <KnowledgeCard
+      thing={tile.thing}
+      solvedMaps={solvedMaps}
+      isNew={tile.isNew}
+    />
   );
 }
 
 /** The tab of a kind: the grid of the tiles and the card of the tile picked, beside it or in a sheet. */
 export function KnowledgeKindTab({ tiles, solvedMaps }: KnowledgeKindTabProps) {
   const phone = usePhoneLayout();
-  const kind = tabKind(tiles);
-  const [seenKind, setSeenKind] = useState(kind);
   // The tile the player clicked last, and the tile whose sheet stands open (the phone layout only).
   const [clicked, setClicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const openTile = useRef<HTMLButtonElement>(null);
-  // Another tab entered: its first tile stands picked, and nothing of the tab before it is kept.
-  if (seenKind !== kind) {
-    setSeenKind(kind);
-    setClicked(null);
-    setSheet(null);
-  }
   // The sheet belongs to the phone layout: the window passing to the computer layout leaves none to open again.
   if (!phone && sheet !== null) setSheet(null);
   const keyed = (key: string | null): KnownTile | undefined =>
@@ -168,33 +125,4 @@ export function KnowledgeKindTab({ tiles, solvedMaps }: KnowledgeKindTabProps) {
       )}
     </div>
   );
-}
-
-/** Builds the tab in an element of its own, for the view to place; the first render is synchronous. */
-export function createKnowledgeKindTab(
-  options: KnowledgeKindTabProps,
-): KnowledgeKindTab {
-  const element = document.createElement("div");
-  element.className = "knowledge-kind-tab";
-  const root = createRoot(element);
-  let disposed = false;
-  function draw(props: KnowledgeKindTabProps): void {
-    flushSync(() => {
-      root.render(
-        <KnowledgeKindTab tiles={props.tiles} solvedMaps={props.solvedMaps} />,
-      );
-    });
-  }
-  draw(options);
-  return {
-    element,
-    update(props: KnowledgeKindTabProps): void {
-      if (!disposed) draw(props);
-    },
-    dispose(): void {
-      disposed = true;
-      root.unmount();
-      element.remove();
-    },
-  };
 }

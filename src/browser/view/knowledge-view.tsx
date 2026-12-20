@@ -109,6 +109,7 @@ function KnowledgeScreenView({
         />
       ) : (
         <KnowledgeKindTab
+          key={current.kind}
           tiles={current.things}
           solvedMaps={props.state.solvedMaps}
         />

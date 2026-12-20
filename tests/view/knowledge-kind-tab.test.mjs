@@ -1,7 +1,7 @@
 // The tab of a kind on the screen Wiedza (D-416, D-535) on jsdom through tests/view/page-document.mjs
 // (D-264): the grid of the tiles of its things, each with its icon and its name, in the order it is given, the
 // plaque „nowe” on each new thing and on no other, the card of the tile picked — beside the grid in the computer
-// layout with the first tile picked at each entering of a tab, in a sheet from the bottom in the phone layout with
+// layout with the first tile picked, in a sheet from the bottom in the phone layout with
 // its closings and the focus after them — and the change of layout across 1280 px. The layout is read as the
 // part reads it, from the page area, `window.innerWidth`. The look of the tiles, the columns of the grid, the
 // width of the card, its sticking and the height of the sheet are the browser check's (D-88), and the tab draws
@@ -9,7 +9,9 @@
 // its name is written out here from that data (D-73).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { createKnowledgeKindTab } from "../../dist/browser/view/knowledge-kind-tab.js";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { KnowledgeKindTab } from "../../dist/browser/view/knowledge-kind-tab.js";
 
 const COMPUTER = 1400;
 const PHONE = 800;
@@ -29,29 +31,35 @@ function resizeTo(window, width) {
 }
 
 /** A tile as the tab is given it: a thing of the data by its identifier, with its icon, its name and whether it is new. */
-const tile = (key, name, isNew = false) => ({
-  key,
-  icon: `${key}-icon`,
+const tile = (thing, name, isNew = false) => ({
+  key: thing.id ?? thing.kind,
+  icon: `${thing.id ?? thing.kind}-icon`,
   name,
+  thing,
   isNew,
 });
 
 // The things of the cases, by identifier; the name of each is that of its row of the data.
-const STICK = tile("stick", "patyk");
-const BERRY = tile("berry", "jagoda", true);
-const WOLF = tile("wolf", "wilk");
-const EXPLORE = tile("explore", "Eksploruj");
+const STICK = tile({ kind: "item", id: "stick" }, "patyk");
+const BERRY = tile({ kind: "item", id: "berry" }, "jagoda", true);
+const WOLF = tile({ kind: "creature", id: "wolf" }, "wilk");
+const EXPLORE = tile({ kind: "action", id: "explore" }, "Eksploruj");
 const THINGS = [STICK, BERRY, WOLF];
 
 /** Builds the tab in the page's body, in the layout of `width`, with the tiles it is given. */
 async function mount({ window, root }, tiles, width = COMPUTER) {
   setWidth(window, width);
-  let tab = null;
-  await inAct(() => {
-    tab = createKnowledgeKindTab({ tiles, solvedMaps: [] });
-    root.append(tab.element);
-  });
-  return tab;
+  const host = window.document.createElement("div");
+  root.append(host);
+  const reactRoot = createRoot(host);
+  const draw = (next) =>
+    inAct(() =>
+      reactRoot.render(
+        createElement(KnowledgeKindTab, { tiles: next, solvedMaps: [] }),
+      ),
+    );
+  await draw(tiles);
+  return { update: ({ tiles: next }) => draw(next) };
 }
 
 const tilesOf = (root) => [...root.querySelectorAll(".thing-tile")];
@@ -161,24 +169,6 @@ test("a second click on the picked tile changes nothing", async () => {
     assert.deepEqual(cardNames(page.document), ["Jagoda"]);
     await press(tilesOf(page.root)[0]);
     await press(tilesOf(page.root)[0]);
-    assert.deepEqual(framed(page.root), ["true", "false", "false"]);
-    assert.deepEqual(cardNames(page.document), ["Patyk"]);
-  });
-});
-
-// Catches a tab that keeps the tile picked in another tab, or in this one on a former entering: the pick of a
-// kind is forgotten when another kind stands, and the first tile of the kind stands picked again.
-test("at each entering of a tab the first tile stands picked, though another was picked there before", async () => {
-  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
-  await withPage(async (page) => {
-    const tab = await mount(page, THINGS);
-    await press(tilesOf(page.root)[2]);
-    assert.deepEqual(cardNames(page.document), ["Wilk"]);
-    await inAct(() => tab.update({ tiles: [EXPLORE] }));
-    assert.deepEqual(namesOf(page.root), ["Eksploruj"]);
-    assert.deepEqual(framed(page.root), ["true"]);
-    assert.deepEqual(cardNames(page.document), ["Eksploruj"]);
-    await inAct(() => tab.update({ tiles: THINGS }));
     assert.deepEqual(framed(page.root), ["true", "false", "false"]);
     assert.deepEqual(cardNames(page.document), ["Patyk"]);
   });

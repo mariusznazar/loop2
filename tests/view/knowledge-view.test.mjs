@@ -273,6 +273,40 @@ test("the card of a creature names the open maps its attackers stand on, as the 
   });
 });
 
+// Catches a tab that keeps the tile picked in another tab, or in this one at a former entering: the pick of a
+// kind is forgotten when another kind stands, and the first tile of the kind stands picked again.
+test("at each entering of a tab the first tile stands picked, though another was picked there before", async () => {
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  await withPage(async (page) => {
+    Object.defineProperty(page.window, "innerWidth", {
+      value: 1400,
+      configurable: true,
+    });
+    await mount(
+      page,
+      stateKnowing({ actions: [ACTION], items: [ITEM_A, ITEM_B] }),
+      { ...noCounts, actions: 1, items: 2 },
+    );
+    const framed = () =>
+      tilesOf(page.root).map((node) => node.getAttribute("aria-expanded"));
+    await inAct(() => {
+      press(tabNamed(page.root, "Przedmioty"));
+    });
+    await inAct(() => {
+      press(tilesOf(page.root)[1]);
+    });
+    assert.deepEqual(framed(), ["false", "true"]);
+    await inAct(() => {
+      press(tabNamed(page.root, "Czynności"));
+    });
+    assert.deepEqual(framed(), ["true"]);
+    await inAct(() => {
+      press(tabNamed(page.root, "Przedmioty"));
+    });
+    assert.deepEqual(framed(), ["true", "false"]);
+  });
+});
+
 test("the open tree stays open through a change of tab and back", async () => {
   // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać; each entering of the screen starts with the trees folded."
   await withPage(async (page) => {

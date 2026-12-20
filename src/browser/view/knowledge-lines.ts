@@ -20,12 +20,18 @@ import {
 import type { KnowledgeSeen, Understanding } from "../sim/types.js";
 import { rankValue } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
+import type { CardThing } from "./knowledge-card.js";
 
-/** One thing of the Understanding: what keys it in its list, its icon file and its name from the data. */
+/**
+ * One thing of the Understanding: what keys it in its list, its icon file and its name from the data, and
+ * the thing itself for its card, which the list it comes from decides (an action, an item, the campfire or a
+ * creature).
+ */
 export type KnownThing = {
   key: string;
   icon: string;
   name: string;
+  thing: CardThing;
 };
 
 /** One step of a branch in its line of steps: „I”, „75 %”, „1 pkt”. */
@@ -95,6 +101,7 @@ function actionThings(list: Understanding["actions"]): KnownThing[] {
     key: kind,
     icon: ACTIONS[kind].icon,
     name: ACTIONS[kind].label,
+    thing: { kind: "action", id: kind },
   }));
 }
 
@@ -106,11 +113,13 @@ function itemThings(list: Understanding["items"]): KnownThing[] {
           key: id,
           icon: CAMPFIRE.icon,
           name: CAMPFIRE.name,
+          thing: { kind: "campfire" },
         }
       : {
           key: id,
           icon: ITEMS[id].icon,
           name: ITEMS[id].name,
+          thing: { kind: "item", id },
         },
   );
 }
@@ -121,6 +130,7 @@ function creatureThings(list: Understanding["creatures"]): KnownThing[] {
     key: id,
     icon: CREATURES[id].icon,
     name: CREATURES[id].name,
+    thing: { kind: "creature", id },
   }));
 }
 
