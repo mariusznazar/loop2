@@ -16,8 +16,13 @@ import {
   createCharacter,
   send,
   setPaused,
+  setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import {
+  editProgram,
+  ProgramCheckError,
+} from "../../dist/browser/sim/programs.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
@@ -382,5 +387,71 @@ test("a saved program whose condition numbers lie beyond today's range or step l
     "„Sytość poniżej” of 37.5",
     base,
     withCondition({ kind: "satietyBelow", value: 37.5 }),
+  );
+});
+
+/** A program of two rules: „Przedmiot poniżej” of `value` and then the explore of `last`. */
+const beyondRange = (value, last = { kind: "explore" }) =>
+  programFromRules(
+    {
+      condition: { kind: "itemBelow", item: "berry", value },
+      action: { kind: "gather", resource: "berry" },
+    },
+    { condition: { kind: "always" }, action: last },
+  );
+
+/** The game state a document loads into, asserted to load. */
+function loaded(document) {
+  const result = loadSavedGame(structuredClone(document));
+  assert.equal(result.ok, true, "precondition: the document loads");
+  return result.state;
+}
+
+// Catches an edit of a loaded program that reads its untouched condition by today's range and throws,
+// and one that lets the player write a number beyond the range: the condition the edit leaves as it was
+// is read as the load reads it, and a number the edit writes as the editor reads it (D-376).
+test("a loaded program with a condition beyond today's range takes an edit of another rule, and refuses that condition edited beyond the range", () => {
+  // decision: D-213 "The load refuses a document only where it is badly formed"
+  const document = changed(teamDocument(), (game) => {
+    game.programs[0].program = beyondRange(80);
+  });
+  const state = loaded(document);
+  const id = state.programs[0].id;
+  const wandering = beyondRange(80, { kind: "wander" });
+  const edited = editProgram(state, id, wandering).state;
+  assert.deepEqual(edited.programs[0].program, wandering, "on the list");
+  const kept = setProgram(state, wandering).state;
+  assert.deepEqual(
+    kept.programs[0].program,
+    wandering,
+    "as the team's program",
+  );
+  assert.throws(
+    () => editProgram(state, id, beyondRange(90, { kind: "wander" })),
+    ProgramCheckError,
+    "the condition edited to 90 on the list",
+  );
+  assert.throws(
+    () => setProgram(state, beyondRange(90, { kind: "wander" })),
+    ProgramCheckError,
+    "the condition edited to 90 as the team's program",
+  );
+});
+
+// Catches an edit of the copy of a map run that reads its untouched condition by today's range and throws.
+test("the copy of a loaded map run with a condition beyond today's range takes an edit of another rule, and refuses that condition edited beyond the range", () => {
+  // decision: D-213 "The load refuses a document only where it is badly formed"
+  const document = changed(foughtDocument(), (game) => {
+    game.run.copy.program = beyondRange(80);
+    game.ruleCounts = { 1: 0, 2: 0 };
+  });
+  const state = loaded(document);
+  const wandering = beyondRange(80, { kind: "wander" });
+  const edited = setProgram(state, wandering).state;
+  assert.deepEqual(edited.run.copy.program, wandering, "the copy");
+  assert.throws(
+    () => setProgram(state, beyondRange(90, { kind: "wander" })),
+    ProgramCheckError,
+    "the copy's condition edited to 90",
   );
 });

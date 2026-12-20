@@ -161,10 +161,10 @@ pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
 Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
 usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
 grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
-bieżącej wersji, chyba że dotyka tego, co dane wnoszą do budowy dokumentu:
-dokument bieżącej wersji, który nazywa identyfikator, jakiego dane już nie
-mają, cel, którego dane czynności już nie dają, przedmiot w miejscu, do którego
-już nie pasuje, albo planszę o innej liczbie pól, jest odrzucany jako uszkodzony
+bieżącej wersji, chyba że zmienia to, co według akapitu wyżej wczytanie czyta
+z danych: dokument bieżącej wersji, który po takiej zmianie przestaje się z tym
+zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — jest
+odrzucany jako uszkodzony
 (powód `shape`, zdanie „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od
 nowa.”), nie jako inna wersja.
 
