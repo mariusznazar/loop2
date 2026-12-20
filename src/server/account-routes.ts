@@ -66,8 +66,8 @@ const paths = {
 export const accountBodyLimit = 16 * 1024;
 const savedGameLimit = 64 * 1024;
 
-// The outcome of one link message, as the confirmation routes report it and the
-// password reset's sending reads it.
+// The outcome of one link message, as the confirmation routes report it; the
+// password reset's sending produces it too and ignores it.
 type LinkMessageOutcome = "sent" | "limited" | "failed";
 
 export function refuse(
@@ -106,8 +106,8 @@ export function invalidRequest(response: Response): void {
 }
 
 // The routes that take an empty object, so no field may name an account, an
-// address or a session. It stands before the session check, as each such
-// route has always answered.
+// address or a session. It stands before the session check, so a request with
+// a field gets 400 whatever its session.
 const emptyBodyOnly: RequestHandler = (request, response, next) => {
   if (Object.keys(request.body as object).length > 0) {
     invalidRequest(response);

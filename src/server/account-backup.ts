@@ -19,7 +19,8 @@ import { existingFile } from "./operator-command.js";
 // The output holds every address and password hash, so the command does
 // nothing without that one fixed word and prints nothing to standard output
 // then (D-231). It opens the existing database of LOOP2_DATABASE_PATH beside
-// the running server, as account-block.ts does (D-112, D-436), and refuses a
+// the running server, as the other commands of the operator do through
+// operator-command.ts (D-112, D-436), and refuses a
 // file in which the server has set up no tables as it refuses a missing file,
 // writing nothing in it; it backs the database up into a
 // private temporary directory, closes it, streams the finished file out and

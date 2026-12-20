@@ -14,9 +14,9 @@ import { writeFailure } from "./log-line.js";
 // command installs its last-resort handler (D-253) before it calls anything
 // here, and says its own exit codes in its own comment.
 
-export const exitDatabaseFailure = 1;
-export const exitUsage = 2;
-export const exitNoDatabase = 3;
+const exitDatabaseFailure = 1;
+const exitUsage = 2;
+const exitNoDatabase = 3;
 export const exitNoAccount = 4;
 
 const noFileSentence =
@@ -39,7 +39,6 @@ export function existingFile(path: string | undefined): string | null {
   }
 }
 
-// The action word and the address, or the stop with the usage sentence.
 export function readArguments<Action extends string>(
   usage: string,
   actions: readonly Action[],
