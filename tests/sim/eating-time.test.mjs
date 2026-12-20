@@ -21,14 +21,7 @@ const ranks = (skill, purchased, practice = 1000) => ({
  * the given pieces and having the given skills. The run must choose that action, or the test stops.
  */
 function startedMinutes(action, { backpack = {}, skills = {} } = {}) {
-  const { run } = newMapRun(
-    forest,
-    1,
-    programFromRules(),
-    ids,
-    undefined,
-    skills,
-  );
+  const { run } = newMapRun(forest, 1, programFromRules(), ids, { skills });
   const holding = {
     ...run,
     tiles: run.tiles.map((tile) => ({ ...tile, revealed: true })),

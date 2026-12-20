@@ -61,8 +61,7 @@ function mage({
     3,
     program,
     { mapId: "forestDeep", characterId },
-    undefined,
-    skills,
+    { skills },
   );
   return { ...run, ...fields };
 }

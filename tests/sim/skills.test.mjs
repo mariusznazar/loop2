@@ -44,7 +44,7 @@ const ranks = (skill, purchased, practice = 1000) => ({
   [skill]: { practice, ranks: purchased },
 });
 const base = (skills = {}) =>
-  newMapRun(MAPS.forest, 1, empty, ids, undefined, skills).run;
+  newMapRun(MAPS.forest, 1, empty, ids, { skills }).run;
 function ready(action, skills = {}) {
   const run = base(skills);
   return {
@@ -683,8 +683,7 @@ test("the combat resolution minute adds its successful strikes to the run's earl
     1,
     empty,
     { ...ids, mapId: "forestDeep" },
-    undefined,
-    ranks("oneHandedCombat", { strongerStrike: 4 }, 300),
+    { skills: ranks("oneHandedCombat", { strongerStrike: 4 }, 300) },
   ).run;
   const fixture = {
     ...run,

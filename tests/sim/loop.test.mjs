@@ -1306,7 +1306,7 @@ function assertPure(name, call, ...inputs) {
 }
 
 // invariant: simulation-inputs
-// The pool of `tests/invariants/test_simulation_inputs.py` holds no state with an earning loop, so the
+// The pool of `tests/sim/simulation-inputs.test.mjs` holds no state with an earning loop, so the
 // functions of the earning loop are given such states here, frozen.
 test("no function of the earning loop changes a value passed to it, an earning loop, a death and a completion included", () => {
   const program = withTrip(EMPTY, [entry("stick", 2)], [entry("stick", 2)]);

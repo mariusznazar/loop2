@@ -4,10 +4,11 @@ the forms the two languages share. It is a lexer written for the scan of names o
 it tells a regular expression from a division by the last token before the `/`, and it reads no
 other form of either language.
 
-The checks of `simulation-isolation`, `simulation-randomness` and `content-identifiers` and the
-shared reading of the code of the balance instrument (`balance_source_scan.py`, which the checks of
-`balance-instrument-file-writes` and `balance-instrument-repeatability` use) take their cut from
-here, each the view it needs.
+The check of `simulation-isolation` and the shared reading of the code of the balance instrument
+(`balance_source_scan.py`, which the checks of `balance-instrument-file-writes` and
+`balance-instrument-repeatability` use) take their cut from here, each the view it needs. They are
+the Python tests that still scan source text; a test of another invariant that needs the text of
+sources cuts it in Node, in `tests/sim/source-text.mjs`.
 
 Nothing here computes a value a check expects; the checks write their expected values out as
 literals (WAY-228).

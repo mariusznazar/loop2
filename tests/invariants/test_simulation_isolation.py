@@ -268,7 +268,11 @@ def name_findings(relative, text):
             after = code[match.end() :].lstrip()
             if before.endswith("."):
                 continue  # a member of something else
-            if after.startswith(":") and not after.startswith("::") and before[-1:] in ("{", ","):
+            if (
+                after.startswith(":")
+                and not after.startswith("::")
+                and before[-1:] in ("{", ",", ";")
+            ):
                 continue  # an object key or a member of a type
             found.append(f"{relative} names the host global {name}")
             break
@@ -351,6 +355,14 @@ CLEAN_SOURCE = (
     "export const m = Math.max(1, 2) / 2;\n"
     "export const g = globalThis.Math.min(1, 2);\n"
     "export const size = MAPS.forest.width;\n"
+)
+# A field of a type named as a global of the browser, standing after `;`, `,` or `{`, is a name of
+# the type and not the global.
+FIELD_SOURCES = (
+    "export type Moment = { kind: 'visit'; screen: string };\n",
+    "export type Moment = { kind: 'visit', screen: string };\n",
+    "export type Moment = { screen: string; kind: 'visit' };\n",
+    "export type Moment =\n  | { kind: 'visit'; screen: string; history: number }\n  | { kind: 'other' };\n",
 )
 
 # --- the dynamic harness ----------------------------------------------------------------------
@@ -673,6 +685,18 @@ class SimulationIsolation(unittest.TestCase):
         self.assertEqual(
             findings(PROBE, CLEAN_SOURCE), [], "the scan flags forms the sentence allows"
         )
+
+    def test_control_the_scan_reads_a_field_of_a_type_as_a_field(self):
+        # invariant: simulation-isolation
+        for text in FIELD_SOURCES:
+            with self.subTest(source=text):
+                self.assertEqual(findings(PROBE, text), [], f"the scan flags a field in {text!r}")
+        for text in (
+            "export const t = { kind: 1 }; screen.width;\n",
+            "export const a = 1; screen;\n",
+        ):
+            with self.subTest(source=text):
+                self.assertTrue(findings(PROBE, text), f"the scan does not flag {text!r}")
 
     def test_built_simulation_runs_with_the_language_globals_alone(self):
         # invariant: simulation-isolation

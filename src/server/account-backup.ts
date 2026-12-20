@@ -1,4 +1,4 @@
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +9,7 @@ import {
   isNotAccountDatabase,
 } from "./database.js";
 import { installLastResort, writeFailure } from "./log-line.js";
+import { existingFile } from "./operator-command.js";
 
 // The backup script, or the operator, writes one consistent backup of the account
 // database to standard output from a shell in the loop2 container:
@@ -18,7 +19,8 @@ import { installLastResort, writeFailure } from "./log-line.js";
 // The output holds every address and password hash, so the command does
 // nothing without that one fixed word and prints nothing to standard output
 // then (D-231). It opens the existing database of LOOP2_DATABASE_PATH beside
-// the running server, as account-block.ts does (D-112, D-436), and refuses a
+// the running server, as the other commands of the operator do through
+// operator-command.ts (D-112, D-436), and refuses a
 // file in which the server has set up no tables as it refuses a missing file,
 // writing nothing in it; it backs the database up into a
 // private temporary directory, closes it, streams the finished file out and
@@ -36,8 +38,9 @@ const fixedWord = "--to-standard-output";
 // command says so once, as its own failure (D-354). Exit 3 stands for a path
 // that names no account database, a missing file or a file the server never
 // set up, each with a sentence of its own; exit 1 for any other failure of the
-// database. The backup script treats every non-zero code as a failure and
-// reads no number.
+// database. Exit 2 stands for arguments other than the fixed word and exit 4
+// for a backup that could not be written out whole. The backup script treats
+// every non-zero code as a failure and reads no number.
 const exitDatabaseFailure = 1;
 const exitUsage = 2;
 const exitNoDatabase = 3;
@@ -48,16 +51,6 @@ const noTablesSentence =
   "LOOP2_DATABASE_PATH names a file that exists but holds no account database set up by the server. Nothing was written.";
 
 installLastResort("account-backup");
-
-// Opening a missing file would create an empty database instead of finding it.
-function existingFile(path: string | undefined): string | null {
-  if (!path?.trim() || path === ":memory:") return null;
-  try {
-    return statSync(path).isFile() ? path : null;
-  } catch {
-    return null;
-  }
-}
 
 async function run(): Promise<number> {
   const args = process.argv.slice(2);

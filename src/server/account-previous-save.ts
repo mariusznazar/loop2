@@ -1,12 +1,11 @@
-import { statSync } from "node:fs";
-import { normalizeEmail } from "./account-policy.js";
+import { type PreviousSavePrivilegeOutcome } from "./database.js";
+import { installLastResort, writeEvent } from "./log-line.js";
 import {
-  AccountDatabase,
-  isDatabaseBusy,
-  isNotAccountDatabase,
-  type PreviousSavePrivilegeOutcome,
-} from "./database.js";
-import { installLastResort, writeEvent, writeFailure } from "./log-line.js";
+  changeAccountDatabase,
+  exitNoAccount,
+  readArguments,
+  stop,
+} from "./operator-command.js";
 
 // The operator grants or revokes the previous-save privilege of one player
 // account, named by its email address, from a shell in the loop2 container:
@@ -27,70 +26,18 @@ const usage =
   "Usage: node dist/server/account-previous-save.js grant|revoke <email address>";
 
 // Exit codes: 0 the account is in the requested state; otherwise nothing changed.
-// 3 stands for a path that names no account database, a missing file or a file
-// the server never set up, each with a sentence of its own; 1 for any other
-// failure of the database.
-const exitDatabaseFailure = 1;
-const exitUsage = 2;
-const exitNoDatabase = 3;
-const exitNoAccount = 4;
-const noFileSentence =
-  "LOOP2_DATABASE_PATH names no existing account database file. Nothing changed.";
-const noTablesSentence =
-  "LOOP2_DATABASE_PATH names a file that exists but holds no account database set up by the server. Nothing changed.";
-
+// 1 stands for any failure of the database other than the one of 3, 2 for
+// arguments the command does not read, 3 for a path that names no account
+// database, a missing file or a file the server never set up, each with a
+// sentence of its own, and 4 for an address that no account has.
 installLastResort("account-previous-save");
 
-function stop(code: number, message: string): never {
-  console.error(message);
-  process.exit(code);
-}
+const { action, email } = readArguments(usage, ["grant", "revoke"] as const);
 
-const [action, address, ...rest] = process.argv.slice(2);
-if ((action !== "grant" && action !== "revoke") || address === undefined)
-  stop(exitUsage, `${usage}\nNothing changed.`);
-if (rest.length > 0) stop(exitUsage, `${usage}\nNothing changed.`);
-
-// D-99: the address names the account as it does at login.
-const email = normalizeEmail(address);
-if (!email)
-  stop(
-    exitUsage,
-    "The address needs a single @ with text on both sides of it. Nothing changed.",
-  );
-
-// Opening a missing file would create an empty database instead of finding it.
-function existingFile(path: string | undefined): string | null {
-  if (!path?.trim() || path === ":memory:") return null;
-  try {
-    return statSync(path).isFile() ? path : null;
-  } catch {
-    return null;
-  }
-}
-
-const path = existingFile(process.env.LOOP2_DATABASE_PATH);
-if (path === null) stop(exitNoDatabase, noFileSentence);
-
-let result: PreviousSavePrivilegeOutcome;
-try {
-  const database = new AccountDatabase(path, { existingOnly: true });
-  try {
-    result = database.setPreviousSavePrivilege(email, action === "grant");
-  } finally {
-    database.close();
-  }
-} catch (error) {
-  if (isNotAccountDatabase(error)) stop(exitNoDatabase, noTablesSentence);
-  writeFailure("account-previous-save", "account-previous-save.change", error);
-  // A second run helps only where the database was busy past the wait.
-  stop(
-    exitDatabaseFailure,
-    isDatabaseBusy(error)
-      ? "The account database could not be opened or changed while it was busy for longer than the wait allows. Nothing changed; run the command again."
-      : "The account database could not be opened or changed. Nothing changed.",
-  );
-}
+const result: PreviousSavePrivilegeOutcome = changeAccountDatabase(
+  "account-previous-save",
+  (database) => database.setPreviousSavePrivilege(email, action === "grant"),
+);
 
 if (result.outcome === "unknown")
   stop(exitNoAccount, `No account has the address ${email}. Nothing changed.`);

@@ -35,7 +35,7 @@ const MIN = 60_000;
 const RENEWAL_MS = 14_400_000;
 /**
  * The start at this real moment seeds a map run on which the empty program dies in game minute 243,
- * of cold (`tests/sim/acceptance.test.mjs`, `tests/invariants/test_minute_span_split.py`).
+ * of cold (`tests/sim/acceptance.test.mjs`, `tests/sim/minute-span-split.test.mjs`).
  */
 const S = 1_760_000_800_000;
 const COLD_DEATH_MINUTE = 243;
@@ -921,7 +921,7 @@ function deepFreeze(value) {
 }
 
 // invariant: simulation-inputs
-// The pool of `tests/invariants/test_simulation_inputs.py` holds no state with an earning loop, so the
+// The pool of `tests/sim/simulation-inputs.test.mjs` holds no state with an earning loop, so the
 // functions of the earning loop are given such states here, frozen.
 test("passLoops, catchUp and closeAwayReport write to nothing they are given, through a completion, a covered death and a stop", () => {
   const completing = withProgram(

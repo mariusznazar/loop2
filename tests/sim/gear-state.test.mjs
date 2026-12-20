@@ -248,10 +248,12 @@ function endingWithStickInHand(action, sticks) {
     1,
     EXPLORING,
     { mapId: "forest", characterId: 1 },
-    { carryingCapacity: 15 },
-    {},
-    { ...newBackpack(), stick: sticks },
-    { ...EMPTY_GEAR, mainHand: "stick" },
+    {
+      traits: { carryingCapacity: 15 },
+      skills: {},
+      backpack: { ...newBackpack(), stick: sticks },
+      gear: { ...EMPTY_GEAR, mainHand: "stick" },
+    },
   );
   return {
     ...run,
@@ -306,9 +308,11 @@ test("a map run started with no gear given holds the empty gear", () => {
     1,
     EXPLORING,
     { mapId: "forest", characterId: 1 },
-    { carryingCapacity: 15 },
-    {},
-    newBackpack(),
+    {
+      traits: { carryingCapacity: 15 },
+      skills: {},
+      backpack: newBackpack(),
+    },
   );
   assert.deepEqual(run.character.gear, EMPTY_GEAR);
 });
@@ -320,10 +324,12 @@ test("the map run holds a copy of the gear it starts with, shared with nothing p
     1,
     EXPLORING,
     { mapId: "forest", characterId: 1 },
-    { carryingCapacity: 15 },
-    {},
-    newBackpack(),
-    gear,
+    {
+      traits: { carryingCapacity: 15 },
+      skills: {},
+      backpack: newBackpack(),
+      gear,
+    },
   );
   gear.mainHand = null;
   assert.equal(run.character.gear.mainHand, "stick");

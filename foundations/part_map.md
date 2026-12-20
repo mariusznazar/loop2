@@ -16,8 +16,6 @@ The part draws the game's screens in the browser, sends the browser's requests t
   tests/account-api.test.mjs
   tests/invariants/test_browser_view_framework.py
   tests/invariants/test_icon_file_content.py
-  tests/invariants/test_icon_credits.py
-  tests/invariants/test_terrain_drawing_numbers.py
   tests/invariants/test_browser_view_token_values.py
   tests/invariants/test_browser_view_focus_outline.py
   tests/invariants/test_design_token_contrast.py
@@ -39,28 +37,7 @@ The part computes the game: the game state, the map run, the character's program
 - **Files:** src/browser/sim/**
   tests/sim/**
   tests/invariants/program_fixture.py
-  tests/invariants/test_map_run_repeatability.py
-  tests/invariants/test_simulation_randomness.py
-  tests/invariants/test_action_in_progress.py
-  tests/invariants/test_player_map_run_pace.py
   tests/invariants/test_simulation_isolation.py
-  tests/invariants/test_simulation_inputs.py
-  tests/invariants/test_content_identifiers.py
-  tests/invariants/test_program_rule_pick.py
-  tests/invariants/test_exploring_reveal.py
-  tests/invariants/test_move_reach.py
-  tests/invariants/test_walk_target.py
-  tests/invariants/test_map_run_tiles.py
-  tests/invariants/test_restart_seed.py
-  tests/invariants/test_program_closed_lists.py
-  tests/invariants/test_walk_feasibility.py
-  tests/invariants/test_program_world_reference.py
-  tests/invariants/test_map_run_layout.py
-  tests/invariants/test_character_team.py
-  tests/invariants/test_minute_span_split.py
-  tests/invariants/test_streak_program_change.py
-  tests/invariants/test_saved_program_edit.py
-  tests/invariants/test_copy_save.py
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/previous-programs.ts

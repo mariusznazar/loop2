@@ -62,10 +62,7 @@ function carrying(program, pieces, gear = EMPTY_GEAR, health = undefined) {
     1,
     program,
     { mapId, characterId: 1 },
-    undefined,
-    {},
-    { ...NO_PIECES, ...pieces },
-    gear,
+    { skills: {}, backpack: { ...NO_PIECES, ...pieces }, gear },
   );
   return health === undefined ? run : { ...run, body: { ...run.body, health } };
 }

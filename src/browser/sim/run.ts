@@ -54,6 +54,7 @@ import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import { wornInsulation, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
+import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
 import type {
   Action,
@@ -430,6 +431,17 @@ function finishUse(
   };
 }
 
+/** What a map run starts with besides its map, seed, program and ids; each field has a new character's default. */
+export type MapRunOptions = {
+  traits?: Traits;
+  skills?: CharacterSkills;
+  backpack?: Backpack;
+  gear?: Gear;
+  wear?: Wear;
+  backpackPieces?: readonly Piece[];
+  gearPieces?: GearPieces;
+};
+
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
  * generator of pieces started from the seed (D-22), and no Otulina (D-58). The character carries
@@ -441,14 +453,17 @@ export function newMapRun(
   seed: number,
   program: Program,
   ids: { mapId: MapId; characterId: CharacterId },
-  traits: Traits = newTraits(),
-  skills: CharacterSkills = {},
-  backpack: Backpack = newBackpack(),
-  gear: Gear = newGear(),
-  wear: Wear = newWear(),
-  backpackPieces: readonly Piece[] = [],
-  gearPieces: GearPieces = newGearPieces(),
+  options: MapRunOptions = {},
 ): { run: MapRun; events: GameEvent[] } {
+  const {
+    traits = newTraits(),
+    skills = {},
+    backpack = newBackpack(),
+    gear = newGear(),
+    wear = newWear(),
+    backpackPieces = [],
+    gearPieces = newGearPieces(),
+  } = options;
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
     mapId: ids.mapId,
@@ -506,14 +521,8 @@ export type MinuteBeforePick = {
   picks: boolean;
 };
 
-/**
- * Whether the map run has ended: the character died or the map run completed. `purchaseOpen` in
- * skills.ts writes the same test out, since this module imports that one; a new kind of end goes
- * into both.
- */
-export function mapRunEnded(run: MapRun): boolean {
-  return run.death !== null || run.completion !== null;
-}
+// The test of an end lives in run-end.ts; the name stays importable from run.js.
+export { mapRunEnded };
 
 // The solving condition lives in solving.ts; these names stay importable from run.js.
 export { meetsSolving, solvingRequirements } from "./solving.js";
@@ -777,7 +786,6 @@ export function stepMinute(
   program: Program,
 ): { run: MapRun; events: GameEvent[] } {
   const stepped = minuteBeforePick(run, map);
-  if (mapRunEnded(run)) return { run, events: [] };
   const finished = finishMinute(stepped, map, program);
   return {
     run: finished.run,

@@ -101,13 +101,15 @@ export function judgeOnSeeds(
       seed,
       program,
       { mapId, characterId: character.id },
-      { ...character.traits },
-      character.skills,
-      backpack,
-      character.gear,
-      character.wear,
-      backpackPieces,
-      character.gearPieces,
+      {
+        traits: { ...character.traits },
+        skills: character.skills,
+        backpack,
+        gear: character.gear,
+        wear: character.wear,
+        backpackPieces,
+        gearPieces: character.gearPieces,
+      },
     ).run;
     let creatureDamage = 0;
     while (!mapRunEnded(run) && run.minute < BALANCE.judgingCapMinutes) {

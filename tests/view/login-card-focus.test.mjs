@@ -1,6 +1,6 @@
 // The focus on the login card after a refused emailed link and after „Anuluj” of the form „Ustaw
 // nowe hasło” (D-381, D-225). The page runs on jsdom through tests/view/page-document.mjs, as
-// account-screen.test.mjs does (D-264): these cases prove which element the page focuses, never a
+// page-emailed-links.test.mjs does (D-264): these cases prove which element the page focuses, never a
 // real browser's focus, which the check by hand covers (D-88).
 import {
   assert,
@@ -11,6 +11,7 @@ import {
   withPage,
 } from "./page-document.mjs";
 import { mock, test } from "node:test";
+import { forms } from "./page-setup.mjs";
 
 /** The real date the page's clock reads; the game built by a signed-in player keeps its clock. */
 const CLOCK_MS = 1_760_000_000_000;
@@ -95,32 +96,6 @@ function heldClient() {
       await settle();
     },
   };
-}
-
-/**
- * The forms of the card under the name of their state, as the account-screen cases read them: the
- * heading of a state without the switch, else the selected button of the switch.
- */
-function forms(root) {
-  return Object.fromEntries(
-    byClass(root, "account-form").map((section) => {
-      const heading = [...section.children].find(
-        (child) => child.localName === "h2",
-      );
-      const selected = all(section.parentElement).find(
-        (element) => element.getAttribute("aria-pressed") === "true",
-      );
-      const form = all(section).find((element) => element.localName === "form");
-      return [
-        (heading ?? selected).textContent,
-        {
-          form,
-          inputs: all(form).filter((element) => element.localName === "input"),
-          button: all(form).find((element) => element.localName === "button"),
-        },
-      ];
-    }),
-  );
 }
 
 /** The page's address with a fragment the case sets, and a history of its own, as the page uses it. */

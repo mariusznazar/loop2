@@ -38,8 +38,7 @@ function fight({ kinds, skills = {}, natureEnergy = 100, wrap = null }) {
     1,
     program,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
+    { skills },
   );
   return { run: { ...run, natureEnergy, wrap }, program };
 }

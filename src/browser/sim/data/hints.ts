@@ -78,8 +78,7 @@ export type HintScreen = "headquarters" | "character" | "maps";
  * program rule that cannot start, or the copy holding two program rules.
  */
 export type HintMoment =
-  // `screen` stands first: the isolation test's scan reads a name after `;` as the browser's global.
-  | { screen: HintScreen; kind: "visit" }
+  | { kind: "visit"; screen: HintScreen }
   | {
       kind:
         | "firstMapRun"

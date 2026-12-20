@@ -460,18 +460,21 @@ for (const { item, limit, refill, broke } of [
         seed,
         program,
         { mapId: "forestDeep", characterId: 1 },
-        undefined,
-        {},
-        backpack,
-        noGear,
-        wear,
-        // The three clubs of the backpack are pieces; the first has worn to its last blow, so the first
-        // strike breaks it, and the second piece is whole (D-471).
-        Array.from({ length: item === "club" ? 3 : 0 }, (_, index) =>
-          index === 0
-            ? { ...pieceOfKind("club"), wear: limit - 1 }
-            : pieceOfKind("club"),
-        ),
+        {
+          skills: {},
+          backpack,
+          gear: noGear,
+          wear,
+          // The three clubs of the backpack are pieces; the first has worn to its last blow, so the first
+          // strike breaks it, and the second piece is whole (D-471).
+          backpackPieces: Array.from(
+            { length: item === "club" ? 3 : 0 },
+            (_, index) =>
+              index === 0
+                ? { ...pieceOfKind("club"), wear: limit - 1 }
+                : pieceOfKind("club"),
+          ),
+        },
       ).run;
       const played = [];
       while (!run.death && !run.completion && run.minute < 2000) {

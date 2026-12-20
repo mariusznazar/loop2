@@ -88,12 +88,19 @@ type Uses = Pick<Team, "resurrectionUsesSpent" | "resurrectionNextReturnAtMs">;
 /** The uses spent and the moment the next returns, as they stand at one real moment. */
 type UsesAt = { spent: number; nextReturnMs: number | null };
 
+/** Refuses a real moment that is no safe integer with a RangeError, naming `name` first where given (D-386). */
+function requireSafeMoment(moment: number, name?: string): void {
+  if (Number.isSafeInteger(moment)) return;
+  const prefix = name === undefined ? "" : `${name}: `;
+  throw new RangeError(
+    `${prefix}${String(moment)} is not a safe integer moment`,
+  );
+}
+
 /** The real moment `spanMs` after `momentMs`; one that is no safe integer is a RangeError (D-386). */
 function momentAfter(momentMs: number, spanMs: number): number {
   const moment = momentMs + spanMs;
-  if (!Number.isSafeInteger(moment)) {
-    throw new RangeError(`${String(moment)} is not a safe integer moment`);
-  }
+  requireSafeMoment(moment);
   return moment;
 }
 
@@ -363,13 +370,15 @@ function startRun(
     seed,
     programOf(state, copy.program, characterId, skills, mapId),
     { mapId, characterId },
-    traits,
-    skills,
-    equipment.backpack,
-    listed.gear,
-    listed.wear,
-    equipment.backpackPieces,
-    listed.gearPieces,
+    {
+      traits,
+      skills,
+      backpack: equipment.backpack,
+      gear: listed.gear,
+      wear: listed.wear,
+      backpackPieces: equipment.backpackPieces,
+      gearPieces: listed.gearPieces,
+    },
   );
   return {
     state: {
@@ -407,11 +416,7 @@ function startRun(
  * integer is a RangeError, since the load would refuse such a game (D-386).
  */
 export function newGame(madeAtMs = 0): GameState {
-  if (!Number.isSafeInteger(madeAtMs)) {
-    throw new RangeError(
-      `newGame: ${String(madeAtMs)} is not a safe integer moment`,
-    );
-  }
+  requireSafeMoment(madeAtMs, "newGame");
   return {
     programs: [
       {
@@ -732,11 +737,7 @@ export function teamAfterDeath(
 export function settleDeath(state: GameState, nowMs: number): GameResult {
   const run = state.run;
   if (!run?.death || run.deathSettlement) return { state, events: [] };
-  if (!Number.isSafeInteger(nowMs)) {
-    throw new RangeError(
-      `settleDeath: ${String(nowMs)} is not a safe integer moment`,
-    );
-  }
+  requireSafeMoment(nowMs, "settleDeath");
   const died = state.team.characters.find(
     (character) => character.id === run.character.id,
   )!;
@@ -763,11 +764,7 @@ export function settleCompletion(state: GameState, nowMs: number): GameResult {
   const run = state.run;
   if (!run?.completion || run.solvedMapRun || run.completionSettlement)
     return { state, events: [] };
-  if (!Number.isSafeInteger(nowMs)) {
-    throw new RangeError(
-      `settleCompletion: ${String(nowMs)} is not a safe integer moment`,
-    );
-  }
+  requireSafeMoment(nowMs, "settleCompletion");
   const { spent, nextReturnMs } = usesAt(state.team, nowMs);
   const renewed = spent > 0;
   return {
@@ -803,11 +800,7 @@ export function settleCompletion(state: GameState, nowMs: number): GameResult {
  * integers, is a RangeError.
  */
 export function withSaveTime(state: GameState, nowMs: number): GameState {
-  if (!Number.isSafeInteger(nowMs)) {
-    throw new RangeError(
-      `withSaveTime: ${String(nowMs)} is not a safe integer moment`,
-    );
-  }
+  requireSafeMoment(nowMs, "withSaveTime");
   const { spent, nextReturnMs } = usesAt(state.team, nowMs);
   const team =
     spent === state.team.resurrectionUsesSpent

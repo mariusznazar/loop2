@@ -74,8 +74,7 @@ function standing(
     1,
     IDLE,
     { mapId, characterId: 1 },
-    undefined,
-    skills,
+    { skills },
   );
   return {
     ...run,

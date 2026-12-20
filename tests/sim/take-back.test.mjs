@@ -60,8 +60,7 @@ function withRunGoing(state) {
     1,
     programFromRules(),
     { mapId: "forest", characterId: 1 },
-    undefined,
-    character(state).skills,
+    { skills: character(state).skills },
   ).run;
   return { ...state, run, paused: false };
 }

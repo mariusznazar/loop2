@@ -1,5 +1,6 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
 import { ITEMS } from "./data/items.js";
+import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
   BRANCHES,
@@ -283,16 +284,11 @@ export function paidPractice(
  * Whether the game takes a purchase now (D-200): always but while a manual map run goes on, neither
  * paused nor ended. A map run that waits in a pause, or has ended and waits for „Restart” or
  * „Zakończ”, leaves purchases open; it keeps the skills of its start, so a purchase changes nothing
- * in it. The test of an end is that of `mapRunEnded` in run.ts, which imports this module.
+ * in it.
  */
 export function purchaseOpen(state: GameState): boolean {
   const run = state.run;
-  return (
-    run === null ||
-    state.paused ||
-    run.death !== null ||
-    run.completion !== null
-  );
+  return run === null || state.paused || mapRunEnded(run);
 }
 
 /**

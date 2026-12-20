@@ -248,8 +248,7 @@ function satietyAfterEating(satiety, skills) {
       mapId: "forest",
       characterId: 1,
     },
-    undefined,
-    skills,
+    { skills },
   );
   const holding = {
     ...run,

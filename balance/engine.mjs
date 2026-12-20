@@ -226,13 +226,15 @@ export function startOf(state, mapId, seed, skills) {
     seed,
     reduced,
     { mapId, characterId: character.id },
-    { ...character.traits },
-    skills,
-    equipment.backpack,
-    character.gear,
-    character.wear,
-    equipment.backpackPieces,
-    character.gearPieces,
+    {
+      traits: { ...character.traits },
+      skills,
+      backpack: equipment.backpack,
+      gear: character.gear,
+      wear: character.wear,
+      backpackPieces: equipment.backpackPieces,
+      gearPieces: character.gearPieces,
+    },
   );
   return { map, program, equipment, reduced, run, events };
 }
@@ -302,9 +304,9 @@ function lootOf(run, equipment, program, map) {
 }
 
 /**
- * One map run, to its end or to `capMinutes`, started with the equipment `chest` gives by the
- * program's take list as a send to a map not yet solved takes it, and with the `gear` given (empty
- * where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
+ * One map run of the explicit `seed`, to its end or to `capMinutes`, started with the equipment
+ * `chest` gives by the program's take list as a send to a map not yet solved takes it, and with the
+ * `gear` given (empty where none is). The maps that open `mapId` count as solved. The Understanding is full, so nothing
  * is discovered and no game minute pauses. Gives how the map run ended, `solved`, `death` with its
  * cause, or `cap`, and what it showed on the way.
  */

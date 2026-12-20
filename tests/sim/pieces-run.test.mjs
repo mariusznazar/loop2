@@ -97,8 +97,7 @@ function runWith({
       mapId: "forest",
       characterId,
     },
-    undefined,
-    skills,
+    { skills },
   );
   const empty = Object.fromEntries(
     Object.keys(run.character.backpack).map((id) => [id, 0]),
@@ -303,8 +302,7 @@ test("two map runs of one seed and one program make the same clubs, and another 
         mapId: "forest",
         characterId,
       },
-      undefined,
-      maker(2),
+      { skills: maker(2) },
     );
     const start = {
       ...run,

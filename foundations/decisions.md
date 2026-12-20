@@ -1110,18 +1110,20 @@ The expectation of a test comes from the loop2 foundation — its decisions, inv
 
 ### D-83 — Where are tests written and how do they enter the gate?
 
-Tests keep Node and Python, their existing directories, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate's runner, `.the-way/gate/run_tests.py`, runs each directory that holds a `test_*.py` file git tracks, so a new `test_*.py` file runs once git tracks it.
+Tests keep Node and Python, their existing directories, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate's runner, `.the-way/gate/run_tests.py`, runs each directory that holds a `test_*.py` file git tracks, so a new `test_*.py` file runs once git tracks it. A test that runs the built game, whether it checks what the game computes or what it draws, is a Node test named `*.test.mjs`, because the mutation tests of the simulation (D-94) see no Python test; the Python tests are the tests of files, configuration, git, processes and containers and the test of `simulation-isolation` (D-393).
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-73
 - **Verification:** invariants: node-test-selection. An agent compares a change with the part no invariant holds:
+  - complies: a new test that imports a module of the built game and checks what it computes, written as a Node test `*.test.mjs`; a new Python test of a file, a configuration, git, a process or a container; the test of `simulation-isolation` kept in Python
   - complies: a new Node test named `*.test.mjs` in an existing directory of tests; a new `test_*.py` file that git tracks, in an existing or a new directory, which the gate's runner runs with the others of its directory
+  - violates: a new Python test that writes a Node program importing a module of the built game and checks what it computes or draws
   - violates: a new test named `*.spec.mjs` or written for another test runner; a new `test_*.py` file that git does not track, counted as covered by the gate because it stands on the disk
 - **Origin:** none
 
-*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the runner of the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; a migration would unify the layout, but it would need moves and coverage checks with no change in the behaviour of the game.
-*Rejected:* Migrating the tools and directories for uniformity — requires movement and coverage checks without a change to game behaviour; inclusion by review alone — depends on a reviewer noticing an omitted file.
+*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the runner of the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. The tests of the built game stand in Node because the mutation tests of the simulation (D-94) list only Node test files and do not see a Python test, so a Python test of the game leaves it unknown whether that test catches a broken game. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; moving the tests of the built game costs a rewrite of each of them in Node, while the Python tests of files, configuration, git, processes and containers stay, since a migration of them would unify the layout only, with no change in the behaviour of the game.
+*Rejected:* Migrating the tools and directories for uniformity, for the tests that do not run the built game — requires movement and coverage checks without a change to game behaviour; leaving the tests of the built game in Python — the mutation tests do not see them; changing the rule only for new tests — leaves the present Python tests of the game outside the mutation tests; inclusion by review alone — depends on a reviewer noticing an omitted file.
 
 ### D-84 — Which real mechanisms do new or changed tests exercise?
 
@@ -1488,8 +1490,9 @@ no value on its error, never `node:assert`, and runs under the limit the harness
 of its process's memory, read every 100 ms by a worker thread that above it writes one sentence to
 standard error and kills the process. A file outside `tests/` that loads a document imitation
 imports `tests/view/memory-limit.mjs` first and starts that limit before it loads the imitation.
-More than forty test files on a document imitation, or memory running away in a test on none,
-reopens how the limit is held.
+That limit on the process of each file, and no count of files on an imitation, keeps those files
+from taking the machine's memory; a test file on an imitation that the limit kills though none of
+its cases runs away, or memory running away in a test on none, reopens how the limit is held.
 
 - **Scope:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow
 - **Based on:** node-assert-failure-inspect · node-worker-threads · node-sigkill-termination · node-process-rss
@@ -1500,13 +1503,14 @@ reopens how the limit is held.
   is stuck, with its sentence on standard error, and that leaves a process under the limit alone.
   An agent compares a change with the part no invariant and no test holds:
   - complies: a throwaway file outside `tests/` that imports `tests/view/memory-limit.mjs` first
-    and starts the limit before it loads jsdom; how the limit is held taken up again once a
-    forty-first test file on a document imitation comes
+    and starts the limit before it loads jsdom; new test files on a document imitation added in
+    any number while the process of each stays under the limit; how the limit is held taken up
+    again once the limit kills a test file on an imitation though none of its cases runs away
   - violates: a helper under `tests/` that works on jsdom's elements and takes `assert` from
     `node:assert` without importing the harness; a file outside `tests/` that loads jsdom with no
-    limit, or starts the limit after it has loaded jsdom; a forty-first test file on a document
-    imitation, or a test on none whose memory runs away, met with the limit left held as it is and
-    how it is held not reopened
+    limit, or starts the limit after it has loaded jsdom; a test file on a document imitation that
+    the limit kills though none of its cases runs away, or a test on none whose memory runs away,
+    met with the limit left held as it is and how it is held not reopened
 - **Origin:** none
 
 *Rationale:* Node writes out both values of a failing comparison before it throws, and on a DOM
@@ -1519,9 +1523,24 @@ up, so the limit stands low and not at the memory free: measured on a computer w
 32 GB of memory, with two other gates running at the same time, the stage of the test run that runs
 Node's tests, with 24 test files on an imitation, peaked at about 2.9 GiB of memory, not counting
 the one case that grows to the limit on purpose, with 21 to 25 Node processes working at the peak,
-and the largest file of tests peaked at 1076 MiB, about half of the limit. The threshold counts
-files, not memory, because the count is the one measure that can be checked with no measurement, and
-it is set at forty files. D-77 stands: this limits one process's memory, not the
+and the largest file of tests peaked at 1076 MiB, about half of the limit. Measured again on a
+computer with 20 cores and 32 GB of memory, with the stage of Node's tests run by itself and the
+working sets of its processes read every half second, that stage peaked at about 5.4 to 5.7 GiB
+summed with 111 test files on an imitation, the largest file on an imitation at 1279 MiB, and, once
+that file was split by what its tests cover, at about 5.1 to 5.5 GiB with 121 files, the largest
+file on an imitation at 644 MiB, the one case that grows to the limit on purpose aside each time; no
+file was killed, and ten more files left the sum within the spread between runs of the same files,
+about 350 to 450 MiB. A test on no imitation, `tests/sim/saved-game.test.mjs`, peaked at 1959 MiB in
+one of the three runs with 121 files and under 400 MiB in another; whether that is memory running
+away the measurement does not show. These measurements are the product's own, and their record is
+not open to a reader of the repository. Apart from the one case that makes it fire on purpose, the
+limit fired in none of these runs: the size of each file and the number of processes at once kept
+them in bounds. So no count of files is needed to
+keep the memory of a run in bounds, and none reopens the question; the limit on each process is
+what stands between a file that runs away and the machine, a kill shows in the run with no
+measurement, as a count did, and a file killed while none of its cases runs away is the sign that
+the limit no longer fits the files.
+D-77 stands: this limits one process's memory, not the
 time of a whole run. Accepted with it: a printed diff worse than Node's; a kill
 names the file and no case; the reading is a working set, which a machine short of memory can trim,
 so the kill can come late; a file outside `tests/` stands on a written rule that no mechanism
@@ -1538,7 +1557,11 @@ preloaded through `NODE_OPTIONS` — it covers tests nobody asked it to and miss
 limit with the rule on `assert` left a convention — a failing case then reports only that its file
 died; Node's `assert` with a message at each call — a rule to remember, and the error still carries
 its values to the runner; a file outside `tests/` left to an agent's recollection — one lapse takes
-the machine's memory.
+the machine's memory; the threshold of forty test files on an imitation kept as it stood — a dead
+threshold in a decision is a contradiction someone builds on, the next author reading forty and
+taking the number of files of today for an error or for a permission; how the limit is held taken
+up anew together with the threshold — the work grows by a decision and perhaps by the code of the
+harness.
 
 ### D-390 — Who starts Docker Desktop when a test of the gate needs a Docker daemon that does not answer?
 
@@ -5852,7 +5875,7 @@ The button „⋯” opens its menu on a click and from the keyboard, and closes
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-482
-- **Verification:** tests: the step of the tutorial, a modal dialog with „Pomiń” beside „Dalej” at a first visit and a region named „Podpowiedź” with „Rozumiem” at a later moment, lighting up its element in a hole of the dimming and standing beside it in the window, off its element and the zones it keeps clear, and the window of the tutorial, a modal dialog with its heading, title, points, picture, drawing and buttons; the switch of a setting a button with `aria-pressed` saying its state, its text the label alone, with a track and a knob hidden from the reader, drawn in the roles of D-40 off, on and disabled; the switch of joined buttons with the button in force in `selected` and a locked switch asking for nothing; the badge of an item with its icon, its name and what the screen says of it; the button „⋯” opening its menu on a click and from the keyboard, closing it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu, with the focus returning as the sentence says. For the screens building from these controls, an agent compares a change with the part no test holds:
+- **Verification:** tests: the step of the tutorial, a modal dialog with „Pomiń” beside „Dalej” at a first visit and a region named „Podpowiedź” with „Rozumiem” at a later moment, lighting up its element in a hole of the dimming and standing beside it in the window, off its element, and the window of the tutorial, a modal dialog with its heading, title, points, picture, drawing and buttons; the switch of a setting a button with `aria-pressed` saying its state, its text the label alone, with a track and a knob hidden from the reader, drawn in the roles of D-40 off, on and disabled; the switch of joined buttons with the button in force in `selected` and a locked switch asking for nothing; the badge of an item with its icon, its name and what the screen says of it; the button „⋯” opening its menu on a click and from the keyboard, closing it on Escape, on a click outside it, on a second click on „⋯” and on the pick of an action whose result stands outside the menu, with the focus returning as the sentence says. For the screens building from these controls, an agent compares a change with the part no test holds:
   - complies: every step and every window of the tutorial drawn with the shared step and window; „Objaśnienia” in the header of the program drawn as the shared switch of a setting, its track in `accent` while it is on; the pace drawn as the shared switch of joined buttons; „Restart” and „Zakończ” of the phone layout standing in the menu of the shared button „⋯”; the backpack and the gear of a map run drawn as shared badges of an item
   - violates: a screen that draws a step or a window of the tutorial in a frame of its own; a switch of a setting, a switch of joined buttons, a menu „⋯” or a badge of the backpack made by one screen for itself; „Objaśnienia” drawn as a button selected in its group
 - **Origin:** none
@@ -14682,7 +14705,7 @@ A step or a window lies over the screen (D-40) and moves nothing. While a step o
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** tests: the hints of the tutorial, their kinds, texts, places and moments standing in the game's data, and each part of a text standing in the role the data give it; the screens marking the elements of the steps of the first visits, and the moments of a discovery, of the campfire and of a chill; the window of the first map run with its text and its drawing of the loop; the steps of the first map run one after another, the step of the first rule only for a copy with no rule, writing „Zawsze → Eksploruj” into the copy and its program as D-123 writes its rule, the last step resuming the map run and steps skipped writing no rule; a hint counting as shown once it stood and not before, the steps of a screen together after the last of them or „Pomiń”, the game state holding which were shown; a hint brought back standing at the next visit of its screen, at the next map run the player starts or at the next occurrence of its moment, the step on the campfire also at a pick of crafting, lighting or feeding the campfire; a step and a window lying over the page and moving nothing; under a step of a first visit or a window no click, touch or focus reaching the page, save their own buttons; a step of a later moment leaving the page in reach, its frame off the open menu „Konto”, and closing with its button or with its moment. For the screens, which build on the data, and for what a text of the tutorial says, an agent compares a change with the part no test holds:
+- **Verification:** tests: the hints of the tutorial, their kinds, texts, places and moments standing in the game's data, and each part of a text standing in the role the data give it; the screens marking the elements of the steps of the first visits, and the moments of a discovery, of the campfire and of a chill; the window of the first map run with its text and its drawing of the loop; the steps of the first map run one after another, the step of the first rule only for a copy with no rule, writing „Zawsze → Eksploruj” into the copy and its program as D-123 writes its rule, the last step resuming the map run and steps skipped writing no rule; a hint counting as shown once it stood and not before, the steps of a screen together after the last of them or „Pomiń”, the game state holding which were shown; a hint brought back standing at the next visit of its screen, at the next map run the player starts or at the next occurrence of its moment, the step on the campfire also at a pick of crafting, lighting or feeding the campfire; a step and a window lying over the page and moving nothing; under a step of a first visit or a window no click, touch or focus reaching the page, save their own buttons; a step of a later moment leaving the page in reach, the open menu „Konto” standing over its dimming, and closing with its button or with its moment. For the screens, which build on the data, and for what a text of the tutorial says, an agent compares a change with the part no test holds:
   - complies: a step on Mapy that says to click a map to open its page; a change that adds a source of warmth correcting in the same change the step of the chill that says what warms
   - violates: the words of a step written in the code of a screen; a change that makes a sentence of the tutorial untrue and leaves it
 - **Origin:** none
@@ -14876,6 +14899,21 @@ The character's name enters a text of the tutorial (D-482) only in the nominativ
 
 *Rationale:* A name the player types would have to be declined by the game, and a wrong form reads as an error, as D-329 rejects „Wejdź z {imię} →” for the card „Wyślij na wyprawę”; for the same reason the text holds no word whose form follows the sex of the character or of the player.
 *Rejected:* the name in the case a sentence asks for, „dla Ali”, „Ala będzie sama” — the game would have to decline a name the player types, and a wrong form reads as an error; a text with forms of the sex of the player, „czekają na ciebie, zielone już rozwiązałeś”, „żebyś mógł” — the game does not know the sex of the player or the character, so the text is worded without them.
+
+### D-536 — How does a step of the tutorial place its frame beside its element and bring both into the window?
+
+The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear: 12 px under its element; in the phone layout (D-396), stuck to the bottom of the window, 8 px above its edge; 12 px above its element; and beside its element, 12 px from it at its right, then at its left, level with the element's top, moved into the window where that top stands out of it, and at least 8 px from every edge of the window. Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”, and each zone the screen gives the step, such as a bar pinned to the bottom of the window. Where none of those places holds it, the frame stands 12 px under its element, else 12 px above it, partly or wholly out of the window, where it lies on neither its element nor a zone kept clear, and where both would lie on a zone, under its element past each zone it would lie on, so that it never covers its element.
+
+When a step of a first visit or of the first map run stands at its element, the page scrolls once, of the scrolls it can make at which that place holds the frame whole in the window, to the one that leaves the least of the element out of the window, then the least of it above the window, then the middle of the element nearest to the middle of the window; where no scroll does so, it scrolls the element's top to the top of the window, below each zone fixed or stuck to the top of the window. A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window, and then by the scroll a step of a first visit takes, save that of scrolls equal in all else it takes the one nearest to where the page stands. A scroll of the player afterwards is the player's, and the step scrolls the page again only when it stands at another element.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-501 · derives from D-482 · derives from D-529
+- **Verification:** tests: the order of the places of the frame — under its element, stuck to the bottom of the window in the phone layout, above it, beside it at its right then at its left — with their distances of 12 px and 8 px, the frame level with the left edge or the top of its element and kept off its element and off the zones kept clear, the header of the page, the open menu „Konto” and a bar pinned to the bottom of the window among them; the frame under its element, else above it, out of the window where no place holds it, past each zone it would lie on; the one scroll of a step of a first visit or of the first map run, to the least of the element out of the window, then above it, then nearest the middle, or, where no scroll holds the frame whole, the element's top to the top of the window below each zone fixed at its top; the scroll of a step of a later moment only where less than half of its element, or less than half of the window's height for an element taller than the window, stands in the window, or where its place gives its frame no room whole in the window, the least from where the page stands; and no scroll again until the step stands at another element.
+- **Origin:** recovered from the code at `src/browser/view/controls/react-tutorial-step.tsx`, in `stepPlace`, `standingScroll` and `laterScroll`.
+
+*Rationale:* The descriptions of the commits that shaped the code give these reasons, quoted. Commit e61fe235: „On the page of a map at 360 x 740 the step „Cel mapy” lay on the bar pinned to the bottom with „Wejdź →”: under, stuck and above all lay on the bar or the header and the frame fell back under. When a step stands it now scrolls the page as near the middle as lets the frame stand whole in the window off its element and every zone”. Commit 4f273830: „of the scrolls that leave as much of the element out of the window, the step takes the one that leaves the least above it, so the program is read from its top”. Commit a63c18e7: a step of a later moment scrolls „as little as shows the element with its frame, so a chill or a discovery no longer takes the header of the map run with „Pauza” out of the window”. The comment of the code at the scroll of a step of a later moment: „An element of which only a small part stands in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a sliver of what the step is about (D-482).” The comment of the code at the two distances gives their source: „The distance between the frame and its element, 12 px, and the least distance between the frame and an edge of the window, 8 px, as the mockup places its step (`samouczek.html`, `showPop`): the steps `--space-m` and `--space-s` of the spacing scale”; and the comment at the scroll of a step: „How far the page scrolls, in px, when a step stands at its element, as the mockup scrolls the element to the middle of the window (`samouczek.html`, `scrollIntoView({ block: 'center' })`)”. Why the phone layout sticks the frame to the bottom of the window before it stands above its element is unknown.
+*Rejected:* a step of a later moment scrolling its element to the middle of the window, as a step of a first visit does — „a chill or a discovery” took „the header of the map run with „Pauza” out of the window” (commit a63c18e7); for the rest, unknown.
 
 ## Withdrawn identifiers
 

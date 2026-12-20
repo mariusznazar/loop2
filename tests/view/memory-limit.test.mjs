@@ -136,7 +136,7 @@ test("the tree holds no file that goes round the harness of a document imitation
   const files = testFiles();
 
   // Precondition: the guard reads the files that matter, this one included.
-  assert.ok("tests/view/account-screen.test.mjs" in files);
+  assert.ok("tests/view/login-card.test.mjs" in files);
   assert.ok("tests/view/memory-limit.test.mjs" in files);
   assert.deepEqual(refusals(files), []);
 });

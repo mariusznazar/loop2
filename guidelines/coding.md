@@ -347,6 +347,30 @@ potrzebuje sprawdzenia, którego wspólne funkcje nie dają w całości — na p
 innego zestawu kluczy niż dokładnie podany — dopisz je do tego pliku z przypadkiem
 w `tests/sim/document-checks.test.mjs`.
 
+### A command of the operator on the server
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Nowe polecenie operatora, które zmienia jedno konto bazy kont, czyta słowo działania i adres przez `readArguments`, otwiera bazę i wykonuje zmianę przez `changeAccountDatabase` i przy adresie, którego nie ma żadne konto, kończy się przez `stop()` ze stałą `exitNoAccount` z `src/server/operator-command.ts`.
+- **Bad:** Nowe polecenie operatora ma własną kopię `stop()`, `existingFile`, liczb kodów wyjścia albo zdania o brakującym pliku bazy.
+
+Nowe polecenie, które operator uruchamia na serwerze i które zmienia albo kopiuje
+bazę kont, bierze ze wspólnego modułu `src/server/operator-command.ts` to, co
+ten moduł daje: czytanie argumentów (`readArguments`), zatrzymanie z kodem
+wyjścia (`stop()` i stała `exitNoAccount` dla adresu, którego nie ma żadne
+konto; kody złego użycia, brakującego pliku bazy i nieudanej zmiany moduł
+nadaje sam w `readArguments` i `changeAccountDatabase`), sprawdzenie pliku
+bazy (`existingFile`),
+a polecenie, które zmienia jedno konto, także otwarcie bazy z jedną zmianą
+(`changeAccountDatabase`) razem ze zdaniami o brakującym pliku, o pliku bez
+tabel i o bazie, której nie dało się otworzyć ani zmienić. Nie kopiuj tego kodu
+do pliku polecenia: gdy nowe polecenie potrzebuje odmiany, której moduł nie
+daje, dopisz ją do modułu, z przypadkiem w testach uruchamiających polecenia,
+tak aby wszystkie polecenia mówiły te same zdania i kończyły się tymi samymi
+kodami (D-430, D-436). Obsługę ostatniej szansy (D-253) polecenie instaluje, zanim wywoła
+cokolwiek z modułu. Powód: gdy ten sam kod stoi w kilku plikach poleceń,
+poprawka w jednej kopii musi trafiać do pozostałych osobno.
+
 ### Reformatting commits
 
 - **Decision:** none
@@ -445,6 +469,7 @@ Wzorzec zapisu gry wskazuje rodzaj `saved-game`, a wzorzec poczty rodzaj
 - `.gitattributes`
 - `.git-blame-ignore-revs`
 - `scripts/audit_dependencies.py`
+- `src/server/operator-command.ts`
 - `tests/quality/test_quality_invariants.py`
 - `tests/quality/format_support.py`
 - `tests/quality/test_format_support.py`

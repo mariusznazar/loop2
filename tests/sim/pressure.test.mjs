@@ -73,10 +73,11 @@ function fighter({ health = 100, skills = BOUGHT, backpack = {}, gear = {} }) {
     1,
     programFromRules(),
     { mapId, characterId: 1 },
-    undefined,
-    skills,
-    { ...NO_PIECES, ...backpack },
-    { ...EMPTY_GEAR, ...gear },
+    {
+      skills,
+      backpack: { ...NO_PIECES, ...backpack },
+      gear: { ...EMPTY_GEAR, ...gear },
+    },
   );
   return { ...run, body: { ...run.body, health } };
 }

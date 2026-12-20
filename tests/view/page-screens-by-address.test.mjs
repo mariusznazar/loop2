@@ -1,0 +1,1345 @@
+// The screens of the page by address, the plaque of the resurrection on them and the page's own address
+// (D-96, D-212, D-217, D-225, D-280, D-281, D-283, D-284, D-286, D-352). These tests run the page's logic
+// on jsdom through tests/view/page-document.mjs (D-264): they prove which elements it builds and what it
+// does with the client's answers, never real events, focus or rendering, which the browser check covers (D-88).
+import {
+  assert,
+  inAct,
+  press,
+  settle,
+  typeInto,
+  withPage,
+} from "./page-document.mjs";
+import {
+  ACCOUNT,
+  argsOf,
+  buttonLabelled,
+  buttonNamed,
+  byClass,
+  childrenOf,
+  CONFIRMED,
+  CONFLICT,
+  eatingPoint,
+  ended,
+  fakeAddress,
+  fillReset,
+  follow,
+  gameShown,
+  handClock,
+  heldClient,
+  inputLabelled,
+  INVALID_LINK,
+  LINK,
+  logoutOf,
+  newWithCharacter,
+  NO_SESSION,
+  noticeTexts,
+  OLDER_VERSION,
+  onPage,
+  OTHER_VERSION,
+  pageDocument,
+  pageSentences,
+  passing,
+  plain,
+  programsScreenOf,
+  reloadedAt,
+  RESET_LINK,
+  resetFormOf,
+  RUN_ADDRESS,
+  saveLine,
+  saveOf,
+  sendCardOf,
+  sendForm,
+  shown,
+  shownScreen,
+  signIn,
+  startPage,
+  submission,
+  tagged,
+  tileLineOf,
+  twoPrograms,
+  viewOf,
+  waitingCalls,
+  withCharacter,
+} from "./page-setup.mjs";
+import { mock, test } from "node:test";
+import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { buyBranch } from "../../dist/browser/sim/skills.js";
+
+/**
+ * Ala at generation 2 at the headquarters, the team's resurrection with all three of its uses spent,
+ * the first returning `left` ms after `at`.
+ */
+function renewing(at, left) {
+  const state = withCharacter();
+  const [ala] = state.team.characters;
+  return {
+    ...state,
+    team: {
+      ...state.team,
+      characters: [{ ...ala, generation: 2 }],
+      resurrectionUsesSpent: 3,
+      resurrectionNextReturnAtMs: at + left,
+    },
+  };
+}
+
+/**
+ * The plaque of the resurrection on the screen that shows: the button of the explanation kind
+ * (D-44, D-217). Siedziba is built once and hidden while another screen shows, with its own plaque.
+ */
+const plaqueOf = (root) =>
+  tagged(root, "button").find(
+    (button) => button.classList.contains("explain") && shown(button),
+  );
+
+/** The explanation of the plaque while it stands open: it lies over the screen, in the body of the page (D-40). */
+const explanationOf = () =>
+  pageDocument().querySelector('[role="dialog"] .resurrection-explanation');
+
+/** The words of the explanation of the plaque that stand first, and its sentence of a death at zero uses (D-217). */
+const EXPLANATION_LEAD =
+  "Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.";
+const EXPLANATION_DEATH = "Śmierć zabierze wprawę i wykupione stopnie.";
+
+/**
+ * Counts the changes `element` and what stands under it undergo in text and in structure, as the
+ * page's document records them. The observer reports at the next await, so `writes()` settles first
+ * and returns the count since its last call; `stop()` ends the watch.
+ */
+function watchWrites(element) {
+  let recorded = 0;
+  const watcher = new globalThis.window.MutationObserver((records) => {
+    recorded += records.length;
+  });
+  watcher.observe(element, {
+    characterData: true,
+    childList: true,
+    subtree: true,
+    attributes: true,
+  });
+  return {
+    writes: async () => {
+      await settle();
+      const count = recorded;
+      recorded = 0;
+      return count;
+    },
+    stop: () => watcher.disconnect(),
+  };
+}
+
+// D-207, D-217. Catches a headquarters that draws the passing of real time only when the game state
+// changes, an explanation of the plaque that is not rewritten at the clock's moment while it stands
+// open, one that rewrites a text that did not change, a plaque that is built anew at a reading, which
+// would drop the explanation, and a tick that makes a new state, which the saver would send. The screen
+// is drawn in React, so the writes are counted as the changes the page's document records, and a tick
+// that changes the text runs in act.
+test("a clock tick rewrites the time to the next return in the open explanation of the plaque of the resurrection on the headquarters at the clock's moment, writes it only when it changed, and saves nothing", async () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "After the text of the plaque stands the sign „ⓘ”, which says that the plaque can be clicked and which a reader of the screen skips, beside that text and no part of it."
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
+  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes."
+  // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
+  await onPage(async ({ root }) => {
+    const T = 1_760_000_000_000;
+    let current = T;
+    const date = mock.method(Date, "now", () => current);
+    try {
+      const held = heldClient();
+      await startPage(held);
+      await held.answer("currentAccount", ACCOUNT);
+      // Every use spent, the first 59 min 30 s away at the clock's start: rounded up, one whole hour.
+      await held.answer("loadSavedGame", saveOf(renewing(T, 3_570_000), 4));
+      const plaque = plaqueOf(root);
+      assert.equal(
+        plaque.textContent,
+        "♥ Wskrzeszenia 0 z 3 ⓘ",
+        "the plaque holds no time",
+      );
+      assert.ok(plaque.classList.contains("danger"));
+      const [label] = byClass(root, "team-member-generation");
+      assert.equal(label.textContent, "pokolenie 2");
+      assert.equal(explanationOf(), null, "the explanation waits for a click");
+
+      await press(plaque);
+      const explanation = explanationOf();
+      assert.equal(
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 1 godz. 0 min czasu realnego. ${EXPLANATION_DEATH}`,
+      );
+
+      const text = watchWrites(explanation);
+      const face = watchWrites(plaque);
+      // 20 s on: 59 min 10 s left is 60 minutes still; the tick writes nothing.
+      current = T + 20_000;
+      await inAct(() => mock.timers.tick(200));
+      assert.equal(await text.writes(), 0);
+      assert.equal(await face.writes(), 0);
+      // 31 s on: 58 min 59 s left rounds up to 59 minutes; the explanation is rewritten, the plaque not.
+      current = T + 31_000;
+      await inAct(() => mock.timers.tick(200));
+      assert.equal(await text.writes(), 1);
+      assert.equal(await face.writes(), 0);
+      assert.equal(explanationOf(), explanation, "the very same element");
+      assert.equal(
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 59 min czasu realnego. ${EXPLANATION_DEATH}`,
+      );
+      await inAct(() => mock.timers.tick(200));
+      assert.equal(
+        await text.writes(),
+        0,
+        "a tick in the same minute writes nothing",
+      );
+      // At the moment the first use returns the plaque shows one use, within one tick, loses `danger`,
+      // and the explanation counts the next return four hours on and drops the sentence of a death.
+      current = T + 3_570_000;
+      await inAct(() => mock.timers.tick(200));
+      assert.equal(plaqueOf(root), plaque, "the very same plaque");
+      assert.equal(plaque.textContent, "♥ Wskrzeszenia 1 z 3 ⓘ");
+      assert.ok(!plaque.classList.contains("danger"));
+      assert.equal(plaque.getAttribute("aria-expanded"), "true");
+      assert.equal(explanationOf(), explanation, "the very same element");
+      assert.equal(
+        explanation.textContent,
+        `${EXPLANATION_LEAD} Następne za 4 godz. 0 min czasu realnego.`,
+      );
+      assert.ok((await text.writes()) > 0);
+      assert.ok((await face.writes()) > 0);
+      // Eight hours after it the other two have returned: the stock is full and no return is named.
+      current = T + 3_570_000 + 2 * 14_400_000;
+      await inAct(() => mock.timers.tick(200));
+      assert.equal(plaque.textContent, "♥ Wskrzeszenia 3 z 3 ⓘ");
+      assert.ok(!plaque.classList.contains("danger"));
+      assert.equal(explanation.textContent, EXPLANATION_LEAD);
+      assert.ok((await text.writes()) > 0);
+      text.stop();
+      face.stop();
+
+      // Nothing was saved: the ticks made no new state, and the saver's own check finds none.
+      mock.timers.tick(60_000);
+      assert.deepEqual(waitingCalls(held), []);
+    } finally {
+      date.mock.restore();
+    }
+  });
+});
+
+// --- the screens by address -----------------------------------------------------------------------
+// D-96, D-212, D-225, D-280, D-281, D-283, D-284, D-286. The address is the test's own, so these cases
+// prove what the page reads and writes of it and which screen it shows, never the browser's history
+// (D-88); the real `browserAddress` has its own cases below, on jsdom's history.
+
+/** The items of the bar as `[text, href, aria-current]`, in the order they stand. */
+const barItems = (root) =>
+  byClass(root, "menu-bar-item").map((item) => [
+    item.textContent,
+    item.getAttribute("href"),
+    item.getAttribute("aria-current"),
+  ]);
+
+/** The item „Wróć do przejścia …” of the bar as `[text, href]`, or null where none stands. */
+function returnItem(root) {
+  const item = byClass(root, "menu-bar-item").find((candidate) =>
+    candidate.textContent.startsWith("Wróć do przejścia"),
+  );
+  return item ? [item.textContent, item.getAttribute("href")] : null;
+}
+
+// D-311, D-122: the clock stands in the header of the screen, in React, as „Minuta {game minute}”, with „ (pauza)” at a pause.
+const clockTextOf = (root) => byClass(root, "run-header-clock")[0]?.textContent;
+
+const goBack = (address) => inAct(() => address.back());
+const goForward = (address) => inAct(() => address.forward());
+
+/** Runs `body` with the clock reading no real time, so a run going on passes no game minute. */
+async function withStillClock(body) {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  Object.defineProperty(globalThis, "performance", {
+    configurable: true,
+    value: handClock(() => 0),
+  });
+  try {
+    await body();
+  } finally {
+    Object.defineProperty(globalThis, "performance", saved);
+  }
+}
+
+/** Ala with the forest run going on (unpaused once loaded), a second program and a second character. */
+const fullGame = () => {
+  const team = createCharacter(twoPrograms(), "Ola").state;
+  return send(team, { mapId: "forest", characterId: 1, programId: 1 }, 0).state;
+};
+
+// D-96, D-212, D-283. Catches the first screen read from the address after the
+// sign-in form (another account in the same tab would land at the previous player's address), the
+// manual map run of the save not opened after a sign-in or a reload with no fragment, and a reload
+// at an address taken to the map run.
+test("the first screen of each entry: the sign-in form and a reload with no fragment lead to Siedziba or to the save's map run, a reload at an address to its screen", async () => {
+  // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
+  // decision: D-212 "A manual map run of a loaded saved game state that goes on comes back at the game minute of the save, paused, with the pace of the save, and the player resumes it with „Wznów”; one that ended in a completion or in the character's death comes back with its screen after its end, with „Restart”, „Zakończ” and the copy open to editing as D-62, D-132 and D-173 give, and with the end-of-run window (D-368) open again, holding all it held but „Ostatnie minuty”, which stand only where the chronicle holds the entries (D-339), and the screen the page opens on is the one D-96 gives"
+  // After the sign-in form, whatever the tab's address was.
+  for (const [name, game, screen, hash] of [
+    ["a save with a map run going on", passing(), "run", RUN_ADDRESS],
+    ["a save with a map run ended", ended(), "run", RUN_ADDRESS],
+    ["a save with no map run", withCharacter(), "headquarters", "#/"],
+  ]) {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = fakeAddress("#/programy");
+      await startPage(held, address);
+      await held.answer("currentAccount", NO_SESSION);
+      await signIn(held, ACCOUNT);
+      await held.answer("loadSavedGame", saveOf(game, 4));
+      assert.equal(shownScreen(root), screen, name);
+      assert.equal(address.hash(), hash, `${name}: the address is written`);
+      assert.equal(address.entries.length, 1, `${name}: with no new entry`);
+      if (screen === "run")
+        assert.ok(shown(buttonNamed(root, "Restart")), `${name}: its screen`);
+    });
+  }
+  // At a reload with no fragment.
+  for (const [name, game, screen, hash] of [
+    ["a save with a map run going on", passing(), "run", RUN_ADDRESS],
+    ["a save with no map run", withCharacter(), "headquarters", "#/"],
+  ]) {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "", game);
+      assert.equal(shownScreen(root), screen, name);
+      assert.equal(address.hash(), hash, name);
+      assert.equal(address.entries.length, 1, name);
+    });
+  }
+  // At a reload at an address, while the save holds a map run: the address wins (D-96).
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/programy", passing());
+    assert.equal(shownScreen(root), "programs");
+    assert.equal(address.hash(), "#/programy");
+    assert.ok(
+      !shown(buttonNamed(root, "Wznów")),
+      "the map run's screen is not shown",
+    );
+  });
+});
+
+// D-96: „a reload at `#/postac/2` while the
+// saved game state holds a manual map run staying on the screen Postać of character 2”. Catches
+// the save's map run winning over the address, and the screen Postać not built for the address.
+test("a reload at #/postac/1 while the save holds a map run opens the screen Postać of Ala, with the bar marking Siedziba and „Wróć do przejścia”", async () => {
+  // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
+  // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
+  // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/postac/1", passing());
+    assert.equal(shownScreen(root), "character");
+    assert.equal(byClass(root, "character-screen-name")[0]?.textContent, "Ala");
+    assert.equal(address.hash(), "#/postac/1");
+    assert.equal(address.entries.length, 1);
+    assert.deepEqual(barItems(root), [
+      ["Siedziba", "#/", "page"],
+      ["Mapy", "#/mapy", null],
+      ["Programy", "#/programy", null],
+      ["Wiedza", "#/wiedza", null],
+      ["Wróć do przejścia · Las · minuta 0", RUN_ADDRESS, null],
+    ]);
+    assert.deepEqual(waitingCalls(held), [], "nothing is saved by a reload");
+  });
+});
+
+// D-281. Catches an address of the five that opens another screen, or one the page
+// rewrites although it names an existing screen.
+test("a reload at each of the eight addresses opens its screen and leaves the address as it is", async () => {
+  // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
+  // decision: D-280 "The game has the screens Siedziba, Postać, Mapy, Programy, Wiedza and Przejście"
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  for (const [hash, screen] of [
+    ["#/", "headquarters"],
+    ["#/postac/1", "character"],
+    ["#/mapy", "maps"],
+    ["#/mapy/forest", "maps"],
+    ["#/programy", "programs"],
+    ["#/programy/2", "programs"],
+    ["#/wiedza", "knowledge"],
+    [RUN_ADDRESS, "run"],
+  ]) {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, hash, fullGame());
+      assert.equal(shownScreen(root), screen, hash);
+      assert.equal(address.hash(), hash, hash);
+      assert.equal(address.entries.length, 1, hash);
+    });
+  }
+});
+
+// D-280, D-281, D-416. Catches a bar with no way to Wiedza, an address that opens another screen,
+// a bar that marks another item on it, and a screen of Wiedza left standing after the player leaves it.
+test("the item Wiedza of the bar opens the screen Wiedza, which the bar marks and which is gone when the player leaves it", async () => {
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  // decision: D-277 "The menu bar marks the place the player is at"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const game = fullGame();
+    const address = await reloadedAt(held, "#/", {
+      ...game,
+      understanding: { ...game.understanding, trees: ["exploration"] },
+    });
+    const item = barItems(root).find(([text]) => text === "Wiedza");
+    assert.deepEqual(item, ["Wiedza", "#/wiedza", null]);
+    await follow(address, item[1]);
+    assert.equal(shownScreen(root), "knowledge");
+    assert.equal(byClass(root, "knowledge-heading")[0].textContent, "Wiedza");
+    assert.deepEqual(
+      barItems(root)
+        .filter(([, , current]) => current === "page")
+        .map(([text]) => text),
+      ["Wiedza"],
+    );
+    // A tree the player opens stands folded again at the next entering of the screen. The trees stand in
+    // the tab Umiejętności, which the entering does not always pick.
+    const trees = () =>
+      press(
+        [...root.querySelectorAll(".tab-bar .tabs > button")].find((tab) =>
+          tab.textContent.startsWith("Umiejętności"),
+        ),
+      );
+    await trees();
+    const row = () =>
+      byClass(root, "knowledge-tree")[0].querySelector("button");
+    assert.equal(row().getAttribute("aria-expanded"), "false");
+    await press(row());
+    assert.equal(row().getAttribute("aria-expanded"), "true");
+    await follow(address, "#/");
+    assert.equal(shownScreen(root), "headquarters");
+    assert.equal(byClass(root, "knowledge-view-host").length, 0);
+    await follow(address, item[1]);
+    await trees();
+    assert.equal(row().getAttribute("aria-expanded"), "false");
+  });
+});
+
+// D-281, D-325, D-331. Catches a reload that leaves Mapy for another screen, a page drawn at `#/mapy`
+// before the player picks a map, a page that is not of the map the address names, a catalog standing
+// beside the page, a circle of the catalog that leads to no page, and a card „Wyślij na wyprawę”
+// without the tile of a character.
+test("a reload at #/mapy/forest stays on Mapy with the page of Las and a tile for each character, and #/mapy shows the circles of the maps with no page", async () => {
+  // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/mapy/forest", fullGame());
+    assert.equal(shownScreen(root), "maps");
+    assert.deepEqual(address.entries, ["#/mapy/forest"], "no new entry");
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Las");
+    assert.equal(byClass(root, "region-circle").length, 0, "no catalog");
+    assert.deepEqual(
+      byClass(sendCardOf(root), "pick-cell-name").map(
+        (name) => name.textContent,
+      ),
+      ["Ala", "Ola"],
+    );
+  });
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    await reloadedAt(held, "#/mapy", fullGame());
+    assert.equal(shownScreen(root), "maps");
+    assert.equal(byClass(root, "map-page").length, 0, "no page before a pick");
+    assert.equal(byClass(root, "send-card").length, 0, "no card before a pick");
+    assert.deepEqual(
+      byClass(root, "region-circle")
+        .filter((circle) => circle.localName === "a")
+        .map((circle) => circle.getAttribute("href")),
+      ["#/mapy/forestEdge", "#/mapy/forest"],
+    );
+  });
+});
+
+// D-280, D-281 (the browser's back and forward). Catches a link that opens no screen, a
+// back or forward that leaves the screen where it was, and a mark of the bar that lags behind.
+test("the items of the bar lead to their screens, and back and forward walk the screens the player visited, the bar marking each", async () => {
+  // decision: D-277 "The menu bar marks the place the player is at"
+  // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/", withCharacter());
+    const marked = () =>
+      barItems(root)
+        .filter(([, , current]) => current === "page")
+        .map(([text]) => text);
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(marked(), ["Siedziba"]);
+
+    // The item „Mapy” leads to #/mapy and marks Mapy there and under the address of a map.
+    const maps = byClass(root, "menu-bar-item").find(
+      (item) => item.textContent === "Mapy",
+    );
+    assert.ok(maps, "the bar holds „Mapy”");
+    await follow(address, maps.getAttribute("href"));
+    assert.equal(address.hash(), "#/mapy");
+    assert.equal(shownScreen(root), "maps");
+    assert.deepEqual(marked(), ["Mapy"]);
+    assert.equal(
+      pageDocument().activeElement,
+      byClass(root, "maps-screen-host")[0],
+      "with focus on nothing the screen takes it",
+    );
+    await follow(address, "#/mapy/forest");
+    assert.equal(shownScreen(root), "maps");
+    assert.deepEqual(marked(), ["Mapy"]);
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Las");
+    await goBack(address);
+    await goBack(address);
+    assert.equal(shownScreen(root), "headquarters");
+    await goForward(address);
+    await goForward(address);
+    assert.equal(address.hash(), "#/mapy/forest");
+    await follow(address, "#/");
+    assert.deepEqual(marked(), ["Siedziba"]);
+
+    await follow(address, "#/programy");
+    assert.equal(shownScreen(root), "programs");
+    assert.deepEqual(marked(), ["Programy"]);
+    assert.ok(
+      !shown(byClass(root, "headquarters")[0]),
+      "Siedziba is hidden while Programy shows",
+    );
+    // With focus on nothing — a link that left the bar, the browser's button — the screen takes it.
+    assert.equal(
+      pageDocument().activeElement,
+      byClass(root, "programs-screen")[0],
+    );
+
+    await follow(address, "#/postac/1");
+    assert.equal(shownScreen(root), "character");
+    assert.deepEqual(marked(), ["Siedziba"], "Postać marks Siedziba");
+
+    await goBack(address);
+    assert.equal(shownScreen(root), "programs");
+    assert.deepEqual(marked(), ["Programy"]);
+    await goBack(address);
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(marked(), ["Siedziba"]);
+    assert.equal(
+      pageDocument().activeElement,
+      byClass(root, "headquarters-screen")[0],
+    );
+    await goForward(address);
+    assert.equal(shownScreen(root), "programs");
+    assert.deepEqual(address.entries, [
+      "#/",
+      "#/mapy",
+      "#/mapy/forest",
+      "#/",
+      "#/programy",
+      "#/postac/1",
+    ]);
+    assert.deepEqual(
+      waitingCalls(held),
+      [],
+      "a change of screen saves nothing",
+    );
+  });
+});
+
+// D-281, trust: the fragment is the player's input. Catches a crafted fragment that
+// throws, opens no screen, or stays in the address; and a replacement that adds an entry of the
+// history. The fragments of the emailed links are no row here since D-352: with the game standing
+// they reload the page (the case "a fragment of an emailed link that appears in the address of an
+// open game reloads the page…"), and a link's fragment behind a screen's address stays one.
+test("an address that leads to no existing screen opens the nearest one and has its fragment replaced, with no new entry, at a reload and through a link alike", async () => {
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  const CRAFTED = [
+    ["a character number with a letter", "#/postac/x", "headquarters", "#/"],
+    ["a program number below one", "#/programy/-1", "headquarters", "#/"],
+    ["a program nobody has", "#/programy/9", "programs", "#/programy"],
+    [
+      "a map run of a character with none",
+      RUN_ADDRESS,
+      "character",
+      "#/postac/1",
+    ],
+    [
+      "a map run of a character nobody has",
+      "#/postac/7/przejscie",
+      "headquarters",
+      "#/",
+    ],
+    [
+      "a map before its opener is solved",
+      "#/mapy/forestDeep",
+      "headquarters",
+      "#/",
+    ],
+    ["a map the data lacks", "#/mapy/nowhere", "headquarters", "#/"],
+    ["a long fragment", `#/postac/${"1".repeat(5000)}`, "headquarters", "#/"],
+    [
+      "a screen's address with a link's fragment behind it",
+      `#/postac/1${LINK}`,
+      "headquarters",
+      "#/",
+    ],
+  ];
+  for (const [name, hash, screen, nearest] of CRAFTED) {
+    // At a reload.
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, hash, twoPrograms());
+      assert.equal(shownScreen(root), screen, name);
+      assert.deepEqual(address.entries, [nearest], name);
+    });
+    // Through a link while the game stands.
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "#/programy", twoPrograms());
+      await follow(address, hash);
+      assert.equal(shownScreen(root), screen, name);
+      assert.deepEqual(address.entries, ["#/programy", nearest], name);
+      assert.equal(address.index, 1, name);
+    });
+  }
+});
+
+// D-53, D-280, D-329. Catches a send that leaves the player on the screen
+// Mapy, „Zakończ” that leads to Siedziba, either without an entry of the history, a screen of Mapy
+// left standing under the map run, and the back button after „Zakończ” landing on a screen of a map
+// run that is gone.
+test("a send leads to the screen of the map run and „Zakończ” to the screen Postać of that character, each with a new entry, and back after „Zakończ” lands on Postać", async () => {
+  // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
+  // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character, „Puść w pętlę” leaves the player on the page"
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/mapy/forest", twoPrograms());
+    await press(buttonNamed(root, "Wejdź jako Ala →"));
+    assert.equal(shownScreen(root), "run");
+    assert.deepEqual(address.entries, ["#/mapy/forest", RUN_ADDRESS]);
+    assert.equal(
+      byClass(root, "maps-screen-host").length,
+      0,
+      "the screen Mapy is gone",
+    );
+    // „Wejdź jako Ala →” left with the screen Mapy, so the screen opened takes the keyboard's focus.
+    assert.equal(pageDocument().activeElement, byClass(root, "run-screen")[0]);
+    assert.equal(
+      returnItem(root),
+      null,
+      "no „Wróć do przejścia” on its screen",
+    );
+    assert.deepEqual(
+      barItems(root).map(([, , current]) => current),
+      [null, null, null, null],
+      "no item marked on the screen of a map run",
+    );
+    await held.answer("saveGame", { kind: "saved", revision: 5 });
+
+    await press(buttonNamed(root, "Zakończ"));
+    assert.equal(shownScreen(root), "character");
+    assert.equal(byClass(root, "character-screen-name")[0]?.textContent, "Ala");
+    assert.deepEqual(address.entries, [
+      "#/mapy/forest",
+      RUN_ADDRESS,
+      "#/postac/1",
+    ]);
+    assert.equal(
+      pageDocument().activeElement,
+      byClass(root, "character-screen-host")[0],
+      "„Zakończ” left with its screen, so Postać takes the focus",
+    );
+    assert.equal(returnItem(root), null, "the map run is gone");
+    await held.answer("saveGame", { kind: "saved", revision: 6 });
+
+    await goBack(address);
+    assert.equal(shownScreen(root), "character");
+    assert.deepEqual(
+      address.entries,
+      ["#/mapy/forest", "#/postac/1", "#/postac/1"],
+      "the entry of the map run gone is replaced with the nearest screen",
+    );
+    assert.deepEqual(waitingCalls(held), []);
+  });
+});
+
+// D-280, D-330. Catches a way from Siedziba to the first
+// map run that takes more than three clicks, a first click that is no item of the bar (it may also be
+// the main button „Wybierz mapę →” of the card of a character at the camp), a circle that leads
+// elsewhere than to its map, and „Wejdź jako {imię} →” that does not send the one character with
+// the program its list shows. A click on a link is the address changing, which the case makes with
+// `follow` on the address the link itself holds.
+test("a player with one character, who has picked nothing, goes from Siedziba through „Mapy”, the circle of Skraj lasu and „Wejdź jako Ala →” to the screen of the map run in three clicks", async () => {
+  // decision: D-280 "A player reaches a first map run from Siedziba in at most three clicks: „Wybierz mapę →” on the card of a character at the camp or the item „Mapy” of the menu bar, the circle of the map on the screen Mapy, and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map."
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”, and under `#/mapy/{map}` the page of that map in place of the catalog"
+  // decision: D-329 "„Wejdź jako {imię} →” opens the screen of the map run of the picked character"
+  // decision: D-330 "The first of the three clicks from Siedziba to a first map run (D-280) is the main button „Wybierz mapę →” on the card of a character at the camp, or the item „Mapy” of the menu bar, and the circle of the map on the screen Mapy and „Wejdź jako {imię} →” in the card „Wyślij na wyprawę” of the page of that map follow it."
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame and the icon of the creature that attacks on it, or „●” where none does, in `accent`; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`."
+  // decision: D-397 "A new game opens the map Skraj lasu, and solving it opens Las"
+  // decision: D-53 "The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the screen Postać of that character."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    // The first map run of a game begins paused under its window (D-519); the case is about the three clicks, so the
+    // game holds that window and its steps as shown, and the map run begins running.
+    const address = await reloadedAt(held, "#/", {
+      ...newWithCharacter(),
+      hints: { shown: ["firstRunWindow", "firstRunSteps"], restored: false },
+    });
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(
+      tagged(byClass(root, "headquarters")[0], "button")
+        .filter(
+          (button) =>
+            shown(button) && !button.closest(".tabs, .headquarters-credits"),
+        )
+        .map((button) => button.textContent),
+      ["♥ Wskrzeszenia 3 z 3 ⓘ", "+ nowa postać"],
+      "no button of Siedziba leads to the maps or sends: the plaque of the resurrection and the closed tile of a new character are all",
+    );
+
+    // First click: the item „Mapy” of the bar.
+    const bar = byClass(root, "menu-bar-item").find(
+      (item) => item.textContent === "Mapy",
+    );
+    await follow(address, bar.getAttribute("href"));
+    assert.equal(shownScreen(root), "maps");
+    assert.equal(byClass(root, "map-page").length, 0, "no page before a pick");
+
+    // Second click: the circle of Skraj lasu, the one map that has a circle to open.
+    const circles = byClass(root, "region-circle").filter(
+      (circle) => circle.localName === "a",
+    );
+    assert.deepEqual(
+      circles.map((circle) => byClass(circle, "region-label")[0].textContent),
+      ["Skraj lasu"],
+    );
+    await follow(address, circles[0].getAttribute("href"));
+    assert.equal(byClass(root, "map-page-name")[0].textContent, "Skraj lasu");
+
+    // Third click: „Wejdź jako Ala →” in the card.
+    await press(buttonNamed(root, "Wejdź jako Ala →"));
+    assert.equal(shownScreen(root), "run");
+    assert.equal(clockTextOf(root), "Minuta 0");
+    assert.deepEqual(address.entries, [
+      "#/",
+      "#/mapy",
+      "#/mapy/forestEdge",
+      RUN_ADDRESS,
+    ]);
+    const [sent] = argsOf(held, "saveGame");
+    assert.equal(sent.game.run.mapId, "forestEdge");
+    assert.equal(sent.game.run.character.id, 1);
+    assert.equal(sent.game.run.copy.programId, 1);
+  });
+});
+
+// D-283, D-284, D-207. Catches a map run
+// that passes its game minutes while the player stands on another screen, a leave that pauses
+// without saving, a leave of a paused or ended map run that saves although nothing changed, and a
+// return that resumes the map run by itself.
+test("leaving the screen of a map run that goes on pauses it as „Pauza” does and saves at once; a return resumes nothing, and leaving a paused or an ended map run saves nothing", async () => {
+  // decision: D-283 "Leaving the screen of a manual map run pauses it as „Pauza” does"
+  // decision: D-284 "A return to the screen of a manual map run that waits in a pause leaves it in that pause until the player presses „Wznów”, whether or not it went on before the player left"
+  // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs, creating a character, sending one, „Puść w pętlę”, „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a pause and a pace"
+  await withStillClock(async () => {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "", passing());
+      // The loaded map run came back paused (D-212); the player goes on.
+      await press(buttonNamed(root, "Wznów"));
+      await held.answer("saveGame", { kind: "saved", revision: 5 });
+      assert.doesNotMatch(clockTextOf(root), / \(pauza\)$/);
+
+      await follow(address, "#/");
+      assert.equal(shownScreen(root), "headquarters");
+      assert.deepEqual(waitingCalls(held), ["saveGame"], "the pause is saved");
+      assert.deepEqual(argsOf(held, "saveGame"), [
+        submission({ ...passing(), paused: true }, 5),
+      ]);
+      await held.answer("saveGame", { kind: "saved", revision: 6 });
+      assert.deepEqual(returnItem(root), [
+        "Wróć do przejścia · Las · minuta 0",
+        RUN_ADDRESS,
+      ]);
+
+      // Real time passes: the map run stands at its minute, since it is paused.
+      mock.timers.tick(5_000);
+      await settle();
+      await goBack(address);
+      assert.equal(shownScreen(root), "run");
+      assert.equal(clockTextOf(root), "Minuta 0 (pauza)");
+      assert.ok(shown(buttonNamed(root, "Wznów")), "it waits for „Wznów”");
+      assert.deepEqual(waitingCalls(held), [], "the return changes nothing");
+
+      // The own-work check: the forward button leaves the screen as a link does, and pauses too.
+      await press(buttonNamed(root, "Wznów"));
+      await held.answer("saveGame", { kind: "saved", revision: 7 });
+      await goForward(address);
+      assert.equal(shownScreen(root), "headquarters");
+      assert.deepEqual(argsOf(held, "saveGame"), [
+        submission({ ...passing(), paused: true }, 7),
+      ]);
+    });
+  });
+
+  for (const [name, game] of [
+    ["a paused map run", passing()],
+    ["a map run ended in a death", ended()],
+  ]) {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "", game);
+      assert.equal(shownScreen(root), "run", name);
+      await follow(address, "#/programy");
+      assert.equal(shownScreen(root), "programs", name);
+      assert.deepEqual(waitingCalls(held), [], `${name}: nothing changed`);
+      assert.ok(returnItem(root), `${name}: „Wróć do przejścia” stands`);
+    });
+  }
+});
+
+// D-280, D-283, D-200, D-207. Catches a link in the header that leads to another screen than the
+// map run's character's, a leave by it that does not pause the map run, „Kup” on that screen refused
+// in the pause, and a purchase that reaches the map run waiting or is not saved.
+test("„← {name}” in the header of a map run that goes on opens the character's screen Postać with the map run paused, and „Kup” there buys a rank the waiting map run does not take", async () => {
+  // decision: D-280 "The character's name at the start of the header of the screen of a map run is the link „← {imię postaci}” to the screen Postać of that map run's character"
+  // decision: D-283 "Leaving the screen of a manual map run pauses it as „Pauza” does"
+  // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”"
+  const game = send(
+    eatingPoint(),
+    { mapId: "forest", characterId: 1, programId: 1 },
+    0,
+  ).state;
+  await withStillClock(async () => {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "", game);
+      await press(buttonNamed(root, "Wznów"));
+      await held.answer("saveGame", { kind: "saved", revision: 5 });
+      assert.doesNotMatch(clockTextOf(root), / \(pauza\)$/);
+
+      const [link] = byClass(root, "run-header-back");
+      assert.equal(link.textContent, "← Ala");
+      assert.equal(link.getAttribute("href"), "#/postac/1");
+      await follow(address, link.getAttribute("href"));
+      assert.equal(shownScreen(root), "character");
+      const paused = { ...game, paused: true };
+      assert.deepEqual(argsOf(held, "saveGame"), [submission(paused, 5)]);
+      await held.answer("saveGame", { kind: "saved", revision: 6 });
+
+      await press(buttonLabelled(root, "Jedzenie"));
+      const buy = buttonLabelled(root, "Kup: Szybki posiłek");
+      assert.equal(buy.disabled, false, "„Kup” is active in the pause");
+      await press(buy);
+      const bought = buyBranch(paused, 1, "quickMeal").state;
+      assert.notEqual(
+        bought,
+        paused,
+        "precondition: the game takes the purchase",
+      );
+      assert.deepEqual(argsOf(held, "saveGame"), [submission(bought, 6)]);
+      assert.deepEqual(
+        argsOf(held, "saveGame")[0].game.run.character.skills,
+        plain(game.run.character.skills),
+        "the waiting map run keeps the skills of its start",
+      );
+    });
+  });
+});
+
+// D-283's rejected way: a logout or an expiry leaves the game with no change of screen
+// and pauses nothing. Catches a logout's save that pauses the map run, and a listener on the
+// address left behind by a game that has gone.
+test("„Wyloguj” on the screen of a map run going on saves it as it goes and pauses nothing, and the game that left listens to the address no more", async () => {
+  // decision: D-97 "The shared „Wyloguj” button stands in the menu „Konto”, first saves the current game state on the server"
+  // decision: D-97 "A confirmed logout returns to the account forms and hides the game, while a failed server operation keeps the game with a warning instead of claiming that logout succeeded; logout disposes the mounted game's timers and owned events"
+  await withStillClock(async () => {
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      const address = await reloadedAt(held, "", passing());
+      await press(buttonNamed(root, "Wznów"));
+      await held.answer("saveGame", { kind: "saved", revision: 5 });
+      assert.equal(address.listening(), 1, "the game listens to the address");
+      await press(await logoutOf(root));
+      assert.deepEqual(argsOf(held, "saveGame"), [submission(passing(), 5)]);
+      await held.answer("saveGame", { kind: "saved", revision: 6 });
+      await held.answer("logout", { ok: true, value: null });
+      assert.equal(gameShown(root), false);
+      assert.equal(address.listening(), 0);
+    });
+  });
+});
+
+// D-225, D-96, D-281. Catches „Anuluj” or a refused link of a signed-in player
+// leading to the save's map run, and a confirmation link doing so.
+test("after an emailed link — a confirmation, „Anuluj” of „Ustaw nowe hasło” or a refused link — a signed-in player opens Siedziba, whatever the save holds", async () => {
+  // decision: D-156 "The game page the link opens sends the token to the account server in a request meeting D-104, also without a session, and shows „Potwierdzanie adresu…” in `text-secondary`, then „Adres e-mail potwierdzony.” in `positive`, „Odnośnik jest nieważny albo wygasł.” in `warning`, or, when the request gets neither answer, the account client's sentence of its failure in `warning` with the token kept in the page's address for a reload, above the account forms for a signed-out player and above the game for a signed-in one, whatever screen the game opens on"
+  // decision: D-96 "Anyone can create an account without operator approval or email confirmation and immediately enters Siedziba signed in; signing in with email and password, and reloading with a valid session at an address with no fragment, that form apart, also lead to Siedziba, or, when the saved game state holds a manual map run, to that map run — paused while it goes on, or on its screen after its end when it ended in a completion or in the character's death — while a reload at another address stays on the screen that address leads to, and after an emailed link (D-156, D-224) the page opens Siedziba."
+  // decision: D-225 "The form „Ustaw nowe hasło” holds the fields „Nowe hasło” and „Powtórz hasło” and the buttons „Ustaw hasło” and „Anuluj”, which removes the fragment of the address and opens Siedziba for a signed-in player and the account forms for a signed-out one, and the page shows it without asking the server about the link, so a player learns that a link does not work only after sending the form."
+  // decision: D-225 "After the password is set, „Hasło zmienione. Zaloguj się nowym hasłem.” stands in `positive` above the account forms and the fragment is gone; after a refusal of the link, whatever its reason, the fragment is gone and the page runs its session check and puts „Odnośnik jest nieważny albo wygasł.” in `warning` above what that leads to, the account forms or the game."
+  // decision: D-281 "The fragments of emailed links (D-156, D-224) stand apart from these, and after them the page opens Siedziba"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress(LINK);
+    await startPage(held, address);
+    await held.answer("confirmEmail", CONFIRMED);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(noticeTexts(root), ["Adres e-mail potwierdzony."]);
+    assert.equal(address.hash(), "#/");
+    assert.ok(returnItem(root), "the way back to the map run stands");
+  });
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress(RESET_LINK);
+    await startPage(held, address);
+    await press(buttonNamed(root, "Anuluj"));
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    assert.equal(shownScreen(root), "headquarters");
+    assert.equal(address.hash(), "#/");
+  });
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress(RESET_LINK);
+    await startPage(held, address);
+    const form = resetFormOf(root);
+    await fillReset(form);
+    await sendForm(form.form);
+    await held.answer("setPassword", INVALID_LINK);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(noticeTexts(root), [
+      "Odnośnik jest nieważny albo wygasł.",
+    ]);
+    assert.equal(address.hash(), "#/");
+  });
+});
+
+// D-209: a game built again after a conflict stays on the screen the address names.
+// Catches the rebuilt game opening the save's map run or Siedziba instead.
+test("a game built again after a conflict stays on the screen the address names, also when the game before it came from the sign-in form", async () => {
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/programy", passing());
+    assert.equal(shownScreen(root), "programs", "precondition");
+    // Inside act: the edit changes a program, and the list of Programy redraws with React.
+    await press(buttonNamed(root, "+ grupa"));
+    await held.answer("saveGame", { kind: "conflict" });
+    await held.answer("loadSavedGame", saveOf({ ...passing(), pace: 2 }, 6));
+    assert.equal(shownScreen(root), "programs");
+    assert.equal(address.hash(), "#/programy");
+    assert.equal(saveLine(root).textContent, CONFLICT);
+  });
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress();
+    await startPage(held, address);
+    await held.answer("currentAccount", NO_SESSION);
+    await signIn(held, ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    assert.equal(
+      shownScreen(root),
+      "run",
+      "precondition: the sign-in's screen",
+    );
+    await follow(address, "#/postac/1");
+    // Inside act: the edit redraws Postać, a screen in React.
+    await press(buttonNamed(root, "+ grupa"));
+    await held.answer("saveGame", { kind: "conflict" });
+    await held.answer("loadSavedGame", saveOf({ ...passing(), pace: 2 }, 6));
+    assert.equal(shownScreen(root), "character", "not the sign-in's screen");
+    assert.equal(address.hash(), "#/postac/1");
+  });
+});
+
+// D-288, D-282. Catches the editing of Programy kept as a
+// third area beside the list and the editor, or drawn outside the program panel or beside the list of
+// rules, and an area of the editing left standing while nothing is open.
+test("on Programy the list and the editor are the two areas, and an open group draws its editing inside the program panel, in place of the list of rules", async () => {
+  // decision: D-282 "Each column of a screen is an area of its own"
+  // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    await reloadedAt(held, "#/programy", twoPrograms());
+    const screen = programsScreenOf(root);
+    assert.equal(
+      byClass(screen, "rule-panel-area").length,
+      0,
+      "no area of its own for the panel",
+    );
+    assert.equal(byClass(screen, "rule-panel").length, 0, "nothing is open");
+    assert.equal(screen.classList.contains("with-rule-panel"), false);
+
+    const header = byClass(screen, "rule-list-header").find((element) =>
+      shown(element),
+    );
+    await press(header);
+    const panel = byClass(screen, "rule-panel")[0];
+    assert.ok(panel, "a group opens the editing");
+    assert.equal(
+      byClass(screen, "rule-list").length,
+      0,
+      "the list of rules is gone while it stands",
+    );
+    const areas = childrenOf(screen).filter((child) => shown(child));
+    assert.deepEqual(
+      areas.map((child) => child.classList.contains("screen-area")),
+      [true, true],
+      "two areas: the list and the editor",
+    );
+    assert.equal(
+      byClass(byClass(screen, "program-panel")[0], "rule-panel").length,
+      1,
+      "the panel is inside the program panel",
+    );
+
+    await press(buttonNamed(panel, "← Program"));
+    assert.equal(byClass(screen, "rule-panel").length, 0, "closed");
+    assert.equal(byClass(screen, "rule-list").length, 1, "the list is back");
+  });
+});
+
+// D-286. Catches the sentence standing above Programy and Postać until a
+// reload, and one that comes back on the return to Siedziba.
+test("the page's sentence above the first screen leaves at the first change of screen and does not come back", async () => {
+  // decision: D-156 "The game page the link opens sends the token to the account server in a request meeting D-104, also without a session, and shows „Potwierdzanie adresu…” in `text-secondary`, then „Adres e-mail potwierdzony.” in `positive`, „Odnośnik jest nieważny albo wygasł.” in `warning`, or, when the request gets neither answer, the account client's sentence of its failure in `warning` with the token kept in the page's address for a reload, above the account forms for a signed-out player and above the game for a signed-in one"
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
+  // decision: D-286 "A sentence the page puts above the game, such as „Adres e-mail potwierdzony.” or the sentence of a discarded saved game state, stands above the first screen the game opens on and leaves at the first change of screen"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress(LINK);
+    await startPage(held, address);
+    await held.answer("confirmEmail", CONFIRMED);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer(
+      "loadSavedGame",
+      saveOf(withCharacter(), 4, OLDER_VERSION),
+    );
+    assert.deepEqual(pageSentences(root), [
+      ["Adres e-mail potwierdzony.", "positive"],
+      [OTHER_VERSION, "warning"],
+    ]);
+    await held.answer("saveGame", { kind: "saved", revision: 5 });
+    // An act that changes no screen leaves the sentences standing; „Nowy program” now opens the new
+    // program on Programy, so the act is a new character.
+    await typeInto(inputLabelled(root, "Imię nowej postaci"), "Ola");
+    await press(buttonNamed(root, "Załóż"));
+    await held.answer("saveGame", { kind: "saved", revision: 6 });
+    assert.equal(pageSentences(root).length, 2);
+
+    await follow(address, "#/programy");
+    assert.deepEqual(pageSentences(root), []);
+    await goBack(address);
+    assert.equal(shownScreen(root), "headquarters");
+    assert.deepEqual(pageSentences(root), []);
+  });
+});
+
+// D-280, D-277. Catches „Wróć do przejścia” missing on a screen, standing on the map
+// run's own screen, gone after the character's death, with the clock written otherwise than the
+// status row writes it, or an item marked on the screen of a map run.
+test("„Wróć do przejścia · {mapa} · minuta {m}” stands on Siedziba, Postać, Programy and Mapy while a map run waits or has ended, leads to its screen and is gone there", async () => {
+  // decision: D-277 "The menu bar marks the place the player is at"
+  // decision: D-280 "The menu bar holds at its left the game's name, which stands alone on the waiting screens (D-262), and over the game the items Siedziba, Mapy, Programy and Wiedza, with no icons, and the menu „Konto” with the address and „Wyloguj”, and outside the screen of a manual map run that goes on, or that has ended and waits for „Restart” or „Zakończ”, it also holds „Wróć do przejścia · {mapa} · minuta {m}”, which leads to the screen of that map run, its minute being the map run's game minute as the clock in the header of that screen writes it"
+  // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/", passing());
+    const entry = ["Wróć do przejścia · Las · minuta 0", RUN_ADDRESS];
+    assert.deepEqual(returnItem(root), entry);
+    await follow(address, "#/postac/1");
+    assert.deepEqual(returnItem(root), entry);
+    await follow(address, "#/programy");
+    assert.deepEqual(returnItem(root), entry);
+    assert.deepEqual(barItems(root)[2], ["Programy", "#/programy", "page"]);
+    await follow(address, "#/mapy/forest");
+    assert.deepEqual(returnItem(root), entry);
+    assert.deepEqual(barItems(root)[1], ["Mapy", "#/mapy", "page"]);
+
+    await follow(address, entry[1]);
+    assert.equal(shownScreen(root), "run");
+    assert.deepEqual(barItems(root), [
+      ["Siedziba", "#/", null],
+      ["Mapy", "#/mapy", null],
+      ["Programy", "#/programy", null],
+      ["Wiedza", "#/wiedza", null],
+    ]);
+  });
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const game = ended();
+    const address = await reloadedAt(held, "#/", game);
+    assert.deepEqual(returnItem(root), [
+      `Wróć do przejścia · Las · minuta ${game.run.death.minute}`,
+      RUN_ADDRESS,
+    ]);
+    await follow(address, RUN_ADDRESS);
+    await press(buttonNamed(root, "Zakończ"));
+    assert.equal(shownScreen(root), "character");
+    assert.equal(returnItem(root), null);
+  });
+});
+
+// D-217: the screens refresh as time passes, so a reading of the clock rewrites the time to the next
+// return in the open explanation of the plaque of Siedziba and of Postać, and the count of uses on the
+// tiles of the card „Wyślij na wyprawę” of the screen Mapy, whenever they show, also while a manual
+// map run waits. Catches the texts refreshed only without a map run, a screen that draws its text at
+// the moment it was built, and a tick that saves.
+test("a clock tick rewrites the open explanation of the plaque of Siedziba and of Postać and the resurrection on the tiles of Mapy while a manual map run waits, and saves nothing", async () => {
+  // decision: D-217 "The screen Postać, in the header card of a character (D-446), and Siedziba, once at the top of the tab „Drużyna” while the team holds a character, show the resurrection of the team as the plaque „♥ Wskrzeszenia {u} z {c}”, its text in `danger` at zero uses and in `text` otherwise, the count {c} coming from the balance data, and the card of a character on Siedziba holds none of it."
+  // decision: D-217 "A click or a touch on the plaque opens beside it, over the screen (D-40), its explanation „Gdy postać zginie, wskrzeszenie drużyny zachowuje jej wprawę i wykupione stopnie. Użycia odnawiają się z czasem.”, followed by „Następne za {g} godz. {m} min czasu realnego.” while the stock is not full, reading „Następne za {m} min czasu realnego.” below one hour, and at zero uses by „Śmierć zabierze wprawę i wykupione stopnie.” in `danger`."
+  // decision: D-217 "The tile of a character in the card „Wyślij na wyprawę” of the page of a map (D-329) shows, from the character's creation, „wskrzeszenia {u} z {c}” after its state, as „W obozie · wskrzeszenia 3 z 3”, in `text-secondary` while a use is left and in `danger` at zero uses."
+  // decision: D-217 "The minutes are rounded up to a whole minute before the split into hours and minutes."
+  // decision: D-219 "The browser's clock counts the renewal of a resurrection, so the renewal runs in real time at every pace of a map run and while the game is closed"
+  const T = 1_760_000_000_000;
+  /** Ala at generation 2 with a paused map run, the first of her team's three spent uses 59 min 30 s away at `T`. */
+  const waiting = () => ({
+    ...passing(),
+    team: renewing(T, 3_570_000).team,
+  });
+  /** The explanation of the plaque at the three moments of the case: 59 min 30 s, 58 min 59 s and the first return. */
+  const explained = (next, death) =>
+    `${EXPLANATION_LEAD} ${next}${death ? ` ${EXPLANATION_DEATH}` : ""}`;
+  for (const [hash, kind] of [
+    ["#/", "plaque"],
+    ["#/postac/1", "plaque"],
+    ["#/mapy/forest", "tiles"],
+  ]) {
+    await onPage(async ({ root }) => {
+      let current = T;
+      const date = mock.method(Date, "now", () => current);
+      try {
+        const held = heldClient();
+        // On Mapy a second character in the camp stands beside Ala, whose tile takes a pick, so the
+        // danger of zero uses shows on a tile.
+        const game =
+          kind === "tiles"
+            ? createCharacter(waiting(), "Ola").state
+            : waiting();
+        await reloadedAt(held, hash, game);
+        assert.ok(returnItem(root), `${hash}: precondition, the map run waits`);
+        // What the case reads at `hash`: the open explanation of the plaque, or the lines of the
+        // tiles of the card, the same elements each time.
+        let read;
+        let inDanger;
+        let words;
+        if (kind === "plaque") {
+          const plaque = plaqueOf(root);
+          assert.ok(shown(plaque), hash);
+          assert.equal(plaque.textContent, "♥ Wskrzeszenia 0 z 3 ⓘ", hash);
+          assert.ok(plaque.classList.contains("danger"), hash);
+          await press(plaque);
+          const explanation = explanationOf();
+          read = () => explanation.textContent;
+          inDanger = () => plaque.classList.contains("danger");
+          words = [
+            explained("Następne za 1 godz. 0 min czasu realnego.", true),
+            explained("Następne za 59 min czasu realnego.", true),
+            explained("Następne za 4 godz. 0 min czasu realnego.", false),
+          ];
+        } else {
+          const card = sendCardOf(root);
+          const ala = tileLineOf(card, "Ala");
+          const ola = tileLineOf(card, "Ola");
+          assert.ok(shown(ala) && shown(ola), hash);
+          read = () => `${ala.textContent} | ${ola.textContent}`;
+          inDanger = () => byClass(ola, "danger").length === 1;
+          // A tile shows no time to the next return, so it changes at the return alone.
+          const spent =
+            "Przejście: Las · wskrzeszenia 0 z 3 | W obozie · wskrzeszenia 0 z 3";
+          words = [
+            spent,
+            spent,
+            "Przejście: Las · wskrzeszenia 1 z 3 | W obozie · wskrzeszenia 1 z 3",
+          ];
+        }
+        assert.equal(read(), words[0], hash);
+        assert.ok(inDanger(), hash);
+        current = T + 31_000;
+        await inAct(() => mock.timers.tick(200));
+        assert.equal(read(), words[1], hash);
+        current = T + 3_570_000;
+        await inAct(() => mock.timers.tick(200));
+        assert.equal(read(), words[2], hash);
+        assert.ok(!inDanger(), hash);
+        await inAct(() => mock.timers.tick(60_000));
+        assert.deepEqual(waitingCalls(held), [], `${hash}: nothing is saved`);
+      } finally {
+        date.mock.restore();
+      }
+    });
+  }
+});
+
+// Postać and Mapy are created on entering them and disposed on leaving; the DOM screens are built
+// once. Catches a screen Postać left in the page after the player left it, or two of them.
+test("the screens Postać and Mapy are built on entering them and gone on leaving, while Siedziba and Programy are built once and hidden", async () => {
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = await reloadedAt(held, "#/", withCharacter());
+    const hosts = () => byClass(root, "character-screen-host").length;
+    const mapsHosts = () => byClass(root, "maps-screen-host").length;
+    assert.equal(hosts(), 0);
+    assert.equal(mapsHosts(), 0);
+    const [headquarters] = byClass(root, "headquarters");
+    await follow(address, "#/postac/1");
+    assert.equal(hosts(), 1);
+    assert.ok(!shown(headquarters));
+    await follow(address, "#/programy");
+    assert.equal(hosts(), 0);
+    await goBack(address);
+    assert.equal(hosts(), 1);
+    await goBack(address);
+    assert.equal(hosts(), 0);
+    assert.equal(byClass(root, "headquarters")[0], headquarters, "the same");
+    assert.ok(shown(headquarters));
+
+    // Mapy is one screen under both of its addresses: a pick of a map does not build it again.
+    await follow(address, "#/mapy");
+    assert.equal(mapsHosts(), 1);
+    assert.ok(!shown(headquarters));
+    const [host] = byClass(root, "maps-screen-host");
+    await follow(address, "#/mapy/forest");
+    assert.equal(mapsHosts(), 1);
+    assert.equal(byClass(root, "maps-screen-host")[0], host, "the same");
+    await follow(address, "#/programy");
+    assert.equal(mapsHosts(), 0, "gone on leaving");
+    await goBack(address);
+    assert.equal(mapsHosts(), 1);
+    await follow(address, "#/");
+    assert.equal(mapsHosts(), 0);
+    assert.equal(byClass(root, "headquarters")[0], headquarters, "the same");
+  });
+});
+
+// D-352, D-156, D-224. A fragment of an emailed link
+// that appears in the address of a tab whose game is open (the link pasted into the address bar) must
+// reload the page, which then does what a page opened by the link does; before, the listener took it
+// for an address with no screen and replaced it with Siedziba, so the link was lost. Catches a
+// listener that resolves the fragment as a screen, one that reloads for one of the two links only,
+// and one that rewrites the fragment before the reload, which would send the reloaded page to
+// Siedziba with no token.
+test("a fragment of an emailed link that appears in the address of an open game reloads the page, which keeps the fragment and the screen as they were", async () => {
+  // decision: D-352 "When the fragment of an emailed link (D-156, D-224), `#confirm-email=<token>` or `#reset-password=<token>`, appears in the address of a tab whose game is open, the page reloads and then does what a page opened by that link does."
+  // decision: D-281 "The fragments of emailed links (D-156, D-224) stand apart from these, and after them the page opens Siedziba"
+  for (const [name, link] of [
+    ["a confirmation link", LINK],
+    ["a password-reset link", RESET_LINK],
+  ]) {
+    await onPage(async ({ root }) => {
+      const address = fakeAddress("#/mapy");
+      const { view } = await viewOf(withCharacter(), address);
+      assert.equal(shownScreen(root), "maps", `${name}: precondition`);
+      await follow(address, link);
+      assert.equal(address.reloaded, 1, `${name}: the page reloads`);
+      assert.equal(
+        address.hash(),
+        link,
+        `${name}: the fragment is left for the reloaded page to read`,
+      );
+      assert.equal(
+        shownScreen(root),
+        "maps",
+        `${name}: no screen replaces the one shown`,
+      );
+      await inAct(() => view.dispose());
+    });
+  }
+});
+
+// The same decision from the other side: only the two fragments of emailed links reload the page.
+// Catches a listener that reloads at every change of the address, and one that takes a fragment that
+// only begins like a link, with no token sign, for one.
+test("any other change of the address of an open game goes on as before and reloads nothing", async () => {
+  // decision: D-352 "When the fragment of an emailed link (D-156, D-224), `#confirm-email=<token>` or `#reset-password=<token>`, appears in the address of a tab whose game is open, the page reloads and then does what a page opened by that link does."
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  await onPage(async ({ root }) => {
+    const address = fakeAddress("#/");
+    const { view } = await viewOf(withCharacter(), address);
+    await follow(address, "#/programy");
+    assert.equal(shownScreen(root), "programs");
+    await goBack(address);
+    await goForward(address);
+    assert.equal(shownScreen(root), "programs");
+    // A fragment that names no screen opens the nearest one and is replaced, a link's lookalikes too.
+    for (const fragment of [
+      "#nieznany",
+      "#confirm-email",
+      "#reset-password",
+      "#/confirm-email=abc",
+      "#CONFIRM-EMAIL=abc",
+    ]) {
+      await follow(address, fragment);
+      assert.equal(shownScreen(root), "headquarters", fragment);
+      assert.equal(address.hash(), "#/", `${fragment}: replaced`);
+    }
+    assert.equal(address.reloaded, 0);
+    await inAct(() => view.dispose());
+  });
+});
+
+// The real address of the page (D-281), on jsdom's history: proof of which call of `history` each
+// way makes and that the listener hears the browser's traversal, never of a real address bar
+// (D-88). Catches `go` that replaces, `replace` that adds an entry, a listener deaf to `hashchange`
+// and a removal that leaves it.
+test("browserAddress goes to a fragment with a new entry, replaces one without, and its listener hears the browser's back and forward until removed", async () => {
+  // decision: D-281 "An address names a screen in the fragment after `#`"
+  await withPage(async ({ window }) => {
+    const { browserAddress } =
+      await import("../../dist/browser/view/email-confirmation.js");
+    const address = browserAddress();
+    const length = window.history.length;
+    assert.equal(address.hash(), "");
+
+    address.go("#/programy");
+    assert.equal(window.location.hash, "#/programy");
+    assert.equal(window.history.length, length + 1);
+    address.replace("#/postac/1");
+    assert.equal(window.location.hash, "#/postac/1");
+    assert.equal(window.history.length, length + 1, "replace adds no entry");
+    assert.equal(address.hash(), "#/postac/1");
+
+    const heard = [];
+    const remove = address.onChange(() => heard.push(address.hash()));
+    const nextChange = () =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(
+          () => reject(new Error("no change of the address within 2 s")),
+          2_000,
+        );
+        window.addEventListener(
+          "hashchange",
+          () => {
+            clearTimeout(timer);
+            // The page's own listener was added first, so it has run by now.
+            resolve();
+          },
+          { once: true },
+        );
+      });
+    const back = nextChange();
+    window.history.back();
+    await back;
+    assert.deepEqual(heard, [""]);
+    const forward = nextChange();
+    window.history.forward();
+    await forward;
+    assert.deepEqual(heard, ["", "#/postac/1"]);
+
+    remove();
+    const again = nextChange();
+    window.history.back();
+    await again;
+    assert.deepEqual(heard, ["", "#/postac/1"], "removed, it hears nothing");
+  });
+});
