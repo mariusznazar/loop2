@@ -20,7 +20,10 @@
 //   are equal, input by input, which with 1000 ms inputs is minute by minute.
 //
 // Covers:
-// - two simulations, each from a new game, one after the other in one process;
+// - two simulations, each from a new game, in two separate Node processes: this test's and a second
+//   one started with its program on the command line, not written to a file, so that a hidden use
+//   of state that is the same within one process and differs between processes, such as
+//   process-wide randomness or the clock, shows as a difference;
 // - a replay inside one run: after the scenario the program P1 is set again and the map run is
 //   restarted (a restart keeps the run's seed and starts at minute 0 with the program in force),
 //   then the same inputs are fed, the change to P2 included; the replay's map run and events must
@@ -30,8 +33,9 @@
 //   tile and reaches game minute 230, so the compared runs are not trivial.
 //
 // Does NOT cover: inputs other than the scenario's; maps, archetypes and programs other than those
-// below; the view's clock; a seed reached otherwise than by these sends; two separate processes.
+// below; the view's clock; a seed reached otherwise than by these sends.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import * as game from "../../dist/browser/sim/game.js";
@@ -166,6 +170,50 @@ function drive(steps) {
   return records;
 }
 
+const GAME_URL = new URL("../../dist/browser/sim/game.js", import.meta.url)
+  .href;
+const UNDERSTANDING_URL = new URL(
+  "./understanding-fixture.mjs",
+  import.meta.url,
+).href;
+// The second process runs the scenario once; past this it has hung, and the test fails instead of
+// waiting for the whole run's limit.
+const SECOND_PROCESS_LIMIT_MS = 120_000;
+
+/**
+ * The records of `drive(steps)`, made in a second Node process from the same `drive`, given with the
+ * steps on its command line and its standard input.
+ */
+function driveInSecondProcess(steps) {
+  const program = [
+    `import * as game from ${JSON.stringify(GAME_URL)};`,
+    `import { newKnowingGame, withEdgeSolved } from ${JSON.stringify(UNDERSTANDING_URL)};`,
+    clone.toString(),
+    drive.toString(),
+    "process.stdin.setEncoding('utf8');",
+    "let input = '';",
+    "for await (const chunk of process.stdin) input += chunk;",
+    "process.stdout.write(JSON.stringify(drive(JSON.parse(input))));",
+  ].join("\n");
+  const child = spawnSync(
+    process.execPath,
+    ["--input-type=module", "-e", program],
+    {
+      input: JSON.stringify(steps),
+      encoding: "utf8",
+      maxBuffer: 1024 ** 3,
+      timeout: SECOND_PROCESS_LIMIT_MS,
+    },
+  );
+  assert.equal(
+    child.error,
+    undefined,
+    `the second process did not end: ${child.error}`,
+  );
+  assert.equal(child.status, 0, `the second process failed:\n${child.stderr}`);
+  return JSON.parse(child.stdout);
+}
+
 const recorded = new Map();
 
 /** The records of one named run of steps, run once per test run. */
@@ -178,10 +226,10 @@ function minute(record) {
   return record.state.run?.minute ?? null;
 }
 
-test("two simulations of one program from one new game give the same run minute by minute", () => {
+test("two simulations of one program from one new game, in two processes, give the same run minute by minute", () => {
   // invariant: map-run-repeatability
   const first = records("first", STEPS);
-  const second = drive(STEPS);
+  const second = driveInSecondProcess(STEPS);
   assert.equal(first.length, STEPS.length);
   assert.equal(second.length, STEPS.length);
   assert.notEqual(
