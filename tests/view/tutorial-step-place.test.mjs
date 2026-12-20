@@ -145,9 +145,9 @@ test("where no scroll holds the frame whole in the window, a step scrolls its el
 
 // Catches a step of a later moment that leaves the page where it stands though only a sliver of its element is in the
 // window (the band of a discovery, 21 of 187 px, after the hints are brought back from the top of the page on the
-// phone), or one that scrolls an element that stands in the window to its better part.
-test("a step of a later moment scrolls to an element mostly out of the window whose frame fits, as little as brings it in, and leaves one mostly in it", () => {
-  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window"
+// phone), or one that scrolls an element of which half or more stands in the window.
+test("a step of a later moment at an element shorter than the window scrolls to it where less than half of it stands in the window and its frame fits, as little as brings it in, and leaves it where half or more stands in it", () => {
+  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window"
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   const later = (top, bottom) =>
     laterScroll({
