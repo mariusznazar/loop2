@@ -961,6 +961,102 @@ test("a save body over 65 536 bytes is never sent and comes back too large", asy
   assert.deepEqual(seen, []);
 });
 
+// invariant: saved-state-http-exchange
+test("saveGame sends the mark of the first save after a refused load beside the three fields, and nothing for an unmarked save", async () => {
+  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`, and the server takes a body of the three fields alone or of the three and `afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and reads a missing `afterRefusedLoad` as `false`."
+  respond = (_request, response) => reply(response, 200, '{"revision":8}');
+  const marked = { ...submission, afterRefusedLoad: true };
+  assert.deepEqual(await within(client().saveGame(marked), "marked"), {
+    kind: "saved",
+    revision: 8,
+  });
+  assert.deepEqual(
+    await within(
+      client().saveGame({ ...submission, afterRefusedLoad: false }),
+      "false",
+    ),
+    { kind: "saved", revision: 8 },
+  );
+  assert.deepEqual(await within(client().saveGame(submission), "plain"), {
+    kind: "saved",
+    revision: 8,
+  });
+  assert.deepEqual(
+    seen.map(({ body }) => Object.keys(JSON.parse(body)).sort()),
+    [
+      ["afterRefusedLoad", "basedOn", "game", "version"],
+      ["basedOn", "game", "version"],
+      ["basedOn", "game", "version"],
+    ],
+  );
+  assert.equal(JSON.parse(seen[0].body).afterRefusedLoad, true);
+});
+
+/** Runs `run` while `Object.prototype` holds `key` as an inherited property, and removes it after. */
+async function withInheritedKey(key, value, run) {
+  Object.defineProperty(Object.prototype, key, {
+    value,
+    configurable: true,
+    writable: true,
+    enumerable: false,
+  });
+  try {
+    return await run();
+  } finally {
+    delete Object.prototype[key];
+  }
+}
+
+// invariant: account-client-outcomes
+test("an answer is no success when a key it must hold is only inherited, and an own __proto__ key counts as a key", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
+  respond = (_request, response) =>
+    reply(response, 200, `{"save":{"revision":1,"game":{"a":1},"x":1}}`);
+  const inheritedVersion = await withInheritedKey("version", 3, () =>
+    within(client().loadSavedGame(), "version"),
+  );
+  assert.equal(inheritedVersion.ok, false);
+  assert.equal(inheritedVersion.failure.kind, "unexpected");
+
+  respond = (_request, response) =>
+    reply(
+      response,
+      200,
+      '{"email":"a@x.pl","emailConfirmed":true,"previousSaveAllowed":false}',
+    );
+  const inheritedId = await withInheritedKey("id", "u1", () =>
+    within(client().login("a@x.pl", "twelve chars!"), "id"),
+  );
+  assert.equal(inheritedId.ok, false);
+  assert.equal(inheritedId.failure.kind, "unexpected");
+
+  respond = (_request, response) =>
+    reply(
+      response,
+      200,
+      '{"id":"u1","email":"a@x.pl","emailConfirmed":true,"previousSaveAllowed":false}',
+    );
+  const inheritedRole = await withInheritedKey("role", "owner", () =>
+    within(client().login("a@x.pl", "twelve chars!"), "role"),
+  );
+  assert.deepEqual(inheritedRole, {
+    ok: true,
+    value: {
+      id: "u1",
+      email: "a@x.pl",
+      emailConfirmed: true,
+      previousSaveAllowed: false,
+      role: "player",
+    },
+  });
+
+  respond = (_request, response) =>
+    reply(response, 200, '{"revision":1,"__proto__":1}');
+  const ownProto = await within(client().saveGame(submission), "own-proto");
+  assert.equal(ownProto.kind, "failed");
+  assert.equal(ownProto.failure.kind, "unexpected");
+});
+
 // Previous save routes (D-400, D-401, D-402).
 
 // invariant: account-client-requests
