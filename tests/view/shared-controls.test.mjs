@@ -2760,7 +2760,6 @@ test("a pick cell given a tile look draws the picture the screen gives, then the
 // Breaks: a chosen tile that carries no class of the chosen cell, no `aria-pressed`, or no dot in its
 // round mark, or a dot drawn in the mark of a tile that is not chosen.
 test("a pick cell in the look of a tile that is chosen carries the class selected, aria-pressed true and the dot in its round mark", async () => {
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the track of a switch of a setting that is on, and as the dot of the option chosen in the round mark of a pick cell in the look of a tile, the cell itself framed in `selected` (D-40)"
   await withTilePage(async ({ tile }) => {
     const cell = await tile({ chosen: true });
     assert.deepEqual(attributesOf(cell), {
@@ -2815,6 +2814,7 @@ test("a pick cell in the look of a tile stands on highlight framed in control-bo
 
 // Breaks: a chosen tile whose frame is not `selected`, or a tile that is not chosen taking it.
 test("a pick cell in the look of a tile that is chosen is framed in selected, and its dot is in accent", async () => {
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the track of a switch of a setting that is on, and as the dot of the option chosen in the round mark of a pick cell in the look of a tile, the cell itself framed in `selected` (D-40)"
   // decision: D-329 "The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick"
   await withTilePage(async ({ document, tile }) => {
     const chosen = await tile({ chosen: true });
