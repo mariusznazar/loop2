@@ -1,0 +1,14 @@
+exit= seconds=221.2 peak_sum_MiB=5863 peak_largest_process_MiB=1686
+largest process command: 
+  1686 MiB  \Storage\repos\loop2\.runs\worktrees\testy-karty-i-python\.runs\base\tests\view\page-document.test.mjs
+  1279 MiB  tests\view\account-screen.test.mjs
+   663 MiB  tests\view\shared-controls.test.mjs
+   461 MiB  tests\view\scene.test.mjs
+   430 MiB  tests\view\condition-window.test.mjs
+   415 MiB  tests\view\region-strips.test.mjs
+   406 MiB  tests\view\headquarters-screen.test.mjs
+   397 MiB  tests\view\previous-save.test.mjs
+   392 MiB  tests\view\character-screen.test.mjs
+   387 MiB  tests\view\send-card.test.mjs
+   370 MiB  tests\view\end-window-game.test.mjs
+   366 MiB  tests\view\end-question.test.mjs
