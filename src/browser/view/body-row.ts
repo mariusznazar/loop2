@@ -61,7 +61,8 @@ function bodyNumbers(
     temperature: `${tenths(body.temperature)} °C`,
     satiety: `${Math.floor(body.satiety)} %`,
     health: whole(body.health),
-    natureEnergy: whole(natureEnergy),
+    // A state above the cap of the data reads as full (D-386).
+    natureEnergy: whole(Math.min(natureEnergy, BALANCE.natureEnergy.max)),
   };
 }
 

@@ -1,18 +1,26 @@
-// The view lines of the chest and of the gear for a game state above a limit of the balance data, which
-// the load admits (D-386): the share of the chest's cap reads as full and the blows left of a weapon
-// counted in pieces read as exhausted, never as a negative number or a value out of its type. The lines
-// that already bear such a state (the chest tiles' counts) stay as they are. Expected values are written
-// out here from the data and the decision, not computed by the code under test (D-73).
+// The view lines of the chest, of the gear, of the end-of-run window and of the body row for a game state
+// above a limit of the balance data, which the load admits (D-386): the share of the chest's cap reads as
+// full, the blows left of a weapon counted in pieces and of a piece kept past its limit read as exhausted,
+// the uses of the resurrection left after a death read as none, and nature energy above its cap reads as
+// full, never as a negative number or a value out of its type. The lines that already bear such a state
+// (the chest tiles' counts) stay as they are. Expected values are written out here from the data and the
+// decision, not computed by the code under test (D-73).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { GEAR_SLOTS } from "../../dist/browser/sim/data/gear.js";
+import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { chestShare, chestTiles } from "../../dist/browser/view/chest-lines.js";
+import { bodyRowCells } from "../../dist/browser/view/body-row.js";
+import { endCostLine } from "../../dist/browser/view/end-window-lines.js";
 import {
-  chestShare,
-  chestTiles,
-} from "../../dist/browser/view/chest-lines.js";
-import {
+  gearBadges,
   mainHandWords,
+  pieceNumbers,
+  pieceWords,
   wearWords,
 } from "../../dist/browser/view/gear-lines.js";
+import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 // Catches a share above 1 for a chest over its capacity of 60, such as 61 / 60 (no clamp to the cap), and a
 // share that turns NaN or negative for a counter above the limit.
@@ -50,4 +58,67 @@ test("the lines that already bear a state above a limit stay as they are: the ch
     },
   ]);
   assert.equal(wearWords("stick", { stick: 8 }), "Patyk — 0/8 ciosów");
+});
+
+// Catches a negative number of uses left after a death whose settlement spent more uses than the data hold:
+// the data hold 3 uses (BALANCE.resurrectionUses), so 5 spent leave none, and the line reads 0 of 3.
+test("the uses of the resurrection spent above the data's number leave 0 of 3 in the end's cost line, never a negative number", () => {
+  // decision: D-386 "Uses spent above the number of uses in the balance data, in the team or in the settlement of a death, leave none to spend and make no refusal of the load, so a saved game state stays loadable whatever the number of uses the data give."
+  const dead = {
+    run: {
+      death: { minute: 312, cause: "cold" },
+      deathSettlement: { kind: "resurrectionUsed", usesSpent: 5 },
+    },
+  };
+  assert.equal(
+    endCostLine(dead).text,
+    "Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia 0 z 3; zużyte wracają po kolei, jedno co 4 godziny czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.",
+  );
+});
+
+// Catches the body row's nature energy above its cap of 100 (BALANCE.natureEnergy.max) drawn as 150, not
+// as full: the bar already holds 100 %, and the number must read the cap too.
+test("nature energy above its cap reads as full: the number 100 and the bar at 100 %", () => {
+  // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
+  const state = send(
+    createCharacter(withEdgeSolved(newGame()), "Ala").state,
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  const run = { ...state.run, natureEnergy: 150 };
+  const energy = bodyRowCells(run, MAPS.forest)[3];
+  assert.equal(energy.id, "natureEnergy");
+  assert.equal(energy.number, "100");
+  assert.deepEqual(energy.meter, { kind: "bar", share: 100 });
+});
+
+// Catches a piece kept piece by piece and worn past its limit (the blows of a club, 22) reading a negative
+// count in its words, in `pieceNumbers` and `pieceWords`, and the pocket tool of a map run reading one in its
+// badge: the count of a worn piece reads 0 of its limit, as the weapon counted in pieces does.
+test("a piece kept piece by piece worn past its limit reads 0 of its limit, in its numbers, its words and its pocket badge", () => {
+  // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
+  const club = { kind: "club", numbers: { damage: 14, blows: 22 }, wear: 23 };
+  assert.equal(pieceNumbers(club), "0/22 ciosów, 14 obrażeń");
+  assert.equal(pieceWords(club), "Tłuk — 0/22 ciosów, 14 obrażeń");
+
+  const hatchet = {
+    kind: "stoneHatchet",
+    numbers: { shortening: 4, uses: 30 },
+    wear: 31,
+  };
+  assert.equal(pieceNumbers(hatchet), "0/30 użyć, 4 min szybciej");
+  const emptyGear = Object.fromEntries(
+    Object.keys(GEAR_SLOTS).map((slot) => [slot, null]),
+  );
+  const pocketed = {
+    gear: { ...emptyGear, pocket1: "stoneHatchet" },
+    gearPieces: { ...emptyGear, pocket1: hatchet },
+    wear: { stick: 0, club: 0 },
+  };
+  assert.deepEqual(gearBadges(pocketed), [
+    {
+      icon: "hatchet",
+      text: "toporek pod ręką (Toporek — 0/30 użyć)",
+    },
+  ]);
 });
