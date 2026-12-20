@@ -20,8 +20,9 @@
  * towards the middle of the window as far as the frame then stands beside it off every zone (`standingScroll`),
  * smoothly only where the stylesheet says the system's setting asks for no less motion,
  * since the view reads that setting in TypeScript for the scene alone (D-04). A step of a later moment stands while
- * the map run goes on and leaves every control in reach (D-482), so it scrolls the page only where most of its element
- * stands out of the window or its frame has no place whole in it (`laterScroll`), and then as little as shows the element with its
+ * the map run goes on and leaves every control in reach (D-482), so it scrolls the page only where less than half of its
+ * element stands in the window, or less than half of the window's height of an element taller than the window, or its frame
+ * has no place whole in it (`laterScroll`), and then as little as shows the element with its
  * frame, so the player does not have to look for the step: a scroll to the middle would take the header of the map
  * run, with „Pauza”, out of the window at a chill or a discovery.
  *
@@ -265,8 +266,8 @@ export function standingScroll(input: StandingInput): number {
 }
 
 /**
- * How far the page scrolls, in px, when a step of a later moment stands: none while the element stands in the window
- * to its better part and the frame has a place whole in the window, as the page stands; else the least scroll that
+ * How far the page scrolls, in px, when a step of a later moment stands: none while at least half of the element stands
+ * in the window and the frame has a place whole in the window, as the page stands; else the least scroll that
  * brings the element and the frame in (`standingScroll` with `nearest`). An element of which only a small part stands
  * in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a
  * sliver of what the step is about (D-482). Of an element taller than the window, half of the window is enough.
@@ -367,8 +368,8 @@ function zonesOf(
 
 /**
  * The scroll the step makes when it stands at `element`, from what the page measures now; for a step of a later moment
- * none while the better part of its element stands in the window and its frame has a place whole in the window
- * (`laterScroll`).
+ * none while at least half of its element, or half of the window's height of an element taller than the window, stands in
+ * the window and its frame has a place whole in the window (`laterScroll`).
  */
 function measuredStandingScroll(
   element: HTMLElement,
@@ -525,7 +526,8 @@ export function ReactTutorialStep({
 
   // The element into the window once, when the step stands at it, as far as the frame needs to stand beside it
   // off every zone kept clear, the element nearest to the middle of the window, or for a step of a later moment
-  // only where the element or the frame stands out of the window, and as little as it can; a scroll of the player
+  // only where too little of the element or no room for the frame stands in the window (`laterScroll`), and as
+  // little as it can; a scroll of the player
   // afterwards is the player's, and the step
   // places its frame for it without scrolling again.
   useEffect(() => {

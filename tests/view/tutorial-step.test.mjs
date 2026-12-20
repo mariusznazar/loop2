@@ -805,8 +805,8 @@ test("when it stands, the step scrolls its element to the middle of the window o
 // Catches a step of a later moment that scrolls the page by itself while the map run goes on, its element already in
 // the window, and so takes the header of the map run with „Pauza” out of it; or one that leaves an element wholly out
 // of the window unseen; or one that scrolls such an element further than brings it and its frame into the window.
-test("a step of a later moment scrolls the page only where most of its element stands out of the window, and then as little as brings both in", async () => {
-  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window, or less than half of the window's height for an element taller than the window, or where that place gives its frame no room whole in the window"
+test("a step of a later moment at an element shorter than the window scrolls the page only where less than half of the element stands in the window, and then as little as brings both in", async () => {
+  // decision: D-536 "A step of a later moment scrolls the page only where less than half of its element stands in the window"
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   const scrollsAt = async (rect) => {
     let scrolls = null;
