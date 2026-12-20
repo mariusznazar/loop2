@@ -416,3 +416,24 @@ export async function registerPage(held) {
   await press(buttonNamed(pageDocument().body, "Załóż konto"));
   return forms(pageDocument().body)["Załóż konto"];
 }
+
+/** The sentence the page shows for an address that has no valid form. */
+export const ADDRESS_SENTENCE = "Podaj adres e-mail w postaci nazwa@domena.";
+
+export const INVALID_LINK = {
+  ok: false,
+  failure: {
+    kind: "refused",
+    status: 400,
+    code: "invalid-link",
+    message: "Odnośnik jest nieważny albo wygasł.",
+  },
+};
+
+export const RESET_TOKEN = "cmVzZXRyZXNldHJlc2V0cmVzZXRyZXNldHJlc2V0cmVzZXQ";
+export const RESET_LINK = `#reset-password=${RESET_TOKEN}`;
+export const NEW_PASSWORD = "nowe hasło 123";
+export const CHANGED = { ok: true, value: null };
+
+/** The names of the client's calls still waiting, oldest first. */
+export const waitingCalls = (held) => held.calls.map((entry) => entry.name);
