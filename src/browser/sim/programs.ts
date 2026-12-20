@@ -139,29 +139,42 @@ function checkNumber(kind: Condition["kind"], value: unknown): number {
   return held;
 }
 
-function checkCondition(
-  value: unknown,
-  allowed: ReadonlySet<string>,
-): Condition {
+/**
+ * How a condition's resource, number and place are read: by the editor against the resources
+ * allowed and today's range, step and fitted places of the data; the load of a saved game reads
+ * them by their identifier and type alone (D-213).
+ */
+export type ConditionReading = {
+  resources: ReadonlySet<string>;
+  number: (kind: Condition["kind"], value: unknown) => number;
+  place: (value: unknown) => GearPlace;
+};
+
+/** The editor's reading of a condition, over the resources `allowed`. */
+function editorReading(allowed: ReadonlySet<string>): ConditionReading {
+  return { resources: allowed, number: checkNumber, place: checkPlace };
+}
+
+function checkCondition(value: unknown, reading: ConditionReading): Condition {
   if (!isObject(value))
     throw new ProgramCheckError("program: a rule has no condition");
   switch (value.kind) {
     case "always":
       return { kind: "always" };
     case "hereBelow": {
-      const number = checkNumber("hereBelow", value.value);
+      const number = reading.number("hereBelow", value.value);
       return {
         kind: "hereBelow",
-        resource: checkResource(value.resource, allowed),
+        resource: checkResource(value.resource, reading.resources),
         value: number,
       };
     }
     case "itemBelow": {
-      const number = checkNumber("itemBelow", value.value);
+      const number = reading.number("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
     case "itemAtLeast": {
-      const number = checkNumber("itemAtLeast", value.value);
+      const number = reading.number("itemAtLeast", value.value);
       return {
         kind: "itemAtLeast",
         item: checkItem(value.item),
@@ -177,11 +190,14 @@ function checkCondition(
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":
-      return { kind: value.kind, value: checkNumber(value.kind, value.value) };
+      return {
+        kind: value.kind,
+        value: reading.number(value.kind, value.value),
+      };
     case "awayFromCampfire":
       return { kind: "awayFromCampfire" };
     case "emptyPlace":
-      return { kind: "emptyPlace", place: checkPlace(value.place) };
+      return { kind: "emptyPlace", place: reading.place(value.place) };
     default:
       throw new ProgramCheckError(
         `program: condition kind ${shown(value.kind)} is not on the closed list`,
@@ -201,12 +217,12 @@ export const CONDITION_DEPTH_BOUND = 100;
  */
 function checkPart(
   value: unknown,
-  allowed: ReadonlySet<string>,
+  reading: ConditionReading,
   depth: number,
 ): JoinedCondition {
   return isObject(value) && !("kind" in value)
-    ? checkConditionList(value, allowed, depth)
-    : checkCondition(value, allowed);
+    ? checkConditionList(value, reading, depth)
+    : checkCondition(value, reading);
 }
 
 /**
@@ -215,7 +231,7 @@ function checkPart(
  */
 function checkConditionList(
   value: Record<string, unknown>,
-  allowed: ReadonlySet<string>,
+  reading: ConditionReading,
   depth: number,
 ): ConditionList {
   if (depth > CONDITION_DEPTH_BOUND)
@@ -233,17 +249,17 @@ function checkConditionList(
     connective: connective as ConnectiveId,
     // `Array.from` visits a hole too, which `map` would pass over and keep.
     parts: Array.from(parts, (part: unknown) =>
-      checkPart(part, allowed, depth + 1),
+      checkPart(part, reading, depth + 1),
     ),
   };
 }
 
-/** `checkJoinedCondition` over the resources `allowed`. */
+/** `checkJoinedCondition` by `reading`. */
 function checkTopCondition(
   value: unknown,
-  allowed: ReadonlySet<string>,
+  reading: ConditionReading,
 ): JoinedCondition {
-  const condition = checkPart(value, allowed, 1);
+  const condition = checkPart(value, reading, 1);
   if (
     "parts" in condition &&
     condition.parts.length === 1 &&
@@ -265,7 +281,7 @@ export function checkJoinedCondition(
   value: unknown,
   run: MapRun | null,
 ): JoinedCondition {
-  return checkTopCondition(value, allowedResources(run));
+  return checkTopCondition(value, editorReading(allowedResources(run)));
 }
 
 export function checkAction(
@@ -380,11 +396,18 @@ function checkTripList(value: unknown): TripEntry[] {
 
 /** A copy of the program built from the closed list; throws on anything outside it. */
 export function checkProgram(value: unknown, run: MapRun | null): Program {
+  return checkProgramBy(value, editorReading(allowedResources(run)));
+}
+
+/** A copy of the program built from the closed list, its conditions read by `reading`. */
+export function checkProgramBy(
+  value: unknown,
+  reading: ConditionReading,
+): Program {
   if (!isObject(value) || !Array.isArray(value.groups))
     throw new ProgramCheckError("program: no list of groups");
   const nextGroupId = checkIdentity(value.nextGroupId);
   const nextRuleId = checkIdentity(value.nextRuleId);
-  const allowed = allowedResources(run);
   const groupIds = new Set<number>();
   const ruleIds = new Set<number>();
   const groups = value.groups.map((group: unknown) => {
@@ -398,7 +421,7 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         "program: a group must hold a name and a list of rules at one level",
       );
     const id = uniqueIdentity(group.id, nextGroupId, groupIds);
-    const condition = checkTopCondition(group.condition, allowed);
+    const condition = checkTopCondition(group.condition, reading);
     const rules = group.rules.map((rule: unknown): ProgramRule => {
       if (!isObject(rule))
         throw new ProgramCheckError(
@@ -406,8 +429,8 @@ export function checkProgram(value: unknown, run: MapRun | null): Program {
         );
       return {
         id: uniqueIdentity(rule.id, nextRuleId, ruleIds),
-        condition: checkTopCondition(rule.condition, allowed),
-        action: checkAction(rule.action, allowed),
+        condition: checkTopCondition(rule.condition, reading),
+        action: checkAction(rule.action, reading.resources),
       };
     });
     return { id, name: group.name, condition, rules };

@@ -2,9 +2,10 @@
 // (D-213): the load refuses only a badly formed document, and the simulation keeps the limits of the balance
 // data at the move (D-386). Each case takes a document the game's own functions wrote — Ala created in a game
 // that knows everything, sent to Las with a fight of the wolf resolved, sent to Martwa strefa, whose data
-// suppress every spell tree of the mage, or put into an earning loop — and changes one value of a copy to a
-// number above a limit of the data or to a state that only a rule of today forbids; the document keeps every
-// key, type, range, identifier and reference, so the load gives back exactly the game it holds. The numbers
+// suppress every spell tree of the mage — and changes one value of a copy to a number above a limit of the
+// data or to a state that only the data of today forbid; the document keeps every key, type, range,
+// identifier and reference, and its fields agree with each other, so the load gives back exactly the game
+// it holds. The numbers
 // above the limits are far above them: the chest takes 60 pieces, a stick withstands its blows of the data,
 // nature energy tops at 100, an Otulina lasts at most 130 minutes, and the team has 3 uses of its
 // resurrection.
@@ -12,13 +13,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import {
-  advanceMinutes,
   createCharacter,
   send,
   setPaused,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
-import { startLoop } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
@@ -98,13 +97,6 @@ const deadZoneDocument = () =>
     send(completedByAll(ala(OPENING_DEAD_ZONE)), DEAD_ZONE, REAL_MS).state,
   );
 
-/** The document of Ala in an earning loop on Las, three game minutes in. */
-function loopDocument() {
-  let state = completedByAll(ala(["forestEdge", "forest"]));
-  state = startLoop(state, FOREST, REAL_MS).state;
-  return documentOf(advanceMinutes(state, 3).state);
-}
-
 /** `document` with `change` made to a copy of its game. */
 function changed(document, change) {
   const copy = structuredClone(document);
@@ -146,19 +138,6 @@ function firstTurnActs(game, action, more = {}) {
     damage: 0,
     ...more,
   };
-}
-
-/** A tile of the document's map run at two steps or more from its character, by the axial distance. */
-function farTile(game) {
-  const { at } = game.run.character;
-  const distance = (a, b) =>
-    (Math.abs(a.q - b.q) +
-      Math.abs(a.r - b.r) +
-      Math.abs(a.q + a.r - b.q - b.r)) /
-    2;
-  const tile = game.run.tiles.find((each) => distance(each.at, at) >= 2);
-  assert.ok(tile, "precondition: the map has a tile two steps away");
-  return tile.at;
 }
 
 // Catches a load that compares the chest with the chest's capacity of the balance data, by its counts or by
@@ -223,7 +202,7 @@ test("uses of the resurrection spent above the data's number load as they stand"
 });
 
 // Catches a load that checks the ranks of a character against the prices of the branches, the thresholds of
-// practice, the level of a branch's tier or the trees the Understanding holds.
+// practice or the level of a branch's tier, which the data give.
 test("ranks the rules of buying would not give load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
   const base = teamDocument();
@@ -254,13 +233,6 @@ test("ranks the rules of buying would not give load as they stand", () => {
       };
     },
   );
-  assertAdmitted("a rank in a tree the Understanding lacks", base, (game) => {
-    game.team.characters[0].skills.dodging.ranks = { counter: 1 };
-    game.understanding.trees = game.understanding.trees.filter(
-      (tree) => tree !== "dodging",
-    );
-    game.knowledgeSeen.trees = 0;
-  });
 });
 
 // Catches a load that compares the blows a stick lost with the blows of the data, at a character of the team
@@ -304,17 +276,13 @@ test("an Otulina beyond what the character's skills give loads as it stands", ()
   });
 });
 
-// Catches a load that judges the turns of a fight by what the actions and the branches do today: the damage
-// of „Odskocz” without „Kontra”, the mage first without „Rozbłysk”, a lost turn without „Zawierucha”, a spell
-// a branch opens without the branch, damage of an action that deals none, the mark of a refill or of a broken
-// weapon on an action that has neither, and a turn with no action of the creature that does not end the fight.
+// Catches a load that judges the turns of a fight by what the data of the actions and the branches give
+// today: the damage of „Odskocz” without „Kontra”, the mage first without „Rozbłysk”, a lost turn without
+// „Zawierucha”, a spell a branch opens without the branch, damage of „Podmuch”, which the data give none, and
+// the mark of a refill on an action the data give no item.
 test("turns of a fight that today's actions and branches would not give load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
   const base = foughtDocument();
-  assert.ok(
-    turnsOf(base.game).length >= 2,
-    "precondition: the fight has two turns",
-  );
   assertAdmitted("a dodge dealing 3 without „Kontra”", base, (game) => {
     turnsOf(game)[0].characterAction.damage = 3;
   });
@@ -332,12 +300,6 @@ test("turns of a fight that today's actions and branches would not give load as 
   });
   assertAdmitted("a kick marked as a refill", base, (game) => {
     firstTurnActs(game, { kind: "kick" }, { refill: true });
-  });
-  assertAdmitted("a kick marked as breaking a weapon", base, (game) => {
-    firstTurnActs(game, { kind: "kick" }, { broke: true });
-  });
-  assertAdmitted("a first turn with no action of the wolf", base, (game) => {
-    turnsOf(game)[0].creatureAction = null;
   });
 });
 
@@ -385,15 +347,12 @@ test("on Martwa strefa, what only a suppressed skill gives loads as it stands", 
   });
 });
 
-// Catches a load that holds a map run, an earning loop or the report to the order and the sums today's rules
-// give: the entries of the backpack in the data's order, the deposit within the frozen bring plan, a move to a
-// neighbouring tile, an earning loop on a map its character completed and a line of the report with a minute.
-test("records that today's rules would not write load as they stand", () => {
+// Catches a load that holds the entries a map run was entered with to the order of the data's items.
+test("entries of the backpack out of the data's order load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
-  const fought = foughtDocument();
   assertAdmitted(
-    "entries of the backpack out of the data's order",
-    fought,
+    "the berry before the stick, which the data list first",
+    foughtDocument(),
     (game) => {
       game.run.enteredWith = [
         { item: "berry", count: 1 },
@@ -401,42 +360,27 @@ test("records that today's rules would not write load as they stand", () => {
       ];
     },
   );
-  assertAdmitted("a deposit the bring plan does not hold", fought, (game) => {
-    game.solvedMaps = [...game.solvedMaps, "forest"];
-    game.team.characters[0].completedMaps = [...game.solvedMaps];
-    game.run.completion = { minute: game.run.minute };
-    game.run.current = null;
-    game.run.bringPlan = [];
-    game.run.deposited = [{ item: "berry", count: 4 }];
-  });
-  assertAdmitted("a move to a tile two steps away", fought, (game) => {
-    game.run.current = {
-      activity: { kind: "rule", ruleId: 1, action: { kind: "wander" } },
-      startMinute: 0,
-      endMinute: 5,
-      stepTo: farTile(game),
-    };
-  });
+});
+
+// Catches a load that reads a saved program's condition by the editor's range and step of its number in
+// today's data: „Przedmiot poniżej” takes 0 to 50 and „Sytość poniżej” whole numbers there.
+test("a saved program whose condition numbers lie beyond today's range or step loads as it stands", () => {
+  // decision: D-213 "The load refuses a document only where it is badly formed"
+  const base = teamDocument();
+  const withCondition = (condition) => (game) => {
+    game.programs[0].program = programFromRules({
+      condition,
+      action: { kind: "explore" },
+    });
+  };
   assertAdmitted(
-    "an earning loop on a map its character has not completed",
-    loopDocument(),
-    (game) => {
-      game.team.characters[0].completedMaps = ["forestEdge"];
-    },
+    "„Przedmiot poniżej” of 80",
+    base,
+    withCondition({ kind: "itemBelow", item: "berry", value: 80 }),
   );
   assertAdmitted(
-    "an open line of the report with no minute",
-    teamDocument(),
-    (game) => {
-      game.awayReport = [
-        {
-          characterId: 1,
-          minutes: 0,
-          chest: {},
-          resurrectionUsed: false,
-          stop: null,
-        },
-      ];
-    },
+    "„Sytość poniżej” of 37.5",
+    base,
+    withCondition({ kind: "satietyBelow", value: 37.5 }),
   );
 });

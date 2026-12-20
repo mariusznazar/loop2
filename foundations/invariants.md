@@ -957,11 +957,11 @@ The account server submits player email confirmation and password-reset messages
 
 ## nature-energy-range
 
-At every game minute of a map run, the mage's nature energy lies between 0 and the cap the data files of `src/browser/sim/data/` give it, both included.
+At every game minute of a map run, the mage's nature energy lies at 0 or above, and no game minute leaves it higher than both the cap the data files of `src/browser/sim/data/` give it and the energy it held when the minute began.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-63 · D-71 · D-177 · D-377
+- **Derives from:** D-63 · D-71 · D-177 · D-377 · D-386
 - **Part:** simulation
 - **Violated:** no
 

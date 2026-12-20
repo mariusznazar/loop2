@@ -87,8 +87,10 @@ miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól t
 samego dokumentu między sobą, która nie czyta danych gry — minuta przebiegu
 zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłuższa
 passa nie mniejsza od bieżącej i nie większa od minuty, liczba ukończonych
-przebiegów pętli mniejsza od numeru przebiegu — a dokument, którego pola tak się
-nie zgadzają, dostaje `shape`. Stan dobrze zbudowany, choć niemożliwy według
+przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
+postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
+które trzyma Zrozumienie tego dokumentu — a dokument, którego pola tak się nie
+zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę gry. Stan dobrze zbudowany, choć niemożliwy według
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
 ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
@@ -128,7 +130,9 @@ wyjątku.
 Wobec danych gry wczytanie czyta tylko to, co należy do budowy dokumentu:
 identyfikatory map, zasobów, przedmiotów, stworzeń, rodzajów działań
 i warunków, umiejętności postaci, gałęzi (każdą pod umiejętnością, do której
-drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; tempo z zamkniętej
+drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; cel czynności
+w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
+symulacja czyta jego własność; tempo z zamkniętej
 listy i liczbę pól planszy każdej mapy, za którymi idzie symulacja; przedmiot
 w miejscu wyposażenia, do którego pasuje, bo symulacja czyta przedmiot miejsca
 jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
@@ -144,21 +148,25 @@ i wyposażeniu), a każde miejsce wyposażenia trzyma egzemplarz wtedy i tylko
 wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego
 rodzaju; inaczej dokument dostaje `shape`.
 
-Stanu nie porównuje z balansem ani z regułami gry: z pojemnością skrzyni,
-wysokością plecaka, liczbą użyć wskrzeszenia, cenami gałęzi, progami wprawy,
-poziomem rzędu gałęzi (D-494), predyspozycjami archetypu, Zrozumieniem
-kupującego, granicą ciosów broni, górną granicą energii natury, Otuliną, jaką
-dają umiejętności postaci, turami walki wobec gałęzi i tego, co czynność daje,
-z kolejnością przedmiotów danych, planem wynoszenia ani z tym, co daje tylko
-umiejętność wygaszona na mapie przebiegu (D-120). Stan ponad limitem z danych
-znaczy pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu
-(D-386). Zmiana danych albo reguł nie podnosi więc wersji sama (poza dodaniem
-albo usunięciem zwykłej czynności i poza zmianą, po której stary dokument
-opisuje grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić
-dokumentu bieżącej wersji; dokument bieżącej wersji, który nazywa identyfikator,
-jakiego dane już nie mają, jest odrzucany jako uszkodzony (powód `shape`, zdanie
-„Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.”), nie jako
-inna wersja.
+Stanu nie porównuje z danymi gry poza tym: z pojemnością skrzyni, wysokością
+plecaka, liczbą użyć wskrzeszenia, cenami gałęzi, progami wprawy, poziomem
+rzędu gałęzi (D-494), predyspozycjami archetypu, granicą ciosów broni, górną
+granicą energii natury, Otuliną, jaką dają umiejętności postaci, turami walki
+wobec gałęzi i tego, co dane czynności dają, kolejnością przedmiotów danych,
+tym, co daje tylko umiejętność wygaszona na mapie przebiegu (D-120), ani
+z zakresem, krokiem i dopasowaniem przedmiotów, które dane dają liczbie
+i miejscu warunku programu — warunek czyta `SAVED_CONDITIONS` po rodzaju,
+typie liczby i identyfikatorze miejsca. Stan ponad limitem z danych znaczy
+pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
+Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
+usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
+grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
+bieżącej wersji, chyba że dotyka tego, co dane wnoszą do budowy dokumentu:
+dokument bieżącej wersji, który nazywa identyfikator, jakiego dane już nie
+mają, cel, którego dane czynności już nie dają, przedmiot w miejscu, do którego
+już nie pasuje, albo planszę o innej liczbie pól, jest odrzucany jako uszkodzony
+(powód `shape`, zdanie „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od
+nowa.”), nie jako inna wersja.
 
 ## Examples
 
@@ -168,7 +176,8 @@ inna wersja.
 każdą wartość sprawdzają i zwracają nową: `fields` wymaga dokładnie podanych
 własnych kluczy, `list` listy bez luk, `oneOf` klucza listy zamkniętej danych,
 a `finite`, `integer` i `count` liczby o swoim zakresie. Program czyta sprawdzenie programów
-z `programs.ts`; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
+z `programs.ts`, `checkProgramBy`, z odczytem warunku `SAVED_CONDITIONS`: jak edytor,
+lecz liczbę i miejsce warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
 tego pliku, a komunikat tej odmowy nie zamienia obiektu na tekst, bo obiekt
 z dokumentu może tego odmówić. Każda odmowa przerywa czytanie wyjątkiem
 `Refused`, własnym tego pliku, który łapie jedna funkcja eksportowana,
@@ -186,14 +195,15 @@ trzyma liczności, której wczytanie by odmówiło. Zamrożony plan wynoszenia
 przebiegu (`bringPlan`) i to, co ukończenie włożyło do skrzyni (`deposited`),
 czyta `tripList`: przedmiot z danych, każdy najwyżej raz na liście, liczność
 bezpieczna od 1. `deposited` jest `null` dokładnie wtedy, gdy przebieg nie ma
-ukończenia, i jest listą przy ukończeniu. Skrzynię czyta `chest`: sztuki według
+ukończenia, a przy ukończeniu jego pozycje idą w kolejności `bringPlan`, każda
+najwyżej w zaplanowanej liczności (D-179, D-189). Skrzynię czyta `chest`: sztuki według
 przedmiotu, klucz z liczbą 0 dozwolony, w dowolnej liczbie.
 
 ### Umiejętności postaci i wprawa
 
 Umiejętności postaci drużyny i postaci przebiegu czyta `characterSkills`:
 umiejętności z danych, każda z wprawą od 0 i rangami gałęzi własnego drzewa,
-ranga od 1 (D-191, D-200). Drzewa Zrozumienia i odkrycia (`trees`) są listą
+ranga od 1, kupiona tylko w drzewie, które zawiera Zrozumienie (D-191, D-200). Drzewa Zrozumienia i odkrycia (`trees`) są listą
 umiejętności z danych, każda raz (D-195). Wprawę przebiegu i walki czyta
 `practice`: klucz umiejętności z danych, wartość od 1, bo działanie dodaje
 wprawę po jednej (D-193). Działanie `patrol` (Obchód) przechodzi przez

@@ -7,9 +7,14 @@ import { CREATURES } from "./data/creatures.js";
 import { ITEMS, type PieceNumberName } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
 import { RESOURCES } from "./data/resources.js";
-import { BRANCHES, SKILLS, type BranchId } from "./data/skills.js";
+import {
+  BRANCHES,
+  SKILLS,
+  type BranchId,
+  type SkillId,
+} from "./data/skills.js";
 import { fitsSlot, gearSlots } from "./character.js";
-import { GEAR_SLOTS } from "./data/gear.js";
+import { GEAR_PLACES, GEAR_SLOTS } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
 import {
   hasExactKeys,
@@ -18,12 +23,13 @@ import {
   ownData,
 } from "./document-checks.js";
 import { characterName } from "./game.js";
-import { offsetToAxial, sameHex } from "./hex.js";
+import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
   allowedResources,
   checkAction,
-  checkProgram,
+  checkProgramBy,
   ProgramCheckError,
+  type ConditionReading,
 } from "./programs.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
@@ -262,13 +268,27 @@ function matches(value: unknown, canonical: unknown): void {
   }
 }
 
+/** The resources of the program check without a map run: those of any map. */
+const RESOURCES_OF_ANY_MAP = allowedResources(null);
+
 /**
- * A program the existing program check admits as it stands, with its trip counts safe integers from
- * 1 up (D-181) and no key besides those the check builds.
+ * How the load reads a program's conditions: a resource of any map, a finite number as it stands and
+ * a place of the gear's data, so a range, a step or a fitting the data narrow later refuses no saved
+ * program (D-213).
+ */
+const SAVED_CONDITIONS: ConditionReading = {
+  resources: RESOURCES_OF_ANY_MAP,
+  number: (_kind, value) => finite(value),
+  place: (value) => oneOf(value, GEAR_PLACES),
+};
+
+/**
+ * A program the program check admits as it stands, its conditions read by `SAVED_CONDITIONS`, with
+ * its trip counts safe integers from 1 up (D-181) and no key besides those the check builds.
  */
 function program(value: unknown): Program {
   try {
-    const checked = checkProgram(value, null);
+    const checked = checkProgramBy(value, SAVED_CONDITIONS);
     matches(value, checked);
     return checked;
   } catch (error) {
@@ -276,9 +296,6 @@ function program(value: unknown): Program {
     throw error;
   }
 }
-
-/** The resources of the program check without a map run: those of any map, as `checkProgram(value, null)`. */
-const RESOURCES_OF_ANY_MAP = allowedResources(null);
 
 /**
  * An action of the closed list, read by the program check as an action of a program rule; `matches`
@@ -411,12 +428,16 @@ function practice(value: unknown): Practice {
 
 /**
  * A character's skills (D-191): each with its practice and the ranks of the branches of its own
- * tree, a key that names a branch of another tree being no branch of this one. What the rules of
- * buying would have allowed — the prices, the levels of practice, the tiers, the archetype and the
- * Understanding — is not compared: a rank the rules of today would not sell loads as it stands
- * (D-213).
+ * tree, a key that names a branch of another tree being no branch of this one, and a rank only in a
+ * tree among `trees`, those the Understanding of the same document holds — an agreement of the
+ * document's own fields (D-213). What the data's rules of buying would have allowed — the prices,
+ * the levels of practice, the tiers, the archetype — is not compared, so a rank they would not sell
+ * loads as it stands.
  */
-function characterSkills(value: unknown): CharacterSkills {
+function characterSkills(
+  value: unknown,
+  trees: readonly SkillId[],
+): CharacterSkills {
   const skills: CharacterSkills = {};
   for (const [key, entry] of entries(value)) {
     const id = oneOf(key, SKILLS);
@@ -424,7 +445,7 @@ function characterSkills(value: unknown): CharacterSkills {
     const ranks: Partial<Record<BranchId, number>> = {};
     for (const [branchKey, rank] of entries(read.ranks)) {
       const branch = oneOf(branchKey, BRANCHES);
-      if (BRANCHES[branch].skill !== id) refuse();
+      if (BRANCHES[branch].skill !== id || !trees.includes(id)) refuse();
       ranks[branch] = identity(rank);
     }
     skills[id] = { practice: count(read.practice), ranks };
@@ -447,12 +468,13 @@ function hex(value: unknown): Hex {
 
 /**
  * What the game state names a program or a character by: the characters of the team, already read,
- * by their numbers.
+ * by their numbers, and the skill trees the Understanding holds.
  */
 type Records = {
   nextProgramId: ProgramId;
   listed: ReadonlySet<ProgramId>;
   characters: ReadonlyMap<CharacterId, Character>;
+  trees: readonly SkillId[];
   /** The maps solved, read before the map run: the mark of a run and its completion rest on them. */
   solved: readonly MapId[];
 };
@@ -531,7 +553,11 @@ function resurrectionUses(
  * character's slots of the data the player changed, and the maps it completed, are read against the
  * earning loops and the solved maps once the game has read those.
  */
-function team(value: unknown, nextCharacterId: CharacterId): Team {
+function team(
+  value: unknown,
+  nextCharacterId: CharacterId,
+  trees: readonly SkillId[],
+): Team {
   const read = fields(value, [
     "characters",
     "chest",
@@ -566,7 +592,7 @@ function team(value: unknown, nextCharacterId: CharacterId): Team {
       name: givenName(character.name),
       archetypeId: oneOf(character.archetypeId, ARCHETYPES),
       traits: traits(character.traits),
-      skills: characterSkills(character.skills),
+      skills: characterSkills(character.skills, trees),
       generation: identity(character.generation),
       gear: held,
       gearPieces: heldPieces,
@@ -822,17 +848,29 @@ function activity(value: unknown): Activity {
 }
 
 /**
+ * Where the map run stands: its game minute, its tiles, its character's tile and the minute of its
+ * completion.
+ */
+type Place = {
+  minute: number;
+  onMap: (value: unknown) => Hex;
+  at: Hex;
+  completedAt: number | null;
+};
+
+/**
  * The activity going on, started no later than the map run's `minute` and ending after its start.
  * Its action is no action of combat, since the game minutes of an activity count to its kind and the
  * record of the map run has a count for no such kind; „Załóż” is no such action and goes on as any
  * ordinary one does. A move holds the tile it steps to on the map, which the simulation puts its
- * character on, and no other activity holds one. Whether a pick on its map would start it, and how
- * far the step goes, is not compared (D-213).
+ * character on, and no other activity holds one; that tile neighbours the character's, or is the
+ * character's where the map run completed in the minute the move ended (D-71, D-386) — the step
+ * and the character's place agree as fields of one document (D-213). Whether a pick on its map
+ * would start the activity is not compared.
  */
 function currentActivity(
   value: unknown,
-  minute: number,
-  onMap: (value: unknown) => Hex,
+  { minute, onMap, at, completedAt }: Place,
 ): CurrentActivity {
   const read = fields(value, [
     "activity",
@@ -848,6 +886,8 @@ function currentActivity(
   if (doing.kind === "rule" && isCombatVerb(doing.action)) refuse();
   const moves = doing.kind === "rule" && MOVES[doing.action.kind] === true;
   if (moves !== (stepTo !== null)) refuse();
+  const arrived = endMinute === completedAt;
+  if (stepTo && hexDistance(stepTo, at) !== (arrived ? 0 : 1)) refuse();
   return { activity: doing, startMinute, endMinute, stepTo };
 }
 
@@ -888,8 +928,10 @@ const CREATURE_ACTIONS: {
 
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
- * character holds. What the action deals, marks and needs — its damage, a refill, a broken weapon,
- * a branch or a map that lets it act — is not compared with what the game gives today (D-213).
+ * character holds. Its damage and marks agree with its own kind, as fields of one record that read
+ * no game data (D-213): „Załóż” deals none (D-144) and only a strike breaks a weapon (D-145). What
+ * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
+ * or a map that lets it act — is not compared.
  */
 function characterAction(value: unknown): CombatCharacterAction {
   const read = fields(value, [
@@ -903,14 +945,18 @@ function characterAction(value: unknown): CombatCharacterAction {
   ]);
   const acted = action(read.action);
   if (!isTurnAction(acted)) refuse();
+  const damage = finite(read.damage, 0);
+  if (acted.kind === "equip" && damage !== 0) refuse();
+  const broke = flag(read.broke);
+  if (broke && acted.kind !== "strike") refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
     refill: flag(read.refill),
-    damage: finite(read.damage, 0),
+    damage,
     creatureHealth: finite(read.creatureHealth, 0),
     characterHealth: finite(read.characterHealth, 0),
-    broke: flag(read.broke),
+    broke,
   };
 }
 
@@ -933,10 +979,35 @@ function exchange(value: unknown): CombatExchange {
 }
 
 /**
+ * The turns of an encounter. A turn holds no action of the creature only where the character acted
+ * first and its own action ended the encounter, beating the creature or fleeing (D-140, D-146), so
+ * only as the last turn and with an action of the character: the turns agree with the record's own
+ * `first` and `outcome`, reading no game data (D-213).
+ */
+function exchanges(
+  value: unknown,
+  first: boolean,
+  outcome: CombatOutcome,
+): CombatExchange[] {
+  const turns = list(value).map(exchange);
+  const endedByCharacter =
+    first && (outcome === "creatureDefeated" || outcome === "characterFled");
+  turns.forEach((turn, index) => {
+    if (
+      turn.creatureAction === null &&
+      (!endedByCharacter ||
+        index !== turns.length - 1 ||
+        turn.characterAction === null)
+    )
+      refuse();
+  });
+  return turns;
+}
+
+/**
  * The result of an encounter of a map run: its gear, backpack, practice, energy and Otulina, read as
- * a map run's are, and its turns, in the order the encounter gave them. Who acted first, which turns
- * the creature lost and how the encounter ended are not compared with the skills, the map or the
- * order of turns the game gives today (D-213).
+ * a map run's are, and its turns. Who may act first, which turns the creature may lose and which
+ * outcomes the map allows are not compared with the skills, the actions' data or the map (D-213).
  */
 function combatResult(value: unknown): CombatResult {
   const read = fields(value, [
@@ -961,13 +1032,15 @@ function combatResult(value: unknown): CombatResult {
   agreeCountsWithPieces(left, leftPieces);
   const heldPieces = gearPieces(read.gearPieces);
   agreeGearWithPieces(held, heldPieces);
+  const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
+  const first = flag(read.characterFirst);
   return {
     practice: practice(read.practice),
     characterHealth: finite(read.characterHealth, 0),
     creatureHealth: finite(read.creatureHealth, 0),
-    outcome: oneOf(read.outcome, COMBAT_OUTCOMES),
-    characterFirst: flag(read.characterFirst),
-    exchanges: list(read.exchanges).map(exchange),
+    outcome,
+    characterFirst: first,
+    exchanges: exchanges(read.exchanges, first, outcome),
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: held,
     backpack: left,
@@ -1022,16 +1095,31 @@ function copy(value: unknown, records: Records): ProgramCopy {
 }
 
 /**
- * What completion put in the chest: none before a completion, and a trip list at one. Whether the
- * frozen bring plan held it (D-179, D-189) is not compared (D-213).
+ * What completion put in the chest: none before a completion, and at one the frozen bring plan's
+ * entries in its order, each at most the count it plans (D-179, D-189) — two fields of the same map
+ * run that agree, reading no game data (D-213). A manual run of a solved map brings its loot out too
+ * (D-189).
  */
-function deposited(value: unknown, completed: boolean): TripEntry[] | null {
+function deposited(
+  value: unknown,
+  bringPlan: readonly TripEntry[],
+  completed: boolean,
+): TripEntry[] | null {
   if (value === null) {
     if (completed) refuse();
     return null;
   }
   if (!completed) refuse();
-  return tripList(value);
+  const put = tripList(value);
+  let from = 0;
+  for (const entry of put) {
+    const at = bringPlan.findIndex(
+      (planned, index) => index >= from && planned.item === entry.item,
+    );
+    if (at < 0 || entry.count > bringPlan[at].count) refuse();
+    from = at + 1;
+  }
+  return put;
 }
 
 /**
@@ -1194,7 +1282,7 @@ function plainMapRun(
   const heldPieces = gearPieces(carried.gearPieces);
   agreeGearWithPieces(held, heldPieces);
   const character: RunCharacter = {
-    skills: characterSkills(carried.skills),
+    skills: characterSkills(carried.skills, records.trees),
     id,
     at: onMap(carried.at),
     traits: traits(carried.traits),
@@ -1230,7 +1318,14 @@ function plainMapRun(
       read.completion === null ? null : completion(read.completion, minute),
   };
   const current =
-    read.current === null ? null : currentActivity(read.current, minute, onMap);
+    read.current === null
+      ? null
+      : currentActivity(read.current, {
+          minute,
+          onMap,
+          at: character.at,
+          completedAt: ended.completion?.minute ?? null,
+        });
   const activeCombat =
     read.activeCombat === null
       ? null
@@ -1330,7 +1425,7 @@ function mapRun(value: unknown, records: Records): GameMapRun {
     ...record(read, run),
     copy: copy(read.copy, records),
     bringPlan,
-    deposited: deposited(read.deposited, run.completion !== null),
+    deposited: deposited(read.deposited, bringPlan, run.completion !== null),
     solvedMapRun,
     characterCompletedMap,
     pausedForTutorial: flag(read.pausedForTutorial),
@@ -1362,9 +1457,9 @@ function characterKey(
 
 /**
  * The earning loop of `characterId`: its program by the program check, and a `MapRun` of that
- * character that goes on, as the loop's map run does (D-241). Its completed map runs stay below the number of
- * the map run going on, and its streak and its record below those. The map it runs on is not
- * compared with the maps its character completed (D-490, D-213).
+ * character that goes on, as the loop's map run does (D-241), and stands on a map it has completed
+ * (D-490), since no earning loop's map run adds to those. Its completed map runs stay below the
+ * number of the map run going on, and its streak and its record below those.
  */
 function earningLoop(
   value: unknown,
@@ -1381,7 +1476,12 @@ function earningLoop(
     "practice",
   ]);
   const run = plainMapRun(fields(read.run, MAP_RUN_KEYS), records);
-  if (run.character.id !== characterId || mapRunEnded(run)) refuse();
+  if (
+    run.character.id !== characterId ||
+    mapRunEnded(run) ||
+    !records.characters.get(characterId)!.completedMaps.includes(run.mapId)
+  )
+    refuse();
   const runNumber = identity(read.runNumber);
   const completed = count(read.completed);
   if (completed >= runNumber) refuse();
@@ -1447,8 +1547,8 @@ function loopStop(value: unknown, currentGeneration: number): LoopStop | null {
 }
 
 /**
- * A line of the report, of a character of the team. How many minutes a line of the catch-up holds is
- * not compared with how the catch-up writes its lines (D-213).
+ * A line of the report: of a character of the team, a line that is open or stopped in a catch-up
+ * holding a minute at least, as only a stop in the open game goes without one.
  */
 function reportLine(value: unknown, records: Records): AwayReportLine {
   const read = fields(value, [
@@ -1461,12 +1561,15 @@ function reportLine(value: unknown, records: Records): AwayReportLine {
   const characterId = identity(read.characterId);
   const character = records.characters.get(characterId);
   if (character === undefined) refuse();
+  const minutes = count(read.minutes);
+  const stop = loopStop(read.stop, character.generation);
+  if (minutes === 0 && (stop === null || stop.away)) refuse();
   return {
     characterId,
-    minutes: count(read.minutes),
+    minutes,
     chest: chestChange(read.chest),
     resurrectionUsed: flag(read.resurrectionUsed),
-    stop: loopStop(read.stop, character.generation),
+    stop,
   };
 }
 
@@ -1559,7 +1662,7 @@ function game(value: unknown): GameState {
   const nextProgramId = identity(read.nextProgramId);
   const programs = programList(read.programs, nextProgramId);
   const nextCharacterId = identity(read.nextCharacterId);
-  const theTeam = team(read.team, nextCharacterId);
+  const theTeam = team(read.team, nextCharacterId, known.trees);
   const solvedMaps = uniqueOf(read.solvedMaps, MAPS);
   // A character completes a map in a map run of this game, which solves it for the game too.
   if (
@@ -1575,6 +1678,7 @@ function game(value: unknown): GameState {
     characters: new Map(
       theTeam.characters.map((character) => [character.id, character]),
     ),
+    trees: known.trees,
   };
   const run = read.run === null ? null : mapRun(read.run, records);
 
