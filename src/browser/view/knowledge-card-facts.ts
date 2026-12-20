@@ -95,13 +95,13 @@ export function campfireFacts(): CardFacts {
 
 /**
  * The facts of a creature: „Skąd”, the open maps it attacks on, joined by commas, and „Łup”, what a beaten
- * attack leaves, each piece with its count. The open maps are the ones `solvedMaps` opens (all of them
- * when it is not given), so no character's skill enters. The closing sentence stands where the loot counts
+ * attack leaves, each piece with its count. The open maps are the ones `solvedMaps` opens, so no
+ * character's skill enters. The closing sentence stands where the loot counts
  * are shown. Pure.
  */
 export function creatureFacts(
   id: CreatureId,
-  solvedMaps?: readonly MapId[],
+  solvedMaps: readonly MapId[],
 ): CardFacts {
   const open = sendMaps(solvedMaps).filter((mapId) =>
     (MAPS[mapId].attackers ?? []).some((attacker) => attacker.id === id),

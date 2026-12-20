@@ -9,6 +9,7 @@ import { ACTIONS, type ActionId } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import type { MapId } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import {
   actionFacts,
@@ -29,6 +30,8 @@ export type CardThing =
 
 export type KnowledgeCardProps = {
   thing: CardThing;
+  /** The maps the player has solved: a creature's „Skąd” names the maps they open and no others (D-416). */
+  solvedMaps: readonly MapId[];
   /** Whether the thing is new since the player's last visit to the screen: its plaque stands beside its name. */
   isNew?: boolean;
 };
@@ -41,7 +44,10 @@ type CardValues = {
   facts: CardFacts;
 };
 
-function cardValues(thing: CardThing): CardValues {
+function cardValues(
+  thing: CardThing,
+  solvedMaps: readonly MapId[],
+): CardValues {
   switch (thing.kind) {
     case "action": {
       const def = ACTIONS[thing.id];
@@ -74,15 +80,19 @@ function cardValues(thing: CardThing): CardValues {
         icon: row.icon,
         name: capitalized(row.name),
         description: row.description,
-        facts: creatureFacts(thing.id),
+        facts: creatureFacts(thing.id, solvedMaps),
       };
     }
   }
 }
 
 /** The card of one thing of Wiedza: the shared content with its facts and, where the kind gives one, the closing sentence. */
-export function KnowledgeCard({ thing, isNew = false }: KnowledgeCardProps) {
-  const values = cardValues(thing);
+export function KnowledgeCard({
+  thing,
+  solvedMaps,
+  isNew = false,
+}: KnowledgeCardProps) {
+  const values = cardValues(thing, solvedMaps);
   return (
     <ThingDetails
       icon={values.icon}

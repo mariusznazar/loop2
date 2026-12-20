@@ -6,24 +6,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import {
   actionFacts,
   campfireFacts,
   creatureFacts,
   itemFacts,
 } from "../../dist/browser/view/knowledge-card-facts.js";
-import { BASE_NUMBERS_SENTENCE } from "../../dist/browser/view/knowledge-facts.js";
+import {
+  BASE_NUMBERS_SENTENCE,
+  itemBaseValues,
+  itemOrigins,
+} from "../../dist/browser/view/knowledge-facts.js";
 
 /** `text` with each „_” a no-break space, the one that joins a number to its unit or noun. */
 const joined = (text) => text.replaceAll("_", "\u00a0");
-
-/** The names of the maps of the data whose attackers hold the creature, in the data's order. */
-const mapsAttacking = (creature) =>
-  Object.values(MAPS)
-    .filter((map) => (map.attackers ?? []).some((a) => a.id === creature))
-    .map((map) => map.name)
-    .join(", ");
 
 // Catches an action whose card shows its minutes in another form than the data give, a combat action that
 // shows its minutes, and a movement that shows a time it does not take.
@@ -145,12 +142,32 @@ test("the campfire shows its origin and its base values, with no closing sentenc
   });
 });
 
+// Catches a pair built from a line of the screen Wiedza that is dropped, split twice, or added where the screen
+// writes none. The lines are those the screen Wiedza writes for each item, and no item is left out; the only
+// change is the no-break space that joins a number to its noun.
+test("for each item the pairs are the lines the screen Wiedza writes, split at the first colon, none lost and none added", () => {
+  // decision: D-487 "The line of where a thing comes from names the actions, items and creatures the data give"
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416)"
+  for (const id of Object.keys(ITEMS)) {
+    const lines = [...itemOrigins(id), itemBaseValues(id)].filter(
+      (line) => line !== null,
+    );
+    assert.deepEqual(
+      itemFacts(id).facts.map(({ name, value }) =>
+        `${name}: ${value}`.replaceAll("\u00a0", " "),
+      ),
+      lines.map((line) => line.replaceAll("\u00a0", " ")),
+      `the facts of ${id}`,
+    );
+  }
+});
+
 // Catches a creature whose card names the open maps wrongly, or whose loot leaves out its counts.
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature shows the open maps it attacks on as Skąd and its loot as Łup, with the closing sentence", () => {
-  assert.deepEqual(creatureFacts("wolf"), {
+  assert.deepEqual(creatureFacts("wolf", ["forestEdge", "forest"]), {
     facts: [
-      { name: "Skąd", value: mapsAttacking("wolf") },
+      { name: "Skąd", value: "Las — głębiej" },
       { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
     ],
     closingSentence: true,
@@ -160,8 +177,15 @@ test("a creature shows the open maps it attacks on as Skąd and its loot as Łup
 // Catches a creature with no loot that shows a Łup line, or a closing sentence over numbers it does not have.
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature with no loot shows no Łup and no closing sentence", () => {
-  assert.deepEqual(creatureFacts("fox"), {
-    facts: [{ name: "Skąd", value: mapsAttacking("fox") }],
+  assert.deepEqual(
+    creatureFacts("fox", ["forestEdge", "forest", "forestDeep", "forestPack"]),
+    {
+      facts: [{ name: "Skąd", value: "Las — jar" }],
+      closingSentence: false,
+    },
+  );
+  assert.deepEqual(creatureFacts("fox", []), {
+    facts: [],
     closingSentence: false,
   });
 });
@@ -190,7 +214,7 @@ test("the closing sentence is the one of the card's numbers", () => {
 test("no fact of any action or creature breaks a number from its unit with an ordinary space", () => {
   const values = [
     ...Object.keys(ACTIONS).flatMap((kind) => actionFacts(kind).facts),
-    ...Object.keys(CREATURES).flatMap((id) => creatureFacts(id).facts),
+    ...Object.keys(CREATURES).flatMap((id) => creatureFacts(id, []).facts),
   ].map((fact) => fact.value);
   for (const value of values) assert.doesNotMatch(value, /\d /u, value);
 });

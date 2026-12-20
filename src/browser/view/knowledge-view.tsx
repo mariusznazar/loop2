@@ -32,7 +32,7 @@ import { KnownTrees } from "./knowledge-trees.js";
 
 /** What the page gives the view; every call of `update` gives it whole. */
 export type KnowledgeViewProps = {
-  /** The game state the view draws; only its Understanding is read. */
+  /** The game state the view draws; its Understanding and its solved maps are read. */
   state: GameState;
 };
 
@@ -108,7 +108,10 @@ function KnowledgeScreenView({
           fresh={freshTrees}
         />
       ) : (
-        <KnowledgeKindTab tiles={current.things} />
+        <KnowledgeKindTab
+          tiles={current.things}
+          solvedMaps={props.state.solvedMaps}
+        />
       )}
     </div>
   );

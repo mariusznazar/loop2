@@ -1,24 +1,15 @@
 // The card of one thing of Wiedza (D-416, D-534, D-535): the icon, the name, the description, the facts and the
 // closing sentence from the game's data, and the plaque „nowe” where the thing is new. Every expected value is
-// written out here from the data the case names, not computed by the code under test, except the open maps of a
-// creature, which come from the maps' data the same way knowledge-card-facts.test.mjs reads them. The card is drawn
+// written out here from the data the case names, not computed by the code under test. The card is drawn
 // on jsdom through tests/view/page-document.mjs (D-264); its look and its place in a real browser are checked there.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { KnowledgeCard } from "../../dist/browser/view/knowledge-card.js";
 
 /** `text` with each „_” a no-break space, the one that joins a number to its unit or noun. */
 const joined = (text) => text.replaceAll("_", "\u00a0");
-
-/** The names of the maps of the data whose attackers hold the creature, in the data's order. */
-const mapsAttacking = (creature) =>
-  Object.values(MAPS)
-    .filter((map) => (map.attackers ?? []).some((a) => a.id === creature))
-    .map((map) => map.name)
-    .join(", ");
 
 async function drawCard(document, props) {
   const host = document.createElement("div");
@@ -190,6 +181,7 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
   await withPage(async ({ document }) => {
     const { host, root } = await drawCard(document, {
       thing: { kind: "creature", id: "wolf" },
+      solvedMaps: ["forestEdge", "forest"],
       isNew: true,
     });
     assert.deepEqual(readCard(host), {
@@ -200,7 +192,7 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
       count: [],
       piece: [],
       facts: [
-        { name: "Skąd", value: mapsAttacking("wolf") },
+        { name: "Skąd", value: "Las — głębiej" },
         { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
       ],
       closing: ["Liczby bazowe, bez wprawy i umiejętności."],
@@ -209,13 +201,15 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
   });
 });
 
-// Catches a creature with no loot that shows a Łup line, a closing sentence, or a plaque while it is not new.
+// Catches a creature with no loot that shows a Łup line, a closing sentence, or a plaque while it is not new, and a
+// creature that shows a map the player has not opened.
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says."
-test("the card of a creature with no loot shows no Łup, no closing sentence and no plaque while it is not new", async () => {
+test("the card of a creature with no loot and no open map shows no Skąd, no Łup, no closing sentence and no plaque while it is not new", async () => {
   await withPage(async ({ document }) => {
     const { host, root } = await drawCard(document, {
       thing: { kind: "creature", id: "fox" },
+      solvedMaps: [],
       isNew: false,
     });
     assert.deepEqual(readCard(host), {
@@ -225,7 +219,7 @@ test("the card of a creature with no loot shows no Łup, no closing sentence and
       plaque: [],
       count: [],
       piece: [],
-      facts: [{ name: "Skąd", value: mapsAttacking("fox") }],
+      facts: [],
       closing: [],
     });
     await inAct(() => root.unmount());

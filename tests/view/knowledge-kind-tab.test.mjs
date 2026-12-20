@@ -51,7 +51,7 @@ async function mount({ window, root }, tiles, width = COMPUTER) {
   setWidth(window, width);
   let tab = null;
   await inAct(() => {
-    tab = createKnowledgeKindTab({ tiles });
+    tab = createKnowledgeKindTab({ tiles, solvedMaps: [] });
     root.append(tab.element);
   });
   return tab;

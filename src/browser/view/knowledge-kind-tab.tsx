@@ -28,6 +28,7 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
+import type { MapId } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { ReactButton } from "./controls/react-button.js";
 import { KnowledgeCard, type CardThing } from "./knowledge-card.js";
@@ -37,6 +38,8 @@ import { OverScreen, phoneLayout } from "./over-screen.js";
 export type KnowledgeKindTabProps = {
   /** The things of the kind, in the order they stand. */
   tiles: readonly KnownTile[];
+  /** The maps the player has solved, for the card of a creature (D-416). */
+  solvedMaps: readonly MapId[];
 };
 
 export type KnowledgeKindTab = {
@@ -85,14 +88,22 @@ function usePhoneLayout(): boolean {
 }
 
 /** The card of the tile with the key given, or nothing for a key that is no tile of the tab. */
-function CardOf({ tile }: { tile: KnownTile | undefined }) {
+function CardOf({
+  tile,
+  solvedMaps,
+}: {
+  tile: KnownTile | undefined;
+  solvedMaps: readonly MapId[];
+}) {
   const thing = tile === undefined ? null : cardThing(tile.key);
   if (tile === undefined || thing === null) return null;
-  return <KnowledgeCard thing={thing} isNew={tile.isNew} />;
+  return (
+    <KnowledgeCard thing={thing} solvedMaps={solvedMaps} isNew={tile.isNew} />
+  );
 }
 
 /** The tab of a kind: the grid of the tiles and the card of the tile picked, beside it or in a sheet. */
-export function KnowledgeKindTab({ tiles }: KnowledgeKindTabProps) {
+export function KnowledgeKindTab({ tiles, solvedMaps }: KnowledgeKindTabProps) {
   const phone = usePhoneLayout();
   const kind = tabKind(tiles);
   const [seenKind, setSeenKind] = useState(kind);
@@ -139,7 +150,7 @@ export function KnowledgeKindTab({ tiles }: KnowledgeKindTabProps) {
       </ul>
       {phone ? null : (
         <div className="card knowledge-card-beside">
-          <CardOf tile={picked} />
+          <CardOf tile={picked} solvedMaps={solvedMaps} />
         </div>
       )}
       {sheetTile === undefined ? null : (
@@ -152,7 +163,7 @@ export function KnowledgeKindTab({ tiles }: KnowledgeKindTabProps) {
           sheetOnPhone
           closeButton
         >
-          <CardOf tile={sheetTile} />
+          <CardOf tile={sheetTile} solvedMaps={solvedMaps} />
         </OverScreen>
       )}
     </div>
@@ -169,7 +180,9 @@ export function createKnowledgeKindTab(
   let disposed = false;
   function draw(props: KnowledgeKindTabProps): void {
     flushSync(() => {
-      root.render(<KnowledgeKindTab tiles={props.tiles} />);
+      root.render(
+        <KnowledgeKindTab tiles={props.tiles} solvedMaps={props.solvedMaps} />,
+      );
     });
   }
   draw(options);

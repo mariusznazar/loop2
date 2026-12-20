@@ -6,10 +6,7 @@
 // boundary `createKnowledgeScreen`, which the last cases of this file call.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
-import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { newGame } from "../../dist/browser/sim/game.js";
 import { createKnowledgeView } from "../../dist/browser/view/knowledge-view.js";
 import { createKnowledgeScreen } from "../../dist/browser/view/knowledge-screen.js";
@@ -56,11 +53,13 @@ const noCounts = {
   creatures: 0,
 };
 
-// Data ids are read from the data files themselves, not from the code under test.
-const [ACTION] = Object.keys(ACTIONS);
-const [ITEM_A, ITEM_B] = Object.keys(ITEMS);
-const [CREATURE] = Object.keys(CREATURES);
-const [TREE] = Object.keys(SKILLS);
+// Ids of the game's data, each named, so that no case depends on the place a thing has in its list.
+const ACTION = "explore";
+const ITEM_A = "stick";
+const ITEM_B = "berry";
+const CREATURE = "wolf";
+const TREE = "exploration";
+const SECOND_TREE = "smallItemGathering";
 
 test("the screen has the title Wiedza in its heading and under it the one sentence of what it holds", async () => {
   // decision: D-416 "The screen Wiedza shows the actions, items and creatures in the Understanding and the skill trees to read, with no level of a character and no buying, under the title „Wiedza” with one sentence of what the screen holds and the tabs „Czynności”, „Przedmioty”, „Stworzenia” and „Umiejętności” (D-276), a tab with nothing to show standing nowhere and no sentence standing for an empty screen."
@@ -200,13 +199,11 @@ test("a tree gained since the last visit carries the plaque „nowe” beside it
   // decision: D-534 "A skill tree that the Understanding gained since the player's last visit to the screen (D-531) carries the plaque „nowe” beside its name in its row, the same plaque as on the tile of a thing (D-535), and puts the dot of its tab (D-416) beside the name of the tab „Umiejętności”."
   // Catches a row of a new tree with no plaque, a plaque on the row of a tree the player knew at the last
   // visit, and a plaque on every row.
-  const [SECOND_TREE] = Object.keys(SKILLS).slice(1);
   await withPage(async (page) => {
-    await mount(
-      page,
-      stateKnowing({ trees: [TREE, SECOND_TREE] }),
-      { ...noCounts, trees: 1 },
-    );
+    await mount(page, stateKnowing({ trees: [TREE, SECOND_TREE] }), {
+      ...noCounts,
+      trees: 1,
+    });
     const plaques = [...page.root.querySelectorAll(".knowledge-tree-row")].map(
       (row) => row.querySelector(".plaque-new")?.textContent ?? null,
     );
@@ -228,13 +225,51 @@ test("the boundary of the screen draws the frame with the counts it is given", a
       page.root.append(screen.element);
     });
     assert.notEqual(page.root.querySelector(".knowledge-view .tab-bar"), null);
-    assert.equal(page.root.querySelector(".knowledge-areas"), null, "no old area");
+    assert.equal(
+      page.root.querySelector(".knowledge-areas"),
+      null,
+      "no old area",
+    );
     assert.deepEqual(newNames(page.root), [ITEMS[ITEM_B].name]);
     await inAct(() => {
       screen.update({ state: stateKnowing({ items: [ITEM_A, ITEM_B] }) });
     });
     assert.deepEqual(newNames(page.root), [ITEMS[ITEM_B].name]);
     await inAct(() => screen.dispose());
+  });
+});
+
+// Catches the card of a creature that names every map of the data instead of the maps the player has opened:
+// the wolf attacks on many maps, and each opens only after another is solved.
+test("the card of a creature names the open maps its attackers stand on, as the solved maps of the state open them", async () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
+  const skąd = (root) =>
+    [...root.querySelectorAll(".item-details-facts dt")]
+      .filter((dt) => dt.textContent === "Skąd")
+      .map((dt) => dt.nextElementSibling.textContent);
+  await withPage(async (page) => {
+    // The computer layout, where the card stands beside the grid.
+    Object.defineProperty(page.window, "innerWidth", {
+      value: 1400,
+      configurable: true,
+    });
+    await mount(
+      page,
+      {
+        ...stateKnowing({ creatures: [CREATURE] }),
+        solvedMaps: ["forestEdge", "forest"],
+      },
+      noCounts,
+    );
+    assert.deepEqual(skąd(page.root), ["Las — głębiej"]);
+  });
+  await withPage(async (page) => {
+    Object.defineProperty(page.window, "innerWidth", {
+      value: 1400,
+      configurable: true,
+    });
+    await mount(page, stateKnowing({ creatures: [CREATURE] }), noCounts);
+    assert.deepEqual(skąd(page.root), []);
   });
 });
 
