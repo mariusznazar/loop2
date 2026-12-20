@@ -60,13 +60,14 @@ const paths = {
   browserFailure: "/api/browser-failure",
 };
 
-// The body limit of the six small routes and of the save route, and the most
+// The body limit of the nine small routes and of the save route, and the most
 // the server stores of one player's game, all in bytes (D-104).
 export const accountBodyLimit = 16 * 1024;
 const savedGameLimit = 64 * 1024;
 
-// The outcome of one confirmation message, as both confirmation routes report it.
-type ConfirmationMessage = "sent" | "limited" | "failed";
+// The outcome of one link message, as the confirmation routes report it and the
+// password reset's sending reads it.
+type LinkMessageOutcome = "sent" | "limited" | "failed";
 
 export function refuse(
   response: Response,
@@ -101,6 +102,29 @@ export function unauthenticated(response: Response): void {
 
 export function invalidRequest(response: Response): void {
   refuse(response, 400, "invalid-request", "Nieprawidłowe żądanie.");
+}
+
+// The routes that take an empty object, so no field may name an account, an
+// address or a session. It stands before the session check, as each such
+// route has always answered.
+const emptyBodyOnly: RequestHandler = (request, response, next) => {
+  if (Object.keys(request.body as object).length > 0) {
+    invalidRequest(response);
+    return;
+  }
+  next();
+};
+
+// The account of the stored session, or the answer that there is none, which
+// is given here, so a caller that gets null has nothing left to answer.
+function signedInAccount(
+  runtime: AccountRuntime,
+  request: Request,
+  response: Response,
+): Account | null {
+  const account = sessionAccount(runtime, request);
+  if (!account) unauthenticated(response);
+  return account;
 }
 
 // The account lacks the previous-save privilege (D-400). The answer is the same
@@ -161,7 +185,9 @@ function accountBody(account: Account) {
   };
 }
 
-const registrationProblems = {
+// The sentences of the problems of an address and a password, which the
+// registration and the password reset both answer with.
+const registrationAndResetProblems = {
   "invalid-email": "Podaj adres e-mail w postaci nazwa@domena.",
   "invalid-password": "Hasło musi mieć od 12 do 128 znaków.",
   "password-mismatch": "Powtórzone hasło różni się od hasła.",
@@ -339,7 +365,7 @@ async function sendLinkMessage(
   policy: AccountPolicy,
   account: Account,
   kind: keyof typeof linkKinds,
-): Promise<ConfirmationMessage | "blocked"> {
+): Promise<LinkMessageOutcome | "blocked"> {
   const { purpose, lifetimeMs, fragment, compose }: LinkKind = linkKinds[kind];
   const place = "account-routes.sendLinkMessage";
   const fields = { accountId: account.id, linkPurpose: purpose };
@@ -476,22 +502,16 @@ export function accountRoutes(
   });
 
   router.get(paths.account, (request, response) => {
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     response.json(accountBody(account));
   });
 
   // The stored text is the game's text as the server keeps it, embedded as it
   // is: the server reads nothing inside it (D-07).
   router.get(paths.savedGame, (request, response) => {
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     const saved = runtime.database.readSavedGame(account.id);
     response
       .type("json")
@@ -512,11 +532,8 @@ export function accountRoutes(
       invalidRequest(response);
       return;
     }
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     // Serializing the parsed game, not the request's text, fixes what is stored
     // and measured: re-serializing can lengthen numbers (1e21 becomes 1e+21).
     let game: string;
@@ -567,11 +584,8 @@ export function accountRoutes(
   // privilege (D-401). The privilege is read at this request, after the session.
   // The stored text is embedded as it is, as GET /api/saved-game does (D-07).
   router.get(paths.previousSavedGame, (request, response) => {
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     if (!account.previousSaveAllowed) {
       previousSaveForbidden(response);
       return;
@@ -590,16 +604,9 @@ export function accountRoutes(
   // session names the account; the one write checks the block and the privilege
   // before it moves anything. Nothing to move answers 204 as a move does, and
   // only a move writes its business event.
-  router.post(paths.savedGameReset, (request, response) => {
-    if (Object.keys(request.body as object).length > 0) {
-      invalidRequest(response);
-      return;
-    }
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+  router.post(paths.savedGameReset, emptyBodyOnly, (request, response) => {
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     const outcome = runtime.database.resetSavedGame(account.id);
     switch (outcome.outcome) {
       case "moved":
@@ -639,39 +646,36 @@ export function accountRoutes(
 
   // A session asks for a message only to its own account's address; the body
   // is an empty object, so no field may name an address or an account.
-  router.post(paths.confirmationMessage, async (request, response) => {
-    if (Object.keys(request.body as object).length > 0) {
-      invalidRequest(response);
-      return;
-    }
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
-    if (account.emailConfirmed) {
-      refuse(
-        response,
-        409,
-        "email-already-confirmed",
-        "Adres e-mail jest już potwierdzony.",
+  router.post(
+    paths.confirmationMessage,
+    emptyBodyOnly,
+    async (request, response) => {
+      const account = signedInAccount(runtime, request, response);
+      if (!account) return;
+      if (account.emailConfirmed) {
+        refuse(
+          response,
+          409,
+          "email-already-confirmed",
+          "Adres e-mail jest już potwierdzony.",
+        );
+        return;
+      }
+      const outcome = await sendLinkMessage(
+        runtime,
+        policy,
+        account,
+        "confirmation",
       );
-      return;
-    }
-    const outcome = await sendLinkMessage(
-      runtime,
-      policy,
-      account,
-      "confirmation",
-    );
-    // A block committed after the session was read: answered as every request
-    // of a blocked account's deleted session is (D-137).
-    if (outcome === "blocked") {
-      unauthenticated(response);
-      return;
-    }
-    response.json({ confirmationMessage: outcome });
-  });
+      // A block committed after the session was read: answered as every request
+      // of a blocked account's deleted session is (D-137).
+      if (outcome === "blocked") {
+        unauthenticated(response);
+        return;
+      }
+      response.json({ confirmationMessage: outcome });
+    },
+  );
 
   // No session is needed, and the address names only the account whose own
   // confirmed address a link may go to (D-109). The handler reads the request's
@@ -689,7 +693,7 @@ export function accountRoutes(
         response,
         400,
         "invalid-email",
-        registrationProblems["invalid-email"],
+        registrationAndResetProblems["invalid-email"],
       );
       return;
     }
@@ -724,7 +728,7 @@ export function accountRoutes(
         response,
         400,
         checked.problem,
-        registrationProblems[checked.problem],
+        registrationAndResetProblems[checked.problem],
       );
       return;
     }
@@ -757,17 +761,9 @@ export function accountRoutes(
     response.status(204).end();
   });
 
-  router.post(paths.logout, (request, response) => {
-    // Logout takes an empty object: no field may name an account or session.
-    if (Object.keys(request.body as object).length > 0) {
-      refuse(response, 400, "invalid-request", "Nieprawidłowe żądanie.");
-      return;
-    }
-    const account = sessionAccount(runtime, request);
-    if (!account) {
-      unauthenticated(response);
-      return;
-    }
+  router.post(paths.logout, emptyBodyOnly, (request, response) => {
+    const account = signedInAccount(runtime, request, response);
+    if (!account) return;
     const accountId = account.id;
     request.session.destroy((error: unknown) => {
       if (error) {
@@ -802,7 +798,7 @@ export function accountRoutes(
         response,
         400,
         checked.problem,
-        registrationProblems[checked.problem],
+        registrationAndResetProblems[checked.problem],
       );
       return;
     }
