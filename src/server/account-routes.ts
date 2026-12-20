@@ -185,16 +185,20 @@ export function stringFields<Name extends string>(
 }
 
 // The body holds exactly `version`, `basedOn` and `game`, each of the kind the
-// save route accepts; nothing is coerced and no field can name an account.
+// save route accepts, and may hold `afterRefusedLoad` as a boolean beside them
+// (D-204); nothing is coerced and no field can name an account.
 function saveFields(body: unknown): {
   version: number;
   basedOn: number;
   game: object;
+  afterRefusedLoad: boolean;
 } | null {
   const record = body as Record<string, unknown>;
-  const { version, basedOn, game } = record;
+  const { version, basedOn, game, afterRefusedLoad } = record;
+  const marked = Object.hasOwn(record, "afterRefusedLoad");
   if (
-    Object.keys(record).length !== 3 ||
+    Object.keys(record).length !== (marked ? 4 : 3) ||
+    (marked && typeof afterRefusedLoad !== "boolean") ||
     typeof version !== "number" ||
     !Number.isSafeInteger(version) ||
     version < 1 ||
@@ -206,7 +210,12 @@ function saveFields(body: unknown): {
     Array.isArray(game)
   )
     return null;
-  return { version, basedOn, game };
+  return {
+    version,
+    basedOn,
+    game,
+    afterRefusedLoad: afterRefusedLoad === true,
+  };
 }
 
 // Replaces this browser's session and stores it before the caller answers.
@@ -526,6 +535,7 @@ export function accountRoutes(
       version: fields.version,
       basedOn: fields.basedOn,
       game,
+      afterRefusedLoad: fields.afterRefusedLoad,
     });
     switch (outcome.outcome) {
       case "saved":

@@ -4616,7 +4616,7 @@ test(
   { timeout: 20000 },
   async (t) => {
     // invariant: previous-save-slot
-    // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
+    // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210), an accepted save marked as the first after a refused load (D-206) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
     // decision: D-399 "The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them"
     // decision: D-400 "One flag covers pulling the programs of the previous save (D-401) and the reset (D-402), and the server reads it in the request: `GET /api/previous-saved-game` and `POST /api/saved-game-reset` answer JSON 403 with the code `previous-save-forbidden` to a signed-in account without it"
     // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed`"
@@ -4729,6 +4729,149 @@ test(
     assert.deepEqual(JSON.parse((await getPrevious(f, cookie)).body), {
       previous: { version: 2, game: { steps: [3] } },
     });
+  },
+);
+
+test(
+  "a save marked as the first after a refused load moves the stored save of the same version into the previous slot, while an unmarked save and one marked false move nothing",
+  { timeout: 20000 },
+  async (t) => {
+    // invariant: previous-save-slot
+    // decision: D-399 "An accepted save marked as the first after a refused load moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game."
+    // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`, and the server takes a body of the three fields alone or of the three and `afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and reads a missing `afterRefusedLoad` as `false`."
+    // Faults: a marked save of the same version moving nothing; an unmarked save
+    // or one marked false moving the stored save; a marked save the server
+    // refuses still moving it.
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-mark-move", f.first);
+    grantPrevious(f, "first@example.test");
+    assert.deepEqual(
+      JSON.parse(
+        (
+          await putSave(f, cookie, {
+            version: 1,
+            basedOn: 0,
+            game: { steps: [1] },
+          })
+        ).body,
+      ),
+      { revision: 1 },
+    );
+    assert.deepEqual(
+      JSON.parse(
+        (
+          await putSave(f, cookie, {
+            version: 1,
+            basedOn: 1,
+            game: { steps: [2] },
+          })
+        ).body,
+      ),
+      { revision: 2 },
+    );
+    assert.deepEqual(
+      JSON.parse(
+        (
+          await putSave(f, cookie, {
+            version: 1,
+            basedOn: 2,
+            game: { steps: [3] },
+            afterRefusedLoad: false,
+          })
+        ).body,
+      ),
+      { revision: 3 },
+    );
+    assert.deepEqual(
+      JSON.parse((await getPrevious(f, cookie)).body),
+      { previous: null },
+      "an unmarked save and one marked false fill no slot",
+    );
+
+    assertSaveRefusal(
+      await putSave(f, cookie, {
+        version: 1,
+        basedOn: 0,
+        game: { steps: [9] },
+        afterRefusedLoad: true,
+      }),
+      409,
+      "save-conflict",
+      "a marked save on a stale basis",
+    );
+    assert.deepEqual(
+      JSON.parse((await getPrevious(f, cookie)).body),
+      { previous: null },
+      "a refused marked save moves nothing",
+    );
+
+    assert.deepEqual(
+      JSON.parse(
+        (
+          await putSave(f, cookie, {
+            version: 1,
+            basedOn: 3,
+            game: { steps: [4] },
+            afterRefusedLoad: true,
+          })
+        ).body,
+      ),
+      { revision: 4 },
+    );
+    assert.deepEqual(JSON.parse((await getPrevious(f, cookie)).body), {
+      previous: { version: 1, game: { steps: [3] } },
+    });
+    assert.deepEqual(JSON.parse((await getSave(f, cookie)).body), {
+      save: { version: 1, revision: 4, game: { steps: [4] } },
+    });
+  },
+);
+
+test(
+  "a save whose mark is no boolean is a 400 invalid-request that stores and moves nothing, and the three fields alone are accepted",
+  { timeout: 20000 },
+  async (t) => {
+    // invariant: account-mutation-request-guards
+    // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`, and the server takes a body of the three fields alone or of the three and `afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and reads a missing `afterRefusedLoad` as `false`."
+    // decision: D-104 "Input is an object of expected fields with explicit type checks rather than coercion"
+    // Faults: a mark read as true from any value that is not the boolean; a
+    // refused mark that still writes the save or moves the previous one.
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-mark-refused", f.first);
+    grantPrevious(f, "first@example.test");
+    assert.equal(
+      (
+        await putSave(f, cookie, {
+          version: 1,
+          basedOn: 0,
+          game: { steps: [1] },
+        })
+      ).status,
+      200,
+      "precondition",
+    );
+    const before = savesOf(f, f.first.id);
+    const valid = { version: 1, basedOn: 1, game: { steps: [2] } };
+    for (const [label, mark] of [
+      ["the string true", "true"],
+      ["the string false", "false"],
+      ["the number one", 1],
+      ["null", null],
+      ["an object", {}],
+      ["an array", [true]],
+    ])
+      assertSaveRefusal(
+        await putSave(f, cookie, { ...valid, afterRefusedLoad: mark }),
+        400,
+        "invalid-request",
+        label,
+      );
+    assert.deepEqual(savesOf(f, f.first.id), before, "nothing stored or moved");
+    assert.deepEqual(
+      JSON.parse((await putSave(f, cookie, valid)).body),
+      { revision: 2 },
+      "control: the three fields alone are accepted",
+    );
   },
 );
 
