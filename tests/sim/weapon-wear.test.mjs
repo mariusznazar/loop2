@@ -99,15 +99,16 @@ function fight(
     1,
     program,
     { mapId: "forest", characterId: 1 },
-    undefined,
-    skills,
-    { ...NO_PIECES, ...pieces },
-    { ...EMPTY_GEAR, ...gear },
-    wear,
-    packed,
     {
-      ...NO_GEAR_PIECES,
-      mainHand: gear.mainHand === "club" ? held : null,
+      skills,
+      backpack: { ...NO_PIECES, ...pieces },
+      gear: { ...EMPTY_GEAR, ...gear },
+      wear,
+      backpackPieces: packed,
+      gearPieces: {
+        ...NO_GEAR_PIECES,
+        mainHand: gear.mainHand === "club" ? held : null,
+      },
     },
   );
   return resolveCombat(

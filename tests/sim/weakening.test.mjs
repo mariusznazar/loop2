@@ -36,7 +36,7 @@ const skillsWith = (skill, ranks) => ({ [skill]: { practice: 1000, ranks } });
  */
 function fighting(rules, skills = {}) {
   const program = programFromRules(...rules);
-  const { run } = newMapRun(MAPS.forest, 1, program, ids, undefined, skills);
+  const { run } = newMapRun(MAPS.forest, 1, program, ids, { skills });
   const backpack = { stick: 1, berry: 0, moss: 0, fiber: 0 };
   return {
     run: { ...run, character: { ...run.character, backpack } },

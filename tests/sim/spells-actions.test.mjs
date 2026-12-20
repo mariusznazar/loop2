@@ -98,13 +98,14 @@ function mage({
     3,
     program,
     { mapId: "forest", characterId },
-    undefined,
-    skills,
-    newBackpack(),
-    gear,
-    newWear(),
-    [],
-    gearPieces,
+    {
+      skills,
+      backpack: newBackpack(),
+      gear,
+      wear: newWear(),
+      backpackPieces: [],
+      gearPieces,
+    },
   );
   return {
     ...run,

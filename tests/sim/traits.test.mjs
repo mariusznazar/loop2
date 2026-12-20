@@ -164,7 +164,7 @@ test("the item of „Plecy” in the backpack raises nothing, and counts as the 
 test("newMapRun takes the traits it is given, and a new character's without them", () => {
   // decision: D-64 "Carrying capacity is 15 pieces"
   const given = newMapRun(forest, 1, NO_RULES, SENT, {
-    carryingCapacity: 3,
+    traits: { carryingCapacity: 3 },
   }).run;
   assert.deepEqual(given.character.traits, { carryingCapacity: 3 });
   const absent = newMapRun(forest, 1, NO_RULES, SENT).run;
