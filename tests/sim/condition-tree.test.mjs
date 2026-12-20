@@ -12,7 +12,7 @@ import {
 import {
   checkJoinedCondition,
   ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
   joinedConditionInRepertoire,

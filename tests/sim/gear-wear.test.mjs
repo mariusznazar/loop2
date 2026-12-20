@@ -25,7 +25,7 @@ import {
   actionRefusal,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
-import { ProgramCheckError } from "../../dist/browser/sim/programs.js";
+import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {

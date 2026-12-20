@@ -15,7 +15,7 @@ import {
   chooseCombatRule,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
-import { ProgramCheckError } from "../../dist/browser/sim/programs.js";
+import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { chillRuleGroupName } from "../../dist/browser/sim/understanding.js";
 import {

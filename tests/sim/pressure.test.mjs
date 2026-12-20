@@ -28,7 +28,7 @@ import {
   combatPiece,
   judgeProgram,
 } from "../../dist/browser/sim/program.js";
-import { checkProgram } from "../../dist/browser/sim/programs.js";
+import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {

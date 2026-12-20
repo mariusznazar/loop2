@@ -35,6 +35,7 @@ wytyczne kodowania.
 | `src/browser/sim/pieces.ts`            | copy        | —        |
 | `src/browser/sim/pick-reading.ts`      | copy        | —        |
 | `src/browser/sim/previous-programs.ts` | copy        | —        |
+| `src/browser/sim/program-check.ts`     | copy        | —        |
 | `src/browser/sim/program.ts`           | copy        | —        |
 | `src/browser/sim/programs.ts`          | copy        | —        |
 | `src/browser/sim/random.ts`            | copy        | —        |

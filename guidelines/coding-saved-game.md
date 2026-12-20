@@ -176,7 +176,7 @@ nowa.”), nie jako inna wersja.
 każdą wartość sprawdzają i zwracają nową: `fields` wymaga dokładnie podanych
 własnych kluczy, `list` listy bez luk, `oneOf` klucza listy zamkniętej danych,
 a `finite`, `integer` i `count` liczby o swoim zakresie. Program czyta sprawdzenie programów
-z `programs.ts`, `checkProgramBy`, z odczytem warunku `SAVED_CONDITIONS`: jak edytor,
+z `program-check.ts`, `checkProgramBy`, z odczytem warunku `SAVED_CONDITIONS`: jak edytor,
 lecz liczbę i miejsce warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
 tego pliku, a komunikat tej odmowy nie zamienia obiektu na tekst, bo obiekt
 z dokumentu może tego odmówić. Każda odmowa przerywa czytanie wyjątkiem
@@ -189,7 +189,7 @@ go nie ma, a wczytanie przyjmuje oba.
 ### Plan wyprawy i skrzynia
 
 Plan wyprawy programu (`tripPlan`, listy `take` i `bring`) czyta sprawdzenie
-programów z `programs.ts`, to samo, przez które gra przyjmuje plan od gracza:
+programów z `program-check.ts`, to samo, przez które gra przyjmuje plan od gracza:
 każda liczność jest bezpieczną liczbą całkowitą od 1 (D-181), więc gra nie
 trzyma liczności, której wczytanie by odmówiło. Zamrożony plan wynoszenia
 przebiegu (`bringPlan`) i to, co ukończenie włożyło do skrzyni (`deposited`),

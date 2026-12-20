@@ -30,7 +30,7 @@ import {
   checkProgramBy,
   ProgramCheckError,
   type ConditionReading,
-} from "./programs.js";
+} from "./program-check.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
 import { mapRunEnded } from "./run.js";
 import { MINUTE_KINDS } from "./run-record.js";

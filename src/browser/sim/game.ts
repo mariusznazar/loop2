@@ -20,8 +20,8 @@ import { CREATURES } from "./data/creatures.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
 import { MAPS, type MapDef } from "./data/maps.js";
+import { checkProgram } from "./program-check.js";
 import {
-  checkProgram,
   emptyProgram,
   FIRST_PROGRAM_NAME,
   programById,

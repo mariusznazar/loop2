@@ -2676,7 +2676,7 @@ test("the document of the current version holds „nosidło ze skóry” on „P
 
 // A condition of several is a list with one connective, each part a condition of the closed list or
 // another list. The number 100 is the depth the program check reads to, `CONDITION_DEPTH_BOUND` of
-// `src/browser/sim/programs.ts`, not a sentence of D-491, which says only that a condition too deep to
+// `src/browser/sim/program-check.ts`, not a sentence of D-491, which says only that a condition too deep to
 // read is refused; the top list counts as the first.
 // invariant: save-version
 test("a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads", () => {

@@ -19,10 +19,8 @@ import {
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
-import {
-  editProgram,
-  ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+import { editProgram } from "../../dist/browser/sim/programs.js";
+import { ProgramCheckError } from "../../dist/browser/sim/program-check.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {

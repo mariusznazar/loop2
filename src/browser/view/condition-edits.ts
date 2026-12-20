@@ -11,7 +11,8 @@
 import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { conditionNumber, fittedPlaces } from "../sim/program.js";
-import { CONDITION_DEPTH_BOUND, sameData } from "../sim/programs.js";
+import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
+import { sameData } from "../sim/programs.js";
 import type {
   Condition,
   ConditionList,

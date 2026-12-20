@@ -6,7 +6,7 @@ import {
   listWithoutHoles,
   ownData,
 } from "./document-checks.js";
-import { checkProgram, ProgramCheckError } from "./programs.js";
+import { checkProgram, ProgramCheckError } from "./program-check.js";
 import { SAVED_GAME_VERSION } from "./saved-game.js";
 import type { Program } from "./types.js";
 

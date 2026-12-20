@@ -49,7 +49,8 @@ import {
   waitingPractice,
 } from "../dist/browser/sim/loop.js";
 import { putOnPiece } from "../dist/browser/sim/gear.js";
-import { appendPrograms, checkProgram } from "../dist/browser/sim/programs.js";
+import { appendPrograms } from "../dist/browser/sim/programs.js";
+import { checkProgram } from "../dist/browser/sim/program-check.js";
 import { mapRunEnded } from "../dist/browser/sim/run.js";
 import {
   branchRank,

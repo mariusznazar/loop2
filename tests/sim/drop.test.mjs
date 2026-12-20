@@ -27,7 +27,7 @@ import {
 import {
   checkProgram,
   ProgramCheckError,
-} from "../../dist/browser/sim/programs.js";
+} from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
