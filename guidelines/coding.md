@@ -347,6 +347,26 @@ potrzebuje sprawdzenia, którego wspólne funkcje nie dają w całości — na p
 innego zestawu kluczy niż dokładnie podany — dopisz je do tego pliku z przypadkiem
 w `tests/sim/document-checks.test.mjs`.
 
+### A command of the operator on the server
+
+- **Decision:** D-112 · D-430 · D-436
+- **Invariant:** none
+- **Good:** Nowe polecenie operatora, które zmienia jedno konto bazy kont, czyta słowo działania i adres przez `readArguments`, otwiera bazę i wykonuje zmianę przez `changeAccountDatabase` i kończy się stałymi kodów wyjścia z `src/server/operator-command.ts`.
+- **Bad:** Nowe polecenie operatora ma własną kopię `stop()`, `existingFile`, liczb kodów wyjścia albo zdania o brakującym pliku bazy.
+
+Polecenie, które operator uruchamia na serwerze i które zmienia albo kopiuje
+bazę kont, bierze ze wspólnego modułu `src/server/operator-command.ts` to, co
+ten moduł daje: czytanie argumentów (`readArguments`), zatrzymanie z kodem
+wyjścia (`stop()` i stałe kodów), sprawdzenie pliku bazy (`existingFile`),
+a polecenie, które zmienia jedno konto, także otwarcie bazy z jedną zmianą
+(`changeAccountDatabase`) razem ze zdaniami o brakującym pliku, o pliku bez
+tabel i o bazie, której nie dało się otworzyć ani zmienić. Nie kopiuj tego kodu
+do pliku polecenia: gdy nowe polecenie potrzebuje odmiany, której moduł nie
+daje, dopisz ją do modułu, z przypadkiem w testach uruchamiających polecenia,
+tak aby wszystkie polecenia mówiły te same zdania i kończyły się tymi samymi
+kodami. Obsługę ostatniej szansy (D-253) polecenie instaluje, zanim wywoła
+cokolwiek z modułu.
+
 ### Reformatting commits
 
 - **Decision:** none
