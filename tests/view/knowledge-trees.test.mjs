@@ -78,7 +78,7 @@ const stepsOf = (branch) =>
 // the start, branches that stand before the click, a tree folded by a button with a sign „▸” or „▾” in
 // place of the collapser, a row that is not the row of its collapser, so it takes no `highlight` and
 // holds no touch target, and a row with a second stop of the keyboard.
-test("the right area lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches", async () => {
+test("the tab „Umiejętności” lists the known trees in the order of the data, each folded with its collapser at the start of its row and its number of branches", async () => {
   // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-500 "No fold of a tree, a rule group, a section or a list stands as a bare sign „▸” or „▾” or as the marker of a `details` element, while a pick or a select that opens its choices keeps its sign."
   // decision: D-500 "The whole row of a collapser takes `highlight` under the pointer and folds or unfolds as the collapser does on a click or a touch, while the keyboard stops at the collapser alone, which says by `aria-expanded` whether what it folds stands open"

@@ -367,7 +367,8 @@ function zonesOf(
 
 /**
  * The scroll the step makes when it stands at `element`, from what the page measures now; for a step of a later moment
- * none while a part of its element stands in the window and its frame has a place whole in the window.
+ * none while the better part of its element stands in the window and its frame has a place whole in the window
+ * (`laterScroll`).
  */
 function measuredStandingScroll(
   element: HTMLElement,

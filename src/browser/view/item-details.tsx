@@ -1,6 +1,6 @@
 /**
  * The content of an item's details (D-503, D-475, D-467, D-416, D-487), the shared part that the screen of
- * the chest and, later, the card of Wiedza take (`ThingDetails`): the icon in its square, the name with its
+ * the chest and the card of Wiedza take (`ThingDetails`): the icon in its square, the name with its
  * plaque „nowe” where the thing is new, the count of the item in the chest where the card gives one, the
  * description from the data, the numbers of a piece in the words of its kind, the pairs of the facts
  * (`itemFacts` of `knowledge-card-facts.ts`, the one the card of Wiedza takes too) and a closing sentence where it is given. It draws the content only; the window or the sheet
