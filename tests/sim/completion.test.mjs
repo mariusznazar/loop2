@@ -546,7 +546,10 @@ test("the first completion of a map returns one use of a used-up resurrection of
   );
   assert.equal(done.team.resurrectionUsesSpent, 3);
   assert.equal(done.team.resurrectionNextReturnAtMs, T0 + RENEWAL_MS);
-  const settled = settleCompletion(done, T0).state;
+  const result = settleCompletion(done, T0);
+  const settled = result.state;
+  // The settling reports nothing the view would show: the completion was reported when it came.
+  assert.deepEqual(result.events, []);
   assert.deepEqual(settled.run.completionSettlement, {
     kind: "resurrectionRenewed",
   });

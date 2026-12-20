@@ -150,7 +150,10 @@ test("a death with a use left uses one up: one more is out and the next back 4 h
   // decision: D-190 "The used uses return one at a time on one clock: a death that uses up a use of a full stock starts the clock"
   const state = died(team());
   const before = ala(state);
-  const settled = settleDeath(state, T0).state;
+  const result = settleDeath(state, T0);
+  const settled = result.state;
+  // The settling reports nothing the view would show: the death was reported when it came.
+  assert.deepEqual(result.events, []);
   assert.equal(settled.team.resurrectionUsesSpent, 1);
   assert.equal(settled.team.resurrectionNextReturnAtMs, T0 + RENEWAL_MS);
   assert.deepEqual(ala(settled).skills, before.skills);

@@ -211,3 +211,39 @@ test("the comparison of explorings flags one that ends unrevealed, one that reve
     "exploring on a revealed tile goes unseen",
   );
 });
+
+// Catches an exploring that lands on a tile already revealed and gives a practice or reveals a
+// neighbour all the same. The game's own picks never start it so, but a saved game state the load
+// admits can hold such an exploring under way (D-213).
+test("an exploring that lands on a revealed tile reveals nothing and gives no practice", () => {
+  // decision: D-25 "Exploring reveals the tile the character stands on, cannot be repeated on a revealed tile and brings no item"
+  // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
+  let state = withEdgeSolved(newKnowingGame());
+  state = game.createCharacter(state, "Ala").state;
+  state = game.setProgram(state, P_ONLY).state;
+  state = game.send(state, SENT, T).state;
+  const run = state.run;
+  const landing = {
+    ...state,
+    run: {
+      ...run,
+      tiles: run.tiles.map((tile) =>
+        tile.at.q === ENTRANCE.q && tile.at.r === ENTRANCE.r
+          ? { ...tile, revealed: true }
+          : tile,
+      ),
+      current: { ...run.current, endMinute: run.minute + 1 },
+    },
+  };
+  assert.ok(isExploring(landing.run.current), "precondition: exploring");
+  const result = game.advanceMinutes(landing, 1);
+  assert.deepEqual(
+    result.events.filter((event) => event.kind === "tileRevealed"),
+    [],
+  );
+  assert.deepEqual(
+    result.state.run.tiles.map((tile) => tile.revealed),
+    landing.run.tiles.map((tile) => tile.revealed),
+  );
+  assert.deepEqual(result.state.run.practice, landing.run.practice);
+});

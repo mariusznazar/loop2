@@ -178,6 +178,35 @@ test("with the club on the gear and none in the backpack, „Wyrzuć — tłuk�
   assert.equal(picked.action.kind, "wander");
 });
 
+// Catches a drop of a kind counted in pieces that takes a piece of another kind off the list of pieces:
+// such a kind has no piece on the list, so the list stays whole.
+test("„Wyrzuć — patyk” with a club kept piece by piece in the backpack takes one stick and leaves the club's piece", () => {
+  // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute and takes one piece of its item out of the backpack, never out of the gear."
+  const club = clubPiece(11, 18);
+  const after = stepped(
+    carrying(
+      runWith({ backpack: { stick: 2, club: 1 }, backpackPieces: [club] }),
+      { kind: "drop", item: "stick" },
+    ),
+  );
+  assert.equal(after.character.backpack.stick, 1);
+  assert.equal(after.character.backpack.club, 1);
+  assert.deepEqual(after.character.backpackPieces, [club]);
+});
+
+// Catches a drop that lands with no piece of its item left and takes one all the same, leaving a count
+// below zero. The game's own picks never start it so, but a saved game state the load admits can hold
+// such an action under way (D-213).
+test("a „Wyrzuć — patyk” that lands with no stick in the backpack takes nothing and leaves the backpack as it was", () => {
+  // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat, that takes 1 game minute and takes one piece of its item out of the backpack, never out of the gear."
+  const club = clubPiece(11, 18);
+  const run = runWith({ backpack: { club: 1 }, backpackPieces: [club] });
+  const after = stepped(carrying(run, { kind: "drop", item: "stick" }));
+  assert.equal(after.character.backpack.stick, 0);
+  assert.deepEqual(after.character.backpack, run.character.backpack);
+  assert.deepEqual(after.character.backpackPieces, [club]);
+});
+
 // Catches a drop that takes its piece from the gear in place of the backpack, or that empties the gear
 // slot when it takes the backpack's piece.
 test("with a club on the gear and one in the backpack, „Wyrzuć — tłuk” takes the backpack's and leaves the gear as it was", () => {
