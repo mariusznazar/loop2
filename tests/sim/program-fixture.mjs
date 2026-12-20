@@ -51,3 +51,56 @@ export function heldPrograms(state) {
   const programs = state.programs.map((entry) => entry.program);
   return state.run ? [...programs, state.run.copy.program] : programs;
 }
+
+/** A condition that holds when fewer than `value` sticks lie on the tile; with 0 it never holds. */
+export function fewerSticksThan(value) {
+  return { kind: "hereBelow", resource: "stick", value };
+}
+
+/** A deep copy of `program` with `change(copy)` applied. */
+export function editedProgram(program, change) {
+  const copy = structuredClone(program);
+  change(copy);
+  return copy;
+}
+
+/** An edit: a rule that always holds and wanders is added at the end. */
+export function addRule(program) {
+  programRules(program).push({
+    id: program.nextRuleId,
+    condition: { kind: "always" },
+    action: { kind: "wander" },
+  });
+  program.nextRuleId += 1;
+}
+
+/** An edit: the first rule is deleted. */
+export function deleteFirstRule(program) {
+  programRules(program).shift();
+}
+
+/** An edit: the first two rules change places. */
+export function swapFirstTwoRules(program) {
+  const rules = programRules(program);
+  [rules[0], rules[1]] = [rules[1], rules[0]];
+}
+
+/** An edit: the condition of the first rule becomes "fewer than 1 sticks here". */
+export function changeFirstRuleCondition(program) {
+  programRules(program)[0].condition = fewerSticksThan(1);
+}
+
+/** An edit: the action of the second rule becomes wandering. */
+export function changeSecondRuleAction(program) {
+  programRules(program)[1].action = { kind: "wander" };
+}
+
+/** An edit: the first group is renamed "Renamed". */
+export function renameFirstGroup(program) {
+  program.groups[0].name = "Renamed";
+}
+
+/** An edit: the condition of the first group becomes "fewer than 5 sticks here". */
+export function changeFirstGroupCondition(program) {
+  program.groups[0].condition = fewerSticksThan(5);
+}
