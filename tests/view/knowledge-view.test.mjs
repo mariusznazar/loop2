@@ -307,6 +307,47 @@ test("at each entering of a tab the first tile stands picked, though another was
   });
 });
 
+// Catches a tile that opens the card of another thing: for each kind of thing, through the real lists of the
+// view, every tile of the tab shows the card named as its own thing, so a list that gives every creature the
+// wolf, every action the same action, or the campfire the card of an item shows as a wrong name.
+test("each tile of an action, an item, the campfire and a creature opens the card of its own thing", async () => {
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop; a click on a tile frames it in `accent` and shows its card beside the grid in the computer layout, where the first tile stands picked at each entering of a tab"
+  const cases = [
+    ["Czynności", ["Eksploruj", "Wędruj"]],
+    ["Przedmioty", ["Ognisko", "Patyk", "Jagoda"]],
+    ["Stworzenia", ["Wilk", "Lis"]],
+  ];
+  await withPage(async (page) => {
+    Object.defineProperty(page.window, "innerWidth", {
+      value: 1400,
+      configurable: true,
+    });
+    await mount(
+      page,
+      stateKnowing({
+        actions: ["explore", "wander"],
+        items: ["campfire", "stick", "berry"],
+        creatures: ["wolf", "fox"],
+      }),
+      noCounts,
+    );
+    for (const [tab, names] of cases) {
+      await inAct(() => {
+        press(tabNamed(page.root, tab));
+      });
+      const tiles = tilesOf(page.root);
+      assert.equal(tiles.length, names.length, tab);
+      for (const [index, name] of names.entries()) {
+        await inAct(() => {
+          press(tiles[index]);
+        });
+        const card = page.root.querySelector(".item-details-name");
+        assert.equal(card.textContent, name, `${tab}, tile ${index + 1}`);
+      }
+    }
+  });
+});
+
 test("the open tree stays open through a change of tab and back", async () => {
   // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać; each entering of the screen starts with the trees folded."
   await withPage(async (page) => {
