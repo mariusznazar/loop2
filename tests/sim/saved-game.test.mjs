@@ -68,150 +68,23 @@ const withCatalogItems = (counts) => ({
   hideShield: 0,
 });
 
-// The saved documents of versions 1 and 2 of the shape stay below as they were, written out by
-// hand; the game refuses each as another version. The document of version 2 is that of version 1
-// with the mark `solvedMapRun` added to its map run; its map run is on forestDeep, which
-// `solvedMaps` lacks, so the mark is false. Its characters also hold `generation` and
-// `resurrectionReadyAtMs` and its map run `deathSettlement`, null on that map run, which goes on;
-// the document of version 1 keeps its characters and its map run without them.
+/** `backpack` with the count of „nosidło ze skóry” at none (D-479). */
+const withCarrierCount = (backpack) => ({ ...backpack, hideCarrier: 0 });
+// The document of the current version is written out below as it stands, `DOCUMENT` with a manual
+// map run and `HEADQUARTERS` with none, and each earlier version has a small document of its own
+// further down, which the load refuses as another version whatever its game holds.
 //
-// The document of version 3 is that of version 2 with the four keys of the earning loops added and
-// a third character for them (D-206, D-241, D-245, D-246 and D-248); the game refuses it as
-// another version since version 4.
-//
-// The document of version 4 is that of version 3 with the three fields of the record of a manual
-// map run added to its map run: the longest streak, the game minutes by what the character was
-// doing, and what the character entered with (D-206, D-135 and D-368); the game refuses it as
-// another version since version 5.
-//
-// The document of version 5 is that of version 4 with the practice taken out of the lines of the
-// report, which the game reads from the earning loops instead (D-206, D-246 and D-189); the game
-// refuses it as another version since version 6, which keeps its shape and was raised because a new
-// game opens on another map, Skraj lasu, so that a game state of version 5 describes a game whose
-// first map the game no longer starts on (D-206).
-//
-// The document of version 6 is that of version 5 with Skraj lasu among the solved maps, where Las
-// is, since Skraj lasu opens Las (D-149); the game refuses it as another version since version 7.
-//
-// The document of version 7 is that of version 6 with the one resurrection of the team: its moment of
-// readiness stands in the team and no longer in each character, and the map run holds
-// `completionSettlement`, null on that map run, which goes on (D-190, D-206); the game refuses it as
-// another version since version 8.
-//
-// The document of version 8 is that of version 7 with the team's resurrection held as the uses spent,
-// two of the data's three, and the real moment the next one returns: the keys `resurrectionUsesSpent`
-// and `resurrectionNextReturnAtMs` replace `resurrectionReadyAtMs` (D-190); the game refuses it as
-// another version since version 9.
-//
-// The document of version 9 is that of version 8 with the two counts of each earning loop,
-// `inARow` and `loopRecord` (D-241, D-206), the content revision of each program, `contentRevision`
-// beside its number, name and content (D-442), and the real moment the game was made, `madeAtMs`
-// (D-04, D-386). It holds no judging: the browser remembers the judgings in its own storage and the
-// game state is whole without them (D-441). It holds the four items the data had then, and no
-// minute counted to „Wytwórz” or „Opatrz”; the game refuses it as another version since version 10.
-//
-// The document of version 10 is that of version 9 with the bandage, the item that no map holds, and
-// the two ordinary actions „Wytwórz” and „Opatrz” (D-443, D-206): the backpacks hold the bandage
-// beside the four items, the keys of `minutesByAction` hold `craft` and `tend`, and programs, a copy
-// and its base, an earning loop's program and the activities hold rules of both verbs with the
-// bandage as their target. Its characters and the characters of its map runs hold no gear; the game
-// refuses it as another version since version 11.
-//
-// The document of version 11 is that of version 10 with the gear of each character (D-451, D-452,
-// D-456, D-460, D-463, D-206): each character of the team holds its gear, the slots the player changed
-// since the start of the map run going on of its earning loop and the count of its judging resets, and
-// the character of each map run holds the gear of that map run. The result of an encounter holds the
-// gear and the backpack its turns left, and each action of the character in it the mark of a refill,
-// which says whether the action took its piece from the backpack into the empty main hand first (D-144,
-// D-457). An action of a turn may also be „Załóż”, which takes a turn of its own in a fight as it takes
-// its minutes outside one (D-140, D-458), and the record of a manual map run counts the minutes of that
-// action as a kind of their own, `equip`. It holds a character with a stick in its main hand and a
-// bandage in a pocket, a character of an earning loop with a changed slot, a character with an empty
-// gear, map runs whose gear differs from their character's, and a combat record whose first strike took
-// a stick into the hand, whose later ones did not, and one of whose turns put a bandage on. Its
-// characters hold eight character skills; the game refuses it as another version since version 12.
-//
-// The document of version 12 is that of version 11 with the ninth character skill, „Opatrywanie małych
-// ran”, and its action of combat „Ucisk” (D-379, D-144, D-195, D-206): no key of the shape is new, but a
-// game of version 11 in which „Wytwórz” is already discovered would never get the skill's tree, which
-// enters the Understanding only with a pair discovered in a minute, and a combat record may now hold a
-// turn of „Ucisk”. Each character holds the skill, Ala with practice and the ranks of two branches
-// bought, „Ucisk” among them; the Understanding holds its tree and the action; the practice of the map
-// run and of its combat holds it, and the combat record holds two turns of „Ucisk”, one that took a
-// piece from a pocket and one that refilled an empty pocket from the backpack (D-457). Its strikes are
-// the former kind `strikeWithStick`; the game refuses it as another version since version 13.
-//
-// The document of version 13 is that of version 12 with the stone, the rope and the club, the strike as
-// „Uderz — {rzecz}”, the blows lost by each kind of weapon, the mark of a broken weapon, the action
-// „Napraw” and the tenth character skill, „Wytwarzanie prostych narzędzi” (D-144, D-145, D-379, D-443,
-// D-195, D-206): the backpacks hold the three items beside the five, the chest and the Understanding
-// hold them too, the strikes of the copy, its base and the combat record are the strike with the stick
-// as its target, each character of the team and of a map run and the result of the combat hold the
-// blows lost by the stick and the club, each action of the combat record the mark of a broken weapon,
-// true at the first strike, which broke its stick, the keys of `minutesByAction` hold `repair`, and each
-// character holds the skill, Ala with a rank of „Mocne wiązanie”, whose tree the Understanding holds
-// beside the action „Napraw”. Its holders keep counts alone; the game refuses it as another version
-// since version 14.
-//
-// The document of version 14 is that of version 13 with the pieces of the kinds kept piece by piece, the
-// club alone among them (D-469, D-471, D-22, D-206): the chest keeps the piece of its one club beside its
-// counts, the backpack of the map run and the backpack of its combat's result the piece of their one
-// club, the earning loop's map run a club with its piece in the main hand and a piece in its backpack,
-// each other gear and backpack no piece, and each map run the generator state of the stream of pieces.
-// The counts of blows of the document hold the stick alone: the club, kept piece by piece, wears at its
-// pieces (D-471), so the count of it that version 13 held is no key of the shape. Version 14 was changed
-// so, while its pieces were being made, without another rise of the version: no saved game state of
-// version 14 existed anywhere before that change was merged, so none is discarded by it (D-206). Its map
-// runs and the results of their encounters hold no Otulina and the results no nature energy, and its
-// game minutes by action no kind of „Otul”, „Wyczuj” or „Odnów”; the game refuses it as another version
-// since version 15.
-//
-// The document of version 15 is that of version 14 with what the spells of the
-// mage leave in the game state (D-58, D-141, D-146, D-140, D-379, D-206): the manual map run holds an
-// Otulina of minutes, and so does the result of its last encounter, which holds the nature energy its
-// turns left too; the earning loop's map run holds an Otulina of the blows of „Druga skóra” and a last
-// encounter that ended in the flight by „Podmuch”, in which the wolf lost a turn to „Zawierucha”;
-// `HEADQUARTERS` holds a map run with no Otulina; the game minutes by action hold the kinds of „Otul”,
-// „Wyczuj” and „Odnów”, and the Understanding the action „Otul” and its tree. `HEADQUARTERS` holds a
-// character with a club and its piece in the main hand. The result of each encounter holds whether the
-// character acted first in every turn (D-140): Ala, with no „Rozbłysk”, did not in the manual map run's
-// encounter; Ola's earning loop's map run character bought „Rozbłysk”, whose tree the Understanding
-// holds, and acted first, and her „Podmuch” ended the last turn of her flight with no action of the
-// creature (D-146). Version 15 was changed so, while the spells were
-// being made, without another rise of the version: no saved game state of version 15 existed anywhere
-// before that change was merged, so none is discarded by it (D-206).
-//
-// The document of version 19 is that of version 18 with the ninth slot „Plecy” in every gear, the item
-// „nosidło ze skóry” among the items of every backpack and of the chest, and „Wyrzuć” among the kinds of
-// the game minutes by action (D-456, D-479, D-484, D-206): Ala wears „nosidło ze skóry” on „Plecy”, as
-// her manual map run and the gear of its combat's result do, the backpack of that map run holds more
-// than her carrying capacity of 15 (D-64), the chest holds one „nosidło ze skóry”, and the record counts
-// game minutes to „Wyrzuć”.
-//
-// The document fills every optional branch of the game state: the chest, the Understanding, the
-// report's chest and the trip lists naming the bandage, programs of content revision 0 and above, an
-// earning loop whose two counts stand above 0 with the run below the longest, a map run with a
-// campfire, a burning item, a combat record, a copy whose program was deleted, a discovery held and
-// counts beside the copy's rules; trip lists in programs, the copy changed from its frozen bring plan,
-// known trees, practice of the map run and of its combat, and ranks bought; a character holding a stick
-// in its main hand and a bandage in a pocket, a character of an earning loop with a changed slot, a
-// character with an empty gear, map runs whose gear differs from their character's, and a combat record
-// whose first strike took a stick into the hand and broke it, whose second took another into the hand,
-// and one of whose turns put a bandage on; counts of blows above 0 at a character of the team, at the
-// character of each map run and in the combat's result; pieces of the club in the chest, in a backpack
-// of a map run and of the combat's result and in the gear of a map run, each with its own numbers and a
-// wear of its own, 0 at one of them; an Otulina of minutes and one of blows at a map run and in the
-// result of an encounter, and a map run with none; a flight and a lost turn in a combat record; a combat
-// record of the wolf first and one of the character first, whose last turn holds no action of the
-// creature; an
-// earning loop with an activity going on; a stopped earning loop that gathered practice; report
-// lines open, stopped away and stopped in the open game; and hints of the tutorial counted as shown
-// and brought back.
-// `HEADQUARTERS` below holds the counts beside a program of the list, which a game state holds only
-// outside a map run, and an earning loop in a combat going on, with no manual map run, and no hint
-// shown and none brought back. Its map run is
-// written paused, so the load's pause changes nothing in it. A change of the game state's shape makes
-// the load refuse this document; it is rewritten only together with a raised version, or while no
+// `DOCUMENT` fills every optional branch of the game state: the chest with the pieces of the kinds
+// kept piece by piece, the Understanding, the report's chest and trip lists, programs of content
+// revision 0 and above, an earning loop whose two counts stand above 0 with the run below the longest,
+// a map run with a campfire, a burning item, a combat record, a copy whose program was deleted, a
+// discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
+// lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
+// as shown and brought back, and counts of the screen Wiedza. `HEADQUARTERS` holds the counts beside a
+// program of the list, which a game state holds only outside a map run, and an earning loop in a combat
+// going on, with no manual map run, no hint shown and none brought back. Their map runs are written
+// paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
+// load refuse these documents; they are rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere.
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
@@ -235,148 +108,249 @@ const PROGRAM_1 = {
   tripPlan: { take: [], bring: [] },
 };
 
-const PROGRAM_3 = {
-  groups: [
-    {
-      id: 1,
-      name: "Program",
-      condition: { kind: "always" },
-      rules: [
-        {
-          id: 1,
-          condition: { kind: "hereBelow", resource: "berry", value: 1 },
-          action: { kind: "walkTo", resource: "berry" },
-        },
-        {
-          id: 3,
-          condition: { kind: "itemBelow", item: "berry", value: 12 },
-          action: { kind: "patrol", resource: "berry" },
-        },
-      ],
-    },
-    {
-      id: 2,
-      name: "Noc",
-      condition: { kind: "temperatureBelow", value: 35.5 },
-      rules: [
-        {
-          id: 2,
-          condition: { kind: "awayFromCampfire" },
-          action: { kind: "walkToCampfire" },
-        },
-      ],
-    },
-  ],
-  nextGroupId: 3,
-  nextRuleId: 4,
-  tripPlan: {
-    take: [{ item: "berry", count: 2 }],
-    bring: [{ item: "stick", count: 12 }],
-  },
+/** A program of the earliest versions of the saved game, which has no trip plan. */
+const OLD_PROGRAM = {
+  groups: PROGRAM_1.groups,
+  nextGroupId: 2,
+  nextRuleId: 2,
 };
 
-/** The content of program 2 as the copy was taken from it; program 2 is deleted since. */
-const COPY_BASE = {
-  groups: [
-    {
-      id: 1,
-      name: "Program",
-      condition: { kind: "always" },
-      rules: [
-        { id: 1, condition: { kind: "always" }, action: { kind: "explore" } },
-        {
-          id: 2,
-          condition: { kind: "itemBelow", item: "stick", value: 8 },
-          action: { kind: "gather", resource: "stick" },
-        },
-        {
-          id: 3,
-          condition: { kind: "opponentHealthBelow", value: 30 },
-          action: { kind: "strikeWithStick" },
-        },
-      ],
-    },
-  ],
-  nextGroupId: 2,
-  nextRuleId: 4,
-  tripPlan: {
-    take: [{ item: "stick", count: 4 }],
-    bring: [
-      { item: "berry", count: 5 },
-      { item: "stick", count: 20 },
-    ],
-  },
+/** `backpack` holding the three items of the current version beside its own: the stone, the rope and the club. */
+const withNewItems = (backpack, stone = 0, rope = 0, club = 0) => ({
+  ...backpack,
+  stone,
+  rope,
+  club,
+});
+
+/** A piece of the club with its damage, the blows it withstands and the blows it has borne (D-471). */
+const clubPiece = (damage, blows, wear) => ({
+  kind: "club",
+  numbers: { damage, blows },
+  wear,
+});
+
+/** The empty gear: each of the nine slots the data has, in their order, holding none (D-456). */
+const EMPTY_GEAR = {
+  mainHand: null,
+  secondHand: null,
+  head: null,
+  torso: null,
+  legs: null,
+  pocket1: null,
+  pocket2: null,
+  pocket3: null,
+  back: null,
 };
+
+/** The pieces of a gear holding none, in each of its nine slots (D-456, D-469). */
+const NO_GEAR_PIECES = { ...EMPTY_GEAR };
+
+/** The game minutes by action of the manual map run of `DOCUMENT`, which sum to its game minute 212. */
+const MINUTES_BY_ACTION = {
+  explore: 40,
+  wander: 30,
+  walkTo: 20,
+  walkToCampfire: 6,
+  gather: 42,
+  patrol: 0,
+  craftCampfire: 20,
+  lightCampfire: 5,
+  lightItem: 0,
+  feedCampfire: 5,
+  eat: 5,
+  tend: 10,
+  equip: 4,
+  craft: 10,
+  wait: 2,
+  combat: 5,
+  repair: 0,
+  wrap: 5,
+  sense: 0,
+  renew: 0,
+  drop: 3,
+};
+
+/** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
+const RUN_RECORD = {
+  longestStreak: 40,
+  enteredWith: [
+    { item: "stick", count: 4 },
+    { item: "rope", count: 1 },
+  ],
+};
+
+/** A list of conditions joined with „wszystkie”, and one joined with „którykolwiek” (D-491). */
+const allOf = (...parts) => ({ connective: "all", parts });
+const anyOf = (...parts) => ({ connective: "any", parts });
 
 /**
- * The copy: its base with one rule the player added during the map run, and moss added to its bring
- * list, which comes out only from the next map run (D-179).
+ * A condition whose lists stand `depth` deep, the list at the top counting as the first: each list
+ * holds the one inside it beside an „Zawsze”, so the innermost stands at `depth` (D-491).
  */
-const COPY_PROGRAM = {
-  groups: [
-    {
-      ...COPY_BASE.groups[0],
-      rules: [
-        ...COPY_BASE.groups[0].rules,
-        {
-          id: 4,
-          condition: { kind: "temperatureBelow", value: 36.5 },
-          action: { kind: "lightItem" },
-        },
-      ],
-    },
-  ],
-  nextGroupId: 2,
-  nextRuleId: 5,
-  tripPlan: {
-    take: [{ item: "stick", count: 4 }],
-    bring: [
-      { item: "berry", count: 5 },
-      { item: "stick", count: 20 },
-      { item: "moss", count: 3 },
-    ],
-  },
-};
+function listsDeep(depth) {
+  let value = { kind: "always" };
+  for (let level = 0; level < depth; level += 1)
+    value = allOf(value, { kind: "always" });
+  return value;
+}
 
 /**
- * Ala's character skills: a skill of each predisposition of her archetype, practice gathered and
- * ranks bought within the points the reached thresholds give — Eksploracja 50 reaches 15 and 45,
- * two points, both spent on Wprawny krok; Zbieranie 85 reaches 30 and 80, one of two spent on
- * Wprawne oko; Płomyk 6 reaches 2 and 6, one of two spent on Szybka ręka.
+ * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
+ * which are 12 trees, 18 actions, 10 conditions, 8 items and 1 creature.
  */
-const ALA_SKILLS = {
-  exploration: { practice: 50, ranks: { practicedStep: 2 } },
-  smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
-  campfireCrafting: { practice: 12, ranks: {} },
-  eating: { practice: 0, ranks: {} },
-  flameSpell: { practice: 6, ranks: { quickHand: 1 } },
-  oneHandedCombat: { practice: 31, ranks: {} },
-  kicking: { practice: 0, ranks: {} },
-  dodging: { practice: 0, ranks: {} },
-};
+const SEEN = { trees: 5, actions: 17, conditions: 9, items: 0, creatures: 0 };
 
-/** The character skills of a new character: each predisposition, no practice and no rank. */
-const NEW_SKILLS = {
-  exploration: { practice: 0, ranks: {} },
-  smallItemGathering: { practice: 0, ranks: {} },
-  campfireCrafting: { practice: 0, ranks: {} },
-  eating: { practice: 0, ranks: {} },
-  flameSpell: { practice: 0, ranks: {} },
-  oneHandedCombat: { practice: 0, ranks: {} },
-  kicking: { practice: 0, ranks: {} },
-  dodging: { practice: 0, ranks: {} },
-};
-
-const DOCUMENT_V1 = {
-  version: 1,
+/**
+ * The document of the current version, with a manual map run, two earning loops, a report and every
+ * optional branch the game state has.
+ */
+const DOCUMENT = {
+  version: 24,
   game: {
     programs: [
-      { id: 1, name: "Program", program: PROGRAM_1 },
-      { id: 3, name: "Las nocą", program: PROGRAM_3 },
+      {
+        id: 1,
+        name: "Program",
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: { kind: "always" },
+                  action: { kind: "explore" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 2,
+          tripPlan: { take: [], bring: [] },
+        },
+        contentRevision: 0,
+      },
+      {
+        id: 3,
+        name: "Las nocą",
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: {
+                    connective: "all",
+                    parts: [
+                      { kind: "hereBelow", resource: "berry", value: 1 },
+                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                    ],
+                  },
+                  action: { kind: "walkTo", resource: "berry" },
+                },
+                {
+                  id: 3,
+                  condition: {
+                    connective: "any",
+                    parts: [
+                      { kind: "itemBelow", item: "berry", value: 12 },
+                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                    ],
+                  },
+                  action: { kind: "patrol", resource: "berry" },
+                },
+                {
+                  id: 4,
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
+                },
+                {
+                  id: 5,
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
+                },
+              ],
+            },
+            {
+              id: 2,
+              name: "Noc",
+              condition: {
+                connective: "any",
+                parts: [
+                  { kind: "temperatureBelow", value: 35.5 },
+                  {
+                    connective: "all",
+                    parts: [
+                      { kind: "awayFromCampfire" },
+                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                    ],
+                  },
+                ],
+              },
+              rules: [
+                {
+                  id: 2,
+                  condition: { kind: "awayFromCampfire" },
+                  action: { kind: "walkToCampfire" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 3,
+          nextRuleId: 6,
+          tripPlan: {
+            take: [
+              { item: "berry", count: 2 },
+              { item: "bandage", count: 1 },
+            ],
+            bring: [{ item: "stick", count: 12 }],
+          },
+        },
+        contentRevision: 4,
+      },
+      {
+        id: 4,
+        name: "Trzy czasowniki",
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: { kind: "always" },
+                  action: { kind: "eat", item: "berry" },
+                },
+                {
+                  id: 2,
+                  condition: { kind: "always" },
+                  action: { kind: "feedCampfire", item: "stick" },
+                },
+                {
+                  id: 3,
+                  condition: { kind: "always" },
+                  action: { kind: "lightItem", item: "stick" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 4,
+          tripPlan: { take: [], bring: [] },
+        },
+        contentRevision: 1,
+      },
     ],
-    nextProgramId: 4,
+    nextProgramId: 5,
     pickedPrograms: { 2: 3 },
-    // Program 2 is deleted; the records naming it find no program (D-165).
     lastUsedPrograms: { 1: 2 },
     lastEnteredProgram: 2,
     understanding: {
@@ -388,6 +362,11 @@ const DOCUMENT_V1 = {
         "oneHandedCombat",
         "kicking",
         "dodging",
+        "tending",
+        "toolmaking",
+        "wrapSpell",
+        "sparkSpell",
+        "gustSpell",
       ],
       actions: [
         "explore",
@@ -398,10 +377,16 @@ const DOCUMENT_V1 = {
         "craftCampfire",
         "lightCampfire",
         "lightItem",
-        "strikeWithStick",
+        "strike",
         "kick",
         "dodge",
         "feedCampfire",
+        "tend",
+        "craft",
+        "equip",
+        "pressure",
+        "repair",
+        "wrap",
       ],
       conditions: [
         "always",
@@ -412,11 +397,22 @@ const DOCUMENT_V1 = {
         "healthBelow",
         "opponentHealthBelow",
         "natureEnergyBelow",
+        "emptyPlace",
+        "itemAtLeast",
       ],
-      items: ["stick", "berry", "campfire", "moss"],
+      items: [
+        "stick",
+        "berry",
+        "campfire",
+        "moss",
+        "bandage",
+        "stone",
+        "rope",
+        "club",
+      ],
       creatures: ["wolf"],
     },
-    ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0 },
+    ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0, 5: 0, 6: 0 },
     countsProgram: null,
     team: {
       characters: [
@@ -425,60 +421,461 @@ const DOCUMENT_V1 = {
           name: "Ala",
           archetypeId: "elementalMage",
           traits: { carryingCapacity: 15 },
-          skills: ALA_SKILLS,
+          skills: {
+            exploration: { practice: 50, ranks: { practicedStep: 2 } },
+            smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
+            campfireCrafting: { practice: 12, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            flameSpell: { practice: 6, ranks: { quickHand: 1 } },
+            oneHandedCombat: { practice: 31, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
+            toolmaking: { practice: 5, ranks: { strongBinding: 1 } },
+          },
+          generation: 2,
+          gear: {
+            mainHand: "stick",
+            secondHand: "hideShield",
+            head: null,
+            torso: "leatherTunic",
+            legs: null,
+            pocket1: null,
+            pocket2: "bandage",
+            pocket3: null,
+            back: "hideCarrier",
+          },
+          changedSlots: [],
+          wear: { stick: 7 },
+          gearPieces: {
+            mainHand: null,
+            secondHand: {
+              kind: "hideShield",
+              numbers: { reduction: 3, blows: 21 },
+              wear: 20,
+            },
+            head: null,
+            torso: {
+              kind: "leatherTunic",
+              numbers: { insulation: 27, minutes: 910 },
+              wear: 45,
+            },
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          completedMaps: ["forestEdge", "forest"],
+          judgingResets: 3,
         },
         {
           id: 2,
           name: "Ola",
           archetypeId: "elementalMage",
           traits: { carryingCapacity: 15 },
-          skills: NEW_SKILLS,
+          skills: {
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            flameSpell: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
+            toolmaking: { practice: 0, ranks: {} },
+          },
+          generation: 1,
+          gear: {
+            mainHand: "stick",
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          changedSlots: ["mainHand"],
+          wear: { stick: 2 },
+          gearPieces: {
+            mainHand: null,
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          completedMaps: ["forest"],
+          judgingResets: 1,
+        },
+        {
+          id: 3,
+          name: "Ewa",
+          archetypeId: "elementalMage",
+          traits: { carryingCapacity: 15 },
+          skills: {
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            flameSpell: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
+            toolmaking: { practice: 0, ranks: {} },
+          },
+          generation: 3,
+          gear: {
+            mainHand: null,
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          changedSlots: [],
+          wear: { stick: 0 },
+          gearPieces: {
+            mainHand: null,
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          completedMaps: [],
+          judgingResets: 0,
         },
       ],
-      // The chest held 6 sticks before the map run took 4; a key at 0 stays (D-179).
-      chest: { pieces: { stick: 2, berry: 0 } },
+      chest: {
+        pieces: {
+          stick: 2,
+          berry: 0,
+          bandage: 1,
+          stone: 3,
+          rope: 2,
+          club: 1,
+          fiberCap: 1,
+          hideShield: 1,
+          stoneHatchet: 0,
+          hideCarrier: 1,
+        },
+      },
+      resurrectionUsesSpent: 2,
+      resurrectionNextReturnAtMs: 1760000028800000,
+      chestPieces: [
+        { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+        {
+          kind: "fiberCap",
+          numbers: { insulation: 9, minutes: 470 },
+          wear: 12,
+        },
+        { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
+      ],
     },
-    nextCharacterId: 3,
+    nextCharacterId: 4,
     run: {
-      // Exploration, gathering and the four strikes of the combat below that hit.
-      practice: { exploration: 3, smallItemGathering: 5, oneHandedCombat: 4 },
+      practice: {
+        exploration: 3,
+        smallItemGathering: 5,
+        oneHandedCombat: 2,
+        tending: 3,
+      },
       mapId: "forestDeep",
       seed: 204219582,
       minute: 212,
       tiles: [
-        tile(0, 0, 0, false, { stick: 12 }),
-        tile(1, 0, 1, true, { stick: 12, berry: 8 }),
-        tile(2, 0, 2, false, {}),
-        tile(3, 0, 3, false, { moss: 6 }),
-        tile(4, 0, 4, false, { stick: 12, fiber: 6 }),
-        tile(0, 1, 0, true, { berry: 3 }),
-        tile(1, 1, 1, true, { stick: 0, moss: 6 }),
-        tile(2, 1, 2, true, { stick: 11 }),
-        tile(3, 1, 3, false, { berry: 8 }),
-        tile(4, 1, 4, false, {}),
-        tile(0, 2, -1, false, { fiber: 6 }),
-        tile(1, 2, 0, true, {}),
-        tile(2, 2, 1, false, { stick: 12 }),
-        tile(3, 2, 2, false, { stick: 12, berry: 8 }),
-        tile(4, 2, 3, false, {}),
-        tile(0, 3, -1, false, { stick: 12 }),
-        tile(1, 3, 0, false, { berry: 8, moss: 6 }),
-        tile(2, 3, 1, false, {}),
-        tile(3, 3, 2, false, { stick: 12 }),
-        tile(4, 3, 3, false, { fiber: 6 }),
-        tile(0, 4, -2, false, {}),
-        tile(1, 4, -1, false, { stick: 12 }),
-        tile(2, 4, 0, false, { berry: 8 }),
-        tile(3, 4, 1, false, {}),
-        tile(4, 4, 2, false, { stick: 12, moss: 6 }),
+        {
+          col: 0,
+          row: 0,
+          at: { q: 0, r: 0 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12 },
+        },
+        {
+          col: 1,
+          row: 0,
+          at: { q: 1, r: 0 },
+          revealed: true,
+          stepMinutes: 5,
+          stock: { stick: 12, berry: 8 },
+        },
+        {
+          col: 2,
+          row: 0,
+          at: { q: 2, r: 0 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 3,
+          row: 0,
+          at: { q: 3, r: 0 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { moss: 6 },
+        },
+        {
+          col: 4,
+          row: 0,
+          at: { q: 4, r: 0 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12, fiber: 6 },
+        },
+        {
+          col: 0,
+          row: 1,
+          at: { q: 0, r: 1 },
+          revealed: true,
+          stepMinutes: 5,
+          stock: { berry: 3 },
+        },
+        {
+          col: 1,
+          row: 1,
+          at: { q: 1, r: 1 },
+          revealed: true,
+          stepMinutes: 5,
+          stock: { stick: 0, moss: 6 },
+        },
+        {
+          col: 2,
+          row: 1,
+          at: { q: 2, r: 1 },
+          revealed: true,
+          stepMinutes: 5,
+          stock: { stick: 11 },
+        },
+        {
+          col: 3,
+          row: 1,
+          at: { q: 3, r: 1 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { berry: 8 },
+        },
+        {
+          col: 4,
+          row: 1,
+          at: { q: 4, r: 1 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 0,
+          row: 2,
+          at: { q: -1, r: 2 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { fiber: 6 },
+        },
+        {
+          col: 1,
+          row: 2,
+          at: { q: 0, r: 2 },
+          revealed: true,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 2,
+          row: 2,
+          at: { q: 1, r: 2 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12 },
+        },
+        {
+          col: 3,
+          row: 2,
+          at: { q: 2, r: 2 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12, berry: 8 },
+        },
+        {
+          col: 4,
+          row: 2,
+          at: { q: 3, r: 2 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 0,
+          row: 3,
+          at: { q: -1, r: 3 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12 },
+        },
+        {
+          col: 1,
+          row: 3,
+          at: { q: 0, r: 3 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { berry: 8, moss: 6 },
+        },
+        {
+          col: 2,
+          row: 3,
+          at: { q: 1, r: 3 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 3,
+          row: 3,
+          at: { q: 2, r: 3 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12 },
+        },
+        {
+          col: 4,
+          row: 3,
+          at: { q: 3, r: 3 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { fiber: 6 },
+        },
+        {
+          col: 0,
+          row: 4,
+          at: { q: -2, r: 4 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 1,
+          row: 4,
+          at: { q: -1, r: 4 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12 },
+        },
+        {
+          col: 2,
+          row: 4,
+          at: { q: 0, r: 4 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { berry: 8 },
+        },
+        {
+          col: 3,
+          row: 4,
+          at: { q: 1, r: 4 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: {},
+        },
+        {
+          col: 4,
+          row: 4,
+          at: { q: 2, r: 4 },
+          revealed: false,
+          stepMinutes: 5,
+          stock: { stick: 12, moss: 6 },
+        },
       ],
       character: {
-        // The snapshot of Ala's skills at the map run's start (D-200).
-        skills: ALA_SKILLS,
+        skills: {
+          exploration: { practice: 50, ranks: { practicedStep: 2 } },
+          smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
+          campfireCrafting: { practice: 12, ranks: {} },
+          eating: { practice: 0, ranks: {} },
+          flameSpell: { practice: 6, ranks: { quickHand: 1 } },
+          oneHandedCombat: { practice: 31, ranks: {} },
+          kicking: { practice: 0, ranks: {} },
+          dodging: { practice: 0, ranks: {} },
+          tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
+          toolmaking: { practice: 5, ranks: { strongBinding: 1 } },
+        },
         id: 1,
         at: { q: 1, r: 1 },
         traits: { carryingCapacity: 15 },
-        backpack: withCatalogItems({ stick: 4, berry: 2, moss: 1, fiber: 0 }),
+        backpack: {
+          stick: 10,
+          berry: 2,
+          moss: 1,
+          fiber: 0,
+          bandage: 1,
+          driedBerry: 0,
+          mushroom: 0,
+          firewood: 0,
+          torch: 0,
+          herb: 0,
+          poultice: 0,
+          wolfHide: 0,
+          wolfFang: 0,
+          bearFur: 0,
+          stoneKnife: 0,
+          spear: 0,
+          fangKnife: 0,
+          fiberCap: 0,
+          fiberTunic: 0,
+          fiberLeggings: 0,
+          leatherTunic: 0,
+          furTunic: 0,
+          hideShield: 0,
+          stone: 1,
+          rope: 1,
+          club: 1,
+          stoneHatchet: 1,
+          hideCarrier: 0,
+        },
+        gear: {
+          mainHand: "stick",
+          secondHand: null,
+          head: null,
+          torso: null,
+          legs: null,
+          pocket1: "bandage",
+          pocket2: "bandage",
+          pocket3: null,
+          back: "hideCarrier",
+        },
+        wear: { stick: 1 },
+        backpackPieces: [
+          { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+          {
+            kind: "stoneHatchet",
+            numbers: { shortening: 4, uses: 30 },
+            wear: 9,
+          },
+        ],
+        gearPieces: {
+          mainHand: null,
+          secondHand: null,
+          head: null,
+          torso: null,
+          legs: null,
+          pocket1: null,
+          pocket2: null,
+          pocket3: null,
+          back: null,
+        },
       },
       body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
@@ -487,8 +884,8 @@ const DOCUMENT_V1 = {
       current: {
         activity: {
           kind: "rule",
-          ruleId: 2,
-          action: { kind: "gather", resource: "stick" },
+          ruleId: 4,
+          action: { kind: "craft", item: "bandage" },
         },
         startMinute: 210,
         endMinute: 220,
@@ -500,10 +897,10 @@ const DOCUMENT_V1 = {
         attackMinute: 190,
         resolveMinute: 195,
         result: {
-          practice: { oneHandedCombat: 4 },
-          characterHealth: 65,
-          creatureHealth: 0,
-          outcome: "creatureDefeated",
+          practice: { oneHandedCombat: 2, tending: 2 },
+          characterHealth: 100,
+          creatureHealth: 12,
+          outcome: "creatureDeparted",
           exchanges: [
             {
               creatureAction: {
@@ -513,10 +910,12 @@ const DOCUMENT_V1 = {
               },
               characterAction: {
                 ruleId: 3,
-                action: { kind: "strikeWithStick" },
+                action: { kind: "strike", item: "stick" },
                 damage: 6,
                 creatureHealth: 18,
                 characterHealth: 86,
+                refill: true,
+                broke: true,
               },
             },
             {
@@ -525,7 +924,15 @@ const DOCUMENT_V1 = {
                 damage: 7,
                 characterHealth: 79,
               },
-              characterAction: null,
+              characterAction: {
+                ruleId: 7,
+                action: { kind: "equip", item: "bandage" },
+                refill: false,
+                damage: 0,
+                creatureHealth: 18,
+                characterHealth: 79,
+                broke: false,
+              },
             },
             {
               creatureAction: {
@@ -535,10 +942,12 @@ const DOCUMENT_V1 = {
               },
               characterAction: {
                 ruleId: 3,
-                action: { kind: "strikeWithStick" },
+                action: { kind: "strike", item: "stick" },
                 damage: 6,
                 creatureHealth: 12,
                 characterHealth: 72,
+                refill: true,
+                broke: false,
               },
             },
             {
@@ -548,52 +957,297 @@ const DOCUMENT_V1 = {
                 characterHealth: 65,
               },
               characterAction: {
-                ruleId: 3,
-                action: { kind: "strikeWithStick" },
-                damage: 6,
-                creatureHealth: 6,
-                characterHealth: 65,
+                ruleId: 8,
+                action: { kind: "pressure", item: "bandage" },
+                refill: false,
+                damage: 0,
+                creatureHealth: 12,
+                characterHealth: 95,
+                broke: false,
               },
             },
             {
-              creatureAction: { kind: "dodge" },
+              creatureAction: {
+                kind: "strike",
+                damage: 7,
+                characterHealth: 88,
+              },
               characterAction: {
-                ruleId: 3,
-                action: { kind: "strikeWithStick" },
-                damage: 6,
-                creatureHealth: 0,
-                characterHealth: 65,
+                ruleId: 8,
+                action: { kind: "pressure", item: "bandage" },
+                refill: true,
+                damage: 0,
+                creatureHealth: 12,
+                characterHealth: 100,
+                broke: false,
               },
             },
           ],
-          ruleStarts: { 3: 4 },
+          ruleStarts: { 3: 2, 7: 1, 8: 2 },
+          gear: {
+            mainHand: "club",
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: "hideCarrier",
+          },
+          backpack: {
+            stick: 2,
+            berry: 2,
+            moss: 1,
+            fiber: 0,
+            bandage: 1,
+            driedBerry: 0,
+            mushroom: 0,
+            firewood: 0,
+            torch: 0,
+            herb: 0,
+            poultice: 0,
+            wolfHide: 0,
+            wolfFang: 0,
+            bearFur: 0,
+            stoneKnife: 0,
+            spear: 0,
+            fangKnife: 0,
+            fiberCap: 0,
+            fiberTunic: 0,
+            fiberLeggings: 0,
+            leatherTunic: 0,
+            furTunic: 0,
+            hideShield: 0,
+            stone: 1,
+            rope: 1,
+            club: 1,
+            stoneHatchet: 0,
+            hideCarrier: 0,
+          },
+          wear: { stick: 1 },
+          backpackPieces: [
+            { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+          ],
+          gearPieces: {
+            mainHand: {
+              kind: "club",
+              numbers: { damage: 12, blows: 20 },
+              wear: 3,
+            },
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          characterFirst: false,
+          natureEnergy: 72,
+          wrap: { kind: "timed", minutesLeft: 57 },
         },
       },
       attackRandom: 2654435769,
       attackCooldownStart: 195,
       wanderRandom: 1013904223,
       gatherRandom: 3141592653,
-      // The rule the player added at game minute 196 set the streak and the defeated attacks to 0.
       streak: 16,
       defeatedAttacks: 0,
       death: null,
       completion: null,
       copy: {
-        program: COPY_PROGRAM,
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: {
+                connective: "any",
+                parts: [
+                  { kind: "always" },
+                  {
+                    connective: "all",
+                    parts: [
+                      { kind: "awayFromCampfire" },
+                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                    ],
+                  },
+                ],
+              },
+              rules: [
+                {
+                  id: 1,
+                  condition: {
+                    connective: "all",
+                    parts: [
+                      { kind: "always" },
+                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                    ],
+                  },
+                  action: { kind: "explore" },
+                },
+                {
+                  id: 2,
+                  condition: { kind: "itemBelow", item: "stick", value: 8 },
+                  action: { kind: "gather", resource: "stick" },
+                },
+                {
+                  id: 3,
+                  condition: {
+                    connective: "any",
+                    parts: [
+                      { kind: "opponentHealthBelow", value: 30 },
+                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                    ],
+                  },
+                  action: { kind: "strike", item: "stick" },
+                },
+                {
+                  id: 4,
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
+                },
+                {
+                  id: 5,
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
+                },
+                {
+                  id: 6,
+                  condition: { kind: "temperatureBelow", value: 36.5 },
+                  action: { kind: "lightItem", item: "stick" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 7,
+          tripPlan: {
+            take: [{ item: "stick", count: 4 }],
+            bring: [
+              { item: "berry", count: 5 },
+              { item: "stick", count: 20 },
+            ],
+          },
+        },
         programId: null,
         deletedName: "Program 2",
-        base: COPY_BASE,
+        base: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: {
+                connective: "any",
+                parts: [
+                  { kind: "always" },
+                  {
+                    connective: "all",
+                    parts: [
+                      { kind: "awayFromCampfire" },
+                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                    ],
+                  },
+                ],
+              },
+              rules: [
+                {
+                  id: 1,
+                  condition: {
+                    connective: "all",
+                    parts: [
+                      { kind: "always" },
+                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                    ],
+                  },
+                  action: { kind: "explore" },
+                },
+                {
+                  id: 2,
+                  condition: { kind: "itemBelow", item: "stick", value: 8 },
+                  action: { kind: "gather", resource: "stick" },
+                },
+                {
+                  id: 3,
+                  condition: {
+                    connective: "any",
+                    parts: [
+                      { kind: "opponentHealthBelow", value: 30 },
+                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                    ],
+                  },
+                  action: { kind: "strike", item: "stick" },
+                },
+                {
+                  id: 4,
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
+                },
+                {
+                  id: 5,
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 6,
+          tripPlan: {
+            take: [{ item: "stick", count: 4 }],
+            bring: [
+              { item: "berry", count: 5 },
+              { item: "stick", count: 20 },
+            ],
+          },
+        },
       },
-      // The bring list of the copy's base, frozen at the map run's start (D-179).
       bringPlan: [
         { item: "berry", count: 5 },
         { item: "stick", count: 20 },
       ],
       deposited: null,
+      solvedMapRun: false,
+      deathSettlement: null,
+      longestStreak: 40,
+      minutesByAction: {
+        explore: 40,
+        wander: 30,
+        walkTo: 20,
+        walkToCampfire: 6,
+        gather: 42,
+        patrol: 0,
+        craftCampfire: 20,
+        lightCampfire: 5,
+        lightItem: 0,
+        feedCampfire: 5,
+        eat: 5,
+        tend: 10,
+        equip: 4,
+        craft: 10,
+        wait: 2,
+        combat: 5,
+        repair: 0,
+        wrap: 5,
+        sense: 0,
+        renew: 0,
+        drop: 3,
+      },
+      enteredWith: [
+        { item: "stick", count: 4 },
+        { item: "rope", count: 1 },
+      ],
+      completionSettlement: null,
+      pieceRandom: 2718281828,
+      wrap: { kind: "timed", minutesLeft: 40 },
+      characterCompletedMap: false,
+      pausedForTutorial: false,
     },
     lastSeed: 204219582,
     paused: true,
-    solvedMaps: ["forest"],
+    solvedMaps: ["forestEdge", "forest"],
     pace: 8,
     discovery: {
       trees: [],
@@ -603,141 +1257,443 @@ const DOCUMENT_V1 = {
       creatures: [],
     },
     realMsCarry: 437.5,
-  },
-};
-
-/**
- * The document of version 2: version 1 with the mark of its map run (forestDeep, unsolved) and its
- * characters' generation and moment of readiness (Ala has lived a death with no resurrection ready,
- * so generation 2, and used her resurrection at a real moment of 2025).
- */
-const DOCUMENT_V2 = {
-  version: 2,
-  game: {
-    ...DOCUMENT_V1.game,
-    team: {
-      ...DOCUMENT_V1.game.team,
-      characters: [
-        {
-          ...DOCUMENT_V1.game.team.characters[0],
-          generation: 2,
-          resurrectionReadyAtMs: 1760000028800000,
+    loops: {
+      2: {
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: {
+                    connective: "all",
+                    parts: [
+                      { kind: "hereBelow", resource: "berry", value: 1 },
+                      { kind: "itemAtLeast", item: "berry", value: 1 },
+                    ],
+                  },
+                  action: { kind: "walkTo", resource: "berry" },
+                },
+                {
+                  id: 3,
+                  condition: {
+                    connective: "any",
+                    parts: [
+                      { kind: "itemBelow", item: "berry", value: 12 },
+                      { kind: "itemAtLeast", item: "stick", value: 4 },
+                    ],
+                  },
+                  action: { kind: "patrol", resource: "berry" },
+                },
+                {
+                  id: 4,
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
+                },
+                {
+                  id: 5,
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
+                },
+              ],
+            },
+            {
+              id: 2,
+              name: "Noc",
+              condition: {
+                connective: "any",
+                parts: [
+                  { kind: "temperatureBelow", value: 35.5 },
+                  {
+                    connective: "all",
+                    parts: [
+                      { kind: "awayFromCampfire" },
+                      { kind: "itemAtLeast", item: "stick", value: 2 },
+                    ],
+                  },
+                ],
+              },
+              rules: [
+                {
+                  id: 2,
+                  condition: { kind: "awayFromCampfire" },
+                  action: { kind: "walkToCampfire" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 3,
+          nextRuleId: 6,
+          tripPlan: {
+            take: [
+              { item: "berry", count: 2 },
+              { item: "bandage", count: 1 },
+            ],
+            bring: [{ item: "stick", count: 12 }],
+          },
         },
-        {
-          ...DOCUMENT_V1.game.team.characters[1],
-          generation: 1,
-          resurrectionReadyAtMs: 0,
+        run: {
+          practice: { exploration: 2 },
+          mapId: "forest",
+          seed: 77,
+          minute: 42,
+          tiles: [
+            {
+              col: 0,
+              row: 0,
+              at: { q: 0, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+            {
+              col: 1,
+              row: 0,
+              at: { q: 1, r: 0 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { berry: 8 },
+            },
+            {
+              col: 2,
+              row: 0,
+              at: { q: 2, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 3,
+              row: 0,
+              at: { q: 3, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { moss: 6 },
+            },
+            {
+              col: 0,
+              row: 1,
+              at: { q: 0, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 1,
+              row: 1,
+              at: { q: 1, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { stick: 3 },
+            },
+            {
+              col: 2,
+              row: 1,
+              at: { q: 2, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { fiber: 6 },
+            },
+            {
+              col: 3,
+              row: 1,
+              at: { q: 3, r: 1 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 0,
+              row: 2,
+              at: { q: -1, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+            {
+              col: 1,
+              row: 2,
+              at: { q: 0, r: 2 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 2,
+              row: 2,
+              at: { q: 1, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { berry: 8 },
+            },
+            {
+              col: 3,
+              row: 2,
+              at: { q: 2, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 0,
+              row: 3,
+              at: { q: -1, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 1,
+              row: 3,
+              at: { q: 0, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { moss: 6 },
+            },
+            {
+              col: 2,
+              row: 3,
+              at: { q: 1, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 3,
+              row: 3,
+              at: { q: 2, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+          ],
+          character: {
+            skills: {
+              exploration: { practice: 0, ranks: {} },
+              smallItemGathering: { practice: 0, ranks: {} },
+              campfireCrafting: { practice: 0, ranks: {} },
+              eating: { practice: 0, ranks: {} },
+              flameSpell: { practice: 0, ranks: {} },
+              oneHandedCombat: { practice: 0, ranks: {} },
+              kicking: { practice: 0, ranks: {} },
+              dodging: { practice: 0, ranks: {} },
+              tending: { practice: 0, ranks: {} },
+              toolmaking: { practice: 0, ranks: {} },
+              sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
+              gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
+              wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
+            },
+            id: 2,
+            at: { q: 1, r: 1 },
+            traits: { carryingCapacity: 15 },
+            backpack: {
+              stick: 3,
+              berry: 0,
+              moss: 0,
+              fiber: 0,
+              driedBerry: 0,
+              mushroom: 0,
+              firewood: 0,
+              torch: 0,
+              herb: 0,
+              poultice: 0,
+              wolfHide: 0,
+              wolfFang: 0,
+              bearFur: 0,
+              stoneKnife: 0,
+              spear: 0,
+              fangKnife: 0,
+              fiberCap: 0,
+              fiberTunic: 0,
+              fiberLeggings: 0,
+              leatherTunic: 0,
+              furTunic: 0,
+              hideShield: 0,
+              bandage: 0,
+              stone: 0,
+              rope: 0,
+              club: 0,
+              stoneHatchet: 0,
+              hideCarrier: 0,
+            },
+            gear: {
+              mainHand: "club",
+              secondHand: null,
+              head: null,
+              torso: null,
+              legs: null,
+              pocket1: null,
+              pocket2: null,
+              pocket3: null,
+              back: null,
+            },
+            wear: { stick: 3 },
+            backpackPieces: [],
+            gearPieces: {
+              mainHand: {
+                kind: "club",
+                numbers: { damage: 14, blows: 23 },
+                wear: 9,
+              },
+              secondHand: null,
+              head: null,
+              torso: null,
+              legs: null,
+              pocket1: null,
+              pocket2: null,
+              pocket3: null,
+              back: null,
+            },
+          },
+          body: { temperature: 36.6, satiety: 90.5, health: 100 },
+          natureEnergy: 100,
+          campfires: [],
+          burningItems: [],
+          current: {
+            activity: {
+              kind: "rule",
+              ruleId: 5,
+              action: { kind: "tend", item: "bandage" },
+            },
+            startMinute: 40,
+            endMinute: 50,
+            stepTo: null,
+          },
+          activeCombat: null,
+          lastCombat: {
+            creatureId: "wolf",
+            attackMinute: 20,
+            resolveMinute: 25,
+            result: {
+              practice: {},
+              characterHealth: 93,
+              creatureHealth: 24,
+              outcome: "characterFled",
+              characterFirst: true,
+              exchanges: [
+                {
+                  creatureAction: {
+                    kind: "strike",
+                    damage: 7,
+                    characterHealth: 93,
+                  },
+                  characterAction: null,
+                },
+                {
+                  creatureAction: { kind: "lost" },
+                  characterAction: {
+                    ruleId: 1,
+                    action: { kind: "gale" },
+                    refill: false,
+                    damage: 0,
+                    creatureHealth: 24,
+                    characterHealth: 93,
+                    broke: false,
+                  },
+                },
+                {
+                  creatureAction: null,
+                  characterAction: {
+                    ruleId: 1,
+                    action: { kind: "gust" },
+                    refill: false,
+                    damage: 0,
+                    creatureHealth: 24,
+                    characterHealth: 93,
+                    broke: false,
+                  },
+                },
+              ],
+              ruleStarts: { 1: 1 },
+              gear: {
+                mainHand: "club",
+                secondHand: null,
+                head: null,
+                torso: null,
+                legs: null,
+                pocket1: null,
+                pocket2: null,
+                pocket3: null,
+                back: null,
+              },
+              backpack: {
+                stick: 3,
+                berry: 0,
+                moss: 0,
+                fiber: 0,
+                driedBerry: 0,
+                mushroom: 0,
+                firewood: 0,
+                torch: 0,
+                herb: 0,
+                poultice: 0,
+                wolfHide: 0,
+                wolfFang: 0,
+                bearFur: 0,
+                stoneKnife: 0,
+                spear: 0,
+                fangKnife: 0,
+                fiberCap: 0,
+                fiberTunic: 0,
+                fiberLeggings: 0,
+                leatherTunic: 0,
+                furTunic: 0,
+                hideShield: 0,
+                bandage: 0,
+                stone: 0,
+                rope: 0,
+                club: 0,
+                stoneHatchet: 0,
+                hideCarrier: 0,
+              },
+              backpackPieces: [],
+              gearPieces: {
+                mainHand: {
+                  kind: "club",
+                  numbers: { damage: 14, blows: 23 },
+                  wear: 9,
+                },
+                secondHand: null,
+                head: null,
+                torso: null,
+                legs: null,
+                pocket1: null,
+                pocket2: null,
+                pocket3: null,
+                back: null,
+              },
+              wear: { stick: 3 },
+              natureEnergy: 70,
+              wrap: { kind: "lasting", blowsLeft: 2 },
+            },
+          },
+          attackRandom: 11,
+          attackCooldownStart: 25,
+          wanderRandom: 22,
+          gatherRandom: 33,
+          streak: 42,
+          defeatedAttacks: 0,
+          death: null,
+          completion: null,
+          pieceRandom: 44,
+          wrap: { kind: "lasting", blowsLeft: 2 },
         },
-      ],
+        runNumber: 4,
+        completed: 3,
+        practice: { exploration: 12, smallItemGathering: 30 },
+        inARow: 2,
+        loopRecord: 3,
+      },
     },
-    run: {
-      ...DOCUMENT_V1.game.run,
-      solvedMapRun: false,
-      deathSettlement: null,
-    },
-  },
-};
-
-/**
- * The map run of an earning loop of the character `id`, on Las, which `solvedMaps` holds: in game
- * minute 42 of its fourth run, exploring. It holds exactly the keys of a `MapRun`.
- */
-function loopRun(id) {
-  return {
-    practice: { exploration: 2 },
-    mapId: "forest",
-    seed: 77,
-    minute: 42,
-    tiles: [
-      tile(0, 0, 0, false, { stick: 12 }),
-      tile(1, 0, 1, true, { berry: 8 }),
-      tile(2, 0, 2, false, {}),
-      tile(3, 0, 3, false, { moss: 6 }),
-      tile(0, 1, 0, true, {}),
-      tile(1, 1, 1, true, { stick: 3 }),
-      tile(2, 1, 2, true, { fiber: 6 }),
-      tile(3, 1, 3, false, {}),
-      tile(0, 2, -1, false, { stick: 12 }),
-      tile(1, 2, 0, true, {}),
-      tile(2, 2, 1, false, { berry: 8 }),
-      tile(3, 2, 2, false, {}),
-      tile(0, 3, -1, false, {}),
-      tile(1, 3, 0, false, { moss: 6 }),
-      tile(2, 3, 1, false, {}),
-      tile(3, 3, 2, false, { stick: 12 }),
-    ],
-    character: {
-      skills: NEW_SKILLS,
-      id,
-      at: { q: 1, r: 1 },
-      traits: { carryingCapacity: 15 },
-      backpack: withCatalogItems({ stick: 3, berry: 0, moss: 0, fiber: 0 }),
-    },
-    body: { temperature: 36.6, satiety: 90.5, health: 100 },
-    natureEnergy: 100,
-    campfires: [],
-    burningItems: [],
-    current: {
-      activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } },
-      startMinute: 40,
-      endMinute: 45,
-      stepTo: null,
-    },
-    activeCombat: null,
-    lastCombat: null,
-    attackRandom: 11,
-    attackCooldownStart: 0,
-    wanderRandom: 22,
-    gatherRandom: 33,
-    streak: 42,
-    defeatedAttacks: 0,
-    death: null,
-    completion: null,
-  };
-}
-
-/** An earning loop in its fourth run, three completed, with the content of program 3. */
-const loopOf = (id) => ({
-  program: PROGRAM_3,
-  run: loopRun(id),
-  runNumber: 4,
-  completed: 3,
-  practice: { exploration: 12, smallItemGathering: 30 },
-});
-
-/**
- * The document of version 3: version 2 with Ewa, who stopped an earning loop at generation 3, Ola's earning
- * loop, Ewa's stopped earning loop, a report of each kind of line and the moment of the save. Its map run has
- * no record; the game refuses the document as another version.
- */
-const DOCUMENT_V3 = {
-  version: 3,
-  game: {
-    ...DOCUMENT_V2.game,
-    team: {
-      ...DOCUMENT_V2.game.team,
-      characters: [
-        ...DOCUMENT_V2.game.team.characters,
-        {
-          id: 3,
-          name: "Ewa",
-          archetypeId: "elementalMage",
-          traits: { carryingCapacity: 15 },
-          skills: NEW_SKILLS,
-          generation: 3,
-          resurrectionReadyAtMs: 0,
-        },
-      ],
-    },
-    nextCharacterId: 4,
-    loops: { 2: loopOf(2) },
     stoppedLoops: { 3: { exploration: 9, smallItemGathering: 1 } },
     awayReport: [
       {
         characterId: 3,
         minutes: 57,
         chest: {},
-        practice: {},
         resurrectionUsed: false,
         stop: { generation: 3, away: true },
       },
@@ -745,1255 +1701,63 @@ const DOCUMENT_V3 = {
         characterId: 1,
         minutes: 0,
         chest: {},
-        practice: {},
         resurrectionUsed: false,
         stop: { generation: 2, away: false },
       },
       {
         characterId: 2,
         minutes: 120,
-        chest: { stick: 7, berry: -2 },
-        practice: { exploration: 14 },
+        chest: { stick: 7, berry: -2, bandage: 2 },
         resurrectionUsed: true,
         stop: null,
       },
     ],
     saveTimeMs: 1760000000000,
-  },
-};
-
-/**
- * The record of the map run of the document of version 4, written out by hand: 212 game minutes of which 5 are
- * the fight the map run's last combat tells of (game minutes 191 to 195, attacked at 190), the
- * longest streak of 40 above the streak going on (16) and below the game minute, and the sticks the
- * character took from the chest at the start (the backpack holds 4 sticks, 2 berries and 1 moss
- * now; the comments of the document give the 6 sticks the chest held before the map run took 4).
- */
-const RUN_RECORD_V4 = {
-  longestStreak: 40,
-  minutesByAction: {
-    explore: 40,
-    wander: 30,
-    walkTo: 20,
-    walkToCampfire: 10,
-    gather: 70,
-    patrol: 0,
-    craftCampfire: 20,
-    lightCampfire: 5,
-    lightItem: 0,
-    feedCampfire: 5,
-    eat: 5,
-    wait: 2,
-    combat: 5,
-  },
-  enteredWith: [{ item: "stick", count: 4 }],
-};
-
-/** The document of version 4: version 3 with the record in its map run; the game refuses it as another version. */
-const DOCUMENT_V4 = {
-  version: 4,
-  game: {
-    ...DOCUMENT_V3.game,
-    run: { ...DOCUMENT_V3.game.run, ...RUN_RECORD_V4 },
-  },
-};
-
-/** The document of version 5: version 4 with no practice in the lines of its report; the game refuses it as another version. */
-const DOCUMENT_V5 = {
-  version: 5,
-  game: {
-    ...DOCUMENT_V4.game,
-    awayReport: DOCUMENT_V4.game.awayReport.map((line) =>
-      Object.fromEntries(
-        Object.entries(line).filter(([key]) => key !== "practice"),
-      ),
-    ),
-  },
-};
-
-/** The document of version 6: version 5 with Skraj lasu solved before the Las it opens; the game refuses it as another version. */
-const DOCUMENT_V6 = {
-  version: 6,
-  game: { ...DOCUMENT_V5.game, solvedMaps: ["forestEdge", "forest"] },
-};
-
-/**
- * The document of version 7: version 6 with the one resurrection of the team, its moment of readiness
- * moved from each character to the team (Ala's used one of 2025, the moment the document of version 2
- * gave her), and the mark `completionSettlement` in the map run, null on that map run, which goes on.
- */
-const DOCUMENT_V7 = {
-  version: 7,
-  game: {
-    ...DOCUMENT_V6.game,
-    team: {
-      ...DOCUMENT_V6.game.team,
-      characters: DOCUMENT_V6.game.team.characters.map((character) =>
-        Object.fromEntries(
-          Object.entries(character).filter(
-            ([key]) => key !== "resurrectionReadyAtMs",
-          ),
-        ),
-      ),
-      resurrectionReadyAtMs: 1760000028800000,
-    },
-    run: { ...DOCUMENT_V6.game.run, completionSettlement: null },
-  },
-};
-
-/**
- * The document of version 8: version 7 with the team's resurrection held as two uses spent of the
- * data's three and the moment the next one returns, which is the moment of Ala's used resurrection of
- * 2025 that version 7 gave. It holds no judging and no count of an earning loop; the game refuses it
- * as another version.
- */
-const DOCUMENT_V8 = {
-  version: 8,
-  game: {
-    ...DOCUMENT_V7.game,
-    team: {
-      characters: DOCUMENT_V7.game.team.characters,
-      chest: DOCUMENT_V7.game.team.chest,
-      resurrectionUsesSpent: 2,
-      resurrectionNextReturnAtMs: 1760000028800000,
-    },
-  },
-};
-
-/** `loop` with the two counts of version 9: the map runs completed in a row, and the loop record. */
-const countedLoop = (loop, inARow, loopRecord) => ({
-  ...loop,
-  inARow,
-  loopRecord,
-});
-
-/**
- * The document of version 9: version 8 with the two counts of Ola's earning loop, 2 map runs
- * completed in a row below its loop record of 3, the three runs it completed, the content revision
- * of each program (0 for the program made with the game, 4 for the one saved four times with other
- * content) and the real moment the game was made, before the save. It holds no judging: the browser
- * remembers the judgings in its own storage, and the game state is whole without them (D-441). Its
- * backpacks hold the four items of the data then and its record counts no minute to „Wytwórz” or
- * „Opatrz”; the game refuses it as another version since version 10.
- */
-const DOCUMENT_V9 = {
-  version: 9,
-  game: {
-    ...DOCUMENT_V8.game,
-    programs: [
-      { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 0 },
-      { id: 3, name: "Las nocą", program: PROGRAM_3, contentRevision: 4 },
-    ],
-    loops: { 2: countedLoop(loopOf(2), 2, 3) },
     madeAtMs: 1759900000000,
-  },
-};
-
-/** `rules` of the first group of `program`, then the rules added to its end and the next rule number. */
-function withRules(program, added, nextRuleId) {
-  const [group, ...others] = program.groups;
-  return {
-    ...program,
-    groups: [{ ...group, rules: [...group.rules, ...added] }, ...others],
-    nextRuleId,
-  };
-}
-
-/** The rule making a bandage, taken when fewer than 2 are held, and the rule tending with one, below 40 health. */
-const craftRule = (id) => ({
-  id,
-  condition: { kind: "itemBelow", item: "bandage", value: 2 },
-  action: { kind: "craft", item: "bandage" },
-});
-const tendRule = (id) => ({
-  id,
-  condition: { kind: "healthBelow", value: 40 },
-  action: { kind: "tend", item: "bandage" },
-});
-
-/**
- * Program 3 with the two verbs: „Wytwórz” (rule 4) and „Opatrz” (rule 5) added to the end of its first
- * group, and the bandage on its take list, after the berries.
- */
-const PROGRAM_10 = {
-  ...withRules(PROGRAM_3, [craftRule(4), tendRule(5)], 6),
-  tripPlan: {
-    take: [
-      { item: "berry", count: 2 },
-      { item: "bandage", count: 1 },
-    ],
-    bring: [{ item: "stick", count: 12 }],
-  },
-};
-
-/** The base of the copy with the two verbs, the rules 4 and 5 after its three. */
-const COPY_BASE_10 = withRules(COPY_BASE, [craftRule(4), tendRule(5)], 6);
-
-/** The copy: the base with its two verbs and the rule 6 the player added, lighting an item. */
-const COPY_PROGRAM_10 = withRules(
-  COPY_BASE_10,
-  [{ ...COPY_PROGRAM.groups[0].rules[3], id: 6 }],
-  7,
-);
-
-/** An activity going on, at the game minute 40 of a run, ten game minutes long, of the rule `ruleId` doing `action`. */
-const activityOf = (ruleId, action) => ({
-  activity: { kind: "rule", ruleId, action },
-  startMinute: 40,
-  endMinute: 50,
-  stepTo: null,
-});
-
-/** The map run of an earning loop of version 10: its backpack holds no bandage, and it is tending one. */
-function loopRun10(id) {
-  const run = loopRun(id);
-  return {
-    ...run,
-    character: {
-      ...run.character,
-      backpack: { ...run.character.backpack, bandage: 0 },
+    hints: { shown: ["headquartersSteps", "pickAnimation"], restored: true },
+    knowledgeSeen: {
+      trees: 5,
+      actions: 17,
+      conditions: 9,
+      items: 0,
+      creatures: 0,
     },
-    current: activityOf(5, { kind: "tend", item: "bandage" }),
-  };
-}
-
-/** An earning loop of version 10: in its fourth run, three completed, with the content of program 10. */
-const loopOf10 = (id) => ({
-  ...loopOf(id),
-  program: PROGRAM_10,
-  run: loopRun10(id),
-});
-
-/**
- * The record of the map run of the document of the current version, written out by hand: 212 game
- * minutes of which 5 are the fight the map run's last combat tells of, 10 the making of a bandage, 10
- * the tending with one and 4 the putting of pieces on the gear, the longest streak of 40 above the streak going on (16) and below the game
- * minute, and the sticks the character took from the chest at the start.
- */
-const RUN_RECORD = {
-  longestStreak: 40,
-  minutesByAction: {
-    explore: 40,
-    wander: 30,
-    walkTo: 20,
-    walkToCampfire: 6,
-    gather: 50,
-    patrol: 0,
-    craftCampfire: 20,
-    lightCampfire: 5,
-    lightItem: 0,
-    feedCampfire: 5,
-    eat: 5,
-    tend: 10,
-    equip: 4,
-    craft: 10,
-    wait: 2,
-    combat: 5,
   },
-  enteredWith: [{ item: "stick", count: 4 }],
 };
 
 /**
- * The document of version 10: version 9 with the bandage. The backpack of the map run holds one and
- * the chest one, Ola's earning loop is tending one with its backpack at none, the programs, the copy
- * and its base and the earning loop's program hold rules of „Wytwórz” and „Opatrz” with the bandage
- * as their target, the map run is making a bandage, the record counts game minutes to both verbs,
- * the Understanding holds both actions and the bandage, and the open line of the report holds two
- * bandages in its chest. The counts stand beside the rules of the copy, six of them. No character
- * holds a gear; the game refuses it as another version since version 11.
+ * The document of the current version with no manual map run: Ala in an earning loop whose map run is
+ * in a combat going on, its Understanding of 2 actions and 2 conditions seen to the length of its
+ * conditions and short of its actions.
  */
-const DOCUMENT_V10 = {
-  version: 10,
+const HEADQUARTERS = {
+  version: 24,
   game: {
-    ...DOCUMENT_V9.game,
     programs: [
-      DOCUMENT_V9.game.programs[0],
-      { ...DOCUMENT_V9.game.programs[1], program: PROGRAM_10 },
-    ],
-    understanding: {
-      ...DOCUMENT_V9.game.understanding,
-      actions: [...DOCUMENT_V9.game.understanding.actions, "tend", "craft"],
-      items: [...DOCUMENT_V9.game.understanding.items, "bandage"],
-    },
-    ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0, 5: 0, 6: 0 },
-    team: {
-      ...DOCUMENT_V9.game.team,
-      chest: { pieces: { stick: 2, berry: 0, bandage: 1 } },
-    },
-    run: {
-      ...DOCUMENT_V9.game.run,
-      ...RUN_RECORD,
-      character: {
-        ...DOCUMENT_V9.game.run.character,
-        backpack: withCatalogItems({
-          stick: 4,
-          berry: 2,
-          moss: 1,
-          fiber: 0,
-          bandage: 1,
-        }),
-      },
-      current: {
-        ...activityOf(4, { kind: "craft", item: "bandage" }),
-        startMinute: 210,
-        endMinute: 220,
-      },
-      copy: {
-        ...DOCUMENT_V9.game.run.copy,
-        program: COPY_PROGRAM_10,
-        base: COPY_BASE_10,
-      },
-    },
-    loops: { 2: countedLoop(loopOf10(2), 2, 3) },
-    awayReport: DOCUMENT_V9.game.awayReport.map((line) =>
-      line.characterId === 2
-        ? { ...line, chest: { ...line.chest, bandage: 2 } }
-        : line,
-    ),
-  },
-};
-
-/** The empty gear of versions 11 to 18: each of the eight slots the data had then, in their order, holding none (D-456). */
-const EMPTY_GEAR = {
-  mainHand: null,
-  secondHand: null,
-  head: null,
-  torso: null,
-  legs: null,
-  pocket1: null,
-  pocket2: null,
-  pocket3: null,
-};
-
-/** `character` of the team with the three fields of the gear of version 11. */
-const geared = (character, gear, changedSlots, gearChanges) => ({
-  ...character,
-  gear,
-  changedSlots,
-  gearChanges,
-});
-
-/** `run` with its character holding `gear`, the gear of that map run. */
-const runGeared = (run, gear) => ({
-  ...run,
-  character: { ...run.character, gear },
-});
-
-/**
- * The last combat of the map run of version 11: that of version 10, whose first strike took a stick
- * from the backpack into the empty main hand and whose three later strikes took none, with a turn of
- * „Załóż” putting a bandage on in the second turn, and the gear and the backpack the turns left: the
- * stick in the hand, the bandages in two pockets, and six pieces in the backpack, within the carrying
- * capacity of 15.
- */
-const COMBAT_V10 = DOCUMENT_V10.game.run.lastCombat;
-// The turn of „Załóż”: the character puts a bandage on in the turn in which version 10 had no action
-// of the character. It deals nothing, so the wolf's health stays at 18 and the character's at 79. The
-// number of its rule, 7, is read as a number and compared with no rule of the copy.
-const EQUIP_TURN = {
-  ruleId: 7,
-  action: { kind: "equip", item: "bandage" },
-  refill: false,
-  damage: 0,
-  creatureHealth: 18,
-  characterHealth: 79,
-};
-const LAST_COMBAT_V11 = {
-  ...COMBAT_V10,
-  result: {
-    ...COMBAT_V10.result,
-    ruleStarts: { ...COMBAT_V10.result.ruleStarts, 7: 1 },
-    exchanges: COMBAT_V10.result.exchanges.map((exchange, index) => ({
-      ...exchange,
-      characterAction:
-        index === 1
-          ? EQUIP_TURN
-          : exchange.characterAction && {
-              ...exchange.characterAction,
-              refill: index === 0,
+      {
+        id: 1,
+        name: "Program",
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: { kind: "always" },
+                  action: { kind: "explore" },
+                },
+              ],
             },
-    })),
-    gear: {
-      ...EMPTY_GEAR,
-      mainHand: "stick",
-      pocket1: "bandage",
-      pocket2: "bandage",
-    },
-    backpack: withCatalogItems({
-      stick: 3,
-      berry: 2,
-      moss: 1,
-      fiber: 0,
-      bandage: 0,
-    }),
-  },
-};
-
-/**
- * The document of version 11: version 10 with the gear. Ala, the character of the manual map run,
- * holds a stick in her main hand and a bandage in her second pocket, put on in three changes, and her
- * map run holds a bandage in her first pocket too; Ola, in an earning loop, holds a stick for her next
- * map run in the main hand she changed, her one change, while the map run going on holds nothing; Ewa
- * holds an empty gear and has made no change. The last combat of the map run is `LAST_COMBAT_V11`.
- * The game refuses it as another version since version 12.
- */
-const [ALA_V10, OLA_V10, EWA_V10] = DOCUMENT_V10.game.team.characters;
-const DOCUMENT_V11 = {
-  version: 11,
-  game: {
-    ...DOCUMENT_V10.game,
-    understanding: {
-      ...DOCUMENT_V10.game.understanding,
-      actions: [...DOCUMENT_V10.game.understanding.actions, "equip"],
-      conditions: [...DOCUMENT_V10.game.understanding.conditions, "emptyPlace"],
-    },
-    team: {
-      ...DOCUMENT_V10.game.team,
-      characters: [
-        geared(
-          ALA_V10,
-          { ...EMPTY_GEAR, mainHand: "stick", pocket2: "bandage" },
-          [],
-          3,
-        ),
-        geared(OLA_V10, { ...EMPTY_GEAR, mainHand: "stick" }, ["mainHand"], 1),
-        geared(EWA_V10, EMPTY_GEAR, [], 0),
-      ],
-    },
-    run: {
-      ...runGeared(DOCUMENT_V10.game.run, {
-        ...EMPTY_GEAR,
-        mainHand: "stick",
-        pocket1: "bandage",
-        pocket2: "bandage",
-      }),
-      lastCombat: LAST_COMBAT_V11,
-    },
-    loops: {
-      2: {
-        ...DOCUMENT_V10.game.loops[2],
-        run: runGeared(DOCUMENT_V10.game.loops[2].run, EMPTY_GEAR),
-      },
-    },
-  },
-};
-
-/** `NEW_SKILLS` with the ninth character skill, „Opatrywanie małych ran” (D-379): a new character holds it with no practice. */
-const NEW_SKILLS_12 = { ...NEW_SKILLS, tending: { practice: 0, ranks: {} } };
-
-/**
- * Ala's skills of the current version: those of `ALA_SKILLS` and „Opatrywanie małych ran” with the
- * practice 110, which reaches all four of its thresholds (10, 28, 60 and 110), four points, two of them
- * spent on the one price of „Ucisk” (1) and the first price of „Mocniejszy zwój” (1).
- */
-const ALA_SKILLS_12 = {
-  ...ALA_SKILLS,
-  tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
-};
-
-/**
- * The turns of „Ucisk — opatrunek” of the last combat of the current version, each at the 7 health the
- * wolf strikes for and the 30 health a bandage gives back to Ala with the bought rank of „Mocniejszy
- * zwój” (25 and 5 for the rank, D-145). The first takes the piece the turn of „Załóż” put into the first
- * pocket, so no refill; the second finds no pocket holding a bandage and takes one from the backpack
- * through the first empty pocket, a refill, and the health it gives back stops at the full 100.
- */
-const PRESSURE_FROM_POCKET = {
-  ruleId: 8,
-  action: { kind: "pressure", item: "bandage" },
-  refill: false,
-  damage: 0,
-  creatureHealth: 12,
-  characterHealth: 95,
-};
-const PRESSURE_REFILLED = {
-  ...PRESSURE_FROM_POCKET,
-  refill: true,
-  characterHealth: 100,
-};
-
-/**
- * The last combat of the map run of the current version, five turns as the data's five combat minutes
- * give: the first three of version 11 (a strike taking a stick into the hand, the turn of „Załóż” and a
- * strike), then the two turns of „Ucisk” (the wolf at 12 health is not defeated and departs). The turns
- * left the stick in the hand and the pockets empty, and the backpack seven pieces: three sticks, two
- * berries, one moss and one bandage, within the carrying capacity of 15.
- */
-const LAST_COMBAT = {
-  ...LAST_COMBAT_V11,
-  result: {
-    practice: { oneHandedCombat: 2, tending: 2 },
-    characterHealth: 100,
-    creatureHealth: 12,
-    outcome: "creatureDeparted",
-    exchanges: [
-      ...LAST_COMBAT_V11.result.exchanges.slice(0, 3),
-      {
-        creatureAction: { kind: "strike", damage: 7, characterHealth: 65 },
-        characterAction: PRESSURE_FROM_POCKET,
-      },
-      {
-        creatureAction: { kind: "strike", damage: 7, characterHealth: 88 },
-        characterAction: PRESSURE_REFILLED,
-      },
-    ],
-    ruleStarts: { 3: 2, 7: 1, 8: 2 },
-    gear: { ...EMPTY_GEAR, mainHand: "stick" },
-    backpack: withCatalogItems({
-      stick: 3,
-      berry: 2,
-      moss: 1,
-      fiber: 0,
-      bandage: 1,
-    }),
-  },
-};
-
-/**
- * The document of version 12: version 11 with the ninth character skill. Every character holds it, Ala
- * with practice and two ranks bought, among them „Ucisk”; the Understanding holds its tree and the
- * action „Ucisk”; the map run's practice and its character's skills, the snapshot at its start, hold
- * it, and so does the practice of its last combat, `LAST_COMBAT`, whose two last turns are turns of
- * „Ucisk”. The map run's practice counts the two strikes and the two turns of „Ucisk” of that combat,
- * and the one tending with a bandage, the 10 minutes of „Opatrz” its record holds. The game refuses it
- * as another version since version 13.
- */
-const [ALA_V11, OLA_V11, EWA_V11] = DOCUMENT_V11.game.team.characters;
-const DOCUMENT_V12 = {
-  version: 12,
-  game: {
-    ...DOCUMENT_V11.game,
-    understanding: {
-      ...DOCUMENT_V11.game.understanding,
-      trees: [...DOCUMENT_V11.game.understanding.trees, "tending"],
-      actions: [...DOCUMENT_V11.game.understanding.actions, "pressure"],
-    },
-    team: {
-      ...DOCUMENT_V11.game.team,
-      characters: [
-        { ...ALA_V11, skills: ALA_SKILLS_12 },
-        { ...OLA_V11, skills: NEW_SKILLS_12 },
-        { ...EWA_V11, skills: NEW_SKILLS_12 },
-      ],
-    },
-    run: {
-      ...DOCUMENT_V11.game.run,
-      practice: {
-        exploration: 3,
-        smallItemGathering: 5,
-        oneHandedCombat: 2,
-        tending: 3,
-      },
-      character: { ...DOCUMENT_V11.game.run.character, skills: ALA_SKILLS_12 },
-      lastCombat: LAST_COMBAT,
-    },
-    loops: {
-      2: {
-        ...DOCUMENT_V11.game.loops[2],
-        run: {
-          ...DOCUMENT_V11.game.loops[2].run,
-          character: {
-            ...DOCUMENT_V11.game.loops[2].run.character,
-            skills: NEW_SKILLS_12,
-          },
+          ],
+          nextGroupId: 2,
+          nextRuleId: 2,
+          tripPlan: { take: [], bring: [] },
         },
-      },
-    },
-  },
-};
-
-/** `NEW_SKILLS_12` with the tenth character skill, „Wytwarzanie prostych narzędzi” (D-379): a new character holds it with no practice. */
-const NEW_SKILLS_13 = {
-  ...NEW_SKILLS_12,
-  toolmaking: { practice: 0, ranks: {} },
-};
-
-/**
- * Ala's skills of the current version: those of `ALA_SKILLS_12` and „Wytwarzanie prostych narzędzi”
- * with the practice 5, which reaches the first of its thresholds (5, 15 and 35), one point, spent on
- * the first price of „Mocne wiązanie” (1): the club, whose row carries the mark of binding, withstands
- * 5 blows more for her, 25 in place of its 20, and the stick, which carries no such mark, its 8
- * (D-145, D-379).
- */
-const ALA_SKILLS_13 = {
-  ...ALA_SKILLS_12,
-  toolmaking: { practice: 5, ranks: { strongBinding: 1 } },
-};
-
-/** „Uderz — Patyk”: the strike with the stick as its target, which took the place of `strikeWithStick` (D-443). */
-const STRIKE_STICK = { kind: "strike", item: "stick" };
-
-/** `program` with each rule of the former strike holding the strike with the stick as its target instead. */
-function struckWithStick(program) {
-  return {
-    ...program,
-    groups: program.groups.map((group) => ({
-      ...group,
-      rules: group.rules.map((rule) =>
-        rule.action.kind === "strikeWithStick"
-          ? { ...rule, action: STRIKE_STICK }
-          : rule,
-      ),
-    })),
-  };
-}
-
-/** `program` with each rule lighting an item given the stick as its target, „Zapal — Patyk” (D-443). */
-function lightedWithStick(program) {
-  return {
-    ...program,
-    groups: program.groups.map((group) => ({
-      ...group,
-      rules: group.rules.map((rule) =>
-        rule.action.kind === "lightItem"
-          ? { ...rule, action: { kind: "lightItem", item: "stick" } }
-          : rule,
-      ),
-    })),
-  };
-}
-
-/** `backpack` holding the three items of the current version beside its own: the stone, the rope and the club. */
-const withNewItems = (backpack, stone = 0, rope = 0, club = 0) => ({
-  ...backpack,
-  stone,
-  rope,
-  club,
-});
-
-/**
- * The map run `run` whose character holds the three new items at none in its backpack, the blows
- * `wear` lost by each kind of weapon and `skills`, by default the ones it holds.
- */
-function runWorn(run, wear, skills = run.character.skills) {
-  return {
-    ...run,
-    character: {
-      ...run.character,
-      skills,
-      backpack: withNewItems(run.character.backpack),
-      wear,
-    },
-  };
-}
-
-/**
- * The last combat of the map run of the current version: that of version 12 with the strike with the
- * stick as its target and the mark of a broken weapon at each action of the character (D-145). The
- * stick had lost 7 of the 8 blows it withstands before the combat, the count Ala of the team holds:
- * the first strike took it from the backpack into the empty main hand, and its blow, the eighth, broke
- * it, emptied the hand and set the stick's count to 0; the second strike took another stick into the
- * empty hand, a refill, and left the count at 1 (D-457). The club, which no turn used, keeps the 12
- * blows it had lost. The turns left a stick in the hand, the pockets empty and nine pieces in the
- * backpack: two sticks, two berries, one moss, one stone, one rope, one club and one bandage.
- */
-const [STRUCK, EQUIPPED, STRUCK_AGAIN, ...PRESSED] =
-  LAST_COMBAT.result.exchanges;
-const LAST_COMBAT_13 = {
-  ...LAST_COMBAT,
-  result: {
-    ...LAST_COMBAT.result,
-    exchanges: [
-      {
-        ...STRUCK,
-        characterAction: {
-          ...STRUCK.characterAction,
-          action: STRIKE_STICK,
-          broke: true,
-        },
-      },
-      {
-        ...EQUIPPED,
-        characterAction: { ...EQUIPPED.characterAction, broke: false },
-      },
-      {
-        ...STRUCK_AGAIN,
-        characterAction: {
-          ...STRUCK_AGAIN.characterAction,
-          action: STRIKE_STICK,
-          refill: true,
-          broke: false,
-        },
-      },
-      ...PRESSED.map((exchange) => ({
-        ...exchange,
-        characterAction: { ...exchange.characterAction, broke: false },
-      })),
-    ],
-    backpack: withNewItems(
-      withCatalogItems({ stick: 2, berry: 2, moss: 1, fiber: 0, bandage: 1 }),
-      1,
-      1,
-      1,
-    ),
-    wear: { stick: 1, club: 12 },
-  },
-};
-
-/**
- * The record of the map run of the document of the current version: that of version 12 with the
- * game minutes of „Napraw” among its kinds, none of them, since Ala holds no rank of „Naprawa”, and the
- * rope she took from the chest among what she entered with, after the sticks, in the order of the
- * data's items.
- */
-const RUN_RECORD_13 = {
-  ...RUN_RECORD,
-  minutesByAction: { ...RUN_RECORD.minutesByAction, repair: 0 },
-  enteredWith: [
-    { item: "stick", count: 4 },
-    { item: "rope", count: 1 },
-  ],
-};
-
-/**
- * The document of version 13: version 12 with the three new items, the strike with its target, the
- * counts of blows, the mark of a broken weapon, „Napraw” and the tenth character skill. The
- * Understanding holds the stone, the rope and the club, the tree „Wytwarzanie prostych narzędzi” and
- * the action „Napraw”, and the strike in place of the former kind; the chest holds the three items,
- * and the backpack of the map run one of each. Ala of the team has lost 7 blows of the stick, one
- * below its 8, and 12 of the club, as her map run started; her map run's character, after
- * `LAST_COMBAT_13`, 1 of the stick and 12 of the club. Ola has lost 2 blows of the stick and her
- * earning loop's map run 3, and Ewa none. The copy and its base strike with the stick. Its holders
- * keep counts alone, with no pieces; the game refuses it as another version since version 14.
- */
-const [ALA_V12, OLA_V12, EWA_V12] = DOCUMENT_V12.game.team.characters;
-const DOCUMENT_V13 = {
-  version: 13,
-  game: {
-    ...DOCUMENT_V12.game,
-    understanding: {
-      ...DOCUMENT_V12.game.understanding,
-      trees: [...DOCUMENT_V12.game.understanding.trees, "toolmaking"],
-      actions: [
-        ...DOCUMENT_V12.game.understanding.actions.map((kind) =>
-          kind === "strikeWithStick" ? "strike" : kind,
-        ),
-        "repair",
-      ],
-      items: [
-        ...DOCUMENT_V12.game.understanding.items,
-        "stone",
-        "rope",
-        "club",
-      ],
-    },
-    team: {
-      ...DOCUMENT_V12.game.team,
-      characters: [
-        { ...ALA_V12, skills: ALA_SKILLS_13, wear: { stick: 7, club: 12 } },
-        { ...OLA_V12, skills: NEW_SKILLS_13, wear: { stick: 2, club: 0 } },
-        { ...EWA_V12, skills: NEW_SKILLS_13, wear: { stick: 0, club: 0 } },
-      ],
-      chest: {
-        pieces: {
-          ...DOCUMENT_V12.game.team.chest.pieces,
-          stone: 3,
-          rope: 2,
-          club: 1,
-        },
-      },
-    },
-    run: {
-      ...DOCUMENT_V12.game.run,
-      ...RUN_RECORD_13,
-      character: {
-        ...DOCUMENT_V12.game.run.character,
-        skills: ALA_SKILLS_13,
-        backpack: withNewItems(
-          DOCUMENT_V12.game.run.character.backpack,
-          1,
-          1,
-          1,
-        ),
-        wear: { stick: 1, club: 12 },
-      },
-      lastCombat: LAST_COMBAT_13,
-      copy: {
-        ...DOCUMENT_V12.game.run.copy,
-        program: struckWithStick(DOCUMENT_V12.game.run.copy.program),
-        base: struckWithStick(DOCUMENT_V12.game.run.copy.base),
-      },
-    },
-    loops: {
-      2: {
-        ...DOCUMENT_V12.game.loops[2],
-        run: runWorn(
-          DOCUMENT_V12.game.loops[2].run,
-          { stick: 3, club: 0 },
-          NEW_SKILLS_13,
-        ),
-      },
-    },
-  },
-};
-
-/** The pieces of a gear of versions 14 to 18 holding none: each of the eight slots the data had then, in their order (D-469). */
-const NO_GEAR_PIECES = { ...EMPTY_GEAR };
-
-/** A piece of the club with its damage, the blows it withstands and the blows it has borne (D-471). */
-const clubPiece = (damage, blows, wear) => ({
-  kind: "club",
-  numbers: { damage, blows },
-  wear,
-});
-
-/** The counts of blows of version 13 without the club's: the weapons counted in pieces alone hold one (D-145, D-471). */
-const stickCount = ({ stick }) => ({ stick });
-
-/**
- * `run` of version 13 with the fields of version 14: the generator state of the stream of pieces,
- * `pieceRandom`, and its character holding `backpackPieces` beside its backpack and `gearPieces`
- * beside its gear, none of either where none are given, and the count of blows of the stick alone.
- */
-function runWithPieces(
-  run,
-  pieceRandom,
-  backpackPieces = [],
-  gearPieces = NO_GEAR_PIECES,
-) {
-  return {
-    ...run,
-    pieceRandom,
-    character: {
-      ...run.character,
-      wear: stickCount(run.character.wear),
-      backpackPieces,
-      gearPieces,
-    },
-  };
-}
-
-/** `character` of the team of version 13 with the pieces of its gear, none where none are given, and the count of blows of the stick alone. */
-const withGearPieces = (character, gearPieces = NO_GEAR_PIECES) => ({
-  ...character,
-  wear: stickCount(character.wear),
-  gearPieces,
-});
-
-/**
- * The last combat of the current version: that of version 13, whose result holds the piece of the one
- * club its backpack holds, 13 damage, 24 blows and none borne, and holds a club in its main hand in
- * place of the stick, with its piece, 12 damage, 20 blows and 3 borne, so that no optional branch of the
- * result stays empty. Its turns strike with the stick, and the load reads the gear a result ends with
- * against the pieces it holds, not against its turns, so the state is one no turn above leads to and the
- * load takes it all the same.
- */
-const LAST_COMBAT_14 = {
-  ...LAST_COMBAT_13,
-  result: {
-    ...LAST_COMBAT_13.result,
-    gear: { ...LAST_COMBAT_13.result.gear, mainHand: "club" },
-    backpackPieces: [clubPiece(13, 24, 0)],
-    gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 3) },
-    wear: stickCount(LAST_COMBAT_13.result.wear),
-  },
-};
-
-/**
- * The document of version 14: version 13 with the pieces of the club (D-469, D-471, D-22). The chest
- * keeps the piece of its one club, 11 damage, 19 blows and 4 borne; the backpack of the map run the
- * piece of its one club, as the backpack of its combat's result does, whose gear holds a club piece too
- * (`LAST_COMBAT_14`); Ola's earning loop's map run holds a club in its main hand, which her team's
- * character, holding a stick for her next map run, does not, with its piece, 14 damage, 23 blows and 9
- * borne. No other gear and no other backpack holds a piece, and each map run holds the generator state
- * of the stream of pieces. The game refuses it as another version since version 15.
- */
-const [ALA_V13, OLA_V13, EWA_V13] = DOCUMENT_V13.game.team.characters;
-const OLA_LOOP_RUN_V13 = DOCUMENT_V13.game.loops[2].run;
-const DOCUMENT_V14 = {
-  version: 14,
-  game: {
-    ...DOCUMENT_V13.game,
-    team: {
-      ...DOCUMENT_V13.game.team,
-      characters: [ALA_V13, OLA_V13, EWA_V13].map((character) =>
-        withGearPieces(character),
-      ),
-      chestPieces: [clubPiece(11, 19, 4)],
-    },
-    run: {
-      ...runWithPieces(DOCUMENT_V13.game.run, 2718281828, [
-        clubPiece(13, 24, 0),
-      ]),
-      lastCombat: LAST_COMBAT_14,
-    },
-    loops: {
-      2: {
-        ...DOCUMENT_V13.game.loops[2],
-        run: runWithPieces(
-          runGeared(OLA_LOOP_RUN_V13, {
-            ...OLA_LOOP_RUN_V13.character.gear,
-            mainHand: "club",
-          }),
-          44,
-          [],
-          { ...NO_GEAR_PIECES, mainHand: clubPiece(14, 23, 9) },
-        ),
-      },
-    },
-  },
-};
-
-/**
- * The record of the map run of the document of the current version: that of version 14 with the game
- * minutes of „Otul”, „Wyczuj” and „Odnów” among its kinds (D-379): the 5 minutes of the one „Otul” Ala
- * cast, taken from those of gathering, so the counts still sum to the game minute 212, and none of the
- * other two, whose actions the Understanding does not hold.
- */
-const MINUTES_BY_ACTION_15 = {
-  ...RUN_RECORD_13.minutesByAction,
-  gather: RUN_RECORD_13.minutesByAction.gather - 5,
-  wrap: 5,
-  sense: 0,
-  renew: 0,
-};
-
-/**
- * The last combat of the manual map run of the current version: that of version 14, whose result holds
- * the nature energy and the Otulina its turns left (D-141): 72 energy, from which the 17 game minutes
- * after it, well fed, brought the map run's 80.5 back at 0.5 a minute, and 57 minutes of Otulina, of
- * which the same 17 minutes left the map run's 40 (D-58). Ala bought no „Rozbłysk”, so the wolf that
- * attacked acted first in every turn (D-140).
- */
-const LAST_COMBAT_15 = {
-  ...LAST_COMBAT_14,
-  result: {
-    ...LAST_COMBAT_14.result,
-    characterFirst: false,
-    natureEnergy: 72,
-    wrap: { kind: "timed", minutesLeft: 57 },
-  },
-};
-
-/**
- * The turn of an encounter in which Ola, acting first, cast „Zawierucha”, which took the wolf's action of
- * the same turn (D-140).
- */
-const LOST_TURN = {
-  creatureAction: { kind: "lost" },
-  characterAction: {
-    ruleId: 1,
-    action: { kind: "gale" },
-    refill: false,
-    damage: 0,
-    creatureHealth: 24,
-    characterHealth: 93,
-    broke: false,
-  },
-};
-
-/**
- * The last combat of Ola's earning loop's map run of the current version, attacked in its game minute
- * 20 and resolved in 25: a strike of the wolf, then a turn the wolf lost to the „Zawierucha” Ola cast in
- * it, and the flight by „Podmuch” as its result (D-146), with the wolf at its full 24 health and Ola at 93. The turns moved no item, so the
- * result holds the gear, the backpack and their pieces of the map run, and the counts of blows; they
- * left 70 nature energy and an Otulina of „Druga skóra” with 2 of its 3 blows, the wolf's strike having
- * taken one (D-58, D-141). Ola's map run character bought „Rozbłysk”, „Zawierucha” and „Druga skóra”
- * (`OLA_FLARE_SKILLS`), so she acted first in every turn, and her „Podmuch” in the third turn ended the
- * encounter before the wolf's response: that last turn holds no action of the creature (D-140, D-146).
- * The load reads the result against the skills that open a spell and give the Otulina its blows, and not
- * against its turns, so the state is one no turn above leads to, and the load takes it all the same.
- */
-const OLA_LOOP_RUN_V14 = DOCUMENT_V14.game.loops[2].run;
-/**
- * Ola's skills in her earning loop's map run, with „Rozbłysk”, „Zawierucha” and „Druga skóra”: 130
- * practice of „Rzucanie czaru Iskra”, 55 of „Rzucanie czaru Podmuch” and 35 of „Rzucanie czaru Otulina”
- * give the 3 points each of them costs, the level of the tier of „Rozbłysk” and of „Zawierucha” (5).
- */
-const OLA_FLARE_SKILLS = {
-  ...OLA_LOOP_RUN_V14.character.skills,
-  sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
-  gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
-  wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
-};
-const OLA_FLIGHT = {
-  creatureId: "wolf",
-  attackMinute: 20,
-  resolveMinute: 25,
-  result: {
-    practice: {},
-    characterHealth: 93,
-    creatureHealth: 24,
-    outcome: "characterFled",
-    characterFirst: true,
-    exchanges: [
-      {
-        creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
-        characterAction: null,
-      },
-      LOST_TURN,
-      {
-        creatureAction: null,
-        characterAction: {
-          ruleId: 1,
-          action: { kind: "gust" },
-          refill: false,
-          damage: 0,
-          creatureHealth: 24,
-          characterHealth: 93,
-          broke: false,
-        },
-      },
-    ],
-    ruleStarts: { 1: 1 },
-    gear: { ...OLA_LOOP_RUN_V14.character.gear },
-    backpack: { ...OLA_LOOP_RUN_V14.character.backpack },
-    backpackPieces: structuredClone(OLA_LOOP_RUN_V14.character.backpackPieces),
-    gearPieces: structuredClone(OLA_LOOP_RUN_V14.character.gearPieces),
-    wear: { ...OLA_LOOP_RUN_V14.character.wear },
-    natureEnergy: 70,
-    wrap: { kind: "lasting", blowsLeft: 2 },
-  },
-};
-
-/**
- * The document of version 15: version 14 with what the spells of the mage leave
- * (D-58, D-141, D-146, D-140, D-379). The manual map run holds 40 minutes of Otulina, its game minutes
- * by action the kinds of the three ordinary spells, and its last combat the energy and the Otulina its
- * turns left (`LAST_COMBAT_15`); the Understanding holds „Otul” and its tree, which the first chill
- * brings together (D-121, D-195), and the trees of „Rzucanie czaru Iskra” and „Rzucanie czaru Podmuch”
- * after it, in which Ola's map run character bought „Rozbłysk” and „Zawierucha”, ranks the load admits
- * only in a tree the Understanding holds; Ola's earning loop's map run holds 2 blows of an Otulina of
- * „Druga skóra” and the flight of `OLA_FLIGHT` as its last combat, its cooldown counted from the end of
- * it. It is refused as another version since version 16, which the verbs with a target raise (D-443).
- */
-const DOCUMENT_V15 = {
-  version: 15,
-  game: {
-    ...DOCUMENT_V14.game,
-    understanding: {
-      ...DOCUMENT_V14.game.understanding,
-      trees: [
-        ...DOCUMENT_V14.game.understanding.trees,
-        "wrapSpell",
-        "sparkSpell",
-        "gustSpell",
-      ],
-      actions: [...DOCUMENT_V14.game.understanding.actions, "wrap"],
-    },
-    run: {
-      ...DOCUMENT_V14.game.run,
-      wrap: { kind: "timed", minutesLeft: 40 },
-      minutesByAction: MINUTES_BY_ACTION_15,
-      lastCombat: LAST_COMBAT_15,
-    },
-    loops: {
-      2: {
-        ...DOCUMENT_V14.game.loops[2],
-        run: {
-          ...OLA_LOOP_RUN_V14,
-          character: {
-            ...OLA_LOOP_RUN_V14.character,
-            skills: OLA_FLARE_SKILLS,
-          },
-          wrap: { kind: "lasting", blowsLeft: 2 },
-          lastCombat: OLA_FLIGHT,
-          attackCooldownStart: 25,
-        },
-      },
-    },
-  },
-};
-
-/**
- * A program of the three verbs that took a target, „Zjedz — Jagoda”, „Zasil — Patyk” and „Zapal — Patyk”
- * (D-443), with the trip plan of `PROGRAM_1`.
- */
-const PROGRAM_VERBS = {
-  ...PROGRAM_1,
-  groups: [
-    {
-      id: 1,
-      name: "Program",
-      condition: { kind: "always" },
-      rules: [
-        {
-          id: 1,
-          condition: { kind: "always" },
-          action: { kind: "eat", item: "berry" },
-        },
-        {
-          id: 2,
-          condition: { kind: "always" },
-          action: { kind: "feedCampfire", item: "stick" },
-        },
-        {
-          id: 3,
-          condition: { kind: "always" },
-          action: { kind: "lightItem", item: "stick" },
-        },
-      ],
-    },
-  ],
-  nextGroupId: 2,
-  nextRuleId: 4,
-};
-
-/** A piece of a kind of clothing with its insulation, its minutes and those it has borne (D-469, D-471). */
-const clothingPiece = (kind, insulation, minutes, wear) => ({
-  kind,
-  numbers: { insulation, minutes },
-  wear,
-});
-
-/** A piece of the hide shield with its reduction, its blows and those it has borne (D-469, D-471). */
-const shieldPiece = (reduction, blows, wear) => ({
-  kind: "hideShield",
-  numbers: { reduction, blows },
-  wear,
-});
-
-/** `character` of the team of version 15 with a leather tunic on its torso and a hide shield in its second hand. */
-const worn = (character) => ({
-  ...character,
-  gear: { ...character.gear, torso: "leatherTunic", secondHand: "hideShield" },
-  gearPieces: {
-    ...character.gearPieces,
-    torso: clothingPiece("leatherTunic", 27, 910, 45),
-    secondHand: shieldPiece(3, 21, 20),
-  },
-});
-
-const [ALA_V15, ...OTHERS_V15] = DOCUMENT_V15.game.team.characters;
-
-/**
- * The document of version 16, the one before version 17: version 15 with the lighting of its
- * copy given the stick as its target, a program of the three verbs beside its programs, and clothing and
- * the shield kept piece by piece (D-469): Ala's gear for her next map run holds a leather tunic and a hide
- * shield with their pieces, and the chest a fibre cap and a hide shield. It is refused as another version
- * since version 17, which the toporek raises (D-206).
- */
-const DOCUMENT_V16 = {
-  ...DOCUMENT_V15,
-  version: 16,
-  game: {
-    ...DOCUMENT_V15.game,
-    team: {
-      ...DOCUMENT_V15.game.team,
-      characters: [worn(ALA_V15), ...OTHERS_V15],
-      chest: {
-        pieces: {
-          ...DOCUMENT_V15.game.team.chest.pieces,
-          fiberCap: 1,
-          hideShield: 1,
-        },
-      },
-      chestPieces: [
-        ...DOCUMENT_V15.game.team.chestPieces,
-        clothingPiece("fiberCap", 9, 470, 12),
-        shieldPiece(2, 22, 0),
-      ],
-    },
-    run: {
-      ...DOCUMENT_V15.game.run,
-      copy: {
-        ...DOCUMENT_V15.game.run.copy,
-        program: lightedWithStick(DOCUMENT_V15.game.run.copy.program),
-        base: lightedWithStick(DOCUMENT_V15.game.run.copy.base),
-      },
-    },
-    programs: [
-      ...DOCUMENT_V15.game.programs,
-      {
-        id: DOCUMENT_V15.game.nextProgramId,
-        name: "Trzy czasowniki",
-        program: PROGRAM_VERBS,
         contentRevision: 1,
       },
-    ],
-    nextProgramId: DOCUMENT_V15.game.nextProgramId + 1,
-  },
-};
-
-/** A piece of the toporek with its shortening, its uses and the wear it has borne (D-469, D-471). */
-const toporekPiece = (shortening, uses, wear) => ({
-  kind: "stoneHatchet",
-  numbers: { shortening, uses },
-  wear,
-});
-
-/**
- * `value` with the counts of the current version: `stoneHatchet` at none in each backpack and in the
- * team's chest: a backpack holds every item of the data and the toporek is one of them from version 17
- * (D-478, D-479), and the chest, which may hold any subset of the items, gets the count too. The change
- * of the chest in an away report holds no such count and is left as it is. It copies each object it
- * walks, so the document it is given stays as it was.
- */
-function withHatchetCounts(value, key) {
-  if (typeof value !== "object" || value === null) return value;
-  if (Array.isArray(value)) return value.map((item) => withHatchetCounts(item));
-  const copy = {};
-  for (const [name, child] of Object.entries(value))
-    copy[name] = withHatchetCounts(child, name);
-  if (key === "backpack") copy.stoneHatchet = 0;
-  if (key === "team")
-    copy.chest = {
-      ...copy.chest,
-      pieces: { ...copy.chest.pieces, stoneHatchet: 0 },
-    };
-  return copy;
-}
-
-/**
- * The document of version 17, the one before version 18: version 16 with the toporek, the
- * item of the first tool (D-469, D-471). One toporek lies in the backpack of Ala's manual map run, as a
- * piece with 4 minutes of shortening, 30 uses and 9 borne, and its count there is 1. It is refused as
- * another version since version 18, which the hints of the tutorial raise (D-206).
- */
-const DOCUMENT_V17 = (() => {
-  const document = withHatchetCounts({ ...DOCUMENT_V16, version: 17 });
-  const { character } = document.game.run;
-  character.backpack.stoneHatchet = 1;
-  character.backpackPieces = [
-    ...character.backpackPieces,
-    toporekPiece(4, 30, 9),
-  ];
-  return document;
-})();
-
-/** `document` of version 17 as version 18, its game holding `hints` (D-482). */
-const withHints = (document, hints) => ({
-  ...document,
-  version: 18,
-  game: { ...document.game, hints },
-});
-
-/**
- * The document of version 18, the one before the current version 19: version 17 with the hints of the
- * tutorial (D-482). Two are counted as shown, in the order they were counted, which is not that of the
- * data, and the player has brought the hints back. It is refused as another version since version 19,
- * which the slot „Plecy”, „nosidło ze skóry” and „Wyrzuć” raise (D-206).
- */
-const DOCUMENT_V18 = withHints(DOCUMENT_V17, {
-  shown: ["streak", "whoGoes"],
-  restored: true,
-});
-
-/**
- * A document of version 16 with no manual map run, its counts beside program 1, Ala in an
- * earning loop whose map run is in a combat going on, and the team's resurrection with no use spent and
- * no moment of the next return. The earning loop's run in a row equals its record.
- * Its one program is of content revision 1, and its game was made at the moment 0 the new game takes where
- * the page gives none. Ala exchanged the stick in her main hand for a club, whose piece her gear holds,
- * 12 damage, 20 blows and 5 borne, and put a bandage into her first pocket for her next map run, two
- * changes, while the map run going on keeps the stick it started with and holds no piece. Ala has
- * lost 5 blows of the stick, and her earning loop's map run 7, one below the 8 the stick withstands. The
- * chest is empty and keeps no piece. The earning loop's map run holds no Otulina.
- */
-const HEADQUARTERS_LOOP_RUN = {
-  ...runWithPieces(
-    runWorn(runGeared(loopRun10(1), { ...EMPTY_GEAR, mainHand: "stick" }), {
-      stick: 7,
-    }),
-    3000000000,
-  ),
-  wrap: null,
-};
-const HEADQUARTERS_V16 = {
-  version: 16,
-  game: {
-    programs: [
-      { id: 1, name: "Program", program: PROGRAM_1, contentRevision: 1 },
     ],
     nextProgramId: 2,
     pickedPrograms: {},
@@ -2015,16 +1779,52 @@ const HEADQUARTERS_V16 = {
           name: "Ala",
           archetypeId: "elementalMage",
           traits: { carryingCapacity: 15 },
-          skills: NEW_SKILLS_13,
+          skills: {
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            flameSpell: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
+            toolmaking: { practice: 0, ranks: {} },
+          },
           generation: 1,
-          gear: { ...EMPTY_GEAR, mainHand: "club", pocket1: "bandage" },
-          gearPieces: { ...NO_GEAR_PIECES, mainHand: clubPiece(12, 20, 5) },
+          gear: {
+            mainHand: "club",
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: "bandage",
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
+          gearPieces: {
+            mainHand: {
+              kind: "club",
+              numbers: { damage: 12, blows: 20 },
+              wear: 5,
+            },
+            secondHand: null,
+            head: null,
+            torso: null,
+            legs: null,
+            pocket1: null,
+            pocket2: null,
+            pocket3: null,
+            back: null,
+          },
           changedSlots: ["pocket1", "mainHand"],
-          gearChanges: 2,
           wear: { stick: 5 },
+          completedMaps: ["forest"],
+          judgingResets: 2,
         },
       ],
-      chest: { pieces: {} },
+      chest: { pieces: { stoneHatchet: 0, hideCarrier: 0 } },
       chestPieces: [],
       resurrectionUsesSpent: 0,
       resurrectionNextReturnAtMs: null,
@@ -2039,314 +1839,305 @@ const HEADQUARTERS_V16 = {
     realMsCarry: 0,
     loops: {
       1: {
-        ...countedLoop(loopOf10(1), 3, 3),
+        program: {
+          groups: [
+            {
+              id: 1,
+              name: "Program",
+              condition: { kind: "always" },
+              rules: [
+                {
+                  id: 1,
+                  condition: { kind: "hereBelow", resource: "berry", value: 1 },
+                  action: { kind: "walkTo", resource: "berry" },
+                },
+                {
+                  id: 3,
+                  condition: { kind: "itemBelow", item: "berry", value: 12 },
+                  action: { kind: "patrol", resource: "berry" },
+                },
+                {
+                  id: 4,
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
+                },
+                {
+                  id: 5,
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
+                },
+              ],
+            },
+            {
+              id: 2,
+              name: "Noc",
+              condition: { kind: "temperatureBelow", value: 35.5 },
+              rules: [
+                {
+                  id: 2,
+                  condition: { kind: "awayFromCampfire" },
+                  action: { kind: "walkToCampfire" },
+                },
+              ],
+            },
+          ],
+          nextGroupId: 3,
+          nextRuleId: 6,
+          tripPlan: {
+            take: [
+              { item: "berry", count: 2 },
+              { item: "bandage", count: 1 },
+            ],
+            bring: [{ item: "stick", count: 12 }],
+          },
+        },
         run: {
-          ...HEADQUARTERS_LOOP_RUN,
+          practice: { exploration: 2 },
+          mapId: "forest",
+          seed: 77,
+          minute: 42,
+          tiles: [
+            {
+              col: 0,
+              row: 0,
+              at: { q: 0, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+            {
+              col: 1,
+              row: 0,
+              at: { q: 1, r: 0 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { berry: 8 },
+            },
+            {
+              col: 2,
+              row: 0,
+              at: { q: 2, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 3,
+              row: 0,
+              at: { q: 3, r: 0 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { moss: 6 },
+            },
+            {
+              col: 0,
+              row: 1,
+              at: { q: 0, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 1,
+              row: 1,
+              at: { q: 1, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { stick: 3 },
+            },
+            {
+              col: 2,
+              row: 1,
+              at: { q: 2, r: 1 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: { fiber: 6 },
+            },
+            {
+              col: 3,
+              row: 1,
+              at: { q: 3, r: 1 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 0,
+              row: 2,
+              at: { q: -1, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+            {
+              col: 1,
+              row: 2,
+              at: { q: 0, r: 2 },
+              revealed: true,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 2,
+              row: 2,
+              at: { q: 1, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { berry: 8 },
+            },
+            {
+              col: 3,
+              row: 2,
+              at: { q: 2, r: 2 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 0,
+              row: 3,
+              at: { q: -1, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 1,
+              row: 3,
+              at: { q: 0, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { moss: 6 },
+            },
+            {
+              col: 2,
+              row: 3,
+              at: { q: 1, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: {},
+            },
+            {
+              col: 3,
+              row: 3,
+              at: { q: 2, r: 3 },
+              revealed: false,
+              stepMinutes: 5,
+              stock: { stick: 12 },
+            },
+          ],
+          character: {
+            skills: {
+              exploration: { practice: 0, ranks: {} },
+              smallItemGathering: { practice: 0, ranks: {} },
+              campfireCrafting: { practice: 0, ranks: {} },
+              eating: { practice: 0, ranks: {} },
+              flameSpell: { practice: 0, ranks: {} },
+              oneHandedCombat: { practice: 0, ranks: {} },
+              kicking: { practice: 0, ranks: {} },
+              dodging: { practice: 0, ranks: {} },
+            },
+            id: 1,
+            at: { q: 1, r: 1 },
+            traits: { carryingCapacity: 15 },
+            backpack: {
+              stick: 3,
+              berry: 0,
+              moss: 0,
+              fiber: 0,
+              driedBerry: 0,
+              mushroom: 0,
+              firewood: 0,
+              torch: 0,
+              herb: 0,
+              poultice: 0,
+              wolfHide: 0,
+              wolfFang: 0,
+              bearFur: 0,
+              stoneKnife: 0,
+              spear: 0,
+              fangKnife: 0,
+              fiberCap: 0,
+              fiberTunic: 0,
+              fiberLeggings: 0,
+              leatherTunic: 0,
+              furTunic: 0,
+              hideShield: 0,
+              bandage: 0,
+              stone: 0,
+              rope: 0,
+              club: 0,
+              stoneHatchet: 0,
+              hideCarrier: 0,
+            },
+            gear: {
+              mainHand: "stick",
+              secondHand: null,
+              head: null,
+              torso: null,
+              legs: null,
+              pocket1: null,
+              pocket2: null,
+              pocket3: null,
+              back: null,
+            },
+            wear: { stick: 7 },
+            backpackPieces: [],
+            gearPieces: {
+              mainHand: null,
+              secondHand: null,
+              head: null,
+              torso: null,
+              legs: null,
+              pocket1: null,
+              pocket2: null,
+              pocket3: null,
+              back: null,
+            },
+          },
+          body: { temperature: 36.6, satiety: 90.5, health: 100 },
+          natureEnergy: 100,
+          campfires: [],
+          burningItems: [],
           current: null,
           activeCombat: {
             creatureId: "wolf",
             attackMinute: 41,
             resolveMinute: 46,
           },
+          lastCombat: null,
+          attackRandom: 11,
+          attackCooldownStart: 0,
+          wanderRandom: 22,
+          gatherRandom: 33,
+          streak: 42,
+          defeatedAttacks: 0,
+          death: null,
+          completion: null,
+          pieceRandom: 3000000000,
+          wrap: null,
         },
+        runNumber: 4,
+        completed: 3,
+        practice: { exploration: 12, smallItemGathering: 30 },
+        inARow: 3,
+        loopRecord: 3,
       },
     },
     stoppedLoops: {},
     awayReport: [],
     saveTimeMs: 1760000000000,
     madeAtMs: 0,
+    hints: { shown: [], restored: false },
+    knowledgeSeen: {
+      trees: 0,
+      actions: 1,
+      conditions: 2,
+      items: 0,
+      creatures: 0,
+    },
   },
 };
-
-/** The document of `HEADQUARTERS_V16` as version 17, with the counts of the toporek at none. */
-const HEADQUARTERS_V17 = withHatchetCounts({
-  ...HEADQUARTERS_V16,
-  version: 17,
-});
-
-/** The document of `HEADQUARTERS_V17` as version 18, with no hint shown and none brought back. */
-const HEADQUARTERS_V18 = withHints(HEADQUARTERS_V17, {
-  shown: [],
-  restored: false,
-});
-
-/** The empty gear of the current version: the eight slots of `EMPTY_GEAR` and „Plecy”, the ninth (D-456). */
-const EMPTY_GEAR_19 = { ...EMPTY_GEAR, back: null };
-
-/** The pieces of a gear of the current version holding none, in each of its nine slots (D-456, D-469). */
-const NO_GEAR_PIECES_19 = { ...NO_GEAR_PIECES, back: null };
-
-/** `backpack` of version 18 with the count of „nosidło ze skóry” at none (D-479). */
-const withCarrierCount = (backpack) => ({ ...backpack, hideCarrier: 0 });
-
-/**
- * `value` in the shape of version 19: each gear and each holder of the pieces of a gear with „Plecy”
- * holding none, each backpack and the team's chest with the count of „nosidło ze skóry” at none, and
- * the game minutes by action with none of „Wyrzuć” (D-456, D-479, D-484). It copies each object it
- * walks, so the document it is given stays as it was.
- */
-function inShapeOf19(value, key) {
-  if (typeof value !== "object" || value === null) return value;
-  if (Array.isArray(value)) return value.map((item) => inShapeOf19(item));
-  const copy = {};
-  for (const [name, child] of Object.entries(value))
-    copy[name] = inShapeOf19(child, name);
-  if (key === "gear" || key === "gearPieces") copy.back = null;
-  if (key === "backpack") copy.hideCarrier = 0;
-  if (key === "minutesByAction") copy.drop = 0;
-  if (key === "team")
-    copy.chest = {
-      ...copy.chest,
-      pieces: { ...copy.chest.pieces, hideCarrier: 0 },
-    };
-  return copy;
-}
-
-/**
- * The game minutes by action of the map run of the document of version 19: those of
- * `MINUTES_BY_ACTION_15` with 3 minutes of „Wyrzuć”, each of which throws one piece out (D-484), taken
- * from those of gathering, so the counts still sum to the game minute 212.
- */
-const MINUTES_BY_ACTION_19 = { ...MINUTES_BY_ACTION_15, gather: 42, drop: 3 };
-
-/**
- * The document of version 19, the one before version 20: version 18 in the shape of version
- * 19, where Ala,
- * the character of the manual map run, wears „nosidło ze skóry” on „Plecy”, as her map run and the gear
- * of its combat's result do, which raises the height of the backpack of that map run from her carrying
- * capacity of 15 to 20 (D-64). That backpack holds 18 pieces: 10 sticks, 2 berries, 1 moss, 1 bandage,
- * 1 stone, 1 rope, 1 club and 1 toporek. The chest holds one „nosidło ze skóry” beside them, and the
- * record of the map run counts 3 game minutes to „Wyrzuć” (`MINUTES_BY_ACTION_19`).
- */
-const DOCUMENT_V19 = (() => {
-  const document = inShapeOf19({ ...DOCUMENT_V18, version: 19 });
-  const { team, run } = document.game;
-  team.characters[0].gear.back = "hideCarrier";
-  team.chest.pieces.hideCarrier = 1;
-  run.character.gear.back = "hideCarrier";
-  run.character.backpack.stick = 10;
-  run.lastCombat.result.gear.back = "hideCarrier";
-  run.minutesByAction = { ...MINUTES_BY_ACTION_19 };
-  return document;
-})();
-
-/** The document of `HEADQUARTERS_V18` as version 19, with nothing on any „Plecy”. */
-const HEADQUARTERS_V19 = inShapeOf19({ ...HEADQUARTERS_V18, version: 19 });
-
-/**
- * `document` of version 19 as version 20: each character of the team holding the maps `completed`
- * gives it by its number, and the map run, where one stands, the mark that its character had not
- * completed its map when it started (D-489, D-490). The document given stays as it was.
- */
-function inShapeOf20(document, completed) {
-  const copy = structuredClone(document);
-  copy.version = 20;
-  for (const character of copy.game.team.characters)
-    character.completedMaps = [...completed[character.id]];
-  if (copy.game.run) copy.game.run.characterCompletedMap = false;
-  return copy;
-}
-
-/**
- * The document of version 20, the one before version 21. Ala has completed Skraj lasu and
- * Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map run is on forestDeep,
- * which she has not completed.
- */
-const DOCUMENT_V20 = inShapeOf20(DOCUMENT_V19, {
-  1: ["forestEdge", "forest"],
-  2: ["forest"],
-  3: [],
-});
-
-/** The document of `HEADQUARTERS_V19` as version 20, Ala having completed Las, where her earning loop goes. */
-const HEADQUARTERS_V20 = inShapeOf20(HEADQUARTERS_V19, { 1: ["forest"] });
-
-/** A copy of `document` raised to version 21, its game left as it stands (D-491). */
-function inShapeOf21(document) {
-  const copy = structuredClone(document);
-  copy.version = 21;
-  return copy;
-}
-
-/** `value` with each character's `gearChanges` renamed `judgingResets`, in place, at any depth (D-463). */
-function renamedJudgingResets(value) {
-  if (Array.isArray(value)) value.forEach(renamedJudgingResets);
-  else if (value !== null && typeof value === "object") {
-    if ("gearChanges" in value) {
-      value.judgingResets = value.gearChanges;
-      delete value.gearChanges;
-    }
-    Object.values(value).forEach(renamedJudgingResets);
-  }
-  return value;
-}
-
-/**
- * A copy of `document` raised to version 22: its game as it stands, but for the count of the player's
- * judging resets, which version 22 names `judgingResets` (D-463, D-206).
- */
-function inShapeOf22(document) {
-  const copy = renamedJudgingResets(structuredClone(document));
-  copy.version = 22;
-  return copy;
-}
-
-/**
- * A copy of `document` raised to version 23, its game as `inShapeOf22` leaves it, but for its
- * manual map run, which holds the mark of a map run begun paused for the tutorial, unset (D-206, D-482,
- * D-519).
- */
-function inShapeOf23(document) {
-  const copy = inShapeOf22(document);
-  copy.version = 23;
-  if (copy.game.run) copy.game.run.pausedForTutorial = false;
-  return copy;
-}
-
-/**
- * A copy of `document` of version 23 raised to the current version 24, its game as it stands but for the
- * counts of what the player saw on the screen Wiedza, `seen` (D-531, D-206).
- */
-function inShapeOf24(document, seen) {
-  const copy = structuredClone(document);
-  copy.version = 24;
-  copy.game.knowledgeSeen = { ...seen };
-  return copy;
-}
-
-/** A list of conditions joined with „wszystkie”, and one joined with „którykolwiek” (D-491). */
-const allOf = (...parts) => ({ connective: "all", parts });
-const anyOf = (...parts) => ({ connective: "any", parts });
-
-/**
- * A condition whose lists stand `depth` deep, the list at the top counting as the first: each list
- * holds the one inside it beside an „Zawsze”, so the innermost stands at `depth` (D-491).
- */
-function listsDeep(depth) {
-  let value = { kind: "always" };
-  for (let level = 0; level < depth; level += 1)
-    value = allOf(value, { kind: "always" });
-  return value;
-}
-
-/**
- * `program` written as version 21 writes it: its group `bracketed`, 2 unless named, holds a bracket,
- * its own condition beside a list that holds „Mam co najmniej” for the stick; its rule 1 is joined with
- * „Mam co najmniej” for the berries and its rule 3 with one for the stick, both as lists of two. Every
- * other rule and group is copied as it stands.
- */
-function joinedProgram(program, bracketed = 2) {
-  return {
-    ...program,
-    groups: program.groups.map((group) => ({
-      ...group,
-      ...(group.id === bracketed
-        ? {
-            condition: anyOf(
-              group.condition,
-              allOf(
-                { kind: "awayFromCampfire" },
-                { kind: "itemAtLeast", item: "stick", value: 2 },
-              ),
-            ),
-          }
-        : {}),
-      rules: group.rules.map((rule) => {
-        if (rule.id === 1)
-          return {
-            ...rule,
-            condition: allOf(rule.condition, {
-              kind: "itemAtLeast",
-              item: "berry",
-              value: 1,
-            }),
-          };
-        if (rule.id === 3)
-          return {
-            ...rule,
-            condition: anyOf(rule.condition, {
-              kind: "itemAtLeast",
-              item: "stick",
-              value: 4,
-            }),
-          };
-        return rule;
-      }),
-    })),
-  };
-}
-
-/**
- * The document of version 21, the one before version 22: version 20 with the conditions of its programs,
- * its copy, its base and each earning loop's program written as lists of conditions (D-491); the copy
- * and its base, which hold group 1 alone, hold the bracket in it. Its Understanding holds „Mam co
- * najmniej” last, as the first piece of an item a recipe uses brings it after the others (D-121). Ala has
- * completed Skraj lasu and Las, Ola Las, on which her earning loop goes, and Ewa none; Ala's manual map
- * run is on forestDeep, which she has not completed.
- */
-const DOCUMENT_V21 = (() => {
-  const document = inShapeOf21(DOCUMENT_V20);
-  const { game } = document;
-  game.programs[1].program = joinedProgram(game.programs[1].program);
-  for (const loop of Object.values(game.loops))
-    loop.program = joinedProgram(loop.program);
-  game.run.copy.program = joinedProgram(game.run.copy.program, 1);
-  game.run.copy.base = joinedProgram(game.run.copy.base, 1);
-  game.understanding.conditions.push("itemAtLeast");
-  return document;
-})();
-
-/**
- * The document of version 22, the one before version 23: `DOCUMENT_V21` with its count of
- * judging resets under its name, and the hints of version 18 in its game.
- */
-const DOCUMENT_V22 = inShapeOf22(DOCUMENT_V21);
-
-/**
- * The document of version 23, the one before the current version 24: `DOCUMENT_V21` raised to version 23,
- * its game holding two hints of the tutorial, shown, by the identifiers of the data (D-482), and brought
- * back, and its map run, at game minute 212, not marked as begun paused for the tutorial (D-519).
- */
-const DOCUMENT_V23 = (() => {
-  const document = inShapeOf23(DOCUMENT_V21);
-  document.game.hints = {
-    shown: ["headquartersSteps", "pickAnimation"],
-    restored: true,
-  };
-  return document;
-})();
-
-/**
- * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 12 trees, 18 actions, 10 conditions, 8 items and 1 creature.
- */
-const SEEN = { trees: 5, actions: 17, conditions: 9, items: 0, creatures: 0 };
-
-/**
- * The document of the current version 24: `DOCUMENT_V23` raised to version 24, its game holding the
- * counts `SEEN`, each from 0 up to the length of its list, as the Understanding grows past them. The mark
- * of the pause for the tutorial set stands in `FIRST_RUN` below, which only a map run in the pause of its
- * first game minute holds.
- */
-const DOCUMENT = inShapeOf24(DOCUMENT_V23, SEEN);
-
-/** The document of `HEADQUARTERS_V20` as version 21, Ala having completed Las, where her earning loop goes. */
-const HEADQUARTERS_V21 = inShapeOf21(HEADQUARTERS_V20);
-
-/** `HEADQUARTERS_V21` as version 23. */
-const HEADQUARTERS_V23 = inShapeOf23(HEADQUARTERS_V21);
-
-/**
- * `HEADQUARTERS_V23` as the current version 24, its Understanding of 2 actions and 2 conditions seen to
- * the length of its conditions and short of its actions.
- */
-const HEADQUARTERS = inShapeOf24(HEADQUARTERS_V23, {
-  trees: 0,
-  actions: 1,
-  conditions: 2,
-  items: 0,
-  creatures: 0,
-});
 
 /** A new game with the character „Ala” and Las open to her, no hint shown. */
 const newAlaGame = () =>
@@ -2755,9 +2546,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 24 is the current version since the raise, so 23 and the earlier ones stand in for another one.
+  // D-206: 24 is the current version, so 23 and the earlier ones stand in for another one.
   for (const version of [
-    0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, -1,
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    21, 22, 23, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -2780,308 +2572,85 @@ test("a document of another version is refused as version, whatever its game hol
   );
 });
 
-// invariant: save-version
-test("the document of version 1 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V1.version, 1);
-  assertRefused(
-    "the document of version 1",
-    structuredClone(DOCUMENT_V1),
-    "version",
-  );
-});
+const HINTS = { shown: ["headquartersSteps"], restored: false };
+const PROGRAMS = [{ id: 1, name: "Program", program: PROGRAM_1 }];
+const PROGRAMS_WITH_REVISION = [{ ...PROGRAMS[0], contentRevision: 0 }];
+
+/** A small document of each version of the saved game before the current one, each under its version. */
+const DOCUMENT_OF_VERSION = {
+  1: {
+    version: 1,
+    game: { programs: [{ ...PROGRAMS[0], program: OLD_PROGRAM }] },
+  },
+  2: {
+    version: 2,
+    game: { programs: [{ ...PROGRAMS[0], program: OLD_PROGRAM }] },
+  },
+  3: { version: 3, game: { programs: PROGRAMS } },
+  4: { version: 4, game: { programs: PROGRAMS } },
+  5: { version: 5, game: { programs: PROGRAMS } },
+  6: { version: 6, game: { programs: PROGRAMS } },
+  7: { version: 7, game: { programs: PROGRAMS } },
+  8: { version: 8, game: { programs: PROGRAMS } },
+  9: { version: 9, game: { programs: PROGRAMS_WITH_REVISION } },
+  10: { version: 10, game: { programs: PROGRAMS_WITH_REVISION } },
+  11: { version: 11, game: { programs: PROGRAMS_WITH_REVISION } },
+  12: { version: 12, game: { programs: PROGRAMS_WITH_REVISION } },
+  13: { version: 13, game: { programs: PROGRAMS_WITH_REVISION } },
+  14: { version: 14, game: { programs: PROGRAMS_WITH_REVISION } },
+  15: { version: 15, game: { programs: PROGRAMS_WITH_REVISION } },
+  16: { version: 16, game: { programs: PROGRAMS_WITH_REVISION } },
+  17: { version: 17, game: { programs: PROGRAMS_WITH_REVISION } },
+  18: {
+    version: 18,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  19: {
+    version: 19,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  20: {
+    version: 20,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  21: {
+    version: 21,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  22: {
+    version: 22,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  23: {
+    version: 23,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+};
 
 // invariant: save-version
-test("the document of version 2 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V2.version, 2);
-  assertRefused(
-    "the document of version 2",
-    structuredClone(DOCUMENT_V2),
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: a save of the version before the raise is discarded whole, whatever it holds,
-// the player's programs included, though its game state is sound but for the record it lacks.
-test("the document of version 3 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V3.version, 3);
-  assertRefused(
-    "the document of version 3",
-    structuredClone(DOCUMENT_V3),
-    "version",
-  );
-  assertRefused(
-    "the document of version 3 with the record of version 4 in its map run",
-    { ...structuredClone(DOCUMENT), version: 3 },
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: a save of the version before the raise is discarded whole, whatever it holds, though its
-// game state is sound but for the practice its report lines still hold.
-test("the document of version 4 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V4.version, 4);
-  assertRefused(
-    "the document of version 4",
-    structuredClone(DOCUMENT_V4),
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: a save of the version before the raise is discarded whole, whatever it holds, though its
-// game state has the shape of the current version: it describes a game that began on Las, not on
-// Skraj lasu, and the game does not load it, whether Las is among its solved maps or not.
-test("the document of version 5 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V5.version, 5);
-  assertRefused(
-    "the document of version 5",
-    structuredClone(DOCUMENT_V5),
-    "version",
-  );
-  assertRefused(
-    "the document of version 5 with the maps of the current version solved",
-    { ...structuredClone(DOCUMENT), version: 5 },
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: a save of the version before the raise is discarded whole, whatever it holds, though its
-// game state has the shape of the current version but for the resurrection its characters hold one
-// each, and the mark of the completion its map run lacks.
-test("the document of version 6 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V6.version, 6);
-  assertRefused(
-    "the document of version 6",
-    structuredClone(DOCUMENT_V6),
-    "version",
-  );
-  assertRefused(
-    "the document of version 6 with the team of the current version",
-    { ...structuredClone(DOCUMENT), version: 6 },
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 7 is discarded whole, whatever it holds, though its game state has
-// the shape of the version before the team's uses: its team holds the moment of readiness the
-// version before gave, and version 8 is the one after it.
-test("the document of version 7 is refused as version, whatever its game holds", () => {
-  assert.equal(DOCUMENT_V7.version, 7);
-  assertRefused(
-    "the document of version 7",
-    structuredClone(DOCUMENT_V7),
-    "version",
-  );
-  assertRefused(
-    "the document of version 7 with the team of the current version",
-    { ...structuredClone(DOCUMENT), version: 7 },
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 8 is discarded whole, whatever it holds, though its game state is
-// sound but for the two counts of an earning loop, the content revision of each program and the
-// moment of the game it lacks; version 9 is the one after it, raised once for the changes of the
-// shape (D-241, D-442, D-04). The same game under the current version is no document of it, as it
-// lacks the new keys, and is refused as shape.
-test("the document of version 8 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V8.version, 8);
-  assertRefused(
-    "the document of version 8",
-    structuredClone(DOCUMENT_V8),
-    "version",
-  );
-  assertRefused(
-    "the document of version 8 with the counts of the current version",
-    { ...structuredClone(DOCUMENT), version: 8 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 8 held under the current version",
-    { ...structuredClone(DOCUMENT_V8), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 9 is discarded whole, whatever it holds, though its game state is
-// sound but for the bandage its backpacks lack and the two kinds its game minutes by action lack, which
-// the bandage and the actions „Wytwórz” and „Opatrz” add (D-443); version 10 is the one after it. The
-// same game under the current version is no document of it, and is refused as shape.
-test("the document of version 9 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V9.version, 9);
-  assertRefused(
-    "the document of version 9",
-    structuredClone(DOCUMENT_V9),
-    "version",
-  );
-  assertRefused(
-    "the document of version 9 with the bandage of the current version",
-    { ...structuredClone(DOCUMENT), version: 9 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 9 held under the current version",
-    { ...structuredClone(DOCUMENT_V9), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 10 is discarded whole, whatever it holds, though its game state is
-// sound but for the gear its characters and its map runs' characters lack (D-451, D-452, D-463);
-// version 11 is the one after it. The same game under the current version is no document of it, and
-// is refused as shape.
-test("the document of version 10 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V10.version, 10);
-  assertRefused(
-    "the document of version 10",
-    structuredClone(DOCUMENT_V10),
-    "version",
-  );
-  assertRefused(
-    "the document of version 10 with the gear of the current version",
-    { ...structuredClone(DOCUMENT), version: 10 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 10 held under the current version",
-    { ...structuredClone(DOCUMENT_V10), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 11 is discarded whole, whatever it holds. Its game is whole in every
-// key the current shape has, but a game of version 11 in which „Wytwórz” is already discovered would
-// never get the tree of „Opatrywanie małych ran”, which enters the Understanding only with a pair
-// discovered in a minute (D-195); version 12 is the one after it.
-test("the document of version 11 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V11.version, 11);
-  assertRefused(
-    "the document of version 11",
-    structuredClone(DOCUMENT_V11),
-    "version",
-  );
-  assertRefused(
-    "the document of version 11 with the counts of blows and the turns of „Ucisk” of the current version",
-    { ...structuredClone(DOCUMENT), version: 11 },
-    "version",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 12 is discarded whole, whatever it holds. Its game holds the former
-// strike `strikeWithStick`, its backpacks lack the stone, the rope and the club, its characters and the
-// result of its combat lack the counts of blows, the turns of that combat the mark of a broken weapon,
-// and its game minutes by action the kind of „Napraw” (D-144, D-145, D-443); version 13 is the one after
-// it. The same game under the current version is no document of it, and is refused as shape.
-test("the document of version 12 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V12.version, 12);
-  assertRefused(
-    "the document of version 12",
-    structuredClone(DOCUMENT_V12),
-    "version",
-  );
-  assertRefused(
-    "the document of version 12 with the counts of blows and the strike of the current version",
-    { ...structuredClone(DOCUMENT), version: 12 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 12 held under the current version",
-    { ...structuredClone(DOCUMENT_V12), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 13 is discarded whole, whatever it holds. Its chest, its backpacks and
-// its gears hold counts and items alone, with no pieces of the kinds kept piece by piece, and its map
-// runs no generator state of the stream of pieces (D-469, D-471, D-22); version 14 is the one after it.
-// The same game under the current version is no document of it, and is refused as shape.
-test("the document of version 13 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V13.version, 13);
-  assertRefused(
-    "the document of version 13",
-    structuredClone(DOCUMENT_V13),
-    "version",
-  );
-  assertRefused(
-    "the document of version 13 with the pieces of the current version",
-    { ...structuredClone(DOCUMENT), version: 13 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 13 held under the current version",
-    { ...structuredClone(DOCUMENT_V13), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The toporek is not in the backpacks of the document of version 16, and the load refuses it as another
-// version before it reads any of its game (D-206).
-// invariant: save-version
-test("the document of version 16 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V16.version, 16);
-  assertRefused(
-    "the document of version 16",
-    structuredClone(DOCUMENT_V16),
-    "version",
-  );
-  assertRefused(
-    "the document of version 16 with no manual map run",
-    structuredClone(HEADQUARTERS_V16),
-    "version",
-  );
-  assertRefused(
-    "the game of version 16 held under the current version",
-    { ...structuredClone(DOCUMENT_V16), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The document of version 18 holds a gear of eight slots, no „nosidło ze skóry” among its items and no
-// kind of „Wyrzuć” in its game minutes by action, and the load refuses it as another version before it
-// reads any of its game (D-206). The same game under the current version is no document of it, and is
-// refused as shape.
-// invariant: save-version
-test("the document of version 18 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V18.version, 18);
-  assertRefused(
-    "the document of version 18",
-    structuredClone(DOCUMENT_V18),
-    "version",
-  );
-  assertRefused(
-    "the document of version 18 with no manual map run",
-    structuredClone(HEADQUARTERS_V18),
-    "version",
-  );
-  assertRefused(
-    "the document of version 18 with „nosidło ze skóry” and „Wyrzuć” of the current version",
-    { ...structuredClone(DOCUMENT), version: 18 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 18 held under the current version",
-    { ...structuredClone(DOCUMENT_V18), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
+for (const [name, document] of Object.entries(DOCUMENT_OF_VERSION)) {
+  const version = Number(name);
+  test(`the document of version ${version} is refused as version, whatever its game holds`, () => {
+    // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+    assert.equal(document.version, version);
+    assert.ok(version < SAVED_GAME_VERSION);
+    assertRefused(
+      `the document of version ${version}`,
+      structuredClone(document),
+      "version",
+    );
+    assertRefused(
+      `the game of the current version under version ${version}`,
+      { ...structuredClone(DOCUMENT), version },
+      "version",
+    );
+    assertRefused(
+      `the game of version ${version} held under the current version`,
+      { ...structuredClone(document), version: SAVED_GAME_VERSION },
+      "shape",
+    );
+  });
+}
 
 // invariant: save-version
 test("the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back", () => {
@@ -3105,137 +2674,6 @@ test("the document of the current version holds „nosidło ze skóry” on „P
   assert.equal(state.run.minutesByAction.drop, 3);
 });
 
-// The document of version 19 holds no map a character completed and no mark of them in its map run, and
-// the load refuses it as another version before it reads any of its game (D-206). The same game under
-// the current version is no document of it, and is refused as shape.
-// invariant: save-version
-test("the document of version 19 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V19.version, 19);
-  assertRefused(
-    "the document of version 19",
-    structuredClone(DOCUMENT_V19),
-    "version",
-  );
-  assertRefused(
-    "the document of version 19 with no manual map run",
-    structuredClone(HEADQUARTERS_V19),
-    "version",
-  );
-  assertRefused(
-    "the document of version 19 with the maps each character completed",
-    { ...structuredClone(DOCUMENT), version: 19 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 19 held under the current version",
-    { ...structuredClone(DOCUMENT_V19), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The document of version 23 is the one before the current version 24, which the counts of the screen
-// Wiedza raise: the load refuses it as another version before it reads any of its game (D-206, D-531).
-// invariant: save-version
-test("the document of version 23 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V23.version, 23);
-  assertRefused(
-    "the document of version 23",
-    structuredClone(DOCUMENT_V23),
-    "version",
-  );
-  assertRefused(
-    "the document of version 23 with no manual map run",
-    structuredClone(HEADQUARTERS_V23),
-    "version",
-  );
-  assertRefused(
-    "the document of version 23 with the counts of the current version",
-    { ...structuredClone(DOCUMENT), version: 23 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 23 held under the current version",
-    { ...structuredClone(DOCUMENT_V23), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The document of version 22 is the one before version 23, which the hints of the tutorial
-// raise: the load refuses it as another version before it reads any of its game (D-206).
-// invariant: save-version
-test("the document of version 22 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V22.version, 22);
-  assertRefused(
-    "the document of version 22",
-    structuredClone(DOCUMENT_V22),
-    "version",
-  );
-  assertRefused(
-    "the document of version 22 with no manual map run",
-    { ...structuredClone(HEADQUARTERS), version: 22 },
-    "version",
-  );
-  assertRefused(
-    "the document of version 22 with the hints of the current version",
-    { ...structuredClone(DOCUMENT), version: 22 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 22 held under the current version",
-    { ...structuredClone(DOCUMENT_V22), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The document of version 21 is the one before version 22, which names its count of judging
-// resets `judgingResets`; the load refuses it as another version before it reads any of its game (D-206, D-463).
-// invariant: save-version
-test("the document of version 21 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V21.version, 21);
-  assertRefused(
-    "the document of version 21",
-    structuredClone(DOCUMENT_V21),
-    "version",
-  );
-  assertRefused(
-    "the document of version 21 with no manual map run",
-    structuredClone(HEADQUARTERS_V21),
-    "version",
-  );
-});
-
-// The document of version 20 is the one before version 21, which admits lists of
-// conditions; the load refuses it as another version before it reads any of its game (D-206, D-491).
-// invariant: save-version
-test("the document of version 20 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  // decision: D-491 "The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth."
-  assert.equal(DOCUMENT_V20.version, 20);
-  assertRefused(
-    "the document of version 20",
-    structuredClone(DOCUMENT_V20),
-    "version",
-  );
-  assertRefused(
-    "the document of version 20 with no manual map run",
-    structuredClone(HEADQUARTERS_V20),
-    "version",
-  );
-  // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
-  // the game of version 20 takes the current version's shape as it stands, its count of judging resets
-  // under its name, the hints and the counts of the Wiedza of the current version; only its number refuses it.
-  const renamed = inShapeOf24(inShapeOf23(DOCUMENT_V20), SEEN);
-  renamed.game.hints = structuredClone(DOCUMENT.game.hints);
-  assert.deepEqual(loadSavedGame(structuredClone(renamed)), {
-    ok: true,
-    state: renamed.game,
-  });
-});
-
 // A condition of several is a list with one connective, each part a condition of the closed list or
 // another list. The number 100 is the depth the program check reads to, `CONDITION_DEPTH_BOUND` of
 // `src/browser/sim/programs.ts`, not a sentence of D-491, which says only that a condition too deep to
@@ -3257,84 +2695,6 @@ test("a bracket that stands more than 100 deep is refused whole as shape, one th
     }),
   );
   assert.equal(loaded.ok, true, "a bracket that stands 100 deep loads");
-});
-
-// The document of version 17 is the one before version 18: its game holds no hints of the
-// tutorial, and the load refuses it as another version before it reads any of its game (D-206).
-// invariant: save-version
-test("the document of version 17 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V17.version, 17);
-  assertRefused(
-    "the document of version 17",
-    structuredClone(DOCUMENT_V17),
-    "version",
-  );
-  assertRefused(
-    "the document of version 17 with no manual map run",
-    structuredClone(HEADQUARTERS_V17),
-    "version",
-  );
-  assertRefused(
-    "the document of version 17 with the hints of the current version",
-    { ...structuredClone(DOCUMENT), version: 17 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 17 held under the current version",
-    { ...structuredClone(DOCUMENT_V17), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// The verbs of a program of the document of version 15 had no target (D-443), and the load refuses it
-// as another version before it reads any of its game (D-206).
-// invariant: save-version
-test("the document of version 15 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V15.version, 15);
-  assertRefused(
-    "the document of version 15",
-    structuredClone(DOCUMENT_V15),
-    "version",
-  );
-  assertRefused(
-    "the document of version 15 with the verbs of the current version",
-    { ...structuredClone(DOCUMENT), version: 15 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 15 held under the current version",
-    { ...structuredClone(DOCUMENT_V15), version: SAVED_GAME_VERSION },
-    "shape",
-  );
-});
-
-// invariant: save-version
-// D-206: the document of version 14 is discarded whole, whatever it holds. Its map runs and the results
-// of their encounters hold no Otulina and the results no nature energy, and its game minutes by action
-// no kind of „Otul”, „Wyczuj” or „Odnów” (D-58, D-141, D-379); a game of it whose first chill is past
-// would never get „Otul” and its tree (D-121, D-195). Versions 15 and 16 are not documents of it. The same
-// game under the current version is no document of it, and is refused as shape.
-test("the document of version 14 is refused as version, whatever its game holds", () => {
-  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT_V14.version, 14);
-  assert.ok(DOCUMENT_V14.version < SAVED_GAME_VERSION);
-  assertRefused(
-    "the document of version 14",
-    structuredClone(DOCUMENT_V14),
-    "version",
-  );
-  assertRefused(
-    "the document of version 14 with the Otulina, the flight and the lost turn of the current version",
-    { ...structuredClone(DOCUMENT), version: 14 },
-    "version",
-  );
-  assertRefused(
-    "the game of version 14 held under the current version",
-    { ...structuredClone(DOCUMENT_V14), version: SAVED_GAME_VERSION },
-    "shape",
-  );
 });
 
 // invariant: save-version
@@ -4206,7 +3566,7 @@ const CRAFTED = {
   "an earning loop's map run with a longest streak": (document) =>
     (olaLoop(document).run.longestStreak = 3),
   "an earning loop's map run with game minutes by action": (document) =>
-    (olaLoop(document).run.minutesByAction = RUN_RECORD_13.minutesByAction),
+    (olaLoop(document).run.minutesByAction = { ...MINUTES_BY_ACTION }),
   "an earning loop's map run with what it entered with": (document) =>
     (olaLoop(document).run.enteredWith = []),
   // The chest, by item and within its capacity.
@@ -5955,7 +5315,7 @@ test("a document at the edges of what the gear admits loads", () => {
       }),
     "the map run's gear empty beside its character's stick": (document) => {
       nothingOnBack(document);
-      document.game.run.character.gear = { ...EMPTY_GEAR_19 };
+      document.game.run.character.gear = { ...EMPTY_GEAR };
     },
     "every slot changed at the character of the earning loop": (document) =>
       (ola(document).changedSlots = [
@@ -6038,13 +5398,13 @@ test("a document at the edges of what the gear admits loads", () => {
       };
       document.game.run.character.gear.mainHand = "club";
       document.game.run.character.gearPieces = {
-        ...NO_GEAR_PIECES_19,
+        ...NO_GEAR_PIECES,
         mainHand: clubPiece(14, 23, 7),
       };
     },
     "a combat result with an empty gear and no refill": (document) => {
-      fought(document).gear = { ...EMPTY_GEAR_19 };
-      fought(document).gearPieces = { ...NO_GEAR_PIECES_19 };
+      fought(document).gear = { ...EMPTY_GEAR };
+      fought(document).gearPieces = { ...NO_GEAR_PIECES };
       fought(document).exchanges[0].characterAction.refill = false;
     },
     "a combat turn with no action of the character": (document) =>
@@ -6249,9 +5609,9 @@ test("the record loads back whole from a map run that goes on, one that died and
     const loaded = loadSavedGame(document);
     assert.equal(loaded.ok, true, name);
     const { run } = loaded.state;
-    assert.equal(run.longestStreak, RUN_RECORD_13.longestStreak, name);
-    assert.deepEqual(run.minutesByAction, MINUTES_BY_ACTION_19, name);
-    assert.deepEqual(run.enteredWith, RUN_RECORD_13.enteredWith, name);
+    assert.equal(run.longestStreak, RUN_RECORD.longestStreak, name);
+    assert.deepEqual(run.minutesByAction, MINUTES_BY_ACTION, name);
+    assert.deepEqual(run.enteredWith, RUN_RECORD.enteredWith, name);
   }
 });
 
@@ -6260,7 +5620,7 @@ test("the record loads back whole from a map run that goes on, one that died and
 test("a record at the edges of what it admits loads", () => {
   // decision: D-369 "The record begins at the start of the map run and again at „Restart”"
   const onlyWaiting = Object.fromEntries(
-    Object.keys(MINUTES_BY_ACTION_19).map((kind) => [kind, 0]),
+    Object.keys(MINUTES_BY_ACTION).map((kind) => [kind, 0]),
   );
   const edges = {
     "a longest streak equal to the streak going on": (document) =>
