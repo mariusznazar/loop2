@@ -135,7 +135,10 @@ export type ResurrectionStock = {
  */
 export function resurrectionAt(team: Uses, nowMs: number): ResurrectionStock {
   const { spent, nextReturnMs } = usesAt(team, nowMs);
-  return { usesLeft: BALANCE.resurrectionUses - spent, nextReturnMs };
+  return {
+    usesLeft: Math.max(0, BALANCE.resurrectionUses - spent),
+    nextReturnMs,
+  };
 }
 
 /** Whether a map's prerequisite maps are all in this game's solved-map record. */
