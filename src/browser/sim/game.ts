@@ -370,13 +370,15 @@ function startRun(
     seed,
     programOf(state, copy.program, characterId, skills, mapId),
     { mapId, characterId },
-    traits,
-    skills,
-    equipment.backpack,
-    listed.gear,
-    listed.wear,
-    equipment.backpackPieces,
-    listed.gearPieces,
+    {
+      traits,
+      skills,
+      backpack: equipment.backpack,
+      gear: listed.gear,
+      wear: listed.wear,
+      backpackPieces: equipment.backpackPieces,
+      gearPieces: listed.gearPieces,
+    },
   );
   return {
     state: {

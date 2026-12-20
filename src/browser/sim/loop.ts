@@ -89,13 +89,15 @@ function beginRun(
     seed,
     programOf(state, program, character.id, character.skills, mapId),
     { mapId, characterId: character.id },
-    traits,
-    character.skills,
-    equipment.backpack,
-    character.gear,
-    character.wear,
-    equipment.backpackPieces,
-    character.gearPieces,
+    {
+      traits,
+      skills: character.skills,
+      backpack: equipment.backpack,
+      gear: character.gear,
+      wear: character.wear,
+      backpackPieces: equipment.backpackPieces,
+      gearPieces: character.gearPieces,
+    },
   );
   return {
     run: started.run,

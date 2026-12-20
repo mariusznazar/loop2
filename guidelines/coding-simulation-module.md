@@ -40,6 +40,7 @@ wytyczne kodowania.
 | `src/browser/sim/program.ts`           | copy        | —        |
 | `src/browser/sim/programs.ts`          | copy        | —        |
 | `src/browser/sim/random.ts`            | copy        | —        |
+| `src/browser/sim/run-end.ts`           | copy        | —        |
 | `src/browser/sim/run-record.ts`        | copy        | —        |
 | `src/browser/sim/run.ts`               | copy        | —        |
 | `src/browser/sim/skills.ts`            | do not copy | —        |

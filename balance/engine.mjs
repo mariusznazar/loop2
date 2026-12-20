@@ -226,13 +226,15 @@ export function startOf(state, mapId, seed, skills) {
     seed,
     reduced,
     { mapId, characterId: character.id },
-    { ...character.traits },
-    skills,
-    equipment.backpack,
-    character.gear,
-    character.wear,
-    equipment.backpackPieces,
-    character.gearPieces,
+    {
+      traits: { ...character.traits },
+      skills,
+      backpack: equipment.backpack,
+      gear: character.gear,
+      wear: character.wear,
+      backpackPieces: equipment.backpackPieces,
+      gearPieces: character.gearPieces,
+    },
   );
   return { map, program, equipment, reduced, run, events };
 }

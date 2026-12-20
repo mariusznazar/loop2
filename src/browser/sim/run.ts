@@ -431,6 +431,17 @@ function finishUse(
   };
 }
 
+/** What a map run starts with besides its map, seed, program and ids; each field has a new character's default. */
+export type MapRunOptions = {
+  traits?: Traits;
+  skills?: CharacterSkills;
+  backpack?: Backpack;
+  gear?: Gear;
+  wear?: Wear;
+  backpackPieces?: readonly Piece[];
+  gearPieces?: GearPieces;
+};
+
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
  * generator of pieces started from the seed (D-22), and no Otulina (D-58). The character carries
@@ -442,14 +453,17 @@ export function newMapRun(
   seed: number,
   program: Program,
   ids: { mapId: MapId; characterId: CharacterId },
-  traits: Traits = newTraits(),
-  skills: CharacterSkills = {},
-  backpack: Backpack = newBackpack(),
-  gear: Gear = newGear(),
-  wear: Wear = newWear(),
-  backpackPieces: readonly Piece[] = [],
-  gearPieces: GearPieces = newGearPieces(),
+  options: MapRunOptions = {},
 ): { run: MapRun; events: GameEvent[] } {
+  const {
+    traits = newTraits(),
+    skills = {},
+    backpack = newBackpack(),
+    gear = newGear(),
+    wear = newWear(),
+    backpackPieces = [],
+    gearPieces = newGearPieces(),
+  } = options;
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
     mapId: ids.mapId,
