@@ -12,7 +12,7 @@ import { createKnowledgeView } from "./knowledge-view.js";
 
 /** What the page gives the screen; every call of `update` gives it whole. */
 export type KnowledgeScreenProps = {
-  /** The game state the screen draws; only its Understanding is read. */
+  /** The game state the screen draws; its Understanding and its solved maps are read. */
   state: GameState;
 };
 

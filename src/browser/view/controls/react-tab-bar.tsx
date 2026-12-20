@@ -14,7 +14,7 @@ import type { TabCounter } from "./react-button.js";
 
 /**
  * A tab as a screen gives it: the key it is picked by, its name, the counter under the name and
- * `fresh`, which marks that something new waits in the tab, so that the tab draws its dot (D-276).
+ * `fresh`, which marks that something new waits in the tab, so that the tab draws its dot (D-416, D-534).
  */
 export type Tab<Key extends string> = {
   key: Key;
