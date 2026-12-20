@@ -12,6 +12,47 @@ import {
   typeInto,
   withPage,
 } from "./page-document.mjs";
+import {
+  ACCOUNT,
+  accountButton,
+  all,
+  assertInOrder,
+  assertNameAloneOnBar,
+  buttonNamed,
+  byClass,
+  cardOf,
+  childrenOf,
+  CLOCK_MS,
+  creditsIn,
+  fakeAddress,
+  fillIn,
+  formIn,
+  forms,
+  GAME_INTERVALS,
+  gameShown,
+  handClock,
+  heldClient,
+  inputsIn,
+  lockOf,
+  logoutOf,
+  menuIsOpen,
+  menuSentences,
+  NO_CONNECTION,
+  NO_SAVE,
+  NO_SESSION,
+  noticeTexts,
+  onPage,
+  openMenu,
+  pageDocument,
+  registerPage,
+  sendForm,
+  shown,
+  shownAlerts,
+  signedOutPage,
+  startPage,
+  tagged,
+  UNCONFIRMED_ACCOUNT,
+} from "./page-setup.mjs";
 import { mock, test } from "node:test";
 import {
   advanceMinutes,
@@ -56,412 +97,6 @@ import {
   withEdgeSolved,
   completedByAll,
 } from "../sim/understanding-fixture.mjs";
-
-// --- the page on jsdom --------------------------------------------------------------------------
-
-/**
- * The intervals a game in the page keeps running: its clock and its saver's check every 30 real
- * seconds (D-207).
- */
-const GAME_INTERVALS = 2;
-
-/** The real date the page's clock reads, unless a case moves it on; every document it saves holds it. */
-const CLOCK_MS = 1_760_000_000_000;
-
-/**
- * Runs `body` on a window of its own, with Node's mocked intervals and the real date at
- * `CLOCK_MS`.
- */
-async function onPage(body) {
-  await withPage(async ({ root }) => {
-    // The window of jsdom is 1024 px wide, the phone layout; these cases drive the computer layout.
-    Object.defineProperty(globalThis.window, "innerWidth", {
-      value: 1280,
-      configurable: true,
-    });
-    // The saver's retries wait on setTimeout; mocked, they run only when a case moves time on.
-    mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
-    const date = mock.method(Date, "now", () => CLOCK_MS);
-    const mockedSet = globalThis.setInterval;
-    const mockedClear = globalThis.clearInterval;
-    const live = new Set();
-    globalThis.setInterval = (...args) => {
-      const id = mockedSet(...args);
-      live.add(id);
-      return id;
-    };
-    globalThis.clearInterval = (id) => {
-      live.delete(id);
-      mockedClear(id);
-    };
-    try {
-      await body({ root, intervals: live });
-    } finally {
-      globalThis.setInterval = mockedSet;
-      globalThis.clearInterval = mockedClear;
-      mock.timers.reset();
-      date.mock.restore();
-    }
-  });
-}
-
-/**
- * A stand-in for `performance` that a case moves by hand. The page's menu bar draws with React,
- * whose development build measures its renders through `measure` and `clearMeasures` of the
- * `performance` it finds, so the stand-in has both, and they do nothing.
- */
-const handClock = (now) => ({
-  now,
-  measure: () => undefined,
-  clearMeasures: () => undefined,
-});
-
-/** The document of the window the running case has. */
-const pageDocument = () => globalThis.document;
-
-function all(root) {
-  return [root, ...root.querySelectorAll("*")];
-}
-
-const childrenOf = (element) => [...element.children];
-
-/** Sends `form` inside act, as a browser does; true when the card stopped the page's navigation. */
-function sendForm(form) {
-  assert.ok(form, "the form the case sends stands");
-  return inAct(() => {
-    const { Event } = globalThis.window;
-    const submit = new Event("submit", { bubbles: true, cancelable: true });
-    return !form.dispatchEvent(submit);
-  });
-}
-
-function byClass(root, name) {
-  return all(root).filter((element) => element.classList.contains(name));
-}
-
-/** The elements of `tag` under `root`, in the order they stand. */
-const tagged = (root, tag) =>
-  all(root).filter((element) => element.localName === tag);
-
-const inputsIn = (root) => tagged(root, "input");
-
-const formIn = (root) => tagged(root, "form")[0];
-
-/** The card in the page; the page holds one at most. */
-const cardOf = (root) => byClass(root, "account-card")[0];
-
-/**
- * The section of credits in `root` with its parts: the row of the collapser, the collapser and the
- * list of the credits; undefined where none stands.
- */
-function creditsIn(root) {
-  const [section] = byClass(root, "credits-section");
-  if (section === undefined) return undefined;
-  return {
-    section,
-    row: byClass(section, "credits-row")[0],
-    collapser: byClass(section, "collapser")[0],
-    list: tagged(section, "ul")[0],
-  };
-}
-
-/** Types into the fields of the form that stands, in their order. */
-async function fillIn(root, ...texts) {
-  const inputs = inputsIn(root);
-  assert.equal(inputs.length, texts.length, "as many fields as texts");
-  for (const [index, text] of texts.entries())
-    await typeInto(inputs[index], text);
-}
-
-/** Whether an element and every ancestor up to the page's body are shown. */
-function shown(element) {
-  for (let node = element; node; node = node.parentElement) {
-    if (node.hidden) return false;
-    if (node === pageDocument().body) return true;
-  }
-  return false;
-}
-
-function buttonNamed(root, text) {
-  // Under the end-of-run window the header's buttons are hidden and the window has buttons of the
-  // same names (D-368), so the one a player sees comes first.
-  const named = all(root).filter(
-    (element) =>
-      element.localName === "button" &&
-      (element.textContent === text ||
-        element.getAttribute("aria-label") === text),
-  );
-  return named.find(shown) ?? named[0];
-}
-
-/** The button „Konto” of the menu bar, or undefined where the bar holds the game's name alone. */
-const accountButton = (root) => buttonNamed(root, "Konto");
-
-const menuIsOpen = (root) =>
-  accountButton(root)?.getAttribute("aria-expanded") === "true";
-
-/** Opens the menu „Konto” by a click if it stands closed; returns the button „Konto”. */
-async function openMenu(root) {
-  const button = accountButton(root);
-  assert.ok(button, "the bar holds „Konto”");
-  if (!menuIsOpen(root)) await press(button);
-  return button;
-}
-
-/** The button „Wyloguj”, which stands in the open menu „Konto” only: the menu is opened first. */
-async function logoutOf(root) {
-  await openMenu(root);
-  const button = buttonNamed(root, "Wyloguj");
-  assert.ok(button, "the open menu holds „Wyloguj”");
-  return button;
-}
-
-/** The sentences the menu „Konto” holds, in the order they stand; none while it is closed. */
-const menuSentences = (root) =>
-  byClass(root, "account-menu-sentence").map(
-    (sentence) => sentence.textContent,
-  );
-
-/**
- * The bar holds the game's name alone: no item and no „Konto”, so no „Wyloguj” can stand anywhere
- * (D-280).
- */
-function assertNameAloneOnBar(root, reason) {
-  const bar = byClass(root, "menu-bar")[0];
-  assert.ok(bar, `${reason}: the bar stands`);
-  assert.deepEqual(
-    byClass(bar, "menu-bar-name").map((name) => name.textContent),
-    [ABOUT.name],
-    reason,
-  );
-  assert.equal(byClass(bar, "menu-bar-item").length, 0, reason);
-  assert.equal(accountButton(root), undefined, reason);
-  assert.equal(buttonNamed(root, "Wyloguj"), undefined, reason);
-}
-
-function shownAlerts(root) {
-  return all(root).filter(
-    (element) => element.getAttribute("role") === "alert" && shown(element),
-  );
-}
-
-/** The texts of the page's sentences in `confirmation-notice`, on the card or above the game. */
-const noticeTexts = (root) =>
-  byClass(root, "confirmation-notice")
-    .filter(shown)
-    .map((notice) => notice.textContent);
-
-function assertInOrder(root, elements) {
-  const order = all(root);
-  const places = elements.map((element) => order.indexOf(element));
-  assert.ok(
-    places.every(
-      (place, index) =>
-        place !== -1 && (index === 0 || place > places[index - 1]),
-    ),
-    `in the order asked for: ${places.join(", ")}`,
-  );
-}
-
-/**
- * Every field and button under `root` with whether it is locked, as plain data, but the collapser of
- * the credits, which no lock holds (D-381) and which a case of its own reads.
- */
-const lockOf = (root) =>
-  [...tagged(root, "input"), ...tagged(root, "button")]
-    .filter((control) => control.closest(".credits-section") === null)
-    .map((control) => control.disabled);
-
-/** The game in the page: its program panel and its headquarters. */
-function gameShown(root) {
-  return (
-    byClass(root, "program-panel").length > 0 ||
-    byClass(root, "headquarters").length > 0
-  );
-}
-
-/**
- * The form the card stands in, under the name of its state: its heading, or the selected button of
- * the switch where it has none (D-259); with its inputs, button and warning.
- */
-function forms(root) {
-  return Object.fromEntries(
-    byClass(root, "account-form").map((section) => {
-      const heading = childrenOf(section).find(
-        (child) => child.localName === "h2",
-      );
-      const selected = all(section.parentElement).find(
-        (element) => element.getAttribute("aria-pressed") === "true",
-      );
-      const form = all(section).find((element) => element.localName === "form");
-      return [
-        (heading ?? selected).textContent,
-        {
-          form,
-          inputs: all(form).filter((element) => element.localName === "input"),
-          labels: all(form).filter((element) => element.localName === "label"),
-          button: all(form).find((element) => element.localName === "button"),
-          warning: all(form).find(
-            (element) => element.getAttribute("role") === "alert",
-          ),
-          note: all(form).find(
-            (element) => element.getAttribute("role") === "status",
-          ),
-        },
-      ];
-    }),
-  );
-}
-
-/** A client of the account API whose every answer the test gives when it chooses. */
-function heldClient() {
-  const calls = [];
-  const call =
-    (name) =>
-    (...args) =>
-      new Promise((resolve) => calls.push({ name, args, answer: resolve }));
-  return {
-    calls,
-    client: {
-      register: call("register"),
-      login: call("login"),
-      requestPasswordReset: call("requestPasswordReset"),
-      currentAccount: call("currentAccount"),
-      logout: call("logout"),
-      confirmEmail: call("confirmEmail"),
-      sendConfirmationMessage: call("sendConfirmationMessage"),
-      setPassword: call("setPassword"),
-      loadSavedGame: call("loadSavedGame"),
-      saveGame: call("saveGame"),
-    },
-    /** Gives the answer to the oldest call still waiting of the given name. */
-    async answer(name, result) {
-      const index = calls.findIndex((entry) => entry.name === name);
-      assert.notEqual(index, -1, `no ${name} call is waiting`);
-      const [entry] = calls.splice(index, 1);
-      entry.answer(result);
-      await settle();
-    },
-  };
-}
-
-const ACCOUNT = {
-  ok: true,
-  value: {
-    id: "a1",
-    email: "ala@example.com",
-    emailConfirmed: true,
-    previousSaveAllowed: false,
-  },
-};
-const UNCONFIRMED_ACCOUNT = {
-  ok: true,
-  value: {
-    id: "a1",
-    email: "ala@example.com",
-    emailConfirmed: false,
-    previousSaveAllowed: false,
-  },
-};
-const NO_SESSION = {
-  ok: false,
-  failure: {
-    kind: "refused",
-    status: 401,
-    code: "unauthenticated",
-    message: "Sesja wygasła.",
-  },
-};
-const NO_CONNECTION = {
-  ok: false,
-  failure: {
-    kind: "unreachable",
-    reason: "network",
-    message: "Brak połączenia.",
-  },
-};
-/** The server's answer that the account has no saved game state. */
-const NO_SAVE = { ok: true, value: null };
-
-/**
- * The page address with a fragment the test sets, counting how often it is cleared and how often
- * the page asks to reload, and with a history of its own: `go` adds an entry after the current one and drops those after it, as a
- * browser does, `replace` changes the current entry, and `back` and `forward` move along it and
- * tell every listener, as the browser's back and forward buttons do through `hashchange`.
- */
-function fakeAddress(hash = "") {
-  const listeners = new Set();
-  const address = {
-    entries: [hash],
-    index: 0,
-    cleared: 0,
-    reloaded: 0,
-    get current() {
-      return address.entries[address.index];
-    },
-    hash: () => address.current,
-    clearFragment() {
-      address.cleared += 1;
-      address.entries[address.index] = "";
-    },
-    go(next) {
-      address.entries.splice(address.index + 1);
-      address.entries.push(next);
-      address.index += 1;
-    },
-    replace(next) {
-      address.entries[address.index] = next;
-    },
-    reload() {
-      address.reloaded += 1;
-    },
-    onChange(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    /** How many listeners the page keeps on the address. */
-    listening: () => listeners.size,
-    /** A click on a link to `next`: a new entry, and every listener told, as `hashchange` does. */
-    follow(next) {
-      address.go(next);
-      for (const listener of listeners) listener();
-    },
-    back() {
-      assert.ok(address.index > 0, "there is an entry to go back to");
-      address.index -= 1;
-      for (const listener of listeners) listener();
-    },
-    forward() {
-      assert.ok(
-        address.index < address.entries.length - 1,
-        "there is an entry to go forward to",
-      );
-      address.index += 1;
-      for (const listener of listeners) listener();
-    },
-  };
-  return address;
-}
-
-async function startPage(held, address = fakeAddress()) {
-  const { startApp } = await import("../../dist/browser/view/app.js");
-  // A page opened by a reset link places the card as it starts, and a mount goes through act.
-  await inAct(() => startApp(pageDocument().body, held.client, address));
-  await settle();
-}
-
-async function signedOutPage(held) {
-  await startPage(held);
-  await held.answer("currentAccount", NO_SESSION);
-  return forms(pageDocument().body);
-}
-
-/** The signed-out page with „Załóż konto” opened by the switch. */
-async function registerPage(held) {
-  await signedOutPage(held);
-  await press(buttonNamed(pageDocument().body, "Załóż konto"));
-  return forms(pageDocument().body)["Załóż konto"];
-}
 
 // --- the session check ----------------------------------------------------------------------
 
