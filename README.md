@@ -8,8 +8,6 @@ Who the game is for, what problem it solves, what goes into MVP2 and what we del
 
 The decisions that describe the game are recorded in the foundation, in the decision log [`foundations/decisions.md`](foundations/decisions.md).
 
-How agents are permitted to work here, where the secrets are kept and how a trial of prompt injection ended: [`security-notes.md`](security-notes.md).
-
 Requirements: Node.js 24.15.0 or newer in the 24 line (`^24.15.0`) and the npm that comes with it. Run every command in the root directory of the repository.
 
 ## First run
