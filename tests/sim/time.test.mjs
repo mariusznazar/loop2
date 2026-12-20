@@ -120,6 +120,10 @@ test("real time without a map run is ignored", () => {
   const result = passRealTime(state, 5000);
   assert.deepEqual(result.state, state);
   assert.deepEqual(result.events, []);
+  // A part of a second carried over without a map run would make a game the load refuses.
+  const part = passRealTime(state, 1500);
+  assert.equal(part.state.realMsCarry, 0);
+  assert.deepEqual(part.state, state);
 });
 
 test("passing real time gives the events of the minutes it covers, in order", () => {
