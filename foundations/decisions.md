@@ -1490,8 +1490,9 @@ no value on its error, never `node:assert`, and runs under the limit the harness
 of its process's memory, read every 100 ms by a worker thread that above it writes one sentence to
 standard error and kills the process. A file outside `tests/` that loads a document imitation
 imports `tests/view/memory-limit.mjs` first and starts that limit before it loads the imitation.
-More than forty test files on a document imitation, or memory running away in a test on none,
-reopens how the limit is held.
+That limit on the process of each file, and no count of files on an imitation, keeps those files
+from taking the machine's memory; a test file on an imitation that the limit kills though none of
+its cases runs away, or memory running away in a test on none, reopens how the limit is held.
 
 - **Scope:** browser-view · simulation · account-server · build-tools · deployment · agent-workflow
 - **Based on:** node-assert-failure-inspect · node-worker-threads · node-sigkill-termination · node-process-rss
@@ -1502,13 +1503,14 @@ reopens how the limit is held.
   is stuck, with its sentence on standard error, and that leaves a process under the limit alone.
   An agent compares a change with the part no invariant and no test holds:
   - complies: a throwaway file outside `tests/` that imports `tests/view/memory-limit.mjs` first
-    and starts the limit before it loads jsdom; how the limit is held taken up again once a
-    forty-first test file on a document imitation comes
+    and starts the limit before it loads jsdom; new test files on a document imitation added in
+    any number while the process of each stays under the limit; how the limit is held taken up
+    again once the limit kills a test file on an imitation though none of its cases runs away
   - violates: a helper under `tests/` that works on jsdom's elements and takes `assert` from
     `node:assert` without importing the harness; a file outside `tests/` that loads jsdom with no
-    limit, or starts the limit after it has loaded jsdom; a forty-first test file on a document
-    imitation, or a test on none whose memory runs away, met with the limit left held as it is and
-    how it is held not reopened
+    limit, or starts the limit after it has loaded jsdom; a test file on a document imitation that
+    the limit kills though none of its cases runs away, or a test on none whose memory runs away,
+    met with the limit left held as it is and how it is held not reopened
 - **Origin:** none
 
 *Rationale:* Node writes out both values of a failing comparison before it throws, and on a DOM
@@ -1521,9 +1523,18 @@ up, so the limit stands low and not at the memory free: measured on a computer w
 32 GB of memory, with two other gates running at the same time, the stage of the test run that runs
 Node's tests, with 24 test files on an imitation, peaked at about 2.9 GiB of memory, not counting
 the one case that grows to the limit on purpose, with 21 to 25 Node processes working at the peak,
-and the largest file of tests peaked at 1076 MiB, about half of the limit. The threshold counts
-files, not memory, because the count is the one measure that can be checked with no measurement, and
-it is set at forty files. D-77 stands: this limits one process's memory, not the
+and the largest file of tests peaked at 1076 MiB, about half of the limit. Measured again on a
+computer with 20 cores and 32 GB of memory, with the stage of Node's tests run by itself and the
+working sets of its processes read every half second, that stage peaked at about 5.4 to 5.7 GiB
+summed with 105 test files on an imitation, the largest file of tests at 1279 MiB, and, once that
+file was split by what its tests cover, at about 5.1 to 5.5 GiB with 121 files, the largest at
+644 MiB, the one case that grows to the limit on purpose aside each time; no file was killed, and
+sixteen more files left the sum within a noise of about 300 MiB. These measurements are the
+product's own, and their record is not open to a reader of the repository. So the limit on each
+process, and not the number of files, is what keeps the memory of a run in bounds, and no count of
+files reopens the question; a kill shows in the run with no measurement, as a count did, and a file
+killed while none of its cases runs away is the sign that the limit no longer fits the files.
+D-77 stands: this limits one process's memory, not the
 time of a whole run. Accepted with it: a printed diff worse than Node's; a kill
 names the file and no case; the reading is a working set, which a machine short of memory can trim,
 so the kill can come late; a file outside `tests/` stands on a written rule that no mechanism
@@ -1540,7 +1551,11 @@ preloaded through `NODE_OPTIONS` — it covers tests nobody asked it to and miss
 limit with the rule on `assert` left a convention — a failing case then reports only that its file
 died; Node's `assert` with a message at each call — a rule to remember, and the error still carries
 its values to the runner; a file outside `tests/` left to an agent's recollection — one lapse takes
-the machine's memory.
+the machine's memory; the threshold of forty test files on an imitation kept as it stood — a dead
+threshold in a decision is a contradiction someone builds on, the next author reading forty and
+taking the number of files of today for an error or for a permission; how the limit is held taken
+up anew together with the threshold — the work grows by a decision and perhaps by the code of the
+harness.
 
 ### D-390 — Who starts Docker Desktop when a test of the gate needs a Docker daemon that does not answer?
 
