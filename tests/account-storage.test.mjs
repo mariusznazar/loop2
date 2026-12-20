@@ -1566,7 +1566,7 @@ function storedPreviousSave(raw, accountId) {
 
 // invariant: previous-save-slot
 test("a save of a higher version moves the stored save into the previous slot, a second move replaces it, and a first or same-version save moves nothing", async (t) => {
-  // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
+  // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210), an accepted save marked as the first after a refused load (D-206) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
   // decision: D-399 "The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them"
   // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1"
   // decision: D-435 "Writing a saved game state reads its account's blocked state"
@@ -1635,6 +1635,138 @@ test("a save refused as blocked, outdated or conflicting moves nothing, neither 
 });
 
 // invariant: previous-save-slot
+test("a save marked as the first after a refused load moves the stored save into the previous slot whatever the versions, and a first marked save moves nothing", async (t) => {
+  // decision: D-399 "An accepted save marked as the first after a refused load moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game"
+  // decision: D-206 "The server keeps as the previous save (D-399) also the saved game state that the load refused, whatever the reason of the refusal, a saved game state loaded after a conflict (D-209) included"
+  const { database, account } = await fixture(t);
+  const save = (version, basedOn, game, afterRefusedLoad) =>
+    database.writeSavedGame(account.id, {
+      version,
+      basedOn,
+      game,
+      afterRefusedLoad,
+    });
+  assert.deepEqual(save(1, 0, '{"first":1}', true), {
+    outcome: "saved",
+    revision: 1,
+  });
+  assert.equal(
+    database.readPreviousSavedGame(account.id),
+    null,
+    "a first marked save moves nothing",
+  );
+
+  // The stored save is of the same version as the marked save.
+  assert.deepEqual(save(1, 1, '{"same":2}', true), {
+    outcome: "saved",
+    revision: 2,
+  });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 1,
+    revision: 1,
+    game: '{"first":1}',
+  });
+
+  // The stored save is of a lower version than the marked save.
+  assert.deepEqual(save(2, 2, '{"higher":3}', true), {
+    outcome: "saved",
+    revision: 3,
+  });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 1,
+    revision: 2,
+    game: '{"same":2}',
+  });
+});
+
+// invariant: previous-save-slot
+test("a marked save replaces a previous save of a higher version than the stored save, and an unmarked save of the same version moves nothing", async (t) => {
+  // decision: D-399 "An accepted save marked as the first after a refused load moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game"
+  const { database, account } = await fixture(t);
+  database.setPreviousSavePrivilege("player@example.test", true);
+  const save = (version, basedOn, game, afterRefusedLoad = false) =>
+    database.writeSavedGame(account.id, {
+      version,
+      basedOn,
+      game,
+      afterRefusedLoad,
+    });
+  save(1, 0, '{"old":1}');
+  save(2, 1, '{"newer":2}');
+  assert.deepEqual(database.resetSavedGame(account.id), { outcome: "moved" });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 2,
+    revision: 2,
+    game: '{"newer":2}',
+  });
+
+  // After the reset the account has no save; an unmarked save of version 1
+  // starts a new game and moves nothing.
+  assert.deepEqual(save(1, 0, '{"fresh":1}'), {
+    outcome: "saved",
+    revision: 1,
+  });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 2,
+    revision: 2,
+    game: '{"newer":2}',
+  });
+
+  // The marked save of the same version moves the stored save over the
+  // previous save of a higher version.
+  assert.deepEqual(save(1, 1, '{"refused-again":1}', true), {
+    outcome: "saved",
+    revision: 2,
+  });
+  assert.deepEqual(database.readPreviousSavedGame(account.id), {
+    version: 1,
+    revision: 1,
+    game: '{"fresh":1}',
+  });
+  assert.deepEqual(database.readSavedGame(account.id), {
+    version: 1,
+    revision: 2,
+    game: '{"refused-again":1}',
+  });
+});
+
+// invariant: previous-save-slot
+test("a marked save refused as blocked, outdated or conflicting moves nothing", async (t) => {
+  // decision: D-399 "No other act writes it — not an unmarked save of the same version as the stored one, a first save, a save the server refuses, the blocking or unblocking of the account, the granting or revoking of the privilege or a load"
+  // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1, and accepts a save only when it names as its basis the revision of the saved game state the server holds, or 0 where the account has none, refusing every other"
+  const { path, database, account, track } = await fixture(t);
+  const save = (version, basedOn, game) =>
+    database.writeSavedGame(account.id, {
+      version,
+      basedOn,
+      game,
+      afterRefusedLoad: true,
+    });
+  database.writeSavedGame(account.id, {
+    version: 1,
+    basedOn: 0,
+    game: '{"v":1}',
+  });
+  database.writeSavedGame(account.id, {
+    version: 2,
+    basedOn: 1,
+    game: '{"v":2}',
+  });
+  const previous = { version: 1, revision: 1, game: '{"v":1}' };
+  const current = { version: 2, revision: 2, game: '{"v":2}' };
+  assert.deepEqual(database.readPreviousSavedGame(account.id), previous);
+
+  assert.deepEqual(save(3, 1, '{"stale":3}'), { outcome: "conflict" });
+  assert.deepEqual(save(1, 2, '{"old":1}'), { outcome: "outdated" });
+  const operator = track(new AccountDatabase(path, { now: () => 1000 }));
+  assert.equal(operator.blockAccount("player@example.test").outcome, "blocked");
+  assert.deepEqual(save(3, 2, '{"blocked":3}'), { outcome: "blocked" });
+
+  assert.deepEqual(database.readPreviousSavedGame(account.id), previous);
+  assert.deepEqual(database.readSavedGame(account.id), current);
+});
+
+// invariant: previous-save-slot
 test("a save whose write fails after its move leaves both the previous save and the current save as they were", async (t) => {
   // decision: D-435 "Writing a saved game state reads its account's blocked state"
   const { database, account } = await fixture(t);
@@ -1683,7 +1815,7 @@ test("a reset of a privileged, unblocked account moves the current save into the
 
 // invariant: previous-save-slot
 test("a reset replaces the previous save the earlier moves left, and the next save of the new game starts at revision 1", async (t) => {
-  // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
+  // decision: D-399 "The server keeps for every account, with the previous-save privilege (D-400) or without it, at most one previous save: the saved game state that an accepted save of a higher version (D-210), an accepted save marked as the first after a refused load (D-206) or a reset (D-402) replaced, a later move replacing the previous save an earlier one left"
   // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1, and accepts a save only when it names as its basis the revision of the saved game state the server holds, or 0 where the account has none"
   // decision: D-435 "The reset of the game reads the account's blocked state"
   const { database, account } = await fixture(t);
@@ -1771,7 +1903,7 @@ test("a reset moves nothing without the privilege, for a blocked account, and wi
 // invariant: previous-save-slot
 test("blocking, unblocking, granting and revoking the privilege leave the previous save as it is", async (t) => {
   // decision: D-399 "The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them, held to the limit of D-104 and removed only with its account"
-  // decision: D-399 "No other act writes it — not a save of the same version as the stored one, a first save, a refused save, the blocking or unblocking of the account, the granting or revoking of the privilege"
+  // decision: D-399 "No other act writes it — not an unmarked save of the same version as the stored one, a first save, a save the server refuses, the blocking or unblocking of the account, the granting or revoking of the privilege or a load"
   // decision: D-435 "Blocking keeps the account's saved game state and its previous save"
   const { database, account } = await fixture(t);
   database.writeSavedGame(account.id, {
