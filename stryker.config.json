@@ -94,6 +94,7 @@
       "tests/sim/rule-signs.test.mjs",
       "tests/sim/run-record.test.mjs",
       "tests/sim/saved-game.test.mjs",
+      "tests/sim/saved-game-admitted.test.mjs",
       "tests/sim/saved-game-pieces.test.mjs",
       "tests/sim/saved-game-spells.test.mjs",
       "tests/sim/saved-game-spells-cast.test.mjs",
