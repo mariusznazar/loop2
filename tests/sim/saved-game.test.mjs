@@ -2192,7 +2192,7 @@ function inShapeOf22(document) {
 }
 
 /**
- * A copy of `document` raised to the current version 23, its game as `inShapeOf22` leaves it, but for its
+ * A copy of `document` raised to version 23, its game as `inShapeOf22` leaves it, but for its
  * manual map run, which holds the mark of a map run begun paused for the tutorial, unset (D-206, D-482,
  * D-519).
  */
@@ -2200,6 +2200,17 @@ function inShapeOf23(document) {
   const copy = inShapeOf22(document);
   copy.version = 23;
   if (copy.game.run) copy.game.run.pausedForTutorial = false;
+  return copy;
+}
+
+/**
+ * A copy of `document` of version 23 raised to the current version 24, its game as it stands but for the
+ * counts of what the player saw on the screen Wiedza, `seen` (D-531, D-206).
+ */
+function inShapeOf24(document, seen) {
+  const copy = structuredClone(document);
+  copy.version = 24;
+  copy.game.knowledgeSeen = { ...seen };
   return copy;
 }
 
@@ -2286,18 +2297,17 @@ const DOCUMENT_V21 = (() => {
 })();
 
 /**
- * The document of version 22, the one before the current version 23: `DOCUMENT_V21` with its count of
+ * The document of version 22, the one before version 23: `DOCUMENT_V21` with its count of
  * judging resets under its name, and the hints of version 18 in its game.
  */
 const DOCUMENT_V22 = inShapeOf22(DOCUMENT_V21);
 
 /**
- * The document of the current version 23: `DOCUMENT_V21` raised to version 23, its game holding two
- * hints of the tutorial, shown, by the identifiers of the data (D-482), and brought back, and its map
- * run, at game minute 212, not marked as begun paused for the tutorial (D-519). The mark set stands in
- * `FIRST_RUN` below, which only a map run in the pause of its first game minute holds.
+ * The document of version 23, the one before the current version 24: `DOCUMENT_V21` raised to version 23,
+ * its game holding two hints of the tutorial, shown, by the identifiers of the data (D-482), and brought
+ * back, and its map run, at game minute 212, not marked as begun paused for the tutorial (D-519).
  */
-const DOCUMENT = (() => {
+const DOCUMENT_V23 = (() => {
   const document = inShapeOf23(DOCUMENT_V21);
   document.game.hints = {
     shown: ["headquartersSteps", "pickAnimation"],
@@ -2306,11 +2316,37 @@ const DOCUMENT = (() => {
   return document;
 })();
 
+/**
+ * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
+ * which are 12 trees, 18 actions, 10 conditions, 8 items and 1 creature.
+ */
+const SEEN = { trees: 5, actions: 17, conditions: 9, items: 0, creatures: 0 };
+
+/**
+ * The document of the current version 24: `DOCUMENT_V23` raised to version 24, its game holding the
+ * counts `SEEN`, each from 0 up to the length of its list, as the Understanding grows past them. The mark
+ * of the pause for the tutorial set stands in `FIRST_RUN` below, which only a map run in the pause of its
+ * first game minute holds.
+ */
+const DOCUMENT = inShapeOf24(DOCUMENT_V23, SEEN);
+
 /** The document of `HEADQUARTERS_V20` as version 21, Ala having completed Las, where her earning loop goes. */
 const HEADQUARTERS_V21 = inShapeOf21(HEADQUARTERS_V20);
 
-/** `HEADQUARTERS_V21` as the current version 23. */
-const HEADQUARTERS = inShapeOf23(HEADQUARTERS_V21);
+/** `HEADQUARTERS_V21` as version 23. */
+const HEADQUARTERS_V23 = inShapeOf23(HEADQUARTERS_V21);
+
+/**
+ * `HEADQUARTERS_V23` as the current version 24, its Understanding of 2 actions and 2 conditions seen to
+ * the length of its conditions and short of its actions.
+ */
+const HEADQUARTERS = inShapeOf24(HEADQUARTERS_V23, {
+  trees: 0,
+  actions: 1,
+  conditions: 2,
+  items: 0,
+  creatures: 0,
+});
 
 /** A new game with the character „Ala” and Las open to her, no hint shown. */
 const newAlaGame = () =>
@@ -2371,7 +2407,11 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 23 is the current version since the raise, so 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 24 is the current version since the raise, so 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 23 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 22 }), {
     ok: false,
     reason: "version",
@@ -2392,6 +2432,27 @@ test("the server's save of the current version loads into the game it holds, its
     ok: false,
     reason: "version",
   });
+});
+
+test("a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back", () => {
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
+  const lengths = {
+    trees: 12,
+    actions: 18,
+    conditions: 10,
+    items: 8,
+    creatures: 1,
+  };
+  const none = { trees: 0, actions: 0, conditions: 0, items: 0, creatures: 0 };
+  for (const seen of [none, lengths, SEEN]) {
+    const loaded = loadSavedGame(
+      changed((document) => (document.game.knowledgeSeen = { ...seen })),
+    );
+    assert.equal(loaded.ok, true);
+    assert.deepEqual(loaded.state.knowledgeSeen, seen);
+  }
+  const state = changed(() => {}).game;
+  assert.deepEqual(loadSavedGame(savedGame(state)), { ok: true, state });
 });
 
 /** A copy of `document` with `change` made to it. */
@@ -2694,9 +2755,9 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 23 is the current version since the raise, so 22 and the earlier ones stand in for another one.
+  // D-206: 24 is the current version since the raise, so 23 and the earlier ones stand in for another one.
   for (const version of [
-    0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, -1,
+    0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -3073,7 +3134,35 @@ test("the document of version 19 is refused as version, whatever its game holds"
   );
 });
 
-// The document of version 22 is the one before the current version 23, which the hints of the tutorial
+// The document of version 23 is the one before the current version 24, which the counts of the screen
+// Wiedza raise: the load refuses it as another version before it reads any of its game (D-206, D-531).
+// invariant: save-version
+test("the document of version 23 is refused as version, whatever its game holds", () => {
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  assert.equal(DOCUMENT_V23.version, 23);
+  assertRefused(
+    "the document of version 23",
+    structuredClone(DOCUMENT_V23),
+    "version",
+  );
+  assertRefused(
+    "the document of version 23 with no manual map run",
+    structuredClone(HEADQUARTERS_V23),
+    "version",
+  );
+  assertRefused(
+    "the document of version 23 with the counts of the current version",
+    { ...structuredClone(DOCUMENT), version: 23 },
+    "version",
+  );
+  assertRefused(
+    "the game of version 23 held under the current version",
+    { ...structuredClone(DOCUMENT_V23), version: SAVED_GAME_VERSION },
+    "shape",
+  );
+});
+
+// The document of version 22 is the one before version 23, which the hints of the tutorial
 // raise: the load refuses it as another version before it reads any of its game (D-206).
 // invariant: save-version
 test("the document of version 22 is refused as version, whatever its game holds", () => {
@@ -3138,8 +3227,8 @@ test("the document of version 20 is refused as version, whatever its game holds"
   );
   // A condition of the closed list is the form a list of conditions keeps for one condition (D-491), so
   // the game of version 20 takes the current version's shape as it stands, its count of judging resets
-  // under its name and the hints of the current version; only its number refuses it.
-  const renamed = inShapeOf23(DOCUMENT_V20);
+  // under its name, the hints and the counts of the Wiedza of the current version; only its number refuses it.
+  const renamed = inShapeOf24(inShapeOf23(DOCUMENT_V20), SEEN);
   renamed.game.hints = structuredClone(DOCUMENT.game.hints);
   assert.deepEqual(loadSavedGame(structuredClone(renamed)), {
     ok: true,
@@ -5193,6 +5282,54 @@ Object.assign(CRAFTED, {
 for (const [what, change] of Object.entries(NOT_HINTS))
   CRAFTED[`hints ${what}`] = (document) => change(document.game.hints);
 
+/**
+ * What no counts of the Wiedza are (D-531): exactly the five keys of the lists of the Understanding, each a
+ * whole number from 0 up to the length of its list in the Understanding of the same document.
+ */
+const NOT_SEEN = {
+  "with a key missing": (seen) => delete seen.items,
+  "with a key added": (seen) => (seen.maps = 0),
+  "with an own __proto__ beside the five keys": (seen) => defineProto(seen, {}),
+  "with an own __proto__ in place of a key": (seen) => {
+    delete seen.creatures;
+    defineProto(seen, {});
+  },
+};
+
+/** A value for each key of the counts that the load refuses wherever it stands. */
+const NOT_A_COUNT = {
+  "below 0": -1,
+  fractional: 1.5,
+  "beyond the safe integers": 2 ** 53,
+  "as text": "1",
+  "as none": null,
+  "as a list": [1],
+};
+
+Object.assign(CRAFTED, {
+  "the game without the counts of the Wiedza": (document) =>
+    delete document.game.knowledgeSeen,
+  "the counts of the Wiedza of none": (document) =>
+    (document.game.knowledgeSeen = null),
+  "the counts of the Wiedza as a list": (document) =>
+    (document.game.knowledgeSeen = [0, 0, 0, 0, 0]),
+});
+
+for (const [what, change] of Object.entries(NOT_SEEN))
+  CRAFTED[`the counts of the Wiedza ${what}`] = (document) =>
+    change(document.game.knowledgeSeen);
+
+for (const key of ["trees", "actions", "conditions", "items", "creatures"]) {
+  CRAFTED[`the count of ${key} one above the length of its list`] = (
+    document,
+  ) =>
+    (document.game.knowledgeSeen[key] =
+      document.game.understanding[key].length + 1);
+  for (const [what, value] of Object.entries(NOT_A_COUNT))
+    CRAFTED[`the count of ${key} ${what}`] = (document) =>
+      (document.game.knowledgeSeen[key] = structuredClone(value));
+}
+
 Object.assign(CRAFTED, {
   // The mark of a map run begun paused for the tutorial (D-519): a truth value on the manual map run
   // alone, set only while that map run stands in the pause of its first game minute; the document's map
@@ -6405,6 +6542,9 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.hints.shown",
     "game.hints.shown.0",
     "game.hints.restored",
+    "game.knowledgeSeen",
+    "game.knowledgeSeen.trees",
+    "game.knowledgeSeen.creatures",
     "game.team.characters.0.gear.back",
     "game.team.characters.0.gearPieces.back",
     "game.team.chest.pieces.hideCarrier",

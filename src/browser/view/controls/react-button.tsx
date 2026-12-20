@@ -18,7 +18,8 @@ import type { CSSProperties, MouseEventHandler, ReactNode, Ref } from "react";
  * „collapser” — the square button that folds and unfolds what its row names, with a chevron in place
  * of a text (D-500); „item-tile” — the square button of an item of the chest, with its icon and its
  * count in a corner (D-44, D-503); „explain” — the pill of text that opens an explanation, such as the
- * plaque of the resurrection (D-44, D-217).
+ * plaque of the resurrection (D-44, D-217); „thing-tile” — the tile of a thing in a grid of Wiedza, its icon
+ * over its name and the plaque „nowe” after the name where the thing is new (D-535).
  */
 export type ReactButtonKind =
   | "destructive"
@@ -32,7 +33,8 @@ export type ReactButtonKind =
   | "dashed"
   | "collapser"
   | "item-tile"
-  | "explain";
+  | "explain"
+  | "thing-tile";
 
 /**
  * A size or shape a place gives a button, whose rules stand in `styles.css`, so the control knows no
@@ -56,15 +58,19 @@ export type ReactButtonVariant =
   | "tall";
 
 /**
- * What a tab holds under its name: a counter, such as a count of what its section holds, which
- * `invites` marks as inviting the player to act, and a description, a line of text that counts nothing
- * (D-276). Either may be left out.
+ * What a tab holds under its name: a dot, which `fresh` marks where something new waits in the tab, a
+ * counter, such as a count of what its section holds, which `invites` marks as inviting the player to
+ * act, and a description, a line of text that counts nothing (D-276). Each may be left out.
  */
 export type TabCounter = {
+  fresh?: boolean;
   text?: string;
   invites?: boolean;
   description?: string;
 };
+
+/** The words of the dot of a tab that holds something new: its title and, for a reader, its text. */
+const FRESH_DOT_WORDS = "Coś nowego";
 
 /**
  * The role of the colour of a fill of a bar, which the stylesheet reads as the class of the fill:
@@ -177,6 +183,37 @@ function ItemTileParts({ icon, count }: { icon: string; count?: string }) {
   );
 }
 
+/** The word of the plaque that marks a thing new (D-535); the item details draw the same word. */
+export const NEW_PLAQUE_WORD = "nowe";
+
+/**
+ * The face of the tile of a thing: its icon as a mask over its name, and, where the thing is new, the
+ * plaque after the name, so that a reader of the screen reads the name and then the plaque's word. The
+ * tile carries no count.
+ */
+function ThingTileParts({
+  icon,
+  text,
+  isNew,
+}: {
+  icon: string;
+  text: string;
+  isNew?: boolean;
+}) {
+  return (
+    <>
+      <IconMask icon={icon} />
+      <span className="thing-name">{text}</span>
+      {isNew ? (
+        <>
+          {" "}
+          <span className="plaque-new">{NEW_PLAQUE_WORD}</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * The text of the explanation button and the sign after it, which says that the button can be clicked
  * and which a reader of the screen skips: beside the text, no part of it.
@@ -256,7 +293,7 @@ type ReactTextButtonProps = ReactButtonCommon & {
   /** Left out, the button is the plain one or, given `selected`, the one selected in its group. */
   kind?: Exclude<
     ReactButtonKind,
-    "value-cell" | "tile" | "collapser" | "item-tile" | "explain"
+    "value-cell" | "tile" | "collapser" | "item-tile" | "explain" | "thing-tile"
   >;
   /** Left out, the button has the size of the plain one. */
   variant?: ReactButtonVariant;
@@ -370,23 +407,58 @@ type ReactExplainButtonProps = Pick<
   ownTouchField?: undefined;
 };
 
+/**
+ * The tile of a thing in a grid of Wiedza (D-535): the icon of the thing over its name. It says whether
+ * its card stands open by `expanded`, and carries the plaque „nowe” after its name where `isNew` is
+ * given. It names itself by its name, so it takes no `label`, and it carries no count.
+ */
+type ReactThingTileButtonProps = Pick<
+  ReactButtonCommon,
+  "expanded" | "controls" | "onClick" | "buttonRef"
+> & {
+  kind: "thing-tile";
+  icon: string;
+  text: string;
+  isNew?: boolean;
+  label?: undefined;
+  submit?: undefined;
+  selected?: undefined;
+  waitingText?: undefined;
+  disabled?: undefined;
+  cell?: undefined;
+  tile?: undefined;
+  variant?: undefined;
+  counter?: undefined;
+  ownTouchField?: undefined;
+};
+
 export type ReactButtonProps =
   | ReactTextButtonProps
   | ReactCellButtonProps
   | ReactTileButtonProps
   | ReactCollapserButtonProps
   | ReactItemTileButtonProps
-  | ReactExplainButtonProps;
+  | ReactExplainButtonProps
+  | ReactThingTileButtonProps;
 
 /**
- * The text of a button and, under it, the counter and the description of a tab, each read apart from
- * the name by a space; the counter comes before the description.
+ * The text of a button and, after it, the dot, the counter and the description of a tab, each read apart
+ * from what comes before it by a space; the dot comes before the counter, and the counter before the
+ * description.
  */
 function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
   if (counter === undefined) return text;
   return (
     <>
       {text}
+      {counter.fresh ? (
+        <>
+          {" "}
+          <span className="tab-dot" title={FRESH_DOT_WORDS}>
+            {FRESH_DOT_WORDS}
+          </span>
+        </>
+      ) : null}
       {counter.text === undefined ? null : (
         <>
           {" "}
@@ -460,6 +532,12 @@ export function ReactButton(props: ReactButtonProps) {
         <ItemTileParts icon={props.icon} count={props.count} />
       ) : props.kind === "explain" ? (
         <ExplainParts text={props.text} />
+      ) : props.kind === "thing-tile" ? (
+        <ThingTileParts
+          icon={props.icon}
+          text={props.text}
+          isNew={props.isNew}
+        />
       ) : waiting ? (
         waitingText
       ) : (

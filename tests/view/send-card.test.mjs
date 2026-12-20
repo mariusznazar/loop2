@@ -876,7 +876,6 @@ test("„Wejdź jako {imię} →” is the large main button, and its click hand
 // Catches a card framed in divider and a heading in the keyboard's order.
 test("the card is framed in accent and its heading is a section heading that stands outside the order of the keyboard", async () => {
   // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`"
-  // decision: D-499 "On the screen Mapy it also stands around the circle of a map that waits to be solved and as its icon or „●”, around the card „Wyślij na wyprawę” of the page of a map, as the dot of the option chosen in the round mark of the pick on the tile of the picked character in that card,"
   await withPage(async (page) => {
     const declared = styledBy(page);
     await mount(page, propsOf(teamOf("Ala"), "forest"));
@@ -2887,7 +2886,7 @@ test("with no character picked the bar stands with „Wejdź →” inactive and
 // in the colour of the program, a bar drawn beside the card at 1280 px, and a bar that the phone layout leaves
 // hidden.
 test("the bar of the phone stands on panel with a line in accent at its top, its name in text-strong over its program in text-secondary, and is drawn only in the phone layout", async () => {
-  // decision: D-499 "On the screen Mapy it also stands around the circle of a map that waits to be solved and as its icon or „●”, around the card „Wyślij na wyprawę” of the page of a map, as the dot of the option chosen in the round mark of the pick on the tile of the picked character in that card, and as the line at the top of the bar pinned to the bottom of the screen in the phone layout."
+  // decision: D-533 "On the page of a map (D-329), in the phone layout, `accent` stands as the line at the top of the bar pinned to the bottom of the screen."
   // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times"
   await withPage(async (page) => {
     const declared = styledBy(page);

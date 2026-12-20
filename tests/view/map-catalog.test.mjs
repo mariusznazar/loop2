@@ -192,7 +192,7 @@ test("the catalog opens on „Krainy” with the title „Mapy”, the search wi
 // invites the player to act is accent, the others text-label), one that counts the maps not open, or one
 // that stands at none (D-325, D-499; the words are the mockup's, line 225).
 test("under the tabs stand „{n} czeka” in accent while a map waits and nothing at none, „lista po zasobach” and „{m} z {n}” over all the maps of the data", async () => {
-  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab while it invites the player to act, such as „3 pkt do wydania”"
+  // decision: D-499 "As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”"
   await withPage(async (page) => {
     const declared = styled(page);
     const { draw } = await mount(page, { solvedMaps: FOUR });

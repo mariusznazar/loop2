@@ -61,7 +61,7 @@ const attacked = (creature) => [{ kind: "attacked", minute: 181, creature }];
 test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strike, as the bear does", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.deepEqual(withoutDescription(CREATURES.fox), {
     name: "lis",
     nameWith: "lisem",

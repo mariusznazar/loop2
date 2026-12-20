@@ -1,17 +1,20 @@
 /**
  * The content of an item's details (D-503, D-475, D-467, D-416, D-487), the shared part that the screen of
- * the chest and, later, the screen Wiedza take: the icon in its square, the name, the count of the item in
- * the chest, the description from the data, the numbers of a piece in the words of its kind, and the pairs of
- * the facts (`itemFacts`). It draws the content only; the window or the sheet around it, its close control
- * and its place stand with the screen that shows it. Its stylesheet is `src/browser/item-details.css`.
+ * the chest and the card of Wiedza take (`ThingDetails`): the icon in its square, the name with its
+ * plaque „nowe” where the thing is new, the count of the item in the chest where the card gives one, the
+ * description from the data, the numbers of a piece in the words of its kind, the pairs of the facts
+ * (`itemFacts` of `knowledge-card-facts.ts`, the one the card of Wiedza takes too) and a closing sentence where it is given. It draws the content only; the window or the sheet
+ * around it, its close control and its place stand with the screen that shows it. Its stylesheet is
+ * `src/browser/item-details.css`.
  * Nothing runs when the module is imported.
  */
 import { type CSSProperties, Fragment } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { Piece } from "../sim/pieces.js";
-import { itemFacts } from "./chest-lines.js";
 import { capitalized } from "./capitalized.js";
+import { itemFacts, type Fact } from "./knowledge-card-facts.js";
 import { pieceNumbers } from "./gear-lines.js";
+import { NEW_PLAQUE_WORD } from "./controls/react-button.js";
 
 export type ItemDetailsProps = {
   item: ItemId;
@@ -21,10 +24,42 @@ export type ItemDetailsProps = {
   inChest: number;
 };
 
-/** The content of the details of an item: its icon, name, count in the chest, description, numbers and facts. */
-export function ItemDetails({ item, piece, inChest }: ItemDetailsProps) {
-  const row = ITEMS[item];
-  const facts = itemFacts(item);
+/** The values the shared content of a thing draws; its caller takes them from the thing's data (D-416, D-503). */
+export type ThingDetailsProps = {
+  /** File name in `assets/icons`, without the extension: the icon in the square. */
+  icon: string;
+  /** The name as the content shows it, its first letter capital. */
+  name: string;
+  /** The description from the game's data. */
+  description: string;
+  /** The piece of a kind kept piece by piece that the content shows, `null` for a counted thing. */
+  piece: Piece | null;
+  /** The pairs of name and value under the description, in their order; none where the list is empty. */
+  facts: readonly Fact[];
+  /** The pieces of the item in the chest, or `null` where the card gives no count (the card of Wiedza). */
+  inChest: number | null;
+  /** Whether the thing is new: its plaque stands beside the name (D-535). */
+  isNew?: boolean;
+  /** The closing sentence under the facts, in `text-secondary`, where the card gives one. */
+  closing?: string;
+};
+
+/**
+ * The shared content of a card of a thing (D-503): the icon in its square, the name with its plaque, the count
+ * in the chest where it is given, the description, the numbers of a piece, the pairs of the facts and the closing
+ * sentence. It takes the values it draws, so an item, an action, the campfire and a creature share it (D-416).
+ * It draws the content only; the window or the sheet around it stands with the screen that shows it.
+ */
+export function ThingDetails({
+  icon,
+  name,
+  description,
+  piece,
+  facts,
+  inChest,
+  isNew = false,
+  closing,
+}: ThingDetailsProps) {
   return (
     <div className="item-details">
       <div className="item-details-head">
@@ -32,30 +67,49 @@ export function ItemDetails({ item, piece, inChest }: ItemDetailsProps) {
           <span
             className="item-details-picture"
             aria-hidden="true"
-            style={
-              { "--icon": `url("/icons/${row.icon}.svg")` } as CSSProperties
-            }
+            style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
           />
         </span>
         <div>
-          <div className="item-details-name">{capitalized(row.name)}</div>
-          <div className="item-details-count">{`w skrzynce: ${inChest}`}</div>
+          <div className="item-details-title">
+            <div className="item-details-name">{name}</div>
+            {isNew && <span className="plaque-new">{NEW_PLAQUE_WORD}</span>}
+          </div>
+          {inChest === null ? null : (
+            <div className="item-details-count">{`w skrzynce: ${inChest}`}</div>
+          )}
         </div>
       </div>
-      <p className="item-details-description">{row.description}</p>
+      <p className="item-details-description">{description}</p>
       {piece !== null && (
         <p className="item-details-piece">{pieceNumbers(piece)}</p>
       )}
       {facts.length > 0 && (
         <dl className="item-details-facts">
-          {facts.map(({ name, value }, index) => (
-            <Fragment key={`${index}-${name}`}>
-              <dt>{name}</dt>
+          {facts.map(({ name: factName, value }, index) => (
+            <Fragment key={`${index}-${factName}`}>
+              <dt>{factName}</dt>
               <dd>{value}</dd>
             </Fragment>
           ))}
         </dl>
       )}
+      {closing ? <p className="item-details-closing">{closing}</p> : null}
     </div>
+  );
+}
+
+/** The content of the details of an item of the chest: its icon, name, count in the chest, description, numbers and facts. */
+export function ItemDetails({ item, piece, inChest }: ItemDetailsProps) {
+  const row = ITEMS[item];
+  return (
+    <ThingDetails
+      icon={row.icon}
+      name={capitalized(row.name)}
+      description={row.description}
+      piece={piece}
+      facts={itemFacts(item).facts}
+      inChest={inChest}
+    />
   );
 }

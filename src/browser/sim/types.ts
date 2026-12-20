@@ -300,6 +300,19 @@ export type Understanding = {
   creatures: CreatureId[];
 };
 
+/**
+ * How many things each list of the Understanding held when the player last entered the screen
+ * Wiedza (D-531): a thing is new where its place in its list lies beyond the count. The lists grow
+ * only at their end, by a discovery, so a count marks the same things whatever the screen's order.
+ */
+export type KnowledgeSeen = {
+  trees: number;
+  actions: number;
+  conditions: number;
+  items: number;
+  creatures: number;
+};
+
 export type Tile = {
   /** Both coordinate forms, fixed. */
   col: number;
@@ -523,9 +536,9 @@ export type GameMapRun = MapRun & {
   characterCompletedMap: boolean;
   /**
    * Whether the player's start began this map run paused for the tutorial (D-519) and it still stands
-   * in that pause, at its first game minute: set by `sendPlayer`, dropped by „Wznów” and by the first
-   * game minute passed. A load brings every map run that goes on back paused (D-212), so after a reload
-   * the mark alone tells the first map run from a later one the player paused at once.
+   * in that pause, at its first game minute: set by `sendPlayer`, dropped by „Wznów”, by bringing the hints back
+   * (D-519) and by the first game minute passed. A load brings every map run that goes on back paused
+   * (D-212), so after a reload the mark alone tells the first map run from a later one the player paused at once.
    */
   pausedForTutorial: boolean;
   /**
@@ -692,6 +705,8 @@ export type GameState = {
   lastEnteredProgram: ProgramId | null;
   /** What the player has discovered; never changed by creating, sending, restarting, ending or death. */
   understanding: Understanding;
+  /** What the Understanding held at the player's last entering of Wiedza (D-531): a new game starts it at what its Understanding holds, and only `enterKnowledge` changes it afterwards. */
+  knowledgeSeen: KnowledgeSeen;
   /**
    * Starts per rule in the current or last map run, by the rule identities of the copy during a map
    * run and of `countsProgram` after „Zakończ”; null before the first run and once cleared.

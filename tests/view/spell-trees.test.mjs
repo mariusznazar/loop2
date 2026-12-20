@@ -241,8 +241,8 @@ test("the branches with no number of the spell trees give their description and 
 // or its values or prices written wrongly.
 test("the five spell trees stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn"
-  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk”, „Zawierucha” and „Naprawa”, shows its description and its prices with no line of steps."
-  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in the computer layout and in the phone layout alike, the line of its steps: the value with no step of the branch bought and then each step in turn with the value it gives and its price"
+  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk”, „Zawierucha” and „Naprawa”, shows its description and its prices with no steps as tiles."
+  // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives"
   // The trees are given in a different order than the data's, to show that the screen takes the data's.
   const trees = knownTrees(
     understanding([

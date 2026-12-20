@@ -461,7 +461,7 @@ test("the section credits the bear's icon, by Delapouite, after the wolf's and b
 
 test("the section credits the fox's icon, by Lorc, after the bear's and before the archetype's", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   const items = itemsOf(sectionMarkup());
   const at = ACTIONS_AT + ACTION_ICONS.length + 2;
   assert.equal(
@@ -477,7 +477,7 @@ test("the section credits the fox's icon, by Lorc, after the bear's and before t
 
 test("the fox's data names the icon file fox-head.svg and its title on game-icons.net, and the file exists", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.equal(CREATURES.fox.icon, "fox-head");
   assert.equal(CREATURES.fox.iconTitle, "Fox head icon");
   assert.ok(existsSync(`${ICONS}fox-head.svg`));
@@ -565,7 +565,7 @@ test("the elemental mage's data names the icon file cultist.svg and its title on
 
 test("the wolf's data names the icon file wolf-head.svg and its title on game-icons.net, and the file exists", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
   assert.equal(CREATURES.wolf.icon, "wolf-head");
   assert.equal(CREATURES.wolf.iconTitle, "Wolf head icon");
   assert.ok(existsSync(`${ICONS}wolf-head.svg`));
@@ -573,7 +573,7 @@ test("the wolf's data names the icon file wolf-head.svg and its title on game-ic
 
 test("the bear's data names the icon file bear-head.svg and its title on game-icons.net, and the file exists", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  // decision: D-416 "Each thing of the Understanding on the screen stands with its icon from the game's data and its name, and a creature has its icon in the data"
+  // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   assert.equal(CREATURES.bear.icon, "bear-head");
   assert.equal(CREATURES.bear.iconTitle, "Bear head icon");
   assert.ok(existsSync(`${ICONS}bear-head.svg`));
@@ -598,7 +598,7 @@ test("each icon the data names, the campfire's included, exists as a file", () =
 
 test("each action of the data names an icon and its title, and the icon file exists", () => {
   // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
-  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and beside the action on the screen Wiedza; an action with a target shows the icon of the action, never one of its target"
+  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   for (const [id, action] of Object.entries(ACTIONS)) {
     assert.ok(action.icon, `${id} names no icon`);
     assert.ok(action.iconTitle, `${id} names no icon title`);

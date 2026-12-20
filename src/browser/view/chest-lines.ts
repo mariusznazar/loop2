@@ -1,6 +1,5 @@
 /**
- * The tiles of the chest, its share of the cap, and the facts of an item's details (D-503, D-475, D-474,
- * D-184, D-416, D-487): pure functions of the chest, its pieces and the data. Nothing here draws; the tab
+ * The tiles of the chest and its share of the cap (D-503, D-475, D-474, D-184): pure functions of the chest, its pieces and the data. Nothing here draws; the tab
  * „Skrzynka” and the shared part `item-details.tsx` do. Nothing runs when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
@@ -10,7 +9,6 @@ import { pieceCount } from "../sim/trip.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { pieceWords } from "./gear-lines.js";
-import { itemBaseValues, itemOrigins } from "./knowledge-facts.js";
 
 /**
  * One tile of the chest: the item whose icon it carries, the count it shows in its corner (`null` for a
@@ -25,9 +23,6 @@ export type ChestTile = {
   title: string;
   label: string;
 };
-
-/** One fact of an item's details: the name before the first colon of a line the screen Wiedza writes, and the rest. */
-export type ItemFact = { name: string; value: string };
 
 /**
  * The tiles of the chest (D-503, D-475): one for each counted item the chest holds some of, with its count,
@@ -70,22 +65,4 @@ export function chestTiles(
  */
 export function chestShare(chest: Chest): number {
   return pieceCount(chest.pieces) / BALANCE.chestCapacity;
-}
-
-/**
- * The facts of an item's details (D-503, D-416, D-487): each line the screen Wiedza writes for the item,
- * where it comes from and its base values, split at its first colon into the name and the rest, so that
- * „Skąd” and each origin, and „Bazowo, bez wprawy i umiejętności” with its parts, read as the screen reads
- * them. An item with neither line has no fact. Pure.
- */
-export function itemFacts(item: ItemId): ItemFact[] {
-  return [...itemOrigins(item), itemBaseValues(item)]
-    .filter((line): line is string => line !== null)
-    .map((line) => {
-      const colon = line.indexOf(":");
-      return {
-        name: line.slice(0, colon),
-        value: line.slice(colon + 1).trim(),
-      };
-    });
 }

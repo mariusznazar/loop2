@@ -265,7 +265,7 @@ test("the table of revealed tiles scrolls to the side in a box of its own, and t
 // chronicle is shown, one that does not grow with the entries gained while „Teren” is picked, one that
 // stays once „Kronika” is picked, and one in another wording than „+{n} nowe”.
 test("under Kronika stands „+{n} nowe” for the entries gained while Teren is picked, and nothing at zero or once Kronika is picked", async () => {
-  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`"
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`"
   // decision: D-515 "The counter of „Kronika” is a part of the chronicle and lives with its entries in the memory of the page (D-339), neither in the game state, nor in the save, nor in the storage of the browser: a new entry while its tab is not shown raises it, showing the tab clears it"
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
@@ -306,7 +306,7 @@ test("under Kronika stands „+{n} nowe” for the entries gained while Teren is
 // D-276 (the sentence the task adds). Catches a description missing under „Teren”, one under
 // „Kronika”, one in other words, one in the grey of the counters, and one that goes with the pick.
 test("under Teren stands the description „tabela odkrytych kafelków” in text-secondary, whichever tab is picked, and none under Kronika", async () => {
-  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, or in `accent` while the counter invites the player to act, and a description in `text-secondary`"
+  // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”, and a description in `text-secondary`."
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();

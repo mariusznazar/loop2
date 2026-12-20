@@ -6,14 +6,14 @@
  * page draws besides the controls — the drawing of the map, the table of tiles, the form and the
  * block of the account menu. By the exception D-421 gives it holds also each rule that the elements
  * of several screens need, that cannot be divided without changing its text and that belongs to no
- * part with a stylesheet of its own: the columns of the screens Programy and Wiedza with their
- * @media, one selector list of two screens; the sentence `trip-warning`, which the screens
+ * part with a stylesheet of its own: the columns of the screen Programy with their
+ * @media; the sentence `trip-warning`, which the screens
  * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the scene and of
  * the picture band of Siedziba, with the keyframes `scene-frames`. The rules of the credits that name the
  * login card and Siedziba belong to the part credits.css.
  * The rules of each other screen and part stand in the stylesheet of that screen or part, which the
  * page links after this one; Programy, Mapy and Wiedza have a stylesheet of their own too, and the
- * rules Programy and Wiedza share that stand here are named above. It reads each value of appearance from the design
+ * columns of Programy that stand here are named above. It reads each value of appearance from the design
  * tokens of tokens.css by var(--…) (guidelines/styleguide-browser-view.md).
  * Layout values D-43 leaves out stand here: line-height, the @media threshold, widths and heights, and
  * the sizes of the columns of the layout grid. The rules of the phone layout stand in blocks
@@ -232,8 +232,7 @@ header .failure-line {
 /*
  * A screen of the game (D-280, D-282): a grid whose columns are areas of their own, each a block on
  * `panel` with text in `text`, so a narrower layout places them one under the other. Programy has
- * two, the list of programs and the program panel, with the list the narrower, and Wiedza has two of the
- * same widths, the Understanding and the skill trees; Mapy stands in one column of its own
+ * two, the list of programs and the program panel, with the list the narrower; Mapy stands in one column of its own
  * (maps-screen.css); Siedziba holds the
  * headquarters alone, whose sections are cards of their own with no block round them; the screen of a
  * map run holds its header over a grid of three areas of its own, below. The screens that do not show
@@ -251,20 +250,18 @@ header .failure-line {
   isolation: isolate;
 }
 
-/* The columns of Programy and Wiedza, one selector list of two screens, stand here by the exception of D-421. */
-.screen.programs-screen,
-.screen.knowledge-areas {
+/* The columns of Programy stand here by the exception of D-421. */
+.screen.programs-screen {
   grid-template-columns: minmax(200px, 1fr) minmax(320px, 3fr);
 }
 
 /*
- * The phone layout of Programy and Wiedza (D-396, D-282): in a window narrower than 1280 px the
- * areas of the two screens stand in one column, one under the other in the order of the document, the
+ * The phone layout of Programy (D-396, D-282): in a window narrower than 1280 px the
+ * areas of the screen stand in one column, one under the other in the order of the document, the
  * order of the computer layout from the left to the right.
  */
 @media (width < 1280px) {
-  .screen.programs-screen,
-  .screen.knowledge-areas {
+  .screen.programs-screen {
     grid-template-columns: 1fr;
   }
 }
@@ -413,10 +410,10 @@ header .failure-line {
  * form disabled, which the disabled rules below draw (D-44). A button and a field are at least
  * `--control-height` high, with a side padding of `--space-l` and the corners of
  * `--radius-control`; the kinds and the variants of size below take other sizes. The button has
- * thirteen looks beside the plain one: the destructive button, the button in `positive`, the button
+ * fourteen looks beside the plain one: the destructive button, the button in `positive`, the button
  * selected in its group, the action of a section, the secondary action, the tab, the button of a
  * cell of the body row, the tile of a slot of the gear, the dashed button, the item tile, the
- * explanation button, the collapser and the
+ * tile of a thing, the explanation button, the collapser and the
  * main look of the button that sends a form or is of the kind `main`, each below; the bar of tabs
  * and the switch of a setting are controls of their own, below too.
  */
@@ -598,6 +595,25 @@ a.button {
 .button.tab:disabled .tab-counter,
 .button.tab:disabled .tab-description {
   color: var(--text-disabled);
+}
+
+/*
+ * The dot of a tab that holds something new (D-499, D-276): a round mark in `discovery` beside the
+ * name of the tab. Its words „Coś nowego” stay for the reader of the screen and do not show, so the
+ * dot is only its colour.
+ */
+.tab-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: var(--tab-dot-size);
+  height: var(--tab-dot-size);
+  margin-left: var(--tab-dot-gap);
+  border-radius: 50%;
+  background: var(--discovery);
+  color: transparent;
+  font-size: 0;
+  overflow: hidden;
+  vertical-align: middle;
 }
 
 /*
@@ -928,6 +944,71 @@ a.button {
 .button.item-tile:disabled,
 .button.item-tile:disabled .item-count {
   color: var(--text-disabled);
+}
+
+/*
+ * The tile of a thing (D-535): a kind of the shared button in a grid of Wiedza, the icon over the name
+ * of the thing, the name breaking between its words and never cut. Its width is the grid's; it stands
+ * always on `highlight`, framed in `control-border`, and keeps that look under the pointer. While its
+ * card stands open it is framed 2 px in `accent`, which `aria-expanded` says (D-499). The plaque „nowe”
+ * sits in its upper right corner where the thing is new (D-534). The touch target of the phone layout
+ * is the one every `.button` holds, in the block `@media (width < 1280px)` below.
+ */
+.button.thing-tile {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-m) var(--space-s);
+  border-style: solid;
+  border-width: var(--frame-width);
+  border-color: var(--control-border);
+  border-radius: var(--radius-thing-tile);
+  background: var(--highlight);
+  color: var(--text-strong);
+  text-align: center;
+}
+
+.button.thing-tile .icon-mask {
+  width: var(--thing-tile-icon-size);
+  height: var(--thing-tile-icon-size);
+}
+
+.button.thing-tile .thing-name {
+  min-width: 0;
+  font-size: var(--font-size-thing-tile-name);
+  line-height: var(--thing-tile-name-line-height);
+  overflow-wrap: break-word;
+}
+
+.button.thing-tile[aria-expanded="true"] {
+  border-color: var(--accent);
+  border-width: var(--bar-width);
+}
+
+.button.thing-tile .plaque-new {
+  position: absolute;
+  top: var(--thing-tile-plaque-offset);
+  right: var(--thing-tile-plaque-offset);
+}
+
+/*
+ * The plaque „nowe” (D-534, D-535): a pill filled with `discovery`, its word in `page`. It stands in
+ * the tile at its corner, and beside the name of a tree or in a card as a plain pill.
+ */
+.plaque-new {
+  display: inline-block;
+  padding: var(--thing-tile-plaque-padding-block)
+    var(--thing-tile-plaque-padding-inline);
+  border-radius: var(--radius-pill);
+  background: var(--discovery);
+  color: var(--page);
+  font-size: var(--font-size-thing-tile-plaque);
+  white-space: nowrap;
 }
 
 /*
@@ -1780,6 +1861,7 @@ a.button {
   .button.tile:hover:not(:disabled),
   .button.pick-cell.pick-tile:hover:not(:disabled),
   .button.item-tile:hover:not(:disabled),
+  .button.thing-tile:hover:not(:disabled),
   .button.explain:hover:not(:disabled) {
     background: var(--highlight);
   }

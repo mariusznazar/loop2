@@ -385,6 +385,7 @@ const holeOf = (document) => document.querySelector(".tutorial-step-hole");
 // role than the one D-40 gives a label and a heading.
 test("the frame holds the small heading in `text-label` and the title in `text-strong`, on `panel` framed in `accent`", async () => {
   // decision: D-40 "A block over the screen, a step and a window of the tutorial (D-482) among them, stands on `panel`, framed in `accent` at 3:1 or more against what it touches (D-42), and may cast a shadow."
+  // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a step and a window of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800 });
     frameSize(window, FRAME);
@@ -788,7 +789,7 @@ test("when it stands, the step scrolls its element to the middle of the window o
 // Catches a step of a later moment that scrolls the page by itself while the map run goes on, its element already in
 // the window, and so takes the header of the map run with „Pauza” out of it; or one that leaves an element wholly out
 // of the window unseen; or one that scrolls such an element further than brings it and its frame into the window.
-test("a step of a later moment scrolls the page only where its element stands wholly out of the window, and then as little as brings both in", async () => {
+test("a step of a later moment scrolls the page only where most of its element stands out of the window, and then as little as brings both in", async () => {
   // decision: D-482 "A step of a later moment lights up its element while the map run goes on and everything on the screen stays in reach, and it closes with its button or when its moment ends."
   const scrollsAt = async (rect) => {
     let scrolls = null;

@@ -8,7 +8,20 @@ import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { ItemDetails } from "../../dist/browser/view/item-details.js";
+import {
+  ItemDetails,
+  ThingDetails,
+} from "../../dist/browser/view/item-details.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { KnowledgeCard } from "../../dist/browser/view/knowledge-card.js";
+import { itemFacts } from "../../dist/browser/view/knowledge-card-facts.js";
+
+/** The values of the stick that the shared part takes from its caller, written out from the game's data (D-503). */
+const STICK = {
+  icon: "wood-stick",
+  name: "Patyk",
+  description: "Sucha gałązka: paliwo do ognia i najprostsza broń.",
+};
 
 const TOKENS = readFileSync(
   new URL("../../src/browser/tokens.css", import.meta.url),
@@ -140,7 +153,7 @@ test("the details of a counted item show its icon, its name, the count in the ch
 
 // Catches the words of the piece's line with the name of the item in front of them, which the name above
 // already gives, a count of the piece's own in place of the count of the item in the chest, and a missing
-// count for the second of two clubs.
+// count for the second of two clubs. The origin line reads as the card of Wiedza reads it, a number joined to its noun.
 test("the details of a club give its numbers in one line with no name of a field, and the count of the clubs in the chest", async () => {
   // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416), and of a piece its numbers in the words of its kind (D-471), and they close with „✕”, with a click outside them and with Escape."
   await withPage(async ({ document }) => {
@@ -159,7 +172,7 @@ test("the details of a club give its numbers in one line with no name of a field
     ]);
     assert.deepEqual(
       texts(host, ".item-details-facts dd")[0],
-      "Wytwórz (1 kamień, 1 patyk, 1 sznur)",
+      "Wytwórz (1\u00a0kamień, 1\u00a0patyk, 1\u00a0sznur)",
     );
     await inAct(() => root.unmount());
   });
@@ -176,5 +189,142 @@ test("the content of the details draws no button and no control of its own", asy
     );
     assert.equal(host.querySelector("button, a, input"), null);
     await inAct(() => root.unmount());
+  });
+});
+
+// --- the shared content of a card of a thing (D-503, D-535) ---------------------------------
+
+// Catches a count line drawn where the card of Wiedza gives no count, and a count that is not `null`-aware.
+test("the shared content with no count draws no line under the name and no plaque", async () => {
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”"
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        ...STICK,
+        piece: null,
+        facts: [],
+        inChest: null,
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-name"), ["Patyk"]);
+    assert.deepEqual(texts(host, ".item-details-count"), []);
+    assert.equal(host.querySelector(".plaque-new"), null);
+    assert.equal(host.querySelector(".item-details-closing"), null);
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches a plaque drawn after the description or outside the head, a word other than „nowe”, and a plaque
+// missing where the thing is new.
+test("the plaque „nowe” stands beside the name in the head where the thing is new", async () => {
+  // decision: D-535 "The tile of a thing is a kind of the shared button (D-44) that stands in a grid: the icon of the thing over its name, its width taken from its grid, and the plaque „nowe” in its corner where the thing is new, a pill filled with `discovery` with its words in `page`."
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        ...STICK,
+        piece: null,
+        facts: [],
+        inChest: null,
+        isNew: true,
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-head .plaque-new"), ["nowe"]);
+    assert.equal(host.querySelectorAll(".plaque-new").length, 1);
+    const head = host.querySelector(".item-details-head");
+    assert.ok(head.contains(host.querySelector(".plaque-new")));
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches a closing sentence drawn in the colour of the text instead of text-secondary, one drawn before the
+// facts, and a sentence missing where it is given.
+test("the closing sentence stands last, after the facts, in text-secondary", async () => {
+  // The sentence is the one the card of Wiedza gives under the facts of a number (D-503, to be settled by the task).
+  await withPage(async ({ document }) => {
+    const { host, root } = await draw(
+      document,
+      createElement(ThingDetails, {
+        ...STICK,
+        piece: null,
+        facts: [{ name: "Skąd", value: "Zbierz z kafelków mapy" }],
+        inChest: null,
+        closing: "Liczby bazowe, bez wprawy i umiejętności.",
+      }),
+    );
+    assert.deepEqual(texts(host, ".item-details-closing"), [
+      "Liczby bazowe, bez wprawy i umiejętności.",
+    ]);
+    const details = host.querySelector(".item-details");
+    assert.equal(details.lastElementChild.className, "item-details-closing");
+    await inAct(() => root.unmount());
+  });
+});
+
+// Catches the closing sentence's colour, which is the one the decision gives it, set to another role.
+test("the closing sentence takes text-secondary in its stylesheet rule", () => {
+  // The role of a note is `text-secondary` (the styleguide's Roles table, D-40 behind it).
+  assert.match(
+    ruleOf(".item-details-closing"),
+    /color: var\(--text-secondary\)/,
+  );
+});
+
+// Catches the chest's details drawn differently from the shared part they are built on, and a count of the
+// chest lost on the way from ItemDetails to the shared part.
+test("ItemDetails of the chest draws the same content as the shared part with the same count", async () => {
+  // decision: D-503 "The details give how many of the item the chest holds as „w skrzynce: {n}”"
+  await withPage(async ({ document }) => {
+    const chest = await draw(
+      document,
+      createElement(ItemDetails, { item: "stick", piece: null, inChest: 4 }),
+    );
+    const shared = await draw(
+      document,
+      createElement(ThingDetails, {
+        ...STICK,
+        piece: null,
+        facts: itemFacts("stick").facts,
+        inChest: 4,
+      }),
+    );
+    assert.equal(texts(chest.host, ".item-details-count")[0], "w skrzynce: 4");
+    assert.equal(
+      chest.host.querySelector(".item-details").outerHTML,
+      shared.host.querySelector(".item-details").outerHTML,
+    );
+    await inAct(() => chest.root.unmount());
+    await inAct(() => shared.root.unmount());
+  });
+});
+
+// Catches the chest's details and the card of Wiedza that give the same item different words, such as a number
+// joined to its noun in one and not in the other.
+test("for every item the chest's details and the card of Wiedza hold the same facts, word for word", async () => {
+  // decision: D-503 "The details hold the icon and the name of the item, how many of it the chest holds, its description, where it comes from and its base values as the screen Wiedza gives them for that item (D-416)"
+  const factsOf = (host) =>
+    [
+      ...host.querySelectorAll(
+        ".item-details-facts dt, .item-details-facts dd",
+      ),
+    ].map((node) => node.textContent);
+  await withPage(async ({ document }) => {
+    for (const id of Object.keys(ITEMS)) {
+      const chest = await draw(
+        document,
+        createElement(ItemDetails, { item: id, piece: null, inChest: 1 }),
+      );
+      const card = await draw(
+        document,
+        createElement(KnowledgeCard, {
+          thing: { kind: "item", id },
+          solvedMaps: [],
+        }),
+      );
+      assert.deepEqual(factsOf(chest.host), factsOf(card.host), id);
+      await inAct(() => chest.root.unmount());
+      await inAct(() => card.root.unmount());
+    }
   });
 });

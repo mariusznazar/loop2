@@ -1,7 +1,6 @@
 // What the simulation gives the tutorial: the start of a map run the player makes, which begins in
-// the pause when the window of the first map run is not yet shown, marked so until it leaves that
-// pause, and the step of the first rule,
-// which writes „Zawsze → Eksploruj” as the game writes the rule of the first chill. Expectations
+// the pause when the window of the first map run is not yet shown, marked so until the pause ends or the
+// hints are brought back, and the step of the first rule, which writes „Zawsze → Eksploruj” as the game writes the rule of the first chill. Expectations
 // come from D-519, D-482, D-123, D-442, D-440 and the invariant player-map-run-pace in
 // foundations/; every expected number is written out here.
 import assert from "node:assert/strict";

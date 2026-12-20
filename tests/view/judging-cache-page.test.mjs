@@ -308,6 +308,7 @@ test("a new game made by each path of the page carries the clock's moment and ta
 // screen that reads what the cache does not write, and a judging that does not outlast the page.
 test("a judging made on the screen Mapy is remembered under the account and the moment of its game and shows again at a reload of the page, with no judging made", async () => {
   // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map"
+  // decision: D-532 "Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441)"
   await onPage(async () => {
     const save = saveOf(gameMadeAt(MADE), 4);
     await startedPage({ hash: "#/mapy/forest", load: save });
@@ -335,6 +336,7 @@ test("a judging made on the screen Mapy is remembered under the account and the 
 // that leaves another game's values of the account in the storage or touches another account's.
 test("a judging stored under another account or another game's moment shows no mark, the account's judgings of other games are removed when the game is opened, and another account's are left", async () => {
   // decision: D-441 "When the page opens the remembered judgings of a game, it removes the values of the same account under the moment of another game and those of this game whose content revision or generation number stands above that of its program or character in the loaded game or whose program number or character number is not below the number the loaded game gives to its next program or character, and, where it builds the game after the server refused its save for another browser's (D-209), every value of this game, leaving the values of other accounts."
+  // decision: D-532 "Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441)"
   await onPage(async () => {
     seed(ALA.id, MADE + 1);
     seed(OTHER_ACCOUNT, MADE);

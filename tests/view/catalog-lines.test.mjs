@@ -632,7 +632,7 @@ test("the record is asked for only the map whose data name a creature for it, an
 // „5 rozwiązanych”. The cases give one to ten open maps; the rule for 12 and 22 is the shared one, tested in
 // counted-name.test.mjs. Catches a „z 1 poznanych” and a „1 rozwiązanych”.
 test("the counter of „Postęp” declines the open maps and the solved ones by their number", () => {
-  // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 poznana rzecz”, „3 poznane rzeczy”"
+  // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”"
   // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
   const cases = [
     [[], "0 rozwiązanych z 1 poznanej"],
