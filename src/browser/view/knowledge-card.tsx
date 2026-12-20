@@ -9,7 +9,7 @@ import { ACTIONS, type ActionId } from "../sim/data/actions.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import type { MapId } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import { capitalized } from "./capitalized.js";
 import {
   actionFacts,

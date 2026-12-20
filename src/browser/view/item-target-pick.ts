@@ -3,7 +3,7 @@ import {
   NATURE_ENERGY_NAME,
   type ActionDef,
 } from "../sim/data/actions.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import {
   itemTargets,
   takesItem,
@@ -12,7 +12,7 @@ import {
 import { actionPrice, type ActionPrice } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";
 import { editorRepertoire, skillsOn } from "../sim/understanding.js";
-import type { Action, GameState, ItemId } from "../sim/types.js";
+import type { Action, GameState } from "../sim/types.js";
 
 import { countedName } from "./counted-name.js";
 import type { PickCell } from "./pick-cells.js";

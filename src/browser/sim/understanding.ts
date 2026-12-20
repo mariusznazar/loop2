@@ -4,8 +4,8 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
-import { ITEMS } from "./data/items.js";
-import { MAPS } from "./data/maps.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { MAPS, type MapId } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
 import { RESOURCES } from "./data/resources.js";
 import {
@@ -24,9 +24,7 @@ import type {
   CharacterSkills,
   Condition,
   GameState,
-  ItemId,
   JoinedCondition,
-  MapId,
   MapRun,
   Program,
   ProgramRule,

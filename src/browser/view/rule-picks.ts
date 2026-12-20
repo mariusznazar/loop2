@@ -17,9 +17,9 @@ import {
   type ConditionTarget,
 } from "../sim/data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
-import { RESOURCES } from "../sim/data/resources.js";
+import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { conditionTarget, takesItem } from "../sim/action-targets.js";
 import { fittedPlaces } from "../sim/program.js";
 import { branchActionAvailable } from "../sim/skills.js";
@@ -30,13 +30,7 @@ import {
   SUPPRESSED_ON_MAP,
   suppressedActionOn,
 } from "../sim/understanding.js";
-import type {
-  Action,
-  Condition,
-  GameState,
-  ItemId,
-  ResourceId,
-} from "../sim/types.js";
+import type { Action, Condition, GameState } from "../sim/types.js";
 
 import {
   itemTargetPick,

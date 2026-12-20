@@ -7,13 +7,13 @@ import { branchRank, skillBonus } from "./skills.js";
 import type {
   CharacterSkills,
   Hex,
-  ItemId,
   MapRun,
-  ResourceId,
   RunCharacter,
   Tile,
   Wrap,
 } from "./types.js";
+import type { ItemId } from "./data/items.js";
+import type { ResourceId } from "./data/resources.js";
 import { lessWorn } from "./wear.js";
 
 /** What is left of the Otulina that lasts: its whole game minutes, or its blows with „Druga skóra”. */

@@ -1,7 +1,7 @@
 import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES } from "./data/creatures.js";
-import { MAPS } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
 import { movedToBackpack } from "./pieces.js";
@@ -13,7 +13,6 @@ import type {
   CharacterId,
   GameState,
   Judging,
-  MapId,
   MapRun,
   ProgramId,
   SeedResult,

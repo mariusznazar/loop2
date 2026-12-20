@@ -11,10 +11,10 @@ import { bindingBlowsOf, skillProgress, skillsGrowing } from "./skills.js";
 import type {
   Backpack,
   CharacterSkills,
-  GearSlot,
   RunCharacter,
   TripEntry,
 } from "./types.js";
+import type { GearSlot } from "./data/gear.js";
 
 /**
  * The numbers of a piece by their names, each one a number its kind's row gives the kind (D-471). A

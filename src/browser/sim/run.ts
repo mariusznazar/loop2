@@ -18,8 +18,8 @@ import {
 } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
-import { ITEMS } from "./data/items.js";
-import type { MapDef } from "./data/maps.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapDef, MapId } from "./data/maps.js";
 import {
   actionMinutes,
   actionTarget,
@@ -58,21 +58,19 @@ import type {
   CharacterSkills,
   CombatExchange,
   CombatOutcome,
-  CreatureId,
   CurrentActivity,
   DeathCause,
   Gear,
   GearPieces,
   Hex,
-  ItemId,
-  MapId,
   MapRun,
-  Piece,
   Program,
-  Traits,
   Understanding,
   Wear,
 } from "./types.js";
+import type { CreatureId } from "./data/creatures.js";
+import type { Piece } from "./pieces.js";
+import type { Traits } from "./data/traits.js";
 
 /**
  * Why a streak above zero fell to zero: the body lost health to cold, to hunger or to both in the

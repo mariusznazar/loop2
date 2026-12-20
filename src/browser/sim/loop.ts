@@ -1,6 +1,6 @@
 import { backpackCap } from "./character.js";
 import { BALANCE } from "./data/balance.js";
-import { MAPS } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
 import { programOf, type GameResult } from "./game.js";
 import { teamAfterDeath } from "./resurrection.js";
 import { mapRunEnded } from "./run-end.js";
@@ -17,14 +17,13 @@ import type {
   Chest,
   EarningLoop,
   GameState,
-  ItemId,
-  MapId,
   MapRun,
-  Piece,
   Practice,
   Program,
   ProgramId,
 } from "./types.js";
+import type { ItemId } from "./data/items.js";
+import type { Piece } from "./pieces.js";
 
 /** What `advanceLoopRun` returns: the usual result and how many game minutes passed. */
 export type LoopAdvance = GameResult & { passed: number };

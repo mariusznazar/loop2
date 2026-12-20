@@ -5,7 +5,7 @@
  * nothing here touches the document. Nothing runs when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
 import { pieceCount } from "../sim/trip.js";
@@ -15,7 +15,6 @@ import type {
   CharacterId,
   Chest,
   GameState,
-  ItemId,
   Practice,
 } from "../sim/types.js";
 

@@ -6,7 +6,8 @@ import {
 } from "../sim/game.js";
 import { catchUp, passLoops, startLoop } from "../sim/loop.js";
 import { sendPlayer } from "../sim/tutorial.js";
-import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
+import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 
 /** Access to the one game state the app holds; `apply` replaces it with a simulation result. */
 export type GameStore = {

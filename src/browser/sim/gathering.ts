@@ -8,7 +8,9 @@ import { tileAt } from "./hex.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { toolPocket } from "./tools.js";
-import type { CharacterSkills, ItemId, MapRun, ResourceId } from "./types.js";
+import type { CharacterSkills, MapRun } from "./types.js";
+import type { ItemId } from "./data/items.js";
+import type { ResourceId } from "./data/resources.js";
 import { wornOnce } from "./wear.js";
 
 /** What the end of a gathering changes. */

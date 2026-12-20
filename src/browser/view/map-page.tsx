@@ -11,8 +11,7 @@
  * second step of the tutorial lights up (D-482). Nothing here runs when the module is imported.
  */
 import type { CSSProperties, ReactNode } from "react";
-import { MAPS } from "../sim/data/maps.js";
-import type { MapId } from "../sim/types.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import {
   attackerLines,
   capLines,

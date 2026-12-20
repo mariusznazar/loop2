@@ -1,18 +1,12 @@
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { itemTargets, takesItem } from "../sim/action-targets.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";
 import { editorRepertoire, skillsOn } from "../sim/understanding.js";
-import type {
-  Action,
-  GameState,
-  GroupId,
-  ItemId,
-  Program,
-  ResourceId,
-} from "../sim/types.js";
+import type { Action, GameState, GroupId, Program } from "../sim/types.js";
+import type { ResourceId } from "../sim/data/resources.js";
 
 import { itemTargetTime, namesItem, priceText } from "./item-target-pick.js";
 import { replaceRule, replaceRules } from "./condition-edits.js";

@@ -4,7 +4,7 @@
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import { healingOf, skillBonus } from "./skills.js";
 import { sameHex } from "./hex.js";
 import {
@@ -19,7 +19,6 @@ import type {
   Action,
   Backpack,
   CharacterSkills,
-  ItemId,
   MapRun,
   RunCharacter,
 } from "./types.js";

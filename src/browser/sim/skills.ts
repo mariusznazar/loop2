@@ -1,5 +1,5 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
@@ -18,7 +18,6 @@ import type {
   CharacterId,
   CharacterSkills,
   GameState,
-  ItemId,
   Practice,
 } from "./types.js";
 import type { GameResult } from "./game.js";

@@ -1,6 +1,6 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
-import { MAPS, type MapDef } from "../sim/data/maps.js";
+import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { SKILLS } from "../sim/data/skills.js";
 import { canSendMap } from "../sim/game.js";
@@ -11,7 +11,6 @@ import {
   usualStep,
 } from "../sim/map-card.js";
 import type { SolvingRequirement } from "../sim/solving.js";
-import type { MapId } from "../sim/types.js";
 import { withPreposition } from "./counted-name.js";
 import { requirementText } from "./status-row.js";
 

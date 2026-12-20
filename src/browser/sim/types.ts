@@ -5,7 +5,7 @@ import type { ConnectiveId } from "./data/conditions.js";
 import type { CreatureId } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
-import type { CountedWeaponId, ItemId, WeaponId } from "./data/items.js";
+import type { CountedWeaponId, ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
@@ -19,19 +19,6 @@ export type CharacterSkills = Partial<
   >
 >;
 export type Practice = Partial<Record<SkillId, number>>;
-
-export type {
-  ArchetypeId,
-  CountedWeaponId,
-  CreatureId,
-  GearSlot,
-  ItemId,
-  MapId,
-  Piece,
-  ResourceId,
-  Traits,
-  WeaponId,
-};
 
 /** A multiplier of the game minutes per real second that the player picks, from the data. */
 export type Pace = (typeof BALANCE.paces)[number];

@@ -2,7 +2,8 @@
  * The pure rules of the trip plan's two lists, which the trip plan in React (`trip-plan.tsx`) reads,
  * the rule of a position's count among them, which it gives the shared number field.
  */
-import type { ItemId, TripEntry } from "../sim/types.js";
+import type { TripEntry } from "../sim/types.js";
+import type { ItemId } from "../sim/data/items.js";
 import type { NumberReading } from "./controls/react-number-field.js";
 
 /**

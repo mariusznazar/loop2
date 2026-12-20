@@ -1,5 +1,6 @@
 import type { MapDef } from "./data/maps.js";
-import type { ItemId, MapRun } from "./types.js";
+import type { MapRun } from "./types.js";
+import type { ItemId } from "./data/items.js";
 
 /** The solving requirements of a map, in the order the condition is written (D-133). */
 export type SolvingRequirementKind =

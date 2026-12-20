@@ -9,6 +9,7 @@ import {
   type MapDef,
   type MapResourceDef,
   type RegionName,
+  type MapId,
 } from "../sim/data/maps.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
@@ -17,7 +18,6 @@ import {
   minutesWithoutFire,
   usualStep,
 } from "../sim/map-card.js";
-import type { MapId } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { countedName } from "./counted-name.js";
 import {

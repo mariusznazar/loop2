@@ -4,12 +4,12 @@ import type {
   Chest,
   GameState,
   Judging,
-  MapId,
   Program,
   ProgramId,
   SeedResult,
   TripEntry,
 } from "./types.js";
+import type { MapId } from "./data/maps.js";
 
 /** The triple a remembered judging is kept under (D-440): a character of the team, a program of the list and a map. */
 export type JudgingIds = {

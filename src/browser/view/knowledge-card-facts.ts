@@ -7,9 +7,8 @@
 import { ACTIONS, type ActionDef, type ActionId } from "../sim/data/actions.js";
 import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { MAPS } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import { actionPrice } from "../sim/program.js";
-import type { MapId } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import {
   campfireBaseValues,

@@ -11,7 +11,8 @@
  * keeps clear (D-482). Nothing here runs when the module is imported.
  */
 import { rowProgram } from "../sim/programs.js";
-import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
+import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import { ReactButton } from "./controls/react-button.js";
 import { enterActive } from "./send-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";

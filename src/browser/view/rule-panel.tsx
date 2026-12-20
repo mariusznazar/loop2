@@ -45,12 +45,12 @@ import type {
   Condition,
   GameState,
   GroupId,
-  ItemId,
   JoinedCondition,
   Program,
   ProgramRule,
-  ResourceId,
 } from "../sim/types.js";
+import type { ItemId } from "../sim/data/items.js";
+import type { ResourceId } from "../sim/data/resources.js";
 import {
   type ConditionPath,
   withConditionItem,

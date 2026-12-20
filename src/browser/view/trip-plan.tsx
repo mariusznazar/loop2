@@ -14,9 +14,9 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemId } from "../sim/data/items.js";
 import type { ConditionNumber } from "../sim/program.js";
-import type { ItemId, Program, TripEntry, TripPlan } from "../sim/types.js";
+import type { Program, TripEntry, TripPlan } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import {

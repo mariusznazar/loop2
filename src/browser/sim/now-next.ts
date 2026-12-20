@@ -3,13 +3,8 @@
 // the signs of the rules, so it stands in `run-readouts.ts` beside them; whoever reads the rows
 // takes their types from this file.
 import { MAPS } from "./data/maps.js";
-import type {
-  Action,
-  CreatureId,
-  DeathCause,
-  GameMapRun,
-  RuleId,
-} from "./types.js";
+import type { Action, DeathCause, GameMapRun, RuleId } from "./types.js";
+import type { CreatureId } from "./data/creatures.js";
 
 /**
  * What „Teraz” names: an action under way with the rule it comes from, the game minutes left to it

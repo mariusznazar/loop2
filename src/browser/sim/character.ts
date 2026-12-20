@@ -1,14 +1,8 @@
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { TRAITS } from "./data/traits.js";
-import type {
-  Backpack,
-  Gear,
-  GearPieces,
-  Piece,
-  RunCharacter,
-  Traits,
-} from "./types.js";
+import { TRAITS, type Traits } from "./data/traits.js";
+import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
+import type { Piece } from "./pieces.js";
 
 /** The traits of a new character, from the data; the one place traits are made. */
 export function newTraits(): Traits {

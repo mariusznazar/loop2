@@ -1,8 +1,7 @@
 import { ACTIONS, type ActionDef, type ActionId } from "./data/actions.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import type {
   Backpack,
-  ItemId,
   MapRun,
   MinuteKind,
   MinutesByAction,

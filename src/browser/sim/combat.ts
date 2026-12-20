@@ -10,7 +10,11 @@ import {
 } from "./combat-spells.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
-import { CREATURES, type CreatureAction } from "./data/creatures.js";
+import {
+  CREATURES,
+  type CreatureAction,
+  type CreatureId,
+} from "./data/creatures.js";
 import {
   chooseCombatRule,
   combatDamage,
@@ -32,7 +36,6 @@ import type {
   CombatExchange,
   CombatOutcome,
   CombatResult,
-  CreatureId,
   MapRun,
   Program,
   RunCharacter,

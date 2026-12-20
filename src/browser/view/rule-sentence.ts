@@ -10,14 +10,13 @@ import {
 } from "../sim/data/conditions.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
-import { RESOURCES } from "../sim/data/resources.js";
+import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import type {
   Action,
   Condition,
   GameState,
   JoinedCondition,
   ProgramRule,
-  ResourceId,
   RuleGroup,
 } from "../sim/types.js";
 

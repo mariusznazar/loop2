@@ -4,8 +4,8 @@ import {
   type ConditionDef,
   type ConditionTarget,
 } from "./data/conditions.js";
-import { ITEMS } from "./data/items.js";
-import type { Action, Condition, ItemId } from "./types.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import type { Action, Condition } from "./types.js";
 
 /** An action that names an item as its target. */
 export type ItemAction = Extract<Action, { item: ItemId }>;

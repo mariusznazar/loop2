@@ -22,7 +22,7 @@ import {
   suppressedOn,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
-import { MAPS, type MapDef } from "./data/maps.js";
+import { MAPS, type MapDef, type MapId } from "./data/maps.js";
 import { checkProgram } from "./program-check.js";
 import {
   emptyProgram,
@@ -50,16 +50,15 @@ import type {
   CharacterSkills,
   GameMapRun,
   GameState,
-  MapId,
   MapRun,
   Pace,
   Program,
   ProgramCopy,
   ProgramId,
   RunRecord,
-  Traits,
   Understanding,
 } from "./types.js";
+import type { Traits } from "./data/traits.js";
 
 /** What every state-changing function of the game returns. */
 export type GameResult = { state: GameState; events: GameEvent[] };

@@ -4,11 +4,11 @@
  * its list changes the map and builds nothing again. A new screen copies this entry. Nothing here
  * runs when the module is imported.
  */
-import { MAPS } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import { judgeAndRecord } from "../sim/judging.js";
 import type { JudgingIds } from "../sim/judging-record.js";
 import { pickProgram } from "../sim/programs.js";
-import type { Judging, MapId } from "../sim/types.js";
+import type { Judging } from "../sim/types.js";
 import { createMapsScreen } from "./maps-screen.js";
 import type { JudgingCache } from "./judging-cache.js";
 import { recordCreatureOf } from "./map-lines.js";

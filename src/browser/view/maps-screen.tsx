@@ -27,9 +27,9 @@ import type {
   CharacterId,
   GameState,
   Judging,
-  MapId,
   ProgramId,
 } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";

@@ -1,16 +1,15 @@
 import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
-import { movedToBackpack, movedToChest } from "./pieces.js";
+import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
 import type {
   Backpack,
   Chest,
   GameMapRun,
-  ItemId,
-  Piece,
   TripEntry,
   TripPlan,
 } from "./types.js";
+import type { ItemId } from "./data/items.js";
 
 /** Pieces held across item kinds; absent entries hold none. */
 export function pieceCount(pieces: Partial<Record<ItemId, number>>): number {

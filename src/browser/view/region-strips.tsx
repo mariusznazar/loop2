@@ -27,11 +27,10 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { MAPS, REGION_PICTURES } from "../sim/data/maps.js";
+import { MAPS, REGION_PICTURES, type MapId } from "../sim/data/maps.js";
 import type { RegionName } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
-import type { MapId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { PADLOCK_ICON } from "./credits.js";
 import { screenAddress } from "./screen-address.js";

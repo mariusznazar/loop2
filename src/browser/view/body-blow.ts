@@ -1,6 +1,6 @@
-import { CREATURES } from "../sim/data/creatures.js";
+import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import type { GameEvent } from "../sim/run.js";
-import type { CreatureId, LastCombat, Pace } from "../sim/types.js";
+import type { LastCombat, Pace } from "../sim/types.js";
 
 /** The marker of a creature's blow over the health cell (D-450): its words and the game minute of the combat. */
 export type BlowMarker = { text: string; minute: number };

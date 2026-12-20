@@ -20,7 +20,7 @@
  * is imported.
  */
 import { useEffect, useRef, useState } from "react";
-import type { MapId } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import { capitalized } from "./capitalized.js";
 import { ReactButton } from "./controls/react-button.js";
 import { KnowledgeCard } from "./knowledge-card.js";
