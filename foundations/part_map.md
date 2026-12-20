@@ -16,8 +16,6 @@ The part draws the game's screens in the browser, sends the browser's requests t
   tests/account-api.test.mjs
   tests/invariants/test_browser_view_framework.py
   tests/invariants/test_icon_file_content.py
-  tests/invariants/test_icon_credits.py
-  tests/invariants/test_terrain_drawing_numbers.py
   tests/invariants/test_browser_view_token_values.py
   tests/invariants/test_browser_view_focus_outline.py
   tests/invariants/test_design_token_contrast.py
