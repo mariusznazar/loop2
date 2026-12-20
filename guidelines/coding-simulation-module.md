@@ -10,6 +10,11 @@ treści gry i poza plikiem zapisu gry `src/browser/sim/saved-game.ts`, który
 ma własne wytyczne w `guidelines/coding-saved-game.md`. Czytaj również ogólne
 wytyczne kodowania.
 
+Zmiana symulacji, która nie ma zmieniać rozgrywki — przeniesienie kodu między
+plikami, przebudowa funkcji — dowodzi tego identycznym wynikiem pełnego pomiaru
+`progression` przed nią i po niej; jak, mówi sekcja „Changes that need a full
+measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
+
 ## Files of this kind
 
 | File                                   | Status      | Decision |
@@ -28,6 +33,8 @@ wytyczne kodowania.
 | `src/browser/sim/hints.ts`             | copy        | —        |
 | `src/browser/sim/judging-record.ts`    | copy        | —        |
 | `src/browser/sim/judging.ts`           | copy        | —        |
+| `src/browser/sim/knowledge-seen.ts`    | copy        | —        |
+| `src/browser/sim/landing.ts`           | copy        | —        |
 | `src/browser/sim/layout.ts`            | copy        | —        |
 | `src/browser/sim/loop.ts`              | do not copy | —        |
 | `src/browser/sim/loot.ts`              | copy        | —        |
@@ -40,9 +47,12 @@ wytyczne kodowania.
 | `src/browser/sim/program.ts`           | copy        | —        |
 | `src/browser/sim/programs.ts`          | copy        | —        |
 | `src/browser/sim/random.ts`            | copy        | —        |
+| `src/browser/sim/resurrection.ts`      | copy        | —        |
 | `src/browser/sim/run-end.ts`           | copy        | —        |
+| `src/browser/sim/run-readouts.ts`      | copy        | —        |
 | `src/browser/sim/run-record.ts`        | copy        | —        |
 | `src/browser/sim/run.ts`               | copy        | —        |
+| `src/browser/sim/safe-moment.ts`       | copy        | —        |
 | `src/browser/sim/skills.ts`            | do not copy | —        |
 | `src/browser/sim/solving.ts`           | copy        | —        |
 | `src/browser/sim/spells.ts`            | copy        | —        |

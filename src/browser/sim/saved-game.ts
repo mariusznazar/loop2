@@ -4,9 +4,9 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
-import { ITEMS, type PieceNumberName } from "./data/items.js";
-import { MAPS, type MapDef } from "./data/maps.js";
-import { RESOURCES } from "./data/resources.js";
+import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
+import { MAPS, type MapDef, type MapId } from "./data/maps.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
   BRANCHES,
   SKILLS,
@@ -30,8 +30,13 @@ import {
   checkStoredProgram,
   ProgramCheckError,
 } from "./program-check.js";
-import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
-import { mapRunEnded } from "./run.js";
+import {
+  keptPieceByPiece,
+  pieceNumberNames,
+  wearLimit,
+  type Piece,
+} from "./pieces.js";
+import { mapRunEnded } from "./run-end.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { newUnderstanding } from "./understanding.js";
 import { countedWeaponItems } from "./wear.js";
@@ -67,32 +72,28 @@ import type {
   Gear,
   GearPieces,
   Hex,
-  ItemId,
   KnowledgeSeen,
   LastCombat,
   LoopStop,
-  MapId,
   MapRun,
   MinutesByAction,
   Pace,
-  Piece,
   Practice,
   Program,
   ProgramCopy,
   ProgramId,
-  ResourceId,
   RuleId,
   RunCharacter,
   RunRecord,
   SavedProgram,
   Team,
   Tile,
-  Traits,
   TripEntry,
   Understanding,
   Wear,
   Wrap,
 } from "./types.js";
+import type { Traits } from "./data/traits.js";
 
 /**
  * The version of the shape of the saved game state. Raise it with every change of the shape: of

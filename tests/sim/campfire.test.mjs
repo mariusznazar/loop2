@@ -721,6 +721,29 @@ test("a lighting that takes no hold takes no nature energy", () => {
   assert.equal(alreadyBurning.natureEnergy, 50);
 });
 
+// Catches a lighting that lands with fewer sticks than it uses, or a feeding that lands with no
+// campfire on the tile, and takes its sticks, its energy or a practice all the same. The game's own
+// picks never start them so, but a saved game state the load admits can hold them under way (D-213).
+test("a lighting short of its two sticks and a feeding with no campfire on the tile land with no effect, taking nothing and giving no practice", () => {
+  // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes"
+  // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles."
+  const shortLight = endingNext(
+    withEnergy(at({ [stick]: 1 }, burning(0)), 50, 50),
+    LIGHT_CAMPFIRE,
+  );
+  const unlit = after(shortLight, 1);
+  assert.deepEqual(unlit.campfires, [{ at: entrance, minutesLeft: 0 }]);
+  assert.deepEqual(unlit.character.backpack, backpackOf(unlit, { [stick]: 1 }));
+  assert.equal(unlit.natureEnergy, 50);
+  assert.deepEqual(unlit.practice, shortLight.practice);
+
+  const noCampfire = endingNext(at({ [stick]: 1 }), FEED);
+  const unfed = after(noCampfire, 1);
+  assert.deepEqual(unfed.campfires, []);
+  assert.deepEqual(unfed.character.backpack, backpackOf(unfed, { [stick]: 1 }));
+  assert.deepEqual(unfed.practice, noCampfire.practice);
+});
+
 test("empty nature energy takes no health", () => {
   // decision: D-175 "Each spell costs the mage nature energy, which comes back by itself only while the mage is well fed; empty nature energy closes the spells and takes no health"
   // Warm at 37 °C and fed: health comes back by 0.05, whatever the energy.

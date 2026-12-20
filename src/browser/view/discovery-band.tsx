@@ -8,7 +8,7 @@
  * modules (D-265). Nothing runs when the module is imported.
  */
 import type { HintElement } from "../sim/data/hints.js";
-import { mapRunEnded } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { discoveryBandText } from "./discovery-band-text.js";

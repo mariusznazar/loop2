@@ -1,5 +1,5 @@
 import { itemTargets, type ItemAction } from "./action-targets.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
 import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
 import { conditionNumber, fittedPlaces, onStep } from "./program.js";
@@ -8,14 +8,13 @@ import type {
   Action,
   Condition,
   ConditionList,
-  ItemId,
   JoinedCondition,
   MapRun,
   Program,
   ProgramRule,
-  ResourceId,
   TripEntry,
 } from "./types.js";
+import type { ResourceId } from "./data/resources.js";
 
 /**
  * The program check's refusal of a value outside the closed lists, told apart from a fault of the

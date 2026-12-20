@@ -195,6 +195,23 @@ test("„Wyczuj” takes 10 nature energy at its landing whatever it finds, and 
   assert.equal(found.run.practice.senseSpell, 1, "two tiles, one practice");
 });
 
+// Catches a „Wyczuj” that needs more energy than its price at its landing, or one that lands on less
+// and reveals and pays all the same. Energy only comes back while an action goes on, so the game's own
+// picks never leave it short at the landing, but a saved game state the load admits can (D-213).
+test("„Wyczuj” lands on energy that reaches its price exactly and leaves none, and on less reveals nothing and takes nothing", () => {
+  // decision: D-177 "A mage carries out a spell while its nature energy reaches the spell's price in the game's data, and the energy leaves when the spell takes place"
+  const tiles = tilesAround({ 1: { revealed: false, stock: MOSS } });
+  const exact = landed({ ...senseRun(tiles), natureEnergy: 9.5 });
+  assert.equal(exact.run.natureEnergy, 0, "9.5 + 0.5 − 10");
+  assert.deepEqual(revealedAt(exact.events), [{ q: 1, r: 0 }]);
+
+  const short = landed({ ...senseRun(tiles), natureEnergy: 9 });
+  assert.equal(short.run.natureEnergy, 9.5, "9 + 0.5, nothing taken");
+  assert.deepEqual(revealedAt(short.events), []);
+  assert.equal(short.run.tiles[1].revealed, false);
+  assert.equal(short.run.practice.senseSpell ?? 0, 0);
+});
+
 // Catches the items of a tile „Wyczuj” revealed not entering the Understanding, or entering where it
 // revealed none.
 test("the moss and the other items lying on the tile „Wyczuj” revealed enter the Understanding in the minute of its landing", () => {

@@ -14,15 +14,17 @@ import {
   end,
   newGame,
   restart,
-  resurrectionAt,
-  resurrectionHasUse,
   send,
   setProgram,
   settleCompletion,
   settleDeath,
-  teamAfterDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import {
+  resurrectionAt,
+  resurrectionHasUse,
+  teamAfterDeath,
+} from "../../dist/browser/sim/resurrection.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 

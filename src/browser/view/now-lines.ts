@@ -1,7 +1,7 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
-import type { NowAndNext, NowLine } from "../sim/game.js";
+import type { NowAndNext, NowLine } from "../sim/now-next.js";
 import type {
   Action,
   DeathCause,

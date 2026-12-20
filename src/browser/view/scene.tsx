@@ -63,7 +63,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { AnimationEvent, CSSProperties, RefObject } from "react";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
 import type { GameState } from "../sim/types.js";
 import {

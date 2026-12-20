@@ -10,12 +10,12 @@
  */
 import {
   end,
-  mapRunEnded,
   restart,
   setPace,
   setPaused,
   type GameResult,
 } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import {
   copyHasUnsavedChanges,
   programById,
@@ -23,7 +23,8 @@ import {
   saveCopyIntoProgram,
   suggestedProgramName,
 } from "../sim/programs.js";
-import type { GameState, MapId } from "../sim/types.js";
+import type { GameState } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import type { Chronicle } from "./chronicle.js";
 import { createPageLayout } from "./page-layout.js";
 import { playPickHeld } from "./pick-pause.js";

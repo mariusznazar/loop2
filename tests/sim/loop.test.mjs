@@ -14,9 +14,9 @@ import {
   send,
   setProgram,
   settleDeath,
-  teamAfterDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { teamAfterDeath } from "../../dist/browser/sim/resurrection.js";
 import {
   advanceLoopRun,
   endLoopRun,

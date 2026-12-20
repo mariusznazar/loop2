@@ -6,9 +6,9 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
-import { mapRunEnded } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";
-import { solvingRequirements } from "../sim/run.js";
 import type { GameMapRun, GameState, MinuteKind } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";

@@ -18,7 +18,7 @@
  */
 import { useEffect, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import type { MapId } from "../sim/types.js";
+import type { MapId } from "../sim/data/maps.js";
 import { catalogLines } from "./catalog-lines.js";
 import type {
   CatalogFact,

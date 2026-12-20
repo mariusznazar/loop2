@@ -9,7 +9,8 @@ import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { CREATURES } from "../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
-import { mapRunEnded, stepMinute } from "../dist/browser/sim/run.js";
+import { stepMinute } from "../dist/browser/sim/run.js";
+import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import {
   DEFAULT_CAP_MINUTES,
   buildSkills,

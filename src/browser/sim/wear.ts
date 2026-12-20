@@ -1,13 +1,12 @@
-import { ITEMS } from "./data/items.js";
+import {
+  ITEMS,
+  type CountedWeaponId,
+  type ItemId,
+  type WeaponId,
+} from "./data/items.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "./pieces.js";
-import type {
-  CountedWeaponId,
-  GearSlot,
-  ItemId,
-  RunCharacter,
-  WeaponId,
-  Wear,
-} from "./types.js";
+import type { RunCharacter, Wear } from "./types.js";
+import type { GearSlot } from "./data/gear.js";
 
 /** Whether `item` is a kind of weapon: an item whose row of the data carries a weapon (D-144). */
 export function isWeapon(item: ItemId): item is WeaponId {

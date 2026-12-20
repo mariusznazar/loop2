@@ -33,13 +33,16 @@ import {
   createCharacter,
   end,
   newGame,
-  resurrectionAt,
-  resurrectionHasUse,
   send,
   setPaused,
   settleCompletion,
   settleDeath,
 } from "../dist/browser/sim/game.js";
+import {
+  resurrectionAt,
+  resurrectionHasUse,
+} from "../dist/browser/sim/resurrection.js";
+import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import {
   advanceLoopRun,
   catchUp,
@@ -51,7 +54,6 @@ import {
 import { putOnPiece } from "../dist/browser/sim/gear.js";
 import { appendPrograms } from "../dist/browser/sim/programs.js";
 import { checkProgram } from "../dist/browser/sim/program-check.js";
-import { mapRunEnded } from "../dist/browser/sim/run.js";
 import {
   branchRank,
   buyBranch,

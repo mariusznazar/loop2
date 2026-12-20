@@ -16,7 +16,7 @@ import {
   type GearPlace,
   type GearSlot,
 } from "./data/gear.js";
-import { ITEMS } from "./data/items.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import { type Carried, keptPieceByPiece, type Piece, putOn } from "./pieces.js";
 import {
   hexDistance,
@@ -25,7 +25,7 @@ import {
   sameHex,
   tileAt,
 } from "./hex.js";
-import { RESOURCES } from "./data/resources.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { wrapLeft } from "./spells.js";
 import {
   actionMinutes,
@@ -51,12 +51,10 @@ import type {
   Gear,
   GroupId,
   Hex,
-  ItemId,
   JoinedCondition,
   MapRun,
   Program,
   ProgramRule,
-  ResourceId,
   RuleId,
   RunCharacter,
   Tile,

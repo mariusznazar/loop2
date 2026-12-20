@@ -1,6 +1,6 @@
-import { MAPS } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import { canSendMap } from "../sim/game.js";
-import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
+import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 
 /** A screen the address names, or the screen an address leads to (D-281). */
 export type Screen =

@@ -13,8 +13,8 @@ import {
   send,
   setProgram,
   settleCompletion,
-  teamAfterDeath,
 } from "../../dist/browser/sim/game.js";
+import { teamAfterDeath } from "../../dist/browser/sim/resurrection.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";

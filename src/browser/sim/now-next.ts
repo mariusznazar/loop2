@@ -1,14 +1,10 @@
 // The rows „Teraz” and „Potem” of the screen of a map run: their types and the row „Teraz”. The
-// function that names „Potem” needs the span of the game (`advanceMinutes`), so it stays in
-// `game.ts`, which re-exports these types.
+// function that names „Potem”, `nowAndNext`, runs the span of the game (`advanceMinutes`) and reads
+// the signs of the rules, so it stands in `run-readouts.ts` beside them; whoever reads the rows
+// takes their types from this file.
 import { MAPS } from "./data/maps.js";
-import type {
-  Action,
-  CreatureId,
-  DeathCause,
-  GameMapRun,
-  RuleId,
-} from "./types.js";
+import type { Action, DeathCause, GameMapRun, RuleId } from "./types.js";
+import type { CreatureId } from "./data/creatures.js";
 
 /**
  * What „Teraz” names: an action under way with the rule it comes from, the game minutes left to it

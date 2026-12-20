@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resurrectionAt } from "../../dist/browser/sim/game.js";
+import { resurrectionAt } from "../../dist/browser/sim/resurrection.js";
 import {
   LOOP_START_MS,
   loopBalance,

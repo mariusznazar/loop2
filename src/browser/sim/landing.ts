@@ -1,0 +1,236 @@
+// The effects of an action of the character on the campfire or the backpack when it ends, step 5 of
+// D-71. They change with each new item or action, apart from the order of the game minute in
+// `run.ts`, which reaches them only through `finishUse`.
+import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
+import { BALANCE } from "./data/balance.js";
+import { CAMPFIRE } from "./data/campfire.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { healingOf, skillBonus } from "./skills.js";
+import { sameHex } from "./hex.js";
+import {
+  campfireLightCount,
+  equipped,
+  natureEnergyCost,
+  repaired,
+} from "./program.js";
+import { madeInBackpack } from "./pieces.js";
+import { castWrap, renewed } from "./spells.js";
+import type {
+  Action,
+  Backpack,
+  CharacterSkills,
+  MapRun,
+  RunCharacter,
+} from "./types.js";
+
+/** The backpack with `count` pieces of `item` taken out. */
+function without(backpack: Backpack, item: ItemId, count: number): Backpack {
+  return { ...backpack, [item]: backpack[item] - count };
+}
+
+/**
+ * The character after „Wyrzuć — {rzecz}”: one piece of `item` gone from the backpack, of a kind kept
+ * piece by piece the first of its pieces there (D-474). The gear stays and the piece goes nowhere
+ * (D-484). Null where the backpack holds no piece of `item`. Inputs are not changed.
+ */
+function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
+  if (character.backpack[item] < 1) return null;
+  // A counted kind has no piece in the list, so the index -1 leaves the list whole.
+  const first = character.backpackPieces.findIndex(
+    (piece) => piece.kind === item,
+  );
+  return {
+    ...character,
+    backpack: without(character.backpack, item, 1),
+    backpackPieces: character.backpackPieces.filter(
+      (_, index) => index !== first,
+    ),
+  };
+}
+
+/** What the end of an action of the character on the campfire or the backpack changes. */
+export type Landing = Pick<
+  MapRun,
+  | "character"
+  | "body"
+  | "natureEnergy"
+  | "wrap"
+  | "campfires"
+  | "burningItems"
+  | "pieceRandom"
+>;
+
+/**
+ * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
+ * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
+ * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
+ * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
+ * included. Every bought rank and every level read here comes from `skills`, those of the map
+ * run's start that its map lets act (D-120).
+ */
+function landUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+): T {
+  const { character } = state;
+  const at = character.at;
+  const here = state.campfires.find((campfire) => sameHex(campfire.at, at));
+  const backpack = character.backpack;
+  const using = (item: ItemId, count: number) => ({
+    ...character,
+    backpack: without(backpack, item, count),
+  });
+  switch (action.kind) {
+    case "craftCampfire": {
+      const { item, count } = CAMPFIRE.craft;
+      if (here || backpack[item] < count) return state;
+      return {
+        ...state,
+        character: using(item, count),
+        campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
+      };
+    }
+    case "lightCampfire": {
+      const { item } = CAMPFIRE.light;
+      const count = campfireLightCount(skills);
+      if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
+      return {
+        ...state,
+        character: using(item, count),
+        campfires: state.campfires.map((campfire) =>
+          campfire === here
+            ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
+            : campfire,
+        ),
+      };
+    }
+    case "lightItem": {
+      const { item } = action;
+      const lightable = ITEMS[item].lightable;
+      if (!lightable || backpack[item] < 1) return state;
+      return {
+        ...state,
+        character: using(item, 1),
+        burningItems: [
+          ...state.burningItems,
+          { item, at: { ...at }, minutesLeft: lightable.burnMinutes },
+        ],
+      };
+    }
+    case "feedCampfire": {
+      const fuel = ITEMS[action.item].fuel;
+      if (!here || !fuel || backpack[action.item] < 1) return state;
+      return {
+        ...state,
+        character: using(action.item, 1),
+        campfires: state.campfires.map((campfire) =>
+          campfire === here
+            ? {
+                ...campfire,
+                minutesLeft:
+                  campfire.minutesLeft +
+                  fuel.burnMinutes +
+                  skillBonus(skills, "fuel"),
+              }
+            : campfire,
+        ),
+      };
+    }
+    case "eat": {
+      const food = ITEMS[action.item].food;
+      if (!food || backpack[action.item] < 1) return state;
+      return {
+        ...state,
+        character: using(action.item, 1),
+        body: eatenBody(
+          state.body,
+          food.satiety + skillBonus(skills, "nourishment", "eat"),
+        ),
+      };
+    }
+    case "craft": {
+      const recipe = ITEMS[action.item].recipe;
+      if (!recipe || recipe.uses.some((use) => backpack[use.item] < use.count))
+        return state;
+      const crafted = recipe.uses.reduce(
+        (kept, use) => without(kept, use.item, use.count),
+        backpack,
+      );
+      const made = madeInBackpack(
+        crafted,
+        character.backpackPieces,
+        action.item,
+        skills,
+        state.pieceRandom,
+      );
+      return {
+        ...state,
+        character: {
+          ...character,
+          backpack: made.backpack,
+          backpackPieces: made.backpackPieces,
+        },
+        pieceRandom: made.state,
+      };
+    }
+    case "drop": {
+      const kept = dropped(character, action.item);
+      return kept === null ? state : { ...state, character: kept };
+    }
+    case "equip": {
+      const put = equipped(character, action.item);
+      if (put === null) return state;
+      return { ...state, character: { ...character, ...put } };
+    }
+    case "repair": {
+      const mended = repaired(character, action.item);
+      if (mended === null) return state;
+      return { ...state, character: { ...character, ...mended } };
+    }
+    case "tend": {
+      const healing = ITEMS[action.item].healing;
+      if (
+        !healing ||
+        backpack[action.item] < 1 ||
+        state.body.health >= BALANCE.body.startHealth
+      )
+        return state;
+      return {
+        ...state,
+        character: using(action.item, 1),
+        body: tendedBody(state.body, healingOf(skills, action.item)),
+      };
+    }
+    case "wrap":
+      return { ...state, wrap: castWrap(skills) };
+    case "renew": {
+      const renewal = renewed(character, action.item, skills);
+      return renewal === null ? state : { ...state, character: renewal };
+    }
+    default:
+      return state;
+  }
+}
+
+/**
+ * The end of an action on the campfire or the backpack, as `landUse` gives it, with a spell's price
+ * in nature energy taken together with its pieces where its effect takes hold. Where the energy no
+ * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid:
+ * the very value it got comes back, by which the caller tells an effect that took hold. Fields of
+ * `state` beyond those of a landing come back as they were.
+ */
+export function finishUse<T extends Landing>(
+  state: T,
+  action: Action,
+  skills: CharacterSkills,
+): T {
+  const cost = natureEnergyCost(action, skills);
+  if (state.natureEnergy < cost) return state;
+  const landed = landUse(state, action, skills);
+  if (landed === state || cost === 0) return landed;
+  return {
+    ...landed,
+    natureEnergy: paidNatureEnergy(landed.natureEnergy, cost),
+  };
+}

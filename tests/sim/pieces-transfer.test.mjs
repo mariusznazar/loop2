@@ -31,11 +31,8 @@ import {
   stopLoop,
 } from "../../dist/browser/sim/loop.js";
 import { editProgram } from "../../dist/browser/sim/programs.js";
-import {
-  mapRunEnded,
-  newMapRun,
-  stepMinute,
-} from "../../dist/browser/sim/run.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 

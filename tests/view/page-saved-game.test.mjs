@@ -81,13 +81,13 @@ import {
   advanceMinutes,
   createCharacter,
   end,
-  mapRunEnded,
   newGame,
   restart,
   setPace,
   setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import {
   copyProgram,

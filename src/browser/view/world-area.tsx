@@ -24,7 +24,7 @@
  * when the module is imported.
  */
 import { PICTURE_PIXEL, SCENE } from "../sim/data/scene.js";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import type { GameState, RuleId } from "../sim/types.js";
 import { backpackBadges } from "./backpack-badges.js";
 import { BodyRowCells } from "./body-row-cells.js";

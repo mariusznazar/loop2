@@ -26,11 +26,8 @@ import {
   deleteProgram,
   editProgram,
 } from "../../dist/browser/sim/programs.js";
-import {
-  mapRunEnded,
-  newMapRun,
-  stepMinute,
-} from "../../dist/browser/sim/run.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { takeTrip } from "../../dist/browser/sim/trip.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";

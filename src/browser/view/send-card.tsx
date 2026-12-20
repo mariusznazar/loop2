@@ -21,7 +21,7 @@
  */
 import type { ReactNode, RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
-import { MAPS } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
 import type { JudgingIds, JudgingRecord } from "../sim/judging-record.js";
 import { rowProgram } from "../sim/programs.js";
@@ -30,7 +30,6 @@ import type {
   CharacterId,
   GameState,
   Judging,
-  MapId,
   ProgramId,
 } from "../sim/types.js";
 import { CharacterPortrait } from "./character-portrait.js";

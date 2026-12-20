@@ -1,7 +1,8 @@
 import { send, setPaused, type GameResult } from "./game.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { holdsRuleWith } from "./understanding.js";
-import type { CharacterId, GameState, MapId, ProgramId } from "./types.js";
+import type { CharacterId, GameState, ProgramId } from "./types.js";
+import type { MapId } from "./data/maps.js";
 
 /**
  * Starts a map run for the player as `send` does; where the window of the first map run does not count

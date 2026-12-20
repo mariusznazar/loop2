@@ -6,11 +6,11 @@ import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import {
   createCharacter,
-  ruleSigns,
   send,
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import {
   chooseCombatRule,
   judgeProgram,

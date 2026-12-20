@@ -30,7 +30,7 @@ import type {
   SceneSpeck,
   SceneSpot,
 } from "../sim/data/scene.js";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import { sameHex } from "../sim/hex.js";
 import type {
   Action,

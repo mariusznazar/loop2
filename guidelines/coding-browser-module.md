@@ -138,8 +138,7 @@ Poza plikami danych nie wpisuj identyfikatorów ani nazw map, zasobów, przedmio
 Przekazuj identyfikatory z danych lub stanu i przez nie odczytuj katalog.
 
 ```good content-identifiers src/browser/view/guideline-name.ts
-import { RESOURCES } from "../sim/data/resources.js";
-import type { ResourceId } from "../sim/types.js";
+import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 export function resourceName(id: ResourceId): string {
   return RESOURCES[id].name;
 }

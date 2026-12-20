@@ -2,9 +2,9 @@
 // serves the verb and the target of the use, in the order of the pockets (D-458). It reads the data of
 // the items and the gear only: it imports neither the skills nor the pieces, so the skills can read the
 // minutes of a tool without a cycle of imports.
-import { POCKETS } from "./data/gear.js";
+import { POCKETS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { Action, GearSlot, RunCharacter } from "./types.js";
+import type { Action, RunCharacter } from "./types.js";
 
 /** The gear a use reads: what each slot holds, and the pieces of the kinds kept piece by piece. */
 export type ToolGear = Pick<RunCharacter, "gear" | "gearPieces">;

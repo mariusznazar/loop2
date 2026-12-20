@@ -39,18 +39,18 @@ import {
 import type { MoveHint } from "./chronicle-entries.js";
 import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
-import { ruleSigns } from "../sim/game.js";
+import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
   Condition,
   GameState,
   GroupId,
-  ItemId,
   JoinedCondition,
   Program,
   ProgramRule,
-  ResourceId,
 } from "../sim/types.js";
+import type { ItemId } from "../sim/data/items.js";
+import type { ResourceId } from "../sim/data/resources.js";
 import {
   type ConditionPath,
   withConditionItem,

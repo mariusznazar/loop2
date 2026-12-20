@@ -8,13 +8,12 @@ import { test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
-  nowAndNext,
   passRealTime,
   restart,
-  ruleSigns,
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { markHintShown, restoreHints } from "../../dist/browser/sim/hints.js";
 import {
   copyHasUnsavedChanges,
@@ -143,6 +142,15 @@ test("a game minute passed and „Restart” each leave the map run unmarked", (
   assert.equal(passed.run.minute, 1, "precondition: a game minute passed");
   assert.equal(passed.run.pausedForTutorial, false);
   assert.equal(restart(first).state.run.pausedForTutorial, false);
+});
+
+// Catches a mark taken off by a span of game time in which no game minute passed.
+test("a span of zero game minutes leaves the map run marked", () => {
+  // decision: D-519 "A map run that the player's start began in the pause of the first paragraph carries a mark of it, which the saved game keeps, until „Wznów” or a game minute passed takes it out of that pause."
+  const first = sendPlayer(newTeamGame(), SENT, REAL_MS).state;
+  const none = advanceMinutes(first, 0).state;
+  assert.equal(none.run.minute, 0, "precondition: no game minute passed");
+  assert.equal(none.run.pausedForTutorial, true);
 });
 
 test("the start takes the program the player names, as `send` does", () => {

@@ -29,8 +29,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HintElement } from "../sim/data/hints.js";
-import { nowAndNext } from "../sim/game.js";
-import type { RuleSigns } from "../sim/game.js";
+import { nowAndNext, type RuleSigns } from "../sim/run-readouts.js";
 import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";

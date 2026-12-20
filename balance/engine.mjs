@@ -31,7 +31,8 @@ import {
 import { keptPieceByPiece, pieceOfKind } from "../dist/browser/sim/pieces.js";
 import { teamProgram } from "../dist/browser/sim/programs.js";
 import { minuteKind } from "../dist/browser/sim/run-record.js";
-import { mapRunEnded, newMapRun, stepMinute } from "../dist/browser/sim/run.js";
+import { newMapRun, stepMinute } from "../dist/browser/sim/run.js";
+import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import { newSkills } from "../dist/browser/sim/skills.js";
 import { takeTrip, tripLoot } from "../dist/browser/sim/trip.js";
 

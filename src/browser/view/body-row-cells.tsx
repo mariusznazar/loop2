@@ -21,7 +21,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import type { MapRun, Pace } from "../sim/types.js";
 import { skillsOn } from "../sim/understanding.js";
 import { blowMarker } from "./body-blow.js";

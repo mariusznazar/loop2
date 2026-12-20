@@ -9,12 +9,11 @@ import { sameHex } from "../../dist/browser/sim/hex.js";
 import {
   advanceMinutes,
   createCharacter,
-  nowAndNext,
   programOf,
-  ruleSigns,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import {
   actionFeasible,
   actionRefusal,
@@ -797,6 +796,31 @@ test("after a completion a finished action is no longer running, one still going
   });
   assert.equal(ruleSigns(completed(50)).running, null);
   assert.equal(ruleSigns(completed(60)).running, 7);
+});
+
+// Catches a death in the game minute its action would have ended read as an action that landed: the
+// death cuts the action short before it lands (D-71), so its rule stands as running.
+test("after a death in the minute its action would have ended, that action stands as running", () => {
+  // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
+  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
+  const started = sentWith([group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])]);
+  const fallen = {
+    ...started,
+    run: {
+      ...started.run,
+      minute: 50,
+      death: { minute: 50, cause: "cold" },
+      current: {
+        activity: { kind: "rule", ruleId: 7, action: act("explore") },
+        startMinute: 30,
+        endMinute: 50,
+        stepTo: null,
+      },
+    },
+  };
+  const signs = ruleSigns(fallen);
+  assert.equal(signs.judgement.winner.id, 8, "precondition: another rule wins");
+  assert.equal(signs.running, 7);
 });
 
 // The minutes of an attack: the first turn's pick, no action going on.

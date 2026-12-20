@@ -1,6 +1,6 @@
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS } from "../sim/data/maps.js";
-import { resurrectionAt } from "../sim/game.js";
+import { resurrectionAt } from "../sim/resurrection.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { inCamp } from "./character-status.js";
 import { runWaitingParts } from "./team-lines.js";

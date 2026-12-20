@@ -5,8 +5,8 @@ import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
-import { mapRunEnded } from "../sim/game.js";
-import type { SolvingRequirement } from "../sim/run.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import type { SolvingRequirement } from "../sim/solving.js";
 import { capitalized } from "./capitalized.js";
 
 const PAUSED_SUFFIX = " (pauza)";

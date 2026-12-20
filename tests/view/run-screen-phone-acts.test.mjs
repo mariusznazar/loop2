@@ -13,12 +13,12 @@ import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   send,
   setPaused,
   setProgram,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { createProgram } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {

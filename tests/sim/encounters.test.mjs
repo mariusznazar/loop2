@@ -7,15 +7,18 @@ import {
   advanceMinutes,
   createCharacter,
   end,
-  nowAndNext,
   passRealTime,
   restart,
   send,
   setPaused,
   setProgram,
+  settleCompletion,
+  withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext } from "../../dist/browser/sim/run-readouts.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -24,6 +27,8 @@ const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 // This real generator state draws 0.0074537..., below the map's 0.01 chance.
 const HIT = 35;
+/** A real moment of the browser's clock at which a state is settled and saved, in ms. */
+const SAVED_MS = 1_760_000_000_000;
 function sent(program = KICK) {
   const game = setProgram(
     createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
@@ -309,6 +314,34 @@ test("each waiting minute M+1 through M+4 can complete without turns or an inven
       ["mapRunCompleted"],
     );
   }
+});
+
+// Catches a completion before the turns that leaves on its map run a field of the attack the load does
+// not know, which would make the game write a saved game state its own load discards.
+test("a completion in a waiting minute of an attack leaves a game state its own load admits", () => {
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
+  // The attack at minute 600, so that a streak of 538 fits in the minutes before it, which the record
+  // counts as minutes of waiting, as the load reads a well-formed map run.
+  const state = fighting(KICK, 600);
+  state.run.streak = 538;
+  state.run.defeatedAttacks = 2;
+  state.run.longestStreak = 538;
+  state.run.minutesByAction = { ...state.run.minutesByAction, wait: 600 };
+  assert.equal(
+    loadSavedGame(savedGame(withSaveTime(state, SAVED_MS))).ok,
+    true,
+    "precondition: the state the attack stands in loads",
+  );
+  const completed = advanceMinutes(state, 5).state;
+  assert.deepEqual(
+    completed.run.completion,
+    { minute: 602 },
+    "precondition: completed before the turns",
+  );
+  const settled = settleCompletion(completed, SAVED_MS).state;
+  const loaded = loadSavedGame(savedGame(withSaveTime(settled, SAVED_MS)));
+  assert.equal(loaded.ok, true);
+  assert.deepEqual(loaded.state, { ...settled, saveTimeMs: SAVED_MS });
 });
 
 test("combat death in M+5 wins over completion and keeps the streak", () => {

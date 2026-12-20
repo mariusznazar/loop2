@@ -3,8 +3,12 @@
 // region and of the tabs. The module names no map, region or creature; the game's data gives them
 // (D-18). It draws nothing: the view writes what it gives (D-331, D-149, D-466, D-325).
 import { CREATURES } from "../sim/data/creatures.js";
-import { MAPS, REGIONS, type RegionName } from "../sim/data/maps.js";
-import type { MapId } from "../sim/types.js";
+import {
+  MAPS,
+  REGIONS,
+  type RegionName,
+  type MapId,
+} from "../sim/data/maps.js";
 
 export type StripLayout = "computer" | "phone";
 

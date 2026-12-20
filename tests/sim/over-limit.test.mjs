@@ -30,14 +30,16 @@ import {
   advanceMinutes,
   createCharacter,
   end,
-  resurrectionAt,
-  resurrectionHasUse,
   send,
   setPaused,
   settleCompletion,
   settleDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import {
+  resurrectionAt,
+  resurrectionHasUse,
+} from "../../dist/browser/sim/resurrection.js";
 import { putOnPiece, takeOffPiece } from "../../dist/browser/sim/gear.js";
 import {
   catchUp,

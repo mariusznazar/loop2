@@ -16,11 +16,11 @@ import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import {
   advanceMinutes,
   createCharacter,
-  ruleSigns,
   send,
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import {
   actionPrice,
   actionRefusal,

@@ -10,11 +10,11 @@ import {
   end,
   newGame,
   restart,
-  ruleSigns,
   send,
   setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
   branchRank,
