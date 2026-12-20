@@ -1,15 +1,12 @@
 import { backpackCap } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { MAPS } from "./data/maps.js";
-import {
-  programOf,
-  teamAfterDeath,
-  type GameEvent,
-  type GameResult,
-} from "./game.js";
+import { programOf, type GameResult } from "./game.js";
+import { teamAfterDeath } from "./resurrection.js";
+import { mapRunEnded } from "./run-end.js";
 import { programById, rowProgram } from "./programs.js";
 import { mixSeed, nextSeed } from "./random.js";
-import { mapRunEnded, newMapRun, stepMinute } from "./run.js";
+import { newMapRun, stepMinute, type GameEvent } from "./run.js";
 import { paidPractice, sumPractice } from "./skills.js";
 import { teamAtRunEnd } from "./gear.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";

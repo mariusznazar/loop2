@@ -1,5 +1,5 @@
 import { CREATURES } from "../sim/data/creatures.js";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import type { CreatureId, LastCombat, Pace } from "../sim/types.js";
 
 /** The marker of a creature's blow over the health cell (D-450): its words and the game minute of the combat. */

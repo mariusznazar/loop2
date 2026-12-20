@@ -5,12 +5,12 @@ import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   newGame,
   passRealTime,
   send,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import {
   advanceLoopRun,
   catchUp,

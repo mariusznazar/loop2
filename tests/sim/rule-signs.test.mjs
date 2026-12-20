@@ -9,12 +9,11 @@ import { sameHex } from "../../dist/browser/sim/hex.js";
 import {
   advanceMinutes,
   createCharacter,
-  nowAndNext,
   programOf,
-  ruleSigns,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import {
   actionFeasible,
   actionRefusal,

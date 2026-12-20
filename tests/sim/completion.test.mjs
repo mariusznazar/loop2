@@ -16,17 +16,17 @@ import {
   newGame,
   passRealTime,
   restart,
-  resurrectionHasUse,
   send,
   setProgram,
   settleCompletion,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
-import { sameHex } from "../../dist/browser/sim/hex.js";
+import { resurrectionHasUse } from "../../dist/browser/sim/resurrection.js";
 import {
   meetsSolving,
   solvingRequirements,
-} from "../../dist/browser/sim/run.js";
+} from "../../dist/browser/sim/solving.js";
+import { sameHex } from "../../dist/browser/sim/hex.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 

@@ -16,12 +16,12 @@ import { ABOUT } from "../../dist/browser/sim/data/about.js";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   newGame,
   send,
   setPaused,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { createProgram, pickProgram } from "../../dist/browser/sim/programs.js";
 import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";

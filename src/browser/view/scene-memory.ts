@@ -10,7 +10,7 @@
  * changes nothing. Nothing runs when the module is imported.
  */
 import { SCENE } from "../sim/data/scene.js";
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import {
   creatureEffect,

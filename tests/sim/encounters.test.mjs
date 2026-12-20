@@ -7,7 +7,6 @@ import {
   advanceMinutes,
   createCharacter,
   end,
-  nowAndNext,
   passRealTime,
   restart,
   send,
@@ -16,6 +15,7 @@ import {
   settleCompletion,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext } from "../../dist/browser/sim/run-readings.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";

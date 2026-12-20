@@ -8,7 +8,7 @@
  * window is shown or the play of the pick changes, and each such change calls the listeners of `subscribe()`, whichever
  * method or result made it (D-407). Nothing here runs when the module is imported.
  */
-import { mapRunEnded } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import { readPick, type PickRow } from "../sim/pick-reading.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import type { MapId } from "../sim/types.js";

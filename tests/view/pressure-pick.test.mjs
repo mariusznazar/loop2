@@ -7,10 +7,10 @@ import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import {
   createCharacter,
-  ruleSigns,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import {
   actionFieldValue,
   actionPriceText,

@@ -7,11 +7,11 @@ import {
   advanceMinutes,
   createCharacter,
   newGame,
-  ruleSigns,
   send,
   setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import { readPick } from "../../dist/browser/sim/pick-reading.js";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 

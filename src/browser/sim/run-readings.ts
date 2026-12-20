@@ -1,0 +1,132 @@
+// What the screen of a map run reads of the game state: the signs of the copy's rules and the rows
+// „Teraz” and „Potem”. They read the state and change nothing, so they change with the screen and
+// not with the commands of `game.ts`, from which they take only the span of the game for „Potem”.
+import { advanceMinutes } from "./game.js";
+import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
+import { judgeProgram, type ProgramJudgement } from "./program.js";
+import { mapRunEnded } from "./run-end.js";
+import { editorRepertoire, knownRepertoire } from "./understanding.js";
+import { CREATURES } from "./data/creatures.js";
+import type { GameMapRun, GameState, RuleId } from "./types.js";
+
+/**
+ * What the copy of the map run shows beside its rules: the judgement of every rule and rule group
+ * and the rule whose action is being carried out.
+ */
+export type RuleSigns = {
+  judgement: ProgramJudgement;
+  /**
+   * The rule whose action is being carried out, where it is not the rule that wins now; null where
+   * no action is being carried out or it is the winner's.
+   */
+  running: RuleId | null;
+};
+
+/**
+ * The signs of the copy of the map run as it stands now, from `judgeProgram` over the whole copy.
+ * In the minutes of an attack they are what the first turn would judge at the health as it stands,
+ * so no action is being carried out; after the map run ended they are counted on the stopped
+ * minute. Null without a map run.
+ */
+export function ruleSigns(state: GameState): RuleSigns | null {
+  const run = state.run;
+  if (!run) return null;
+  const combat = run.activeCombat
+    ? {
+        health: run.body.health,
+        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
+      }
+    : undefined;
+  const judgement = judgeProgram(run, run.copy.program, {
+    reach: {
+      repertoire: editorRepertoire(state),
+      known: knownRepertoire(state),
+    },
+    combat,
+  });
+  const current = run.current;
+  const carried =
+    current?.activity.kind === "rule" &&
+    (run.death !== null || run.minute < current.endMinute)
+      ? current.activity.ruleId
+      : null;
+  return {
+    judgement,
+    running: carried === judgement.winner?.id ? null : carried,
+  };
+}
+
+/**
+ * What the rows „Teraz” and „Potem” of the screen of a map run name, null without a map run.
+ * „Teraz”, in this precedence: after a death its cause; after a completion the completion with the
+ * text of the map; from the minute of an attack through the minute of its resolution, also where an
+ * ordinary action starts in the latter, the creature fought; otherwise the action under way, as the
+ * pick that started it left it in `current` (D-147). The game minutes left to an action run from
+ * the game minute of the map run to its end, so a paused map run reads as a running one at the same
+ * minute; a wait names no rule and no minutes.
+ *
+ * „Potem” (D-335) is forecast by running the game's own minutes on the state, with the generators
+ * it holds, up to the minute the action under way ends, and reading the pick there; the state is
+ * not changed. Where an attack, a discovery, a death or the completion falls in those minutes, or
+ * the map run has ended, „Potem” is the winner of `ruleSigns` for the state now, so that the row
+ * does not betray an attack, a discovery or an end before it comes (D-335, D-308, D-309). In the
+ * minute an attack resolves, where „Teraz” still reads the fight, it is the rule of the action that
+ * started in that minute.
+ */
+export function nowAndNext(state: GameState): NowAndNext | null {
+  const known = forecasts.get(state);
+  if (known !== undefined) return known;
+  const [run, signs] = [state.run, ruleSigns(state)];
+  const next = run && signs ? nextLine(state, run, signs) : null;
+  const lines = run && next ? { now: nowLine(run), next } : null;
+  forecasts.set(state, lines);
+  return lines;
+}
+
+/** The lines of each state read, run once: a state is never changed in place (the rows and the plaques read one state). */
+const forecasts = new WeakMap<GameState, NowAndNext | null>();
+
+/** What „Potem” names, as `nowAndNext` gives it: the forecast of the pick, or the winner now. */
+function nextLine(
+  state: GameState,
+  run: GameMapRun,
+  signs: RuleSigns,
+): NextLine {
+  const current = run.current;
+  const winner = signs.judgement.winner;
+  const winnerNow: NextLine = winner
+    ? { kind: "rule", ruleId: winner.id, action: { ...winner.action } }
+    : { kind: "none" };
+  if (mapRunEnded(run) || run.activeCombat) return winnerNow;
+  if (
+    run.lastCombat?.result &&
+    run.lastCombat.resolveMinute === run.minute &&
+    current?.startMinute === run.minute
+  )
+    return pickedLine(current);
+  const minutes = current ? current.endMinute - run.minute : 0;
+  if (!current || minutes < 1) return winnerNow;
+  const forecast = advanceMinutes(state, minutes);
+  const after = forecast.state.run;
+  if (
+    !after ||
+    mapRunEnded(after) ||
+    forecast.events.some(
+      (event) => event.kind === "attacked" || event.kind === "discovered",
+    ) ||
+    after.current?.startMinute !== current.endMinute
+  )
+    return winnerNow;
+  return pickedLine(after.current);
+}
+
+/** The rule an activity picked by the game carries out, or none where it is a wait. */
+function pickedLine(current: GameMapRun["current"]): NextLine {
+  return current?.activity.kind === "rule"
+    ? {
+        kind: "rule",
+        ruleId: current.activity.ruleId,
+        action: { ...current.activity.action },
+      }
+    : { kind: "none" };
+}

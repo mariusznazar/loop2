@@ -8,7 +8,8 @@
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
-import { mapRunEnded, withSaveTime, type GameResult } from "../sim/game.js";
+import { withSaveTime, type GameResult } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import { savedGame, type SavedGame } from "../sim/saved-game.js";
 import type { CharacterId, GameState, MapId, ProgramId } from "../sim/types.js";
 import type { CopyAct } from "./chronicle-entries.js";

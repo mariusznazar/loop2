@@ -14,14 +14,16 @@ import {
   newGame,
   passRealTime,
   restart,
-  resurrectionAt,
-  resurrectionHasUse,
   send,
   setPace,
   setProgram,
   settleDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import {
+  resurrectionAt,
+  resurrectionHasUse,
+} from "../../dist/browser/sim/resurrection.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { branchRank, buyBranch } from "../../dist/browser/sim/skills.js";
 import { programFromRules } from "./program-fixture.mjs";

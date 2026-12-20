@@ -4,10 +4,10 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { minuteKind } from "../../dist/browser/sim/run-record.js";
 import { deadZoneClubAndBandages } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";

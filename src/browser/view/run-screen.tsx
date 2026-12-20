@@ -53,7 +53,8 @@ import {
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { MapId } from "../sim/data/maps.js";
-import { mapRunEnded, type GameEvent } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import type { GameEvent } from "../sim/run.js";
 import { backpackCap, backpackCount } from "../sim/character.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
 import type { Chronicle, PhoneTab } from "./chronicle.js";

@@ -8,13 +8,13 @@ import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   newGame,
   send,
   setPace,
   setPaused,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
 import {

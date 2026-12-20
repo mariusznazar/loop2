@@ -15,13 +15,13 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   newGame,
   send,
   setPaused,
   setProgram,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { TileTable } from "../../dist/browser/view/tile-table.js";

@@ -9,10 +9,10 @@ import { test } from "node:test";
 import {
   createCharacter,
   newGame,
-  ruleSigns,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
 import { fullUnderstanding } from "./understanding-fixture.mjs";

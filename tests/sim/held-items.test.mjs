@@ -13,12 +13,11 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {
   meetsSolving,
-  newMapRun,
   solvingRequirements,
-  stepMinute,
-} from "../../dist/browser/sim/run.js";
+} from "../../dist/browser/sim/solving.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 

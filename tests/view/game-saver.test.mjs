@@ -7,7 +7,6 @@ import { mock, test } from "node:test";
 import {
   createCharacter,
   end,
-  mapRunEnded,
   newGame,
   passRealTime,
   send,
@@ -15,6 +14,7 @@ import {
   setPaused,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { createGameSaver } from "../../dist/browser/view/game-saver.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";

@@ -20,9 +20,10 @@
 import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { ruleSigns, type GameEvent } from "../sim/game.js";
+import { ruleSigns } from "../sim/run-readings.js";
+import type { GameEvent } from "../sim/run.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
-import { mapRunEnded } from "../sim/run.js";
 import type {
   GameState,
   GroupId,

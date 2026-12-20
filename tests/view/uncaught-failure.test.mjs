@@ -16,11 +16,11 @@ import {
 import { mock, test } from "node:test";
 import {
   createCharacter,
-  mapRunEnded,
   newGame,
   send,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { savedGame } from "../../dist/browser/sim/saved-game.js";
 import { createAccountCard } from "../../dist/browser/view/account-card.js";

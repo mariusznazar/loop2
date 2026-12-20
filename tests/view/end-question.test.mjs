@@ -20,13 +20,13 @@ import { createRoot } from "react-dom/client";
 import {
   advanceMinutes,
   createCharacter,
-  mapRunEnded,
   newGame,
   send,
   setPaused,
   setProgram,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import {
   createProgram,
   deleteProgram,

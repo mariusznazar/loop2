@@ -10,7 +10,8 @@
  */
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
-import { mapRunEnded, ruleSigns } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import { ruleSigns } from "../sim/run-readings.js";
 import { copyHasUnsavedChanges, programById } from "../sim/programs.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
 

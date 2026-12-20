@@ -6,7 +6,8 @@ import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
 import { movedToBackpack } from "./pieces.js";
 import { programById } from "./programs.js";
-import { mapRunEnded, newMapRun, stepMinute } from "./run.js";
+import { newMapRun, stepMinute } from "./run.js";
+import { mapRunEnded } from "./run-end.js";
 import { sendTake } from "./trip.js";
 import type {
   CharacterId,

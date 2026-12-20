@@ -7,7 +7,7 @@ import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
 import { BALANCE } from "./data/balance.js";
 import { keptPieceByPiece, samePiece, type Piece } from "./pieces.js";
-import { mapRunEnded } from "./run.js";
+import { mapRunEnded } from "./run-end.js";
 import { chestRoom, pieceCount } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
 import type { GameResult } from "./game.js";

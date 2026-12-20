@@ -8,13 +8,12 @@ import { test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
-  nowAndNext,
   passRealTime,
   restart,
-  ruleSigns,
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
+import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import { markHintShown, restoreHints } from "../../dist/browser/sim/hints.js";
 import {
   copyHasUnsavedChanges,

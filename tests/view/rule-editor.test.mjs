@@ -16,11 +16,11 @@ import {
   createCharacter,
   newGame,
   passRealTime,
-  ruleSigns,
   send,
   setPace,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import {
   fullUnderstanding,
   newKnowingGame,

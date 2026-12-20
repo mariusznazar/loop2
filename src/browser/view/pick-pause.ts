@@ -3,7 +3,8 @@
  * wybiera” in the header of the program (`run-entry.ts`) and by the step of the animation of the tutorial
  * (`tutorial-layer.tsx`). Nothing runs when the module is imported.
  */
-import { mapRunEnded, setPaused } from "../sim/game.js";
+import { setPaused } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import type { RunScreenState } from "./run-screen-state.js";
 import type { StateStore } from "./state-store.js";
 

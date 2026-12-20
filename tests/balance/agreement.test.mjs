@@ -7,7 +7,8 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { mapRunEnded, stepMinute } from "../../dist/browser/sim/run.js";
+import { stepMinute } from "../../dist/browser/sim/run.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import {
   buildSkills,
   makeState,

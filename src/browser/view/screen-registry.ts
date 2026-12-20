@@ -9,7 +9,7 @@
  * always or only while the player is on it, and how to build it. Nothing here runs when the module
  * is imported.
  */
-import type { GameEvent } from "../sim/game.js";
+import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { PageAddress } from "./email-confirmation.js";
 import {

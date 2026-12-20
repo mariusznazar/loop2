@@ -16,7 +16,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { nowAndNext } from "../sim/game.js";
+import { nowAndNext } from "../sim/run-readings.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
 import {
   NEXT_LABEL,

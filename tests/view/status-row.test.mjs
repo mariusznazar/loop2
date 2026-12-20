@@ -16,7 +16,7 @@ import {
   setPaused,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { solvingRequirements } from "../../dist/browser/sim/run.js";
+import { solvingRequirements } from "../../dist/browser/sim/solving.js";
 import {
   clockText,
   discoveryText,

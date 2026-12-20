@@ -10,12 +10,12 @@
  */
 import {
   end,
-  mapRunEnded,
   restart,
   setPace,
   setPaused,
   type GameResult,
 } from "../sim/game.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import {
   copyHasUnsavedChanges,
   programById,

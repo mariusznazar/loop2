@@ -1,6 +1,7 @@
 import type { GameResult } from "./game.js";
 import { checkProgram } from "./program-check.js";
-import { mapRunEnded, type GameEvent } from "./run.js";
+import type { GameEvent } from "./run.js";
+import { mapRunEnded } from "./run-end.js";
 import type {
   CharacterId,
   GameMapRun,

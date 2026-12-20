@@ -6,11 +6,11 @@ import {
   send,
   setProgram,
   advanceMinutes,
-  mapRunEnded,
   setPaused,
   settleDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import {
   readTripCount,

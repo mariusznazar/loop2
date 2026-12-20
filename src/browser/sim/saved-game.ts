@@ -31,7 +31,7 @@ import {
   ProgramCheckError,
 } from "./program-check.js";
 import { keptPieceByPiece, pieceNumberNames, wearLimit } from "./pieces.js";
-import { mapRunEnded } from "./run.js";
+import { mapRunEnded } from "./run-end.js";
 import { MINUTE_KINDS } from "./run-record.js";
 import { newUnderstanding } from "./understanding.js";
 import { countedWeaponItems } from "./wear.js";

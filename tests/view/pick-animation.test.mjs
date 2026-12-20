@@ -14,10 +14,10 @@ import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import {
   createCharacter,
-  ruleSigns,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readings.js";
 import { readPick } from "../../dist/browser/sim/pick-reading.js";
 import { RuleListView } from "../../dist/browser/view/rule-list.js";
 import {

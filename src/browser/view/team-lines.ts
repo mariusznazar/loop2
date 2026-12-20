@@ -1,7 +1,7 @@
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
-import { resurrectionAt } from "../sim/game.js";
+import { resurrectionAt } from "../sim/resurrection.js";
 import type {
   EarningLoop,
   MapId,

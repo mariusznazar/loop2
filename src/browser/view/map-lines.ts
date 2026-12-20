@@ -10,7 +10,7 @@ import {
   minutesWithoutFire,
   usualStep,
 } from "../sim/map-card.js";
-import type { SolvingRequirement } from "../sim/run.js";
+import type { SolvingRequirement } from "../sim/solving.js";
 import type { MapId } from "../sim/types.js";
 import { withPreposition } from "./counted-name.js";
 import { requirementText } from "./status-row.js";
