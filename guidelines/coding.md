@@ -334,13 +334,14 @@ Przegląd każdej zmiany porównuje z nią komentarze, które zmiana wnosi.
 
 Kod, który czyta dokument spoza programu, sprawdza go wspólnymi funkcjami
 sprawdzającymi z `src/browser/sim/document-checks.ts`, a nie kopią własną:
-`isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość
-albo `undefined`, nigdy nie rzucają, a własne klucze czytają przez
-`Reflect.ownKeys`, więc klucz dziedziczony się nie liczy, a własny `__proto__`
-tak. Odpowiedź na porażkę zostaje po stronie wywołującego: `saved-game.ts`
-odmawia, `previous-programs.ts` pomija pozycję. Brakującą funkcję dopisz do tego
-pliku z przypadkiem w `tests/sim/document-checks.test.mjs`, zamiast pisać ją
-w czytniku.
+`isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość,
+`undefined` albo wynik logiczny (`isPlainObject` i `hasExactKeys`), nigdy nie
+rzucają, a własne klucze czytają przez `Reflect.ownKeys`, więc klucz dziedziczony
+się nie liczy, a własny `__proto__` tak. Odpowiedź na porażkę zostaje po stronie
+wywołującego: `saved-game.ts` odmawia, `previous-programs.ts` pomija pozycję.
+Nie pisz w czytniku funkcji, która powtarza którąś ze wspólnych; gdy czytnik
+potrzebuje sprawdzenia, które wspólny plik ma tylko w części, dopisz je do tego
+pliku z przypadkiem w `tests/sim/document-checks.test.mjs`.
 
 ### Reformatting commits
 

@@ -2006,8 +2006,7 @@ function namesAbsentArchetype(value: unknown): boolean {
     return list(own(plainObject(theTeam), "characters")).some((character) => {
       const archetypeId =
         typeof character === "object" && character !== null
-          ? (Object.getOwnPropertyDescriptor(character, "archetypeId")
-              ?.value as unknown)
+          ? ownData(character, "archetypeId")?.value
           : undefined;
       return (
         typeof archetypeId === "string" &&

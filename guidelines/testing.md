@@ -191,6 +191,7 @@ wymagałby zmiany D-213.
 | `assets/icons/` | `icon-file-content`. |
 | `src/browser/sim/saved-game.ts` | `save-version`. |
 | `src/browser/sim/previous-programs.ts` | `previous-save-programs-reader`. |
+| `src/browser/sim/document-checks.ts` | `previous-save-programs-reader`: bezpośrednie przypadki `tests/sim/document-checks.test.mjs` sprawdzają odmowę kluczy dziedziczonych, luk, kluczy obcych i wartości innych prototypów, na których czytnik poprzednich programów opiera swoje „nie rzuca dla żadnej wartości” i dokładne klucze; wczytanie zapisu czyta tymi samymi funkcjami, a jego odmowę trzyma `save-version`. |
 | `src/browser/view/judging-cache.ts` | `judging-cache-reading` (D-441). |
 | `src/browser/view/descriptions-setting.ts` | `descriptions-setting-reading`. |
 | `assets/fonts/` | `font-file-provenance`: przegląd pochodzenia z wydania github.com/vercel/geist-font; czasowe odstępstwo D-76. |

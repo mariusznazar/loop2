@@ -23,6 +23,7 @@ function withOwnProto(text) {
   return JSON.parse(text);
 }
 
+// invariant: previous-save-programs-reader
 test("isPlainObject admits an object literal and an object with no prototype", () => {
   assert.equal(isPlainObject({}), true);
   assert.equal(isPlainObject({ a: 1 }), true);
@@ -30,6 +31,7 @@ test("isPlainObject admits an object literal and an object with no prototype", (
   assert.equal(isPlainObject(JSON.parse('{"a":[1]}')), true);
 });
 
+// invariant: previous-save-programs-reader
 test("isPlainObject refuses values of other prototypes and values that are no object", () => {
   assert.equal(isPlainObject([]), false);
   assert.equal(isPlainObject(new Point()), false);
@@ -47,6 +49,7 @@ test("isPlainObject refuses values of other prototypes and values that are no ob
   assert.equal(isPlainObject(true), false);
 });
 
+// invariant: previous-save-programs-reader
 test("ownData gives the value of an own data key, also one whose value is undefined", () => {
   assert.deepEqual(ownData({ a: 1 }, "a"), { value: 1 });
   assert.deepEqual(ownData({ a: null }, "a"), { value: null });
@@ -54,6 +57,7 @@ test("ownData gives the value of an own data key, also one whose value is undefi
   assert.deepEqual(ownData([7, 8], "1"), { value: 8 });
 });
 
+// invariant: previous-save-programs-reader
 test("ownData gives no value for a missing key, an inherited key or an accessor", () => {
   assert.equal(ownData({}, "a"), undefined);
   assert.equal(ownData({}, "toString"), undefined);
@@ -64,6 +68,7 @@ test("ownData gives no value for a missing key, an inherited key or an accessor"
   assert.equal(ownData(Object.create(null), "a"), undefined);
 });
 
+// invariant: previous-save-programs-reader
 test("ownData does not take the inherited __proto__ for a key, and takes an own __proto__", () => {
   assert.equal(ownData({}, "__proto__"), undefined);
   assert.deepEqual(ownData(withOwnProto('{"__proto__": 5}'), "__proto__"), {
@@ -71,12 +76,14 @@ test("ownData does not take the inherited __proto__ for a key, and takes an own 
   });
 });
 
+// invariant: previous-save-programs-reader
 test("hasExactKeys admits the same own keys in any order", () => {
   assert.equal(hasExactKeys({}, []), true);
   assert.equal(hasExactKeys({ a: 1, b: 2 }, ["a", "b"]), true);
   assert.equal(hasExactKeys({ b: 2, a: 1 }, ["a", "b"]), true);
 });
 
+// invariant: previous-save-programs-reader
 test("hasExactKeys refuses a missing key and a key besides the others", () => {
   assert.equal(hasExactKeys({ a: 1 }, ["a", "b"]), false);
   assert.equal(hasExactKeys({ a: 1, b: 2 }, ["a"]), false);
@@ -84,18 +91,21 @@ test("hasExactKeys refuses a missing key and a key besides the others", () => {
   assert.equal(hasExactKeys({ a: 1 }, []), false);
 });
 
+// invariant: previous-save-programs-reader
 test("hasExactKeys never counts an inherited key as present", () => {
   assert.equal(hasExactKeys(Object.create({ a: 1 }), ["a"]), false);
   assert.equal(hasExactKeys({ b: 1 }, ["b", "toString"]), false);
   assert.equal(hasExactKeys({}, ["__proto__"]), false);
 });
 
+// invariant: previous-save-programs-reader
 test("hasExactKeys counts an own __proto__ as a key", () => {
   const document = withOwnProto('{"a": 1, "__proto__": 2}');
   assert.equal(hasExactKeys(document, ["a", "__proto__"]), true);
   assert.equal(hasExactKeys(document, ["a"]), false);
 });
 
+// invariant: previous-save-programs-reader
 test("hasExactKeys counts a key that is no text and a key that is not enumerable", () => {
   const symbol = { a: 1, [Symbol("s")]: 2 };
   assert.equal(hasExactKeys(symbol, ["a"]), false);
@@ -105,6 +115,7 @@ test("hasExactKeys counts a key that is no text and a key that is not enumerable
   assert.equal(hasExactKeys(hidden, ["a", "b"]), true);
 });
 
+// invariant: previous-save-programs-reader
 test("listWithoutHoles gives a fresh list of the items of a plain list", () => {
   const original = [1, "two", null];
   const read = listWithoutHoles(original);
@@ -114,6 +125,7 @@ test("listWithoutHoles gives a fresh list of the items of a plain list", () => {
   assert.deepEqual(listWithoutHoles([undefined]), [undefined]);
 });
 
+// invariant: previous-save-programs-reader
 test("listWithoutHoles refuses a hole, whether it stands in the middle, at the end or alone", () => {
   const middle = [1, 2, 3];
   delete middle[1];
@@ -124,6 +136,7 @@ test("listWithoutHoles refuses a hole, whether it stands in the middle, at the e
   assert.equal(listWithoutHoles(grown), undefined);
 });
 
+// invariant: previous-save-programs-reader
 test("listWithoutHoles refuses a list with a key besides its indexes", () => {
   const named = [1];
   named.extra = true;
@@ -133,12 +146,14 @@ test("listWithoutHoles refuses a list with a key besides its indexes", () => {
   assert.equal(listWithoutHoles(symbol), undefined);
 });
 
+// invariant: previous-save-programs-reader
 test("listWithoutHoles refuses an item that is an accessor", () => {
   const accessor = [0];
   Object.defineProperty(accessor, "0", { get: () => 1, enumerable: true });
   assert.equal(listWithoutHoles(accessor), undefined);
 });
 
+// invariant: previous-save-programs-reader
 test("listWithoutHoles refuses values of other prototypes and values that are no list", () => {
   assert.equal(listWithoutHoles(new Items(1, 2)), undefined);
   assert.equal(listWithoutHoles(Object.setPrototypeOf([1], null)), undefined);
