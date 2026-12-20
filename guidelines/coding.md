@@ -349,12 +349,12 @@ w `tests/sim/document-checks.test.mjs`.
 
 ### A command of the operator on the server
 
-- **Decision:** D-112 · D-430 · D-436
+- **Decision:** none
 - **Invariant:** none
 - **Good:** Nowe polecenie operatora, które zmienia jedno konto bazy kont, czyta słowo działania i adres przez `readArguments`, otwiera bazę i wykonuje zmianę przez `changeAccountDatabase` i kończy się stałymi kodów wyjścia z `src/server/operator-command.ts`.
 - **Bad:** Nowe polecenie operatora ma własną kopię `stop()`, `existingFile`, liczb kodów wyjścia albo zdania o brakującym pliku bazy.
 
-Polecenie, które operator uruchamia na serwerze i które zmienia albo kopiuje
+Nowe polecenie, które operator uruchamia na serwerze i które zmienia albo kopiuje
 bazę kont, bierze ze wspólnego modułu `src/server/operator-command.ts` to, co
 ten moduł daje: czytanie argumentów (`readArguments`), zatrzymanie z kodem
 wyjścia (`stop()` i stałe kodów), sprawdzenie pliku bazy (`existingFile`),
@@ -364,8 +364,9 @@ tabel i o bazie, której nie dało się otworzyć ani zmienić. Nie kopiuj tego 
 do pliku polecenia: gdy nowe polecenie potrzebuje odmiany, której moduł nie
 daje, dopisz ją do modułu, z przypadkiem w testach uruchamiających polecenia,
 tak aby wszystkie polecenia mówiły te same zdania i kończyły się tymi samymi
-kodami. Obsługę ostatniej szansy (D-253) polecenie instaluje, zanim wywoła
-cokolwiek z modułu.
+kodami (D-430, D-436). Obsługę ostatniej szansy (D-253) polecenie instaluje, zanim wywoła
+cokolwiek z modułu. Powód: gdy ten sam kod stoi w kilku plikach poleceń,
+poprawka w jednej kopii musi trafiać do pozostałych osobno.
 
 ### Reformatting commits
 
@@ -465,6 +466,7 @@ Wzorzec zapisu gry wskazuje rodzaj `saved-game`, a wzorzec poczty rodzaj
 - `.gitattributes`
 - `.git-blame-ignore-revs`
 - `scripts/audit_dependencies.py`
+- `src/server/operator-command.ts`
 - `tests/quality/test_quality_invariants.py`
 - `tests/quality/format_support.py`
 - `tests/quality/test_format_support.py`
