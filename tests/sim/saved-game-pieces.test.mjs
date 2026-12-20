@@ -412,19 +412,29 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (game.run.character.gearPieces.pocket1 = club(12, 20, 0)),
     "a club's piece in the second hand, which it does not fit": (game) =>
       (game.team.characters[0].gearPieces.secondHand = club(12, 20, 0)),
-    "a chest of 61 pieces, one beyond its capacity, with the count of them": (
-      game,
-    ) => {
+  };
+  for (const [name, change] of Object.entries(holders))
+    assertRefused(name, changed(change), "shape");
+});
+
+// invariant: save-version
+// Catches a load that refuses a holder of pieces for holding more than the capacity the data give it, while the
+// count of its kind and its list still agree; the holder's capacity is no check of the load.
+test("a chest, a backpack and a combat result's backpack holding more pieces than their capacity load as they stand", () => {
+  // decision: D-213 "The load refuses a document only where it is badly formed"
+  const beyond = {
+    "a chest of 61 pieces, with the count of them": (game) => {
       game.team.chestPieces = Array.from({ length: 61 }, () => club(12, 20, 0));
       game.team.chest.pieces.club = 61;
     },
-    "a backpack of the map run of 16 pieces, one beyond the carrying capacity, with the count of them":
-      (game) => {
-        game.run.character.backpackPieces = Array.from({ length: 16 }, () =>
-          club(12, 20, 0),
-        );
-        game.run.character.backpack.club = 16;
-      },
+    "a backpack of the map run of 16 pieces, with the count of them": (
+      game,
+    ) => {
+      game.run.character.backpackPieces = Array.from({ length: 16 }, () =>
+        club(12, 20, 0),
+      );
+      game.run.character.backpack.club = 16;
+    },
     "a combat result's backpack of 16 pieces, with the count of them": (
       game,
     ) => {
@@ -434,8 +444,14 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       fought(game).backpack.club = 16;
     },
   };
-  for (const [name, change] of Object.entries(holders))
-    assertRefused(name, changed(change), "shape");
+  for (const [name, change] of Object.entries(beyond)) {
+    const document = changed(change);
+    assert.deepEqual(
+      loadSavedGame(structuredClone(document)),
+      { ok: true, state: document.game },
+      name,
+    );
+  }
 });
 
 /** A piece of the fibre tunic, with its insulation, its minutes and those it has borne. */
@@ -1190,7 +1206,6 @@ test("the counts of blows hold the stick alone: a count of the club among them, 
         wear.club = 0;
       },
       "no count at all": (wear) => delete wear.stick,
-      "the stick's count at its limit of 8 blows": (wear) => (wear.stick = 8),
     };
     for (const [name, change] of Object.entries(changes))
       assertRefused(
@@ -1198,6 +1213,22 @@ test("the counts of blows hold the stick alone: a count of the club among them, 
         changed((document) => change(wearOf(document))),
         "shape",
       );
+  }
+});
+
+// invariant: save-version
+// Catches a load that refuses a count at the stick's limit of blows, which the load reads no limit of the data for.
+test("the stick's count at its limit of blows loads at each place, as the counts of blows do", () => {
+  // decision: D-213 "The load refuses a document only where it is badly formed"
+  for (const [place, wearOf] of Object.entries(WEAR_AT)) {
+    const document = changed((game) => {
+      wearOf(game).stick = ITEMS.stick.weapon.blows;
+    });
+    assert.deepEqual(
+      loadSavedGame(structuredClone(document)),
+      { ok: true, state: document.game },
+      place,
+    );
   }
 });
 

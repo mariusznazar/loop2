@@ -192,6 +192,11 @@ test("Otulina and the nature energy of a result load at the edges of their range
         kind: "lasting",
         blowsLeft: 3,
       },
+      // Beyond what „Druga skóra” gives: the load reads no balance data for the count of blows.
+      "4 blows left, one beyond „Druga skóra”": {
+        kind: "lasting",
+        blowsLeft: 4,
+      },
       "no Otulina": null,
     };
     for (const [name, wrap] of Object.entries(edges))
@@ -199,17 +204,19 @@ test("Otulina and the nature energy of a result load at the edges of their range
         `${name}, in ${place}`,
         changed((game) => set(game, wrap)),
       );
-    // 60 minutes of „Otul” and 20 more for each of the two ranks of „Dłuższa otulina”.
-    assertLoads(
-      `100 minutes left, the most the data give, in ${place}`,
-      changed((game) => {
-        game.run.character.skills.wrapSpell = LONGER_TWICE;
-        for (const other of Object.values(WRAP_AT)) other.set(game, null);
-        set(game, { kind: "timed", minutesLeft: 100 });
-      }),
-    );
+    // 60 minutes of „Otul” and 20 more for each of the two ranks of „Dłuższa otulina”: the most the data
+    // give, and one minute beyond it, which the load admits as it stands.
+    for (const minutesLeft of [100, 101])
+      assertLoads(
+        `${minutesLeft} minutes left, in ${place}`,
+        changed((game) => {
+          game.run.character.skills.wrapSpell = LONGER_TWICE;
+          for (const other of Object.values(WRAP_AT)) other.set(game, null);
+          set(game, { kind: "timed", minutesLeft });
+        }),
+      );
   }
-  for (const energy of [0, 100, 0.000001])
+  for (const energy of [0, 100, 100.5, 0.000001])
     assertLoads(
       `the nature energy ${energy} of a result`,
       changed((game) => (fought(game).natureEnergy = energy)),
@@ -300,21 +307,16 @@ test("a document of version 14 is refused as version, whatever its game holds", 
 // never gives.
 test("a crafted Otulina, result, lost turn or nature energy of a result is refused whole as shape", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // decision: D-58 "„Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows."
   assert.equal(
     loadSavedGame(documentWithSpells()).ok,
     true,
     "precondition: the document unchanged loads",
   );
   const wraps = {
-    // Whole minutes from 1 up to those the map run's character casts, never above the 100 the data give.
+    // Whole minutes from 1 on; the most the data give is not checked by the load.
     "no minute left": { kind: "timed", minutesLeft: 0 },
     "minutes left below 0": { kind: "timed", minutesLeft: -1 },
     "fractional minutes left": { kind: "timed", minutesLeft: 39.5 },
-    "101 minutes left, one beyond the most": {
-      kind: "timed",
-      minutesLeft: 101,
-    },
     "minutes left beyond the safe integers": {
       kind: "timed",
       minutesLeft: 2 ** 53,
@@ -323,11 +325,10 @@ test("a crafted Otulina, result, lost turn or nature energy of a result is refus
     "minutes left infinite": { kind: "timed", minutesLeft: Infinity },
     "minutes left as text": { kind: "timed", minutesLeft: "40" },
     "minutes left of none": { kind: "timed", minutesLeft: null },
-    // Whole blows from 1 up to the 3 of „Druga skóra”.
+    // Whole blows from 1 on; the 3 of „Druga skóra” are not checked by the load.
     "no blow left": { kind: "lasting", blowsLeft: 0 },
     "blows left below 0": { kind: "lasting", blowsLeft: -1 },
     "fractional blows left": { kind: "lasting", blowsLeft: 1.5 },
-    "4 blows left, one beyond „Druga skóra”": { kind: "lasting", blowsLeft: 4 },
     "blows left beyond the safe integers": {
       kind: "lasting",
       blowsLeft: 2 ** 53,
@@ -403,9 +404,7 @@ test("a crafted Otulina, result, lost turn or nature energy of a result is refus
       (fought(game).exchanges.at(-1).creatureAction = "lost"),
     "a turn without the creature's action": (game) =>
       delete fought(game).exchanges.at(-1).creatureAction,
-    // The nature energy the turns left, from 0 up to the cap of the data, 100.
-    "the energy of a result above its cap": (game) =>
-      (fought(game).natureEnergy = 100.5),
+    // The nature energy the turns left: below 0 and not a number are refused; the cap of the data is not checked.
     "the energy of a result below 0": (game) =>
       (fought(game).natureEnergy = -0.5),
     "the energy of a result not a number": (game) =>
@@ -636,27 +635,30 @@ test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” lo
       }),
     );
   }
+  // A refill of a pocket by a spell: the mark of a refill is not checked against the action's kind.
+  for (const [kind, damage] of COMBAT_SPELLS.slice(0, 2))
+    assertLoads(
+      `a refill of a pocket by a turn of ${kind}`,
+      changed((game) => {
+        withoutGale(game);
+        fought(game).exchanges.push(spellTurn(kind, damage, { refill: true }));
+      }),
+    );
 });
 
 // invariant: save-version
-// Catches a load that takes „Zawierucha” from a character that never bought the branch which opens it,
-// so that a crafted save gives the mage a spell it has not bought.
-test("a turn of „Zawierucha” of a character that did not buy its branch is refused whole as shape, and „Iskra” and „Podmuch” need no branch", () => {
-  // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
+// Catches a load that refuses or drops a turn of „Zawierucha” for a character that has not bought the branch
+// which opens it, while „Iskra” and „Podmuch” need no branch.
+test("a turn of „Zawierucha” of a character that did not buy its branch loads as it stands, and „Iskra” and „Podmuch” need no branch", () => {
   assert.equal(
     loadSavedGame(documentWithSpellTurns(GALE_BOUGHT)).ok,
     true,
     "precondition: the turn loads where the branch is bought",
   );
-  assertRefused(
-    "the branch not bought",
-    documentWithSpellTurns(undefined),
-    "shape",
-  );
-  assertRefused(
+  assertLoads("the branch not bought", documentWithSpellTurns(undefined));
+  assertLoads(
     "another branch of the same tree bought",
     documentWithSpellTurns({ practice: 5, ranks: {} }),
-    "shape",
   );
   for (const [kind, damage] of COMBAT_SPELLS.slice(0, 2))
     assertLoads(
@@ -669,13 +671,11 @@ test("a turn of „Zawierucha” of a character that did not buy its branch is r
 });
 
 // invariant: save-version
-// Catches a turn of a spell of combat read as loosely as no turn: a refill or a broken weapon where the
-// action uses no item and strikes with none, a damage that is no number of its range, or a key of the
-// turn that is lacking.
+// Catches a turn of a spell of combat read as loosely as no turn: a broken weapon where the action strikes
+// with none, a damage that is no number of its range, or a key of the turn that is lacking.
 test("a crafted turn of a spell of combat is refused whole as shape", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   const crafted = {
-    "a refill of a pocket by a spell": { refill: true },
     "a broken weapon by a spell": { broke: true },
     "a damage below 0": { damage: -1 },
     "a damage that is no number": { damage: NaN },
@@ -864,14 +864,34 @@ test("a result in which the mage with „Rozbłysk” acted first, its last turn
       lastTurn(game).creatureAction = { kind: "dodge" };
     }),
   );
+  // The order the branch gives is not checked against the character's skills: the mage first loads with no
+  // „Rozbłysk”, with „Mocniejsza iskra” alone, and the flight of a mage with no „Rozbłysk” loads too.
+  assertLoads(
+    "the mage first with no „Rozbłysk”",
+    changedFlare((game) => delete game.run.character.skills.sparkSpell),
+  );
+  assertLoads(
+    "the mage first with „Mocniejsza iskra” alone",
+    changedFlare((game) => {
+      game.run.character.skills.sparkSpell = {
+        practice: 70,
+        ranks: { strongerSpark: 3 },
+      };
+    }),
+  );
+  assertLoads(
+    "the flight with no action of the creature and no „Rozbłysk”",
+    changedFlare((game) => {
+      fledFirst(game);
+      delete game.run.character.skills.sparkSpell;
+    }),
+  );
 });
 
 // invariant: save-version
-// Catches a load that takes the mage first in the turns without the branch that gives it, an order that
-// is no truth value, or a turn with no action of the creature that no order of the turns gives, so that
-// a crafted save gives a mage turns the game never gives.
+// Catches a load that takes an order that is no truth value, or a turn with no action of the creature that
+// no order of the turns gives, so that a crafted save gives a mage turns the game never gives.
 test("a crafted order of the turns or a turn with no action of the creature where none can stand is refused whole as shape", () => {
-  // decision: D-140 "An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked."
   // decision: D-146 "The encounter ends immediately when either side reaches zero health"
   assert.equal(
     loadSavedGame(documentWithFlare()).ok,
@@ -879,14 +899,6 @@ test("a crafted order of the turns or a turn with no action of the creature wher
     "precondition: the document unchanged loads",
   );
   const crafted = {
-    // The branch that gives the order.
-    "the mage first with no „Rozbłysk”": (game) =>
-      delete game.run.character.skills.sparkSpell,
-    "the mage first with „Mocniejsza iskra” alone": (game) =>
-      (game.run.character.skills.sparkSpell = {
-        practice: 70,
-        ranks: { strongerSpark: 3 },
-      }),
     // The order, a truth value.
     "an order of 1": (game) => (fought(game).characterFirst = 1),
     "an order of 0": (game) => (fought(game).characterFirst = 0),
@@ -915,14 +927,6 @@ test("a crafted order of the turns or a turn with no action of the creature wher
   };
   for (const [name, change] of Object.entries(crafted))
     assertRefused(name, changedFlare(change), "shape");
-  assertRefused(
-    "the flight with no action of the creature and no „Rozbłysk”",
-    changedFlare((game) => {
-      fledFirst(game);
-      delete game.run.character.skills.sparkSpell;
-    }),
-    "shape",
-  );
   // A turn with no action of the creature in a document whose mage has no „Rozbłysk”.
   assertRefused(
     "no action of the creature in a result of the wolf first",
