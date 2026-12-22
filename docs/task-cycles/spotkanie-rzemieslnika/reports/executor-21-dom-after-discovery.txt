@@ -1,6 +1,0 @@
-### Result
-"[{\"key\":\"0,0\",\"icons\":[{\"cls\":\"icon\",\"icon\":\"url(\\\"/icons/wood-stick.svg\\\")\"},{\"cls\":\"icon\",\"icon\":\"url(\\\"/icons/herbs-bundle.svg\\\")\"},{\"cls\":\"icon\",\"icon\":\"url(\\\"/icons/anvil.svg\\\")\"}]}]"
-### Ran Playwright code
-```js
-await page.evaluate('() => { const svg = document.querySelector(\'svg.terrain-drawing\'); if (!svg) return \'no drawing\'; const out = []; svg.querySelectorAll(\'g[data-tile].revealed\').forEach(g => out.push({key: g.getAttribute(\'data-tile\'), icons: [...g.querySelectorAll(\'foreignObject\')].map(f => ({cls: f.getAttribute(\'class\'), icon: f.querySelector(\'.icon-mask\')?.style.getPropertyValue(\'--icon\')}))})); return JSON.stringify(out); }');
-```
