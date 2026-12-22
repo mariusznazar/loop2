@@ -20,8 +20,12 @@ import type {
   RuleGroup,
 } from "../sim/types.js";
 
-import { tenths } from "./body-row.js";
-import { namesItem, targetName } from "./item-target-pick.js";
+import {
+  actionName,
+  conditionName,
+  targetName,
+} from "../sim/element-words.js";
+import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
 
@@ -58,22 +62,33 @@ export function namesResource(action: Action): action is ResourceAction {
  */
 function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
-  const unit = def.unit === undefined ? "" : ` ${def.unit}`;
-  const head =
-    "value" in condition
-      ? `${def.label} ${
-          Number.isInteger(condition.value)
-            ? condition.value
-            : tenths(condition.value)
-        }${unit}`
-      : def.label;
+  const value = "value" in condition ? condition.value : undefined;
   if (condition.kind === "hereBelow")
-    return `${head} · ${targetName(RESOURCES[condition.resource].name)}`;
+    return conditionName({
+      label: def.label,
+      value,
+      unit: def.unit,
+      target: {
+        name: targetName(RESOURCES[condition.resource].name),
+        joint: "·",
+      },
+    });
   if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
-    return `${head} · ${targetName(ITEMS[condition.item].name)}`;
+    return conditionName({
+      label: def.label,
+      value,
+      unit: def.unit,
+      target: { name: targetName(ITEMS[condition.item].name), joint: "·" },
+    });
   if (condition.kind === "emptyPlace")
-    return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
-  return head;
+    return conditionName({
+      label: def.label,
+      target: {
+        name: targetName(GEAR_PLACES[condition.place].name),
+        joint: "—",
+      },
+    });
+  return conditionName({ label: def.label, value, unit: def.unit });
 }
 
 /**
@@ -97,10 +112,13 @@ export function conditionSentence(condition: JoinedCondition): string {
 export function actionSentence(action: Action): string {
   const label = ACTIONS[action.kind].label;
   if (namesResource(action))
-    return `${label} — ${targetName(RESOURCES[action.resource].name)}`;
+    return actionName({
+      label,
+      target: targetName(RESOURCES[action.resource].name),
+    });
   return namesItem(action)
-    ? `${label} — ${targetName(ITEMS[action.item].name)}`
-    : label;
+    ? actionName({ label, target: targetName(ITEMS[action.item].name) })
+    : actionName({ label });
 }
 
 /**

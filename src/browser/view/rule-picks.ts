@@ -38,13 +38,13 @@ import {
 } from "../sim/understanding.js";
 import type { Action, Condition, GameState } from "../sim/types.js";
 
+import { targetName } from "../sim/element-words.js";
 import {
   archetypeReason,
   itemTargetPick,
   itemTargetTime,
   knownTargets,
   namesItem,
-  targetName,
 } from "./item-target-pick.js";
 import type { PickCell } from "./pick-cells.js";
 import { actionCellLabel, actionTime, offeredItems } from "./program-editor.js";
