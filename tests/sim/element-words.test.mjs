@@ -69,7 +69,10 @@ test("a condition with no target leaves no separator behind", () => {
 });
 
 test("a condition with a unit and no number leaves the unit out too", () => {
-  assert.equal(conditionName({ label: "Zapas poniżej", unit: "szt." }), "Zapas poniżej");
+  assert.equal(
+    conditionName({ label: "Zapas poniżej", unit: "szt." }),
+    "Zapas poniżej",
+  );
 });
 
 test("a condition with a target and no number leaves no number-space behind", () => {

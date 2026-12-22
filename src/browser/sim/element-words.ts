@@ -51,9 +51,7 @@ export function conditionName({
       ? ""
       : ` ${numberText(value)}${unit === undefined ? "" : ` ${unit}`}`;
   const head = `${label}${number}`;
-  return target === undefined
-    ? head
-    : `${head} ${target.joint} ${target.name}`;
+  return target === undefined ? head : `${head} ${target.joint} ${target.name}`;
 }
 
 /** The pieces of an action's name: its label and the target it names, already in the player's words. */

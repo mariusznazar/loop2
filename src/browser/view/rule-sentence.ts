@@ -20,11 +20,7 @@ import type {
   RuleGroup,
 } from "../sim/types.js";
 
-import {
-  actionName,
-  conditionName,
-  targetName,
-} from "../sim/element-words.js";
+import { actionName, conditionName, targetName } from "../sim/element-words.js";
 import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
