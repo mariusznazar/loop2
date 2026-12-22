@@ -1,5 +1,5 @@
 import { ACTIONS } from "./data/actions.js";
-import { ARCHETYPES } from "./data/archetypes.js";
+import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
@@ -446,6 +446,20 @@ function characterSkills(
   return skills;
 }
 
+/**
+ * The archetype of a character: a key of the data that the Understanding of the same document holds,
+ * so that the two fields of one document agree (D-213). An archetype the data lack is refused as
+ * `archetype` before the team is read, so it never reaches this check.
+ */
+function archetypeOf(
+  value: unknown,
+  known: readonly ArchetypeId[],
+): ArchetypeId {
+  const archetype = oneOf(value, ARCHETYPES);
+  if (!known.includes(archetype)) refuse();
+  return archetype;
+}
+
 /** Counts by rule identity. */
 function ruleCounts(value: unknown): Record<RuleId, number> {
   const counts: Record<RuleId, number> = {};
@@ -544,12 +558,13 @@ function resurrectionUses(
 /**
  * The team: its characters, its chest and the uses of its one resurrection that are spent. A
  * character's slots of the data the player changed, and the maps it completed, are read against the
- * earning loops and the solved maps once the game has read those.
+ * earning loops and the solved maps once the game has read those. A character's archetype is one the
+ * Understanding of the same document holds (D-213), as its skills' trees are.
  */
 function team(
   value: unknown,
   nextCharacterId: CharacterId,
-  trees: readonly SkillId[],
+  known: Pick<Understanding, "trees" | "archetypes">,
 ): Team {
   const read = fields(value, [
     "characters",
@@ -583,9 +598,9 @@ function team(
     return {
       id,
       name: givenName(character.name),
-      archetypeId: oneOf(character.archetypeId, ARCHETYPES),
+      archetypeId: archetypeOf(character.archetypeId, known.archetypes),
       traits: traits(character.traits),
-      skills: characterSkills(character.skills, trees),
+      skills: characterSkills(character.skills, known.trees),
       generation: identity(character.generation),
       gear: held,
       gearPieces: heldPieces,
@@ -1661,8 +1676,9 @@ function knowledgeSeen(value: unknown, known: Understanding): KnowledgeSeen {
  * sign, as the moment the next use returns is: every document is stamped, and a device clock set
  * before 1970 is the player's own, so a save the game wrote is never refused for it. A document
  * whose Understanding lacks the condition „Zawsze” or the action „Eksploruj”, which a new game's
- * holds (D-118), is refused though well formed, since in its game no character would ever explore:
- * the one state the load refuses because the game cannot go on (D-403, D-213).
+ * holds (D-118), is refused though well formed, since in its game no character would ever explore;
+ * so is one whose Understanding holds no archetype, since in its game no character can be created.
+ * These are the states the load refuses because the game cannot go on (D-403, D-213).
  */
 function game(value: unknown): GameState {
   const read = fields(value, GAME_KEYS);
@@ -1670,13 +1686,14 @@ function game(value: unknown): GameState {
   const atStart = newUnderstanding();
   if (
     !atStart.conditions.every((kind) => known.conditions.includes(kind)) ||
-    !atStart.actions.every((kind) => known.actions.includes(kind))
+    !atStart.actions.every((kind) => known.actions.includes(kind)) ||
+    known.archetypes.length === 0
   )
     refuse();
   const nextProgramId = identity(read.nextProgramId);
   const programs = programList(read.programs, nextProgramId);
   const nextCharacterId = identity(read.nextCharacterId);
-  const theTeam = team(read.team, nextCharacterId, known.trees);
+  const theTeam = team(read.team, nextCharacterId, known);
   const solvedMaps = uniqueOf(read.solvedMaps, MAPS);
   // A character completes a map in a map run of this game, which solves it for the game too.
   if (
@@ -1829,8 +1846,9 @@ function savedDocument(value: unknown): Record<"version" | "game", unknown> {
  * document kept in page memory, or the reason it gives none, checked in this order: a value with no
  * whole `version` is `shape`, another version than the current one is `version`, a readable team
  * naming an archetype the data lacks is `archetype`, and a document otherwise badly formed — its
- * keys, types, ranges, identifiers, references, lists, pieces or the agreement of its own fields —
- * or whose Understanding lacks „Zawsze” or „Eksploruj” is `shape` (D-213). A well-formed game state
+ * keys, types, ranges, identifiers, references, lists, pieces or the agreement of its own fields,
+ * a character's archetype among those its Understanding holds — or whose Understanding lacks
+ * „Zawsze” or „Eksploruj”, or holds no archetype, is `shape` (D-213). A well-formed game state
  * that today's rules and data would not make loads as it stands, trimmed and repaired in nothing. A
  * map run that goes on comes back paused, and one that ended as it ended; no real time enters the
  * load. No value a document can hold makes it throw, while an error of this code is no refusal and
