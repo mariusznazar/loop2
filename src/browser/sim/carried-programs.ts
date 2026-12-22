@@ -89,7 +89,7 @@ type TargetField = keyof typeof TARGET_CATALOGUES;
 type Target = { id: string; answer: FormerAnswer };
 
 /** An element of a program as the document writes it, its identifiers looked up (D-549). */
-type Element = {
+type ProgramElement = {
   kind: string;
   answer: FormerAnswer;
   value: unknown;
@@ -100,9 +100,9 @@ function element(
   value: unknown,
   catalogue: "actions" | "conditions",
   source: FormerSource | undefined,
-): Element {
+): ProgramElement {
   const kind = textOf(ownField(value, "kind"));
-  const targets: Element["targets"] = {};
+  const targets: ProgramElement["targets"] = {};
   for (const field of Object.keys(TARGET_CATALOGUES) as TargetField[]) {
     const id = ownField(value, field);
     if (typeof id !== "string") continue;
@@ -118,7 +118,7 @@ function element(
 }
 
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
-function translated({ kind, answer, value, targets }: Element): object {
+function translated({ kind, answer, value, targets }: ProgramElement): object {
   const now = (held: FormerAnswer, id: string) =>
     held.kind === "today" ? held.id : id;
   const named = Object.entries(targets).map(([field, target]) => [
@@ -148,7 +148,7 @@ function targetWords(
   );
 }
 
-function actionWords({ answer, targets }: Element): string {
+function actionWords({ answer, targets }: ProgramElement): string {
   const label =
     answer.kind === "today"
       ? ACTIONS[answer.id as Action["kind"]].label
@@ -164,7 +164,7 @@ function actionWords({ answer, targets }: Element): string {
 /** The field that names the target of a condition: by today's kind, or whichever a gone one holds. */
 function conditionField(
   def: ConditionDef | undefined,
-  targets: Element["targets"],
+  targets: ProgramElement["targets"],
 ): TargetField | undefined {
   if (!def)
     return (Object.keys(TARGET_CATALOGUES) as TargetField[]).find(
@@ -175,7 +175,7 @@ function conditionField(
 }
 
 /** A condition's name; a number the kind takes and the document holds unreadably is left out. */
-function conditionWords({ answer, value, targets }: Element): string {
+function conditionWords({ answer, value, targets }: ProgramElement): string {
   const def: ConditionDef | undefined =
     answer.kind === "today"
       ? CONDITIONS[answer.id as keyof typeof CONDITIONS]
