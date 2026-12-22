@@ -15,17 +15,23 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import type { ConditionNumber } from "../sim/program.js";
-import type { Program, TripEntry, TripPlan } from "../sim/types.js";
+import type { Program, TripPlan } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
+import { ReactSelectList } from "./controls/react-select-list.js";
+import { goneWords } from "./rule-sentence.js";
 import {
-  ReactSelectList,
-  type SelectOption,
-} from "./controls/react-select-list.js";
-import { readTripCount, tripChoices } from "./trip-editor.js";
+  positionChoices,
+  readTripCount,
+  rowKey,
+  tripChoices,
+} from "./trip-editor.js";
 
 type Side = keyof TripPlan;
+/** The positions of one list: an item with its count, or a gone thing (D-547). */
+type Positions = TripPlan[Side];
 
 /** The two lists in their order, with the words the player reads for each. */
 const LISTS: readonly { side: Side; label: string }[] = [
@@ -53,9 +59,9 @@ export type TripPlanViewProps = {
   onCommit: (program: Program) => void;
 };
 
-/** The key of a position's count field: a list and the item the position holds. */
-function rejectKey(side: Side, item: ItemId): string {
-  return `${side}/${item}`;
+/** The key of a position's count field: a list and the row, which is the item or, for a gone thing, its place. */
+function rejectKey(side: Side, row: string): string {
+  return `${side}/${row}`;
 }
 
 /** The name of a control in the list: its side, its row or „add”, and its part. */
@@ -100,18 +106,22 @@ function TripPlanLine({
           {LISTS.map(({ side, label }) => (
             <span className="trip-plan-side" key={side}>
               <span className="group-heading">{label}</span>
-              {plan[side].map((entry) => (
-                <span className="trip-plan-position" key={entry.item}>
-                  <span
-                    className="icon-mask"
-                    role="img"
-                    aria-label={ITEMS[entry.item].name}
-                    style={
-                      {
-                        "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
-                      } as CSSProperties
-                    }
-                  />
+              {plan[side].map((entry, index) => (
+                <span className="trip-plan-position" key={rowKey(entry, index)}>
+                  {isGonePart(entry) ? (
+                    <span className="trip-gone">{goneWords(entry.gone)}</span>
+                  ) : (
+                    <span
+                      className="icon-mask"
+                      role="img"
+                      aria-label={ITEMS[entry.item].name}
+                      style={
+                        {
+                          "--icon": `url("/icons/${ITEMS[entry.item].icon}.svg")`,
+                        } as CSSProperties
+                      }
+                    />
+                  )}
                   {entry.count}
                 </span>
               ))}
@@ -164,8 +174,17 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
     focusNext.current = [first, second];
   }
 
-  function commitList(side: Side, list: TripEntry[]): void {
+  function commitList(side: Side, list: Positions): void {
     onCommit({ ...program, tripPlan: { ...program.tripPlan, [side]: list } });
+  }
+
+  // The count fields of gone things are keyed by place, so an edit that moves or removes a place
+  // drops their messages rather than leave one under another thing.
+  function clearGoneRejects(side: Side): void {
+    setRejected(
+      (keys) =>
+        new Set([...keys].filter((key) => !key.startsWith(`${side}/gone/`))),
+    );
   }
 
   function addItem(side: Side): void {
@@ -176,36 +195,33 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
     commitList(side, [...list, { item, count: 1 }]);
   }
 
-  function chooseItem(
-    side: Side,
-    index: number,
-    item: ItemId,
-    chosen: ItemId,
-  ): void {
-    // The select is drawn anew for the new item, so its count field loses its message with it.
-    setRejected((keys) => withKey(keys, rejectKey(side, item), false));
+  function chooseItem(side: Side, index: number, chosen: ItemId): void {
+    const list = program.tripPlan[side];
+    // The select is drawn anew for the new thing, so its count field loses its message with it.
+    const row = rowKey(list[index], index);
+    setRejected((keys) => withKey(keys, rejectKey(side, row), false));
     focusOn(slot(side, index, "select"));
     commitList(
       side,
-      program.tripPlan[side].map((entry) =>
-        entry.item === item ? { ...entry, item: chosen } : entry,
+      list.map((entry, at) =>
+        at === index ? { item: chosen, count: entry.count } : entry,
       ),
     );
   }
 
-  function changeCount(side: Side, item: ItemId, count: number): void {
-    setRejected((keys) => withKey(keys, rejectKey(side, item), false));
+  function changeCount(side: Side, index: number, count: number): void {
     const list = program.tripPlan[side];
-    if (!list.some((entry) => entry.item === item && entry.count !== count))
-      return;
+    const row = rowKey(list[index], index);
+    setRejected((keys) => withKey(keys, rejectKey(side, row), false));
+    if (list[index].count === count) return;
     commitList(
       side,
-      list.map((entry) => (entry.item === item ? { ...entry, count } : entry)),
+      list.map((entry, at) => (at === index ? { ...entry, count } : entry)),
     );
   }
 
-  function rejectCount(side: Side, item: ItemId): void {
-    setRejected((keys) => withKey(keys, rejectKey(side, item), true));
+  function rejectCount(side: Side, row: string): void {
+    setRejected((keys) => withKey(keys, rejectKey(side, row), true));
   }
 
   function move(side: Side, index: number, offset: number): void {
@@ -213,6 +229,7 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
     const other = index + offset;
     if (other < 0 || other >= list.length) return;
     [list[index], list[other]] = [list[other], list[index]];
+    clearGoneRejects(side);
     focusOn(
       slot(side, other, offset < 0 ? "up" : "down"),
       slot(side, other, "select"),
@@ -222,9 +239,9 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
 
   function remove(side: Side, index: number): void {
     const list = program.tripPlan[side];
-    setRejected((keys) =>
-      withKey(keys, rejectKey(side, list[index].item), false),
-    );
+    const row = rowKey(list[index], index);
+    clearGoneRejects(side);
+    setRejected((keys) => withKey(keys, rejectKey(side, row), false));
     const rest = list.filter((_, at) => at !== index);
     // The focus goes to the remove button of the row that takes this one's place, or the last row's,
     // or to the add button of the list when no row is left.
@@ -248,22 +265,20 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                 <h4 className="trip-plan-heading group-heading">{label}</h4>
                 <ol className="trip-list">
                   {list.map((entry, index) => (
-                    <li className="trip-entry" key={entry.item}>
+                    <li className="trip-entry" key={rowKey(entry, index)}>
                       <ReactSelectList
                         dense
                         label={`${label}: przedmiot`}
-                        options={tripChoices(items, list, entry.item).map(
-                          (item): SelectOption => [item, ITEMS[item].name],
+                        options={positionChoices(
+                          items,
+                          list,
+                          entry,
+                          rowKey(entry, index),
                         )}
-                        value={entry.item}
+                        value={rowKey(entry, index)}
                         selectRef={register(slot(side, index, "select"))}
                         onChange={(event) =>
-                          chooseItem(
-                            side,
-                            index,
-                            entry.item,
-                            event.target.value as ItemId,
-                          )
+                          chooseItem(side, index, event.target.value as ItemId)
                         }
                       />
                       <ReactNumberField
@@ -272,14 +287,12 @@ export function TripPlanView({ program, items, onCommit }: TripPlanViewProps) {
                         value={entry.count}
                         rule={readTripCount}
                         error={
-                          rejected.has(rejectKey(side, entry.item))
+                          rejected.has(rejectKey(side, rowKey(entry, index)))
                             ? COUNT_MESSAGE
                             : null
                         }
-                        onReject={() => rejectCount(side, entry.item)}
-                        onCommit={(count) =>
-                          changeCount(side, entry.item, count)
-                        }
+                        onReject={() => rejectCount(side, rowKey(entry, index))}
+                        onCommit={(count) => changeCount(side, index, count)}
                       />
                       <ReactButton
                         text="↑"

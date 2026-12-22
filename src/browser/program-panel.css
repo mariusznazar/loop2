@@ -443,8 +443,10 @@
 }
 
 /* The words of an element the game no longer has, in its place: a rule that does not run, so `warning`
- * (styleguide roles). It comes after `.rule-action`, which it has to beat on the same element. */
-.rule-gone {
+ * (styleguide roles). It comes after `.rule-action`, which it has to beat on the same element. The same
+ * `warning` marks a gone position of the trip plan, which does not run either (`.trip-gone`). */
+.rule-gone,
+.trip-gone {
   color: var(--warning);
 }
 

@@ -1,5 +1,6 @@
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
+import { workingEntries } from "../sim/gone-parts.js";
 import { sameData } from "../sim/programs.js";
 import { sendTake, tripEntryCut, tripLoot } from "../sim/trip.js";
 import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
@@ -42,11 +43,14 @@ export function mapPracticeLine(completed: boolean): string {
 }
 
 /**
- * The mark beside „Puść w pętlę” when the program's bring list is empty: the earning loop earns nothing for
- * the chest (D-326); null where the list holds an item. Pure.
+ * The mark beside „Puść w pętlę” when the program's bring list holds no working position: the earning loop
+ * earns nothing for the chest (D-326); a gone thing earns nothing either (D-547), so only the positions
+ * that work count. Null where one does. Pure.
  */
 export function emptyLoopMark(plan: TripPlan): string | null {
-  return plan.bring.length === 0 ? "Pętla nic nie zarobi do skrzynki" : null;
+  return workingEntries(plan.bring).length === 0
+    ? "Pętla nic nie zarobi do skrzynki"
+    : null;
 }
 
 /** The items of a list as „patyk 3, jagoda 2”, the form of the trip lines and of the end window. */
