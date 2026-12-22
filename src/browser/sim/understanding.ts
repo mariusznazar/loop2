@@ -22,7 +22,7 @@ import {
 import { itemTargets } from "./action-targets.js";
 import { backpackCap, backpackCount } from "./character.js";
 import { branchActionAvailable, skillsGrowing, targetItem } from "./skills.js";
-import { tileAt } from "./hex.js";
+import { sameHex, tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
 import type {
   Action,
@@ -594,6 +594,20 @@ function tileHoldings(
     .map((item): Revelation => ({ kind: "tileHolds", item }));
 }
 
+/**
+ * The meeting of the archetype whose figure stands on a tile the events of a minute revealed, whatever
+ * revealed it (D-541).
+ */
+function meetings(after: MapRun, events: readonly GameEvent[]): Revelation[] {
+  const { figure } = after;
+  const revealed =
+    figure !== null &&
+    events.some(
+      (event) => event.kind === "tileRevealed" && sameHex(event.at, figure.at),
+    );
+  return revealed ? [{ kind: "met", archetype: figure.archetype }] : [];
+}
+
 /** Whether some recipe of the data uses the item. */
 function usedByARecipe(item: ItemId): boolean {
   return Object.values(ITEMS).some((def) =>
@@ -611,7 +625,8 @@ function backpackIsFull(run: MapRun): boolean {
  * after it up to the pick, and from the events of that minute: the chill from the body after its
  * step; a full backpack from the map run after the minute, as the chill is, though not in the minute
  * of a death; a finished exploration from its revealed tile and the items that tile holds; a landing
- * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); a gathering
+ * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); either of the two
+ * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering
  * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
  * „Wytwórz” from the piece of its target that entered the backpack; a lighting from its successful
  * effect; a piece of an item some recipe uses from the pieces that entered the backpack by a gathering
@@ -645,10 +660,14 @@ function happened(
   const action = finished.activity.action;
   switch (action.kind) {
     case "explore":
-      found.push({ kind: "explored" }, ...tileHoldings(after, events));
+      found.push(
+        { kind: "explored" },
+        ...tileHoldings(after, events),
+        ...meetings(after, events),
+      );
       break;
     case "sense":
-      found.push(...tileHoldings(after, events));
+      found.push(...tileHoldings(after, events), ...meetings(after, events));
       break;
     case "gather":
     case "patrol":
@@ -711,6 +730,11 @@ function newlyRevealed(
     revealing(CAMPFIRE.revealedBy)
   )
     items.push(CAMPFIRE.id);
+  const archetypes = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
+    (id) =>
+      !understanding.archetypes.includes(id) &&
+      revealing((ARCHETYPES[id] as ArchetypeDef).revealedBy),
+  );
   const creatures = (
     Object.keys(CREATURES) as (keyof typeof CREATURES)[]
   ).filter(
@@ -761,8 +785,7 @@ function newlyRevealed(
     ),
     items,
     creatures,
-    // No event of a game minute tells of a meeting.
-    archetypes: [],
+    archetypes,
   };
 }
 

@@ -42,21 +42,27 @@ import {
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
 
-// The lists a game minute of these cases adds to; no minute brings an archetype.
-const GROWING = ["trees", "actions", "conditions", "items", "creatures"];
-const KINDS = [...GROWING, "archetypes"];
+const KINDS = [
+  "trees",
+  "actions",
+  "conditions",
+  "items",
+  "creatures",
+  "archetypes",
+];
 const T0 = 1_760_000_000_000;
 
-// Each list holds two things the discoveries below do not reveal, in the reverse of the order of
+// Each list but the archetypes, of which the data hold two, holds two things the discoveries below do not reveal, in the reverse of the order of
 // the data (exploration before sparkSpell, explore before renew, always before emptyPlace, berry
-// before moss, wolf-less creatures fox before bear are the data's order turned round by hand).
+// before moss, wolf-less creatures fox before bear are the data's order turned round by hand). The mage stands
+// alone among the archetypes, so that the meeting of the craftsman adds to their list.
 const HELD = completeUnderstanding({
   trees: ["sparkSpell", "exploration"],
   actions: ["renew", "explore"],
   conditions: ["emptyPlace", "always"],
   items: ["moss", "berry"],
   creatures: ["fox", "bear"],
-  archetypes: ["craftsman", "elementalMage"],
+  archetypes: ["elementalMage"],
 });
 
 /** Every list of the full Understanding of the data turned round: no list is in the order of the data. */
@@ -147,7 +153,7 @@ function gatheringInTheCold(state) {
   };
 }
 
-test("discover adds each thing it reveals after the last thing of its kind, in all five lists, and keeps the order before", () => {
+test("discover adds each thing it reveals after the last thing of its kind, in all six lists, and keeps the order before", () => {
   // invariant: understanding-order
   // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
   const state = holding(frozen(structuredClone(HELD)));
@@ -155,26 +161,29 @@ test("discover adds each thing it reveals after the last thing of its kind, in a
     { ...state, solvedMaps: ["forestEdge", "forest"] },
     "forest",
   );
-  const before = sent.run;
+  const { at } = sent.run.character;
+  const before = { ...sent.run, figure: { archetype: "craftsman", at } };
   const after = {
     ...before,
     body: { ...before.body, temperature: 30 },
-    character: {
-      ...before.character,
-      backpack: { ...before.character.backpack, stick: 1 },
-    },
+    tiles: before.tiles.map((tile) =>
+      tile.at.q === at.q && tile.at.r === at.r
+        ? { ...tile, revealed: true, stock: { stick: 5 } }
+        : tile,
+    ),
   };
   const found = discover(sent.understanding, before, after, [
     {
       kind: "activityFinished",
       minute: before.minute + 1,
-      activity: ending(before, { kind: "gather", resource: "stick" }).activity,
+      activity: ending(before, { kind: "explore" }).activity,
     },
+    { kind: "tileRevealed", minute: before.minute + 1, at },
     { kind: "attacked", minute: before.minute + 1, creature: "wolf" },
   ]);
   assert.notEqual(found, null, "precondition: the minute reveals something");
   assertOnlyAppended(HELD, found.understanding);
-  for (const kind of GROWING) {
+  for (const kind of KINDS) {
     assert.ok(
       found.understanding[kind].length > HELD[kind].length,
       `precondition: the minute reveals a thing of ${kind}`,

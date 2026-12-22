@@ -11,6 +11,7 @@ import { requireSafeMoment } from "./safe-moment.js";
 import { newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { newWear } from "./wear.js";
+import { drawLayout } from "./layout.js";
 import {
   ARCHETYPES,
   type ArchetypeId,
@@ -49,6 +50,7 @@ import {
   type GameEvent,
 } from "./run.js";
 import type {
+  ArchetypeFigure,
   Character,
   CharacterId,
   CharacterSkills,
@@ -140,6 +142,23 @@ export function programOf(
 }
 
 /**
+ * The figure a map run of `map` with `seed` carries: that of the data of the map, on the tile the run
+ * enters on, while `understanding` does not hold its archetype; a later run carries none (D-543).
+ */
+function figureToMeet(
+  understanding: Understanding,
+  map: MapDef,
+  seed: number,
+): ArchetypeFigure | null {
+  if (!map.figure || understanding.archetypes.includes(map.figure.archetype))
+    return null;
+  return {
+    archetype: map.figure.archetype,
+    at: drawLayout(map, seed).entrance,
+  };
+}
+
+/**
  * Starts a new map run at minute 0 carrying out `copy`, taking its equipment out of the chest
  * (D-179, D-189). It records at the start whether the completion will pay practice (D-489) and
  * return a use of the resurrection (D-190), so that the run stays judged so to its end, on the
@@ -182,6 +201,7 @@ function startRun(
       backpackPieces: equipment.backpackPieces,
       gearPieces: listed.gearPieces,
       hasNatureEnergy: ARCHETYPES[listed.archetypeId].hasNatureEnergy,
+      figure: figureToMeet(state.understanding, mapOf(mapId), seed),
     },
   );
   return {

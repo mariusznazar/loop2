@@ -1,3 +1,4 @@
+import type { ArchetypeId } from "./archetypes.js";
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
 import type { ItemId } from "./items.js";
@@ -96,6 +97,11 @@ export type MapDef = {
    * even if it has them, as if they were not among the predispositions of its archetype. Left out, the map suppresses none.
    */
   suppresses?: readonly SkillId[];
+  /**
+   * The figure of an archetype to be met on the map (D-541, D-128), on the tile the map run enters on,
+   * which the seed may draw. Left out, the map places none.
+   */
+  figure?: { archetype: ArchetypeId; at: "entrance" };
 };
 
 /** What a rung's row gives of a resource of its opener: the identifier and only the numbers that differ. */
@@ -109,8 +115,10 @@ export type RungAttackerRow = Partial<Omit<MapAttackerDef, "id">> &
 /**
  * The row of a rung (D-464): a map that differs from the map that opens it by its numbers alone. The
  * row names the map that opens it and gives only the numbers that differ; the rest of the map is the
- * opener's. No row names the rung (D-465), its region, or the creature of its record: they follow
- * from the opener, and the creatures themselves are never changed.
+ * opener's, save the figure of an archetype: it stands where the player is to meet the archetype
+ * (D-542), and a rung stands after the wall. No row names the rung (D-465), its region, or the
+ * creature of its record: they follow from the opener, and the creatures themselves are never
+ * changed.
  */
 export type RungRow = {
   /** The map that opens the rung, which stands before the row in the data. */
@@ -135,6 +143,7 @@ export type RungRow = {
   region?: never;
   recordCreature?: never;
   suppresses?: never;
+  figure?: never;
 };
 
 /** A row of the maps' data: a whole map, or the row of a rung. */
@@ -199,15 +208,15 @@ function solvingOf(
 /**
  * The whole map of a rung from its row and the map that opens it (D-464): the numbers the row gives,
  * the resources, the attackers and the solving condition matched to the opener's by identifier and by
- * kind, the sentences the row writes, the given name, and everything else the opener's. A row that
- * would add a resource, an attacker or a kind of solving condition the opener lacks is refused.
+ * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
+ * A row that would add a resource, an attacker or a kind of solving condition the opener lacks is refused.
  */
 export function composeRung(
   opener: MapDef,
   row: RungRow,
   name: string,
 ): MapDef {
-  return {
+  const rung: MapDef = {
     ...opener,
     ...defined({
       carryIn: row.carryIn,
@@ -241,6 +250,8 @@ export function composeRung(
     completionText: row.completionText,
     opensAfter: row.opensAfter,
   };
+  delete rung.figure;
+  return rung;
 }
 
 const NUMERALS: readonly (readonly [number, string])[] = [
@@ -571,6 +582,8 @@ const ROWS = {
       "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze rozwiązane",
     opensAfter: "forestDeep",
+    // Met before Zbocze — grań, which asks for his work (D-542).
+    figure: { archetype: "craftsman", at: "entrance" },
   },
   // The wall of clothing (question 1.1): a map with few sticks and a frost so deep that „Otul” alone does
   // not hold a bare body warm, while on a body in „kaftan ze skóry”, whose insulation slows the cooling
