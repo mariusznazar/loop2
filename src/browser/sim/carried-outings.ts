@@ -140,6 +140,8 @@ function readOuting(
           gear: ownField(character, "gear"),
           gearPieces: ownField(character, "gearPieces"),
           wear: ownField(character, "wear"),
+          skills: {},
+          completedMaps: [],
         },
       ],
       chest: { pieces: ownField(character, "backpack") },
@@ -184,11 +186,11 @@ function held(value: unknown): boolean {
 }
 
 /**
- * How a manual run ended. A death or a completion of any shape that is not null is an end, settled
+ * How the manual run of a document ended, null while it goes on. A death or a completion of any shape that is not null is an end, settled
  * when its settlement is held. Only both keys held as null mean a run going on; any other shape, a
  * key absent included, is an end nobody can read, which gives nothing back and is settled as nothing.
  */
-function endOf(run: unknown): OutingEnd | null {
+export function outingEnd(run: unknown): OutingEnd | null {
   const death = ownField(run, "death");
   if (held(death))
     return { kind: "death", settled: held(ownField(run, "deathSettlement")) };
@@ -293,7 +295,7 @@ function manualRun(
     team,
     source,
   );
-  const end = endOf(value);
+  const end = outingEnd(value);
   return {
     run: {
       characterId: outing.characterId,
@@ -310,24 +312,29 @@ function manualRun(
 }
 
 /**
- * The items an outing holds on its character, in its pile and in its backpack, one name per kind.
+ * The items an outing holds on its character, in its pile and in its backpack, one name per kind with
+ * its count.
  * An unreadable end gives none of them back, so they are named as lost for the notice to say so.
  */
 function heldNames(outing: OutingRead, team: CarriedTeam): LostThing[] {
-  const kinds = new Set<ItemId>();
+  const kinds = new Map<ItemId, number>();
+  const hold = (item: ItemId, amount: number) => {
+    if (amount > 0) kinds.set(item, addedUpTo(kinds.get(item) ?? 0, amount));
+  };
   for (const item of Object.values(outing.holding.onCharacter?.gear ?? {}))
-    if (item !== null) kinds.add(item);
+    if (item !== null) hold(item, 1);
   for (const goods of [outing.holding.pile, outing.backpack])
     for (const [item, amount] of Object.entries(goods.counts))
-      if ((amount ?? 0) > 0) kinds.add(item as ItemId);
+      hold(item as ItemId, amount ?? 0);
   const of = team.team.characters.find(
     (held) => held.id === outing.characterId,
   )?.name;
-  return [...kinds].map((item) =>
-    of === undefined
-      ? { name: ITEMS[item].name }
-      : { name: ITEMS[item].name, of },
-  );
+  return [...kinds].map(([item, count]) => ({
+    kind: "item",
+    name: ITEMS[item].name,
+    ...(of !== undefined && { of }),
+    count,
+  }));
 }
 
 /**
@@ -379,7 +386,7 @@ export function carriedOutings(
   const copy =
     manual === null ? null : copyOf(ownField(run, "copy"), programs, source);
   if (copy && copy.program === undefined)
-    lost.push({ name: `${copy.name} (z wyprawy)` });
+    lost.push({ kind: "program", name: `${copy.name} (z wyprawy)` });
   const loopList: CarriedLoop[] = [];
   if (isPlainObject(loops))
     for (const key of Reflect.ownKeys(loops)) {

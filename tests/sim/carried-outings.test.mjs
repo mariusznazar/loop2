@@ -295,7 +295,9 @@ test("an unreadable copy is named under the name it would have had", () => {
     readPrograms(),
   );
   assert.equal(outings.copy.program, undefined);
-  assert.deepEqual(outings.lost, [{ name: "Bojowy (z wyprawy)" }]);
+  assert.deepEqual(outings.lost, [
+    { kind: "program", name: "Bojowy (z wyprawy)" },
+  ]);
 });
 
 test("an unreadable base is left undefined so that the copy counts as a difference", () => {
@@ -443,6 +445,10 @@ test("an outing whose end cannot be read names what it held as lost, gear and ba
   assert.deepEqual(outings.run.end, { kind: "unreadable", settled: true });
   const named = (item) =>
     outings.lost.filter((entry) => entry.name === ITEMS[item].name);
-  assert.deepEqual(named("club"), [{ name: ITEMS.club.name, of: "Ola" }]);
-  assert.equal(named("stone").length, 1);
+  assert.deepEqual(named("club"), [
+    { kind: "item", name: ITEMS.club.name, of: "Ola", count: 1 },
+  ]);
+  assert.deepEqual(named("stone"), [
+    { kind: "item", name: ITEMS.stone.name, of: "Ola", count: 2 },
+  ]);
 });

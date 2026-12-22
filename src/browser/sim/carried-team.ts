@@ -45,8 +45,20 @@ import type {
   Wear,
 } from "./types.js";
 
-/** A thing the team lost, named as the player reads it and with the character it belonged to. */
-export type LostThing = { name: string; of?: string };
+/** What a lost thing is; the notice lists the things by it. */
+export type LostKind =
+  "character" | "skill" | "branch" | "item" | "map" | "program";
+
+/**
+ * A thing the reader lost, named as the player reads it and with the character it belonged to. `count`
+ * is how many of it were lost, one where it is absent.
+ */
+export type LostThing = {
+  kind: LostKind;
+  name: string;
+  of?: string;
+  count?: number;
+};
 
 /** A part of the document that could not be read at all and stands as in a new game. */
 export type UnreadPart = "team" | "chest" | "resurrection";
@@ -80,6 +92,9 @@ type NamedCatalogue = keyof typeof NAMES;
 
 /** The name for a thing whose value the reader cannot read at all. */
 const UNREADABLE = "nieczytelny przedmiot";
+
+/** The name for a completed map, or a list of them, the reader cannot read at all. */
+const UNREADABLE_MAP = "nieczytelna mapa";
 
 /** The real milliseconds of the clock's renewal, read from the data as the resurrection does. */
 const RENEWAL_MS = BALANCE.resurrectionRenewalRealMinutes * 60 * 1000;
@@ -171,7 +186,8 @@ function carriedSlot(
   if (item === undefined || "gone" in item) {
     read.lost.push(item === undefined ? placeName(slot) : item.gone);
     if (spare) read.pile.pieces.push(spare);
-    if (partLost) read.lost.push(partLost);
+    // The item and its piece under one gone name are one thing.
+    if (partLost && !(item && partLost === item.gone)) read.lost.push(partLost);
     return read;
   }
   const id = item.id as ItemId;
@@ -325,7 +341,8 @@ type Skills = { skills: CharacterSkills; lost: LostThing[] };
 /**
  * A character's skills: a skill the archetype does not teach today, or a gone skill, is lost and
  * named; of two keys with one identifier the one under today's identifier stays. A skill the
- * archetype teaches and the document lacks comes with practice 0.
+ * archetype teaches and the document lacks comes with practice 0. Where the skills cannot be read at
+ * all, each one taught is named.
  */
 function carriedSkills(
   raw: unknown,
@@ -342,32 +359,37 @@ function carriedSkills(
       const answer = held("skills", key, source);
       if (answer === undefined) continue;
       if ("gone" in answer) {
-        lost.push({ name: answer.gone, of });
+        lost.push({ kind: "skill", name: answer.gone, of });
         continue;
       }
       const prior = keys.get(answer.id);
       if (prior === undefined || key === answer.id) keys.set(answer.id, key);
-      if (prior !== undefined) lost.push({ name: NAMES.skills(answer.id), of });
+      if (prior !== undefined)
+        lost.push({ kind: "skill", name: NAMES.skills(answer.id), of });
     }
-  }
+  } else
+    for (const skill of taught)
+      lost.push({ kind: "skill", name: NAMES.skills(skill), of });
   for (const [id, key] of keys) {
     const skill = id as SkillId;
     const read = taught.includes(skill)
       ? carriedSkillEntry(skill, ownField(raw, key), source)
       : undefined;
     if (read === undefined) {
-      lost.push({ name: NAMES.skills(id), of });
+      lost.push({ kind: "skill", name: NAMES.skills(id), of });
       continue;
     }
     skills[skill] = read.entry;
-    if (read.practiceLost) lost.push({ name: NAMES.skills(id), of });
-    for (const name of read.lostBranches) lost.push({ name, of });
+    if (read.practiceLost)
+      lost.push({ kind: "skill", name: NAMES.skills(id), of });
+    for (const name of read.lostBranches)
+      lost.push({ kind: "branch", name, of });
   }
   for (const skill of taught) skills[skill] ??= { practice: 0, ranks: {} };
   return { skills, lost };
 }
 
-/** The completed maps under today's identifiers, once each; a gone map is lost and named. */
+/** The completed maps under today's identifiers, once each; a gone or unreadable one is lost and named. */
 function carriedMaps(
   raw: unknown,
   of: string,
@@ -375,11 +397,10 @@ function carriedMaps(
 ): { maps: MapId[]; lost: LostThing[] } {
   const maps: MapId[] = [];
   const lost: LostThing[] = [];
-  for (const item of listWithoutHoles(raw) ?? []) {
-    const answer = held("maps", item, source);
-    if (answer === undefined) continue;
+  for (const item of listWithoutHoles(raw) ?? [undefined]) {
+    const answer = held("maps", item, source) ?? { gone: UNREADABLE_MAP };
     if ("gone" in answer) {
-      lost.push({ name: answer.gone, of });
+      lost.push({ kind: "map", name: answer.gone, of });
       continue;
     }
     const map = answer.id as MapId;
@@ -446,9 +467,9 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
     const gear = gearOfLost(raw, source);
     return {
       ok: false,
-      lost: { name: named },
+      lost: { kind: "character", name: named },
       pile: gear.pile,
-      gearLost: gear.lost.map((name) => ({ name, of: named })),
+      gearLost: gear.lost.map((name) => ({ kind: "item", name, of: named })),
     };
   }
   const archetypeId = archetype.id as ArchetypeId;
@@ -481,14 +502,17 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
     },
     lost: [
       ...skills.lost,
-      ...gear.lost.map((name) => ({ name, of })),
+      ...gear.lost.map((name) => ({ kind: "item" as const, name, of })),
       ...maps.lost,
     ],
     pile: gear.pile,
   };
 }
 
-/** A chest and its pieces: each piece read, and the count of a kind counted in pieces follows them. */
+/**
+ * A chest and its pieces: each piece read, and the count of a kind counted in pieces follows them. What
+ * the counts hold of such a kind, or of a gone item, beyond the pieces of the list is lost and named.
+ */
 function carriedChest(
   counts: object,
   list: readonly unknown[],
@@ -496,24 +520,34 @@ function carriedChest(
 ): { chest: Chest; chestPieces: Piece[]; lost: LostThing[] } {
   const chestPieces: Piece[] = [];
   const lost: LostThing[] = [];
+  const listed = new Map<string, number>();
   for (const item of list) {
     const read = carriedPiece(item, source);
     if ("value" in read) chestPieces.push(read.value);
-    else lost.push({ name: read.lost });
+    else lost.push({ kind: "item", name: read.lost });
+    const name = "value" in read ? NAMES.items(read.value.kind) : read.lost;
+    listed.set(name, (listed.get(name) ?? 0) + 1);
   }
+  const loseBeyondPieces = (name: string, n: number) => {
+    const beyond = n - (listed.get(name) ?? 0);
+    if (beyond > 0) lost.push({ kind: "item", name, count: beyond });
+  };
   const pieces: Partial<Record<ItemId, number>> = {};
   for (const key of Reflect.ownKeys(counts)) {
     if (typeof key !== "string") continue;
     const answer = held("items", key, source);
     if (answer === undefined) continue;
+    const n = orNothing(() => count(ownField(counts, key)));
     if ("gone" in answer) {
-      lost.push({ name: answer.gone });
+      loseBeyondPieces(answer.gone, n ?? 1);
       continue;
     }
     const id = answer.id as ItemId;
-    if (keptPieceByPiece(id)) continue;
-    const n = orNothing(() => count(ownField(counts, key)));
-    if (n === undefined) lost.push({ name: NAMES.items(id) });
+    if (keptPieceByPiece(id)) {
+      loseBeyondPieces(NAMES.items(id), n ?? 0);
+      continue;
+    }
+    if (n === undefined) lost.push({ kind: "item", name: NAMES.items(id) });
     else pieces[id] = addedUpTo(pieces[id] ?? 0, n);
   }
   for (const kept of chestPieces)

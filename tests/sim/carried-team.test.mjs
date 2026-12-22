@@ -108,7 +108,9 @@ test("a character with one unreadable skill keeps everything else, and the skill
   assert.equal(kept.name, "Ola");
   assert.equal(kept.id, 1);
   assert.deepEqual(kept.skills.exploration, { practice: 3, ranks: {} });
-  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+  assert.deepEqual(read.lost, [
+    { kind: "skill", name: "Rzucanie czaru Płomyk", of: "Ola" },
+  ]);
 });
 
 test("a skill the archetype does not teach today is lost and named with its character", () => {
@@ -124,7 +126,9 @@ test("a skill the archetype does not teach today is lost and named with its char
     NOW,
   );
   assert.equal(read.team.characters[0].skills.flameSpell, undefined);
-  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+  assert.deepEqual(read.lost, [
+    { kind: "skill", name: "Rzucanie czaru Płomyk", of: "Ola" },
+  ]);
 });
 
 test("a skill the document lacks comes with practice 0", () => {
@@ -155,7 +159,9 @@ test("two keys of one skill keep the one under today's identifier and name the o
     practice: 2,
     ranks: {},
   });
-  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+  assert.deepEqual(read.lost, [
+    { kind: "skill", name: "Rzucanie czaru Płomyk", of: "Ola" },
+  ]);
 });
 
 test("two keys of one branch keep the rank under today's identifier, whichever key comes first", () => {
@@ -190,8 +196,8 @@ test("two keys of one branch keep the rank under today's identifier, whichever k
     ranks: { cleanFlame: 2 },
   });
   assert.deepEqual(read.lost, [
-    { name: "Czysty płomień", of: "Ola" },
-    { name: "Czysty płomień", of: "Ania" },
+    { kind: "branch", name: "Czysty płomień", of: "Ola" },
+    { kind: "branch", name: "Czysty płomień", of: "Ania" },
   ]);
 });
 
@@ -260,7 +266,7 @@ test("a character of an archetype the game lacks is lost, named, and its gear go
     NOW,
   );
   assert.deepEqual(read.team.characters, []);
-  assert.deepEqual(read.lost, [{ name: "Ola" }]);
+  assert.deepEqual(read.lost, [{ kind: "character", name: "Ola" }]);
   assert.deepEqual(read.pile.counts, { bandage: 1 });
   assert.deepEqual(read.pile.pieces, [club()]);
 });
@@ -322,7 +328,7 @@ test("a lost character's gear in a slot the data no longer has goes to the pile 
     NOW,
   );
   assert.deepEqual(read.pile.counts, { bandage: 1 });
-  assert.deepEqual(read.lost, [{ name: "Ola" }]);
+  assert.deepEqual(read.lost, [{ kind: "character", name: "Ola" }]);
 });
 
 test("a piece with unreadable numbers in the chest is lost and named, and the kind's count follows the readable pieces", () => {
@@ -336,20 +342,20 @@ test("a piece with unreadable numbers in the chest is lost and named, and the ki
   );
   assert.deepEqual(read.team.chestPieces, [club()]);
   assert.deepEqual(read.team.chest.pieces, { club: 1 });
-  assert.deepEqual(read.lost, [{ name: "tłuk" }]);
+  assert.deepEqual(read.lost, [{ kind: "item", name: "tłuk" }]);
 });
 
 test("counts of an item under two identifiers add up, and an unknown item is lost and named", () => {
   const read = carriedTeam(
     team([], {
-      chest: { pieces: { oldHide: 1, bandage: 2, ghost: 1 } },
+      chest: { pieces: { oldHide: 1, bandage: 2, ghost: 4, spirit: 0 } },
     }),
     2,
     NOW,
     FORMER,
   );
   assert.deepEqual(read.team.chest.pieces, { bandage: 3 });
-  assert.deepEqual(read.lost, [{ name: "ghost" }]);
+  assert.deepEqual(read.lost, [{ kind: "item", name: "ghost", count: 4 }]);
 });
 
 test("a completed map that is gone is lost and named; a map kept once", () => {
@@ -359,7 +365,9 @@ test("a completed map that is gone is lost and named; a map kept once", () => {
     NOW,
   );
   assert.deepEqual(read.team.characters[0].completedMaps, ["forest"]);
-  assert.deepEqual(read.lost, [{ name: "vanishedMap", of: "Ola" }]);
+  assert.deepEqual(read.lost, [
+    { kind: "map", name: "vanishedMap", of: "Ola" },
+  ]);
 });
 
 test("spent resurrections are cut to the data's number, and an unreadable moment starts the clock anew", () => {
@@ -458,8 +466,59 @@ test("the gear of an unknown item of a lost character is named as lost, of that 
     NOW,
   );
   assert.deepEqual(read.lost, [
-    { name: "Ola" },
-    { name: "nosuchitem", of: "Ola" },
+    { kind: "character", name: "Ola" },
+    { kind: "item", name: "nosuchitem", of: "Ola" },
   ]);
   assert.equal(read.team.characters.length, 0);
+});
+
+test("skills and completed maps that cannot be read at all are named, each skill taught by its own name", () => {
+  const read = carriedTeam(
+    team([
+      character({ archetypeId: "craftsman", skills: 5, completedMaps: 5 }),
+    ]),
+    2,
+    NOW,
+  );
+  const [kept] = read.team.characters;
+  assert.deepEqual(kept.skills.exploration, { practice: 0, ranks: {} });
+  assert.deepEqual(
+    read.lost.filter((lost) => lost.kind === "skill").map((lost) => lost.name),
+    ARCHETYPES.craftsman.predispositions.map((id) => SKILLS[id].name),
+  );
+  assert.deepEqual(
+    read.lost.filter((lost) => lost.kind === "map"),
+    [{ kind: "map", name: "nieczytelna mapa", of: "Ola" }],
+  );
+});
+
+test("a gone item kept piece by piece is named once for its count and its piece, in the chest and in a slot", () => {
+  const ghost = { kind: "ghost", numbers: {}, wear: 0 };
+  const read = carriedTeam(
+    team(
+      [
+        character({
+          gear: { ...emptyGear(), mainHand: "ghost" },
+          gearPieces: { ...emptyGear(), mainHand: ghost },
+        }),
+      ],
+      { chest: { pieces: { ghost: 1 } }, chestPieces: [ghost] },
+    ),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.lost, [
+    { kind: "item", name: "ghost", of: "Ola" },
+    { kind: "item", name: "ghost" },
+  ]);
+});
+
+test("pieces the chest counts and its list of pieces lacks are named with their count", () => {
+  const read = carriedTeam(
+    team([], { chest: { pieces: { club: 3 } }, chestPieces: [club()] }),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.team.chest.pieces, { club: 1 });
+  assert.deepEqual(read.lost, [{ kind: "item", name: "tłuk", count: 2 }]);
 });
