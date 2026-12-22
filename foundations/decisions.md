@@ -5496,7 +5496,7 @@ frost by at least 3:1 against the snow it lies on.
   - complies: a picture composed from the pack's trees, fire and mage kept in `assets/sprites/` as a
     PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
-    band's characters and fire the files of the scene's mage and fire; the mage of the scene drawn from a sprite file made from the pack's mage; the craftsman of the scene drawn from sprite files that hold the pack's base character and its outfit already joined, each frame moved so that its feet stand on the line the mage's stand on; the cloud of dust a sprite file made from the
+    band's characters the files of their archetypes and its fire that of the fire, as the scene takes them; the mage of the scene drawn from a sprite file made from the pack's mage; the craftsman of the scene drawn from sprite files that hold the pack's base character and its outfit already joined, each frame moved so that its feet stand on the line the mage's stand on; the cloud of dust a sprite file made from the
     smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the cloud of a
     scuffle is too; the wolf a set of sprite files made from the side views of the pack LPC Wolf,
     every pixel of them moved unchanged into frames of one size; the bear a set of sprite files made

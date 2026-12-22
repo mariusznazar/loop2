@@ -1598,7 +1598,7 @@ test("the sentence of the branch „Naprawa” states the blows of wear the repa
 
 test("the elemental mage has all listed skills as predispositions", () => {
   // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
-  // The created archetype admits every listed character skill.
+  // The mage admits every listed character skill.
   assert.deepEqual(
     [...ARCHETYPES.elementalMage.predispositions].sort(),
     Object.keys(SKILLS).sort(),

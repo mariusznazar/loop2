@@ -326,8 +326,7 @@ function predispositionsOfKnown(understanding: Understanding): SkillId[] {
 }
 
 /**
- * The archetype of the character in the map run during one, otherwise the archetype every created
- * character takes.
+ * The archetype of the character in the map run during one, otherwise `CREATED_ARCHETYPE`.
  */
 function runnerArchetype(state: GameState): ArchetypeId {
   const runner = state.run

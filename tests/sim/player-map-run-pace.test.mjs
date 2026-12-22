@@ -15,9 +15,9 @@
 // each sent character is one whose Understanding holds everything the built data modules list, as
 // `newKnowingGame` of `understanding-fixture.mjs` gives it, so that the rules of the program stay
 // what the check drives and no game minute discovers anything; the discovery and death scenarios
-// alone start from the new game `newGame()` gives, which knows only the condition „Zawsze” and the
-// action „Eksploruj”, with Skraj lasu solved so that Las can be sent to, and its program of one
-// empty group.
+// alone start from the new game `newGame()` gives, which knows only the condition „Zawsze”, the
+// action „Eksploruj” and the archetype of the mage, with Skraj lasu solved so that Las can be sent
+// to, and its program of one empty group.
 //
 // Reading of the sentence:
 // - a map run the player starts: one begun by `send`, and one begun anew by `restart`;

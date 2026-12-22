@@ -427,7 +427,8 @@ test("a map not solved yet can be judged, and the program asked for by its numbe
 
 test("a program the character cannot carry out yet is judged as the program it can: the Understanding is not extended", () => {
   // decision: D-439 "A judging discovers nothing: it runs with what the player has discovered, writes nothing into the Understanding and adds no rule to the program."
-  // A new game knows only „Zbadaj” and „zawsze”: the best program of Las is the empty one for it.
+  // A new game knows only „Zawsze”, „Eksploruj” and the archetype of the mage: the best program of Las
+  // is the empty one for it.
   const fresh = {
     ...createCharacter(newGame(), "Ala").state,
     solvedMaps: ["forestEdge"],

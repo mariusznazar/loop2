@@ -760,9 +760,9 @@ test("the resource lists offer the resources of every map before sending and the
   ]);
 });
 
-// D-124, D-121. An Understanding named here: a new game holds the condition "Zawsze" and the action
-// "Eksploruj"; the first chill adds "Wędruj" and "Temperatura poniżej" (written out here, not read from
-// the data).
+// D-124, D-121. An Understanding named here: a new game holds the condition "Zawsze", the action
+// "Eksploruj" and the archetype of the mage; the first chill adds "Wędruj" and "Temperatura poniżej"
+// (written out here, not read from the data).
 const AFTER_FIRST_CHILL = completeUnderstanding({
   actions: ["explore", "wander"],
   conditions: ["always", "temperatureBelow"],

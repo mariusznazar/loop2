@@ -78,16 +78,18 @@ const GROWN = {
   flameSpell: ["lightCampfire", "lightItem"],
 };
 const OPEN_TO_ALL = ["wander", "walkTo", "walkToCampfire"];
-/** The predispositions of the archetype every created character takes, the mage's (D-120). */
+/** The predispositions of the mage (D-120). */
 const MAGE = ARCHETYPES.elementalMage.predispositions;
 
-// D-118: „Zawsze” and „Eksploruj” are all a new game knows (written out, not read from the data).
-test("a new game's Understanding holds the condition Zawsze and the action Eksploruj alone", () => {
+// D-118: „Zawsze”, „Eksploruj” and the archetype of the mage are all a new game knows (written out,
+// not read from the data).
+test("a new game's Understanding holds the condition Zawsze, the action Eksploruj and the archetype of the mage alone", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   const atStart = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
+    archetypes: ["elementalMage"],
   });
   assert.deepEqual(newUnderstanding(), atStart);
   assert.deepEqual(newGame().understanding, atStart);

@@ -18,7 +18,8 @@ import {
 } from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000003;
-// The Understanding of a new game (D-118): the condition „Zawsze” and the action „Eksploruj”.
+// The Understanding of a new game (D-118): the condition „Zawsze”, the action „Eksploruj” and the
+// archetype of the mage.
 const START = completeUnderstanding({
   actions: ["explore"],
   conditions: ["always"],

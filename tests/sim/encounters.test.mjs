@@ -627,7 +627,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared(programFromRules());
-  // The Understanding of a new game: „Zawsze” and „Eksploruj”.
+  // The Understanding of a new game: „Zawsze”, „Eksploruj” and the archetype of the mage.
   state.understanding = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
