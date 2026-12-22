@@ -116,6 +116,11 @@ const ENTRIES = [
   { kind: "item", id: "stoneHatchet", name: "toporek" },
   { kind: "item", id: "hideCarrier", name: "nosidło ze skóry" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów" },
+  { kind: "archetype", id: "craftsman", name: "Rzemieślnik" },
+  // The word by which an archetype stands in the game's sentences; the scan also looks for it with a
+  // capital first letter, as a sentence begins with it (`findings`).
+  { kind: "archetype word", id: "elementalMage", name: "mag" },
+  { kind: "archetype word", id: "craftsman", name: "rzemieślnik" },
 ];
 
 /** The entries the data gives, read only for the tripwire, never as an expected value. */
@@ -126,13 +131,19 @@ function dataEntries() {
     ["item", ITEMS],
     ["archetype", ARCHETYPES],
   ];
-  return collections.flatMap(([kind, collection]) =>
+  const named = collections.flatMap(([kind, collection]) =>
     Object.entries(collection).map(([id, entry]) => ({
       kind,
       id,
       name: entry && typeof entry.name === "string" ? entry.name : null,
     })),
   );
+  const words = Object.entries(ARCHETYPES).map(([id, entry]) => ({
+    kind: "archetype word",
+    id,
+    name: entry && typeof entry.word === "string" ? entry.word : null,
+  }));
+  return [...named, ...words];
 }
 
 /** The entries of `read` that `written` lacks, as messages for the maintainer. */
@@ -181,9 +192,14 @@ function findings(relative, text, entries) {
   const code = splitSource(text).plain;
   const found = [];
   for (const entry of entries) {
+    const capitalised =
+      entry.kind === "archetype word" && entry.name
+        ? entry.name.charAt(0).toUpperCase() + entry.name.slice(1)
+        : null;
     for (const [label, word] of [
       ["identifier", entry.id],
       ["name", entry.name],
+      ["word with a capital first letter", capitalised],
     ]) {
       if (word && tokenPattern(word).test(code)) {
         found.push(
@@ -318,4 +334,27 @@ test("control: the scan flags named content, not comments, compounds or other fi
     [],
   );
   assert.deepEqual(findings("src/browser/index.html", named, ENTRIES), []);
+});
+
+test("control: the scan flags an archetype's word in a sentence, also with a capital first letter", () => {
+  // invariant: content-identifiers
+  const probe = "src/browser/view/probe.ts";
+  const words = ENTRIES.filter((e) => e.kind === "archetype word");
+  assert.equal(words.length, 2, "the words of both archetypes are written out");
+  for (const text of [
+    "const x = 'robi to mag';\n",
+    "const x = `Mag ${n}`;\n",
+    "const x = 'Mag zamarzł';\n",
+    "const x = 'Rzemieślnik zginął w walce';\n",
+  ]) {
+    assert.ok(
+      findings(probe, text, words).length > 0,
+      `the scan does not flag ${JSON.stringify(text)}`,
+    );
+  }
+  assert.deepEqual(
+    findings(probe, "// Mag zamarzł\nconst y = 'magazyn';\n", words),
+    [],
+    "the scan flags a word standing in a comment or inside a longer word",
+  );
 });
