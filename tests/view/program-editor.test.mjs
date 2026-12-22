@@ -772,7 +772,7 @@ const AFTER_FIRST_CHILL = {
 const gameKnowing = (understanding) => ({ ...newGame(), understanding });
 
 test("the offer is the repertoire: a new game offers „Eksploruj” and no resource and no item, the first chill adds „Wędruj”", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const offered = (state) =>
@@ -1231,7 +1231,7 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
 });
 
 test("a group holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   const groups = conditionPickGroups(newGame(), ALWAYS);

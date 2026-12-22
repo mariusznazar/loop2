@@ -112,7 +112,7 @@ test("Teraz names a wait by the words of the game and nothing at its right", () 
 
 // Catches an icon, a rule's number or minutes beside the fight, or the creature in the wrong case.
 test("Teraz in the minutes of an attack says the fight alone, with the creature in the case of „z”", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "wolf" }), {
     icon: null,
@@ -125,7 +125,7 @@ test("Teraz in the minutes of an attack says the fight alone, with the creature 
 // Catches the bear's name read by the rule of the ending „k” (its name ends in „ź”, so that rule gives
 // „niedźwiedź”), or a bear's form written into the view in place of the creature's data.
 test("Teraz in the minutes of an attack by a bear says „Walczy z niedźwiedziem”, the form of its data", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "bear" }), {
     icon: null,
@@ -138,7 +138,7 @@ test("Teraz in the minutes of an attack by a bear says „Walczy z niedźwiedzie
 // Catches the fox's name read in the nominative or built by the view's own rule in place of the
 // field of its data.
 test("„Teraz” in the minutes of an attack by the fox says „Walczy z lisem”", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   assert.deepEqual(nowOf({ kind: "combat", creatureId: "fox" }), {
     icon: null,
@@ -152,7 +152,7 @@ test("„Teraz” in the minutes of an attack by the fox says „Walczy z lisem�
 // place of the field of the creature's data: the made-up form on the wolf's entry must reach the row,
 // and the entry is put back as it was after the case, also when the row fails.
 test("Teraz in the minutes of an attack takes the form of „z” from the field of the creature's data", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   const before = CREATURES.wolf.nameWith;
   CREATURES.wolf.nameWith = "zmyślonym";
   try {
@@ -171,7 +171,7 @@ test("Teraz in the minutes of an attack takes the form of „z” from the field
 
 // Catches a cause worded alike for two deaths, or a cause in a signal role (D-334: not `danger`).
 test("Teraz after a death says its cause in the role text, for each of the three causes", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   const said = ["cold", "hunger", "combat"].map((cause) => {
     const row = nowOf({ kind: "death", cause });

@@ -81,7 +81,7 @@ const MAGE = ARCHETYPES.elementalMage.predispositions;
 
 // D-118: „Zawsze” and „Eksploruj” are all a new game knows (written out, not read from the data).
 test("a new game's Understanding holds the condition Zawsze and the action Eksploruj alone", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   const atStart = {
     actions: ["explore"],
@@ -444,7 +444,7 @@ function sent() {
 }
 
 test("the editor shows the repertoire of the mage through the Understanding, outside a map run and in a map run", () => {
-  // decision: D-196 "Outside a map run the program editor offers the repertoire computed from the Understanding through the archetype’s predispositions; bought branches contribute no actions to that editor's offer"
+  // decision: D-196 "Outside a map run the program editor offers the repertoire computed from the Understanding through the predispositions of every archetype the Understanding holds, all of them together; bought branches contribute no actions to that editor's offer"
   const understanding = {
     actions: ["explore", "wander", "eat"],
     conditions: ["always"],

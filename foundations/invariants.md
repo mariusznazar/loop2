@@ -236,8 +236,7 @@ No function that a file of the simulation exports changes a value passed to it.
 ## content-identifiers
 
 No TypeScript file under `src/browser/` outside `src/browser/sim/data/` names a game map, a
-resource, an item or an archetype, outside its comments, by the identifier or the name that the
-files of `src/browser/sim/data/` give it.
+resource, an item or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
 
 - **Method:** test
 - **Rests on:** none
@@ -1187,7 +1186,7 @@ A map run of an earning loop leaves the Understanding and the player's programs 
 
 ## understanding-order
 
-Each of the five lists of the Understanding — character skill trees, actions, conditions, items and creatures — changes only by a discovery, which adds things after the last thing of its kind.
+Each of the six lists of the Understanding — character skill trees, actions, conditions, items, creatures and archetypes — changes only by a discovery, which adds things after the last thing of its kind.
 
 - **Method:** test
 - **Rests on:** none
@@ -1514,6 +1513,26 @@ The simulation, on a game state in which every counter and every number that the
 - **Derives from:** D-386
 - **Part:** simulation
 - **Violated:** no
+
+## node-script-rules
+
+Each `.mjs` file directly in `scripts/`, in a copy of the repository's files it needs that holds no `node_modules`, when imported ends with code 0 within 60 seconds and writes nothing to its output, and when run directly with an unknown argument ends, as a command, with code 2 and a line starting with `usage:` on its error output or, as a module that only offers functions, with code 0 and no output, and in both cases leaves every file of the copy unchanged.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-537
+- **Part:** build-tools
+- **Violated:** yes
+
+## python-script-rules
+
+Each Python script in `scripts/`, run with `-B` in a copy of the repository's files it needs, when imported ends with code 0 within 60 seconds and writes nothing to its output, and when run directly with an unknown argument ends, as a command, with code 2 and a message on its error output or, as a module that only offers functions, with code 0 and no output, and in both cases leaves every file of the copy unchanged.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-538
+- **Part:** build-tools
+- **Violated:** yes
 
 ## Withdrawn identifiers
 

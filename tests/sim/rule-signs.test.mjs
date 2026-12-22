@@ -1016,7 +1016,7 @@ test("Teraz names a wait without a rule or minutes, and Potem names no rule", ()
 });
 
 test("Teraz names the creature fought in every minute of an attack, the minute of the attack and the minute of the resolution included, though an ordinary action starts in the latter", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   let state = fighting(KICK_OR_WANDER);
   assert.equal(state.run.minute, 181, "precondition: the minute of the attack");
@@ -1049,7 +1049,7 @@ test("Teraz names the creature fought in every minute of an attack, the minute o
 });
 
 test("Teraz names the cause of a death of cold, of hunger and in combat", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   assert.deepEqual(nowAndNext(diedOfCold()).now, {
     kind: "death",
@@ -1082,7 +1082,7 @@ test("Teraz names the cause of a death of cold, of hunger and in combat", () => 
 });
 
 test("a death after an encounter names its cause, not the fight", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   const state = fighting(KICK_OR_WANDER);
   const resolved = advanceMinutes(state, 5).state;
@@ -1104,7 +1104,7 @@ test("a death after an encounter names its cause, not the fight", () => {
 
 test("Teraz names the completion with the text of the map, also while an action goes on and in a resolution minute", () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   const started = sentWith([group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])]);
   const completed = {
@@ -1463,7 +1463,7 @@ test("an attack drawn from the generator before the end of the action gives the 
 });
 
 test("Potem names no rule where none wins, in the minutes of an attack too", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-335 "Where no rule is picked, the row reads „żadna reguła nie pasuje — postać stanie” in the role `warning`"
   const idle = sentWith([group(1, ALWAYS, [rule(7, NEVER, act("explore"))])]);
   assert.deepEqual(nowAndNext(idle).next, { kind: "none" });
@@ -1474,7 +1474,7 @@ test("Potem names no rule where none wins, in the minutes of an attack too", () 
 });
 
 test("in the minutes of an attack Potem names the combat rule the turn would choose, not the rule an ordinary pick would take", () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   const state = fighting([
     group(1, ALWAYS, [

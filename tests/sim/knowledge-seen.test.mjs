@@ -22,7 +22,7 @@ const knowing = (state, lists) => ({
 });
 
 test("a new game holds the counts of what its Understanding holds from the start", () => {
-  // decision: D-531 "The game state holds, for each of the five kinds of things the Understanding records — character skill trees, actions, conditions, items and creatures — how many things of that kind the Understanding held at the player's last entering of the screen Wiedza, and a new game holds the counts of what its Understanding holds from the start."
+  // decision: D-531 "The game state holds, for each of five kinds of things the Understanding records — character skill trees, actions, conditions, items and creatures — how many things of that kind the Understanding held at the player's last entering of the screen Wiedza, and a new game holds the counts of what its Understanding holds from the start."
   // Written out: a new Understanding holds the action „Eksploruj” and the condition „Zawsze” and nothing else.
   assert.deepEqual(newGame().knowledgeSeen, {
     trees: 0,

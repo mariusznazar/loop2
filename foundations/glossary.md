@@ -122,8 +122,9 @@ An archetype is the kind of character that sets its predispositions.
 
 ## Understanding
 
-The Understanding is the record of the game's actions, items, conditions, creatures and character skill trees, each with all its branches (D-195), that the player has
-discovered, together with the condition „Zawsze” and the action „Eksploruj”, which it holds from the start of a new game.
+The Understanding is the record of the game's actions, items, conditions, creatures, archetypes and character skill trees, each with all its branches (D-195), that the player has
+discovered, together with the condition „Zawsze”, the action
+„Eksploruj” and the archetype of the mage, which it holds from the start of a new game.
 
 - **Not:** none
 

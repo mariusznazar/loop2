@@ -301,7 +301,7 @@ test("a thing is new where its place in its list lies beyond the count held for 
 // Catches a tree new by its place in the data's order and not in the Understanding, and a tab that
 // holds a new tree left without its mark.
 test("a tree is new where its place in the Understanding lies beyond the count, whatever order the screen shows the trees in", () => {
-  // decision: D-531 "The game state holds, for each of the five kinds of things the Understanding records"
+  // decision: D-531 "The game state holds, for each of five kinds of things the Understanding records"
   const tabs = knownTabs(
     understanding({ trees: ["kicking", "smallItemGathering", "exploration"] }),
     seen({ trees: 1 }),

@@ -129,7 +129,7 @@ function documentOrder(screen) {
 // phone layout, and a rule of the phone layout that reaches the computer layout.
 test("in the phone layout the areas are one flex column, and in the computer layout the grid of two columns puts the world, its goods and the tabs in the left column and the program in the right one", async () => {
   // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika” and „Plecak”, whichever tab is picked."
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const areas = screen.querySelector(".run-screen-areas");

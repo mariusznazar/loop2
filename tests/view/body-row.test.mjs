@@ -162,7 +162,7 @@ function withData(patch, check) {
 }
 
 test("a cell of the body row holds its name and its number apart, the meter, the alarm, the note and the frame, as D-337 gives for Las", () => {
-  // decision: D-337 "Each of the four values — temperature, satiety, health and nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar"
+  // decision: D-337 "Each of the values — temperature, satiety, health and, where the row holds it (D-178), nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar"
   // decision: D-57 "A character's warmth is its body temperature in degrees Celsius, counted with tenths and written with a decimal comma"
   // 36,9 °C is 6.9 of the 11 degrees of the scale, 62.727273 %; the bars of 82, 100 and 90 stand at those percents.
   const cells = bodyRowCells(
@@ -446,7 +446,7 @@ test("the frame of the temperature cell is plain on a map that does not cool the
 });
 
 test("the explanation of temperature gives the threshold, what happens below it and how fast it changes on the map, from the data", () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
   // Las: ambient 25, 12 degrees below 37, cooling 0.002 × 12 = 0.024 °C a minute; Las — głębiej: 30 below, 0.06.
   // The threshold 35 °C and the loss of 0,35 health a minute below it, the campfire's 0,5 °C a minute.
   const forest = bodyExplanation("temperature", LAS);
@@ -466,7 +466,7 @@ test("the explanation of temperature gives the threshold, what happens below it 
 });
 
 test("the explanation of satiety gives the threshold, the loss of health below it and the fall a minute, from the data", () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
   const text = bodyExplanation("satiety", LAS);
   for (const word of [
     "30 %",
@@ -494,7 +494,7 @@ test("the explanation of satiety gives the threshold, the loss of health below i
 });
 
 test("the explanation of nature energy gives what empty energy does, how fast it comes back and from which satiety, from the data", () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
   // decision: D-377 "In a game minute outside combat in which the mage's satiety, taken after its fall in that minute, is at least 60, the mage's nature energy comes back by 0.5, up to its cap"
   const text = bodyExplanation("natureEnergy", LAS);
   for (const word of ["czary", "0,5 na minutę", "60 %", "100"])

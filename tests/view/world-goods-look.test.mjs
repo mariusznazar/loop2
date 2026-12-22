@@ -105,7 +105,7 @@ const cardsOf = (container) => [...goodsOf(container).children];
 // left of the backpack, a column of the cards that does not shrink to its box, and two columns kept on a
 // phone, where nothing may scroll to the side.
 test("the backpack with the gear stands at the left and the drawing at the right in a column of 220 px on a computer, and the two cards stand one under the other on a phone", async () => {
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async ({ document }) => {
     const container = await draw(document, wearing());
     const goods = goodsOf(container);
@@ -246,7 +246,7 @@ test("the names Plecak, Wyposażenie and Rysunek mapy stand in text-label at the
 // Catches a drawing that keeps its own size and crosses its column, one that shrinks by a width alone so
 // its tiles would be squeezed, or one stuck to the left of a card wider than it.
 test("the drawing shrinks evenly to its column as an image with its viewBox, and a narrower one stands in the middle of its card", async () => {
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async ({ document }) => {
     const container = await draw(document, wearing());
     const drawing = container.querySelector(".world-map svg.terrain-drawing");

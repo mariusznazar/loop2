@@ -107,8 +107,8 @@ const HEALTH_EXPLANATION =
   "Poza walką zdrowie spada o 0,35 na minutę, gdy postać marznie, i o kolejne 0,35, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o 0,05 na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.";
 
 test("a click on the satiety cell opens its explanation under the four cells, and a second click closes it", async () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack"
   // Breaks: the cell is no button, or its click opens nothing, or the explanation does not stand between the cells and what follows the row.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
@@ -151,7 +151,7 @@ test("a click on the satiety cell opens its explanation under the four cells, an
 // document; it does not lay out the page, so what stands under the row moving down by the height of the
 // explanation is measured in the browser (D-87, D-88).
 test("an open explanation stands in the flow of the row, between the cells and what stands under it, so it moves that down", async () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it"
   // Breaks: the explanation given `position: absolute`, `fixed` or a float, so that it lies over what stands under the row.
   await withPage(async ({ document, window }) => {
     const { container } = await draw(document, sent());
@@ -181,8 +181,8 @@ test("an open explanation stands in the flow of the row, between the cells and w
 });
 
 test("a click on another cell switches the explanation, and at most one stands open", async () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four"
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation, and a click on another of the four cells switches to that cell's explanation"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation, and a click on another of those cells switches to that cell's explanation"
   // Breaks: two explanations stand open at once, or the click on another cell leaves the first open.
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
@@ -214,7 +214,7 @@ test("a click on another cell switches the explanation, and at most one stands o
 });
 
 test("a click on the health cell opens the explanation of health under the four cells, and a second click closes it", async () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data — and moves down what stands under it, and a click on the health cell opens the explanation of health in the same way; a second click on a cell closes its explanation"
   // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
   // Breaks: the health cell is no button, or its click opens nothing, or the explanation does not stand between the cells and what follows the row.
   await withPage(async ({ document }) => {
