@@ -20,6 +20,31 @@ export function fullUnderstanding() {
   };
 }
 
+/**
+ * The five lists of an Understanding or of a discovery, each empty unless the caller names it. A test
+ * that names only the lists it needs stays the same when a new list joins them.
+ */
+function withEmptyLists(lists) {
+  return {
+    actions: [],
+    conditions: [],
+    items: [],
+    trees: [],
+    creatures: [],
+    ...lists,
+  };
+}
+
+/** An Understanding of the lists named in `lists`; the lists it leaves out are empty. */
+export function completeUnderstanding(lists = {}) {
+  return withEmptyLists(lists);
+}
+
+/** What a discovery revealed, from the lists named in `lists`; the lists it leaves out are empty. */
+export function completeRevelation(lists = {}) {
+  return withEmptyLists(lists);
+}
+
 /** A new game whose Understanding holds everything: the start of a test of the other rules. */
 export function newKnowingGame() {
   return { ...newGame(), understanding: fullUnderstanding() };

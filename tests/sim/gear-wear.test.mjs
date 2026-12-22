@@ -40,7 +40,10 @@ import {
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 const deep = MAPS.forestDeep;
@@ -600,13 +603,12 @@ test("the program check takes „Załóż” with an item that fits a place and 
 
 test("a rule with „Załóż” lies in the repertoire only where the Understanding holds its target, and names the target it lacks", () => {
   // decision: D-126 "The simulation passes over a program rule whose condition, action or the target of either lies outside the character's repertoire to the next program rule, as over a program rule whose action cannot be carried out in that game minute, and the program rule stays in the program."
-  const understanding = (items) => ({
-    trees: [],
-    actions: ["explore", "equip"],
-    conditions: ["always"],
-    items,
-    creatures: [],
-  });
+  const understanding = (items) =>
+    completeUnderstanding({
+      actions: ["explore", "equip"],
+      conditions: ["always"],
+      items,
+    });
   const stick = rule(ALWAYS, EQUIP_STICK);
   const bandage = rule(ALWAYS, EQUIP_BANDAGE);
   const knowingStick = repertoireOf(understanding(["stick"]), []);

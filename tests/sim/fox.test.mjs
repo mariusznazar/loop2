@@ -11,6 +11,7 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { completeUnderstanding } from "./understanding-fixture.mjs";
 
 /**
  * A row of the data without its description, which the case of the descriptions holds
@@ -47,13 +48,7 @@ const minuteRun = {
   practice: {},
   death: undefined,
 };
-const NOTHING_KNOWN = {
-  actions: [],
-  conditions: [],
-  creatures: [],
-  trees: [],
-  items: [],
-};
+const NOTHING_KNOWN = completeUnderstanding();
 const attacked = (creature) => [{ kind: "attacked", minute: 181, creature }];
 
 // Catches a wrong number or a changed rule in the fox's entry, a missing „z” form, or the icon or its

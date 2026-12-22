@@ -17,7 +17,11 @@ import {
 import { discover } from "../../dist/browser/sim/understanding.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding, newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  fullUnderstanding,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 // The items the beaten creatures reveal, and so the Understanding of a new game lacks them.
 const BEATEN_ITEMS = [
@@ -247,13 +251,7 @@ test("the first beaten bear reveals its fur and the fur tunic, and no minute bef
     mapId: "forestDeep",
     characterId: 1,
   });
-  const understanding = {
-    actions: [],
-    conditions: [],
-    items: [],
-    trees: [],
-    creatures: ["bear"],
-  };
+  const understanding = completeUnderstanding({ creatures: ["bear"] });
   const resolved = {
     ...run,
     lastCombat: {

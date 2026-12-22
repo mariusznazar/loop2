@@ -17,7 +17,10 @@ import { conditionHolds } from "../../dist/browser/sim/program.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
 import { programFromRules, programRules } from "./program-fixture.mjs";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const mapId = "forest";
 const REAL_MS = 1760000000000;
@@ -161,13 +164,10 @@ test("the data row of „Mam co najmniej” takes the place after „Zapas poni�
 
 test("the first piece of an item a recipe uses, gathered, patrolled or looted, brings „Mam co najmniej”", () => {
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing. The same event brings the condition „Mam co najmniej”."
-  const understanding = {
-    trees: [],
+  const understanding = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
-    items: [],
-    creatures: [],
-  };
+  });
   const holding = (pieces) => ({
     body: { temperature: 37, satiety: 100, health: 100 },
     character: {
@@ -217,13 +217,10 @@ test("the first piece of an item a recipe uses, gathered, patrolled or looted, b
 
 test("a piece no recipe uses brings no „Mam co najmniej”", () => {
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing. The same event brings the condition „Mam co najmniej”."
-  const understanding = {
-    trees: [],
+  const understanding = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
-    items: [],
-    creatures: [],
-  };
+  });
   const holding = (pieces) => ({
     body: { temperature: 37, satiety: 100, health: 100 },
     character: {

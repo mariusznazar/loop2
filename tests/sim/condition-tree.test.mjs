@@ -20,6 +20,7 @@ import {
   undiscoveredConditionPart,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
+import { completeUnderstanding } from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
@@ -241,8 +242,7 @@ test("each part of a list reads the health of the side that picks and of its opp
 const repertoire = () =>
   frozen(
     repertoireOf(
-      {
-        actions: [],
+      completeUnderstanding({
         conditions: [
           "always",
           "temperatureBelow",
@@ -251,9 +251,7 @@ const repertoire = () =>
           "itemAtLeast",
         ],
         items: ["stick"],
-        creatures: [],
-        trees: [],
-      },
+      }),
       [],
     ),
   );
@@ -324,13 +322,7 @@ test("the part named is the first outside the repertoire as the row reads, into 
 test("a kind with a target that is not held is named by its kind, whether its target is held or not", () => {
   const knowing = frozen(
     repertoireOf(
-      {
-        actions: [],
-        conditions: ["always"],
-        items: ["stick"],
-        creatures: [],
-        trees: [],
-      },
+      completeUnderstanding({ conditions: ["always"], items: ["stick"] }),
       [],
     ),
   );

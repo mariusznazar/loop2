@@ -16,7 +16,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { withEdgeSolved, newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  withEdgeSolved,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 const IDLE = programFromRules();
@@ -216,13 +220,12 @@ test("„Wyczuj” lands on energy that reaches its price exactly and leaves non
 // revealed none.
 test("the moss and the other items lying on the tile „Wyczuj” revealed enter the Understanding in the minute of its landing", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "wander", "walkTo", "gather", "patrol", "sense"],
     conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
     items: ["stick"],
     trees: ["exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  };
+  });
   const sent = (tiles) => {
     const ready = createCharacter(withEdgeSolved(newKnowingGame()), "Ala");
     const state = send(

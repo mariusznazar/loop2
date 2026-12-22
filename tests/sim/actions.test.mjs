@@ -39,7 +39,11 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding, newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  fullUnderstanding,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 const mapId = "forest";
 const map = MAPS[mapId];
@@ -943,7 +947,7 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
     practice: {},
     death: undefined,
   });
-  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+  const nothing = completeUnderstanding();
   const gathering = discover(
     { ...nothing, actions: ["craft"] },
     minuteRun(36, { fiber: 0 }),
