@@ -102,7 +102,7 @@ test("in a map run of a mage no cell of the mage's own actions carries „robi t
 });
 
 test("outside a map run the spell „Otul” stands open, the picks following the editor's offer", () => {
-  // Outside a map run the picks follow the editor's offer (task 5, point 3).
+  // Outside a map run the picks follow the editor's offer.
   const state = {
     ...newGame(),
     understanding: newKnowingGame().understanding,
@@ -113,7 +113,7 @@ test("outside a map run the spell „Otul” stands open, the picks following th
 });
 
 test("in a map run of a craftsman choosing „Wytwórz” writes „Opatrunek”, the first target not greyed, not „Tłuk”", () => {
-  // The switch writes the first target the pick shows open (task 5, point 3); no decision sentence quotes it.
+  // The switch writes the first target the pick shows open; no decision sentence quotes it.
   const state = inForestAs("craftsman");
   const items = switchItems(state, "craft");
   assert.ok(

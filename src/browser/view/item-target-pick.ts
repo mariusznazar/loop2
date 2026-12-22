@@ -15,6 +15,7 @@ import {
   actionOutsideReason,
   editorRepertoire,
   skillsOn,
+  TAUGHT_BY_PREFIX,
 } from "../sim/understanding.js";
 import type { Action, GameState } from "../sim/types.js";
 
@@ -112,9 +113,6 @@ export function itemTargetPick(
       };
     });
 }
-
-/** The start of the reason an archetype's word stands in (D-289). */
-const TAUGHT_BY_PREFIX = "robi to ";
 
 /**
  * The reason „robi to {archetyp}” of an action or of its target in a map run: the archetype of the

@@ -473,6 +473,9 @@ export function outsideReason(
   return actionReason(reach, rule.action, skills, mapId);
 }
 
+/** The start of the reason „robi to {archetyp}”, which the pick of the rule panel recognizes (D-289). */
+export const TAUGHT_BY_PREFIX = "robi to ";
+
 /**
  * The archetype whose word stands in „robi to {archetyp}” for an action the character does not learn:
  * the first archetype of the data the Understanding holds that teaches the action, with every branch
@@ -516,7 +519,7 @@ function actionReason(
     return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
   const teacher = teachingArchetype(reach.known, action);
   if (teacher !== null && !actionInRepertoire(reach.taught, action))
-    return `robi to ${ARCHETYPES[teacher].word}`;
+    return `${TAUGHT_BY_PREFIX}${ARCHETYPES[teacher].word}`;
   if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
   const item = targetItem(action);
   const suppressed =
@@ -564,7 +567,9 @@ export function cellTaughtElsewhere(
       state.understanding.archetypes.includes(id) &&
       teaches(ARCHETYPES[id].predispositions),
   );
-  return teacher === undefined ? null : `robi to ${ARCHETYPES[teacher].word}`;
+  return teacher === undefined
+    ? null
+    : `${TAUGHT_BY_PREFIX}${ARCHETYPES[teacher].word}`;
 }
 
 /**
