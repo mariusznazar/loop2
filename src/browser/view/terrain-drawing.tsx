@@ -68,7 +68,8 @@ function Icon({
 
 /**
  * The drawing: a tile for each tile of the map run, revealed ones with their icons (dimmed at a
- * stock of 0) and the campfire's icon (never dimmed, burning or extinguished), then the outlines on
+ * stock of 0), the campfire's icon (never dimmed, burning or extinguished) and the icon of the
+ * archetype whose figure stands there (D-543), then the outlines on
  * top of every tile, and last the line around the marked tile, so no neighbour or outline covers it;
  * a marked tile not revealed gets no line.
  */
@@ -118,6 +119,9 @@ export function TerrainDrawing({
             ))}
             {tile.campfire === null ? null : (
               <Icon place={tile.campfire} className="icon" />
+            )}
+            {tile.archetype === null ? null : (
+              <Icon place={tile.archetype} className="icon" />
             )}
           </g>
         );
