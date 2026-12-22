@@ -17,6 +17,7 @@ import {
 import { Scene } from "../../dist/browser/view/scene.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
+  completeRevelation,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -27,13 +28,7 @@ const GATHER_STICK = { kind: "gather", resource: "stick" };
 const WRAP = { kind: "wrap" };
 const SENSE_STICK = { kind: "sense", resource: "stick" };
 const RENEW_CLUB = { kind: "renew", item: "club" };
-const NO_UNDERSTANDING_ITEMS = {
-  trees: [],
-  actions: [],
-  conditions: [],
-  items: [],
-  creatures: [],
-};
+const NO_UNDERSTANDING_ITEMS = completeRevelation();
 const LASTING = { kind: "timed", minutesLeft: 60 };
 const LASTING_BLOWS = { kind: "lasting", blowsLeft: 2 };
 

@@ -27,6 +27,7 @@ import {
 } from "../../dist/browser/view/end-window-lines.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
+  completeRevelation,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -264,13 +265,7 @@ test("the discovery line gives the band text of the discovery, and none without 
   // decision: D-368 "When a manual map run ends in a character's death or a completion, the end-of-run window opens of itself over the screen of the map run"
   const discovered = {
     ...RUNNING,
-    discovery: {
-      trees: [],
-      actions: ["explore"],
-      conditions: [],
-      items: [],
-      creatures: [],
-    },
+    discovery: completeRevelation({ actions: ["explore"] }),
   };
   assert.deepEqual(discoveryLine(discovered), {
     text: "Odkryto: Eksploruj.",

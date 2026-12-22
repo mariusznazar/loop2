@@ -59,6 +59,7 @@ import {
 } from "../../dist/browser/view/rule-picks.js";
 import { itemTargetTime } from "../../dist/browser/view/item-target-pick.js";
 import {
+  completeUnderstanding,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -759,16 +760,13 @@ test("the resource lists offer the resources of every map before sending and the
   ]);
 });
 
-// D-124, D-121. Hand-written
-// Understandings: a new game holds the condition "Zawsze" and the action "Eksploruj"; the first chill
-// adds "Wędruj" and "Temperatura poniżej" (written out here, not read from the data).
-const AFTER_FIRST_CHILL = {
+// D-124, D-121. An Understanding named here: a new game holds the condition "Zawsze" and the action
+// "Eksploruj"; the first chill adds "Wędruj" and "Temperatura poniżej" (written out here, not read from
+// the data).
+const AFTER_FIRST_CHILL = completeUnderstanding({
   actions: ["explore", "wander"],
   conditions: ["always", "temperatureBelow"],
-  items: [],
-  trees: [],
-  creatures: [],
-};
+});
 const gameKnowing = (understanding) => ({ ...newGame(), understanding });
 
 test("the offer is the repertoire: a new game offers „Eksploruj” and no resource and no item, the first chill adds „Wędruj”", () => {
@@ -791,22 +789,20 @@ test("the offer is the repertoire: a new game offers „Eksploruj” and no reso
 
 test("target lists follow the Understanding's items: resources of the shown map in the map's order, backpack items in the data's order, the campfire in neither", () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
-  const state = gameKnowing({
-    actions: [],
-    conditions: ["always"],
-    items: ["moss", "campfire", "stick"],
-    trees: [],
-    creatures: [],
-  });
+  const state = gameKnowing(
+    completeUnderstanding({
+      conditions: ["always"],
+      items: ["moss", "campfire", "stick"],
+    }),
+  );
   assert.deepEqual(offeredResources(state), ["stick", "moss"]);
   assert.deepEqual(offeredItems(state), ["stick", "moss"]);
-  const onlyCampfire = gameKnowing({
-    actions: [],
-    conditions: ["always"],
-    items: ["campfire"],
-    trees: [],
-    creatures: [],
-  });
+  const onlyCampfire = gameKnowing(
+    completeUnderstanding({
+      conditions: ["always"],
+      items: ["campfire"],
+    }),
+  );
   assert.deepEqual(offeredResources(onlyCampfire), []);
   assert.deepEqual(offeredItems(onlyCampfire), []);
 });
