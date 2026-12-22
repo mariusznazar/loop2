@@ -33,7 +33,7 @@ test("a new game holds the counts of what its Understanding holds from the start
   });
 });
 
-test("the counts of an Understanding are the lengths of its five lists", () => {
+test("the counts of an Understanding are the lengths of its five counted lists", () => {
   assert.deepEqual(
     understandingCounts({
       trees: ["a", "b", "c"],
@@ -94,7 +94,7 @@ for (const [kind, list] of Object.entries(GROWN))
     );
   });
 
-test("an entering sets the counts of all five lists at once, and a second entering hands the state back", () => {
+test("an entering sets the counts of all five counted lists at once, and a second entering hands the state back", () => {
   // decision: D-531 "At each entering of the screen Wiedza the browser view passes that entering to a function of the simulation, which sets each count to the number of things of its kind and leaves the game state as it was where no kind has grown since, so that such an entering sends no save (D-207)."
   const state = knowing(newGame(), {
     trees: ["smallItemGathering", "tending"],
