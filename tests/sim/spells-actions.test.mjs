@@ -35,6 +35,11 @@ import {
   programInRepertoire,
   repertoireOf,
 } from "../../dist/browser/sim/understanding.js";
+
+// The reach of a test that holds one knowledge: the repertoire, what the Understanding knows and what the archetype teaches alike.
+function sameReach(repertoire) {
+  return { repertoire, known: repertoire, taught: repertoire };
+}
 import { programFromRules } from "./program-fixture.mjs";
 import {
   fullUnderstanding,
@@ -452,17 +457,17 @@ test("the repertoire counts the resource of „Wyczuj” as it counts that of �
   assert.equal(actionInRepertoire(unknown, sense("stick")), true);
   const name = RESOURCES.moss.name;
   assert.equal(
-    outsideReason(unknown, unknown, { id: 1, ...sensed }),
+    outsideReason(sameReach(unknown), { id: 1, ...sensed }),
     `jeszcze nieodkryte: ${name}`,
   );
   assert.equal(
-    outsideReason(unknown, unknown, { id: 1, ...sensed }),
-    outsideReason(unknown, unknown, { id: 1, ...gathered }),
+    outsideReason(sameReach(unknown), { id: 1, ...sensed }),
+    outsideReason(sameReach(unknown), { id: 1, ...gathered }),
     "the same words as for the resource of „Zbierz”",
   );
   const known = sensing(["stick", "moss"]);
   assert.equal(actionInRepertoire(known, MOSS), true);
-  assert.equal(outsideReason(known, known, { id: 1, ...sensed }), null);
+  assert.equal(outsideReason(sameReach(known), { id: 1, ...sensed }), null);
   // A program holding both rules is cut to the rule of the thing discovered.
   const program = programFromRules(
     rule(ALWAYS, sense("stick")),

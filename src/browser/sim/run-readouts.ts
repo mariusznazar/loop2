@@ -5,7 +5,7 @@ import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { mapRunEnded } from "./run-end.js";
-import { editorRepertoire, knownRepertoire } from "./understanding.js";
+import { reachOf } from "./understanding.js";
 import { CREATURES } from "./data/creatures.js";
 import type { GameMapRun, GameState, RuleId } from "./types.js";
 
@@ -38,10 +38,7 @@ export function ruleSigns(state: GameState): RuleSigns | null {
       }
     : undefined;
   const judgement = judgeProgram(run, run.copy.program, {
-    reach: {
-      repertoire: editorRepertoire(state),
-      known: knownRepertoire(state),
-    },
+    reach: reachOf(state),
     combat,
   });
   const current = run.current;

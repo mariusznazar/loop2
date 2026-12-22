@@ -39,6 +39,11 @@ import {
   repertoireOf,
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
+
+// The reach of a test that holds one knowledge: the repertoire, what the Understanding knows and what the archetype teaches alike.
+function sameReach(repertoire) {
+  return { repertoire, known: repertoire, taught: repertoire };
+}
 import { programFromRules } from "./program-fixture.mjs";
 import {
   completeUnderstanding,
@@ -613,16 +618,16 @@ test("a rule with „Załóż” lies in the repertoire only where the Understan
   const bandage = rule(ALWAYS, EQUIP_BANDAGE);
   const knowingStick = repertoireOf(understanding(["stick"]), []);
   assert.equal(ruleInRepertoire(knowingStick, stick), true);
-  assert.equal(outsideReason(knowingStick, knowingStick, stick), null);
+  assert.equal(outsideReason(sameReach(knowingStick), stick), null);
   assert.equal(ruleInRepertoire(knowingStick, bandage), false);
   assert.equal(
-    outsideReason(knowingStick, knowingStick, bandage),
+    outsideReason(sameReach(knowingStick), bandage),
     "jeszcze nieodkryte: opatrunek",
   );
   const knowingNothing = repertoireOf(understanding([]), []);
   assert.equal(ruleInRepertoire(knowingNothing, stick), false);
   assert.equal(
-    outsideReason(knowingNothing, knowingNothing, stick),
+    outsideReason(sameReach(knowingNothing), stick),
     "jeszcze nieodkryte: patyk",
   );
 });

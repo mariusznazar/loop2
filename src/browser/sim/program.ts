@@ -37,7 +37,7 @@ import {
   BRANCH_NOT_BOUGHT,
   joinedConditionInRepertoire,
   outsideReason,
-  type Repertoire,
+  type Reach,
 } from "./understanding.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import type {
@@ -863,12 +863,12 @@ export type ProgramJudgement = {
 
 export type JudgeOptions = {
   /**
-   * What the character can use and what the Understanding knows of it (`knownRepertoire`). The
-   * repertoire is checked before the condition: a rule outside it is `blocked` with its reason, a
-   * group whose condition lies outside it counts as one whose condition does not hold. Left out
-   * where the program is already reduced to the repertoire.
+   * What the character can use and what the Understanding knows of it (`reachOf`). The repertoire is
+   * checked before the condition: a rule outside it is `blocked` with its reason, a group whose
+   * condition lies outside it counts as one whose condition does not hold. Left out where the program
+   * is already reduced to the repertoire.
    */
-  reach?: { repertoire: Repertoire; known: Repertoire };
+  reach?: Reach;
   /** The health of the side that picks and of its opponent: judges as a combat turn does. */
   combat?: ConditionContext;
   /** Stops after the winner: the rules and groups below it are not judged. */
@@ -883,13 +883,7 @@ function judgeRule(
 ): RuleJudgement {
   const { reach, combat } = options;
   if (reach) {
-    const outside = outsideReason(
-      reach.repertoire,
-      reach.known,
-      rule,
-      run.character.skills,
-      run.mapId,
-    );
+    const outside = outsideReason(reach, rule, run.character.skills, run.mapId);
     if (outside !== null) return { bar: "blocked", reason: outside };
   }
   if (!joinedConditionHolds(run, rule.condition, combat))

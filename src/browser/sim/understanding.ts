@@ -316,22 +316,44 @@ export function programInRepertoire(
 }
 
 /**
- * The repertoire of the program the editor shows: that of the archetype of the character in the map
- * run during one, less the skills its map suppresses, otherwise of the archetype every created
+ * The predispositions of every archetype the Understanding holds, taken together, each skill once (D-196).
+ */
+function predispositionsOfKnown(understanding: Understanding): SkillId[] {
+  const held = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter((id) =>
+    understanding.archetypes.includes(id),
+  );
+  return [...new Set(held.flatMap((id) => ARCHETYPES[id].predispositions))];
+}
+
+/**
+ * The archetype of the character in the map run during one, otherwise the archetype every created
  * character takes.
  */
-export function editorRepertoire(state: GameState): Repertoire {
+function runnerArchetype(state: GameState): ArchetypeId {
   const runner = state.run
     ? state.team.characters.find(
         (character) => character.id === state.run?.character.id,
       )
     : undefined;
-  const archetype = ARCHETYPES[runner?.archetypeId ?? CREATED_ARCHETYPE];
+  return runner?.archetypeId ?? CREATED_ARCHETYPE;
+}
+
+/**
+ * The repertoire of the program the editor shows. In a map run it is that of the archetype of the
+ * character in the run, less the skills its map suppresses. Outside a run it is every archetype the
+ * Understanding holds, taken together, with no branch bought (D-196).
+ */
+export function editorRepertoire(state: GameState): Repertoire {
+  if (!state.run)
+    return repertoireOf(
+      state.understanding,
+      predispositionsOfKnown(state.understanding),
+    );
   return repertoireOf(
     state.understanding,
-    archetype.predispositions,
-    state.run?.character.skills,
-    suppressedOn(state.run?.mapId),
+    ARCHETYPES[runnerArchetype(state)].predispositions,
+    state.run.character.skills,
+    suppressedOn(state.run.mapId),
   );
 }
 
@@ -351,17 +373,43 @@ function allBranchesBought(): CharacterSkills {
  * carry out now.
  */
 export function knownRepertoire(state: GameState): Repertoire {
-  const runner = state.run
-    ? state.team.characters.find(
-        (character) => character.id === state.run?.character.id,
-      )
-    : undefined;
-  const archetype = ARCHETYPES[runner?.archetypeId ?? CREATED_ARCHETYPE];
   return repertoireOf(
     state.understanding,
-    archetype.predispositions,
+    ARCHETYPES[runnerArchetype(state)].predispositions,
     allBranchesBought(),
   );
+}
+
+/**
+ * What the Understanding holds through every archetype it holds, taken together, bought or not: the
+ * knowledge that judges whether an action is discovered at all, „jeszcze nieodkryte” (D-310).
+ */
+export function understoodRepertoire(state: GameState): Repertoire {
+  return repertoireOf(
+    state.understanding,
+    predispositionsOfKnown(state.understanding),
+    allBranchesBought(),
+  );
+}
+
+/**
+ * The three repertoires the reasons of a program rule are judged by (D-310): the character's own,
+ * what the Understanding knows through every archetype it holds, and what the archetype of the
+ * character teaches, all branches bought.
+ */
+export type Reach = {
+  repertoire: Repertoire;
+  known: Repertoire;
+  taught: Repertoire;
+};
+
+/** The reach of the map run's character, or of the editor's offer outside a run (see `editorRepertoire`). */
+export function reachOf(state: GameState): Reach {
+  return {
+    repertoire: editorRepertoire(state),
+    known: understoodRepertoire(state),
+    taught: knownRepertoire(state),
+  };
 }
 
 /** The reason a program rule shows for an action of a branch the character did not buy. */
@@ -378,9 +426,17 @@ export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
  * label of its kind, as a kind the predispositions close whole.
  */
 function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
-  const { condition, action } = rule;
-  const lacked = undiscoveredConditionPart(repertoire, condition);
-  if (lacked !== null) return lacked;
+  return (
+    undiscoveredConditionPart(repertoire, rule.condition) ??
+    undiscoveredActionPart(repertoire, rule.action)
+  );
+}
+
+/** The name of what the repertoire lacks of an action, as `undiscoveredPart` names it. */
+function undiscoveredActionPart(
+  repertoire: Repertoire,
+  action: Action,
+): string {
   if (!repertoire.actions.includes(action.kind))
     return ACTIONS[action.kind].label;
   if (
@@ -406,20 +462,86 @@ function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
  * branches included, and `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
-  repertoire: Repertoire,
-  known: Repertoire,
+  reach: Reach,
   rule: ProgramRule,
   skills: CharacterSkills = {},
   mapId?: MapId,
 ): string | null {
-  if (ruleInRepertoire(repertoire, rule)) return null;
-  if (ruleInRepertoire(known, rule)) {
-    const { action } = rule;
-    if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
-    if (suppressedPair(mapId, action.kind, targetItem(action)))
-      return SUPPRESSED_ON_MAP;
-  }
-  return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
+  if (ruleInRepertoire(reach.repertoire, rule)) return null;
+  if (undiscoveredConditionPart(reach.known, rule.condition) !== null)
+    return `jeszcze nieodkryte: ${undiscoveredPart(reach.known, rule)}`;
+  return actionReason(reach, rule.action, skills, mapId);
+}
+
+/**
+ * The archetype whose word stands in „robi to {archetyp}” for an action the character does not learn:
+ * the first archetype of the data the Understanding holds that teaches the action, with every branch
+ * bought (D-310); null where none does.
+ */
+function teachingArchetype(
+  known: Repertoire,
+  action: Action,
+): ArchetypeId | null {
+  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find(
+    (id) =>
+      known.archetypes.includes(id) &&
+      actionInRepertoire(
+        repertoireOf(
+          known,
+          ARCHETYPES[id].predispositions,
+          allBranchesBought(),
+        ),
+        action,
+      ),
+  );
+  return teacher ?? null;
+}
+
+/**
+ * Why an action lies outside the repertoire, in the words of the player (D-310); null where it lies
+ * inside. The first of these that holds is given: a thing the Understanding does not hold, „jeszcze
+ * nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
+ * {archetyp}”, then a branch the character did not buy, „gałąź niewykupiona”, then an action of a skill
+ * the map suppresses, „wygaszone na tej mapie”. Judged for an action alone: an action with no target
+ * names every target of its kind, as the rule panel's cell does.
+ */
+function actionReason(
+  reach: Reach,
+  action: Action,
+  skills: CharacterSkills,
+  mapId: MapId | undefined,
+): string | null {
+  if (actionInRepertoire(reach.repertoire, action)) return null;
+  if (!actionInRepertoire(reach.known, action))
+    return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
+  const teacher = teachingArchetype(reach.known, action);
+  if (teacher !== null && !actionInRepertoire(reach.taught, action))
+    return `robi to ${ARCHETYPES[teacher].word}`;
+  if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
+  const item = targetItem(action);
+  const suppressed =
+    item === undefined
+      ? suppressedActionOn(action.kind, mapId)
+      : suppressedPair(mapId, action.kind, item);
+  if (suppressed) return SUPPRESSED_ON_MAP;
+  return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
+}
+
+/**
+ * The reason a cell of the rule panel's action stands outside the repertoire of the character in the
+ * map run, or of the editor's offer outside a run; null where the cell lies inside (D-289, D-310). An
+ * action with no target judges every target of its kind, so the cell shows the reason of its kind.
+ */
+export function actionOutsideReason(
+  state: GameState,
+  action: Action,
+): string | null {
+  return actionReason(
+    reachOf(state),
+    action,
+    state.run?.character.skills ?? {},
+    state.run?.mapId,
+  );
 }
 
 /** Whether two revealing events are the same event, including its named item, creature or archetype. */
