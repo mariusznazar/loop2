@@ -1,35 +1,20 @@
-// The pull of the previous save on the screen Programy (D-401, D-400, D-167, D-169, D-206, D-207,
-// D-208, D-211) on jsdom through tests/view/page-document.mjs (D-264). The game view is built as the
-// page builds it (tests/view/end-question.test.mjs does the same), with a client whose answers the
-// case gives when it chooses, and the pull is driven through the button the player presses; the game
-// state is read back from the document the view keeps (`keep`) and the saves from what the client was
-// sent. The page's part of the reset (D-402) runs through `startApp` with a client that holds every
-// call until the case answers it. Every expected value is written out here. Real events, the look and the focus ring are the
-// browser check's (D-88).
+// The reset of the previous save's game on the screen Programy (D-402, D-400, D-209, D-211, D-97) on
+// jsdom through tests/view/page-document.mjs (D-264). The game view is built as the page builds it
+// (tests/view/end-question.test.mjs does the same), with a client whose saves the case keeps, and the
+// reset is driven through the buttons the player presses; the game state is read back from the
+// document the view keeps (`keep`) and the saves from what the client was sent. The page's part of the
+// reset runs through `startApp` with a client that holds every call until the case answers it. Every
+// expected value is written out here. Real events, the look and the focus ring are the browser
+// check's (D-88).
 import { assert, inAct, press, settle, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
-import {
-  createCharacter,
-  newGame,
-  send,
-  withSaveTime,
-} from "../../dist/browser/sim/game.js";
+import { newGame, withSaveTime } from "../../dist/browser/sim/game.js";
 import { createProgram } from "../../dist/browser/sim/programs.js";
+import { savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
-  SAVED_GAME_VERSION,
-  savedGame,
-} from "../../dist/browser/sim/saved-game.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
-import {
-  CHECK_FAILED,
-  FETCH_FAILED,
   GAME_STARTS_ANEW,
-  NOT_ALLOWED,
-  NO_PREVIOUS_SAVE,
   RESET_FAILED,
   RESET_NOT_ALLOWED,
-  programsWord,
-  pullResultLine,
 } from "../../dist/browser/view/previous-save-lines.js";
 
 // --- the page on jsdom --------------------------------------------------------------------------
@@ -38,7 +23,6 @@ import {
 const CLOCK_MS = 1_760_000_000_000;
 const PROGRAMS = "#/programy";
 const HEADQUARTERS = "#/";
-const PULL_TEXT = "Wciągnij programy z poprzedniego zapisu";
 
 /** A stand-in for `performance` that a case moves by hand (the page's React measures through it). */
 const handClock = (now) => ({
@@ -98,30 +82,16 @@ function fakeAddress(hash) {
   return address;
 }
 
-/**
- * A client whose answers the case gives. `saveGame` answers at once and keeps what it was sent;
- * `loadPreviousSavedGame` keeps each question until the case answers it, in the order asked.
- */
+/** A client whose `saveGame` answers at once and keeps what it was sent. */
 function heldClient({ saveAnswer = { kind: "saved", revision: 2 } } = {}) {
-  const questions = [];
   const saves = [];
   return {
-    questions,
     saves,
     client: {
       saveGame(submission) {
         saves.push(submission);
         return Promise.resolve(saveAnswer);
       },
-      loadPreviousSavedGame() {
-        return new Promise((resolve) => questions.push(resolve));
-      },
-    },
-    /** Answers the oldest question still open. */
-    async answer(result) {
-      assert.ok(questions.length > 0, "a question is waiting for its answer");
-      questions.shift()(result);
-      await settle();
     },
   };
 }
@@ -157,20 +127,6 @@ async function viewOf(
 
 /** The game state the view holds now, read from the document it keeps. */
 const heldState = (view) => inAct(() => view.keep().document.game);
-/** What the player sees of the list: each program's number and name, in order. */
-const listed = async (view) =>
-  (await heldState(view)).programs.map((saved) => [saved.id, saved.name]);
-
-const pullButton = (view) =>
-  all(view.element).find(
-    (element) =>
-      element.localName === "button" && element.textContent === PULL_TEXT,
-  );
-const waitingButton = (view) =>
-  all(view.element).find(
-    (element) =>
-      element.localName === "button" && element.textContent === "Wciąganie…",
-  );
 /** The lines next to the list's acts: each with its class and its text. */
 const linesOf = (view) =>
   all(view.element)
@@ -181,12 +137,6 @@ const linesOf = (view) =>
           element.classList.contains("form-warning")),
     )
     .map((element) => [element.className, element.textContent]);
-/** The one line next to the list's acts, as its class and its text. */
-function lineOf(view) {
-  const lines = linesOf(view);
-  assert.equal(lines.length, 1, "one line next to the acts");
-  return lines[0];
-}
 /** Whether an element and every ancestor up to the page's body are shown. */
 function shown(element) {
   for (let node = element; node; node = node.parentElement) {
@@ -196,59 +146,6 @@ function shown(element) {
   return false;
 }
 
-// --- the documents of a previous save -------------------------------------------------------------
-
-const ALWAYS = { kind: "always" };
-
-/** A program of versions 3 to 6: one rule group under „Zawsze” with a trip plan. */
-const EXPLORE = {
-  groups: [
-    {
-      id: 1,
-      name: "Program",
-      condition: ALWAYS,
-      rules: [{ id: 1, condition: ALWAYS, action: { kind: "explore" } }],
-    },
-  ],
-  nextGroupId: 2,
-  nextRuleId: 2,
-  tripPlan: { take: [], bring: [] },
-};
-
-/** A program of versions 1 and 2 has no trip plan: the program check refuses it. */
-const OLD_EXPLORE = {
-  groups: EXPLORE.groups,
-  nextGroupId: 2,
-  nextRuleId: 2,
-};
-
-const LAS = {
-  groups: [
-    {
-      id: 1,
-      name: "Program",
-      condition: ALWAYS,
-      rules: [
-        {
-          id: 1,
-          condition: { kind: "hereBelow", resource: "berry", value: 1 },
-          action: { kind: "walkTo", resource: "berry" },
-        },
-      ],
-    },
-  ],
-  nextGroupId: 2,
-  nextRuleId: 2,
-  tripPlan: { take: [{ item: "berry", count: 2 }], bring: [] },
-};
-
-const item = (id, name, program) => ({ id, name, program });
-/** The answer of the client for a previous save of `version` holding `programs`. */
-const previous = (programs, version = 7) => ({
-  ok: true,
-  value: { version, game: { programs, nextProgramId: 99 } },
-});
-const NO_PREVIOUS = { ok: true, value: null };
 const failure = (status, code = null) => ({
   ok: false,
   failure: { kind: "refused", status, code, message: "Odmowa." },
@@ -260,679 +157,23 @@ const NO_CONNECTION = {
 
 /** The game of a new player with a second program, „Program 2”. */
 const twoPrograms = () => createProgram(newGame()).state;
-/** Ala's map run of the forest under program 1, going on; Skraj lasu, which opens Las, is solved. */
-const going = () =>
-  send(
-    createCharacter(withEdgeSolved(twoPrograms()), "Ala").state,
-    { mapId: "forest", characterId: 1, programId: 1 },
-    0,
-  ).state;
 
-// --- no control for an account without the privilege ----------------------------------------------
+// --- the page's flag ------------------------------------------------------------------------------
 
 // invariant: save-version
-// Catches the page asking the server, or drawing the button, for an account the privilege flag is
-// false or missing for (D-400): the client given has no `loadPreviousSavedGame`, so a question throws.
-test("an account without the flag, or with it false, never asks and has no button, however often the screen is shown", async () => {
+// Catches the page not giving the game the account's flag (the control then stands for every account,
+// or for none), and a page that asks the server for the previous save at all: the flag comes from the
+// account the server names, a missing flag counts as false, and nothing asks for the previous save
+// (D-400, D-402).
+test("the page gives the game the account's flag: the reset control stands only for a privileged account, and nothing asks for the previous save", async () => {
   // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed` and nothing of the previous save, so the page shows no control for the privilege and sends no request for the previous save or the reset where the flag is false"
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list; an account without the privilege, or with no previous save, has no such button"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  for (const allowed of [undefined, false]) {
-    await onPage(async () => {
-      const saves = [];
-      const client = {
-        saveGame: (submission) => {
-          saves.push(submission);
-          return Promise.resolve({ kind: "saved", revision: 2 });
-        },
-      };
-      const { view, address } = await viewOf(newGame(), client, { allowed });
-      assert.equal(pullButton(view), undefined);
-      assert.deepEqual(linesOf(view), []);
-      await inAct(() => address.follow(HEADQUARTERS));
-      await inAct(() => address.follow(PROGRAMS));
-      assert.equal(pullButton(view), undefined);
-      assert.deepEqual(linesOf(view), []);
-      assert.deepEqual(saves, []);
-      await inAct(() => view.dispose());
-    });
-  }
-});
-
-// --- the order of the states ----------------------------------------------------------------------
-
-// Catches the button standing while the question is open (the page has no answer that a previous
-// save exists), the question asked at building on another screen, one not asked at each entering
-// of the screen, and an answer of a document that does not show the button (D-401).
-test("the question is asked at each entering of Programy; while it is open the button is away, and a document shows it", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, address } = await viewOf(newGame(), held.client, {
-      hash: HEADQUARTERS,
-      allowed: true,
-    });
-    assert.equal(held.questions.length, 0, "no question away from Programy");
-    await inAct(() => address.follow(PROGRAMS));
-    assert.equal(held.questions.length, 1);
-    assert.equal(pullButton(view), undefined);
-    assert.deepEqual(linesOf(view), []);
-    await held.answer(previous([item(1, "Las", EXPLORE)]));
-    assert.ok(pullButton(view), "a document shows the button");
-    assert.equal(pullButton(view).disabled, false);
-    assert.equal(pullButton(view).className, "button");
-    assert.deepEqual(linesOf(view), []);
-    // The answer is used only to show the button; the next entering asks again.
-    await inAct(() => address.follow(HEADQUARTERS));
-    await inAct(() => address.follow(PROGRAMS));
-    assert.equal(held.questions.length, 1);
-    assert.equal(pullButton(view), undefined);
-    // Another program picked on the screen is no new entering.
-    await held.answer(previous([item(1, "Las", EXPLORE)]));
-    await inAct(() => address.follow("#/programy/1"));
-    assert.equal(held.questions.length, 0);
-    assert.ok(pullButton(view));
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches the page built at the address of Programy not asking (the first screen is not entered by
-// a change of address).
-test("a game built at the address of Programy asks at once", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    assert.equal(held.questions.length, 1);
-    await held.answer(previous([item(1, "Las", EXPLORE)]));
-    assert.ok(pullButton(view));
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches an answer of null drawn as the button, a sentence for a thing that is no failure, and a
-// failure left silent: null leaves the button away with no line; a failure one sentence (D-401).
-test("an answer of null leaves the button away, and a failure of the check leaves it away with one sentence; the next entering asks again", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list; an account without the privilege, or with no previous save, has no such button"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, address } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await held.answer(NO_PREVIOUS);
-    assert.equal(pullButton(view), undefined);
-    assert.deepEqual(linesOf(view), []);
-    await inAct(() => address.follow(HEADQUARTERS));
-    await inAct(() => address.follow(PROGRAMS));
-    await held.answer(NO_CONNECTION);
-    assert.equal(pullButton(view), undefined);
-    assert.deepEqual(linesOf(view), [["form-warning", CHECK_FAILED.text]]);
-    await inAct(() => address.follow(HEADQUARTERS));
-    await inAct(() => address.follow(PROGRAMS));
-    assert.deepEqual(
-      linesOf(view),
-      [],
-      "the old sentence leaves with the screen",
-    );
-    assert.equal(held.questions.length, 1, "the next entering asks again");
-    await held.answer(previous([item(1, "Las", EXPLORE)]));
-    assert.ok(pullButton(view));
-    await inAct(() => view.dispose());
-  });
-});
-
-// --- the pull -------------------------------------------------------------------------------------
-
-// Catches a pull that replaces the list, appends out of order, keeps a taken name or a number, takes
-// the document the check saw instead of fetching again (the server may hold another now), changes
-// anything but the list and its next number, and does not save at once (D-401, D-169, D-165, D-207).
-test("a pull fetches the previous save again and appends its programs in order with free names and the next numbers, and the game saves at once", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended"
-  // decision: D-207 "The game saves the game state on the server by itself right after each change of it the player makes — among them an edit of a program or of the copy, an act on the list of programs"
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
-  // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), and an account with the previous-save privilege (D-400) can append its programs one by one (D-401)"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
-    });
-    await held.answer(previous([item(1, "Las", EXPLORE)]));
-    const before = await heldState(view);
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, "Program 2"],
-    ]);
-
-    await press(pullButton(view));
-    // Waiting: disabled with its own text, and no second question while it waits.
-    assert.equal(pullButton(view), undefined);
-    assert.equal(waitingButton(view).disabled, true);
-    assert.equal(held.questions.length, 1, "the pull asks the server again");
-    await press(waitingButton(view));
-    assert.equal(held.questions.length, 1);
-
-    await held.answer(
-      previous([
-        item(7, "Program", EXPLORE),
-        item(8, "  Las nocą ", LAS),
-        item(9, "program 2", EXPLORE),
-      ]),
-    );
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, "Program 2"],
-      [3, "Program (2)"],
-      [4, "Las nocą"],
-      [5, "program 2 (2)"],
-    ]);
-    const after = await heldState(view);
-    assert.equal(after.nextProgramId, 6);
-    assert.deepEqual(after.programs[3].program, LAS);
-    const others = (game) => {
-      const copy = structuredClone(game);
-      delete copy.programs;
-      delete copy.nextProgramId;
-      return copy;
-    };
-    assert.deepEqual(others(after), others(before));
-    const [className, text] = lineOf(view);
-    assert.equal(className, "form-note");
-    assert.match(text, /\b3\b/, "the count of the appended programs");
-    // Back at rest, pressable again, with the focus owed to it by the list.
-    assert.equal(waitingButton(view), undefined);
-    assert.equal(pullButton(view).disabled, false);
-    // One save, at once, holding the new list.
-    assert.equal(held.saves.length, 1);
-    assert.deepEqual(
-      held.saves[0].game.programs.map((saved) => saved.name),
-      ["Program", "Program 2", "Program (2)", "Las nocą", "program 2 (2)"],
-    );
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a button that goes away after a pull: a second press appends copies again (D-401).
-test("after a pull the button stays, and a second press appends the programs again as copies", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207)"
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    for (let round = 0; round < 2; round += 1) {
-      await press(pullButton(view));
-      await held.answer(previous([item(1, "Las", LAS)]));
-    }
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, "Las"],
-      [3, "Las (2)"],
-    ]);
-    assert.ok(pullButton(view));
-    assert.equal(held.saves.length, 2);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a pull that stops at the first program the check refuses, a skipped program missing from
-// the sentence or named in a sentence of its own, and a count that counts the skipped ones.
-test("skipped programs stand in one sentence by their names, and the others are appended", async () => {
-  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one, the list of programs of its game and the items of that list, takes an item only when its keys are exactly `id`, `name`, `program` and the content revision (D-442) in a document of version 9 or above, or exactly `id`, `name` and `program` in one of an earlier version, and its name is not empty after trimming, accepts the program of an item only through the check the program editor uses, skips every other item and goes on"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped"
-  // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew; the server keeps the document that a save of a higher version replaces as the previous save (D-399), and an account with the previous-save privilege (D-400) can append its programs one by one (D-401)"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(
-      previous([
-        item(1, "Stary", OLD_EXPLORE),
-        item(2, "Las", LAS),
-        { id: 3, name: "Obcy", program: EXPLORE, extra: true },
-        item(4, "   ", EXPLORE),
-        item(5, "Noc", EXPLORE),
-      ]),
-    );
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, "Las"],
-      [3, "Noc"],
-    ]);
-    const [className, text] = lineOf(view);
-    assert.equal(className, "form-note");
-    assert.match(
-      text,
-      /\b2\b/,
-      "the count of the appended, no skipped one in it",
-    );
-    for (const name of ["Stary", "Obcy"])
-      assert.ok(text.includes(name), `${name} is named`);
-    assert.match(text, /\b4\b/, "the program with no name by its place");
-    for (const name of ["Las", "Noc"])
-      assert.ok(!text.includes(name), `${name} was appended, not skipped`);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches only-skipped documents counted as a pull of zero programs or given the sentence of no
-// readable program, and nothing saved or appended where nothing was accepted.
-test("a document with every program skipped gives the skipped sentence alone and changes nothing", async () => {
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Stary", OLD_EXPLORE)]));
-    await press(pullButton(view));
-    await held.answer(previous([item(1, "Stary", OLD_EXPLORE)]));
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    const [className, text] = lineOf(view);
-    assert.equal(className, "form-note");
-    assert.ok(text.includes("Stary"), "the skipped program is named");
-    assert.doesNotMatch(text, /\d/, "no count of appended programs");
-    assert.deepEqual(held.saves, []);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches an unreadable document (a version above the game's, a game with no list) or a list with no
-// program giving anything but the sentence that the save holds no program the game can read, and the
-// button going away for it.
-test("an unreadable document, and one with no program, give the sentence of no readable program; nothing is appended or saved", async () => {
-  // decision: D-401 "The programs are read by a reader of their own, `src/browser/sim/previous-programs.ts`, apart from the load of D-206 and D-213, which reads from the document only its version, from 1 up to the game's current one"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped, or that the previous save holds no program this version of the game can read"
-  const sentence = pullResultLine({ ok: false }).text;
-  for (const document of [
-    previous([item(1, "Las", LAS)], SAVED_GAME_VERSION + 1),
-    { ok: true, value: { version: SAVED_GAME_VERSION - 1, game: {} } },
-    previous([]),
-  ]) {
-    await onPage(async () => {
-      const held = heldClient();
-      const { view } = await viewOf(newGame(), held.client, { allowed: true });
-      await held.answer(previous([item(1, "Las", LAS)]));
-      await press(pullButton(view));
-      await held.answer(document);
-      assert.deepEqual(await listed(view), [[1, "Program"]]);
-      assert.deepEqual(linesOf(view), [["form-note", sentence]]);
-      assert.ok(pullButton(view), "the button stays for another try");
-      assert.deepEqual(held.saves, []);
-      await inAct(() => view.dispose());
-    });
-  }
-});
-
-// Catches an answer of null at the pull drawn as a failure or leaving the button: the previous save
-// is gone, so one sentence and no control (D-401).
-test("a pull that finds no previous save says so and the button goes away", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list; an account without the privilege, or with no previous save, has no such button"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped, or that the previous save holds no program this version of the game can read, that there is no previous save"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(NO_PREVIOUS);
-    assert.deepEqual(linesOf(view), [["form-note", NO_PREVIOUS_SAVE.text]]);
-    assert.equal(pullButton(view), undefined);
-    assert.equal(waitingButton(view), undefined);
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a failed fetch that drops the button, appends something or is drawn as a result, and a
-// retry that does not work: the control stays for a retry (D-401).
-test("a failed fetch is one warning, the button stays, and a retry appends", async () => {
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped, or that the previous save holds no program this version of the game can read, that there is no previous save, or that it could not be fetched"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(failure(500));
-    assert.deepEqual(linesOf(view), [["form-warning", FETCH_FAILED.text]]);
-    assert.equal(pullButton(view).disabled, false);
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    await press(pullButton(view));
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, "Las"],
-    ]);
-    const [className, text] = lineOf(view);
-    assert.equal(className, "form-note");
-    assert.match(text, /\b1\b/, "the count of the appended programs");
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a 401 of the pull shown as a sentence or ignored: it goes to the page as a save's 401
-// does (D-211), once, and appends nothing.
-test("a 401 at the pull goes to the page as a save's 401, and nothing is appended", async () => {
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, signedOut } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(failure(401, "unauthenticated"));
-    assert.deepEqual(signedOut, ["signed-out"]);
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    assert.deepEqual(held.saves, []);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a 403 of the pull told as a failed fetch, the button kept for an account the server says
-// has no privilege, or an append (D-400).
-test("a 403 previous-save-forbidden says the account has no such privilege now, and the button goes away", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, signedOut } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(failure(403, "previous-save-forbidden"));
-    assert.deepEqual(linesOf(view), [["form-warning", NOT_ALLOWED.text]]);
-    assert.equal(pullButton(view), undefined);
-    assert.equal(waitingButton(view), undefined);
-    assert.deepEqual(signedOut, []);
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a name of the document written into the page as markup (D-401: shown only as text).
-test("names from the document are shown as text, in the sentence and in the list", async () => {
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(
-      previous([
-        item(1, '<img src="x" onerror="1">', LAS),
-        { id: 2, name: "<b>Obcy</b>", program: EXPLORE, extra: 1 },
-      ]),
-    );
-    // The page holds images and bold text of its own; what the names must not make is more of them.
-    const programsScreen = all(view.element).find((e) =>
-      e.classList.contains("programs-screen"),
-    );
-    assert.equal(
-      programsScreen.querySelectorAll("img, b, [onerror]").length,
-      0,
-    );
-    const [className, text] = lineOf(view);
-    assert.equal(className, "form-note");
-    assert.match(text, /\b1\b/, "the count of the appended programs");
-    assert.ok(text.includes("<b>Obcy</b>"), "the skipped name, as text");
-    assert.deepEqual(await listed(view), [
-      [1, "Program"],
-      [2, '<img src="x" onerror="1">'],
-    ]);
-    await inAct(() => view.dispose());
-  });
-});
-
-// Catches a pull that is not an act through the one place: an act is saved at once (D-207) and a save
-// over the limit shows the sentence of D-208 as any save does.
-test("a state over the limit after a pull gets the sentence of D-208 in the line of saving", async () => {
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207)"
-  // decision: D-208 "When the server refuses a save as larger than its limit of D-104, the game does not retry that save but tries again at its next moment of saving, and the same line reads „Nie udało się zapisać postępu: stan gry jest za duży. Zatrzymaj pętle albo usuń niepotrzebne programy.”"
-  await onPage(async () => {
-    const held = heldClient({ saveAnswer: { kind: "too-large" } });
-    const { view } = await viewOf(newGame(), held.client, { allowed: true });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.equal(held.saves.length, 1);
-    assert.equal(
-      view.saveLine.textContent,
-      "Nie udało się zapisać postępu: stan gry jest za duży. Zatrzymaj pętle albo usuń niepotrzebne programy.",
-    );
-    await inAct(() => view.dispose());
-  });
-});
-
-// --- late answers ---------------------------------------------------------------------------------
-
-// Catches an answer of the check that arrives after the player left the screen still showing the
-// button on the next entering, or an answer of a game disposed meanwhile doing anything.
-test("an answer of the check that comes after the player left the screen is ignored, and so is one that comes after the game was disposed", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list; an account without the privilege, or with no previous save, has no such button"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, address } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await inAct(() => address.follow(HEADQUARTERS));
-    await inAct(() => address.follow(PROGRAMS));
-    assert.equal(held.questions.length, 2);
-    // The first answer comes late, while the second question is open.
-    held.questions.shift()(previous([item(1, "Las", LAS)]));
-    await settle();
-    assert.equal(pullButton(view), undefined, "a late answer shows nothing");
-    await held.answer(NO_PREVIOUS);
-    assert.equal(pullButton(view), undefined);
-
-    await inAct(() => address.follow(HEADQUARTERS));
-    await inAct(() => address.follow(PROGRAMS));
-    await inAct(() => view.dispose());
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.equal(pullButton(view), undefined);
-    assert.deepEqual(held.saves, []);
-  });
-});
-
-// Catches the answer of a pull that comes after the player left the screen appending the programs.
-test("the answer of a pull that comes after the player left the screen appends nothing and saves nothing", async () => {
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, address } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    await press(pullButton(view));
-    await inAct(() => address.follow(HEADQUARTERS));
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.deepEqual(await listed(view), [[1, "Program"]]);
-    assert.deepEqual(held.saves, []);
-    // Coming back asks anew, and the button is not left waiting by the pull that was dropped.
-    await inAct(() => address.follow(PROGRAMS));
-    assert.equal(waitingButton(view), undefined);
-    assert.equal(pullButton(view), undefined);
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.ok(pullButton(view));
-    assert.equal(pullButton(view).disabled, false);
-    await inAct(() => view.dispose());
-  });
-});
-
-// --- a map run ------------------------------------------------------------------------------------
-
-// Catches the button tied to there being no map run: it stands and works while a manual map run
-// goes on and while one has ended and waits, and the map run itself is left as it was (D-401).
-test("the pull works while a manual map run goes on and while one has ended", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”"
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207)"
-  const ended = () => {
-    const state = going();
-    return {
-      ...state,
-      paused: false,
-      run: { ...state.run, minute: 480, completion: { minute: 480 } },
-    };
-  };
-  for (const state of [going(), { ...going(), paused: true }, ended()]) {
-    await onPage(async () => {
-      const held = heldClient();
-      const { view } = await viewOf(state, held.client, { allowed: true });
-      await held.answer(previous([item(1, "Las", LAS)]));
-      assert.ok(pullButton(view), "the button stands beside the map run");
-      const before = await heldState(view);
-      await press(pullButton(view));
-      await held.answer(previous([item(1, "Las", LAS)]));
-      const after = await heldState(view);
-      assert.deepEqual(
-        after.programs.map((saved) => saved.name),
-        ["Program", "Program 2", "Las"],
-      );
-      assert.deepEqual(after.run, before.run);
-      assert.equal(held.saves.length, 1);
-      await inAct(() => view.dispose());
-    });
-  }
-});
-
-// --- the page -------------------------------------------------------------------------------------
-
-// invariant: save-version
-// Catches the page not giving the game the account's flag (the game then never asks, or asks for
-// every account): the flag comes from the account the server names, a missing flag counts as false.
-test("the page gives the game the account's flag: only a privileged account's game asks for the previous save", async () => {
-  // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed` and nothing of the previous save, so the page shows no control for the privilege and sends no request for the previous save or the reset where the flag is false"
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”, which fetches the previous save again and appends its programs to the end of the player's list; an account without the privilege, or with no previous save, has no such button"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  const { startApp } = await import("../../dist/browser/view/app.js");
   for (const allowed of [true, false, undefined]) {
     await onPage(async () => {
-      const calls = [];
-      const hold =
-        (name) =>
-        (...args) =>
-          new Promise((resolve) => calls.push({ name, args, resolve }));
-      const client = {
-        currentAccount: hold("currentAccount"),
-        loadSavedGame: hold("loadSavedGame"),
-        loadPreviousSavedGame: hold("loadPreviousSavedGame"),
-        saveGame: () => new Promise(() => undefined),
-        reportBrowserFailure: () => Promise.resolve({ ok: true, value: null }),
-      };
-      const answer = async (name, result) => {
-        const index = calls.findIndex((entry) => entry.name === name);
-        assert.notEqual(index, -1, `no ${name} call is waiting`);
-        const [entry] = calls.splice(index, 1);
-        entry.resolve(result);
-        await settle();
-      };
-      await inAct(() =>
-        startApp(pageDocument().body, client, fakeAddress(PROGRAMS)),
-      );
-      await settle();
-      await answer("currentAccount", {
-        ok: true,
-        value: {
-          id: "a1",
-          email: "ala@example.test",
-          emailConfirmed: true,
-          ...(allowed === undefined ? {} : { previousSaveAllowed: allowed }),
-        },
-      });
-      await answer("loadSavedGame", { ok: true, value: null });
-      const asked = calls.filter(
-        (entry) => entry.name === "loadPreviousSavedGame",
-      );
-      assert.equal(asked.length, allowed === true ? 1 : 0);
-      const buttons = () =>
-        all(pageDocument().body).filter(
-          (element) =>
-            element.localName === "button" && element.textContent === PULL_TEXT,
-        );
-      assert.equal(buttons().length, 0, "no button before the answer");
-      if (allowed === true) {
-        await answer("loadPreviousSavedGame", previous([item(1, "Las", LAS)]));
-        assert.equal(buttons().length, 1);
-      }
+      const page = await startedPage({ allowed });
+      assert.equal(Boolean(pageButton(RESET_TEXT)), allowed === true);
+      assert.deepEqual(page.log, ["currentAccount", "loadSavedGame"]);
     });
   }
-});
-
-// --- the screens ----------------------------------------------------------------------------------
-
-// Catches the button, drawn once, shown on a screen other than Programy: it stands in the screen
-// Programy alone, which the other screens hide.
-test("the button stands in the screen Programy alone", async () => {
-  // decision: D-401 "An account with the previous-save privilege has on the screen Programy, at any time that screen is shown while its previous save exists, the button „Wciągnij programy z poprzedniego zapisu”"
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await onPage(async () => {
-    const held = heldClient();
-    const { view, address } = await viewOf(newGame(), held.client, {
-      allowed: true,
-    });
-    await held.answer(previous([item(1, "Las", LAS)]));
-    assert.equal(shown(pullButton(view)), true);
-    await inAct(() => address.follow(HEADQUARTERS));
-    assert.equal(
-      pullButton(view) === undefined || !shown(pullButton(view)),
-      true,
-    );
-    await inAct(() => view.dispose());
-  });
-});
-
-// --- the sentences --------------------------------------------------------------------------------
-
-// Catches a Polish plural said wrong: 1 program, 2 to 4 programy, the rest programów, the teens
-// 12 to 14 among the rest.
-test("the word for a count of programs follows Polish plural", () => {
-  const words = [1, 2, 3, 4, 5, 11, 12, 14, 21, 22, 25, 112].map((count) =>
-    programsWord(count),
-  );
-  assert.deepEqual(words, [
-    "program",
-    "programy",
-    "programy",
-    "programy",
-    "programów",
-    "programów",
-    "programów",
-    "programów",
-    "programów",
-    "programy",
-    "programów",
-    "programów",
-  ]);
-});
-
-// Catches a result line whose role or parts are wrong where no view case reaches them.
-test("the result line of the reader's answer names the appended count and the skipped programs", () => {
-  // decision: D-401 "Each program appended takes the next program number (D-165) and its trimmed name, or, where that name is taken, the name, a space and „(n)” as D-169 gives, nothing else of the game state changes and the game saves at once (D-207); one sentence beside the button then tells how many programs were appended and names every program skipped, or that the previous save holds no program this version of the game can read"
-  const read = (name) => ({ kind: "read", name, program: {} });
-  const skipped = (name) => ({ kind: "skipped", name });
-  assert.deepEqual(pullResultLine({ ok: false }), {
-    role: "text",
-    text: "Poprzedni zapis nie zawiera programów, które ta wersja gry potrafi wczytać.",
-  });
-  assert.deepEqual(pullResultLine({ ok: true, items: [] }), {
-    role: "text",
-    text: "Poprzedni zapis nie zawiera programów, które ta wersja gry potrafi wczytać.",
-  });
-  assert.deepEqual(
-    pullResultLine({ ok: true, items: [read("A"), read("B"), read("C")] }),
-    { role: "text", text: "Wciągnięto 3 programy." },
-  );
-  assert.deepEqual(
-    pullResultLine({
-      ok: true,
-      items: [read("A"), skipped("B"), { kind: "skipped", place: 3 }],
-    }),
-    {
-      role: "text",
-      text: "Wciągnięto 1 program. Pominięto programy, których ta wersja gry nie przyjmuje: „B”, bez nazwy (pozycja 3).",
-    },
-  );
 });
 
 // --- the reset of the game (D-402) ----------------------------------------------------------------
@@ -975,7 +216,6 @@ test("the reset control stands only for a privileged account whose page gives th
       allowed: true,
       onReset: () => {},
     });
-    await held.answer(NO_PREVIOUS);
     assert.ok(
       resetButton(view),
       "the control stands for the privileged account",
@@ -995,7 +235,6 @@ test("the click that opens the confirmation sends nothing and changes nothing", 
       allowed: true,
       onReset: () => resets.push("reset"),
     });
-    await held.answer(NO_PREVIOUS);
     const before = await heldState(view);
     await press(resetButton(view));
     assert.ok(confirmation(view), "the confirmation stands");
@@ -1017,7 +256,6 @@ test("the confirmation names the replacement of an earlier previous save, and wi
       allowed: true,
       onReset: () => resets.push("reset"),
     });
-    await held.answer(NO_PREVIOUS);
     const before = await heldState(view);
     await press(resetButton(view));
     const sentence = confirmation(view).querySelector(".program-reset-text");
@@ -1046,7 +284,6 @@ test("a confirmed reset calls the page once, waits for its answer, and a failure
       allowed: true,
       onReset: () => resets.push("reset"),
     });
-    await held.answer(NO_PREVIOUS);
     await press(resetButton(view));
     await press(buttonOf(view, RESET_CONFIRM_TEXT));
     assert.deepEqual(resets, ["reset"]);
@@ -1076,7 +313,6 @@ test("leaving Programy closes the confirmation, and the game asks the server for
       allowed: true,
       onReset: () => resets.push("reset"),
     });
-    await held.answer(NO_PREVIOUS);
     await press(resetButton(view));
     assert.ok(confirmation(view), "the confirmation stands");
     await inAct(() => address.follow(HEADQUARTERS));
@@ -1124,7 +360,6 @@ async function startedPage(options = {}) {
   const client = {
     currentAccount: hold("currentAccount"),
     loadSavedGame: hold("loadSavedGame"),
-    loadPreviousSavedGame: hold("loadPreviousSavedGame"),
     resetSavedGame: hold("resetSavedGame"),
     saveGame: hold("saveGame"),
     logout: hold("logout"),
@@ -1158,7 +393,6 @@ async function startedPage(options = {}) {
     ok: true,
     value: { ...savedGame(withSaveTime(state, CLOCK_MS)), revision },
   });
-  if (allowed === true) await page.answer("loadPreviousSavedGame", NO_PREVIOUS);
   return page;
 }
 
@@ -1204,11 +438,7 @@ test("the page gives the reset control to a privileged account alone, and sends 
     assert.ok(pageButton(RESET_TEXT), "the control stands");
     await press(pageButton(RESET_TEXT));
     await press(pageButton(WITHDRAW_TEXT));
-    assert.deepEqual(page.log, [
-      "currentAccount",
-      "loadSavedGame",
-      "loadPreviousSavedGame",
-    ]);
+    assert.deepEqual(page.log, ["currentAccount", "loadSavedGame"]);
   });
 });
 
@@ -1222,7 +452,6 @@ test("a confirmed reset is the next call after the confirmation, with no save be
     assert.deepEqual(page.log, [
       "currentAccount",
       "loadSavedGame",
-      "loadPreviousSavedGame",
       "resetSavedGame",
     ]);
     assert.equal(pageButton(RESET_TEXT).disabled, true, "the control waits");
@@ -1264,21 +493,6 @@ test("on 204 the page builds a new game on revision 0 with the sentence above it
     assert.equal(saves.length, 1);
     assert.equal(saves[0].args[0].basedOn, 0);
     assert.equal(saves[0].args[0].game.programs.length, 2);
-  });
-});
-
-// Catches a new game with no question about the previous save, so that its programs cannot be pulled
-// (task point 5): the new game's Programy asks again and the pull appends the reset game's programs.
-test("after the reset the new game's Programy asks for the previous save, and its programs can be pulled", async () => {
-  await onPage(async () => {
-    const page = await startedPage();
-    await confirmReset();
-    await page.answer("resetSavedGame", RESET_OK);
-    assert.equal(page.named("loadPreviousSavedGame").length, 1);
-    await page.answer("loadPreviousSavedGame", previous([item(1, "Las", LAS)]));
-    await press(pageButton(PULL_TEXT));
-    await page.answer("loadPreviousSavedGame", previous([item(1, "Las", LAS)]));
-    assert.deepEqual(programNames(), ["Program", "Las"]);
   });
 });
 

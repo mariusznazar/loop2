@@ -42,14 +42,12 @@ export type GameEntry = "sign-in" | "link" | "address";
 
 export type GameViewOptions = {
   /**
-   * The account client the game's saver saves through, and the pull of the previous save fetches
-   * through. The screen of the list of accounts (D-411) takes its five requests from the same
-   * client and is built only for an account with the owner role.
+   * The account client the game's saver saves through. The screen of the list of accounts (D-411)
+   * takes its five requests from the same client and is built only for an account with the owner role.
    */
   readonly client: Pick<
     AccountClient,
     | "saveGame"
-    | "loadPreviousSavedGame"
     | "listAccounts"
     | "blockAccount"
     | "unblockAccount"
@@ -242,10 +240,8 @@ export function createGameView(options: GameViewOptions): GameView {
     store,
     acts,
     folding,
-    client: options.client,
     previousSaveAllowed: options.previousSaveAllowed === true,
     onReset: options.onReset,
-    onSignedOut: () => options.onSignedOut(),
   });
 
   /** The first screen, by how the page came to build the game (D-96, D-212, D-225, D-281). */

@@ -5,7 +5,6 @@
  * Built once and hidden while another screen shows. The entry holds the memory of the screen's reset
  * of the game (`programs-reset.ts`). Nothing here runs when the module is imported.
  */
-import type { AccountClient } from "../account-api.js";
 import {
   copyProgram,
   createProgram,
@@ -32,14 +31,10 @@ export type ProgramsEntryOptions = {
   readonly acts: ProgramPanelControls;
   /** The memory of the folding of rule groups, shared with Przejście (D-295). */
   readonly folding: Folding;
-  /** The client the pull of the previous save fetches through. */
-  readonly client: Pick<AccountClient, "loadPreviousSavedGame">;
-  /** Whether the account holds the previous-save privilege (D-400); where it does not, nothing is asked. */
+  /** Whether the account holds the previous-save privilege (D-400); where it does not, the reset control is left out. */
   readonly previousSaveAllowed: boolean;
   /** The page's act of a confirmed „Zacznij od zera” (D-402); left out, the game shows no reset control. */
   readonly onReset?: () => void;
-  /** No session: the page keeps the game state for a sign-in to the same account (D-211). */
-  readonly onSignedOut: () => void;
 };
 
 export type ProgramsEntry = ScreenEntry & {
