@@ -291,6 +291,40 @@ test("a gear item in a slot it does not fit goes to the pile; a piece kept in it
   assert.deepEqual(read.lost, []);
 });
 
+test("gear in a slot the data no longer has goes to the pile under the item's name, its piece with it", () => {
+  const read = carriedTeam(
+    team([
+      character({
+        gear: { ...emptyGear(), oldPocket: "bandage", oldHand: "club" },
+        gearPieces: { ...emptyGear(), oldHand: club() },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  const [kept] = read.team.characters;
+  assert.equal(Object.hasOwn(kept.gear, "oldPocket"), false);
+  assert.equal(Object.hasOwn(kept.gear, "oldHand"), false);
+  assert.deepEqual(read.pile.counts, { bandage: 1 });
+  assert.deepEqual(read.pile.pieces, [club()]);
+  assert.deepEqual(read.lost, []);
+});
+
+test("a lost character's gear in a slot the data no longer has goes to the pile too", () => {
+  const read = carriedTeam(
+    team([
+      character({
+        archetypeId: "removedArchetype",
+        gear: { ...emptyGear(), oldPocket: "bandage" },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.pile.counts, { bandage: 1 });
+  assert.deepEqual(read.lost, [{ name: "Ola" }]);
+});
+
 test("a piece with unreadable numbers in the chest is lost and named, and the kind's count follows the readable pieces", () => {
   const read = carriedTeam(
     team([], {

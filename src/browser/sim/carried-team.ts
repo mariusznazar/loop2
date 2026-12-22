@@ -145,7 +145,7 @@ type SlotRead = {
  * with no piece of its own is lost with its item.
  */
 function carriedSlot(
-  slot: GearSlot,
+  slot: string,
   rawItem: unknown,
   rawPiece: unknown,
   source?: FormerSource,
@@ -169,16 +169,14 @@ function carriedSlot(
   }
   const item = held("items", rawItem, source);
   if (item === undefined || "gone" in item) {
-    read.lost.push(
-      item === undefined ? GEAR_PLACES[GEAR_SLOTS[slot]].name : item.gone,
-    );
+    read.lost.push(item === undefined ? placeName(slot) : item.gone);
     if (spare) read.pile.pieces.push(spare);
     if (partLost) read.lost.push(partLost);
     return read;
   }
   const id = item.id as ItemId;
   const kept = keptPieceByPiece(id);
-  const fits = fitsSlot(id, slot);
+  const fits = fitsGear(id, slot);
   if (fits && (!kept || spare?.kind === id)) {
     read.item = id;
     if (kept) read.piece = spare ?? null;
@@ -194,6 +192,33 @@ function carriedSlot(
   return read;
 }
 
+/** The name of a slot's place; a slot the data no longer has has no place, so the unreadable word stands. */
+function placeName(slot: string): string {
+  return Object.hasOwn(GEAR_SLOTS, slot)
+    ? GEAR_PLACES[GEAR_SLOTS[slot as GearSlot]].name
+    : UNREADABLE;
+}
+
+/** Whether an item fits a slot; a slot the data no longer has takes no item, so its gear goes to the pile. */
+function fitsGear(item: ItemId, slot: string): boolean {
+  return Object.hasOwn(GEAR_SLOTS, slot) && fitsSlot(item, slot as GearSlot);
+}
+
+/**
+ * The slots a document's gear is read by: today's slots, and every other own key of its `gear` and
+ * `gearPieces`, a slot the data no longer has, whose gear goes to the pile (D-206, D-456).
+ */
+function slotKeys(raw: unknown): string[] {
+  const keys = new Set<string>(gearSlots());
+  for (const field of ["gear", "gearPieces"]) {
+    const object = ownField(raw, field);
+    if (!isPlainObject(object)) continue;
+    for (const key of Reflect.ownKeys(object))
+      if (typeof key === "string") keys.add(key);
+  }
+  return [...keys];
+}
+
 type Gears = { gear: Gear; gearPieces: GearPieces; pile: Pile; lost: string[] };
 
 /** A character's gear slot by slot, each slot's item and piece read as the slot takes them. */
@@ -202,15 +227,17 @@ function carriedGear(raw: unknown, source?: FormerSource): Gears {
   const gearPieces = {} as GearPieces;
   const pile = emptyPile();
   const lost: string[] = [];
-  for (const slot of gearSlots()) {
+  for (const slot of slotKeys(raw)) {
     const read = carriedSlot(
       slot,
       ownField(ownField(raw, "gear"), slot),
       ownField(ownField(raw, "gearPieces"), slot),
       source,
     );
-    gear[slot] = read.item;
-    gearPieces[slot] = read.piece;
+    if (Object.hasOwn(GEAR_SLOTS, slot)) {
+      gear[slot as GearSlot] = read.item;
+      gearPieces[slot as GearSlot] = read.piece;
+    }
     mergePile(pile, read.pile);
     lost.push(...read.lost);
   }
@@ -220,7 +247,7 @@ function carriedGear(raw: unknown, source?: FormerSource): Gears {
 /** The gear of a character that is lost: everything readable in it goes to the pile. */
 function gearOfLost(raw: unknown, source?: FormerSource): Pile {
   const pile = emptyPile();
-  for (const slot of gearSlots()) {
+  for (const slot of slotKeys(raw)) {
     const read = carriedSlot(
       slot,
       ownField(ownField(raw, "gear"), slot),
