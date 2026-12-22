@@ -43,6 +43,7 @@ The part computes the game: the game state, the map run, the character's program
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/carried-numbers.ts
   src/browser/sim/carried-programs.ts
+  src/browser/sim/carried-team.ts
   src/browser/sim/document-checks.ts
   src/browser/sim/program-check.ts
 

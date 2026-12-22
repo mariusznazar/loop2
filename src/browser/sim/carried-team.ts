@@ -1,0 +1,553 @@
+// The reader of the team of an old saved document (D-206, D-545, D-549): the characters with their
+// numbers, names, archetypes, generation, skills, gear, wear and completed maps, the chest with its
+// pieces, and the spent resurrections. A bad value takes only its own thing and is named where the
+// player would miss it; what no longer fits its slot goes to a pile. It throws for no document value.
+import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
+import type { Goods } from "./closed-outings.js";
+import { fitsSlot, gearSlots, newTraits } from "./character.js";
+import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
+import { BALANCE } from "./data/balance.js";
+import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "./data/gear.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import {
+  BRANCHES,
+  SKILLS,
+  type BranchId,
+  type SkillId,
+} from "./data/skills.js";
+import {
+  isPlainObject,
+  listWithoutHoles,
+  ownField,
+} from "./document-checks.js";
+import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
+import { keptPieceByPiece } from "./pieces.js";
+import type { Piece } from "./pieces.js";
+import {
+  count,
+  givenName,
+  identity,
+  integer,
+  orNothing,
+  piece,
+} from "./saved-game.js";
+import { countedWeaponItems } from "./wear.js";
+import type {
+  Character,
+  CharacterId,
+  CharacterSkills,
+  Chest,
+  Gear,
+  GearPieces,
+  Team,
+  Wear,
+} from "./types.js";
+
+/** A thing the team lost, named as the player reads it and with the character it belonged to. */
+export type LostThing = { name: string; of?: string };
+
+/** A part of the document that could not be read at all and stands as in a new game. */
+export type UnreadPart = "team" | "chest" | "resurrection";
+
+/** What the reader gives of the team of a document. */
+export type CarriedTeam = {
+  team: Team;
+  /** Gear taken off, and the gear of a lost character; the closing of outings puts it in the chest first. */
+  pile: Goods;
+  lost: LostThing[];
+  unread: UnreadPart[];
+  /** The numbers the document gave that a character of the team keeps; every other character's is new. */
+  documentNumbers: ReadonlySet<CharacterId>;
+  nextCharacterId: CharacterId;
+};
+
+/** A value that is read, or the name of what it stands for when it is lost. */
+type Read<T> = { value: T } | { lost: string };
+
+/** The identifier a document holds, under today's identifiers, or the name of a gone one (D-549). */
+type Held = { id: string } | { gone: string };
+
+/** The name the player reads for a thing of each catalogue the reader names. */
+const NAMES = {
+  items: (id: string) => ITEMS[id as ItemId].name,
+  skills: (id: string) => SKILLS[id as SkillId].name,
+  branches: (id: string) => BRANCHES[id as BranchId].name,
+  maps: (id: string) => MAPS[id as MapId].name,
+} as const;
+
+type NamedCatalogue = keyof typeof NAMES;
+
+/** The name for a thing whose value the reader cannot read at all. */
+const UNREADABLE = "nieczytelny przedmiot";
+
+/** The real milliseconds of the clock's renewal, read from the data as the resurrection does. */
+const RENEWAL_MS = BALANCE.resurrectionRenewalRealMinutes * 60 * 1000;
+
+/** Gear and pieces collected for the pile, counts by item and the pieces of the kinds kept piece by piece. */
+type Pile = { counts: Partial<Record<ItemId, number>>; pieces: Piece[] };
+
+function emptyPile(): Pile {
+  return { counts: {}, pieces: [] };
+}
+
+function mergePile(into: Pile, from: Pile): void {
+  for (const [item, n] of Object.entries(from.counts))
+    into.counts[item as ItemId] = addedUpTo(
+      into.counts[item as ItemId] ?? 0,
+      n ?? 0,
+    );
+  into.pieces.push(...from.pieces);
+}
+
+/** Puts one item of a slot on the pile: a count of a kind counted, or the piece of a kind kept piece by piece. */
+function pileItem(pile: Pile, item: ItemId, spare: Piece | undefined): void {
+  if (!keptPieceByPiece(item)) {
+    pile.counts[item] = addedUpTo(pile.counts[item] ?? 0, 1);
+    return;
+  }
+  if (spare !== undefined && spare.kind === item) pile.pieces.push(spare);
+}
+
+/** The identifier a document holds for `catalogue`, under today's identifiers; undefined where it is no text. */
+function held(
+  catalogue: NamedCatalogue | "archetypes" | "skills",
+  raw: unknown,
+  source?: FormerSource,
+): Held | undefined {
+  if (typeof raw !== "string") return undefined;
+  const answer = formerIdentifier(catalogue, raw, source);
+  return answer.kind === "today" ? { id: answer.id } : { gone: answer.name };
+}
+
+/** A piece with its kind under today's identifier; its wear counts as a new piece's where unreadable (D-469). */
+function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
+  const kind = held("items", ownField(raw, "kind"), source);
+  if (kind === undefined) return { lost: UNREADABLE };
+  if ("gone" in kind) return { lost: kind.gone };
+  const numbers = ownField(raw, "numbers");
+  const whole = (wear: unknown) =>
+    orNothing(() => piece({ kind: kind.id, numbers, wear }));
+  const kept = whole(ownField(raw, "wear")) ?? whole(0);
+  return kept ? { value: kept } : { lost: NAMES.items(kind.id) };
+}
+
+type SlotRead = {
+  item: ItemId | null;
+  piece: Piece | null;
+  pile: Pile;
+  lost: string[];
+};
+
+/**
+ * The item of a slot and the piece it holds, as the slot's place takes them. An item that does not fit
+ * its slot goes to the pile, and so does a piece with no slot of its own; a piece kind the slot takes
+ * with no piece of its own is lost with its item.
+ */
+function carriedSlot(
+  slot: GearSlot,
+  rawItem: unknown,
+  rawPiece: unknown,
+  source?: FormerSource,
+): SlotRead {
+  const read: SlotRead = {
+    item: null,
+    piece: null,
+    pile: emptyPile(),
+    lost: [],
+  };
+  const part =
+    rawPiece === null || rawPiece === undefined
+      ? undefined
+      : carriedPiece(rawPiece, source);
+  const spare = part && "value" in part ? part.value : undefined;
+  const partLost = part && "lost" in part ? part.lost : undefined;
+  if (rawItem === null || rawItem === undefined) {
+    if (spare) read.pile.pieces.push(spare);
+    if (partLost) read.lost.push(partLost);
+    return read;
+  }
+  const item = held("items", rawItem, source);
+  if (item === undefined || "gone" in item) {
+    read.lost.push(
+      item === undefined ? GEAR_PLACES[GEAR_SLOTS[slot]].name : item.gone,
+    );
+    if (spare) read.pile.pieces.push(spare);
+    if (partLost) read.lost.push(partLost);
+    return read;
+  }
+  const id = item.id as ItemId;
+  const kept = keptPieceByPiece(id);
+  const fits = fitsSlot(id, slot);
+  if (fits && (!kept || spare?.kind === id)) {
+    read.item = id;
+    if (kept) read.piece = spare ?? null;
+    else if (spare) read.pile.pieces.push(spare);
+    if (partLost) read.lost.push(partLost);
+    return read;
+  }
+  const piled = !fits && (!kept || spare?.kind === id);
+  if (piled) pileItem(read.pile, id, spare);
+  else read.lost.push(NAMES.items(id));
+  if (spare && !(piled && kept)) read.pile.pieces.push(spare);
+  if (partLost && !(!piled && kept)) read.lost.push(partLost);
+  return read;
+}
+
+type Gears = { gear: Gear; gearPieces: GearPieces; pile: Pile; lost: string[] };
+
+/** A character's gear slot by slot, each slot's item and piece read as the slot takes them. */
+function carriedGear(raw: unknown, source?: FormerSource): Gears {
+  const gear = {} as Gear;
+  const gearPieces = {} as GearPieces;
+  const pile = emptyPile();
+  const lost: string[] = [];
+  for (const slot of gearSlots()) {
+    const read = carriedSlot(
+      slot,
+      ownField(ownField(raw, "gear"), slot),
+      ownField(ownField(raw, "gearPieces"), slot),
+      source,
+    );
+    gear[slot] = read.item;
+    gearPieces[slot] = read.piece;
+    mergePile(pile, read.pile);
+    lost.push(...read.lost);
+  }
+  return { gear, gearPieces, pile, lost };
+}
+
+/** The gear of a character that is lost: everything readable in it goes to the pile. */
+function gearOfLost(raw: unknown, source?: FormerSource): Pile {
+  const pile = emptyPile();
+  for (const slot of gearSlots()) {
+    const read = carriedSlot(
+      slot,
+      ownField(ownField(raw, "gear"), slot),
+      ownField(ownField(raw, "gearPieces"), slot),
+      source,
+    );
+    mergePile(pile, read.pile);
+    if (read.item !== null) pileItem(pile, read.item, read.piece ?? undefined);
+  }
+  return pile;
+}
+
+/** The name of a skill and the practice of its entry; practice unreadable counts as 0 and is named. */
+type SkillRead = {
+  entry: NonNullable<CharacterSkills[SkillId]>;
+  practiceLost: boolean;
+};
+
+/**
+ * One skill's entry: its practice, and its ranks by the branch each names today, a gone branch kept
+ * under its own identifier so the tree of its skill is checked where it is held. Undefined where a
+ * rank or a branch of another tree is unreadable, which loses the skill.
+ */
+function carriedSkillEntry(
+  id: SkillId,
+  raw: unknown,
+  source?: FormerSource,
+): SkillRead | undefined {
+  const ranks = ownField(raw, "ranks");
+  if (!isPlainObject(ranks)) return undefined;
+  const kept = new Map<string, number>();
+  for (const key of Reflect.ownKeys(ranks)) {
+    if (typeof key !== "string") return undefined;
+    const rank = orNothing(() => identity(ownField(ranks, key)));
+    if (rank === undefined) return undefined;
+    const answer = formerIdentifier("branches", key, source);
+    if (answer.kind === "gone") {
+      kept.set(key, rank);
+      continue;
+    }
+    if (BRANCHES[answer.id as BranchId].skill !== id || kept.has(answer.id))
+      return undefined;
+    kept.set(answer.id, rank);
+  }
+  const practice = orNothing(() => count(ownField(raw, "practice")));
+  return {
+    entry: { practice: practice ?? 0, ranks: Object.fromEntries(kept) },
+    practiceLost: practice === undefined,
+  };
+}
+
+type Skills = { skills: CharacterSkills; lost: LostThing[] };
+
+/**
+ * A character's skills: a skill the archetype does not teach today, or a gone skill, is lost and
+ * named; of two keys with one identifier the one under today's identifier stays. A skill the
+ * archetype teaches and the document lacks comes with practice 0.
+ */
+function carriedSkills(
+  raw: unknown,
+  taught: readonly SkillId[],
+  of: string,
+  source?: FormerSource,
+): Skills {
+  const skills: CharacterSkills = {};
+  const lost: LostThing[] = [];
+  const keys = new Map<string, string>();
+  if (isPlainObject(raw)) {
+    for (const key of Reflect.ownKeys(raw)) {
+      if (typeof key !== "string") continue;
+      const answer = held("skills", key, source);
+      if (answer === undefined) continue;
+      if ("gone" in answer) {
+        lost.push({ name: answer.gone, of });
+        continue;
+      }
+      const prior = keys.get(answer.id);
+      if (prior === undefined || key === answer.id) keys.set(answer.id, key);
+      if (prior !== undefined) lost.push({ name: NAMES.skills(answer.id), of });
+    }
+  }
+  for (const [id, key] of keys) {
+    const skill = id as SkillId;
+    const read = taught.includes(skill)
+      ? carriedSkillEntry(skill, ownField(raw, key), source)
+      : undefined;
+    if (read === undefined) {
+      lost.push({ name: NAMES.skills(id), of });
+      continue;
+    }
+    skills[skill] = read.entry;
+    if (read.practiceLost) lost.push({ name: NAMES.skills(id), of });
+  }
+  for (const skill of taught) skills[skill] ??= { practice: 0, ranks: {} };
+  return { skills, lost };
+}
+
+/** The completed maps under today's identifiers, once each; a gone map is lost and named. */
+function carriedMaps(
+  raw: unknown,
+  of: string,
+  source?: FormerSource,
+): { maps: MapId[]; lost: LostThing[] } {
+  const maps: MapId[] = [];
+  const lost: LostThing[] = [];
+  for (const item of listWithoutHoles(raw) ?? []) {
+    const answer = held("maps", item, source);
+    if (answer === undefined) continue;
+    if ("gone" in answer) {
+      lost.push({ name: answer.gone, of });
+      continue;
+    }
+    const map = answer.id as MapId;
+    if (!maps.includes(map)) maps.push(map);
+  }
+  return { maps, lost };
+}
+
+/** The slots the player changed: each readable slot of the data, once. */
+function changedSlotsOf(raw: unknown): GearSlot[] {
+  const slots: GearSlot[] = [];
+  for (const item of listWithoutHoles(raw) ?? []) {
+    if (typeof item !== "string" || !Object.hasOwn(GEAR_SLOTS, item)) continue;
+    if (!slots.includes(item as GearSlot)) slots.push(item as GearSlot);
+  }
+  return slots;
+}
+
+/** The blows lost by each counted weapon; an unreadable count is a new weapon's, 0. */
+function wearOf(raw: unknown): Wear {
+  const wear = {} as Wear;
+  for (const weapon of countedWeaponItems())
+    wear[weapon] = orNothing(() => count(ownField(raw, weapon))) ?? 0;
+  return wear;
+}
+
+type Survivor = {
+  ok: true;
+  rawId: unknown;
+  character: Omit<Character, "id">;
+  lost: LostThing[];
+  pile: Pile;
+};
+
+type Lost = { ok: false; lost: LostThing; pile: Pile };
+
+type CharacterRead = Survivor | Lost;
+
+/** The name of a character: its own when readable, else the word of its archetype. */
+function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
+  const name = orNothing(() => givenName(ownField(raw, "name")));
+  const archetype = held("archetypes", ownField(raw, "archetypeId"), source);
+  if (archetype === undefined || "gone" in archetype) {
+    const named =
+      name ??
+      (archetype !== undefined && "gone" in archetype
+        ? archetype.gone
+        : UNREADABLE);
+    return { ok: false, lost: { name: named }, pile: gearOfLost(raw, source) };
+  }
+  const archetypeId = archetype.id as ArchetypeId;
+  const def = ARCHETYPES[archetypeId];
+  const of = name ?? def.word;
+  const skills = carriedSkills(
+    ownField(raw, "skills"),
+    def.predispositions,
+    of,
+    source,
+  );
+  const gear = carriedGear(raw, source);
+  const maps = carriedMaps(ownField(raw, "completedMaps"), of, source);
+  return {
+    ok: true,
+    rawId: ownField(raw, "id"),
+    character: {
+      name: of,
+      archetypeId,
+      traits: newTraits(),
+      skills: skills.skills,
+      generation: orNothing(() => identity(ownField(raw, "generation"))) ?? 1,
+      gear: gear.gear,
+      gearPieces: gear.gearPieces,
+      changedSlots: changedSlotsOf(ownField(raw, "changedSlots")),
+      judgingResets:
+        orNothing(() => count(ownField(raw, "judgingResets"))) ?? 0,
+      wear: wearOf(ownField(raw, "wear")),
+      completedMaps: maps.maps,
+    },
+    lost: [
+      ...skills.lost,
+      ...gear.lost.map((name) => ({ name, of })),
+      ...maps.lost,
+    ],
+    pile: gear.pile,
+  };
+}
+
+/** A chest and its pieces: each piece read, and the count of a kind counted in pieces follows them. */
+function carriedChest(
+  counts: object,
+  list: readonly unknown[],
+  source?: FormerSource,
+): { chest: Chest; chestPieces: Piece[]; lost: LostThing[] } {
+  const chestPieces: Piece[] = [];
+  const lost: LostThing[] = [];
+  for (const item of list) {
+    const read = carriedPiece(item, source);
+    if ("value" in read) chestPieces.push(read.value);
+    else lost.push({ name: read.lost });
+  }
+  const pieces: Partial<Record<ItemId, number>> = {};
+  for (const key of Reflect.ownKeys(counts)) {
+    if (typeof key !== "string") continue;
+    const answer = held("items", key, source);
+    if (answer === undefined) continue;
+    if ("gone" in answer) {
+      lost.push({ name: answer.gone });
+      continue;
+    }
+    const id = answer.id as ItemId;
+    if (keptPieceByPiece(id)) continue;
+    const n = orNothing(() => count(ownField(counts, key)));
+    if (n === undefined) lost.push({ name: NAMES.items(id) });
+    else pieces[id] = addedUpTo(pieces[id] ?? 0, n);
+  }
+  for (const kept of chestPieces)
+    pieces[kept.kind] = addedUpTo(pieces[kept.kind] ?? 0, 1);
+  return { chest: { pieces }, chestPieces, lost };
+}
+
+/**
+ * The spent uses, cut to today's number, and the moment the next returns: none with none spent. An
+ * unreadable moment, or one from which the next cannot be reckoned as a safe integer, starts the
+ * clock anew from the given moment.
+ */
+function carriedResurrection(
+  team: object,
+  nowMs: number,
+): { uses: number; next: number | null; unread: boolean } {
+  const spent = orNothing(() => count(ownField(team, "resurrectionUsesSpent")));
+  if (spent === undefined) return { uses: 0, next: null, unread: true };
+  const uses = Math.min(spent, BALANCE.resurrectionUses);
+  if (uses === 0) return { uses, next: null, unread: false };
+  const moment = orNothing(() =>
+    integer(ownField(team, "resurrectionNextReturnAtMs")),
+  );
+  const reckonable =
+    moment !== undefined && Number.isSafeInteger(moment + RENEWAL_MS);
+  return {
+    uses,
+    next: reckonable ? moment : nowMs + RENEWAL_MS,
+    unread: false,
+  };
+}
+
+/** The team of a document as a new game holds it, with the named part of the team itself. */
+function newTeam(counter: unknown): CarriedTeam {
+  return {
+    team: {
+      characters: [],
+      chest: { pieces: {} },
+      chestPieces: [],
+      resurrectionUsesSpent: 0,
+      resurrectionNextReturnAtMs: null,
+    },
+    pile: emptyPile(),
+    lost: [],
+    unread: ["team"],
+    documentNumbers: new Set(),
+    nextCharacterId: carriedNumbers([], counter).next,
+  };
+}
+
+/**
+ * The team of an old document from its `team` value, its counter of character numbers and the real
+ * moment. `source` gives the former names, the game's own where none is given. Throws for no value.
+ */
+export function carriedTeam(
+  value: unknown,
+  counter: unknown,
+  nowMs: number,
+  source?: FormerSource,
+): CarriedTeam {
+  const list = listWithoutHoles(ownField(value, "characters"));
+  if (!isPlainObject(value) || list === undefined) return newTeam(counter);
+  const reads = list.map((item) => carriedCharacter(item, source));
+  const survivors = reads.filter((read): read is Survivor => read.ok);
+  const numbers = carriedNumbers(
+    survivors.map((survivor) => survivor.rawId),
+    counter,
+  );
+  const pile = emptyPile();
+  const lost: LostThing[] = [];
+  for (const read of reads) {
+    mergePile(pile, read.pile);
+    lost.push(...(read.ok ? read.lost : [read.lost]));
+  }
+  const characters = survivors.map((survivor, at): Character => ({
+    ...survivor.character,
+    id: numbers.numbers[at],
+  }));
+  const unread: UnreadPart[] = [];
+  const chestCounts = ownField(value, "chest");
+  const chestList = listWithoutHoles(ownField(value, "chestPieces"));
+  const chestCountsOf = ownField(chestCounts, "pieces");
+  let chest: Chest = { pieces: {} };
+  let keptPieces: Piece[] = [];
+  if (isPlainObject(chestCountsOf) && chestList !== undefined) {
+    const read = carriedChest(chestCountsOf, chestList, source);
+    chest = read.chest;
+    keptPieces = read.chestPieces;
+    lost.push(...read.lost);
+  } else unread.push("chest");
+  const resurrection = carriedResurrection(value, nowMs);
+  if (resurrection.unread) unread.push("resurrection");
+  return {
+    team: {
+      characters,
+      chest,
+      chestPieces: keptPieces,
+      resurrectionUsesSpent: resurrection.uses,
+      resurrectionNextReturnAtMs: resurrection.next,
+    },
+    pile,
+    lost,
+    unread,
+    documentNumbers: numbers.stayed,
+    nextCharacterId: numbers.next,
+  };
+}

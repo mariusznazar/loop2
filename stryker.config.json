@@ -23,6 +23,7 @@
       "tests/sim/body.test.mjs",
       "tests/sim/campfire.test.mjs",
       "tests/sim/carried-programs.test.mjs",
+      "tests/sim/carried-team.test.mjs",
       "tests/sim/carried-trees.test.mjs",
       "tests/sim/catalog-food-fire.test.mjs",
       "tests/sim/catalog-loot-weapons.test.mjs",

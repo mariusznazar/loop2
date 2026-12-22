@@ -1,0 +1,360 @@
+// The reader of the team of an old saved document (D-206, D-545, D-549): a bad value takes only its
+// own thing, numbers and resurrections are read as the rules of numbers give, and it throws for no value.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { carriedTeam } from "../../dist/browser/sim/carried-team.js";
+import { gearSlots } from "../../dist/browser/sim/character.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+} from "../../dist/browser/sim/data/conditions.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { GEAR_PLACES } from "../../dist/browser/sim/data/gear.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { countedWeaponItems } from "../../dist/browser/sim/wear.js";
+
+const NOW = 1_000_000;
+/** The real milliseconds one spent use of the resurrection takes to return: 240 minutes of the data. */
+const RENEWAL = 240 * 60 * 1000;
+
+const emptyGear = () =>
+  Object.fromEntries(gearSlots().map((slot) => [slot, null]));
+
+const noWear = () =>
+  Object.fromEntries(countedWeaponItems().map((weapon) => [weapon, 0]));
+
+/** A character of the document with every field valid, changed by `fields`. */
+const character = (fields = {}) => ({
+  id: 1,
+  name: "Ola",
+  archetypeId: "elementalMage",
+  traits: { carryingCapacity: 10 },
+  skills: { exploration: { practice: 3, ranks: {} } },
+  generation: 1,
+  gear: emptyGear(),
+  gearPieces: emptyGear(),
+  changedSlots: [],
+  judgingResets: 0,
+  wear: noWear(),
+  completedMaps: [],
+  ...fields,
+});
+
+/** The team of a document with `characters` and the rest valid, changed by `fields`. */
+const team = (characters, fields = {}) => ({
+  characters,
+  chest: { pieces: {} },
+  chestPieces: [],
+  resurrectionUsesSpent: 0,
+  resurrectionNextReturnAtMs: null,
+  ...fields,
+});
+
+const club = (numbers = { damage: 4, blows: 10 }, wear = 2) => ({
+  kind: "club",
+  numbers,
+  wear,
+});
+
+/** Former names of made-up content beside today's data: an item of the document that became a known one. */
+const FORMER = {
+  today: {
+    actions: ACTIONS,
+    conditions: CONDITIONS,
+    connectives: CONNECTIVES,
+    gearPlaces: GEAR_PLACES,
+    items: ITEMS,
+    skills: SKILLS,
+    branches: BRANCHES,
+    maps: MAPS,
+    creatures: CREATURES,
+    archetypes: ARCHETYPES,
+  },
+  former: {
+    actions: {},
+    conditions: {},
+    connectives: {},
+    gearPlaces: {},
+    items: { oldHide: { became: "bandage" } },
+    skills: { oldFlame: { became: "flameSpell" } },
+    branches: {},
+    maps: {},
+    creatures: {},
+    archetypes: {},
+  },
+};
+
+test("a character with one unreadable skill keeps everything else, and the skill is named with it", () => {
+  // decision: D-548 "A carried character holds every skill its archetype teaches today, one its document lacks with practice 0, and a skill its archetype no longer teaches is lost and named (D-96)."
+  const read = carriedTeam(
+    team([
+      character({
+        skills: {
+          exploration: { practice: 3, ranks: {} },
+          flameSpell: { practice: 2, ranks: "unreadable" },
+        },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  const [kept] = read.team.characters;
+  assert.equal(read.team.characters.length, 1);
+  assert.equal(kept.name, "Ola");
+  assert.equal(kept.id, 1);
+  assert.deepEqual(kept.skills.exploration, { practice: 3, ranks: {} });
+  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+});
+
+test("a skill the archetype does not teach today is lost and named with its character", () => {
+  // decision: D-548 "A carried character holds every skill its archetype teaches today, one its document lacks with practice 0, and a skill its archetype no longer teaches is lost and named (D-96)."
+  const read = carriedTeam(
+    team([
+      character({
+        archetypeId: "craftsman",
+        skills: { flameSpell: { practice: 4, ranks: {} } },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  assert.equal(read.team.characters[0].skills.flameSpell, undefined);
+  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+});
+
+test("a skill the document lacks comes with practice 0", () => {
+  // decision: D-548 "A carried character holds every skill its archetype teaches today, one its document lacks with practice 0, and a skill its archetype no longer teaches is lost and named (D-96)."
+  const read = carriedTeam(team([character({ skills: {} })]), 2, NOW);
+  assert.deepEqual(read.team.characters[0].skills.flameSpell, {
+    practice: 0,
+    ranks: {},
+  });
+  assert.deepEqual(read.lost, []);
+});
+
+test("two keys of one skill keep the one under today's identifier and name the other as lost", () => {
+  const read = carriedTeam(
+    team([
+      character({
+        skills: {
+          oldFlame: { practice: 1, ranks: {} },
+          flameSpell: { practice: 2, ranks: {} },
+        },
+      }),
+    ]),
+    2,
+    NOW,
+    FORMER,
+  );
+  assert.deepEqual(read.team.characters[0].skills.flameSpell, {
+    practice: 2,
+    ranks: {},
+  });
+  assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+});
+
+test("an unreadable name becomes the word of the archetype", () => {
+  const read = carriedTeam(team([character({ name: 7 })]), 2, NOW);
+  assert.equal(read.team.characters[0].name, "mag");
+});
+
+test("an unreadable generation becomes 1", () => {
+  const read = carriedTeam(team([character({ generation: "two" })]), 2, NOW);
+  assert.equal(read.team.characters[0].generation, 1);
+});
+
+test("an unreadable or repeated number becomes the next free one, and the counter is one above the numbers in use", () => {
+  const read = carriedTeam(
+    team([
+      character({ id: 3, name: "A" }),
+      character({ id: 3, name: "B" }),
+      character({ id: "x", name: "C" }),
+    ]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(
+    read.team.characters.map((kept) => [kept.name, kept.id]),
+    [
+      ["A", 3],
+      ["B", 4],
+      ["C", 5],
+    ],
+  );
+  assert.equal(read.nextCharacterId, 6);
+  assert.deepEqual([...read.documentNumbers], [3]);
+});
+
+test("a number above 2^52 that hands out the next one counts as unreadable", () => {
+  const read = carriedTeam(team([character({ id: 2 ** 52 + 1 })]), 1, NOW);
+  assert.equal(read.team.characters[0].id, 1);
+  assert.equal(read.nextCharacterId, 2);
+});
+
+test("a character of an archetype the game lacks is lost, named, and its gear goes to the pile", () => {
+  const read = carriedTeam(
+    team([
+      character({
+        archetypeId: "removedArchetype",
+        gear: { ...emptyGear(), mainHand: "bandage" },
+        gearPieces: { ...emptyGear(), pocket1: club() },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.team.characters, []);
+  assert.deepEqual(read.lost, [{ name: "Ola" }]);
+  assert.deepEqual(read.pile.counts, { bandage: 1 });
+  assert.deepEqual(read.pile.pieces, [club()]);
+});
+
+test("a gear item in a slot it does not fit goes to the pile; a piece kept in its slot stays there", () => {
+  const kept = club({ damage: 5, blows: 9 }, 0);
+  const read = carriedTeam(
+    team([
+      character({
+        gear: { ...emptyGear(), mainHand: "club", pocket1: "bandage" },
+        gearPieces: { ...emptyGear(), mainHand: kept },
+      }),
+      character({
+        id: 2,
+        name: "Ania",
+        gear: { ...emptyGear(), mainHand: "bandage" },
+      }),
+    ]),
+    3,
+    NOW,
+  );
+  const [first, second] = read.team.characters;
+  assert.equal(first.gear.mainHand, "club");
+  assert.deepEqual(first.gearPieces.mainHand, kept);
+  assert.equal(first.gear.pocket1, "bandage");
+  assert.equal(second.gear.mainHand, null);
+  assert.deepEqual(read.pile.counts, { bandage: 1 });
+  assert.deepEqual(read.lost, []);
+});
+
+test("a piece with unreadable numbers in the chest is lost and named, and the kind's count follows the readable pieces", () => {
+  const read = carriedTeam(
+    team([], {
+      chest: { pieces: { club: 2 } },
+      chestPieces: [club({ damage: "x", blows: 10 }), club()],
+    }),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.team.chestPieces, [club()]);
+  assert.deepEqual(read.team.chest.pieces, { club: 1 });
+  assert.deepEqual(read.lost, [{ name: "tłuk" }]);
+});
+
+test("counts of an item under two identifiers add up, and an unknown item is lost and named", () => {
+  const read = carriedTeam(
+    team([], {
+      chest: { pieces: { oldHide: 1, bandage: 2, ghost: 1 } },
+    }),
+    2,
+    NOW,
+    FORMER,
+  );
+  assert.deepEqual(read.team.chest.pieces, { bandage: 3 });
+  assert.deepEqual(read.lost, [{ name: "ghost" }]);
+});
+
+test("a completed map that is gone is lost and named; a map kept once", () => {
+  const read = carriedTeam(
+    team([character({ completedMaps: ["forest", "forest", "vanishedMap"] })]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.team.characters[0].completedMaps, ["forest"]);
+  assert.deepEqual(read.lost, [{ name: "vanishedMap", of: "Ola" }]);
+});
+
+test("spent resurrections are cut to the data's number, and an unreadable moment starts the clock anew", () => {
+  const cut = carriedTeam(
+    team([], { resurrectionUsesSpent: 5, resurrectionNextReturnAtMs: 123 }),
+    2,
+    NOW,
+  );
+  assert.equal(cut.team.resurrectionUsesSpent, 3);
+  assert.equal(cut.team.resurrectionNextReturnAtMs, 123);
+
+  const anew = carriedTeam(
+    team([], { resurrectionUsesSpent: 2, resurrectionNextReturnAtMs: "soon" }),
+    2,
+    NOW,
+  );
+  assert.equal(anew.team.resurrectionNextReturnAtMs, NOW + RENEWAL);
+
+  const unsafe = carriedTeam(
+    team([], {
+      resurrectionUsesSpent: 1,
+      resurrectionNextReturnAtMs: Number.MAX_SAFE_INTEGER - 100,
+    }),
+    2,
+    NOW,
+  );
+  assert.equal(unsafe.team.resurrectionNextReturnAtMs, NOW + RENEWAL);
+
+  const none = carriedTeam(
+    team([], { resurrectionUsesSpent: 0, resurrectionNextReturnAtMs: 5 }),
+    2,
+    NOW,
+  );
+  assert.equal(none.team.resurrectionNextReturnAtMs, null);
+});
+
+test("a team that is no team of a document is read as a new game's, and the part is named", () => {
+  const read = carriedTeam("no team", 7, NOW);
+  assert.deepEqual(read.team.characters, []);
+  assert.deepEqual(read.unread, ["team"]);
+  assert.equal(read.nextCharacterId, 7);
+});
+
+test("an unreadable chest is read as a new game's chest and named", () => {
+  const read = carriedTeam(team([], { chest: "chest" }), 2, NOW);
+  assert.deepEqual(read.team.chest, { pieces: {} });
+  assert.deepEqual(read.unread, ["chest"]);
+});
+
+test("it throws for no value of a document, and gives a team for each", () => {
+  // invariant: saved-game-reader
+  const values = [
+    null,
+    undefined,
+    0,
+    Number.NaN,
+    -1,
+    1.5,
+    "text",
+    true,
+    [],
+    [null],
+    {},
+    Object.create(null),
+    new Map(),
+    JSON.parse('{"__proto__": 1, "characters": []}'),
+    Object.defineProperty({}, "characters", {
+      enumerable: true,
+      get() {
+        throw new Error("a getter is not read");
+      },
+    }),
+  ];
+  for (const value of values) {
+    assert.doesNotThrow(() => carriedTeam(value, value, NOW));
+    assert.doesNotThrow(() => carriedTeam(team([value]), value, NOW));
+    assert.doesNotThrow(() =>
+      carriedTeam(team([character({ skills: value, gear: value })]), 2, NOW),
+    );
+    assert.doesNotThrow(() =>
+      carriedTeam(team([], { chest: value, chestPieces: value }), 2, NOW),
+    );
+  }
+});
