@@ -9075,9 +9075,9 @@ neither reveals what only a beaten creature leaves. The rule that things are dis
 states only the principle, and the decision that puts the game's content in data files lists game
 maps, items, creatures, character skills and their numbers, not what reveals a thing, so without
 this decision the chain of revelations would have no place in the foundation, and each change would
-choose anew between the data files, as in the predecessor game, loop, whose data give each action, item and condition a field naming the event that reveals it, and the simulation's code. An archetype is met at a place, so what reveals it stands with the map that holds the place. The place
+choose anew between the data files, as in the predecessor game, loop, whose data give each action, item and condition a field naming the event that reveals it, and the simulation's code. The place
 decides whether the discoveries added later, such as those of combat and of lighting a fire, are
-added by a change of data alone.
+added by a change of data alone. An archetype is met at a place, so what reveals it stands with the map that holds the place.
 *Rejected:* the whole chain of revelations in a table of its own, apart from the actions, items, conditions and creatures — a thing would be defined in one place and revealed in another; the chain written into
 the simulation's code — each later discovery would take a change of code; what was weighed for the place of what reveals an archetype is unknown.
 
