@@ -3,7 +3,8 @@
  * the forest of D-314 the props, the campfire while one stands on the character's tile, the mage
  * with its idle and run sheets and, over its head, the badge — the icon of the current action drawn
  * as the mask of `.icon-mask`, the words of the action and the bar of its progress, kept whole inside
- * the frame where the mage stands near its edge. Its files, places and
+ * the frame where the mage stands near its edge; beside the mage, the figure of an archetype met at a
+ * discovery and its run off, which `scene-archetype-figure.tsx` draws. Its files, places and
  * frame counts come from `sceneDrawing`, the view names none. A place and a size are percentages of
  * the frame and a frame count a custom property, so the stylesheet holds no length of a sprite and
  * the scene is right at either of its two sizes, once and twice its picture (D-349). The small
@@ -34,8 +35,8 @@
  * effect that is overdue, one whose turn comes at a stop or in a reading that carries several ends
  * (D-317, D-365, D-366, D-367).
  *
- * Over the picture of the forest, its props, its fire, the dust, the mage and the flying icon on its
- * plaque lies the layer of the tint of the scene's light, `mix-blend-mode: color`, over that the cold
+ * Over the picture of the forest, its props, its fire, the dust, the creature, the met figure, the mage
+ * and the flying icon on its plaque lies the layer of the tint of the scene's light, `mix-blend-mode: color`, over that the cold
  * layer after a death of cold, and over that the frost on the edges of the frame, the specks of light
  * after a completion and the plaques of a discovery; the badge over the mage's head, on its solid
  * `panel`, lies over all of them (D-315, D-316, D-320, D-322). The tint and the frost are drawn from the game state like
@@ -71,6 +72,7 @@ import {
   creatureEffectEnded,
   creatureStands,
   effectEnded,
+  figureEffectEnded,
   firstMemory,
   momentSettled,
   placeOf,
@@ -78,7 +80,8 @@ import {
   walkEnded,
   walkStarted,
 } from "./scene-memory.js";
-import type { Facing, Shown } from "./scene-memory.js";
+import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
+import { SceneArchetypeFigure } from "./scene-archetype-figure.js";
 import { sceneDrawing, scuffleCloud } from "./scene-picture.js";
 import { boxOf, percent, Sheet } from "./scene-sheet.js";
 import { SceneOtulina } from "./scene-otulina.js";
@@ -587,12 +590,13 @@ function ownEnd(
 /**
  * What the scene does where the browser cancels an animation of one of its parts, as it does when the
  * scene is hidden: it ends the walk, the effect of the moment of `key`, the creature's effect or run in,
- * the effect of a gathering's end or the return of the tint, as the end of that animation would.
+ * the run off of a met archetype, the effect of a gathering's end or the return of the tint, as the end of that animation would.
  */
 type Cancels = {
   walk: () => void;
   moment: (key: string) => void;
   creature: () => void;
+  figure: () => void;
   effect: () => void;
   tint: () => void;
 };
@@ -608,6 +612,7 @@ function watchCancel(ends: Cancels) {
       else if (target.matches(".scene-moment-master"))
         ends.moment(target.getAttribute("data-moment-key") ?? "");
       else if (target.matches(".scene-creature-effect")) ends.creature();
+      else if (target.matches(".scene-figure-out")) ends.figure();
       else if (target.matches(".scene-effect")) ends.effect();
       else if (target.matches(".scene-creature[data-entering]"))
         ends.creature();
@@ -638,6 +643,33 @@ function reachedX(
   if (value.trim().endsWith("%")) return shown.x + (offset / 100) * frameWidth;
   const drawn = element.offsetWidth;
   return drawn > 0 ? shown.x + (offset / drawn) * frameWidth : shown.x;
+}
+
+/** Whether the system's setting asks for less motion, which leaves the walk out (D-317). */
+function prefersReducedMotion(element: Element | null): boolean {
+  const view = element?.ownerDocument.defaultView;
+  return (
+    typeof view?.matchMedia === "function" &&
+    view.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * The memory after a walk starts, as `walkStarted` gives; where `still`, the walk is over at once, as
+ * the stylesheet leaves it out and no animation would end it: the mage is drawn at its place (D-319),
+ * and a met archetype stands beside that place and not beside the one the walk set out from.
+ */
+function walkBegun(
+  memory: SceneMemory,
+  shown: Shown,
+  place: number,
+  from: number,
+  still: boolean,
+): SceneMemory {
+  const started = walkStarted(memory, shown, place, from);
+  return still && started.shown !== null
+    ? walkEnded(started, started.shown.walk)
+    : started;
 }
 
 /**
@@ -679,7 +711,8 @@ export function Scene({
   useLayoutEffect(() => {
     if (pending === null || shown === null) return;
     const from = reachedX(mageRef.current, shown, frameWidth);
-    setKept((now) => walkStarted(now, shown, pending, from));
+    const still = prefersReducedMotion(mageRef.current);
+    setKept((now) => walkBegun(now, shown, pending, from, still));
   }, [pending, shown, frameWidth]);
 
   if (drawing === null || shown === null || tint === null) return null;
@@ -697,6 +730,8 @@ export function Scene({
   const creatureSerial = creatureEffects.serial;
   const creatureOver = () =>
     setKept((now) => creatureEffectEnded(now, creatureSerial));
+  const figureOver = () =>
+    setKept((now) => figureEffectEnded(now, memory.figureEffects.serial));
   const tintSerial = tint.serial;
   const tintOver = () => setKept((now) => tintReturned(now, tintSerial));
   // The effect of a moment has ended where its last animation has run out, or where the scene was
@@ -725,6 +760,7 @@ export function Scene({
         walk: walkOver,
         moment: settle,
         creature: creatureOver,
+        figure: figureOver,
         effect: effectOver,
         tint: tintOver,
       })}
@@ -767,6 +803,12 @@ export function Scene({
           onEnd={creatureEnd}
         />
       )}
+      <SceneArchetypeFigure
+        drawing={drawing}
+        shown={shown}
+        effects={memory.figureEffects}
+        onEnd={ownEnd(figureOver)}
+      />
       <div
         key={walk}
         ref={mageRef}
