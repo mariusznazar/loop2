@@ -12,17 +12,17 @@ import {
   newGame,
   send,
 } from "../../dist/browser/sim/game.js";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000003;
 // The Understanding of a new game (D-118): the condition „Zawsze” and the action „Eksploruj”.
-const START = {
+const START = completeUnderstanding({
   actions: ["explore"],
   conditions: ["always"],
-  items: [],
-  trees: [],
-  creatures: [],
-};
+});
 // A real generator state whose next draw is a hit of the wolf's attack, as in
 // tests/sim/encounters.test.mjs.
 const HIT = 35;
@@ -58,13 +58,11 @@ function craftingClub() {
   const run = state.run;
   return {
     ...state,
-    understanding: {
+    understanding: completeUnderstanding({
       actions: ["explore", "craft"],
       conditions: ["always"],
       items: ["rope", "club"],
-      trees: [],
-      creatures: [],
-    },
+    }),
     run: {
       ...run,
       character: {

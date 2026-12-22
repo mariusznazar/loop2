@@ -35,7 +35,12 @@ import {
   discover,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeRevelation,
+  completeUnderstanding,
+  fullUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const MAP_ID = "forest";
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
@@ -47,21 +52,16 @@ const EXPLORE_RULE = {
 
 // The Understanding after the first chill, from the first row of D-121: the chill adds „Wędruj”
 // and „Temperatura poniżej” to the start, and „Otul” with its tree, „Rzucanie czaru Otulina” (D-195).
-const CHILLED = {
+const CHILLED = completeUnderstanding({
   actions: ["explore", "wander", "wrap"],
   conditions: ["always", "temperatureBelow"],
-  items: [],
   trees: ["wrapSpell"],
-  creatures: [],
-};
+});
 // The Understanding of a new game (D-118): the condition „Zawsze” and the action „Eksploruj”.
-const START = {
+const START = completeUnderstanding({
   actions: ["explore"],
   conditions: ["always"],
-  items: [],
-  trees: [],
-  creatures: [],
-};
+});
 const RESOURCES = ["stick", "berry", "moss", "fiber", "stone"];
 
 function kinds(events) {
@@ -398,34 +398,35 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
     "discovered",
     "activityStarted",
   ]);
-  assert.deepEqual(explored.state.understanding, {
-    actions: [
-      "explore",
-      "wander",
-      "wrap",
-      "walkTo",
-      "gather",
-      "patrol",
-      "sense",
-    ],
-    conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
-    items: held,
-    trees: ["wrapSpell", "exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  });
+  assert.deepEqual(
+    explored.state.understanding,
+    completeUnderstanding({
+      actions: [
+        "explore",
+        "wander",
+        "wrap",
+        "walkTo",
+        "gather",
+        "patrol",
+        "sense",
+      ],
+      conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
+      items: held,
+      trees: ["wrapSpell", "exploration", "smallItemGathering", "senseSpell"],
+    }),
+  );
 });
 
 test("a later revealed tile adds its new items only, and a tile of known items reveals nothing", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // The first finished exploration is already known here, with „Wyczuj” and its tree, so the tile
   // reveals its items alone.
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "wander", "walkTo", "gather", "patrol", "sense"],
     conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
     items: ["stick"],
     trees: ["exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  };
+  });
   const exploring = (stock) =>
     prepared(understanding, (run) => ({
       tiles: onStandingTile(run, { revealed: false, stock }),
@@ -1000,32 +1001,28 @@ test("a body temperature of exactly 35,0 °C after the minute is not a chill, on
 
 test("what the chill reveals is exactly its row, and the condition Zawsze and the action Eksploruj, which nothing reveals, are not added to an Understanding that lacks them", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”"
-  const state = prepared(
-    { actions: [], conditions: [], items: [], trees: [], creatures: [] },
-    () => ({
-      body: { temperature: 34.9, satiety: 100, health: 100 },
+  const state = prepared(completeUnderstanding(), () => ({
+    body: { temperature: 34.9, satiety: 100, health: 100 },
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.deepEqual(
+    result.state.understanding,
+    completeUnderstanding({
+      actions: ["wander", "wrap"],
+      conditions: ["temperatureBelow"],
+      trees: ["wrapSpell"],
     }),
   );
-  const result = advanceMinutes(state, 1);
-  assert.deepEqual(result.state.understanding, {
-    actions: ["wander", "wrap"],
-    conditions: ["temperatureBelow"],
-    items: [],
-    trees: ["wrapSpell"],
-    creatures: [],
-  });
 });
 
 test("a revealing event reveals what of its row is still new, though its actions outnumber or equal the new items and conditions", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   // Gathering a stick: only Zapal — Patyk, the campfire and the firewood are new, the rest of the row is known.
-  const known = {
+  const known = completeUnderstanding({
     actions: ["craftCampfire", "lightCampfire", "craft"],
     conditions: ["always", "itemAtLeast"],
-    items: [],
     trees: ["campfireCrafting", "flameSpell"],
-    creatures: [],
-  };
+  });
   const state = prepared(known, (run) => ({
     tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
     gatherRandom: gatherRandomOf(true),
@@ -1059,13 +1056,11 @@ test("a map run ended in death passes no further minute at the level of the run"
 // D-71, D-122: game time stops after the whole minute of a discovery, in the pause of "Pauza", and
 // the game state holds what that minute revealed until the player moves on. Minute 84 is the first
 // chill; the first exploration ends at minute 104.
-const CHILL_REVEALED = {
+const CHILL_REVEALED = completeRevelation({
   actions: ["wander", "wrap"],
   conditions: ["temperatureBelow"],
-  items: [],
   trees: ["wrapSpell"],
-  creatures: [],
-};
+});
 
 test("a span of minutes of a new game sent, given 100, ends at the minute of the first chill, paused, holding what the chill revealed, and called again goes on", () => {
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
@@ -1086,13 +1081,15 @@ test("a span of minutes of a new game sent, given 100, ends at the minute of the
     discoveries(second.events).map((event) => event.minute),
     [104],
   );
-  assert.deepEqual(second.state.discovery, {
-    actions: discoveries(second.events)[0].actions,
-    conditions: discoveries(second.events)[0].conditions,
-    items: discoveries(second.events)[0].items,
-    trees: ["exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  });
+  assert.deepEqual(
+    second.state.discovery,
+    completeRevelation({
+      actions: discoveries(second.events)[0].actions,
+      conditions: discoveries(second.events)[0].conditions,
+      items: discoveries(second.events)[0].items,
+      trees: ["exploration", "smallItemGathering", "senseSpell"],
+    }),
+  );
   assert.ok(second.state.discovery.actions.includes("walkTo"));
 });
 

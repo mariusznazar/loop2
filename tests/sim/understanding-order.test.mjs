@@ -37,6 +37,7 @@ import { discover } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   completedByAll,
+  completeUnderstanding,
   fullUnderstanding,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
@@ -47,13 +48,13 @@ const T0 = 1_760_000_000_000;
 // Each list holds two things the discoveries below do not reveal, in the reverse of the order of
 // the data (exploration before sparkSpell, explore before renew, always before emptyPlace, berry
 // before moss, wolf-less creatures fox before bear are the data's order turned round by hand).
-const HELD = {
+const HELD = completeUnderstanding({
   trees: ["sparkSpell", "exploration"],
   actions: ["renew", "explore"],
   conditions: ["emptyPlace", "always"],
   items: ["moss", "berry"],
   creatures: ["fox", "bear"],
-};
+});
 
 /** Every list of the full Understanding of the data turned round: no list is in the order of the data. */
 function reversedFull() {
