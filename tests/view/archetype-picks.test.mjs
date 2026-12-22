@@ -83,7 +83,8 @@ test("in a map run of a craftsman „Wytwórz” stands open, with „Opatrunek�
 });
 
 test("in a map run of a craftsman „Napraw” stands greyed as a whole with „robi to mag”", () => {
-  // decision: D-289 "The cell of an action that takes an item as its target stands greyed so only where the archetype teaches the action with no target of the game's data;" (the craftsman's „Napraw” is a whole action the mage teaches)
+  // The craftsman's „Napraw” is a whole action that only the mage teaches, so the cell is greyed as a whole.
+  // decision: D-289 "The cell of an action that takes an item as its target stands greyed so only where the archetype teaches the action with no target of the game's data; where it teaches the action with any, the cell stays open and the single targets it does not teach stand greyed so."
   const cell = actionCell(inForestAs("craftsman"), "repair");
   assert.equal(cell.greyed, true);
   assert.equal(cell.reason, "robi to mag");
