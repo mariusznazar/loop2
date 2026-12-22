@@ -20,7 +20,7 @@ import {
   SCENE_MAGES,
   type ScenePicture,
 } from "../sim/data/scene.js";
-import { Sheet } from "./scene.js";
+import { Sheet } from "./scene-sheet.js";
 import type { SceneSprite } from "./scene-picture.js";
 
 const MAGES: Record<ArchetypeId, { idle: ScenePicture }> = SCENE_MAGES;

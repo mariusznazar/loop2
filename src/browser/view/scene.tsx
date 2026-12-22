@@ -80,6 +80,7 @@ import {
 } from "./scene-memory.js";
 import type { Facing, Shown } from "./scene-memory.js";
 import { sceneDrawing, scuffleCloud } from "./scene-picture.js";
+import { boxOf, percent, Sheet } from "./scene-sheet.js";
 import { SceneOtulina } from "./scene-otulina.js";
 import type {
   CreaturePlace,
@@ -124,48 +125,6 @@ function pixel(frame: number): string {
 
 /** Events of no simulation call, one value, so a scene drawn without events sees no new ones. */
 const NO_EVENTS: readonly GameEvent[] = [];
-
-/** A part of a whole as a percentage with four decimals, which is finer than a pixel at any scale. */
-function percent(part: number, whole: number): string {
-  return `${Number(((part / whole) * 100).toFixed(4))}%`;
-}
-
-/** The box of a sprite placed by its left edge and the line it stands on, in percentages of the frame. */
-function boxOf(sprite: ScenePlacedSprite, frame: SceneSprite): CSSProperties {
-  return {
-    left: percent(sprite.x, frame.width),
-    top: percent(sprite.y - sprite.height, frame.height),
-    width: percent(sprite.width, frame.width),
-    height: percent(sprite.height, frame.height),
-  };
-}
-
-/** A sheet: its picture laid at the width of all its frames, clipped to one, which CSS steps through. */
-export function Sheet({
-  sprite,
-  className,
-  momentKey,
-  onAnimationEnd,
-}: {
-  sprite: SceneSprite;
-  className?: string;
-  /** The key of the moment the sheet's life animation tells the end of, where it does. */
-  momentKey?: string;
-  onAnimationEnd?: (event: AnimationEvent<HTMLDivElement>) => void;
-}) {
-  return (
-    <div
-      className={
-        className === undefined ? "scene-sheet" : `scene-sheet ${className}`
-      }
-      data-moment-key={momentKey}
-      style={{ "--frames": sprite.frames } as CSSProperties}
-      onAnimationEnd={onAnimationEnd}
-    >
-      <img src={sprite.href} alt="" draggable={false} />
-    </div>
-  );
-}
 
 /**
  * How far a box `width` wide whose left edge stands at `left` in a frame `frame` wide must move to lie

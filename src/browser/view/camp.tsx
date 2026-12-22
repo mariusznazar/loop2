@@ -25,7 +25,7 @@ import { PICTURE_PIXEL } from "../sim/data/scene.js";
 import type { GameState } from "../sim/types.js";
 import { campDrawing } from "./camp-picture.js";
 import type { CampDrawing } from "./camp-picture.js";
-import { Sheet } from "./scene.js";
+import { Sheet } from "./scene-sheet.js";
 import type { SceneSprite } from "./scene-picture.js";
 
 /** The size a picture is drawn at: its own, at `PICTURE_PIXEL` times each pixel. */
