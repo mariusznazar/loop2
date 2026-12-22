@@ -1,0 +1,356 @@
+// The reader of the outings of an old saved document (D-546): the manual run and the loops of a carried
+// game are read as far as their data allow, a bad value takes only its own thing, and it throws for no value.
+// decision: D-546 "An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends."
+// invariant: saved-game-reader
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { carriedOutings } from "../../dist/browser/sim/carried-outings.js";
+import { carriedPrograms } from "../../dist/browser/sim/carried-programs.js";
+import { carriedTeam } from "../../dist/browser/sim/carried-team.js";
+import { gearSlots } from "../../dist/browser/sim/character.js";
+import { emptyProgram } from "../../dist/browser/sim/programs.js";
+import { countedWeaponItems } from "../../dist/browser/sim/wear.js";
+
+const NOW = 1_000_000;
+
+const emptyGear = () =>
+  Object.fromEntries(gearSlots().map((slot) => [slot, null]));
+
+const noWear = () =>
+  Object.fromEntries(countedWeaponItems().map((weapon) => [weapon, 0]));
+
+const club = () => ({
+  kind: "club",
+  numbers: { damage: 4, blows: 10 },
+  wear: 2,
+});
+
+/** The program of a document: an empty one, as the game holds it, read from JSON. */
+const PROGRAM = JSON.parse(JSON.stringify(emptyProgram()));
+
+/** A character of the team with every field valid. */
+const character = (fields = {}) => ({
+  id: 1,
+  name: "Ola",
+  archetypeId: "elementalMage",
+  traits: { carryingCapacity: 10 },
+  skills: { exploration: { practice: 3, ranks: {} } },
+  generation: 1,
+  gear: emptyGear(),
+  gearPieces: emptyGear(),
+  changedSlots: [],
+  judgingResets: 0,
+  wear: noWear(),
+  completedMaps: [],
+  ...fields,
+});
+
+/** The team as the team reader gives it, of `characters`. */
+const readTeam = (characters = [character()]) =>
+  carriedTeam(
+    {
+      characters,
+      chest: { pieces: {} },
+      chestPieces: [],
+      resurrectionUsesSpent: 0,
+      resurrectionNextReturnAtMs: null,
+    },
+    2,
+    NOW,
+  );
+
+/** The programs as the program reader gives them: one program „Bojowy” under number 1. */
+const readPrograms = (list = [{ id: 1, name: "Bojowy", program: PROGRAM }]) =>
+  carriedPrograms(list, 2);
+
+/** A manual run going on, of character 1 on the map „forest”, changed by `fields`. */
+const run = (fields = {}) => ({
+  mapId: "forest",
+  character: {
+    id: 1,
+    gear: emptyGear(),
+    gearPieces: emptyGear(),
+    wear: noWear(),
+    backpack: {},
+    backpackPieces: [],
+  },
+  death: null,
+  completion: null,
+  deathSettlement: null,
+  completionSettlement: null,
+  practice: {},
+  copy: { program: PROGRAM, programId: 1, deletedName: null, base: PROGRAM },
+  ...fields,
+});
+
+/** A loop of character `key`: its run going on, its practice waiting, changed by `fields`. */
+const loop = (fields = {}) => ({
+  practice: {},
+  run: run(),
+  ...fields,
+});
+
+test("a run whose map is unknown still gives its backpack", () => {
+  const outings = carriedOutings(
+    run({
+      mapId: "no-such-map",
+      character: {
+        ...run().character,
+        backpack: { stone: 3 },
+      },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.run.mapId, null);
+  assert.equal(outings.run.backpack.counts.stone, 3);
+  assert.equal(outings.run.characterId, 1);
+});
+
+test("a run going on gives its gear and pieces back on its listed character", () => {
+  const gear = { ...emptyGear(), mainHand: "club" };
+  const gearPieces = { ...emptyGear(), mainHand: club() };
+  const outings = carriedOutings(
+    run({ character: { ...run().character, gear, gearPieces } }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.run.end, null);
+  assert.equal(outings.run.holding.onCharacter.gear.mainHand, "club");
+  assert.equal(
+    outings.run.holding.onCharacter.gearPieces.mainHand.kind,
+    "club",
+  );
+  assert.equal(outings.run.holding.onCharacter.gearPieces.mainHand.wear, 2);
+});
+
+test("a death not settled is named as an end that is not settled", () => {
+  const unsettled = carriedOutings(
+    run({ death: { minute: 5, cause: "fall" } }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(unsettled.run.end, { kind: "death", settled: false });
+  const settled = carriedOutings(
+    run({
+      death: { minute: 5, cause: "fall" },
+      deathSettlement: { kind: "noPractice" },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(settled.run.end, { kind: "death", settled: true });
+});
+
+test("a completion not settled is named as an end that is not settled", () => {
+  const unsettled = carriedOutings(
+    run({ completion: { minute: 5 } }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(unsettled.run.end, { kind: "completion", settled: false });
+  const settled = carriedOutings(
+    run({
+      completion: { minute: 5 },
+      completionSettlement: { kind: "resurrectionReady" },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(settled.run.end, { kind: "completion", settled: true });
+});
+
+test("an outing of a character the team no longer lists gives its gear as a pile and no practice", () => {
+  const gear = { ...emptyGear(), mainHand: "club" };
+  const gearPieces = { ...emptyGear(), mainHand: club() };
+  const outings = carriedOutings(
+    null,
+    {
+      9: loop({
+        practice: { exploration: 4 },
+        run: run({
+          character: {
+            id: 9,
+            gear,
+            gearPieces,
+            wear: noWear(),
+            backpack: { stone: 2 },
+            backpackPieces: [],
+          },
+        }),
+      }),
+    },
+    readTeam(),
+    readPrograms(),
+  );
+  const [lostLoop] = outings.loops;
+  assert.equal(lostLoop.characterId, null);
+  assert.equal(lostLoop.holding.onCharacter, null);
+  assert.equal(lostLoop.holding.pile.counts.club, 1);
+  assert.equal(lostLoop.holding.pile.pieces.length, 1);
+  assert.equal(lostLoop.backpack.counts.stone, 2);
+  assert.deepEqual(lostLoop.practice, {});
+});
+
+test("a loop's practice waiting and its run going on are summed, stopped at the largest safe integer", () => {
+  const outings = carriedOutings(
+    null,
+    {
+      1: loop({
+        practice: { exploration: Number.MAX_SAFE_INTEGER },
+        run: run({ practice: { exploration: 5 } }),
+      }),
+    },
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.loops[0].characterId, 1);
+  assert.equal(outings.loops[0].practice.exploration, Number.MAX_SAFE_INTEGER);
+});
+
+test("a loop's run that ended adds none of its practice", () => {
+  const outings = carriedOutings(
+    null,
+    {
+      1: loop({
+        practice: { exploration: 2 },
+        run: run({
+          death: { minute: 5, cause: "fall" },
+          practice: { exploration: 5 },
+        }),
+      }),
+    },
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.loops[0].practice.exploration, 2);
+});
+
+test("a loop key that is no canonical number names no character", () => {
+  const outings = carriedOutings(
+    null,
+    { "01": loop(), "1.0": loop(), " 1": loop() },
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.loops.length, 3);
+  for (const read of outings.loops) assert.equal(read.characterId, null);
+});
+
+test("a character number beyond the safe integers names no character", () => {
+  const outings = carriedOutings(
+    run({
+      character: { ...run().character, id: 2 ** 60 },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.run.characterId, null);
+});
+
+test("a negative count of the backpack is named as lost and gives no count", () => {
+  const outings = carriedOutings(
+    run({ character: { ...run().character, backpack: { stone: -1 } } }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.run.backpack.counts.stone, undefined);
+  assert.equal(outings.lost.length, 1);
+});
+
+test("a negative practice count gives no practice", () => {
+  const outings = carriedOutings(
+    null,
+    { 1: loop({ practice: { exploration: -3 } }) },
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.loops[0].practice.exploration, undefined);
+});
+
+test("a copy with a readable program takes its number and name from the list", () => {
+  const outings = carriedOutings(run(), {}, readTeam(), readPrograms());
+  assert.equal(outings.copy.program !== undefined, true);
+  assert.equal(outings.copy.programId, 1);
+  assert.equal(outings.copy.name, "Bojowy");
+  assert.deepEqual(outings.lost, []);
+});
+
+test("an unreadable copy is named under the name it would have had", () => {
+  const outings = carriedOutings(
+    run({
+      copy: { program: "junk", programId: 1, deletedName: null, base: PROGRAM },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.copy.program, undefined);
+  assert.deepEqual(outings.lost, [{ name: "Bojowy (z wyprawy)" }]);
+});
+
+test("an unreadable base is left undefined so that the copy counts as a difference", () => {
+  const outings = carriedOutings(
+    run({
+      copy: { program: PROGRAM, programId: 1, deletedName: null, base: "junk" },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.copy.program !== undefined, true);
+  assert.equal(outings.copy.base, undefined);
+});
+
+test("a copy whose program is gone keeps the name the program had when it was deleted", () => {
+  const outings = carriedOutings(
+    run({
+      copy: {
+        program: PROGRAM,
+        programId: 7,
+        deletedName: "Stary",
+        base: PROGRAM,
+      },
+    }),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.copy.programId, null);
+  assert.equal(outings.copy.name, "Stary");
+});
+
+test("no value of the document makes the reader throw", () => {
+  const values = [
+    undefined,
+    null,
+    0,
+    "x",
+    [],
+    {},
+    { character: 1 },
+    { copy: 1 },
+    [null],
+  ];
+  for (const value of values) {
+    assert.doesNotThrow(() =>
+      carriedOutings(value, value, readTeam(), readPrograms()),
+    );
+    assert.doesNotThrow(() =>
+      carriedOutings(
+        run({ character: value }),
+        { 1: value },
+        readTeam(),
+        readPrograms(),
+      ),
+    );
+  }
+});
