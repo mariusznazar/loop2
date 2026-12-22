@@ -5177,7 +5177,7 @@ test("„Uderz” with the stick or the club stands in a rule of each place, „
 
 // invariant: save-version
 test("a crafted document of the current version is refused whole as shape", () => {
-  // decision: D-403 "The load refuses a saved game state whose Understanding does not hold the condition „Zawsze” and the action „Eksploruj”, as a saved game state of a shape the game does not admit"
+  // decision: D-213 "The one exception is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” or „Eksploruj” and the Understanding without any archetype"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-56 "Each character carries a number the game gives it when the character is created, 1 for the first character of a game and one more than the number the game state gave last for each later one, so the numbers of two characters of one game differ"
   // decision: D-56 "A map run names the team's character it carries by that number"

@@ -1,4 +1,4 @@
-// The load of the archetypes the Understanding holds (D-206, D-213, D-403): a document whose
+// The load of the archetypes the Understanding holds (D-206, D-213): a document whose
 // Understanding names no archetype cannot go on, and a document whose character has an archetype its
 // own Understanding does not know disagrees with itself. Expectations are written out here; the
 // refusals are the ones foundations/decisions.md (D-213, D-206) and guidelines/coding-saved-game.md give.
@@ -48,7 +48,7 @@ function assertRefused(name, document, reason) {
 
 // invariant: save-version
 test("a document whose Understanding holds no archetype is refused as shape, the game being unable to go on", () => {
-  // decision: D-213 "The one exception is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” and „Eksploruj” (D-403) and the Understanding without any archetype"
+  // decision: D-213 "The one exception is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” or „Eksploruj” and the Understanding without any archetype"
   assertRefused(
     "no archetype in the Understanding, the character a mage",
     documentWith([], "elementalMage"),

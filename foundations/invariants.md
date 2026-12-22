@@ -1046,11 +1046,11 @@ The browser loads and sends saved game states as JSON through `fetch()` requests
 
 ## save-version
 
-No data of a saved game state whose version differs from the game's current version of the saved game state's shape enters the game, except what the reader of saved game states takes from one of version 24 or a later version below the current one.
+The load takes into the game only a well-formed saved game state of the game's current version of the saved game state's shape and refuses every other document whole, so that data of a refused document enter the game only through the reader of saved game states, from one of version 24 up to the current version.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-206
+- **Derives from:** D-206 · D-213
 - **Part:** simulation · browser-view
 - **Violated:** no
 
