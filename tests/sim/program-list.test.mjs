@@ -452,7 +452,7 @@ const pulled = (...names) =>
   names.map((name) => ({ name, program: WANDERING }));
 
 test("pulled programs are appended at the end of the list in order, numbered from the next number, which rises by their count", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   const state = appendPrograms(team(), [
     { name: "Dom", program: WANDERING },
@@ -474,7 +474,7 @@ test("pulled programs are appended at the end of the list in order, numbered fro
 });
 
 test("a pulled name taken on the list takes the next free number, and the next one Las (3) while Las (2) stands", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("Las", "Las"));
   assert.deepEqual(
     state.programs.slice(3).map(({ id, name }) => [id, name]),
@@ -487,7 +487,7 @@ test("a pulled name taken on the list takes the next free number, and the next o
 });
 
 test("a pulled name is numbered against the programs appended before it, and a name ending in (2) gets another (2)", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("Las", "Las", "Las (2)"));
   assert.deepEqual(
     state.programs.slice(3).map(({ name }) => name),
@@ -496,7 +496,7 @@ test("a pulled name is numbered against the programs appended before it, and a n
 });
 
 test("a pulled name is taken regardless of letter case, and the number keeps the name's own letters", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("las", "NOC", "Noc (2)"));
   assert.deepEqual(
     state.programs.slice(3).map(({ name }) => name),
@@ -534,7 +534,7 @@ test("an append changes nothing of the game state but the programs and the count
 // expectation comes from D-386: the game never writes a saved game state its own load
 // discards.
 test("the game state after an append is saved and loaded again whole, names taken in another letter case, with Polish letters, an emoji and 5000 characters among them", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   const long = "x".repeat(5000);
   const state = appendPrograms(
