@@ -31,6 +31,7 @@
       "tests/sim/character-maps.test.mjs",
       "tests/sim/character-team.test.mjs",
       "tests/sim/cheaper-spells.test.mjs",
+      "tests/sim/closed-outings.test.mjs",
       "tests/sim/clothing.test.mjs",
       "tests/sim/combat.test.mjs",
       "tests/sim/combat-spells.test.mjs",
