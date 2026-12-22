@@ -4,6 +4,7 @@
 // cells, one line on the computer and two lines on the phone, is read in the browser (D-87, D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { declared } from "./stylesheet-rules.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -117,5 +118,18 @@ test("a character with nature energy keeps its four cells, nature energy last", 
       "Zdrowie",
       "Energia natury",
     ]);
+  });
+});
+
+// Catches the first pair sharing the width as a whole, its inner gap counted as part of its two cells'
+// share, so that health comes out half a gap wider than the two others. The pair starts from the gap it
+// holds and takes two shares of what is left to health's one, so the three cells are equally wide.
+test("the pair of two of the three cells starts from its inner gap, so the three share the width evenly", async () => {
+  await withPage(async ({ document }) => {
+    const container = await draw(document, withNatureEnergy(sent(), false));
+    const [two, one] = container.querySelector(".body-cells").children;
+    assert.equal(declared(two, "gap"), "var(--space-s)");
+    assert.equal(declared(two, "flex"), "2 1 var(--space-s)");
+    assert.match(declared(one, "flex") ?? "", /^1 1 0(px|%)?$/);
   });
 });

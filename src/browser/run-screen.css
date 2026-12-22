@@ -918,10 +918,10 @@
  * draws it (D-396): in the computer layout the two pairs side by side, so the cells stand in one
  * line and share it evenly, and in the phone layout the second pair under the first, so the four stand
  * in two lines of two. A character without nature energy has three cells (D-178): its second pair holds
- * health alone, and the row's class `three` gives the first pair two thirds of the width, so the three
- * stand in one line of equal width on the computer, and on the phone temperature and satiety stand side
- * by side with health alone under them over the whole width (D-509). The touch target of the buttons in
- * the phone layout is the one every `.button` holds there (D-396).
+ * health alone, and the row's class `three` gives the first pair the width of the gap inside it and two
+ * thirds of the rest, so the three stand in one line of equal width on the computer, and on the phone
+ * temperature and satiety stand side by side with health alone under them over the whole width (D-509).
+ * The touch target of the buttons in the phone layout is the one every `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -947,7 +947,7 @@
 }
 
 .body-cells.three > .body-cell-pair:first-child {
-  flex: 2 1 0;
+  flex: 2 1 var(--space-s);
 }
 
 @media (width < 1280px) {
