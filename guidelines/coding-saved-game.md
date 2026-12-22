@@ -95,7 +95,8 @@ zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę g
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
 ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
-dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-403) oraz Zrozumienia bez żadnego archetypu; kolejny taki
+dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-403)
+oraz Zrozumienia bez żadnego archetypu; kolejny taki
 wyjątek wymaga zmiany D-213, nie osądu autora zmiany. Brakujących kluczy nie
 uzupełniaj. Przy błędzie nie zwracaj części stanu.
 
