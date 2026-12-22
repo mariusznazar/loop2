@@ -32,8 +32,10 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { CONNECTIVES, type ConnectiveId } from "../sim/data/conditions.js";
 import type { JoinedMark } from "../sim/program.js";
 import { sameData } from "../sim/programs.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import type {
   Condition,
+  GonePart,
   GroupId,
   JoinedCondition,
   Program,
@@ -56,7 +58,15 @@ import {
   ReactMoreMenu,
 } from "./controls/react-more-menu.js";
 import { FIELD_LABELS } from "./rule-pick.js";
-import { conditionSentence } from "./rule-sentence.js";
+import { conditionSentence, goneWords } from "./rule-sentence.js";
+
+/**
+ * Whether a part is a row of the field: a condition of the closed list, or a gone part (D-547), which
+ * stands in a row's place, its line carrying the menu of a row.
+ */
+function isRow(part: JoinedCondition | GonePart): part is Condition | GonePart {
+  return isGonePart(part) || "kind" in part;
+}
 
 /** The part of `condition` at `path`, a row or a list; none where the path names nothing. */
 function partAt(
@@ -69,18 +79,18 @@ function partAt(
   return part;
 }
 
-/** The condition of the closed list in the row at `path` of `condition`; null where the path names no row. */
+/** The row at `path` of `condition`: a condition of the closed list or a gone part; null where the path names no row. */
 export function rowAt(
   condition: JoinedCondition,
   path: ConditionPath,
-): Condition | null {
+): Condition | GonePart | null {
   const part = partAt(condition, path);
-  return part !== undefined && "kind" in part ? part : null;
+  return part !== undefined && isRow(part) ? part : null;
 }
 
 /** The first row of `condition` in the order its sentence reads, into brackets. */
 function firstRow(condition: JoinedCondition): ConditionPath {
-  if ("kind" in condition) return [];
+  if (isRow(condition)) return [];
   const first = condition.parts[0];
   return first === undefined ? [] : [0, ...firstRow(first)];
 }
@@ -184,7 +194,7 @@ function pathAfterRemoval(
   path: ConditionPath,
 ): ConditionPath | null {
   if (startsWith(path, removed)) return null;
-  if ("kind" in next) return [];
+  if (isRow(next)) return [];
   const list = removed.length - 1;
   const at = path[list];
   return startsWith(path, removed.slice(0, -1)) &&
@@ -210,7 +220,7 @@ function focusAfterRemoval(
   for (const near of [at + 1, at - 1]) {
     const part = parts[near];
     const placed =
-      part && "kind" in part
+      part && isRow(part)
         ? pathAfterRemoval(next, removed, [...listPath, near])
         : null;
     if (placed !== null) return { row: placed };
@@ -228,7 +238,7 @@ function pathAfterUnwrap(
   bracket: ConditionPath,
   path: ConditionPath,
 ): ConditionPath {
-  return "kind" in next
+  return isRow(next)
     ? []
     : [...bracket.slice(0, -1), ...path.slice(bracket.length)];
 }
@@ -561,7 +571,7 @@ function RowMenu({
   path,
   acts,
 }: {
-  row: Condition;
+  row: Condition | GonePart;
   path: ConditionPath;
   acts: FieldActs;
 }) {
@@ -598,10 +608,7 @@ function RowMenu({
     },
   ];
   return (
-    <ReactMoreMenu
-      label={`Działania warunku: ${conditionSentence(row)}`}
-      items={items}
-    />
+    <ReactMoreMenu label={`Działania warunku: ${rowText(row)}`} items={items} />
   );
 }
 
@@ -627,6 +634,11 @@ export function ConditionMark({
   );
 }
 
+/** The words of a row: its sentence, or for a gone condition the marked text it alone holds (D-547). */
+function rowText(row: Condition | GonePart): string {
+  return isGonePart(row) ? goneWords(row.gone) : conditionSentence(row);
+}
+
 /** One row: the button with its sentence and, while it stands open, what it unfolds under it. */
 function ConditionRow({
   row,
@@ -635,12 +647,12 @@ function ConditionRow({
   pickOpen,
   unfolded,
   acts,
-}: ListShared & { row: Condition; path: ConditionPath }) {
+}: ListShared & { row: Condition | GonePart; path: ConditionPath }) {
   const isOpen = pickOpen && samePath(path, open);
   return (
     <>
       <ReactButton
-        text={conditionSentence(row)}
+        text={rowText(row)}
         selected={isOpen}
         expanded={isOpen}
         onClick={() => acts.openRow(path)}
