@@ -444,3 +444,22 @@ test("it throws for no value of a document, and gives a team for each", () => {
     );
   }
 });
+
+test("the gear of an unknown item of a lost character is named as lost, of that character", () => {
+  const read = carriedTeam(
+    team([
+      character({
+        name: "Ola",
+        archetypeId: "noSuchArchetype",
+        gear: { ...emptyGear(), mainHand: "nosuchitem" },
+      }),
+    ]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(read.lost, [
+    { name: "Ola" },
+    { name: "nosuchitem", of: "Ola" },
+  ]);
+  assert.equal(read.team.characters.length, 0);
+});

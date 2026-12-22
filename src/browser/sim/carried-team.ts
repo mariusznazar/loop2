@@ -244,9 +244,16 @@ function carriedGear(raw: unknown, source?: FormerSource): Gears {
   return { gear, gearPieces, pile, lost };
 }
 
-/** The gear of a character that is lost: everything readable in it goes to the pile. */
-function gearOfLost(raw: unknown, source?: FormerSource): Pile {
+/**
+ * The gear of a character that is lost: everything readable in it goes to the pile, and what is not
+ * readable is named as the gear of a listed character is.
+ */
+function gearOfLost(
+  raw: unknown,
+  source?: FormerSource,
+): { pile: Pile; lost: string[] } {
   const pile = emptyPile();
+  const lost: string[] = [];
   for (const slot of slotKeys(raw)) {
     const read = carriedSlot(
       slot,
@@ -255,9 +262,10 @@ function gearOfLost(raw: unknown, source?: FormerSource): Pile {
       source,
     );
     mergePile(pile, read.pile);
+    lost.push(...read.lost);
     if (read.item !== null) pileItem(pile, read.item, read.piece ?? undefined);
   }
-  return pile;
+  return { pile, lost };
 }
 
 /**
@@ -415,7 +423,13 @@ type Survivor = {
   pile: Pile;
 };
 
-type Lost = { ok: false; lost: LostThing; pile: Pile };
+/** A lost character: its name, the pile of its gear, and the gear items that could not be read, named. */
+type Lost = {
+  ok: false;
+  lost: LostThing;
+  pile: Pile;
+  gearLost: LostThing[];
+};
 
 type CharacterRead = Survivor | Lost;
 
@@ -429,7 +443,13 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
       (archetype !== undefined && "gone" in archetype
         ? archetype.gone
         : UNREADABLE);
-    return { ok: false, lost: { name: named }, pile: gearOfLost(raw, source) };
+    const gear = gearOfLost(raw, source);
+    return {
+      ok: false,
+      lost: { name: named },
+      pile: gear.pile,
+      gearLost: gear.lost.map((name) => ({ name, of: named })),
+    };
   }
   const archetypeId = archetype.id as ArchetypeId;
   const def = ARCHETYPES[archetypeId];
@@ -566,7 +586,8 @@ export function carriedTeam(
   const lost: LostThing[] = [];
   for (const read of reads) {
     mergePile(pile, read.pile);
-    lost.push(...(read.ok ? read.lost : [read.lost]));
+    if (read.ok) lost.push(...read.lost);
+    else lost.push(read.lost, ...read.gearLost);
   }
   const characters = survivors.map((survivor, at): Character => ({
     ...survivor.character,

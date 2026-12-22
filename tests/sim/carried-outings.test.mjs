@@ -354,3 +354,69 @@ test("no value of the document makes the reader throw", () => {
     );
   }
 });
+
+/** A copy of `object` without the keys `keys`, so that they are absent rather than null. */
+const without = (object, keys) => {
+  const copy = { ...object };
+  for (const key of keys) delete copy[key];
+  return copy;
+};
+
+test("a run whose end keys are absent gives no gear back, as an end nobody can read", () => {
+  const gear = { ...emptyGear(), mainHand: "club" };
+  const outings = carriedOutings(
+    without(
+      run({
+        character: {
+          ...run().character,
+          gear,
+          gearPieces: { ...emptyGear(), mainHand: club() },
+        },
+      }),
+      ["death", "completion"],
+    ),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(outings.run.end, { kind: "unreadable", settled: true });
+});
+
+test("a run whose end key is of another shape than null gives no gear back when the other key is absent", () => {
+  const outings = carriedOutings(
+    without(run({ death: null }), ["completion"]),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(outings.run.end, { kind: "unreadable", settled: true });
+});
+
+test("a run going on with both end keys held as null still gives its gear back", () => {
+  const outings = carriedOutings(run(), {}, readTeam(), readPrograms());
+  assert.equal(outings.run.end, null);
+});
+
+test("the gear of an unknown item of a character the team no longer lists is named as lost", () => {
+  const outings = carriedOutings(
+    null,
+    {
+      9: loop({
+        run: run({
+          character: {
+            id: 9,
+            gear: { ...emptyGear(), mainHand: "nosuchitem" },
+            gearPieces: emptyGear(),
+            wear: noWear(),
+            backpack: {},
+            backpackPieces: [],
+          },
+        }),
+      }),
+    },
+    readTeam(),
+    readPrograms(),
+  );
+  assert.equal(outings.loops[0].characterId, null);
+  assert.ok(outings.lost.some((entry) => entry.name === "nosuchitem"));
+});

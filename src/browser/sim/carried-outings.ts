@@ -29,8 +29,15 @@ import type {
   Wear,
 } from "./types.js";
 
-/** How a manual map run ended, and whether that end is settled yet (D-546). */
-export type OutingEnd = { kind: "death" | "completion"; settled: boolean };
+/**
+ * How a manual map run ended, and whether that end is settled yet (D-546). `unreadable` is an end the
+ * reader cannot tell apart, a key absent or of another shape than null: the run gives nothing back,
+ * since a run that may have ended must not hand its gear over twice, and nothing is settled for it.
+ */
+export type OutingEnd = {
+  kind: "death" | "completion" | "unreadable";
+  settled: boolean;
+};
 
 /** What an outing holds on its character, and the gear that goes to the chest. */
 export type Holding = {
@@ -44,8 +51,12 @@ export type Holding = {
 export type CarriedRun = {
   characterId: CharacterId | null;
   mapId: MapId | null;
-  /** Null while the run goes on. */
+  /** Null only while the run goes on. */
   end: OutingEnd | null;
+  /**
+   * Filled whether or not the run ended. Where `end` is not null the gear is not given back, since
+   * the end gave it already, or cannot be told apart from one that did; the closing skips it there.
+   */
   holding: Holding;
   backpack: Goods;
 };
@@ -157,33 +168,37 @@ function readOuting(
       lost: read.lost,
     };
   }
+  // The team reader lists the lost character first, then the names of its gear and of its chest.
   return {
     characterId: null,
     holding: { onCharacter: null, pile: withPieceCounts(read.pile) },
     backpack,
-    lost: [],
+    lost: read.lost.slice(1),
   };
 }
 
-/** How a manual run ended: a death or a completion that is not null, with whether it is settled. */
+/** Whether a value is held: neither absent nor null. */
+function held(value: unknown): boolean {
+  return value !== null && value !== undefined;
+}
+
+/**
+ * How a manual run ended. A death or a completion of any shape that is not null is an end, settled
+ * when its settlement is held. Only both keys held as null mean a run going on; any other shape, a
+ * key absent included, is an end nobody can read, which gives nothing back and is settled as nothing.
+ */
 function endOf(run: unknown): OutingEnd | null {
   const death = ownField(run, "death");
-  if (death !== null && death !== undefined)
-    return {
-      kind: "death",
-      settled:
-        ownField(run, "deathSettlement") !== null &&
-        ownField(run, "deathSettlement") !== undefined,
-    };
+  if (held(death))
+    return { kind: "death", settled: held(ownField(run, "deathSettlement")) };
   const completion = ownField(run, "completion");
-  if (completion !== null && completion !== undefined) {
-    const settlement = ownField(run, "completionSettlement");
+  if (held(completion))
     return {
       kind: "completion",
-      settled: settlement !== null && settlement !== undefined,
+      settled: held(ownField(run, "completionSettlement")),
     };
-  }
-  return null;
+  if (death === null && completion === null) return null;
+  return { kind: "unreadable", settled: true };
 }
 
 /** The practice of a document's record by skill, each count a safe integer; an unreadable count is none. */
@@ -314,7 +329,7 @@ function loopOf(
       holding: outing.holding,
       backpack: outing.backpack,
     },
-    lost: outing.characterId === null ? [] : outing.lost,
+    lost: outing.lost,
   };
 }
 
