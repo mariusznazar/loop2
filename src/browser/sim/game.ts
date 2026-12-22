@@ -11,7 +11,11 @@ import { requireSafeMoment } from "./safe-moment.js";
 import { newSkills, paidPractice } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { newWear } from "./wear.js";
-import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
+import {
+  ARCHETYPES,
+  type ArchetypeId,
+  CREATED_ARCHETYPE,
+} from "./data/archetypes.js";
 import {
   discover,
   type Discovered,
@@ -177,6 +181,7 @@ function startRun(
       wear: listed.wear,
       backpackPieces: equipment.backpackPieces,
       gearPieces: listed.gearPieces,
+      hasNatureEnergy: ARCHETYPES[listed.archetypeId].hasNatureEnergy,
     },
   );
   return {
@@ -303,19 +308,26 @@ export function characterName(text: string): string | null {
 }
 
 /**
- * Creates a character named `name`, trimmed as `characterName` gives it, at the end of the team's
- * list, with an empty gear. It brings no resurrection of its own: the team's is shared. Throws on a
- * name that is empty once trimmed.
+ * Creates a character named `name`, trimmed as `characterName` gives it, of `archetype` (the one a
+ * new character makes where none is given), at the end of the team's list, with an empty gear. It
+ * brings no resurrection of its own: the team's is shared. Throws on a name that is empty once
+ * trimmed, and on an archetype the Understanding does not hold.
  */
-export function createCharacter(state: GameState, name: string): GameResult {
+export function createCharacter(
+  state: GameState,
+  name: string,
+  archetype: ArchetypeId = CREATED_ARCHETYPE,
+): GameResult {
   const trimmed = typeof name === "string" ? characterName(name) : null;
   if (trimmed === null) throw new Error("createCharacter: the name is empty");
+  if (!state.understanding.archetypes.includes(archetype))
+    throw new Error(`createCharacter: the archetype ${archetype} is not known`);
   const character: Character = {
     id: state.nextCharacterId,
     name: trimmed,
-    archetypeId: CREATED_ARCHETYPE,
+    archetypeId: archetype,
     traits: newTraits(),
-    skills: newSkills(ARCHETYPES[CREATED_ARCHETYPE].predispositions),
+    skills: newSkills(ARCHETYPES[archetype].predispositions),
     generation: 1,
     gear: newGear(),
     gearPieces: newGearPieces(),

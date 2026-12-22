@@ -155,7 +155,8 @@ export function prerequisitesOf(mapId) {
  * as the one character of a game has, so a manual map run of one pays it no practice (D-489) and
  * the game starts its earning loop on one (D-490). A kind kept piece by piece that the gear or the
  * chest names by its kind alone stands as a piece with no wear; `gearPieces` and `chestPieces` give
- * the pieces as a run made them, and the chest's must agree with its counts.
+ * the pieces as a run made them, and the chest's must agree with its counts. The character is of
+ * `archetype`, the mage where none is given.
  */
 export function makeState({
   program,
@@ -165,12 +166,13 @@ export function makeState({
   chest = {},
   chestPieces,
   solvedMaps = [],
+  archetype,
 } = {}) {
   let state = {
     ...newGame(GAME_MADE_AT_MS),
     understanding: fullUnderstanding(),
   };
-  state = createCharacter(state, "Mag").state;
+  state = createCharacter(state, "Mag", archetype).state;
   const [created] = state.team.characters;
   state = {
     ...state,
@@ -236,6 +238,7 @@ export function startOf(state, mapId, seed, skills) {
       wear: character.wear,
       backpackPieces: equipment.backpackPieces,
       gearPieces: character.gearPieces,
+      hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
     },
   );
   return { map, program, equipment, reduced, run, events };

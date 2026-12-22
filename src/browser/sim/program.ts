@@ -68,6 +68,7 @@ export type RunView = Pick<
   | "campfires"
   | "body"
   | "natureEnergy"
+  | "hasNatureEnergy"
   | "wrap"
   | "mapId"
 >;
@@ -307,7 +308,8 @@ export function conditionHolds(
     case "satietyBelow":
       return run.body.satiety < condition.value;
     case "natureEnergyBelow":
-      return run.natureEnergy < condition.value;
+      // A character without nature energy has no energy to hold below any number (D-175).
+      return run.hasNatureEnergy && run.natureEnergy < condition.value;
     case "healthBelow":
       return (context?.health ?? run.body.health) < condition.value;
     case "opponentHealthBelow":
