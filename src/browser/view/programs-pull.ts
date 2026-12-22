@@ -19,10 +19,20 @@ import {
   FETCH_FAILED,
   NO_PREVIOUS_SAVE,
   NOT_ALLOWED,
+  type PullLine,
   pullResultLine,
 } from "./previous-save-lines.js";
-import type { PullView } from "./program-list.js";
 import type { StateStore } from "./state-store.js";
+
+/**
+ * The pull of the previous save as the page gives it: `away` — no button, `rest` — the
+ * button, `waiting` — the button disabled while the server answers; and the one line beside it,
+ * which stands also where the button is away.
+ */
+export type PullView = {
+  control: "away" | "rest" | "waiting";
+  line: PullLine | null;
+};
 
 /** What the pull holds when nothing of it is open: no button and no line. */
 const NO_PULL: PullView = { control: "away", line: null };

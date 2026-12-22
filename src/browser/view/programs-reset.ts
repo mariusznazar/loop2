@@ -4,7 +4,7 @@
  * game state or of a save. Each change makes a new state object, so the screen draws the list anew
  * only when it changed. Nothing runs when the module is imported.
  */
-import type { ResetView } from "./program-list.js";
+import type { ResetView } from "./saved-game-controls.js";
 import type { StateStore } from "./state-store.js";
 
 /** The reset control's state as the entry holds it (D-402): waiting, the sentence of a failure, and the confirmation. */
