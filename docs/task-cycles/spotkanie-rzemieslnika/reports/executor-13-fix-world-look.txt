@@ -1,0 +1,25 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/world-look.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the words Teraz and Potem stand in capitals with spaced letters, 12 px and the weight of emphasis, Teraz in running and Potem in positive (470.0568ms)
+✔ the frame is a grid of three columns with the gaps of the frame between its lines and a step of the spacing scale between its columns, both rows across it (186.376ms)
+✔ the place of the scene in the phone layout reaches out over the padding of the card, and the two rows do not (132.26ms)
+✔ the bar of Teraz is two widths of a bar thick with ends rounded by a width, its fill in running on a track in highlight as long as its share (122.5691ms)
+✔ the bar of Teraz grows between the readings of the clock as the bar over the head does and jumps at them under reduced motion (99.3523ms)
+✔ the bar of Teraz shows the same share as the bar over the head, with the carried part of a minute, and a new action starts a new bar (80.083ms)
+✔ Teraz keeps one height with or without its bar, one line and the bar on a computer and two lines and the bar on a phone, its number and minutes not shrinking (301.0269ms)
+✔ the four cards of the body row stand in one line on a computer and in two lines of two on a phone, in their pairs, a step of the scale apart (90.629ms)
+✔ the badge over the head has its words in text-strong at one size at both sizes of the scene, its bar three widths of a bar thick with ends rounded by one and a half (484.2073ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3039.1425

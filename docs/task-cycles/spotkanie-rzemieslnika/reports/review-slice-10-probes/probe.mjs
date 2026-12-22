@@ -1,0 +1,17 @@
+import {pathToFileURL} from "node:url"; import {resolve} from "node:path";
+const im=p=>import(pathToFileURL(resolve(p)).href);
+const G=await im("dist/browser/sim/game.js");const {savedGame,loadSavedGame}=await im("dist/browser/sim/saved-game.js");
+const F=await im("tests/sim/understanding-fixture.mjs");
+const T=1.76e12; let s=G.newGame(T);
+s=G.createCharacter(s,"Ala"); s=s.state??s;
+s=G.send(s,{mapId:"forestEdge",characterId:1},T); s=s.state??s; s=G.withSaveTime(s,T);
+const t=(n,v)=>{const d=JSON.parse(JSON.stringify(savedGame(s)));v(d.game);let r;try{r=loadSavedGame(d);r=r.ok?"ok "+JSON.stringify([r.state.understanding.archetypes,r.state.run.figure,r.state.run.hasNatureEnergy]):r.reason}catch(e){r="THROW "+e.message}console.log(n,"=>",r)};
+const A=v=>g=>{g.understanding.archetypes=v};
+t("as is",()=>{});t("craftsman only",A(["craftsman"]));t("empty",A([]));
+for(const v of [ ["toString"],["__proto__"],["constructor"],[ ["craftsman"] ],[null],{0:"craftsman",length:1},"craftsman",null,[,"craftsman"],Array(1e5).fill("craftsman"),["elementalMage","elementalMage"] ])t("arch "+JSON.stringify(v).slice(0,40),A(v));
+t("own __proto__ key",g=>Object.defineProperty(g.understanding,"__proto__",{value:1,enumerable:true}));
+const at=s.run.character.at; const C="craftsman";
+for(const v of [{archetype:C,at},{archetype:"elementalMage",at},{archetype:"toString",at},{archetype:"__proto__",at},{archetype:[C],at},{archetype:C,at:null},{archetype:C,at:{...at,s:0}},{archetype:C,at:{q:99,r:99}},{archetype:C,at:{q:"0",r:0}},{archetype:C,at:{q:.5,r:0}},{archetype:C},{at},{},[],false,0,"",JSON.parse(`{"archetype":"craftsman","at":{"q":${at.q},"r":${at.r}},"__proto__":1}`)])t("figure "+JSON.stringify(v),g=>{g.run.figure=v});
+for(const v of [0,1,"true",null,{},[true]])t("hasNE "+JSON.stringify(v),g=>{g.run.hasNatureEnergy=v});
+t("discovery w/o archetypes",g=>{g.paused=true;g.discovery=F.fullUnderstanding();delete g.discovery.archetypes});
+t("discovery full",g=>{g.paused=true;g.discovery=F.fullUnderstanding()});
