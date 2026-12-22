@@ -986,11 +986,11 @@ At each map-run start equipment is removed from the chest in take-list order up 
 
 ## trip-run-end
 
-Death, ending or restarting an unfinished map run, or stopping the earning loop it belongs to, returns none of its carried items to the chest, while completion deposits the frozen bring list's clipped contents and leaves the remaining items unavailable to subsequent runs.
+Death, the player's ending or restarting of an unfinished map run, or the player's stopping of the earning loop it belongs to, returns none of its carried items to the chest, while completion deposits the frozen bring list's clipped contents and leaves the remaining items unavailable to subsequent runs.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-179 · D-183 · D-189 · D-190 · D-214 · D-245
+- **Derives from:** D-179 · D-183 · D-189 · D-190 · D-214 · D-245 · D-546
 - **Part:** simulation
 - **Violated:** no
 
@@ -1046,12 +1046,12 @@ The browser loads and sends saved game states as JSON through `fetch()` requests
 
 ## save-version
 
-The game loads no data from a saved game state whose version differs from the game's current version of the saved game state's shape, except the programs that an account with the previous-save privilege pulls from its previous save one by one, each accepted only through the check of the program editor.
+No data of a saved game state whose version differs from the game's current version of the saved game state's shape enters the game, except what the reader of saved game states takes from one of version 24 or a later version below the current one.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-206 · D-401
-- **Part:** simulation
+- **Derives from:** D-206
+- **Part:** simulation · browser-view
 - **Violated:** no
 
 ## solved-map-manual-run
@@ -1186,11 +1186,11 @@ A map run of an earning loop leaves the Understanding and the player's programs 
 
 ## understanding-order
 
-Each of the six lists of the Understanding — character skill trees, actions, conditions, items, creatures and archetypes — changes only by a discovery, which adds things after the last thing of its kind.
+Each of the six lists of the Understanding — character skill trees, actions, conditions, items, creatures and archetypes — changes during a game only by a discovery, which adds things after the last thing of its kind, by the carrying of the saved game state, which leaves out things the data no longer hold and adds things after the last one kept, and by a reset, which brings the list back to that of a new game.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-531
+- **Derives from:** D-531 · D-548
 - **Part:** simulation
 - **Violated:** no
 
@@ -1376,7 +1376,7 @@ On the map Skraj lasu, from a game whose Understanding holds every action and co
 
 ## previous-save-slot
 
-The account server moves a stored saved game state into the previous save only at an accepted save of a higher version, at an accepted save marked as the first after a refused load and at the reset, refuses the reset to an account without the previous-save privilege with nothing moved, and answers the route of the previous save with 403 to such an account whatever its previous save holds.
+The account server moves a stored saved game state into the previous save only at an accepted save of a higher version, at an accepted save marked as one that replaces the stored game by another game and at the reset of the whole game, refuses the reset to an account without the previous-save privilege with nothing moved, and answers the route of the previous save with 403 to such an account whatever its previous save holds.
 
 - **Method:** test
 - **Rests on:** none
@@ -1384,13 +1384,23 @@ The account server moves a stored saved game state into the previous save only a
 - **Part:** account-server
 - **Violated:** no
 
-## previous-save-programs-reader
+## saved-game-reader
 
-The reader of the programs of a previous save reads from a document only its version, the list of programs of its game and the items of that list, accepts each program only through the check of the program editor, skips an item that is not exactly the keys `id`, `name`, `program` and the content revision in a document of version 9 or above, or exactly the keys `id`, `name` and `program` in a document of an earlier version, and throws for no value a document can hold.
+For every value a document can hold, the reader of saved game states gives, throwing nothing, either a refusal or a game state whose saved document the load accepts.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-401
+- **Derives from:** D-206 · D-213
+- **Part:** simulation
+- **Violated:** no
+
+## former-identifiers
+
+Every identifier that a catalogue of the game's data named in D-549 has held since version 24 of the saved game state stands in that catalogue today or has an entry of its former name.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-549
 - **Part:** simulation
 - **Violated:** no
 
@@ -1543,3 +1553,4 @@ Each Python script in `scripts/`, run with `-B` in a copy of the repository's fi
 | eslint-configuration-rules | withdrawn: no cheap test checks that `eslint.config.mjs` keeps to D-29, so the linter's rule names no invariant for it; the review of each change to that configuration compares it with D-29 | none |
 | account-save-backup | withdrawn: the sentence is about the state of the backups on the server, which no commit of the product makes true or false and no review of a change compares with a file; that state stands as the environment fact `loop2-backup-log-nightly-sends`, read with its command and date, and D-228 rests on that fact | none |
 | account-schema-lifecycle | withdrawn: merged into `account-database-schema`, which took in its clauses (a new schema initialized in a transaction, an older known one moved to the current version in one transaction keeping its rows and values, an unknown newer one refused before readiness) after the two sentences had come to say the same about one rule of D-112 | account-database-schema |
+| previous-save-programs-reader | withdrawn: the reader it was about took the programs alone from a previous save and is gone, since one reader now carries the whole saved game state, its programs included | saved-game-reader |

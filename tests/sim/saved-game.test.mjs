@@ -2799,7 +2799,6 @@ test("a death that spent a use keeps the uses spent after it, from one up to the
 
 // invariant: save-version
 test("a document whose character's archetype the data lacks is refused as archetype", () => {
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
   for (const archetypeId of ["fireMage", "toString", "__proto__"]) {
     assertRefused(

@@ -110,7 +110,7 @@ test("only the chosen program is marked with aria-current, and none is marked wi
 
 test("Usuń is inactive while the list holds one program and active beside two (D-167)", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
-  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od nowa” (D-402), in the window it opens too, and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
   await withPage(async (page) => {
     await mount(page, propsOf(ONE, 1));
@@ -128,7 +128,7 @@ test("Usuń is inactive while the list holds one program and active beside two (
 });
 
 test("Usuń hands the chosen program's number to the page, and Nowy program hands it the act", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     await press(buttonNamed(page.root, "Usuń"));
@@ -178,7 +178,7 @@ const sentences = (root) => [
 // Catches the button standing where the page gives none (an account without the privilege, or with
 // no previous save), and a line standing only with a button.
 test("with the pull away the list has no pull button and no line", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     await mount(page, propsOf(TWO, 3, { control: "away", line: null }));
     assert.equal(pullButton(page.root), undefined);

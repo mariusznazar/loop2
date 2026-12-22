@@ -171,7 +171,7 @@ const VALID_RECORD = {
 // What is remembered, and where
 
 test("a remembered judging is stored as one value under one key of the account, the game and the triple, and read again by a cache opened anew on the same storage", () => {
-  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
   const storage = mapStorage();
   const cache = open(storage);
   // The take list in the order of the berries first; the stored list stands in the order of the data's items.
@@ -226,7 +226,7 @@ test("a remembered judging is stored as one value under one key of the account, 
 });
 
 test("a value written by hand in the stored form is read, and the edges of each number are admitted", () => {
-  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
   const top = Number.MAX_SAFE_INTEGER;
   const edges = JSON.stringify({
     results: "uuuuuuuuuuuu",
@@ -388,7 +388,7 @@ test("a value of version 1 under its key, which holds no fingerprint, is neither
 
 test("an account whose identifier holds the separator of a key shares no judging with another account", () => {
   // invariant: judging-cache-reading
-  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
   const storage = mapStorage();
   const odd = open(storage, { accountId: "a|999" });
   const percent = open(storage, { accountId: "a%7C999" });
@@ -829,7 +829,7 @@ test("a page whose window refuses its storage gives none, and one that gives it 
 // Several tabs
 
 test("two caches on one storage, as two tabs of one game, read each other's judgings of other triples, and on one triple the last write stands", () => {
-  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
   const storage = mapStorage();
   const first = open(storage);
   const second = open(storage);

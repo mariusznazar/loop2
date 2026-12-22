@@ -123,7 +123,7 @@ An archetype is the kind of character that sets its predispositions.
 ## Understanding
 
 The Understanding is the record of the game's actions, items, conditions, creatures, archetypes and character skill trees, each with all its branches (D-195), that the player has
-discovered, together with the condition „Zawsze”, the action
+discovered or that the carrying of a saved game state added (D-548), together with the condition „Zawsze”, the action
 „Eksploruj” and the archetype of the mage, which it holds from the start of a new game.
 
 - **Not:** none
@@ -273,13 +273,13 @@ The chronicle is the record the page keeps of a manual map run for the player to
 
 ## previous save
 
-A previous save is the one saved game state the server keeps beside an account's current one: the one an accepted save of a higher version, an accepted save marked as the first after a refused load or a reset replaced.
+A previous save is the one saved game state the server keeps beside an account's current one: the one an accepted save of a higher version, an accepted save marked as one that replaces the stored game by another game — the first after a refused load, after a restore or after a reset of a part of the game — or a reset of the whole game replaced.
 
 - **Not:** none
 
 ## previous-save privilege
 
-The previous-save privilege is the flag the operator, or an owner from the owner panel, sets on a player account that allows the account to pull the programs of its previous save and to start the game from zero.
+The previous-save privilege is the flag the operator, or an owner from the owner panel, sets on a player account that allows the account to restore its previous save and to start the game anew, in whole or in part.
 
 - **Not:** none
 
@@ -400,5 +400,17 @@ A hint of the tutorial is a step of the tutorial, a window of the tutorial or th
 ## step of the tutorial
 
 A step of the tutorial is a frame that lights up one element of the screen, with its text and its buttons (D-482); a step of a first visit also carries its number among the steps of its screen and a button that skips them.
+
+- **Not:** none
+
+## carrying
+
+A carrying is the act by which the reader of saved game states puts what it understands of a saved game state of an older version, or of one of the current version that the load refused, into a new game.
+
+- **Not:** none
+
+## element that does not work in this version
+
+An element that does not work in this version is what stands in a program in the place of an action, a condition, a part of a condition, a list of conditions or an item of the trip plan that the game's data no longer hold, holding its former name alone and, in the trip plan, its count.
 
 - **Not:** none

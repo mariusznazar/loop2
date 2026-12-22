@@ -49,7 +49,6 @@ function assertRefused(name, document, reason) {
 // invariant: save-version
 test("a document whose Understanding holds no archetype is refused as shape, the game being unable to go on", () => {
   // decision: D-213 "The one exception is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” and „Eksploruj” (D-403) and the Understanding without any archetype"
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
   assertRefused(
     "no archetype in the Understanding, the character a mage",
     documentWith([], "elementalMage"),
@@ -94,7 +93,6 @@ test("a document whose Understanding knows the craftsman alone, or a list that d
 // invariant: save-version
 test("a character whose archetype the document's Understanding does not know is refused as shape", () => {
   // decision: D-213 "The agreement of fields of the same document with each other that reads no game data belongs to the build of the document, and a document whose fields disagree so is refused"
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
   assertRefused(
     "the craftsman character, the Understanding knows the mage alone",
     documentWith(["elementalMage"], "craftsman"),
@@ -109,7 +107,6 @@ test("a character whose archetype the document's Understanding does not know is 
 
 // invariant: save-version
 test("an archetype named twice or missing from the data in the Understanding is refused as shape", () => {
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
   // decision: D-213 "The load refuses a document only where it is badly formed — a key missing, foreign or not its own, a number of a wrong type or out of its range, an identifier the game's data do not hold, a reference the simulation follows that leads nowhere, a hole in a list, or a count of pieces other than the pieces in the places they stand in — and it loads as it stands a well-formed game state that today's rules and data of the game would not make, trimming and repairing nothing"
   assertRefused(
     "the craftsman named twice",
@@ -125,7 +122,7 @@ test("an archetype named twice or missing from the data in the Understanding is 
 
 // invariant: save-version
 test("a character whose archetype the data lack is refused as archetype, before the Understanding is read", () => {
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
+  // decision: D-213 "The load refuses a document only where it is badly formed — a key missing, foreign or not its own, a number of a wrong type or out of its range, an identifier the game's data do not hold"
   assertRefused(
     "a character of an archetype the data lack",
     documentWith(["craftsman"], "hunter"),
@@ -135,7 +132,7 @@ test("a character whose archetype the data lack is refused as archetype, before 
 
 // invariant: save-version
 test("a document of version 24, the version before the current one, is refused as version", () => {
-  // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew"
+  // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load"
   // The small document of the previous version (guidelines/coding-saved-game.md, "Wersja podnoszona razem z kształtem").
   const previous = { version: 24, game: { programs: [] } };
   assertRefused("version 24", previous, "version");

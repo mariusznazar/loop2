@@ -702,7 +702,7 @@ const markedOf = (state, basedOn) => ({
 });
 
 test("a saver built after a refused load marks its first save and the retry after a failure, and sends no mark once a save is answered saved", async () => {
-  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`"
   // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
@@ -769,7 +769,7 @@ test("a save refused as too large keeps the mark until a save is answered saved"
 });
 
 test("a moment waiting behind the marked request is sent after its answer without the mark", async () => {
-  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`"
   // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   await onPage(async () => {
     const held = heldClient();
@@ -790,7 +790,7 @@ test("a moment waiting behind the marked request is sent after its answer withou
 });
 
 test("a saver built after a refused load marks the save before a logout while no save is stored, also after a conflict", async () => {
-  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`"
   // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit"
   for (const extra of [
     { afterRefusedLoad: true },
@@ -810,7 +810,7 @@ test("a saver built after a refused load marks the save before a logout while no
 });
 
 test("a saver built without the mark sends no mark on any save, the retries included", async () => {
-  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`"
+  // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`"
   for (const extra of [{}, { afterRefusedLoad: false }]) {
     await onPage(async () => {
       const held = heldClient();
