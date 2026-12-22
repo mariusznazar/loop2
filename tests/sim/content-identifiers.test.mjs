@@ -1,6 +1,8 @@
 // Invariant content-identifiers: No TypeScript file under `src/browser/` outside
 // `src/browser/sim/data/` names a game map, a resource, an item or an archetype, outside its
-// comments, by the identifier or the name that the files of `src/browser/sim/data/` give it.
+// comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or
+// an archetype by the word the data gives it for the game's sentences, lower case or with a
+// capital first letter.
 //
 // The identifiers and names are written out below in ENTRIES, transcribed from the files of
 // `src/browser/sim/data/`: the keys of `MAPS` (`maps.ts`), `RESOURCES` (`resources.ts`), `ITEMS`
@@ -115,8 +117,13 @@ const ENTRIES = [
   { kind: "item", id: "hideShield", name: "tarcza ze skóry" },
   { kind: "item", id: "stoneHatchet", name: "toporek" },
   { kind: "item", id: "hideCarrier", name: "nosidło ze skóry" },
-  { kind: "archetype", id: "elementalMage", name: "Mag żywiołów" },
-  { kind: "archetype", id: "craftsman", name: "Rzemieślnik" },
+  { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
+  {
+    kind: "archetype",
+    id: "craftsman",
+    name: "Rzemieślnik",
+    word: "rzemieślnik",
+  },
 ];
 
 /** The entries the data gives, read only for the tripwire, never as an expected value. */
@@ -132,23 +139,32 @@ function dataEntries() {
       kind,
       id,
       name: entry && typeof entry.name === "string" ? entry.name : null,
+      word: entry && typeof entry.word === "string" ? entry.word : null,
     })),
   );
 }
 
+/** The key of an entry: its kind, identifier, name and, for an archetype, its word in the sentences. */
+function keyOf(e) {
+  return JSON.stringify([e.kind, e.id, e.name, e.word ?? null]);
+}
+
 /** The entries of `read` that `written` lacks, as messages for the maintainer. */
 function notWrittenOut(read, written) {
-  const known = new Set(
-    written.map((e) => JSON.stringify([e.kind, e.id, e.name])),
-  );
+  const known = new Set(written.map(keyOf));
   return read
-    .filter((e) => !known.has(JSON.stringify([e.kind, e.id, e.name])))
+    .filter((e) => !known.has(keyOf(e)))
     .map(
       (e) =>
         `the data gives the ${e.kind} ${JSON.stringify(e.id)} named ${JSON.stringify(e.name)}, which ` +
         "ENTRIES in tests/sim/content-identifiers.test.mjs does not hold; add it there so that " +
         "the check scans for it",
     );
+}
+
+/** The word with a capital first letter, as it starts a sentence of the game. */
+function capitalizedWord(word) {
+  return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 }
 
 function tokenPattern(word) {
@@ -182,10 +198,17 @@ function findings(relative, text, entries) {
   const code = splitSource(text).plain;
   const found = [];
   for (const entry of entries) {
-    for (const [label, word] of [
+    const checked = [
       ["identifier", entry.id],
       ["name", entry.name],
-    ]) {
+    ];
+    if (entry.word) {
+      checked.push(
+        ["word", entry.word],
+        ["capitalized word", capitalizedWord(entry.word)],
+      );
+    }
+    for (const [label, word] of checked) {
       if (word && tokenPattern(word).test(code)) {
         found.push(
           `${relative} names the ${entry.kind} ${entry.id} by its ${label} ${JSON.stringify(word)}`,
@@ -277,6 +300,29 @@ test("control: the scan flags a view file naming an item", () => {
       `the scan does not flag an item no resource is, in ${JSON.stringify(text)}`,
     );
   }
+});
+
+test("control: the scan flags an archetype's word in a view file, lower case or with a capital first letter", () => {
+  // invariant: content-identifiers
+  const probe = "src/browser/view/probe.ts";
+  const mage = ENTRIES.find((e) => e.id === "elementalMage");
+  for (const text of [
+    "const x = 'robi to mag';\n",
+    "const x = 'Mag zamarzł';\n",
+    "const x = `${n} Mag zginął w walce`;\n",
+  ]) {
+    assert.ok(
+      findings(probe, text, [mage]).length > 0,
+      `the scan does not flag the archetype's word in ${JSON.stringify(text)}`,
+    );
+  }
+  assert.deepEqual(
+    findings(probe, "// Mag zamarzł, the word of a comment\nconst y = 1;\n", [
+      mage,
+    ]),
+    [],
+    "the scan flags the archetype's word standing in a comment",
+  );
 });
 
 test("control: the scan flags named content, not comments, compounds or other files", () => {

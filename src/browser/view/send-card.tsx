@@ -36,6 +36,7 @@ import { CharacterPortrait } from "./character-portrait.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
+import { archetypeWords } from "./archetype-words.js";
 import {
   JUDGE_BUTTON_TEXT,
   JUDGING_WAITING_TEXT,
@@ -403,7 +404,10 @@ export function SendCard(props: SendCardProps) {
       )}
       {character === undefined || props.judging === null ? null : (
         <div className="send-card-result">
-          <JudgingResult judging={props.judging} />
+          <JudgingResult
+            judging={props.judging}
+            words={archetypeWords(character.archetypeId)}
+          />
         </div>
       )}
     </section>

@@ -6,6 +6,7 @@
  */
 import type { JudgingMark } from "../sim/judging-record.js";
 import type { Judging } from "../sim/types.js";
+import type { ArchetypeWords } from "./archetype-words.js";
 import {
   JUDGING_COSTS_NOTHING,
   judgingHeading,
@@ -20,13 +21,22 @@ const ROW_ROLE = {
   undecided: "warning",
 } as const;
 
-/** The result of a judging: the heading, a row for each seed and the sentence that it costs nothing (D-329). */
-export function JudgingResult({ judging }: { judging: Judging }) {
+/**
+ * The result of a judging: the heading, a row for each seed and the sentence that it costs nothing (D-329).
+ * `words` are the words of the archetype of the judged character, which a death row names.
+ */
+export function JudgingResult({
+  judging,
+  words,
+}: {
+  judging: Judging;
+  words: ArchetypeWords;
+}) {
   return (
     <div className="judging-result">
       <p className="judging-heading">{judgingHeading(judging)}</p>
       <ul className="judging-rows">
-        {seedLines(judging).map((line) => (
+        {seedLines(judging, words).map((line) => (
           <li key={line.text} className={`judging-row ${ROW_ROLE[line.kind]}`}>
             {line.text}
           </li>

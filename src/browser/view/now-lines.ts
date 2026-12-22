@@ -32,22 +32,6 @@ const DEATH_ENDINGS: Record<DeathCause, string> = {
 };
 
 /**
- * The words of a death by its cause in the mage's words. Kept for the judging rows alone, which still
- * say „mag zamarzł” until they take the words of the archetype too (D-329); the other texts of a death
- * take `archetypeDeathText`.
- */
-const DEATH_TEXTS: Record<DeathCause, string> = {
-  cold: "Mag zamarzł",
-  hunger: "Mag umarł z głodu",
-  combat: "Mag zginął w walce",
-};
-
-/** The words of a death by its cause in the mage's words, for the judging rows alone. */
-export function deathText(cause: DeathCause): string {
-  return DEATH_TEXTS[cause];
-}
-
-/**
  * The words of a death by its cause in the words of the character's archetype, with a capital first
  * letter, as „Rzemieślnik zamarzł”: „Teraz” says them after the death, the chronicle in the entry of the
  * death and the title of the end-of-run window (D-334, D-344, D-368). Pure.
