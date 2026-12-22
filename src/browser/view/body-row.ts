@@ -190,8 +190,10 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
 
 /**
  * The cells of the body row as they are drawn for a map run on `map` (D-337, D-178): for each of the
- * four values its name and its number apart, the number as `bodyNumbers` writes it, the meter under
- * them, whether the value is below its threshold, the note and, for temperature, the frame. The
+ * values its name and its number apart, the number as `bodyNumbers` writes it, the meter under
+ * them, whether the value is below its threshold, the note and, for temperature, the frame. Nature
+ * energy has a cell only where the run's character has it, as the archetype says (`hasNatureEnergy`).
+ * The
  * meter of satiety is a bar from 0 to the starting satiety, that of health from 0 to the starting
  * health and that of nature energy from 0 to its cap, all from the game's data, and that of
  * temperature the scale from 30 to 41 °C with the marker's place, at the left end below 30, and the
@@ -224,7 +226,7 @@ export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
     note,
     frame,
   });
-  return [
+  const cells = [
     cell(
       "temperature",
       body.temperature < rules.chilledBelow,
@@ -250,6 +252,10 @@ export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
       null,
       null,
     ),
+  ];
+  if (!run.hasNatureEnergy) return cells;
+  return [
+    ...cells,
     cell(
       "natureEnergy",
       false,

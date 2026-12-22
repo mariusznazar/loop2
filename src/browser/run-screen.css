@@ -913,12 +913,15 @@
  * `text-secondary`. The row stands on the page with no card round it, as the mock-up draws it (D-311), apart
  * from the card above it by the gap of the cards; in the phone layout the gap of the column sets it apart.
  *
- * The four cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
+ * The cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
  * apart inside a pair and between the pairs. The layout decides how the pairs stand, as the mock-up
- * draws it (D-396): in the computer layout the two pairs side by side, so the four cells stand in one
+ * draws it (D-396): in the computer layout the two pairs side by side, so the cells stand in one
  * line and share it evenly, and in the phone layout the second pair under the first, so the four stand
- * in two lines of two. The touch target of the four buttons in the phone layout is the one every
- * `.button` holds there (D-396).
+ * in two lines of two. A character without nature energy has three cells (D-178): its second pair holds
+ * health alone, and each pair takes the width of its cells, `--pair-cells`, so the three stand in one
+ * line of equal width on the computer, and on the phone temperature and satiety stand side by side with
+ * health alone under them over the whole width (D-509). The touch target of the buttons in the phone
+ * layout is the one every `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -934,7 +937,7 @@
 
 .body-cell-pair {
   display: flex;
-  flex: 1 1 0;
+  flex: var(--pair-cells) 1 0;
   gap: var(--space-s);
 }
 

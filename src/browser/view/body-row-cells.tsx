@@ -256,6 +256,8 @@ export function BodyRowCells({
     );
   const map = MAPS[run.mapId];
   const cells = bodyRowCells(run, map);
+  // A character without nature energy has three cells (D-178): the second pair holds health alone, and
+  // the pairs share the width by their cells, so the three stand in one line of equal width.
   const pairs = [cells.slice(0, 2), cells.slice(2)];
   // The explanation speaks of the character as the map of the run lets its skills act (D-120).
   const explanation =
@@ -275,7 +277,11 @@ export function BodyRowCells({
     >
       <div className="body-cells">
         {pairs.map((pair, index) => (
-          <div key={index} className="body-cell-pair">
+          <div
+            key={index}
+            className="body-cell-pair"
+            style={{ "--pair-cells": pair.length } as CSSProperties}
+          >
             {pair.map((cell) => (
               <BodyCell
                 key={cell.id}
