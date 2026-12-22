@@ -64,7 +64,7 @@ export function fullUnderstanding() {
 
 /**
  * Character skills from a short description: `{ practice: { skillId: n }, ranks: { branchId: n } }`.
- * Every predisposition of the archetype of created characters is present, as in a character the
+ * Every predisposition of `CREATED_ARCHETYPE`, the mage, is present, as in a mage the
  * game creates. A rank is set as it stands, also one the points of the character would not buy.
  */
 export function buildSkills(spec = {}) {

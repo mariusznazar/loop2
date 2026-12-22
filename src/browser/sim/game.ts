@@ -117,7 +117,7 @@ function countStarts(
  * The copy `program` as the character `characterId` can carry it out with `skills` on the map `mapId`:
  * reduced to the repertoire of its archetype over the game's Understanding, less the skills that map
  * suppresses (D-120); without a map, none is suppressed. A rule outside it is passed over and stays in
- * the copy; a character the team does not list takes the archetype of created characters.
+ * the copy; a character the team does not list takes `CREATED_ARCHETYPE`.
  */
 export function programOf(
   state: GameState,

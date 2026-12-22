@@ -449,7 +449,7 @@ test("the editor shows the repertoire of the mage through the Understanding, out
   assert.deepEqual(editorRepertoire(running), mage);
 });
 
-test("a map run of a character the team does not list falls back to the archetype of created characters", () => {
+test("a map run of a character the team does not list falls back to the default archetype", () => {
   const state = sent();
   const stray = {
     ...state,
