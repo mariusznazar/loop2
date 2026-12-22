@@ -70,6 +70,7 @@
       "tests/sim/gear-state.test.mjs",
       "tests/sim/gear-transfer.test.mjs",
       "tests/sim/gear-wear.test.mjs",
+      "tests/sim/gone-part-check.test.mjs",
       "tests/sim/gone-parts.test.mjs",
       "tests/sim/hatchet-gathering.test.mjs",
       "tests/sim/hatchet.test.mjs",

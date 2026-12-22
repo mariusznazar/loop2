@@ -55,8 +55,11 @@ export type ConditionList = {
   parts: JoinedCondition[];
 };
 
-/** A condition of the closed list, or a list of such conditions and further lists. */
-export type JoinedCondition = Condition | ConditionList;
+/**
+ * A condition of the closed list, or a list of such conditions and further lists; a gone part can
+ * stand where either did (D-547).
+ */
+export type JoinedCondition = Condition | ConditionList | GonePart;
 
 /** Health values for the side whose rule is being checked and its opponent, when present. */
 export type ConditionContext = {
@@ -121,7 +124,7 @@ export type GroupId = number;
 export type ProgramRule = {
   id: RuleId;
   condition: JoinedCondition;
-  action: Action;
+  action: Action | GonePart;
 };
 
 export type RuleGroup = {
@@ -134,7 +137,10 @@ export type RuleGroup = {
 export type TripEntry = { item: ItemId; count: number };
 
 /** Priority runs from the first row down; each list names an item at most once. */
-export type TripPlan = { take: TripEntry[]; bring: TripEntry[] };
+export type TripPlan = {
+  take: (TripEntry | GoneEntry)[];
+  bring: (TripEntry | GoneEntry)[];
+};
 
 export type Program = {
   tripPlan: TripPlan;

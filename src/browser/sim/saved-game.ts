@@ -106,7 +106,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 25;
+export const SAVED_GAME_VERSION = 26;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -275,7 +275,8 @@ const RESOURCES_OF_ANY_MAP = allowedResources(null);
 /**
  * A program the program check admits as it stands, its conditions read as stored, by type and
  * identifier and not against today's range, step and fitting of the data (D-213), with its trip
- * counts safe integers from 1 up (D-181) and no key besides those the check builds.
+ * counts safe integers from 1 up (D-181) and no key besides those the check builds. A well-formed
+ * gone part (D-547) is admitted here and nowhere else in the document.
  */
 function program(value: unknown): Program {
   try {

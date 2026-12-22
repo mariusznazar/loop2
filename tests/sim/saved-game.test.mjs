@@ -206,7 +206,7 @@ const SEEN = { trees: 5, actions: 17, conditions: 9, items: 0, creatures: 0 };
  * optional branch the game state has.
  */
 const DOCUMENT = {
-  version: 25,
+  version: 26,
   game: {
     programs: [
       {
@@ -308,8 +308,12 @@ const DOCUMENT = {
             take: [
               { item: "berry", count: 2 },
               { item: "bandage", count: 1 },
+              { gone: "tłuk", count: 2 },
             ],
-            bring: [{ item: "stick", count: 12 }],
+            bring: [
+              { item: "stick", count: 12 },
+              { gone: "tłuk", count: 1 },
+            ],
           },
         },
         contentRevision: 4,
@@ -339,11 +343,16 @@ const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "lightItem", item: "stick" },
                 },
+                {
+                  id: 4,
+                  condition: { gone: "Zapas poniżej 8 szt. · tłuk" },
+                  action: { gone: "Wytwórz — tłuk" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 4,
+          nextRuleId: 5,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -1078,6 +1087,7 @@ const DOCUMENT = {
                       { kind: "itemAtLeast", item: "stick", value: 2 },
                     ],
                   },
+                  { gone: "Stary warunek" },
                 ],
               },
               rules: [
@@ -1121,7 +1131,7 @@ const DOCUMENT = {
                 {
                   id: 6,
                   condition: { kind: "temperatureBelow", value: 36.5 },
-                  action: { kind: "lightItem", item: "stick" },
+                  action: { gone: "Wytwórz — tłuk" },
                 },
               ],
             },
@@ -1129,7 +1139,10 @@ const DOCUMENT = {
           nextGroupId: 2,
           nextRuleId: 7,
           tripPlan: {
-            take: [{ item: "stick", count: 4 }],
+            take: [
+              { item: "stick", count: 4 },
+              { gone: "tłuk", count: 3 },
+            ],
             bring: [
               { item: "berry", count: 5 },
               { item: "stick", count: 20 },
@@ -1154,6 +1167,7 @@ const DOCUMENT = {
                       { kind: "itemAtLeast", item: "stick", value: 2 },
                     ],
                   },
+                  { gone: "Stary warunek" },
                 ],
               },
               rules: [
@@ -1200,7 +1214,10 @@ const DOCUMENT = {
           nextGroupId: 2,
           nextRuleId: 6,
           tripPlan: {
-            take: [{ item: "stick", count: 4 }],
+            take: [
+              { item: "stick", count: 4 },
+              { gone: "tłuk", count: 3 },
+            ],
             bring: [
               { item: "berry", count: 5 },
               { item: "stick", count: 20 },
@@ -1327,17 +1344,26 @@ const DOCUMENT = {
                   condition: { kind: "awayFromCampfire" },
                   action: { kind: "walkToCampfire" },
                 },
+                {
+                  id: 6,
+                  condition: { gone: "Stary warunek" },
+                  action: { gone: "Wytwórz — tłuk" },
+                },
               ],
             },
           ],
           nextGroupId: 3,
-          nextRuleId: 6,
+          nextRuleId: 7,
           tripPlan: {
             take: [
               { item: "berry", count: 2 },
               { item: "bandage", count: 1 },
+              { gone: "tłuk", count: 2 },
             ],
-            bring: [{ item: "stick", count: 12 }],
+            bring: [
+              { item: "stick", count: 12 },
+              { gone: "tłuk", count: 1 },
+            ],
           },
         },
         run: {
@@ -1738,7 +1764,7 @@ const DOCUMENT = {
  * conditions and short of its actions.
  */
 const HEADQUARTERS = {
-  version: 25,
+  version: 26,
   game: {
     programs: [
       {
@@ -2213,7 +2239,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 25 is the current version since the raise, so 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 26 is the current version since the raise, so 25, 24, 23, 22, 21, 20, 19 and 14 are other
+  // ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 25 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 24 }), {
     ok: false,
     reason: "version",
@@ -2565,10 +2596,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 25 is the current version, so 24 and the earlier ones stand in for another one.
+  // D-206: 26 is the current version, so 25 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, -1,
+    21, 22, 23, 24, 25, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -2646,6 +2677,10 @@ const DOCUMENT_OF_VERSION = {
   },
   24: {
     version: 24,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  25: {
+    version: 25,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
