@@ -13,7 +13,7 @@ test("the mage stands in the game's sentences as „mag” and has nature energy
 });
 
 test("the craftsman is named „Rzemieślnik” and stands in the sentences as „rzemieślnik”", () => {
-  // decision: D-541 "another archetype enters it when exploring reveals a tile on which a figure of that archetype stands"
+  // decision: D-541 "The mage stands in the Understanding from the start of a new game"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
   assert.equal(ARCHETYPES.craftsman.name, "Rzemieślnik");
   assert.equal(ARCHETYPES.craftsman.word, "rzemieślnik");
@@ -35,19 +35,16 @@ test("the craftsman's icon is the anvil of game-icons.net, with its title, not t
 test("the craftsman's predispositions are the eight skills of its work, and no spell", () => {
   // decision: D-175 "A character without nature energy has no spells and pays nothing for them"
   assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
-  assert.deepEqual(
-    [...ARCHETYPES.craftsman.predispositions].sort(),
-    [
-      "campfireCrafting",
-      "dodging",
-      "eating",
-      "exploration",
-      "kicking",
-      "oneHandedCombat",
-      "smallItemGathering",
-      "tending",
-    ],
-  );
+  assert.deepEqual([...ARCHETYPES.craftsman.predispositions].sort(), [
+    "campfireCrafting",
+    "dodging",
+    "eating",
+    "exploration",
+    "kicking",
+    "oneHandedCombat",
+    "smallItemGathering",
+    "tending",
+  ]);
   for (const skill of ARCHETYPES.craftsman.predispositions) {
     assert.ok(
       !skill.endsWith("Spell"),
