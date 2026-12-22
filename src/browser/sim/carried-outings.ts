@@ -13,6 +13,7 @@ import {
   type LostThing,
 } from "./carried-team.js";
 import type { Goods } from "./closed-outings.js";
+import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
 import { isPlainObject, ownField } from "./document-checks.js";
@@ -292,16 +293,41 @@ function manualRun(
     team,
     source,
   );
+  const end = endOf(value);
   return {
     run: {
       characterId: outing.characterId,
       mapId: mapOf(ownField(value, "mapId"), source),
-      end: endOf(value),
+      end,
       holding: outing.holding,
       backpack: outing.backpack,
     },
-    lost: outing.lost,
+    lost:
+      end?.kind === "unreadable"
+        ? [...outing.lost, ...heldNames(outing, team)]
+        : outing.lost,
   };
+}
+
+/**
+ * The items an outing holds on its character, in its pile and in its backpack, one name per kind.
+ * An unreadable end gives none of them back, so they are named as lost for the notice to say so.
+ */
+function heldNames(outing: OutingRead, team: CarriedTeam): LostThing[] {
+  const kinds = new Set<ItemId>();
+  for (const item of Object.values(outing.holding.onCharacter?.gear ?? {}))
+    if (item !== null) kinds.add(item);
+  for (const goods of [outing.holding.pile, outing.backpack])
+    for (const [item, amount] of Object.entries(goods.counts))
+      if ((amount ?? 0) > 0) kinds.add(item as ItemId);
+  const of = team.team.characters.find(
+    (held) => held.id === outing.characterId,
+  )?.name;
+  return [...kinds].map((item) =>
+    of === undefined
+      ? { name: ITEMS[item].name }
+      : { name: ITEMS[item].name, of },
+  );
 }
 
 /**

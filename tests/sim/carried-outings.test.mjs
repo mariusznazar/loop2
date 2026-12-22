@@ -8,6 +8,7 @@ import { carriedOutings } from "../../dist/browser/sim/carried-outings.js";
 import { carriedPrograms } from "../../dist/browser/sim/carried-programs.js";
 import { carriedTeam } from "../../dist/browser/sim/carried-team.js";
 import { gearSlots } from "../../dist/browser/sim/character.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { countedWeaponItems } from "../../dist/browser/sim/wear.js";
 
@@ -419,4 +420,29 @@ test("the gear of an unknown item of a character the team no longer lists is nam
   );
   assert.equal(outings.loops[0].characterId, null);
   assert.ok(outings.lost.some((entry) => entry.name === "nosuchitem"));
+});
+
+test("an outing whose end cannot be read names what it held as lost, gear and backpack alike", () => {
+  const outings = carriedOutings(
+    without(
+      run({
+        character: {
+          ...run().character,
+          gear: { ...emptyGear(), mainHand: "club" },
+          gearPieces: { ...emptyGear(), mainHand: club() },
+          backpack: { stone: 2 },
+          backpackPieces: [],
+        },
+      }),
+      ["death", "completion"],
+    ),
+    {},
+    readTeam(),
+    readPrograms(),
+  );
+  assert.deepEqual(outings.run.end, { kind: "unreadable", settled: true });
+  const named = (item) =>
+    outings.lost.filter((entry) => entry.name === ITEMS[item].name);
+  assert.deepEqual(named("club"), [{ name: ITEMS.club.name, of: "Ola" }]);
+  assert.equal(named("stone").length, 1);
 });
