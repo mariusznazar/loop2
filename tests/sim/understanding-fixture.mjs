@@ -1,14 +1,16 @@
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { newGame } from "../../dist/browser/sim/game.js";
+import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 
 /**
  * An Understanding that holds everything the data lists: every action, every condition, every
- * item and the campfire. Read from the data, so it stays full as the data grows.
+ * item, the campfire and every archetype. Read from the data, so it stays full as the data grows.
  */
 export function fullUnderstanding() {
   return {
@@ -17,11 +19,12 @@ export function fullUnderstanding() {
     conditions: Object.keys(CONDITIONS),
     items: [...Object.keys(ITEMS), CAMPFIRE.id],
     creatures: Object.keys(CREATURES),
+    archetypes: Object.keys(ARCHETYPES),
   };
 }
 
 /**
- * The five lists of an Understanding or of a discovery, each empty unless the caller names it. A test
+ * The six lists of an Understanding or of a discovery, each empty unless the caller names it. A test
  * that names only the lists it needs stays the same when a new list joins them.
  */
 function withEmptyLists(lists) {
@@ -31,13 +34,18 @@ function withEmptyLists(lists) {
     items: [],
     trees: [],
     creatures: [],
+    archetypes: [],
     ...lists,
   };
 }
 
-/** An Understanding of the lists named in `lists`; the lists it leaves out are empty. */
+/**
+ * An Understanding of the lists named in `lists`; the lists it leaves out are empty, but for the
+ * archetypes, which are those of a new game.
+ */
 export function completeUnderstanding(lists = {}) {
-  return withEmptyLists(lists);
+  const { archetypes } = newUnderstanding();
+  return withEmptyLists({ archetypes, ...lists });
 }
 
 /** What a discovery revealed, from the lists named in `lists`; the lists it leaves out are empty. */

@@ -31,6 +31,7 @@ async function newKnowingGame(game, gamePath) {
   const { pathToFileURL } = await import('node:url');
   const data = (name) => import(pathToFileURL(join(dirname(gamePath), 'data', name)).href);
   const { ACTIONS } = await data('actions.js');
+  const { ARCHETYPES } = await data('archetypes.js');
   const { CAMPFIRE } = await data('campfire.js');
   const { CONDITIONS } = await data('conditions.js');
   const { CREATURES } = await data('creatures.js');
@@ -45,6 +46,7 @@ async function newKnowingGame(game, gamePath) {
       items: [...Object.keys(ITEMS), CAMPFIRE.id],
       creatures: Object.keys(CREATURES),
       trees: Object.keys(SKILLS),
+      archetypes: Object.keys(ARCHETYPES),
     },
   };
 }

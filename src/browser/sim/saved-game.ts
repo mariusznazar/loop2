@@ -44,6 +44,7 @@ import type {
   Action,
   Activity,
   ActiveCombat,
+  ArchetypeFigure,
   AwayReportLine,
   Backpack,
   Body,
@@ -105,7 +106,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 24;
+export const SAVED_GAME_VERSION = 25;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -373,6 +374,7 @@ function understanding(value: unknown): Understanding {
     "conditions",
     "items",
     "creatures",
+    "archetypes",
   ]);
   return {
     trees: uniqueOf(read.trees, SKILLS),
@@ -380,6 +382,7 @@ function understanding(value: unknown): Understanding {
     conditions: uniqueOf(read.conditions, CONDITIONS),
     items: uniqueOf(read.items, DISCOVERABLE_ITEMS),
     creatures: uniqueOf(read.creatures, CREATURES),
+    archetypes: uniqueOf(read.archetypes, ARCHETYPES),
   };
 }
 
@@ -1203,6 +1206,8 @@ const MAP_RUN_KEYS = [
   "character",
   "body",
   "natureEnergy",
+  "hasNatureEnergy",
+  "figure",
   "wrap",
   "campfires",
   "burningItems",
@@ -1235,6 +1240,19 @@ const GAME_MAP_RUN_KEYS = [
   "deathSettlement",
   "completionSettlement",
 ] as const;
+
+/** The figure of an archetype of the data on a tile of the map, or none. */
+function archetypeFigure(
+  value: unknown,
+  onMap: (value: unknown) => Hex,
+): ArchetypeFigure | null {
+  if (value === null) return null;
+  const read = fields(value, ["archetype", "at"]);
+  return {
+    archetype: oneOf(read.archetype, ARCHETYPES),
+    at: onMap(read.at),
+  };
+}
 
 /**
  * A `MapRun` with what the simulation follows in it: its character in the team, its places on the
@@ -1341,6 +1359,8 @@ function plainMapRun(
     character,
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
+    hasNatureEnergy: flag(read.hasNatureEnergy),
+    figure: archetypeFigure(read.figure, onMap),
     wrap: wrap(read.wrap),
     campfires,
     burningItems,

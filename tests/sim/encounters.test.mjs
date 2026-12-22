@@ -668,6 +668,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "gustSpell",
     ],
     creatures: ["wolf"],
+    archetypes: [],
   });
   assert.equal(
     result.events.filter((event) => event.kind === "discovered").length,

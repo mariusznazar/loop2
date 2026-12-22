@@ -58,6 +58,7 @@ export function fullUnderstanding() {
     conditions: Object.keys(CONDITIONS),
     items: [...Object.keys(ITEMS), CAMPFIRE.id],
     creatures: Object.keys(CREATURES),
+    archetypes: Object.keys(ARCHETYPES),
   };
 }
 

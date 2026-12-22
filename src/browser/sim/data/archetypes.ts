@@ -1,3 +1,4 @@
+import type { Revelation } from "./revelations.js";
 import type { SkillId } from "./skills.js";
 
 export type ArchetypeDef = {
@@ -14,10 +15,12 @@ export type ArchetypeDef = {
   /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
   iconTitle: string;
   /** The character skills the archetype lets a character learn. */
-  predispositions: SkillId[];
+  predispositions: readonly SkillId[];
+  /** The event that brings the archetype into the Understanding; none where a new game holds it. */
+  revealedBy?: Revelation;
 };
 
-export const ARCHETYPES = {
+const archetypes = {
   elementalMage: {
     name: "Mag żywiołów",
     word: "mag",
@@ -58,10 +61,13 @@ export const ARCHETYPES = {
       "dodging",
       "tending",
     ],
+    revealedBy: { kind: "met", archetype: "craftsman" },
   },
-} as const satisfies Record<string, ArchetypeDef>;
+} as const;
 
-export type ArchetypeId = keyof typeof ARCHETYPES;
+// Read from the rows before they are checked: the revelation of `ArchetypeDef` names an `ArchetypeId`.
+export type ArchetypeId = keyof typeof archetypes;
+export const ARCHETYPES = archetypes satisfies Record<string, ArchetypeDef>;
 
 /** The archetype of every character the player creates. */
 export const CREATED_ARCHETYPE: ArchetypeId = "elementalMage";

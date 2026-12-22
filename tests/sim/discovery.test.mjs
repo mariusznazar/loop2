@@ -166,6 +166,7 @@ test("a new game sent with its one empty group waits until the minute of the fir
       items: [],
       trees: ["wrapSpell"],
       creatures: [],
+      archetypes: [],
     },
     {
       kind: "activityStarted",
@@ -390,6 +391,7 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
       items: held,
       trees: ["exploration", "smallItemGathering", "senseSpell"],
       creatures: [],
+      archetypes: [],
     },
   ]);
   assert.deepEqual(kinds(explored.events.slice(-4)), [
@@ -445,6 +447,7 @@ test("a later revealed tile adds its new items only, and a tile of known items r
       items: ["moss", "fiber", "stone"],
       trees: [],
       creatures: [],
+      archetypes: [],
     },
   ]);
   assert.deepEqual(added.state.understanding.items, [
@@ -475,6 +478,7 @@ const ROWS = [
     items: ["firewood", "campfire"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first gathered berry",
@@ -490,6 +494,7 @@ const ROWS = [
     items: ["driedBerry"],
     trees: ["eating"],
     creatures: [],
+    archetypes: [],
   },
   {
     // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it, and „Napraw” with the tree
@@ -507,6 +512,7 @@ const ROWS = [
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
     trees: ["campfireCrafting", "toolmaking"],
     creatures: [],
+    archetypes: [],
   },
   {
     // D-121: the first gathered herb brings the poultice, and „Wytwórz” with the herb, which a recipe
@@ -522,6 +528,7 @@ const ROWS = [
     items: ["poultice"],
     trees: ["tending"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first gathered stone",
@@ -539,6 +546,7 @@ const ROWS = [
     items: ["club", "stoneKnife", "spear", "stoneHatchet"],
     trees: ["toolmaking"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first crafted campfire",
@@ -554,6 +562,7 @@ const ROWS = [
     items: [],
     trees: [],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first finished Zapal of a campfire",
@@ -571,6 +580,7 @@ const ROWS = [
     items: [],
     trees: ["campfireCrafting"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first finished Zapal of a stick",
@@ -586,6 +596,7 @@ const ROWS = [
     items: [],
     trees: ["campfireCrafting"],
     creatures: [],
+    archetypes: [],
   },
 ];
 
@@ -607,6 +618,7 @@ for (const row of ROWS) {
         items: row.items,
         trees: row.trees,
         creatures: [],
+        archetypes: [],
       },
     ]);
     assert.deepEqual(result.state.understanding, {
@@ -615,6 +627,7 @@ for (const row of ROWS) {
       items: row.items,
       trees: row.trees,
       creatures: [],
+      archetypes: ["elementalMage"],
     });
     assert.deepEqual(kinds(result.events), [
       "activityFinished",
@@ -682,7 +695,13 @@ test("a patrol that brings a stone into the backpack brings „Wytwórz”, and 
       },
     },
   ];
-  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+  const nothing = {
+    conditions: [],
+    creatures: [],
+    trees: [],
+    items: [],
+    archetypes: [],
+  };
   const brought = discover(
     { ...nothing, actions: [] },
     runHolding({ stone: 0 }),
@@ -728,7 +747,13 @@ test("a piece that a recipe uses only beside another item brings „Wytwórz”,
         },
       },
     ];
-    const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+    const nothing = {
+      conditions: [],
+      creatures: [],
+      trees: [],
+      items: [],
+      archetypes: [],
+    };
     const brought = discover(
       { ...nothing, actions: [] },
       runHolding({ mushroom: 0 }),
@@ -861,6 +886,7 @@ test("a known item and its actions, revealed again, reveal nothing", () => {
     items: ["campfire", "firewood"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
+    archetypes: [],
   };
   const state = prepared(known, (run) => ({
     tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
@@ -952,6 +978,7 @@ test("the Understanding stands after death, Restart and Zakończ, and stands for
     items: held,
     trees: ["exploration", "smallItemGathering", "senseSpell", "wrapSpell"],
     creatures: [],
+    archetypes: ["elementalMage"],
   };
   assert.deepEqual(dead.understanding, learned);
 
@@ -1038,6 +1065,7 @@ test("a revealing event reveals what of its row is still new, though its actions
       items: ["firewood", "campfire"],
       trees: [],
       creatures: [],
+      archetypes: [],
     },
   ]);
 });

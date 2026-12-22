@@ -1,5 +1,10 @@
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import { ARCHETYPES, CREATED_ARCHETYPE } from "./data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+  type ArchetypeDef,
+  type ArchetypeId,
+} from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
@@ -43,7 +48,8 @@ export type Repertoire = Understanding & {
 
 /**
  * The Understanding of a new game (D-118): what the data gives no revealing event, in the order of
- * its data — the condition "Zawsze" and the action "Eksploruj" — and nothing else.
+ * its data — the condition "Zawsze", the action "Eksploruj" and the archetype of the mage — and
+ * nothing else.
  */
 export function newUnderstanding(): Understanding {
   return {
@@ -56,6 +62,9 @@ export function newUnderstanding(): Understanding {
     items: [],
     creatures: [],
     trees: [],
+    archetypes: (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
+      (id) => (ARCHETYPES[id] as ArchetypeDef).revealedBy === undefined,
+    ),
   };
 }
 
@@ -175,6 +184,7 @@ export function repertoireOf(
     conditions: [...understanding.conditions],
     items: [...understanding.items],
     creatures: [...understanding.creatures],
+    archetypes: [...understanding.archetypes],
     trees: understanding.trees.filter((id) => open.includes(id)),
     predispositions: open,
   };
@@ -412,10 +422,16 @@ export function outsideReason(
   return `jeszcze nieodkryte: ${undiscoveredPart(known, rule)}`;
 }
 
-/** Whether two revealing events are the same event, including its named item or creature. */
+/** Whether two revealing events are the same event, including its named item, creature or archetype. */
 function sameRevelation(
   a: Revelation,
-  b: { kind: string; item?: string; creature?: string; skill?: string },
+  b: {
+    kind: string;
+    item?: string;
+    creature?: string;
+    skill?: string;
+    archetype?: string;
+  },
 ): boolean {
   return (
     a.kind === b.kind &&
@@ -423,6 +439,7 @@ function sameRevelation(
     ("creature" in a
       ? "creature" in b && a.creature === b.creature
       : !("creature" in b)) &&
+    ("archetype" in a ? a.archetype === b.archetype : !("archetype" in b)) &&
     ("skill" in a ? a.skill === b.skill : !("skill" in b))
   );
 }
@@ -622,6 +639,8 @@ function newlyRevealed(
     ),
     items,
     creatures,
+    // No event of a game minute tells of a meeting.
+    archetypes: [],
   };
 }
 
@@ -630,7 +649,8 @@ function isEmpty(revealed: Understanding): boolean {
     revealed.actions.length +
       revealed.conditions.length +
       revealed.items.length +
-      revealed.creatures.length ===
+      revealed.creatures.length +
+      revealed.archetypes.length ===
       0 && revealed.trees.length === 0
   );
 }
@@ -656,6 +676,7 @@ export function discover(
       items: [...understanding.items, ...revealed.items],
       creatures: [...understanding.creatures, ...revealed.creatures],
       trees: [...understanding.trees, ...revealed.trees],
+      archetypes: [...understanding.archetypes, ...revealed.archetypes],
     },
     revealed,
     chill: !isEmpty(
