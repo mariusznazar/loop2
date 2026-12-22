@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import {
   JUDGE_BUTTON_TEXT,
   JUDGING_COSTS_NOTHING,
@@ -22,6 +23,8 @@ import {
 const SOLVED = { kind: "solved" };
 const UNDECIDED = { kind: "undecided" };
 const death = (cause, minute) => ({ kind: "death", cause, minute });
+const MAGE = archetypeWords("elementalMage");
+const CRAFTSMAN = archetypeWords("craftsman");
 
 /** A judging whose twelve results are `results`, padded with solved seeds to twelve. */
 function judgingOf(...results) {
@@ -74,6 +77,7 @@ test("each seed has its row, numbered from 1 in the order of the results, in the
       death("combat", 5),
       UNDECIDED,
     ),
+    MAGE,
   );
   assert.equal(lines.length, 12);
   assert.deepEqual(
@@ -93,6 +97,28 @@ test("each seed has its row, numbered from 1 in the order of the results, in the
   assert.equal(lines[11].text, "Ziarno 12: rozwiązane");
 });
 
+test("a death row of a craftsman's judging starts with the word of its archetype, in lower case", () => {
+  // The task's requirement (point 15), not a sentence of a decision: the rows name the judged character's archetype.
+  const lines = seedLines(
+    judgingOf(
+      SOLVED,
+      death("cold", 37),
+      death("hunger", 412),
+      death("combat", 5),
+    ),
+    CRAFTSMAN,
+  );
+  assert.deepEqual(
+    lines.slice(0, 4).map((line) => line.text),
+    [
+      "Ziarno 1: rozwiązane",
+      "Ziarno 2: rzemieślnik zamarzł w 37. minucie",
+      "Ziarno 3: rzemieślnik umarł z głodu w 412. minucie",
+      "Ziarno 4: rzemieślnik zginął w walce w 5. minucie",
+    ],
+  );
+});
+
 test("the cap of an undecided row is the cap of the game's data, declined by its count", () => {
   // decision: D-439 "The game runs a program on twelve fixed seeds of a map, the same seeds each time, and shows the result seed by seed: solved, a death with its cause and game minute, or undecided where the program has neither solved the map nor died within a cap of game minutes set in the game's data"
   const cap = BALANCE.judgingCapMinutes;
@@ -104,7 +130,7 @@ test("the cap of an undecided row is the cap of the game's data, declined by its
     ]) {
       BALANCE.judgingCapMinutes = minutes;
       assert.equal(
-        seedLines(judgingOf(UNDECIDED))[0].text,
+        seedLines(judgingOf(UNDECIDED), MAGE)[0].text,
         `Ziarno 1: bez rozstrzygnięcia ${words}`,
       );
     }

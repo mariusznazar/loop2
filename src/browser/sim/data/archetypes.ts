@@ -1,7 +1,12 @@
+import type { Revelation } from "./revelations.js";
 import type { SkillId } from "./skills.js";
 
 export type ArchetypeDef = {
   name: string;
+  /** The word by which the archetype stands in the game's sentences, such as „robi to mag”, in lower case. */
+  word: string;
+  /** Whether the archetype has nature energy, which its spells cost (D-175); the craftsman has none. */
+  hasNatureEnergy: boolean;
   /**
    * File name in assets/icons, without the extension: the sign of the archetype beside its name on
    * the screen Postać (D-446).
@@ -10,12 +15,16 @@ export type ArchetypeDef = {
   /** Title of the icon, as its page on game-icons.net gives it; the section of credits names it. */
   iconTitle: string;
   /** The character skills the archetype lets a character learn. */
-  predispositions: SkillId[];
+  predispositions: readonly SkillId[];
+  /** The event that brings the archetype into the Understanding; none where a new game holds it. */
+  revealedBy?: Revelation;
 };
 
-export const ARCHETYPES = {
+const archetypes = {
   elementalMage: {
     name: "Mag żywiołów",
+    word: "mag",
+    hasNatureEnergy: true,
     icon: "cultist",
     iconTitle: "Cultist icon",
     predispositions: [
@@ -36,9 +45,29 @@ export const ARCHETYPES = {
       "renewSpell",
     ],
   },
-} as const satisfies Record<string, ArchetypeDef>;
+  craftsman: {
+    name: "Rzemieślnik",
+    word: "rzemieślnik",
+    hasNatureEnergy: false,
+    icon: "anvil",
+    iconTitle: "Anvil icon",
+    predispositions: [
+      "exploration",
+      "smallItemGathering",
+      "campfireCrafting",
+      "eating",
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "tending",
+    ],
+    revealedBy: { kind: "met", archetype: "craftsman" },
+  },
+} as const;
 
-export type ArchetypeId = keyof typeof ARCHETYPES;
+// Read from the rows before they are checked: the revelation of `ArchetypeDef` names an `ArchetypeId`.
+export type ArchetypeId = keyof typeof archetypes;
+export const ARCHETYPES = archetypes satisfies Record<string, ArchetypeDef>;
 
-/** The archetype of every character the player creates. */
+/** The archetype a character is created with where none is named, and the one assumed where no character stands. */
 export const CREATED_ARCHETYPE: ArchetypeId = "elementalMage";

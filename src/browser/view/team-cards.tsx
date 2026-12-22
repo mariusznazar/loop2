@@ -9,13 +9,18 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { ARCHETYPES, CREATED_ARCHETYPE } from "../sim/data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+  type ArchetypeId,
+} from "../sim/data/archetypes.js";
 import { characterName } from "../sim/game.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { reportLinesOf } from "./away-report.js";
 import { CharacterPortrait } from "./character-portrait.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
+import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { screenAddress } from "./screen-address.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
@@ -243,27 +248,44 @@ export function TeamCard({
 type CreationProps = {
   /** Whether the team holds no character: the field then stands open and cannot be closed (D-51). */
   emptyTeam: boolean;
-  onCreate: (name: string) => void;
+  /** The archetypes the Understanding holds, in the order it learned them; the first is picked at the start. */
+  archetypes: readonly ArchetypeId[];
+  onCreate: (name: string, archetype: ArchetypeId) => void;
 };
 
 /**
  * The tile „+ nowa postać” at the end of the cards: closed, the dashed shared button, at least 150 px
  * high (56 px on a phone); a touch opens in its
  * place the line of the archetype, the field of the name, „Załóż” and, under them, „Anuluj”, and
- * moves the focus to the field. An empty team has the field open from the start, with no „Anuluj”.
- * „Załóż” with a name hands it on and closes the tile; „Anuluj” and Escape in the field close it with
- * nothing created and the field emptied; after each the focus goes to the closed „+ nowa postać” that
- * stands in the field's place. The name lives in the field itself, which the screen reads only when
+ * moves the focus to the field. Where the Understanding holds more than one archetype, the line is a
+ * group of cells, one for each archetype, with its icon and name, the first picked at the start
+ * (D-52). An empty team has the field open from the start, with no „Anuluj”.
+ * „Załóż” with a name hands it on, with the archetype picked, and closes the tile; „Anuluj” and Escape
+ * in the field close it with nothing created and the field emptied; after each the choice goes back
+ * to the first archetype, and the focus goes to the closed „+ nowa postać” that stands in the field's
+ * place. The name lives in the field itself, which the screen reads only when
  * the player asks, and the screen is one root kept while the page lives, so the open tile and its
- * text outlive every redraw and a visit to another screen. Enter in the field asks as „Załóż” does.
+ * text outlive every redraw and a visit to another screen. Enter in the field asks as „Załóż” does;
+ * Escape closes the tile from the field and from a cell, but not in an empty team.
  */
-export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
+export function CharacterCreation({
+  emptyTeam,
+  archetypes,
+  onCreate,
+}: CreationProps) {
   const field = useRef<HTMLInputElement>(null);
+  const picks = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLButtonElement>(null);
   const focusNext = useRef<"name" | "tile" | null>(null);
   const [opened, setOpened] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The archetype a cell picked, or null for the first one; back to null at every closing. */
+  const [picked, setPicked] = useState<ArchetypeId | null>(null);
   const open = opened || emptyTeam;
+  const chosen =
+    picked !== null && archetypes.includes(picked)
+      ? picked
+      : (archetypes[0] ?? CREATED_ARCHETYPE);
 
   // A control that a touch takes away has no element to keep the focus: the one that stands in its
   // place takes it once the change is drawn.
@@ -277,6 +299,7 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
   function close(): void {
     setError(null);
     setOpened(false);
+    setPicked(null);
     focusNext.current = "tile";
   }
 
@@ -290,7 +313,7 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
     }
     input.value = "";
     close();
-    onCreate(name);
+    onCreate(name, chosen);
   }
 
   if (!open)
@@ -308,25 +331,48 @@ export function CharacterCreation({ emptyTeam, onCreate }: CreationProps) {
         />
       </li>
     );
-  const archetype = ARCHETYPES[CREATED_ARCHETYPE];
+  const archetype = ARCHETYPES[chosen];
+  const fromField = (target: EventTarget) => target === field.current;
+  const fromPicks = (target: EventTarget) =>
+    picks.current?.contains(target as Node) === true;
   return (
     <li
       className="team-add open"
       onKeyDown={(event) => {
-        if (event.target !== field.current) return;
-        if (event.key === "Enter") {
-          // The closed „+ nowa postać” takes the focus at once, and the browser would press it with this
-          // same key, opening the tile again: the key does its one act here.
-          event.preventDefault();
-          submit();
+        if (event.key === "Escape" && !emptyTeam) {
+          if (fromField(event.target) || fromPicks(event.target)) close();
+          return;
         }
-        if (event.key === "Escape" && !emptyTeam) close();
+        if (event.key !== "Enter" || !fromField(event.target)) return;
+        // The closed „+ nowa postać” takes the focus at once, and the browser would press it with this
+        // same key, opening the tile again: the key does its one act here.
+        event.preventDefault();
+        submit();
       }}
     >
-      <p className="team-add-archetype">
-        <ArchetypeIcon icon={archetype.icon} />
-        {archetype.name}
-      </p>
+      {archetypes.length > 1 ? (
+        <div
+          ref={picks}
+          className="team-add-picks"
+          role="group"
+          aria-label="Archetyp nowej postaci"
+        >
+          {archetypes.map((id) => (
+            <ReactPickCell
+              key={id}
+              text={ARCHETYPES[id].name}
+              icon={ARCHETYPES[id].icon}
+              chosen={id === chosen}
+              onPick={() => setPicked(id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="team-add-archetype">
+          <ArchetypeIcon icon={archetype.icon} />
+          {archetype.name}
+        </p>
+      )}
       <ReactTextField
         label="Imię nowej postaci"
         hint="Imię"

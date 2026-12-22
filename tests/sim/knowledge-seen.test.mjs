@@ -22,8 +22,9 @@ const knowing = (state, lists) => ({
 });
 
 test("a new game holds the counts of what its Understanding holds from the start", () => {
-  // decision: D-531 "The game state holds, for each of the five kinds of things the Understanding records — character skill trees, actions, conditions, items and creatures — how many things of that kind the Understanding held at the player's last entering of the screen Wiedza, and a new game holds the counts of what its Understanding holds from the start."
-  // Written out: a new Understanding holds the action „Eksploruj” and the condition „Zawsze” and nothing else.
+  // decision: D-531 "The game state holds, for each of five kinds of things the Understanding records — character skill trees, actions, conditions, items and creatures — how many things of that kind the Understanding held at the player's last entering of the screen Wiedza, and a new game holds the counts of what its Understanding holds from the start."
+  // Written out: a new Understanding holds the action „Eksploruj”, the condition „Zawsze” and the archetype
+  // of the mage, which has no count (D-531), and nothing else.
   assert.deepEqual(newGame().knowledgeSeen, {
     trees: 0,
     actions: 1,
@@ -33,7 +34,7 @@ test("a new game holds the counts of what its Understanding holds from the start
   });
 });
 
-test("the counts of an Understanding are the lengths of its five lists", () => {
+test("the counts of an Understanding are the lengths of its five counted lists", () => {
   assert.deepEqual(
     understandingCounts({
       trees: ["a", "b", "c"],
@@ -94,7 +95,7 @@ for (const [kind, list] of Object.entries(GROWN))
     );
   });
 
-test("an entering sets the counts of all five lists at once, and a second entering hands the state back", () => {
+test("an entering sets the counts of all five counted lists at once, and a second entering hands the state back", () => {
   // decision: D-531 "At each entering of the screen Wiedza the browser view passes that entering to a function of the simulation, which sets each count to the number of things of its kind and leaves the game state as it was where no kind has grown since, so that such an entering sends no save (D-207)."
   const state = knowing(newGame(), {
     trees: ["smallItemGathering", "tending"],

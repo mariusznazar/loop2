@@ -35,6 +35,11 @@ import {
   repertoireOf,
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
+
+// The reach of a test that holds one knowledge: the repertoire, what the Understanding knows and what the archetype teaches alike.
+function sameReach(repertoire) {
+  return { repertoire, known: repertoire, taught: repertoire };
+}
 import {
   programFromRules,
   programRules,
@@ -395,7 +400,7 @@ test("the reason of a rule whose item target lies outside the repertoire names t
   const withoutBandage = repertoireWith(items.filter((id) => id !== "bandage"));
   for (const verb of VERBS)
     assert.equal(
-      outsideReason(withoutBandage, withoutBandage, {
+      outsideReason(sameReach(withoutBandage), {
         id: 1,
         condition: ALWAYS,
         action: { kind: verb, item: "bandage" },
@@ -407,7 +412,7 @@ test("the reason of a rule whose item target lies outside the repertoire names t
     const known = repertoireWith(items);
     for (const verb of VERBS)
       assert.equal(
-        outsideReason(known, known, {
+        outsideReason(sameReach(known), {
           id: 1,
           condition: ALWAYS,
           action: { kind: verb, item: "splint" },
@@ -525,10 +530,10 @@ for (const { name, lay, other, predispositions } of SECOND_RECIPE) {
       );
       const [bandageRule, otherRule] = programRules(program);
       assert.equal(
-        outsideReason(repertoire, repertoire, bandageRule),
+        outsideReason(sameReach(repertoire), bandageRule),
         "jeszcze nieodkryte: Wytwórz",
       );
-      assert.equal(outsideReason(repertoire, repertoire, otherRule), null);
+      assert.equal(outsideReason(sameReach(repertoire), otherRule), null);
     });
   });
 }

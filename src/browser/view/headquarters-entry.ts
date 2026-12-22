@@ -32,9 +32,9 @@ export function createHeadquartersEntry(
     build() {
       const headquarters = createHeadquarters({
         controls: {
-          create(name) {
+          create(name, archetype) {
             store.actWithoutCatchUp((take) =>
-              take(createCharacter(store.get(), name)),
+              take(createCharacter(store.get(), name, archetype)),
             );
           },
           stop(characterId) {

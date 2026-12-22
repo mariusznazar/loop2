@@ -1,9 +1,9 @@
-// The order of the five lists of the Understanding (D-531, invariant understanding-order): each of
-// trees, actions, conditions, items and creatures grows only by a discovery, which adds things after
-// the last thing of its kind, and the other functions that carry a game state through a game, listed in
-// the case below, leave each list as they found it. The Understandings below are laid out by hand in an order that is
-// no order of the data, so a list the code sorts, a thing it puts before the last of its kind or one
-// it drops shows as a difference from the hand-written list.
+// The order of the six lists of the Understanding (D-531, invariant understanding-order): each of
+// trees, actions, conditions, items, creatures and archetypes grows only by a discovery, which adds
+// things after the last thing of its kind, and the other functions that carry a game state through a
+// game, listed in the case below, leave each list as they found it. The Understandings below are laid
+// out by hand in an order that is no order of the data, so a list the code sorts, a thing it puts
+// before the last of its kind or one it drops shows as a difference from the hand-written list.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
@@ -37,23 +37,33 @@ import { discover } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   completedByAll,
+  completeUnderstanding,
   fullUnderstanding,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
 
-const KINDS = ["trees", "actions", "conditions", "items", "creatures"];
+const KINDS = [
+  "trees",
+  "actions",
+  "conditions",
+  "items",
+  "creatures",
+  "archetypes",
+];
 const T0 = 1_760_000_000_000;
 
-// Each list holds two things the discoveries below do not reveal, in the reverse of the order of
+// Each list but the archetypes, of which the data hold two, holds two things the discoveries below do not reveal, in the reverse of the order of
 // the data (exploration before sparkSpell, explore before renew, always before emptyPlace, berry
-// before moss, wolf-less creatures fox before bear are the data's order turned round by hand).
-const HELD = {
+// before moss, wolf-less creatures fox before bear are the data's order turned round by hand). The mage stands
+// alone among the archetypes, so that the meeting of the craftsman adds to their list.
+const HELD = completeUnderstanding({
   trees: ["sparkSpell", "exploration"],
   actions: ["renew", "explore"],
   conditions: ["emptyPlace", "always"],
   items: ["moss", "berry"],
   creatures: ["fox", "bear"],
-};
+  archetypes: ["elementalMage"],
+});
 
 /** Every list of the full Understanding of the data turned round: no list is in the order of the data. */
 function reversedFull() {
@@ -143,7 +153,7 @@ function gatheringInTheCold(state) {
   };
 }
 
-test("discover adds each thing it reveals after the last thing of its kind, in all five lists, and keeps the order before", () => {
+test("discover adds each thing it reveals after the last thing of its kind, in all six lists, and keeps the order before", () => {
   // invariant: understanding-order
   // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
   const state = holding(frozen(structuredClone(HELD)));
@@ -151,21 +161,24 @@ test("discover adds each thing it reveals after the last thing of its kind, in a
     { ...state, solvedMaps: ["forestEdge", "forest"] },
     "forest",
   );
-  const before = sent.run;
+  const { at } = sent.run.character;
+  const before = { ...sent.run, figure: { archetype: "craftsman", at } };
   const after = {
     ...before,
     body: { ...before.body, temperature: 30 },
-    character: {
-      ...before.character,
-      backpack: { ...before.character.backpack, stick: 1 },
-    },
+    tiles: before.tiles.map((tile) =>
+      tile.at.q === at.q && tile.at.r === at.r
+        ? { ...tile, revealed: true, stock: { stick: 5 } }
+        : tile,
+    ),
   };
   const found = discover(sent.understanding, before, after, [
     {
       kind: "activityFinished",
       minute: before.minute + 1,
-      activity: ending(before, { kind: "gather", resource: "stick" }).activity,
+      activity: ending(before, { kind: "explore" }).activity,
     },
+    { kind: "tileRevealed", minute: before.minute + 1, at },
     { kind: "attacked", minute: before.minute + 1, creature: "wolf" },
   ]);
   assert.notEqual(found, null, "precondition: the minute reveals something");
@@ -299,7 +312,7 @@ test("a span of minutes through every discovery of a manual map run only ever ap
   );
 });
 
-test("each of the listed functions that carry a game state through a game leaves the five lists as it found them", () => {
+test("each of the listed functions that carry a game state through a game leaves the six lists as it found them", () => {
   // invariant: understanding-order
   // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
   // Everything the data lists is held, so nothing is left to discover: the lists stand turned round
@@ -343,7 +356,7 @@ test("each of the listed functions that carry a game state through a game leaves
   assert.ok(checked.length >= 15);
 });
 
-test("an earning loop's map run, through the minute of the first chill, its end and its stop, leaves the five lists as it found them, the things a manual map run would add included", () => {
+test("an earning loop's map run, through the minute of the first chill, its end and its stop, leaves the six lists as it found them, the things a manual map run would add included", () => {
   // invariant: understanding-order
   // invariant: loop-run-knowledge
   // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"

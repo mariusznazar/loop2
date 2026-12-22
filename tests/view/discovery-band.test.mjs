@@ -18,7 +18,10 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { DiscoveryBand } from "../../dist/browser/view/discovery-band.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  completeRevelation,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
@@ -28,13 +31,11 @@ const CHILL_TEXT =
   "Odkryto: Wędruj, Otul, drzewo umiejętności Rzucanie czaru Otulina. W regułach można teraz sprawdzić: Temperatura poniżej … °C.";
 
 // What the first finished exploration of a tile with sticks and berries reveals.
-const EXPLORED = {
+const EXPLORED = completeRevelation({
   actions: ["walkTo", "gather"],
   conditions: ["hereBelow", "itemBelow"],
   items: ["stick", "berry"],
-  trees: [],
-  creatures: [],
-};
+});
 
 const group = (id, name, rules = []) => ({
   id,
@@ -261,13 +262,7 @@ test("there is no band without a discovery, and none once the player goes on", a
 test("a discovery of an ended map run, in a completion or a death, draws no band, and a run that goes on keeps the band with „Wznów”", async () => {
   // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery in its part about what happened, with the text of the band in the role `discovery` and with no button, until „Restart” or „Zakończ”, and the band does not stand"
   await withPage(async ({ document }) => {
-    const discovery = {
-      actions: ["explore"],
-      conditions: [],
-      items: [],
-      trees: [],
-      creatures: [],
-    };
+    const discovery = completeRevelation({ actions: ["explore"] });
     const running = sentNew();
     const { container, show } = await draw(document, {
       ...completed(running, 480),

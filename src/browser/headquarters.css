@@ -439,6 +439,18 @@
   color: var(--text-secondary);
 }
 
+/*
+ * The choice of the archetype in the open tile, where the Understanding holds more than one (D-52): one
+ * cell of the shared pick for each archetype, in a row that breaks into lines where the tile is narrow, so
+ * the cells may stand two to a line on a phone.
+ */
+.team-add-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-self: stretch;
+}
+
 .team-add.open .input-field {
   align-self: stretch;
 }

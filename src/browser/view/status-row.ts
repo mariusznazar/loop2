@@ -7,6 +7,7 @@ import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { SolvingRequirement } from "../sim/solving.js";
+import { archetypeWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
 
 const PAUSED_SUFFIX = " (pauza)";
@@ -95,8 +96,10 @@ function closed(sentence: string): string {
 
 /**
  * The text of the band of a discovery for what a game minute revealed: „Odkryto: ” and the labels
- * of the actions and the names of the items, the campfire's included, then „ W regułach można
- * teraz sprawdzić: ” and the conditions; a part with nothing revealed is left out. Pure.
+ * of the actions and the names of the items, the campfire's included, then „Poznano: ” and the words
+ * of the archetypes met (D-122, D-345), then „ W regułach można teraz sprawdzić: ” and the
+ * conditions; a part with nothing revealed is left out, and each sentence is closed by a full stop.
+ * Pure.
  */
 export function discoveryText(discovery: Understanding): string {
   const found = [
@@ -105,9 +108,11 @@ export function discoveryText(discovery: Understanding): string {
     ...discovery.creatures.map(discoveredCreatureName),
     ...discovery.trees.map((id) => `drzewo umiejętności ${SKILLS[id].name}`),
   ];
+  const met = discovery.archetypes.map((id) => archetypeWords(id).lower);
   const checkable = discovery.conditions.map(discoveredConditionText);
   const sentences: string[] = [];
   if (found.length > 0) sentences.push(closed(`Odkryto: ${found.join(", ")}`));
+  if (met.length > 0) sentences.push(closed(`Poznano: ${met.join(", ")}`));
   if (checkable.length > 0)
     sentences.push(
       closed(`W regułach można teraz sprawdzić: ${checkable.join(", ")}`),

@@ -10,6 +10,7 @@ import { newGear } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { discover } from "../../dist/browser/sim/understanding.js";
+import { completeUnderstanding } from "./understanding-fixture.mjs";
 
 /** A map run of the fields the revealing events read, at `temperature` with `backpack` held. */
 function run(temperature, backpack) {
@@ -47,7 +48,7 @@ const CHILL_MINUTE = {
   events: [],
 };
 
-const NOTHING = { conditions: [], creatures: [], trees: [] };
+const NOTHING = completeUnderstanding();
 
 /** An item laid in the data that no minute of these tests reveals, and a skill that grows „Wytwórz” with it. */
 const SPLINT = {

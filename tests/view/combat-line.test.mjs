@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { combatText } from "../../dist/browser/view/combat-line.js";
+import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
+
+/** The paragraph of an encounter of the mage, whose rows begin with „Mag”. */
+const mageText = (combat) =>
+  combatText(combat, archetypeWords("elementalMage"));
 
 const creature = {
   creatureId: "wolf",
@@ -14,7 +19,7 @@ test("before the turns, the line reads the creature health and ordered program f
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // decision: D-148 "An attacking creature appears in the encounter's text"
   assert.equal(
-    combatText(creature),
+    mageText(creature),
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz.",
   );
 });
@@ -23,7 +28,7 @@ test("a resolved encounter lists both actions and ends with its result", () => {
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   // decision: D-148 "An attacking creature appears in the encounter's text"
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -53,7 +58,7 @@ test("a resolved encounter lists both actions and ends with its result", () => {
 // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
 test("a turn of „Ucisk” reads „Mag uciska ranę” with the mage's health after the turn cut down to a whole number as the body row writes it, and no creature's health", () => {
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 71.1,
@@ -85,7 +90,7 @@ test("a turn of „Ucisk” reads „Mag uciska ranę” with the mage's health 
 
 test("the health after a turn of „Ucisk” that is whole, or just short of the next whole number, is cut down, never rounded up", () => {
   const text = (health) =>
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: health,
@@ -114,7 +119,7 @@ test("the health after a turn of „Ucisk” that is whole, or just short of the
 // decision: D-457 "An empty slot of the gear stays empty until a rule puts something on it or the character uses an action that takes a piece from that slot. That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
 test("a turn of „Ucisk” that refilled an empty pocket reads the refill of the pocket before its turn", () => {
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -145,7 +150,7 @@ test("a turn of „Ucisk” that refilled an empty pocket reads the refill of th
 // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, such as „Bierze tłuk z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
 test("a strike that refilled the empty main hand reads „Mag bierze {przedmiot} z plecaka do ręki” with the item the strike names, before the strike", () => {
   const text = (item) =>
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -184,7 +189,7 @@ test("a strike that refilled the empty main hand reads „Mag bierze {przedmiot}
 // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
 test("a strike that broke its weapon reads „{Przedmiot} pękł” right after the strike, before the result", () => {
   const text = (item, outcome, creatureHealth) =>
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -234,7 +239,7 @@ test("a break in one turn is read before the refill of the next turn, each turn 
     },
   });
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -257,7 +262,7 @@ test("a break in one turn is read before the refill of the next turn, each turn 
 // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
 test("a dodge that dealt damage with „Kontra” reads „Mag odskakuje” with the creature's health after it, as a strike does", () => {
   const text = (damage, creatureHealth, outcome) =>
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -303,7 +308,7 @@ test("a creature's blow that takes no health reads as a blocked blow, with no nu
     characterAction: null,
   });
   const text = (creatureId, exchanges) =>
-    combatText({
+    mageText({
       ...creature,
       creatureId,
       result: {
@@ -322,5 +327,38 @@ test("a creature's blow that takes no health reads as a blocked blow, with no nu
   assert.match(
     text("bear", [turn(0, 100)]),
     / Niedźwiedź gryzie: cios zablokowany · Niedźwiedź odszedł\.$/u,
+  );
+});
+
+// Catches rows that keep the mage's word for a craftsman, and a death that ends with the mage's words.
+test("a craftsman's rows begin with „Rzemieślnik”, and its death ends the paragraph with „Rzemieślnik zginął w walce.”", () => {
+  assert.equal(
+    combatText(
+      {
+        ...creature,
+        result: {
+          characterHealth: 0,
+          creatureHealth: 18,
+          outcome: "characterDied",
+          ruleStarts: { 1: 1 },
+          exchanges: [
+            {
+              creatureAction: { kind: "strike", damage: 7, characterHealth: 0 },
+              characterAction: {
+                ruleId: 1,
+                action: { kind: "dodge" },
+                refill: false,
+                damage: 0,
+                creatureHealth: 18,
+                characterHealth: 0,
+                broke: false,
+              },
+            },
+          ],
+        },
+      },
+      archetypeWords("craftsman"),
+    ),
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Rzemieślnik odskakuje · Rzemieślnik zginął w walce.",
   );
 });

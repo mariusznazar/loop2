@@ -29,7 +29,10 @@ import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { skillBonus } from "../../dist/browser/sim/skills.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 // The first character a new game creates takes the id 1.
@@ -185,13 +188,10 @@ test("the first gathered moss brings „Wytwórz” and the bandage, and the tre
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”, the first gathered moss brings the bandage, and the first piece of the bandage crafted brings „Opatrz”"
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
-  const START = {
+  const START = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
-    items: [],
-    trees: [],
-    creatures: [],
-  };
+  });
   const sent = (() => {
     const state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
     return send(state, { mapId: "forest", characterId }, REAL_MS).state;

@@ -1,4 +1,5 @@
 import { backpackCap } from "./character.js";
+import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { programOf, type GameResult } from "./game.js";
@@ -94,6 +95,7 @@ function beginRun(
       wear: character.wear,
       backpackPieces: equipment.backpackPieces,
       gearPieces: character.gearPieces,
+      hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
     },
   );
   return {

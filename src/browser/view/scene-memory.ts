@@ -1,8 +1,8 @@
 /**
  * What the scene of a map run keeps from one reading to the next, and its advance from one reading to
  * the next (D-04, D-316, D-317, D-322): how it shows the mage, the events of the last simulation call it
- * has seen, the game state of its previous reading, the effect of a gathering's end and the creature's
- * effect it shows, the tint of its light and the moment in which time stands still. All of it is the
+ * has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
+ * effect and the run off of a met archetype it shows, the tint of its light and the moment in which time stands still. All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
  * state and the events it is drawn from, and ends a walk, an effect, a return of the tint or the effect
  * of a moment where its animation runs out or is cancelled. Each of these is a pure function, which
@@ -12,10 +12,13 @@
 import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
+import { metFigure, metFigureLeaves } from "./scene-archetype.js";
+import type { MetFigureOut } from "./scene-archetype.js";
 import {
   creatureEffect,
   creaturePlace,
   momentBegins,
+  sceneDrawing,
   sceneEffect,
   tintShown,
 } from "./scene-picture.js";
@@ -60,7 +63,8 @@ export type MomentShown = { key: string; playing: boolean };
 /**
  * What the scene keeps from reading to reading: how it shows the mage, null until it draws a map run;
  * the events of the last simulation call it has seen, so that it tells new ones; the game state of its
- * previous reading; the effect of a gathering's end and the creature's effect it shows; the tint of its
+ * previous reading; the effect of a gathering's end, the creature's effect and the run off of a met
+ * archetype it shows; the tint of its
  * light, null until it draws a map run; and the moment in which time stands still that it shows.
  */
 export type SceneMemory = {
@@ -69,6 +73,7 @@ export type SceneMemory = {
   lastState: GameState;
   effects: Effects<SceneEffect>;
   creatureEffects: Effects<SceneCreatureEffect>;
+  figureEffects: Effects<MetFigureOut>;
   tint: TintShown | null;
   moment: MomentShown | null;
 };
@@ -96,6 +101,7 @@ export function firstMemory(
     lastState: state,
     effects: { serial: 0, shown: null },
     creatureEffects: { serial: 0, shown: null },
+    figureEffects: { serial: 0, shown: null },
     tint: null,
     moment: null,
   };
@@ -129,9 +135,20 @@ export function creatureStands(
 }
 
 /**
+ * The way the mage faces after a reading: toward the met archetype where it stands, though it has a
+ * walk on to its next place; the way it walks; and, standing still, toward the creature that attacks,
+ * keeping the way it faces after the fight and after a meeting (D-316).
+ */
+function facingAfter(drawing: SceneDrawing, mage: Shown): Facing {
+  const toMet = metFigure(drawing, mage)?.mageFaces;
+  if (toMet) return toMet;
+  if (mage.from !== null) return mage.x > mage.from ? "right" : "left";
+  return creatureStands(drawing, mage)?.side ?? mage.facing;
+}
+
+/**
  * How the scene shows the mage after a reading: a first draw, and a map run started among new events,
- * place the mage at its place at once; and the mage turns toward the creature that attacks where it
- * stands still and keeps the way it faces after the fight (D-316).
+ * place the mage at its place at once; and the mage faces as `facingAfter` gives.
  */
 function mageAfter(shown: Shown | null, reading: Reading): Shown | null {
   const { drawing } = reading;
@@ -143,15 +160,33 @@ function mageAfter(shown: Shown | null, reading: Reading): Shown | null {
       facing: current?.facing ?? "right",
       walk: (current?.walk ?? 0) + 1,
     };
-  const place = creatureStands(drawing, current);
-  if (
-    place !== null &&
-    current !== null &&
-    current.from === null &&
-    current.facing !== place.side
-  )
-    current = { ...current, facing: place.side };
-  return current;
+  if (drawing === null || current === null) return current;
+  const facing = facingAfter(drawing, current);
+  return facing === current.facing ? current : { ...current, facing };
+}
+
+/**
+ * The run off of a met archetype after a reading: it starts where the scene goes on from the stop of
+ * the meeting, from the place the archetype stood at there, beside the mage of the previous reading;
+ * a map run started, or no map run, leaves none.
+ */
+function figureEffectsAfter(
+  memory: SceneMemory,
+  reading: Reading,
+): Effects<MetFigureOut> {
+  const { figureEffects, lastState, shown } = memory;
+  const { state, drawing } = reading;
+  if (drawing === null || reading.started)
+    return figureEffects.shown === null
+      ? figureEffects
+      : { ...figureEffects, shown: null };
+  if (state === lastState || drawing.standing !== "going" || shown === null)
+    return figureEffects;
+  const before = sceneDrawing(lastState);
+  const made = before === null ? null : metFigureLeaves(before, shown);
+  return made === null
+    ? figureEffects
+    : { serial: figureEffects.serial + 1, shown: made };
 }
 
 /**
@@ -240,6 +275,7 @@ export function advanceMemory(
   const reading: Reading = { state, drawing, events, fresh, started };
   const shown = mageAfter(memory.shown, reading);
   const { effects, creatureEffects } = effectsAfter(memory, reading, shown);
+  const figureEffects = figureEffectsAfter(memory, reading);
   const tint =
     drawing === null
       ? null
@@ -251,6 +287,7 @@ export function advanceMemory(
     state === memory.lastState &&
     effects === memory.effects &&
     creatureEffects === memory.creatureEffects &&
+    figureEffects === memory.figureEffects &&
     tint === memory.tint &&
     moment === memory.moment;
   return unchanged
@@ -261,6 +298,7 @@ export function advanceMemory(
         lastState: state,
         effects,
         creatureEffects,
+        figureEffects,
         tint,
         moment,
       };
@@ -323,6 +361,17 @@ export function creatureEffectEnded(
   const now = memory.creatureEffects;
   return now.serial === serial
     ? { ...memory, creatureEffects: { ...now, shown: null } }
+    : memory;
+}
+
+/** The memory after the run off of a met archetype numbered `serial` has ended, as `effectEnded` gives. */
+export function figureEffectEnded(
+  memory: SceneMemory,
+  serial: number,
+): SceneMemory {
+  const now = memory.figureEffects;
+  return now.serial === serial
+    ? { ...memory, figureEffects: { ...now, shown: null } }
     : memory;
 }
 

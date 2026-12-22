@@ -1,4 +1,5 @@
 import { backpackCap, newBackpack } from "./character.js";
+import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CREATURES } from "./data/creatures.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -109,6 +110,7 @@ export function judgeOnSeeds(
         wear: character.wear,
         backpackPieces,
         gearPieces: character.gearPieces,
+        hasNatureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy,
       },
     ).run;
     let creatureDamage = 0;

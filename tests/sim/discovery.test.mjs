@@ -35,7 +35,12 @@ import {
   discover,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeRevelation,
+  completeUnderstanding,
+  fullUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const MAP_ID = "forest";
 // A real time whose seed lays berries and moss, but no sticks, on the entrance tile.
@@ -47,21 +52,17 @@ const EXPLORE_RULE = {
 
 // The Understanding after the first chill, from the first row of D-121: the chill adds „Wędruj”
 // and „Temperatura poniżej” to the start, and „Otul” with its tree, „Rzucanie czaru Otulina” (D-195).
-const CHILLED = {
+const CHILLED = completeUnderstanding({
   actions: ["explore", "wander", "wrap"],
   conditions: ["always", "temperatureBelow"],
-  items: [],
   trees: ["wrapSpell"],
-  creatures: [],
-};
-// The Understanding of a new game (D-118): the condition „Zawsze” and the action „Eksploruj”.
-const START = {
+});
+// The Understanding of a new game (D-118): the condition „Zawsze”, the action „Eksploruj” and the
+// archetype of the mage.
+const START = completeUnderstanding({
   actions: ["explore"],
   conditions: ["always"],
-  items: [],
-  trees: [],
-  creatures: [],
-};
+});
 const RESOURCES = ["stick", "berry", "moss", "fiber", "stone"];
 
 function kinds(events) {
@@ -134,7 +135,7 @@ function assertWritten(state, program) {
 
 test("a new game sent with its one empty group waits until the minute of the first chill, which learns Wędruj and Temperatura poniżej, writes Zawsze → Eksploruj into the group Program and starts exploring in that minute", () => {
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”"
   // decision: D-123 "A program rule the game writes at a discovery goes into the first rule group of the copy the map run carries out and into the first rule group of the program the copy belongs to"
@@ -166,6 +167,7 @@ test("a new game sent with its one empty group waits until the minute of the fir
       items: [],
       trees: ["wrapSpell"],
       creatures: [],
+      archetypes: [],
     },
     {
       kind: "activityStarted",
@@ -368,7 +370,7 @@ test("a character of a new game whose program holds Zawsze → Eksploruj from th
 });
 
 test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, Zapas poniżej, the items of the tile, read from the tile, and the tree Eksploracja beside the gathering tree", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const explored = advanceMinutes(advanceMinutes(sentNew(), 84).state, 20);
@@ -390,6 +392,7 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
       items: held,
       trees: ["exploration", "smallItemGathering", "senseSpell"],
       creatures: [],
+      archetypes: [],
     },
   ]);
   assert.deepEqual(kinds(explored.events.slice(-4)), [
@@ -398,34 +401,35 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
     "discovered",
     "activityStarted",
   ]);
-  assert.deepEqual(explored.state.understanding, {
-    actions: [
-      "explore",
-      "wander",
-      "wrap",
-      "walkTo",
-      "gather",
-      "patrol",
-      "sense",
-    ],
-    conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
-    items: held,
-    trees: ["wrapSpell", "exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  });
+  assert.deepEqual(
+    explored.state.understanding,
+    completeUnderstanding({
+      actions: [
+        "explore",
+        "wander",
+        "wrap",
+        "walkTo",
+        "gather",
+        "patrol",
+        "sense",
+      ],
+      conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
+      items: held,
+      trees: ["wrapSpell", "exploration", "smallItemGathering", "senseSpell"],
+    }),
+  );
 });
 
 test("a later revealed tile adds its new items only, and a tile of known items reveals nothing", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // The first finished exploration is already known here, with „Wyczuj” and its tree, so the tile
   // reveals its items alone.
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "wander", "walkTo", "gather", "patrol", "sense"],
     conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
     items: ["stick"],
     trees: ["exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  };
+  });
   const exploring = (stock) =>
     prepared(understanding, (run) => ({
       tiles: onStandingTile(run, { revealed: false, stock }),
@@ -444,6 +448,7 @@ test("a later revealed tile adds its new items only, and a tile of known items r
       items: ["moss", "fiber", "stone"],
       trees: [],
       creatures: [],
+      archetypes: [],
     },
   ]);
   assert.deepEqual(added.state.understanding.items, [
@@ -474,6 +479,7 @@ const ROWS = [
     items: ["firewood", "campfire"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first gathered berry",
@@ -489,6 +495,7 @@ const ROWS = [
     items: ["driedBerry"],
     trees: ["eating"],
     creatures: [],
+    archetypes: [],
   },
   {
     // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it, and „Napraw” with the tree
@@ -506,6 +513,7 @@ const ROWS = [
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
     trees: ["campfireCrafting", "toolmaking"],
     creatures: [],
+    archetypes: [],
   },
   {
     // D-121: the first gathered herb brings the poultice, and „Wytwórz” with the herb, which a recipe
@@ -521,6 +529,7 @@ const ROWS = [
     items: ["poultice"],
     trees: ["tending"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first gathered stone",
@@ -538,6 +547,7 @@ const ROWS = [
     items: ["club", "stoneKnife", "spear", "stoneHatchet"],
     trees: ["toolmaking"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first crafted campfire",
@@ -553,6 +563,7 @@ const ROWS = [
     items: [],
     trees: [],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first finished Zapal of a campfire",
@@ -570,6 +581,7 @@ const ROWS = [
     items: [],
     trees: ["campfireCrafting"],
     creatures: [],
+    archetypes: [],
   },
   {
     name: "the first finished Zapal of a stick",
@@ -585,13 +597,14 @@ const ROWS = [
     items: [],
     trees: ["campfireCrafting"],
     creatures: [],
+    archetypes: [],
   },
 ];
 
 for (const row of ROWS) {
   test(`${row.name} reveals exactly its row of the table, between the finish and the pick`, () => {
     // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
-    // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+    // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
     // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
     // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
     // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
@@ -606,6 +619,7 @@ for (const row of ROWS) {
         items: row.items,
         trees: row.trees,
         creatures: [],
+        archetypes: [],
       },
     ]);
     assert.deepEqual(result.state.understanding, {
@@ -614,6 +628,7 @@ for (const row of ROWS) {
       items: row.items,
       trees: row.trees,
       creatures: [],
+      archetypes: ["elementalMage"],
     });
     assert.deepEqual(kinds(result.events), [
       "activityFinished",
@@ -681,7 +696,13 @@ test("a patrol that brings a stone into the backpack brings „Wytwórz”, and 
       },
     },
   ];
-  const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+  const nothing = {
+    conditions: [],
+    creatures: [],
+    trees: [],
+    items: [],
+    archetypes: [],
+  };
   const brought = discover(
     { ...nothing, actions: [] },
     runHolding({ stone: 0 }),
@@ -727,7 +748,13 @@ test("a piece that a recipe uses only beside another item brings „Wytwórz”,
         },
       },
     ];
-    const nothing = { conditions: [], creatures: [], trees: [], items: [] };
+    const nothing = {
+      conditions: [],
+      creatures: [],
+      trees: [],
+      items: [],
+      archetypes: [],
+    };
     const brought = discover(
       { ...nothing, actions: [] },
       runHolding({ mushroom: 0 }),
@@ -817,7 +844,7 @@ test("loot that holds a piece no recipe uses beside one a recipe uses brings „
 });
 
 test("a gathering that misses reveals nothing", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const state = prepared(START, (run) => ({
     tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
@@ -831,7 +858,7 @@ test("a gathering that misses reveals nothing", () => {
 });
 
 test("a lighting that takes no hold, for want of sticks, reveals nothing", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const state = prepared(START, (run) => ({
     current: ending(run, { kind: "lightItem", item: "stick" }),
@@ -842,7 +869,7 @@ test("a lighting that takes no hold, for want of sticks, reveals nothing", () =>
 });
 
 test("a crafting that puts no campfire on the tile, for want of sticks, reveals nothing", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   const state = prepared(START, (run) => ({
     current: ending(run, { kind: "craftCampfire" }),
@@ -860,6 +887,7 @@ test("a known item and its actions, revealed again, reveal nothing", () => {
     items: ["campfire", "firewood"],
     trees: ["campfireCrafting", "flameSpell"],
     creatures: [],
+    archetypes: [],
   };
   const state = prepared(known, (run) => ({
     tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
@@ -951,6 +979,7 @@ test("the Understanding stands after death, Restart and Zakończ, and stands for
     items: held,
     trees: ["exploration", "smallItemGathering", "senseSpell", "wrapSpell"],
     creatures: [],
+    archetypes: ["elementalMage"],
   };
   assert.deepEqual(dead.understanding, learned);
 
@@ -1000,32 +1029,28 @@ test("a body temperature of exactly 35,0 °C after the minute is not a chill, on
 
 test("what the chill reveals is exactly its row, and the condition Zawsze and the action Eksploruj, which nothing reveals, are not added to an Understanding that lacks them", () => {
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”"
-  const state = prepared(
-    { actions: [], conditions: [], items: [], trees: [], creatures: [] },
-    () => ({
-      body: { temperature: 34.9, satiety: 100, health: 100 },
+  const state = prepared(completeUnderstanding(), () => ({
+    body: { temperature: 34.9, satiety: 100, health: 100 },
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.deepEqual(
+    result.state.understanding,
+    completeUnderstanding({
+      actions: ["wander", "wrap"],
+      conditions: ["temperatureBelow"],
+      trees: ["wrapSpell"],
     }),
   );
-  const result = advanceMinutes(state, 1);
-  assert.deepEqual(result.state.understanding, {
-    actions: ["wander", "wrap"],
-    conditions: ["temperatureBelow"],
-    items: [],
-    trees: ["wrapSpell"],
-    creatures: [],
-  });
 });
 
 test("a revealing event reveals what of its row is still new, though its actions outnumber or equal the new items and conditions", () => {
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   // Gathering a stick: only Zapal — Patyk, the campfire and the firewood are new, the rest of the row is known.
-  const known = {
+  const known = completeUnderstanding({
     actions: ["craftCampfire", "lightCampfire", "craft"],
     conditions: ["always", "itemAtLeast"],
-    items: [],
     trees: ["campfireCrafting", "flameSpell"],
-    creatures: [],
-  };
+  });
   const state = prepared(known, (run) => ({
     tiles: onStandingTile(run, { revealed: true, stock: { stick: 5 } }),
     gatherRandom: gatherRandomOf(true),
@@ -1041,6 +1066,7 @@ test("a revealing event reveals what of its row is still new, though its actions
       items: ["firewood", "campfire"],
       trees: [],
       creatures: [],
+      archetypes: [],
     },
   ]);
 });
@@ -1059,13 +1085,11 @@ test("a map run ended in death passes no further minute at the level of the run"
 // D-71, D-122: game time stops after the whole minute of a discovery, in the pause of "Pauza", and
 // the game state holds what that minute revealed until the player moves on. Minute 84 is the first
 // chill; the first exploration ends at minute 104.
-const CHILL_REVEALED = {
+const CHILL_REVEALED = completeRevelation({
   actions: ["wander", "wrap"],
   conditions: ["temperatureBelow"],
-  items: [],
   trees: ["wrapSpell"],
-  creatures: [],
-};
+});
 
 test("a span of minutes of a new game sent, given 100, ends at the minute of the first chill, paused, holding what the chill revealed, and called again goes on", () => {
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
@@ -1086,13 +1110,15 @@ test("a span of minutes of a new game sent, given 100, ends at the minute of the
     discoveries(second.events).map((event) => event.minute),
     [104],
   );
-  assert.deepEqual(second.state.discovery, {
-    actions: discoveries(second.events)[0].actions,
-    conditions: discoveries(second.events)[0].conditions,
-    items: discoveries(second.events)[0].items,
-    trees: ["exploration", "smallItemGathering", "senseSpell"],
-    creatures: [],
-  });
+  assert.deepEqual(
+    second.state.discovery,
+    completeRevelation({
+      actions: discoveries(second.events)[0].actions,
+      conditions: discoveries(second.events)[0].conditions,
+      items: discoveries(second.events)[0].items,
+      trees: ["exploration", "smallItemGathering", "senseSpell"],
+    }),
+  );
   assert.ok(second.state.discovery.actions.includes("walkTo"));
 });
 

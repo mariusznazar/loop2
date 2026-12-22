@@ -25,6 +25,8 @@ Wytyczne przyjmują szablony przypiętego the-way zgodnie z D-28.
 | browser-api-client | `guidelines/coding-browser-api-client.md` | Przed dodaniem lub zmianą pliku klienta API serwera w przeglądarce. |
 | mail-sending | `guidelines/coding-mail-sending.md` | Przed dodaniem lub zmianą pliku wysyłki poczty w account-server. |
 | balance-instrument | `guidelines/coding-balance-instrument.md` | Przed dodaniem lub zmianą pliku kodu przyrządu balansu w `balance/`. |
+| node-script | `guidelines/coding-node-script.md` | Przed dodaniem lub zmianą pliku `.mjs` leżącego wprost w `scripts/`. |
+| python-script | `guidelines/coding-python-script.md` | Przed dodaniem lub zmianą skryptu w Pythonie w `scripts/`. |
 
 ## Rules
 
@@ -481,7 +483,9 @@ Zagnieżdżone warunki mogą pokazywać dwa osobne etapy sprawdzania.
 
 Zasady testowania, wzorce według poziomów i przykład jawnego czasu określa
 `guidelines/testing.md`.
-Osobne wzorce budowania, wdrożenia, punktów uruchomienia, HTML i CSS są odłożone.
+Osobne wzorce HTML i CSS są odłożone, a poza `scripts/` także wzorce budowania,
+wdrożenia i punktów uruchomienia; skrypty z `scripts/` mają rodzaje
+`node-script` i `python-script` z tabeli rodzajów.
 Wzorzec zapisu gry wskazuje rodzaj `saved-game`, a wzorzec poczty rodzaj
 `mail-sending` w tabeli rodzajów.
 

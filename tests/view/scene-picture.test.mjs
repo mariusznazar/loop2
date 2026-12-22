@@ -71,6 +71,7 @@ const NO_UNDERSTANDING_ITEMS = {
   conditions: [],
   items: [],
   creatures: [],
+  archetypes: [],
 };
 
 /** A new game with one character sent into its map, its program explores at once. */
@@ -1308,6 +1309,38 @@ test("a discovery of the wolf alone shows its head on one plaque in the middle o
   assert.deepEqual(
     moment.plaques.map((p) => [p.href, p.x, p.y, p.from]),
     [["/icons/wolf-head.svg", 176, 56, { x: 265, y: 50 }]],
+  );
+});
+
+// Catches a meeting with no plaque, the archetype's icon shown twice or ahead of the things found.
+test("a meeting shows the icon of the archetype on one plaque after the things it revealed", () => {
+  // decision: D-322 "At the discovery of an archetype (D-541) the icon of the archetype comes out on a plaque as the icon of every other thing discovered does"
+  const moment = momentOf(
+    discovering({ creatures: ["wolf"], archetypes: ["craftsman"] }),
+  );
+  assert.deepEqual(
+    moment.plaques.map((p) => [p.href, p.x]),
+    [
+      ["/icons/wolf-head.svg", 165],
+      ["/icons/anvil.svg", 187],
+    ],
+  );
+});
+
+// Catches a figure that stands for no meeting, outlives the stop or stands at the end of the map run.
+test("the drawing holds the met archetype's sheets at the stop of its meeting alone", () => {
+  // decision: D-322 "Where the map run ends in that game minute, the scene shows no such figure"
+  const meeting = discovering({ archetypes: ["craftsman"] });
+  const { met } = sceneDrawing(meeting);
+  assert.deepEqual(
+    [met.idle.href, met.run.href, met.idle.frames, met.run.frames],
+    ["/sprites/craftsman-idle.png", "/sprites/craftsman-run.png", 4, 6],
+  );
+  assert.equal(sceneDrawing(discovering({ creatures: ["wolf"] })).met, null);
+  assert.equal(sceneDrawing({ ...meeting, discovery: null }).met, null);
+  assert.equal(
+    sceneDrawing(withRun(meeting, { completion: { minute: 4 } })).met,
+    null,
   );
 });
 

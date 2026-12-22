@@ -240,7 +240,7 @@ test("the world area stands from the top: the card of the scene, Teraz and Potem
   // decision: D-201 "On a manual run of a map its character has already completed, which pays no practice (D-489), the line reads „Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności: {umiejętność} +{n} · …” in the role `text-secondary` instead"
   // decision: D-334 "Under the scene of the screen of a map run, in one block with it, the frame „Teraz / Potem” holds the row „Teraz” over the row „Potem” (D-335)"
   // decision: D-335 "Under „Teraz”, in the frame „Teraz / Potem” (D-334), the row „Potem” holds the word „Potem” in the role `positive`, the icon and the action of the program rule that the game picks when the action under way ends"
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178)"
   // decision: D-311 "After a character's death or a completion that window (D-368) stands in place of this screen"
   await withPage(async ({ document }) => {
     // Going on, on a solved map: the solved line, the practice and the preview of the bring plan.
@@ -437,7 +437,7 @@ test("Teraz says the wait alone, and Potem with no winning rule says the charact
 // `positive` (D-132), and rows that vanish after the end (D-335, D-334).
 test("after a death Teraz says its cause in the role text, after a completion the text of the map in positive, and Potem stays", async () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`"
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   // decision: D-334 "After the end of the map run it holds no bar either: after a completion it reads the completion text D-132 gives, and after a character's death the cause of the death in the role `text`"
   // decision: D-335 "On the screen after the end of a map run it names the rule that wins at the stopped game minute"
@@ -473,7 +473,7 @@ test("after a death Teraz says its cause in the role text, after a completion th
 // Catches a fight with an icon, a rule or minutes beside it (D-334, D-147), and a Potem that names no
 // rule for the minutes of an attack when a combat rule would be chosen (D-335, D-309).
 test("in the minutes of an attack Teraz says the fight alone and Potem names the combat rule the turn would choose", async () => {
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   // decision: D-335 "In the minutes of an attack the row names the combat rule the turn would choose"
   await withPage(async ({ document }) => {

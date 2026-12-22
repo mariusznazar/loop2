@@ -115,8 +115,8 @@ test("a program with no group gives no row, and one group with no rule gives its
 
 test("a rule outside the character's repertoire cannot start whether or not its condition holds, and a group whose condition lies outside it is skipped", () => {
   // decision: D-308 "A rule outside the character's repertoire shows amber with that reason whether or not its condition holds, unless the condition of its rule group does not hold: the bar of a rule counts that condition too, so every rule of such a rule group shows dark, with no reason, and a rule group whose condition lies outside the repertoire counts as one whose condition does not hold"
-  // A new game knows „Zawsze” and „Eksploruj” alone: „Wędruj” and the condition „Tu leży mniej niż”
-  // are not yet discovered.
+  // A new game knows „Zawsze”, „Eksploruj” and the archetype of the mage alone: „Wędruj” and the
+  // condition „Tu leży mniej niż” are not yet discovered.
   const team = createCharacter(withEdgeSolved(newGame()), "Ala").state;
   const wander = { kind: "wander" };
   const outside = { kind: "hereBelow", resource: "stick", value: 50 };

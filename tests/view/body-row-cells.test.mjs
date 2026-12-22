@@ -253,12 +253,12 @@ test("only the number below its threshold stands in danger, health below 35 incl
 // temperature, satiety, health or nature energy that is no button. The frame
 // and the aria-expanded of the health cell are cases of tests/view/shared-controls.test.mjs.
 test("each cell holds its name and number on one line, the bar or the scale under them and the note under the bar; all four are buttons", async () => {
-  // decision: D-337 "Each of the four values — temperature, satiety, health and nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar, while the backpack stays a line with no bar"
+  // decision: D-337 "Each of the values — temperature, satiety, health and, where the row holds it (D-178), nature energy — stands in its cell as in loop: its name at the left and its number at the right on one line, a bar under them and its note under the bar, while the backpack stays a line with no bar"
   // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives"
   // decision: D-509 "The cells of temperature, satiety, health and nature energy are buttons of the kind of a cell of the body row (D-44)."
   // decision: D-44 "Besides the kinds above, the button has the kind of the button of a cell of the body row"
   // decision: D-178 "Its cell stands as the other cells of the body row do (D-337): the name „Energia natury” at its left and the number at its right, under them a white bar"
-  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as four cards, each with the bar of its value"
+  // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, sent());
     const cells = cellsOf(container);

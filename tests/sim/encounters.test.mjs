@@ -20,7 +20,11 @@ import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeRevelation,
+  completeUnderstanding,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });
@@ -373,7 +377,7 @@ test("M+5 starts ordinary work immediately, counts every combat action once and 
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „Mag zginął w walce”"
+  // decision: D-147 "„Teraz” reads „Walczy z wilkiem” throughout the combat minutes, including the resolution minute even if the next ordinary action starts there, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it"
   // decision: D-334 "In the minutes of an attack the row holds „Walczy z wilkiem” alone"
   const program = programFromRules(
     { condition: ALWAYS, action: { kind: "kick" } },
@@ -486,7 +490,7 @@ test("combat filters unavailable actions and group conditions through the curren
 
 test("a creature-only discovery pauses before turns and does not write a combat rule", () => {
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
@@ -496,13 +500,10 @@ test("a creature-only discovery pauses before turns and does not write a combat 
   const result = passRealTime(state, 10000);
   assert.equal(result.state.run.minute, 181);
   assert.equal(result.state.paused, true);
-  assert.deepEqual(result.state.discovery, {
-    actions: [],
-    conditions: [],
-    items: [],
-    trees: [],
-    creatures: ["wolf"],
-  });
+  assert.deepEqual(
+    result.state.discovery,
+    completeRevelation({ creatures: ["wolf"] }),
+  );
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
   assert.equal(result.state.run.lastCombat.result, null);
   assert.deepEqual(passRealTime(result.state, 10000).state, result.state);
@@ -514,7 +515,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
 // D-118, D-119, D-143: the first attack permanently teaches the wolf, so the
 // next attack must use that very knowledge, not an independently knowing game.
 test("the discovered wolf stays known through another attack, restart and end", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game; every other action, item, condition, creature and branch enters the Understanding only when discovered in play, each by the need, action, item or encounter that reveals it"
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-119 "The Understanding belongs to the player"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack, and later attacks of an already known creature leave time running unless the minute discovers something else"
@@ -559,13 +560,11 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared();
-  state.understanding = {
+  state.understanding = completeUnderstanding({
     actions: ["explore", "wander"],
     conditions: ["always", "temperatureBelow"],
-    items: [],
     trees: ["exploration"],
-    creatures: [],
-  };
+  });
   state.run.current.endMinute = 181;
   state.run.tiles = state.run.tiles.map((tile) => ({
     ...tile,
@@ -576,39 +575,42 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
     result.events.map((event) => event.kind),
     ["activityFinished", "tileRevealed", "attacked", "discovered"],
   );
-  assert.deepEqual(result.state.discovery, {
-    actions: [
-      "walkTo",
-      "gather",
-      "patrol",
-      "strike",
-      "kick",
-      "dodge",
-      "spark",
-      "gust",
-      "gale",
-      "equip",
-      "sense",
-    ],
-    conditions: [
-      "hereBelow",
-      "itemBelow",
-      "healthBelow",
-      "opponentHealthBelow",
-      "emptyPlace",
-    ],
-    items: ["stick"],
-    trees: [
-      "smallItemGathering",
-      "oneHandedCombat",
-      "kicking",
-      "dodging",
-      "sparkSpell",
-      "gustSpell",
-      "senseSpell",
-    ],
-    creatures: ["wolf"],
-  });
+  assert.deepEqual(
+    result.state.discovery,
+    completeRevelation({
+      actions: [
+        "walkTo",
+        "gather",
+        "patrol",
+        "strike",
+        "kick",
+        "dodge",
+        "spark",
+        "gust",
+        "gale",
+        "equip",
+        "sense",
+      ],
+      conditions: [
+        "hereBelow",
+        "itemBelow",
+        "healthBelow",
+        "opponentHealthBelow",
+        "emptyPlace",
+      ],
+      items: ["stick"],
+      trees: [
+        "smallItemGathering",
+        "oneHandedCombat",
+        "kicking",
+        "dodging",
+        "sparkSpell",
+        "gustSpell",
+        "senseSpell",
+      ],
+      creatures: ["wolf"],
+    }),
+  );
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
   assert.equal(result.state.paused, true);
   assert.equal(result.state.run.lastCombat.result, null);
@@ -625,14 +627,11 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared(programFromRules());
-  // The Understanding of a new game: „Zawsze” and „Eksploruj”.
-  state.understanding = {
+  // The Understanding of a new game: „Zawsze”, „Eksploruj” and the archetype of the mage.
+  state.understanding = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
-    items: [],
-    trees: [],
-    creatures: [],
-  };
+  });
   state.run.body.temperature = 35;
   const result = advanceMinutes(state, 10);
   assert.equal(result.state.run.copy.program.groups[0].rules.length, 1);
@@ -669,6 +668,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "gustSpell",
     ],
     creatures: ["wolf"],
+    archetypes: [],
   });
   assert.equal(
     result.events.filter((event) => event.kind === "discovered").length,

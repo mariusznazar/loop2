@@ -52,6 +52,7 @@ import { meetsSolving } from "./solving.js";
 import type {
   Action,
   Activity,
+  ArchetypeFigure,
   Backpack,
   Campfire,
   CharacterId,
@@ -220,6 +221,8 @@ export type MapRunOptions = {
   wear?: Wear;
   backpackPieces?: readonly Piece[];
   gearPieces?: GearPieces;
+  hasNatureEnergy?: boolean;
+  figure?: ArchetypeFigure | null;
 };
 
 /**
@@ -243,6 +246,8 @@ export function newMapRun(
     wear = newWear(),
     backpackPieces = [],
     gearPieces = newGearPieces(),
+    hasNatureEnergy = true,
+    figure = null,
   } = options;
   const { tiles, entrance } = drawLayout(map, seed);
   const base = {
@@ -264,6 +269,8 @@ export function newMapRun(
     },
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
+    hasNatureEnergy,
+    figure: figure && { ...figure, at: { ...figure.at } },
     wrap: null,
     campfires: [],
     burningItems: [],

@@ -101,7 +101,7 @@ const OUTFITS = [
 
 for (const [outfit, worn, expected] of OUTFITS) {
   test(`the explanation of temperature names the fall of a character wearing ${outfit}`, async () => {
-    // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes"
+    // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes"
     await withPage(async ({ document }) => {
       const { text } = await openTemperature(document, wearing(sent(), worn));
       assert.equal(text(), expected);
@@ -110,7 +110,7 @@ for (const [outfit, worn, expected] of OUTFITS) {
 }
 
 test("an open explanation of temperature follows the clothing as it leaves the character", async () => {
-  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the four cells and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes"
+  // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes"
   // Breaks: the words kept from the click, so that a cap that broke still slows the fall they name.
   await withPage(async ({ document }) => {
     const bare = sent();

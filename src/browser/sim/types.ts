@@ -285,6 +285,8 @@ export type Understanding = {
   conditions: Condition["kind"][];
   items: (ItemId | CampfireId)[];
   creatures: CreatureId[];
+  /** The archetypes the player knows, and so may create a character of (D-541). */
+  archetypes: ArchetypeId[];
 };
 
 /**
@@ -311,6 +313,9 @@ export type Tile = {
   /** A key present means the tile has the resource. */
   stock: Partial<Record<ResourceId, number>>;
 };
+
+/** The figure of an archetype standing on a tile of a map run, met where that tile is revealed (D-541). */
+export type ArchetypeFigure = { archetype: ArchetypeId; at: Hex };
 
 /** What the character is doing now. */
 export type Activity =
@@ -413,6 +418,16 @@ export type MapRun = {
    * cap at the start of every map run; six decimal places, as the body's numbers.
    */
   natureEnergy: number;
+  /**
+   * Whether the character's archetype has nature energy, bound at the start: the map run does not
+   * know the archetype itself, and `natureEnergy` holds a number for every character.
+   */
+  hasNatureEnergy: boolean;
+  /**
+   * The figure standing on the map of this map run, or none. It is saved with the map run, since the
+   * Understanding after a meeting no longer tells where the figure met stood (D-543).
+   */
+  figure: ArchetypeFigure | null;
   /**
    * The Otulina that lasts; none at the start of every map run, a restart included, so none goes on
    * from the map run before (D-58).

@@ -154,7 +154,7 @@ test("a discovered spell action of Martwa strefa, „Podmuch”, reads „wygasz
 });
 
 test("„Zawierucha” on Martwa strefa with its branch not bought reads „gałąź niewykupiona”", () => {
-  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const state = sentWith(DEAD_ZONE, [
     group(1, ALWAYS, [rule(11, ALWAYS, act("gale"))]),
   ]);
@@ -174,7 +174,7 @@ test("„Zawierucha” on Martwa strefa with its branch bought reads „wygaszon
 });
 
 test("on Martwa strefa a rule whose condition is undiscovered too reads „jeszcze nieodkryte” first, bought branch or not", () => {
-  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const understanding = knowing({ conditions: ["satietyBelow"] });
   const branchNotBought = sentWith(
     DEAD_ZONE,
@@ -204,7 +204,7 @@ test("on Martwa strefa a rule whose condition is undiscovered too reads „jeszc
 });
 
 test("on Martwa strefa an action not yet discovered reads „jeszcze nieodkryte”, not „wygaszone na tej mapie”", () => {
-  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const understanding = knowing({ actions: ["gust"] });
   const state = sentWith(
     DEAD_ZONE,
@@ -216,7 +216,7 @@ test("on Martwa strefa an action not yet discovered reads „jeszcze nieodkryte�
 });
 
 test("outside a suppressing map an undiscovered condition comes before a branch not bought: „jeszcze nieodkryte” first", () => {
-  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const understanding = knowing({ conditions: ["satietyBelow"] });
   const state = sentWith(
     RAVINE,

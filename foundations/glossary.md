@@ -122,8 +122,9 @@ An archetype is the kind of character that sets its predispositions.
 
 ## Understanding
 
-The Understanding is the record of the game's actions, items, conditions, creatures and character skill trees, each with all its branches (D-195), that the player has
-discovered, together with the condition „Zawsze” and the action „Eksploruj”, which it holds from the start of a new game.
+The Understanding is the record of the game's actions, items, conditions, creatures, archetypes and character skill trees, each with all its branches (D-195), that the player has
+discovered, together with the condition „Zawsze”, the action
+„Eksploruj” and the archetype of the mage, which it holds from the start of a new game.
 
 - **Not:** none
 
@@ -344,7 +345,7 @@ Gear is what a character wears, wields and has at hand, apart from its backpack.
 
 ## rung
 
-A rung is a game map that differs from the map that opens it by its numbers alone and is made by the ladder mechanism, from a row of the game maps' data that names the map that opens it and gives only the numbers in which the rung differs from that map (D-464).
+A rung is a game map that differs from the map that opens it by its numbers alone, save that it carries no figure of an archetype, and is made by the ladder mechanism, from a row of the game maps' data that names the map that opens it and gives only the numbers in which the rung differs from that map (D-464).
 
 - **Not:** none
 

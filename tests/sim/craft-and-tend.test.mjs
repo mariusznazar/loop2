@@ -34,7 +34,11 @@ import {
 import { nextRandom } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeRevelation,
+  completeUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 const deep = MAPS.forestDeep;
@@ -762,13 +766,10 @@ test("what a finished „Wytwórz” or „Opatrz” takes from the backpack is 
 
 // What the two verbs reveal, in a game state with a character sent to Las (D-121, D-128).
 const REAL_MS = 1760000000003;
-const START = {
+const START = completeUnderstanding({
   actions: ["explore"],
   conditions: ["always"],
-  items: [],
-  trees: [],
-  creatures: [],
-};
+});
 
 function sentNew() {
   const state = createCharacter(withEdgeSolved(newGame()), "Ala").state;
@@ -826,11 +827,12 @@ test("the first gathered moss reveals the bandage and „Wytwórz”, and „Opa
     {
       kind: "discovered",
       minute: 1,
-      actions: ["pressure", "craft"],
-      conditions: ["itemAtLeast"],
-      items: ["bandage"],
-      trees: ["tending"],
-      creatures: [],
+      ...completeRevelation({
+        actions: ["pressure", "craft"],
+        conditions: ["itemAtLeast"],
+        items: ["bandage"],
+        trees: ["tending"],
+      }),
     },
   ]);
   assert.ok(!result.state.understanding.actions.includes("tend"));
@@ -857,11 +859,10 @@ test("the first „Wytwórz” that ends with its effect on the bandage reveals 
     {
       kind: "discovered",
       minute: 1,
-      actions: ["tend", "pressure"],
-      conditions: [],
-      items: [],
-      trees: ["tending"],
-      creatures: [],
+      ...completeRevelation({
+        actions: ["tend", "pressure"],
+        trees: ["tending"],
+      }),
     },
   ]);
   assert.deepEqual(result.state.understanding.actions, [

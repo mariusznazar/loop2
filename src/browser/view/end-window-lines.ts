@@ -10,9 +10,10 @@ import { mapRunEnded } from "../sim/run-end.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";
 import type { GameMapRun, GameState, MinuteKind } from "../sim/types.js";
+import { runnerWords } from "./archetype-words.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
-import { deathText } from "./now-lines.js";
+import { archetypeDeathText } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
 import { requirementShare, requirementText } from "./status-row.js";
@@ -60,7 +61,10 @@ export function endTitle(state: GameState): EndTitle | null {
   const run = state.run;
   if (!run || !mapRunEnded(run)) return null;
   if (run.death)
-    return { text: deathText(run.death.cause), role: "text-strong" };
+    return {
+      text: archetypeDeathText(run.death.cause, runnerWords(state)),
+      role: "text-strong",
+    };
   return { text: MAPS[run.mapId].completionText, role: "positive" };
 }
 

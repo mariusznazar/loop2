@@ -23,6 +23,7 @@ import { MINUTE_KINDS } from "../../dist/browser/sim/run-record.js";
 import { EndWindow } from "../../dist/browser/view/end-window.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
+  completeRevelation,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -97,13 +98,7 @@ const LAST_MINUTES = [
   { kind: "world", minute: 312, text: "Mag zamarzł", role: "text" },
 ];
 
-const DISCOVERED = {
-  trees: [],
-  actions: ["explore"],
-  conditions: [],
-  items: [],
-  creatures: [],
-};
+const DISCOVERED = completeRevelation({ actions: ["explore"] });
 
 /** The controls of the window, each noting in `asked` what it was asked for. */
 function controlsNoting(asked) {

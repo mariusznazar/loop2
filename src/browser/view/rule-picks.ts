@@ -20,19 +20,26 @@ import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
-import { conditionTarget, takesItem } from "../sim/action-targets.js";
+import {
+  conditionTarget,
+  itemTargets,
+  takesItem,
+} from "../sim/action-targets.js";
 import { fittedPlaces } from "../sim/program.js";
 import { branchActionAvailable } from "../sim/skills.js";
 import {
   BRANCH_NOT_BOUGHT,
+  cellTaughtElsewhere,
   editorRepertoire,
   knownRepertoire,
   SUPPRESSED_ON_MAP,
   suppressedActionOn,
+  understoodRepertoire,
 } from "../sim/understanding.js";
 import type { Action, Condition, GameState } from "../sim/types.js";
 
 import {
+  archetypeReason,
   itemTargetPick,
   itemTargetTime,
   knownTargets,
@@ -170,23 +177,27 @@ function conditionCells(
  */
 function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
-  const known = knownRepertoire(state).actions;
+  // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
+  const known = (
+    state.run ? knownRepertoire(state) : understoodRepertoire(state)
+  ).actions;
+  const understood = understoodRepertoire(state).actions;
   const named = knownResources(state).some((resource) => resource.onMap);
-  const skills = state.run?.character.skills ?? {};
   return (Object.keys(ACTIONS) as ActionKind[])
-    .filter((kind) => known.includes(kind) || kind === held.kind)
+    .filter(
+      (kind) =>
+        known.includes(kind) ||
+        kind === held.kind ||
+        (state.run !== null &&
+          understood.includes(kind) &&
+          archetypeCellReason(state, kind) !== null),
+    )
     .map((kind) => {
       const closed = known.includes(kind) && !offered.includes(kind);
-      let reason: string | null = null;
-      if (closed && !branchActionAvailable(skills, kind))
-        reason = state.run
-          ? PICK_REASONS.branchNotBought
-          : PICK_REASONS.branchWithoutRun;
-      else if (takesResource(kind) && !named) reason = PICK_REASONS.noTarget;
-      else if (takesItem(kind) && knownTargets(state, kind).length === 0)
-        reason = PICK_REASONS.noTarget;
-      else if (closed && suppressedActionOn(kind, state.run?.mapId))
-        reason = PICK_REASONS.suppressedOnMap;
+      // „robi to {archetyp}” stands before every other reason of the cell (D-289).
+      const reason =
+        archetypeCellReason(state, kind) ??
+        ownCellReason(state, kind, closed, named);
       return {
         value: kind,
         label: actionCellLabel(state, kind),
@@ -197,14 +208,75 @@ function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
     });
 }
 
+/**
+ * The reason of an action's cell that is not „robi to {archetyp}”: a branch not bought, a target the
+ * map or the Understanding lacks, a suppressed skill (D-289). Null where none of them holds.
+ */
+function ownCellReason(
+  state: GameState,
+  kind: ActionKind,
+  closed: boolean,
+  named: boolean,
+): string | null {
+  const skills = state.run?.character.skills ?? {};
+  if (closed && !branchActionAvailable(skills, kind))
+    return state.run
+      ? PICK_REASONS.branchNotBought
+      : PICK_REASONS.branchWithoutRun;
+  if (takesResource(kind) && !named) return PICK_REASONS.noTarget;
+  if (takesItem(kind) && knownTargets(state, kind).length === 0)
+    return PICK_REASONS.noTarget;
+  if (closed && suppressedActionOn(kind, state.run?.mapId))
+    return PICK_REASONS.suppressedOnMap;
+  return null;
+}
+
+/**
+ * The reason „robi to {archetyp}” of an action's cell in a map run (D-289): the archetype of the run's
+ * character teaches the action with any target of the data, or with the action itself where it takes
+ * none, and then the cell stays open; otherwise, when another archetype the Understanding holds teaches
+ * it, the reason stands on the cell. Null outside a map run and for an action no held archetype teaches.
+ */
+function archetypeCellReason(
+  state: GameState,
+  kind: ActionKind,
+): string | null {
+  if (state.run === null) return null;
+  return cellTaughtElsewhere(state, kind, actionProbes(kind));
+}
+
+/**
+ * The actions of one kind that the cell of the kind judges: the kind alone when it takes no target,
+ * and with each target of the data when it takes one, held or not, since the archetype's teaching
+ * of the cell does not wait for the Understanding to hold a target (D-289).
+ */
+function actionProbes(kind: ActionKind): Action[] {
+  if (takesResource(kind))
+    return (Object.keys(RESOURCES) as ResourceId[]).map((id) => ({
+      kind,
+      resource: id,
+    }));
+  if (takesItem(kind)) return itemTargets(kind).map((item) => ({ kind, item }));
+  return [{ kind }];
+}
+
 /** The pick of a resource: every resource the Understanding holds, those the map of the map run lacks greyed. */
-function resourcePick(state: GameState, held: ResourceId): PickCell<ItemId>[] {
+function resourcePick(
+  state: GameState,
+  kind: ActionKind | null,
+  held: ResourceId,
+): PickCell<ItemId>[] {
   const known = knownResources(state);
   return (Object.keys(RESOURCES) as ResourceId[])
     .filter((id) => id === held || known.some((resource) => resource.id === id))
     .map((id) => {
       const found = known.find((resource) => resource.id === id);
-      const reason = found && !found.onMap ? PICK_REASONS.notOnMap : null;
+      const taught =
+        kind === null
+          ? null
+          : archetypeReason(state, { kind, resource: id } as Action);
+      const reason =
+        taught ?? (found && !found.onMap ? PICK_REASONS.notOnMap : null);
       return {
         value: id,
         label: targetName(RESOURCES[id].name),
@@ -241,7 +313,8 @@ export function conditionTargetPick(
   state: GameState,
   held: Condition,
 ): PickCell<ItemId | GearPlace>[] | null {
-  if (held.kind === "hereBelow") return resourcePick(state, held.resource);
+  if (held.kind === "hereBelow")
+    return resourcePick(state, null, held.resource);
   if (held.kind === "emptyPlace") return placePick(held.place);
   if (held.kind !== "itemBelow" && held.kind !== "itemAtLeast") return null;
   const known = offeredItems(state);
@@ -264,7 +337,7 @@ function actionTargetPick(
   state: GameState,
   held: Action,
 ): PickCell<ItemId>[] | null {
-  if (namesResource(held)) return resourcePick(state, held.resource);
+  if (namesResource(held)) return resourcePick(state, held.kind, held.resource);
   return namesItem(held) ? itemTargetPick(state, held) : null;
 }
 

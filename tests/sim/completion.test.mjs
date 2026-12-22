@@ -28,7 +28,12 @@ import {
 } from "../../dist/browser/sim/solving.js";
 import { sameHex } from "../../dist/browser/sim/hex.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeRevelation,
+  completeUnderstanding,
+  newKnowingGame,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const mapId = "forest";
 const SENT = { mapId, characterId: 1 };
@@ -171,13 +176,7 @@ test("the completion in the minute of a discovery leaves the state holding the d
   // decision: D-122 "Where the map run ends in a completion or a character's death in the game minute of a discovery, the end-of-run window (D-368) takes the place of the pause and names that discovery"
   const unknowing = {
     ...withEdgeSolved(newGame()),
-    understanding: {
-      actions: [],
-      conditions: ["always"],
-      items: [],
-      trees: [],
-      creatures: [],
-    },
+    understanding: completeUnderstanding({ conditions: ["always"] }),
   };
   const result = advanceMinutes(oneShort(unknowing), 5);
   const found = result.events.findIndex((event) => event.kind === "discovered");
@@ -190,13 +189,15 @@ test("the completion in the minute of a discovery leaves the state holding the d
   assert.equal(result.state.run.minute, 1);
   assert.deepEqual(result.state.run.completion, { minute: 1 });
   assert.equal(result.state.paused, false);
-  assert.deepEqual(result.state.discovery, {
-    actions: result.events[found].actions,
-    conditions: result.events[found].conditions,
-    items: result.events[found].items,
-    trees: result.events[found].trees,
-    creatures: [],
-  });
+  assert.deepEqual(
+    result.state.discovery,
+    completeRevelation({
+      actions: result.events[found].actions,
+      conditions: result.events[found].conditions,
+      items: result.events[found].items,
+      trees: result.events[found].trees,
+    }),
+  );
   const revealed = result.events[found];
   for (const kind of ["actions", "conditions", "items"])
     for (const entry of revealed[kind])

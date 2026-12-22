@@ -370,7 +370,8 @@ into the request for the merge as a table, and nothing is tuned to it.
 A rung is a game map that differs from the map that opens it by its numbers alone and that the ladder
 mechanism makes from a row naming that map (D-448, D-464). It stands
 in the game maps' data, `src/browser/sim/data/maps.ts`, as a row of its own (D-464), and the game
-takes everything the row does not give from the map that opens it. To add a rung:
+takes everything the row does not give from the map that opens it, save the figure of an archetype,
+which no rung carries (D-464). To add a rung:
 
 1. Place the row in the order of the rows (D-466): right after the last map that the rung's opener
    already opens, and after the line of rungs that grows from that map. The line of rungs is the

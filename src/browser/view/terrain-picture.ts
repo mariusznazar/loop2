@@ -1,3 +1,4 @@
+import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
@@ -34,6 +35,12 @@ export type PictureTile = {
    * its minutes (D-19, D-70); it is never dimmed (D-41).
    */
   campfire: PictureIconPlace | null;
+  /**
+   * The icon of the archetype whose figure stands on the tile, or null: the tile is revealed and the
+   * map run carries the figure there. It is the archetype's own icon, never dimmed, and it follows
+   * the campfire's icon (D-543).
+   */
+  archetype: PictureIconPlace | null;
   outline: "character" | "stepTarget" | null;
 };
 
@@ -110,8 +117,15 @@ export function terrainPicture(
     const campfireHere = tile.revealed
       ? run.campfires.find((c) => sameHex(c.at, tile.at))
       : undefined;
+    // The figure of an archetype stands on a revealed tile only while the map run carries it (D-543).
+    const figureHere =
+      tile.revealed && run.figure !== null && sameHex(run.figure.at, tile.at)
+        ? run.figure
+        : null;
     const places = iconPlaces(
-      present.length + (campfireHere === undefined ? 0 : 1),
+      present.length +
+        (campfireHere === undefined ? 0 : 1) +
+        (figureHere === null ? 0 : 1),
       cx,
       cy,
       iconBox,
@@ -133,6 +147,13 @@ export function terrainPicture(
             }.svg`,
             ...places[present.length],
           };
+    const archetype =
+      figureHere === null
+        ? null
+        : {
+            href: `/icons/${ARCHETYPES[figureHere.archetype].icon}.svg`,
+            ...places[present.length + (campfireHere === undefined ? 0 : 1)],
+          };
     const outline = sameHex(tile.at, run.character.at)
       ? "character"
       : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)
@@ -145,6 +166,7 @@ export function terrainPicture(
       revealed: tile.revealed,
       icons,
       campfire,
+      archetype,
       outline,
     };
   });

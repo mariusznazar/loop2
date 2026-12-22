@@ -11,6 +11,7 @@ import {
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { combatItem } from "../sim/program.js";
+import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
 import type {
@@ -102,33 +103,36 @@ function creatureTurnWords(
 
 /**
  * The words of the character's action of a turn: the refill of its empty slot, the action with its
- * outcome, and the break of the weapon the strike caused (D-457, D-147, D-340).
+ * outcome, and the break of the weapon the strike caused (D-457, D-147, D-340). Each row begins with
+ * the word of the character's archetype.
  */
 function characterTurnWords(
   character: CombatCharacterAction,
   creature: { name: string; health: number },
+  words: ArchetypeWords,
 ): string[] {
   const actions: string[] = [];
   // The refill of an empty slot is an element of its own, before the turn's action (D-457).
-  if (character.refill) actions.push(`Mag ${refillWords(character.action)}`);
+  if (character.refill)
+    actions.push(`${words.capital} ${refillWords(character.action)}`);
   // A dodge that deals no damage reads as it always did; one that dealt the damage of „Kontra” reads the
   // creature's health after it, as a strike does (D-144, D-147).
   if (character.action.kind === "dodge" && character.damage === 0) {
-    actions.push("Mag odskakuje");
+    actions.push(`${words.capital} odskakuje`);
   } else if (character.action.kind === "pressure") {
-    // „Ucisk” gives the mage's own health after its turn, not the creature's (D-144, D-147).
+    // „Ucisk” gives the character's own health after its turn, not the creature's (D-144, D-147).
     actions.push(
-      `Mag ${ACTIONS.pressure.status.toLowerCase()}: zdrowie ${whole(character.characterHealth)}/${BALANCE.body.startHealth}`,
+      `${words.capital} ${ACTIONS.pressure.status.toLowerCase()}: zdrowie ${whole(character.characterHealth)}/${BALANCE.body.startHealth}`,
     );
   } else if (character.action.kind === "equip") {
     // „Załóż” has no creature health to show: it puts the piece on and takes the turn (D-458).
     actions.push(
-      `Mag ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].name}`,
+      `${words.capital} ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].name}`,
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();
     actions.push(
-      `Mag ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
+      `${words.capital} ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
     );
   }
   // The break follows the strike that caused it, before the next turn (D-147, D-340).
@@ -138,18 +142,23 @@ function characterTurnWords(
 
 /**
  * The words that end the paragraph of an encounter, by its result (D-146, D-147): „Podmuch” ends it
- * in flight, which is no leaving of the creature's own.
+ * in flight, which is no leaving of the creature's own. The character's death starts with its
+ * archetype's word.
  */
-function outcomeWords(outcome: CombatOutcome, name: string): string {
+function outcomeWords(
+  outcome: CombatOutcome,
+  name: string,
+  words: ArchetypeWords,
+): string {
   const creatureName = capitalized(name);
   if (outcome === "creatureDefeated") return `${creatureName} pokonany.`;
-  if (outcome === "characterDied") return "Mag zginął w walce.";
+  if (outcome === "characterDied") return `${words.capital} zginął w walce.`;
   if (outcome === "characterFled")
     return `${creatureName} odleciał — starcie przerwane.`;
   return `${creatureName} odszedł.`;
 }
 
-function actionText(combat: LastCombat): string[] {
+function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
   const result = combat.result;
   if (!result) return [];
   const creature = CREATURES[combat.creatureId];
@@ -161,20 +170,23 @@ function actionText(combat: LastCombat): string[] {
     const characterWords =
       exchange.characterAction === null
         ? []
-        : characterTurnWords(exchange.characterAction, creature);
+        : characterTurnWords(exchange.characterAction, creature, words);
     // A turn gives its actions in the order it took them: the character first where it acts first,
     // the creature first otherwise (D-140, D-147).
     return result.characterFirst
       ? [...characterWords, ...creatureWords]
       : [...creatureWords, ...characterWords];
   });
-  return [...lines, outcomeWords(result.outcome, creature.name)];
+  return [...lines, outcomeWords(result.outcome, creature.name, words)];
 }
 
-/** The last attack and its recorded result, formatted without rerunning the encounter. */
-export function combatText(combat: LastCombat): string {
+/**
+ * The last attack and its recorded result, formatted without rerunning the encounter. `words` are the
+ * archetype's words of the character the attack names, which begin its rows.
+ */
+export function combatText(combat: LastCombat, words: ArchetypeWords): string {
   const creature = CREATURES[combat.creatureId];
   const intro = `Napada ${creature.name} (${creature.health}/${creature.health}). ${capitalized(creature.name)}: ${programText(combat.creatureId)}.`;
-  const actions = actionText(combat);
+  const actions = actionText(combat, words);
   return actions.length === 0 ? intro : `${intro} ${actions.join(" · ")}`;
 }

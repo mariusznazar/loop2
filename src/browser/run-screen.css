@@ -907,18 +907,21 @@
 
 /*
  * The row of the body under the card of „Teraz” and „Potem” (D-337, D-311, D-509, D-39, D-40, D-42, D-44):
- * the four cells, then, while one stands open, the explanation of its value (D-450). Each cell is the shared
+ * the cells, then, while one stands open, the explanation of its value (D-450). Each cell is the shared
  * button of a cell, whose look stands in styles.css: the name at the left and the number at the right on
  * one line, the bar under them and the note under the bar, which says the minutes a need lasts, in
  * `text-secondary`. The row stands on the page with no card round it, as the mock-up draws it (D-311), apart
  * from the card above it by the gap of the cards; in the phone layout the gap of the column sets it apart.
  *
- * The four cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
+ * The cells stand in two pairs, temperature with satiety and health with nature energy, `--space-s`
  * apart inside a pair and between the pairs. The layout decides how the pairs stand, as the mock-up
- * draws it (D-396): in the computer layout the two pairs side by side, so the four cells stand in one
+ * draws it (D-396): in the computer layout the two pairs side by side, so the cells stand in one
  * line and share it evenly, and in the phone layout the second pair under the first, so the four stand
- * in two lines of two. The touch target of the four buttons in the phone layout is the one every
- * `.button` holds there (D-396).
+ * in two lines of two. A character without nature energy has three cells (D-178): its second pair holds
+ * health alone, and the row's class `three` gives the first pair the width of the gap inside it and two
+ * thirds of the rest, so the three stand in one line of equal width on the computer, and on the phone
+ * temperature and satiety stand side by side with health alone under them over the whole width (D-509).
+ * The touch target of the buttons in the phone layout is the one every `.button` holds there (D-396).
  */
 .body-row {
   display: flex;
@@ -943,6 +946,10 @@
   min-width: 0;
 }
 
+.body-cells.three > .body-cell-pair:first-child {
+  flex: 2 1 var(--space-s);
+}
+
 @media (width < 1280px) {
   .body-row {
     margin-top: 0;
@@ -956,7 +963,7 @@
 /*
  * The explanation of an open value (D-450, D-337): the words of its threshold, what happens below it and
  * how fast the value changes, in `text-secondary` at the size of the detail text, as the notes under the
- * cells are. It stands right under the four cells, above the backpack, and the row's gap sets it off from
+ * cells are. It stands right under the cells, above the backpack, and the row's gap sets it off from
  * them; it is one line of the flow, so the backpack and what stands under it move down by its height. The
  * open cell's own look, its name in `text-strong`, stands in styles.css beside the button's look.
  */
@@ -1213,7 +1220,7 @@
  * the width are missing the two sides are cropped evenly, a picture cropped and not scrolled.
  *
  * The layers of the scene, from the bottom (D-315, D-316, D-320, D-322, D-372): the forest, the props,
- * the fire, the dust, the creature that attacks, the mage, the cloud of the scuffle, the flying icon on
+ * the fire, the dust, the creature that attacks, the figure of a met archetype (D-316), the mage, the cloud of the scuffle, the flying icon on
  * its plaque, the tint of the light, the cold layer
  * after a death of cold, the frost, the specks of light after a completion, the plaques of a discovery
  * and the badge over the mage's head. The glow of Otulina (D-316) has no layer of its own in this order:
@@ -1255,6 +1262,7 @@
 .scene-dust,
 .scene-creature,
 .scene-creature-effect,
+.scene-figure,
 .scene-scuffle,
 .scene-mage,
 .scene-badge-carrier {
@@ -1363,6 +1371,23 @@
 }
 
 /*
+ * The figure of an archetype met at a discovery (D-316, D-322) stands at the stop beside the mage on its
+ * idle sheet, on its first frame, and after „Wznów” runs off to the right edge on its run sheet, an
+ * effect of an ordinary event as a creature that departs is: its motion is in the rules for motion below,
+ * and under the system's setting for reduced motion it stands still for its 300 ms and goes. Its sheets
+ * face right, as the mage's do, so a figure facing left is mirrored.
+ */
+.scene-figure-sprite,
+.scene-figure-sprite > .scene-sheet {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-figure[data-facing="left"] .scene-figure-sprite {
+  transform: scaleX(-1);
+}
+
+/*
  * The player's pause greys the whole scene with `grayscale(1) brightness(0.5)` (D-322). At a
  * discovery, after a completion and after a death the scene itself keeps its colours.
  */
@@ -1387,7 +1412,8 @@
  * reduced motion; the effect is an animation added to the element while `data-moment-playing` stands on
  * the scene, in the rules for motion below, and goes out where the setting asks for no motion.
  *
- * After a death the mage shows its death sheet, six frames in which it falls and lies; the sheet's
+ * After a death the mage shows its death sheet, the frames in which it falls and lies, as many as the
+ * sheet of its archetype holds, six of the mage and eight of the craftsman; the sheet's
  * picture is laid so that it shows its last frame, the mage lying down, and the sheet of a mage that
  * does not stand dead is not shown. The other three sheets are hidden after a death.
  */
@@ -2001,7 +2027,8 @@
  *   while `data-moment-playing` stands on the scene, and are no effects of an ordinary event, so the
  *   300 ms of D-317 does not limit them; their durations were chosen by viewing the game and let through by
  *   Mariusz on 2026-11-12, and each stands in one rule: the fall of the mage lasts the
- *   six frames of its death sheet at the beat of the frames, 160 ms, 960 ms, and the cold layer comes
+ *   frames of its death sheet at the beat of the frames, 160 ms, the number of frames the archetype's,
+ *   six of the mage, 960 ms, and eight of the craftsman, 1280 ms, and the cold layer comes
  *   in over the same time with the fall, a rise of its opacity from 0 that lights or darkens nothing,
  *   since the layer keeps the picture's brightness (D-317); a plaque of a discovery comes out of the
  *   forest in 600 ms, each 150 ms after the one before it, and fades in as it does; a speck of light
@@ -2048,7 +2075,8 @@
    * way it runs, its run sheet shown over the bite sheet and its five frames played once through; the
    * cloud stands when it has arrived. At the end of a combat the defeated creature plays the four frames
    * of its death sheet through its 300 ms and lies, and the one that departs runs off to the right
-   * edge in the same time on its five run frames, facing right.
+   * edge in the same time on its five run frames, facing right. A met archetype leaves the same way, on
+   * the frames of its own run sheet.
    */
   .scene-creature-bite img,
   .scene-scuffle img {
@@ -2079,7 +2107,8 @@
   }
 
   .scene-creature[data-entering] .scene-creature-run img,
-  .scene-creature-effect[data-kind="out"] img {
+  .scene-creature-effect[data-kind="out"] img,
+  .scene-figure-out img {
     animation-name: scene-frames;
     animation-duration: 300ms;
     animation-timing-function: steps(var(--frames));
@@ -2098,7 +2127,8 @@
     animation-iteration-count: 1;
   }
 
-  .scene-creature-effect[data-kind="out"] .scene-creature-sprite {
+  .scene-creature-effect[data-kind="out"] .scene-creature-sprite,
+  .scene-figure-out .scene-figure-sprite {
     animation-name: scene-creature-out;
     animation-duration: 300ms;
     animation-timing-function: linear;
@@ -2275,7 +2305,7 @@
   }
 }
 
-/* The creature that departs runs from its place to the right edge of the frame. */
+/* The creature that departs, and a met archetype, run from their place to the right edge of the frame. */
 @keyframes scene-creature-out {
   to {
     translate: var(--run);

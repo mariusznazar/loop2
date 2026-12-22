@@ -11,7 +11,12 @@ import {
 } from "../sim/action-targets.js";
 import { actionPrice, type ActionPrice } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";
-import { editorRepertoire, skillsOn } from "../sim/understanding.js";
+import {
+  actionOutsideReason,
+  editorRepertoire,
+  skillsOn,
+  TAUGHT_BY_PREFIX,
+} from "../sim/understanding.js";
 import type { Action, GameState } from "../sim/types.js";
 
 import { countedName } from "./counted-name.js";
@@ -98,12 +103,40 @@ export function itemTargetPick(
     .map((id) => {
       const price = priceText(actionPrice(held.kind, skills, id));
       const name = targetName(ITEMS[id].name);
+      const reason = archetypeReason(state, { ...held, item: id });
       return {
         value: id,
         label: price === null ? name : `${name} (${price})`,
         chosen: id === held.item,
-        greyed: !known.includes(id),
-        reason: null,
+        greyed: reason !== null || !known.includes(id),
+        reason,
       };
     });
+}
+
+/**
+ * The reason „robi to {archetyp}” of an action or of its target in a map run: the archetype of the
+ * run's character does not learn it, while another archetype the Understanding holds does (D-289,
+ * D-310). Null where the reason does not hold, and outside a map run, where the picks follow the
+ * editor's offer.
+ */
+export function archetypeReason(
+  state: GameState,
+  action: Action,
+): string | null {
+  if (state.run === null) return null;
+  const reason = actionOutsideReason(state, action);
+  return reason !== null && reason.startsWith(TAUGHT_BY_PREFIX) ? reason : null;
+}
+
+/**
+ * Whether the target of an action with an item stands greyed in the rule panel's pick: the
+ * Understanding does not hold it, or the archetype of the map run's character does not learn it
+ * (D-289). Judged as the pick judges it, so `switchItems` writes what the pick shows open.
+ */
+export function targetGreyed(state: GameState, action: ItemAction): boolean {
+  return (
+    !knownTargets(state, action.kind).includes(action.item) ||
+    archetypeReason(state, action) !== null
+  );
 }

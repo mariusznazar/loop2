@@ -1,10 +1,11 @@
+import type { ArchetypeId } from "./archetypes.js";
 import type { ItemId } from "./items.js";
 import type { CreatureId } from "./creatures.js";
 import type { SkillId } from "./skills.js";
 
 /**
- * An event that reveals actions, conditions, items or creatures to the player. The events name
- * content by its data identifiers, so no identifier of the content leaves the data.
+ * An event that reveals actions, conditions, items, creatures or archetypes to the player. The events
+ * name content by its data identifiers, so no identifier of the content leaves the data.
  */
 export type Revelation =
   /** The first game minute in which the body temperature is below the chill threshold. */
@@ -36,4 +37,6 @@ export type Revelation =
    * The first beaten attack of the creature, read in the game minute its turns resolve, whether or not
    * the backpack had room for what it leaves (D-128, D-480).
    */
-  | { kind: "beaten"; creature: CreatureId };
+  | { kind: "beaten"; creature: CreatureId }
+  /** The meeting of the archetype: a revealed tile on which its figure stands (D-541). */
+  | { kind: "met"; archetype: ArchetypeId };

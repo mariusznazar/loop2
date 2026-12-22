@@ -13,11 +13,16 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { combatText } from "../../dist/browser/view/combat-line.js";
+import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+
+/** The paragraph of an encounter of the mage, whose rows begin with „Mag”. */
+const mageText = (combat) =>
+  combatText(combat, archetypeWords("elementalMage"));
 
 const REAL_MS = 1760000000000;
 const SAVE_MS = REAL_MS + 60000;
@@ -71,7 +76,7 @@ test("a turn of „Iskra” the creature answers reads the spell's line, then th
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost."
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: false,
         outcome: "creatureDeparted",
@@ -88,7 +93,7 @@ test("with the character first, the spell's line comes before the creature's blo
   // decision: D-140 "An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked."
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: true,
         outcome: "creatureDeparted",
@@ -105,7 +110,7 @@ test("a flight by „Podmuch” the creature answers before ends the paragraph w
   // decision: D-146 "„Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns."
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: false,
         outcome: "characterFled",
@@ -122,7 +127,7 @@ test("a flight by „Podmuch” the character makes first, with no blow of the c
   // decision: D-146 "„Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns."
   // decision: D-140 "An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked."
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: true,
         outcome: "characterFled",
@@ -140,7 +145,7 @@ test("„Zawierucha” and the turns the creature loses after it read the creatu
   // decision: D-140 "An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked."
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: true,
         outcome: "creatureDefeated",
@@ -161,7 +166,7 @@ test("with the creature first, a turn it loses to „Zawierucha” reads its get
   // decision: D-140 "After „Zawierucha” the creature loses its next two turns and the encounter goes on."
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: false,
         outcome: "creatureDefeated",
@@ -192,7 +197,7 @@ test("with the character first, a strike's refill and break come before the crea
     broke: true,
   };
   assert.equal(
-    combatText(
+    mageText(
       encounter({
         characterFirst: true,
         outcome: "creatureDeparted",
@@ -269,7 +274,7 @@ test("an encounter loaded from a saved game reads the same words, the character'
   const { result } = loaded.run.lastCombat;
   assert.equal(result.characterFirst, true, "precondition");
   assert.equal(
-    combatText(loaded.run.lastCombat),
+    mageText(loaded.run.lastCombat),
     `${INTRO} Mag rzuca zawieruchę: wilk 24/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 18/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 0/24 · Wilk pokonany.`,
   );
 });

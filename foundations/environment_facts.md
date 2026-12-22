@@ -238,6 +238,12 @@ The page of Lorc's icon `cultist` on game-icons.net names the icon "Cultist icon
 
 - **Source:** https://game-icons.net/1x1/lorc/cultist.html (archived: https://web.archive.org/web/20261114052730/https://game-icons.net/1x1/lorc/cultist.html, 2026-11-14) § heading — "Cultist icon"; read 2026-11-21
 
+## game-icons-anvil-title
+
+The page of Lorc's icon `anvil` on game-icons.net names the icon "Anvil icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/anvil.html (archived: https://web.archive.org/web/20261025095026/https://game-icons.net/1x1/lorc/anvil.html, 2026-10-25) § heading — "Anvil icon"; read 2026-12-22
+
 ## game-icons-magnifying-glass-title
 
 The page of Lorc's icon `magnifying-glass` on game-icons.net names the icon "Magnifying glass icon".

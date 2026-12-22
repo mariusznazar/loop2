@@ -26,6 +26,7 @@ import {
 } from "../../dist/browser/view/status-row.js";
 import { programFromRules, ruleActivity } from "../sim/program-fixture.mjs";
 import {
+  completeRevelation,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -208,13 +209,11 @@ test("a mage left without a program dies, and the clock reads the minute of its 
 });
 
 // D-122: the band under the header says what was revealed, and goes when the player moves on.
-const EXPLORED_REVEALED = {
+const EXPLORED_REVEALED = completeRevelation({
   actions: ["walkTo", "gather"],
   conditions: ["hereBelow", "itemBelow"],
   items: ["stick", "berry"],
-  trees: [],
-  creatures: [],
-};
+});
 
 test("the text for the first finished exploration of a tile with sticks and berries is the example of D-122", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
@@ -227,13 +226,12 @@ test("the text for the first finished exploration of a tile with sticks and berr
 test("the text for the first chill names its action and its condition with the unit", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
-    discoveryText({
-      actions: ["wander"],
-      conditions: ["temperatureBelow"],
-      items: [],
-      trees: [],
-      creatures: [],
-    }),
+    discoveryText(
+      completeRevelation({
+        actions: ["wander"],
+        conditions: ["temperatureBelow"],
+      }),
+    ),
     "Odkryto: Wędruj. W regułach można teraz sprawdzić: Temperatura poniżej … °C.",
   );
 });
@@ -255,13 +253,12 @@ test("the text for the first finished exploration names the tree Eksploracja bes
 test("a discovery of an action alone has no second sentence, and the campfire is named with a capital letter", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
-    discoveryText({
-      actions: ["lightItem"],
-      conditions: [],
-      items: ["campfire"],
-      trees: [],
-      creatures: [],
-    }),
+    discoveryText(
+      completeRevelation({
+        actions: ["lightItem"],
+        items: ["campfire"],
+      }),
+    ),
     "Odkryto: Zapal, Ognisko.",
   );
 });
@@ -269,13 +266,7 @@ test("a discovery of an action alone has no second sentence, and the campfire is
 test("a discovered creature is named from the creature data", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
-    discoveryText({
-      actions: [],
-      conditions: [],
-      items: [],
-      trees: [],
-      creatures: ["wolf"],
-    }),
+    discoveryText(completeRevelation({ creatures: ["wolf"] })),
     "Odkryto: Wilk.",
   );
 });
@@ -283,13 +274,7 @@ test("a discovered creature is named from the creature data", () => {
 test("a condition that takes no number is named without a unit, and a discovery of conditions alone has no first sentence", () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered"
   assert.equal(
-    discoveryText({
-      actions: [],
-      conditions: ["awayFromCampfire"],
-      items: [],
-      trees: [],
-      creatures: [],
-    }),
+    discoveryText(completeRevelation({ conditions: ["awayFromCampfire"] })),
     "W regułach można teraz sprawdzić: Z dala od — ognisko.",
   );
 });

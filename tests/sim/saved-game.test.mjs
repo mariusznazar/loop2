@@ -206,7 +206,7 @@ const SEEN = { trees: 5, actions: 17, conditions: 9, items: 0, creatures: 0 };
  * optional branch the game state has.
  */
 const DOCUMENT = {
-  version: 24,
+  version: 25,
   game: {
     programs: [
       {
@@ -411,6 +411,8 @@ const DOCUMENT = {
         "club",
       ],
       creatures: ["wolf"],
+      // Not in the order of the data and not led by the mage: the list loads as it stands (D-213).
+      archetypes: ["craftsman", "elementalMage"],
     },
     ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0, 5: 0, 6: 0 },
     countsProgram: null,
@@ -879,6 +881,8 @@ const DOCUMENT = {
       },
       body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
+      hasNatureEnergy: true,
+      figure: { archetype: "craftsman", at: { q: 1, r: 1 } },
       campfires: [{ at: { q: 1, r: 1 }, minutesLeft: 41 }],
       burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
@@ -1255,6 +1259,7 @@ const DOCUMENT = {
       conditions: ["natureEnergyBelow"],
       items: [],
       creatures: [],
+      archetypes: ["craftsman"],
     },
     realMsCarry: 437.5,
     loops: {
@@ -1550,6 +1555,8 @@ const DOCUMENT = {
           },
           body: { temperature: 36.6, satiety: 90.5, health: 100 },
           natureEnergy: 100,
+          hasNatureEnergy: true,
+          figure: null,
           campfires: [],
           burningItems: [],
           current: {
@@ -1731,7 +1738,7 @@ const DOCUMENT = {
  * conditions and short of its actions.
  */
 const HEADQUARTERS = {
-  version: 24,
+  version: 25,
   game: {
     programs: [
       {
@@ -1769,6 +1776,7 @@ const HEADQUARTERS = {
       conditions: ["always", "temperatureBelow"],
       items: [],
       creatures: [],
+      archetypes: ["elementalMage"],
     },
     ruleCounts: { 1: 12 },
     countsProgram: 1,
@@ -2097,6 +2105,8 @@ const HEADQUARTERS = {
           },
           body: { temperature: 36.6, satiety: 90.5, health: 100 },
           natureEnergy: 100,
+          hasNatureEnergy: false,
+          figure: null,
           campfires: [],
           burningItems: [],
           current: null,
@@ -2158,6 +2168,11 @@ const saveOf = (state) => savedGame(withSaveTime(state, START_MS));
  */
 const FIRST_RUN = saveOf(startOnForest(newAlaGame()));
 
+test("a map run the game starts, told nothing else, has a character with nature energy and no figure on its map", () => {
+  assert.equal(FIRST_RUN.game.run.hasNatureEnergy, true);
+  assert.equal(FIRST_RUN.game.run.figure, null);
+});
+
 test("a document of the current version loads into the state it describes", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
@@ -2198,7 +2213,11 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 24 is the current version since the raise, so 23, 22, 21, 20, 19 and 14 are other ones.
+  // D-206: 25 is the current version since the raise, so 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 24 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 23 }), {
     ok: false,
     reason: "version",
@@ -2546,10 +2565,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 24 is the current version, so 23 and the earlier ones stand in for another one.
+  // D-206: 25 is the current version, so 24 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, -1,
+    21, 22, 23, 24, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -2623,6 +2642,10 @@ const DOCUMENT_OF_VERSION = {
   },
   23: {
     version: 23,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  24: {
+    version: 24,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -3498,6 +3521,25 @@ const CRAFTED = {
     document.game.understanding.trees.push("swimming"),
   "a tree named twice": (document) =>
     document.game.understanding.trees.push("exploration"),
+  "the Understanding without its archetypes": (document) =>
+    delete document.game.understanding.archetypes,
+  "an archetype the data lack in the Understanding": (document) =>
+    document.game.understanding.archetypes.push("hunter"),
+  "an archetype named twice in the Understanding": (document) =>
+    document.game.understanding.archetypes.push("craftsman"),
+  "an archetype named twice in the held discovery": (document) =>
+    document.game.discovery.archetypes.push("craftsman"),
+  "a map run without whether its character has nature energy": (document) =>
+    delete document.game.run.hasNatureEnergy,
+  "nature energy of a character told by a number": (document) =>
+    (document.game.run.hasNatureEnergy = 1),
+  "a map run without its figure": (document) => delete document.game.run.figure,
+  "a figure of an archetype the data lack": (document) =>
+    (document.game.run.figure.archetype = "hunter"),
+  "a figure off the map": (document) =>
+    (document.game.run.figure.at = { q: 40, r: 40 }),
+  "a figure with a key added": (document) =>
+    (document.game.run.figure.name = "Jan"),
   "a tree absent from the data in the discovery": (document) =>
     document.game.discovery.trees.push("swimming"),
   "a character without its skills": (document) =>
@@ -4404,7 +4446,7 @@ for (const [what, change] of Object.entries(NOT_HINTS))
   CRAFTED[`hints ${what}`] = (document) => change(document.game.hints);
 
 /**
- * What no counts of the Wiedza are (D-531): exactly the five keys of the lists of the Understanding, each a
+ * What no counts of the Wiedza are (D-531): exactly the five keys of the counted lists of the Understanding, each a
  * whole number from 0 up to the length of its list in the Understanding of the same document.
  */
 const NOT_SEEN = {
@@ -5738,6 +5780,10 @@ test("no value a document can hold, at any place of it, throws out of the load",
     "game.knowledgeSeen",
     "game.knowledgeSeen.trees",
     "game.knowledgeSeen.creatures",
+    "game.understanding.archetypes.0",
+    "game.run.hasNatureEnergy",
+    "game.run.figure.archetype",
+    "game.run.figure.at.q",
     "game.team.characters.0.gear.back",
     "game.team.characters.0.gearPieces.back",
     "game.team.chest.pieces.hideCarrier",

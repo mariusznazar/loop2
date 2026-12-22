@@ -1,6 +1,6 @@
 /**
- * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the four values of
- * the body, each in a cell of its own — its name at the left and its number at the right, under them a
+ * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
+ * the body (nature energy only where the character's archetype has it), each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
  * satiety. Each cell is the shared button of a cell. The
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
@@ -256,6 +256,8 @@ export function BodyRowCells({
     );
   const map = MAPS[run.mapId];
   const cells = bodyRowCells(run, map);
+  // A character without nature energy has three cells (D-178): the second pair holds health alone, and
+  // the row's class `three` gives the first pair the width of its two cells (run-screen.css).
   const pairs = [cells.slice(0, 2), cells.slice(2)];
   // The explanation speaks of the character as the map of the run lets its skills act (D-120).
   const explanation =
@@ -273,7 +275,7 @@ export function BodyRowCells({
       data-standing={standing}
       {...(mark === undefined ? {} : { [TUTORIAL_MARKS.element]: mark })}
     >
-      <div className="body-cells">
+      <div className={cells.length === 3 ? "body-cells three" : "body-cells"}>
         {pairs.map((pair, index) => (
           <div key={index} className="body-cell-pair">
             {pair.map((cell) => (

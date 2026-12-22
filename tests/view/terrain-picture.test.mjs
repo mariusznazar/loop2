@@ -465,3 +465,117 @@ test("two, four and five icons on a tile are placed as the rule says", () => {
     [98, 52, 4],
   ]);
 });
+
+// The figure of an archetype on the drawing (D-543): the icon of the archetype on the revealed tile
+// its figure stands on, after the resources' and the campfire's icons, never dimmed.
+/** The map run of `state` with the figure of `archetype` on the entrance, revealed or not. */
+function withFigureOnEntrance(state, { archetype, revealed }) {
+  const entrance = state.run.tiles.find(
+    (t) => t.col === ENTRANCE.col && t.row === ENTRANCE.row,
+  );
+  return {
+    ...state,
+    run: {
+      ...state.run,
+      figure: archetype === null ? null : { archetype, at: entrance.at },
+      tiles: state.run.tiles.map((t) =>
+        t === entrance ? { ...t, revealed } : t,
+      ),
+    },
+  };
+}
+
+test("a revealed tile with an archetype's figure shows the archetype's icon", () => {
+  // decision: D-543 "In the map run in which the player meets an archetype (D-541), the revealed tile on which its figure stands shows on the drawing of the game map the icon of that archetype, the same that stands before the archetype's name on the screen Postać (D-446), as it shows the icons of the items that lie there."
+  const state = withFigureOnEntrance(sent(), {
+    archetype: "craftsman",
+    revealed: true,
+  });
+  const picture = terrainPicture(state);
+  const drawn = atEntrance(picture);
+  assert.equal(drawn.archetype?.href, "/icons/anvil.svg");
+  assert.ok(drawn.archetype.size > 0);
+  // The other tiles show no figure.
+  for (const tile of picture.tiles)
+    if (tile.col !== ENTRANCE.col || tile.row !== ENTRANCE.row)
+      assert.equal(tile.archetype, null);
+});
+
+test("another archetype's figure shows that archetype's own icon", () => {
+  // decision: D-543 "In the map run in which the player meets an archetype (D-541), the revealed tile on which its figure stands shows on the drawing of the game map the icon of that archetype, the same that stands before the archetype's name on the screen Postać (D-446), as it shows the icons of the items that lie there."
+  const state = withFigureOnEntrance(sent(), {
+    archetype: "elementalMage",
+    revealed: true,
+  });
+  assert.equal(
+    atEntrance(terrainPicture(state)).archetype?.href,
+    "/icons/cultist.svg",
+  );
+});
+
+test("the figure's tile shows no icon of the archetype before the tile is revealed", () => {
+  // decision: D-543 "In the map run in which the player meets an archetype (D-541), the revealed tile on which its figure stands shows on the drawing of the game map the icon of that archetype"
+  const state = withFigureOnEntrance(sent(), {
+    archetype: "craftsman",
+    revealed: false,
+  });
+  assert.equal(atEntrance(terrainPicture(state)).archetype, null);
+});
+
+test("a map run without a figure shows no archetype icon on any tile", () => {
+  // decision: D-543 "In a map run that starts with the archetype already in the Understanding the tile shows no such icon, and nothing happens on it."
+  const state = withFigureOnEntrance(sent(), {
+    archetype: null,
+    revealed: true,
+  });
+  for (const tile of terrainPicture(state).tiles)
+    assert.equal(tile.archetype, null);
+});
+
+test("the figure's icon stands after the resources' and the campfire's icons, none overlapping, within the tile", () => {
+  // decision: D-543 "In the map run in which the player meets an archetype (D-541), the revealed tile on which its figure stands shows on the drawing of the game map the icon of that archetype, the same that stands before the archetype's name on the screen Postać (D-446), as it shows the icons of the items that lie there."
+  const [burning] = fireRun(63);
+  const all = Object.fromEntries(
+    MAPS[SENT.mapId].resources.map(({ id }) => [id, 1]),
+  );
+  const state = withFigureOnEntrance(
+    {
+      ...burning,
+      run: {
+        ...burning.run,
+        tiles: burning.run.tiles.map((t) =>
+          t.col === ENTRANCE.col && t.row === ENTRANCE.row
+            ? { ...t, stock: all }
+            : t,
+        ),
+      },
+    },
+    { archetype: "craftsman", revealed: true },
+  );
+  for (const size of [24, 10]) {
+    const drawn = atEntrance(terrainPicture(state, size));
+    assert.equal(drawn.icons.length, 4);
+    assert.ok(drawn.campfire, `size ${size}: no campfire icon`);
+    assert.ok(drawn.archetype, `size ${size}: no archetype icon`);
+    const squares = [...drawn.icons, drawn.campfire, drawn.archetype];
+    const xs = drawn.points.split(" ").map((p) => Number(p.split(",")[0]));
+    const ys = drawn.points.split(" ").map((p) => Number(p.split(",")[1]));
+    const eps = 1e-9;
+    for (const s of squares) {
+      assert.ok(s.x >= Math.min(...xs) - eps, `size ${size}`);
+      assert.ok(s.x + s.size <= Math.max(...xs) + eps, `size ${size}`);
+      assert.ok(s.y >= Math.min(...ys) - eps, `size ${size}`);
+      assert.ok(s.y + s.size <= Math.max(...ys) + eps, `size ${size}`);
+    }
+    for (let i = 0; i < squares.length; i += 1)
+      for (let j = i + 1; j < squares.length; j += 1) {
+        const [a, b] = [squares[i], squares[j]];
+        const apart =
+          a.x + a.size <= b.x + eps ||
+          b.x + b.size <= a.x + eps ||
+          a.y + a.size <= b.y + eps ||
+          b.y + b.size <= a.y + eps;
+        assert.ok(apart, `size ${size}: icons ${i} and ${j} overlap`);
+      }
+  }
+});

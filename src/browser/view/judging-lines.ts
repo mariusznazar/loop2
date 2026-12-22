@@ -7,8 +7,9 @@
 import { BALANCE } from "../sim/data/balance.js";
 import type { JudgingMark } from "../sim/judging-record.js";
 import type { DeathCause, Judging, SeedResult } from "../sim/types.js";
+import type { ArchetypeWords } from "./archetype-words.js";
 import { countedName } from "./counted-name.js";
-import { deathText } from "./now-lines.js";
+import { archetypeDeathText } from "./now-lines.js";
 
 /** One of the rows under the heading of a result: the kind of the result and the words of the row. */
 export type SeedLine = { kind: SeedResult["kind"]; text: string };
@@ -57,19 +58,19 @@ export function judgingHeading(judging: Judging): string {
   return `Ocena na ${seedCount()} ziarnach: ${solvedSeeds(judging)} z ${seedCount()} rozwiązanych`;
 }
 
-/** The cause of a death in the words of a row: „mag zamarzł”, the first letter lower. */
-function deathWords(cause: DeathCause): string {
-  const words = deathText(cause);
-  return `${words.charAt(0).toLowerCase()}${words.slice(1)}`;
+/** The cause of a death in the words of a row: „rzemieślnik zamarzł”, the first letter lower (D-329). */
+function deathWords(cause: DeathCause, words: ArchetypeWords): string {
+  const text = archetypeDeathText(cause, words);
+  return `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 }
 
-/** The words of one row after „Ziarno {i}: ”. */
-function rowWords(result: SeedResult): string {
+/** The words of one row after „Ziarno {i}: ”, a death named by the words of the judged character's archetype. */
+function rowWords(result: SeedResult, words: ArchetypeWords): string {
   switch (result.kind) {
     case "solved":
       return "rozwiązane";
     case "death":
-      return `${deathWords(result.cause)} w ${result.minute}. minucie`;
+      return `${deathWords(result.cause, words)} w ${result.minute}. minucie`;
     case "undecided": {
       const cap = BALANCE.judgingCapMinutes;
       const minutes = countedName(cap, {
@@ -82,12 +83,20 @@ function rowWords(result: SeedResult): string {
   }
 }
 
-/** The rows of a result, one per seed in the order of the results, numbered from 1. */
-export function seedLines(judging: Judging): SeedLine[] {
+/** The rows of a result, one per seed in the order of the results, numbered from 1; `words` are the judged character's. */
+export function seedLines(judging: Judging, words: ArchetypeWords): SeedLine[] {
   return judging.results.map((result, index) => ({
     kind: result.kind,
-    text: `Ziarno ${index + 1}: ${rowWords(result)}`,
+    text: `Ziarno ${index + 1}: ${rowWords(result, words)}`,
   }));
+}
+
+/** Whether two results of one seed give the same row: the same kind and, for a death, the same cause and minute. */
+function sameSeed(first: SeedResult, second: SeedResult): boolean {
+  if (first.kind !== second.kind) return false;
+  if (first.kind === "death" && second.kind === "death")
+    return first.cause === second.cause && first.minute === second.minute;
+  return true;
 }
 
 /**
@@ -95,17 +104,11 @@ export function seedLines(judging: Judging): SeedLine[] {
  * and game minute at the same seed (D-243). The equipment a judging took is no row, so it does not count.
  */
 export function sameLines(first: Judging, second: Judging): boolean {
-  const rows = seedLines(first);
-  const others = seedLines(second);
   return (
-    rows.length === others.length &&
-    rows.every((row, at) => {
-      const other = others[at];
-      return (
-        other !== undefined &&
-        row.kind === other.kind &&
-        row.text === other.text
-      );
+    first.results.length === second.results.length &&
+    first.results.every((result, at) => {
+      const other = second.results[at];
+      return other !== undefined && sameSeed(result, other);
     })
   );
 }

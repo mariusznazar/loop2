@@ -236,8 +236,7 @@ No function that a file of the simulation exports changes a value passed to it.
 ## content-identifiers
 
 No TypeScript file under `src/browser/` outside `src/browser/sim/data/` names a game map, a
-resource, an item or an archetype, outside its comments, by the identifier or the name that the
-files of `src/browser/sim/data/` give it.
+resource, an item or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
 
 - **Method:** test
 - **Rests on:** none
@@ -335,7 +334,7 @@ that names the icon's title as its page on game-icons.net gives it, the icon's a
 and the licence CC BY 3.0, and says how the icon file differs from its source.
 
 - **Method:** test
-- **Rests on:** game-icons-licence · game-icons-wood-stick-title · game-icons-berry-bush-title · game-icons-fern-title · game-icons-flax-title · game-icons-campfire-title · game-icons-binoculars-title · game-icons-hiking-title · game-icons-direction-sign-title · game-icons-grab-title · game-icons-claw-hammer-title · game-icons-match-tip-title · game-icons-logging-title · game-icons-meal-title · game-icons-deadly-strike-title · game-icons-boot-kick-title · game-icons-dodge-title · game-icons-wood-pile-title · game-icons-wolf-head-title · game-icons-bear-head-title · game-icons-bandage-roll-title · game-icons-first-aid-kit-title · game-icons-cultist-title · game-icons-magnifying-glass-title · game-icons-gloves-title · game-icons-rock-title · game-icons-rope-coil-title · game-icons-wood-club-title · game-icons-fox-head-title · game-icons-auto-repair-title · game-icons-heat-haze-title · game-icons-spark-spirit-title · game-icons-wind-slap-title · game-icons-whirlwind-title · game-icons-radar-sweep-title · game-icons-glowing-hands-title · game-icons-berries-bowl-title · game-icons-mushrooms-title · game-icons-log-title · game-icons-primitive-torch-title · game-icons-herbs-bundle-title · game-icons-arm-bandage-title · game-icons-animal-hide-title · game-icons-saber-tooth-title · game-icons-plain-dagger-title · game-icons-stone-spear-title · game-icons-bone-knife-title · game-icons-winter-hat-title · game-icons-poncho-title · game-icons-leather-vest-title · game-icons-fur-shirt-title · game-icons-trousers-title · game-icons-tribal-shield-title · game-icons-paw-title · game-icons-hatchet-title · game-icons-trash-can-title · game-icons-knapsack-title · game-icons-padlock-title
+- **Rests on:** game-icons-licence · game-icons-wood-stick-title · game-icons-berry-bush-title · game-icons-fern-title · game-icons-flax-title · game-icons-campfire-title · game-icons-binoculars-title · game-icons-hiking-title · game-icons-direction-sign-title · game-icons-grab-title · game-icons-claw-hammer-title · game-icons-match-tip-title · game-icons-logging-title · game-icons-meal-title · game-icons-deadly-strike-title · game-icons-boot-kick-title · game-icons-dodge-title · game-icons-wood-pile-title · game-icons-wolf-head-title · game-icons-bear-head-title · game-icons-bandage-roll-title · game-icons-first-aid-kit-title · game-icons-cultist-title · game-icons-magnifying-glass-title · game-icons-gloves-title · game-icons-rock-title · game-icons-rope-coil-title · game-icons-wood-club-title · game-icons-fox-head-title · game-icons-auto-repair-title · game-icons-heat-haze-title · game-icons-spark-spirit-title · game-icons-wind-slap-title · game-icons-whirlwind-title · game-icons-radar-sweep-title · game-icons-glowing-hands-title · game-icons-berries-bowl-title · game-icons-mushrooms-title · game-icons-log-title · game-icons-primitive-torch-title · game-icons-herbs-bundle-title · game-icons-arm-bandage-title · game-icons-animal-hide-title · game-icons-saber-tooth-title · game-icons-plain-dagger-title · game-icons-stone-spear-title · game-icons-bone-knife-title · game-icons-winter-hat-title · game-icons-poncho-title · game-icons-leather-vest-title · game-icons-fur-shirt-title · game-icons-trousers-title · game-icons-tribal-shield-title · game-icons-paw-title · game-icons-hatchet-title · game-icons-trash-can-title · game-icons-knapsack-title · game-icons-padlock-title · game-icons-anvil-title
 - **Derives from:** D-27
 - **Part:** browser-view · simulation
 - **Violated:** no
@@ -1187,7 +1186,7 @@ A map run of an earning loop leaves the Understanding and the player's programs 
 
 ## understanding-order
 
-Each of the five lists of the Understanding — character skill trees, actions, conditions, items and creatures — changes only by a discovery, which adds things after the last thing of its kind.
+Each of the six lists of the Understanding — character skill trees, actions, conditions, items, creatures and archetypes — changes only by a discovery, which adds things after the last thing of its kind.
 
 - **Method:** test
 - **Rests on:** none
@@ -1514,6 +1513,26 @@ The simulation, on a game state in which every counter and every number that the
 - **Derives from:** D-386
 - **Part:** simulation
 - **Violated:** no
+
+## node-script-rules
+
+Each `.mjs` file directly in `scripts/`, in a copy of the repository's files it needs that holds no `node_modules`, when imported ends with code 0 within 60 seconds and writes nothing to its output, and when run directly with an unknown argument ends, as a command, with code 2 and a line starting with `usage:` on its error output or, as a module that only offers functions, with code 0 and no output, and in both cases leaves every file of the copy unchanged.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-537
+- **Part:** build-tools
+- **Violated:** yes
+
+## python-script-rules
+
+Each Python script in `scripts/`, run with `-B` in a copy of the repository's files it needs, when imported ends with code 0 within 60 seconds and writes nothing to its output, and when run directly with an unknown argument ends, as a command, with code 2 and a message on its error output or, as a module that only offers functions, with code 0 and no output, and in both cases leaves every file of the copy unchanged.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-538
+- **Part:** build-tools
+- **Violated:** yes
 
 ## Withdrawn identifiers
 

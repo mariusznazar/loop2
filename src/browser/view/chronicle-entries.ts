@@ -21,10 +21,11 @@ import type {
   TripEntry,
   Understanding,
 } from "../sim/types.js";
+import { runnerWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
 import { breakWords, refillWords } from "./combat-line.js";
 import { discoveryBandText } from "./discovery-band-text.js";
-import { deathText, startWords, WAIT_TEXT } from "./now-lines.js";
+import { archetypeDeathText, startWords, WAIT_TEXT } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
 
@@ -337,17 +338,17 @@ export function actEntries(
   }));
 }
 
-/** What a `discovered` event revealed, as the Understanding's shape holds it. */
+/**
+ * What a `discovered` event revealed: every list the event carries, whatever their number, with the
+ * event's kind and minute left out. A list the event gains passes through without a change here.
+ */
 function revealed(
   event: Extract<GameEvent, { kind: "discovered" }>,
 ): Understanding {
-  return {
-    trees: event.trees,
-    actions: event.actions,
-    conditions: event.conditions,
-    items: event.items,
-    creatures: event.creatures,
-  };
+  const notLists: readonly string[] = ["kind", "minute"];
+  return Object.fromEntries(
+    Object.entries(event).filter(([key]) => !notLists.includes(key)),
+  ) as Understanding;
 }
 
 /**
@@ -404,7 +405,7 @@ export function eventEntry(
       return {
         kind: "world",
         minute: event.minute,
-        text: deathText(event.cause),
+        text: archetypeDeathText(event.cause, runnerWords(after)),
         role: "text",
       };
     case "mapRunCompleted":

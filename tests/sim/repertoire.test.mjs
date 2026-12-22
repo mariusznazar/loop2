@@ -25,7 +25,10 @@ import {
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
-import { withEdgeSolved } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  withEdgeSolved,
+} from "./understanding-fixture.mjs";
 
 const MAP_ID = "forest";
 const REAL_MS = 1760000000000;
@@ -60,13 +63,12 @@ const ALL_CONDITIONS = [
 ];
 const ALL_ITEMS = ["stick", "berry", "moss", "fiber", "campfire"];
 const ALL_CREATURES = ["wolf"];
-const FULL = {
+const FULL = completeUnderstanding({
   actions: ALL_ACTIONS,
   conditions: ALL_CONDITIONS,
   items: ALL_ITEMS,
-  trees: [],
   creatures: ALL_CREATURES,
-};
+});
 // Skill -> the actions it grows (D-120).
 const GROWN = {
   exploration: ["explore"],
@@ -76,20 +78,19 @@ const GROWN = {
   flameSpell: ["lightCampfire", "lightItem"],
 };
 const OPEN_TO_ALL = ["wander", "walkTo", "walkToCampfire"];
-/** The predispositions of the archetype every created character takes, the mage's (D-120). */
+/** The predispositions of the mage (D-120). */
 const MAGE = ARCHETYPES.elementalMage.predispositions;
 
-// D-118: „Zawsze” and „Eksploruj” are all a new game knows (written out, not read from the data).
-test("a new game's Understanding holds the condition Zawsze and the action Eksploruj alone", () => {
-  // decision: D-118 "The condition „Zawsze” and the action „Eksploruj” are in the Understanding from the start of a new game"
+// D-118: „Zawsze”, „Eksploruj” and the archetype of the mage are all a new game knows (written out,
+// not read from the data).
+test("a new game's Understanding holds the condition Zawsze, the action Eksploruj and the archetype of the mage alone", () => {
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game"
   // decision: D-121 "The Understanding of a new game holds the action „Eksploruj”"
-  const atStart = {
+  const atStart = completeUnderstanding({
     actions: ["explore"],
     conditions: ["always"],
-    items: [],
-    trees: [],
-    creatures: [],
-  };
+    archetypes: ["elementalMage"],
+  });
   assert.deepEqual(newUnderstanding(), atStart);
   assert.deepEqual(newGame().understanding, atStart);
 });
@@ -111,13 +112,11 @@ test("the mage, with all five skills, has the Understanding as its repertoire", 
 });
 
 test("the repertoire keeps discovered creatures in their own list", () => {
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["kick"],
     conditions: ["always"],
-    items: [],
-    trees: [],
     creatures: ["wolf"],
-  };
+  });
   const repertoire = repertoireOf(understanding, []);
   assert.deepEqual(repertoire.creatures, ["wolf"]);
   assert.notEqual(repertoire.creatures, understanding.creatures);
@@ -126,13 +125,11 @@ test("the repertoire keeps discovered creatures in their own list", () => {
 });
 
 test("the repertoire of the mage keeps the order of the Understanding", () => {
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["eat", "walkTo", "explore"],
     conditions: ["satietyBelow", "always"],
     items: ["campfire", "berry"],
-    trees: [],
-    creatures: [],
-  };
+  });
   assert.deepEqual(repertoireOf(understanding, ALL_SKILLS), {
     ...understanding,
     predispositions: ALL_SKILLS,
@@ -167,13 +164,9 @@ test("with no predisposition only the actions no skill grows stay, and condition
 
 test("an action is in the repertoire only where the Understanding holds it", () => {
   // decision: D-119 "A character's repertoire is computed from the Understanding through its archetype's predispositions"
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["wander", "gather"],
-    conditions: [],
-    items: [],
-    trees: [],
-    creatures: [],
-  };
+  });
   assert.deepEqual(repertoireOf(understanding, ALL_SKILLS).actions, [
     "wander",
     "gather",
@@ -184,22 +177,21 @@ test("an action is in the repertoire only where the Understanding holds it", () 
 });
 
 test("computing a repertoire changes neither argument and shares no array with the Understanding", () => {
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "eat"],
     conditions: ["always"],
     items: ["stick"],
-    trees: [],
-    creatures: [],
-  };
+  });
   const predispositions = ["exploration"];
   const repertoire = repertoireOf(understanding, predispositions);
-  assert.deepEqual(understanding, {
-    actions: ["explore", "eat"],
-    conditions: ["always"],
-    items: ["stick"],
-    trees: [],
-    creatures: [],
-  });
+  assert.deepEqual(
+    understanding,
+    completeUnderstanding({
+      actions: ["explore", "eat"],
+      conditions: ["always"],
+      items: ["stick"],
+    }),
+  );
   assert.deepEqual(predispositions, ["exploration"]);
   repertoire.conditions.push("hereBelow");
   repertoire.items.push("moss");
@@ -208,11 +200,11 @@ test("computing a repertoire changes neither argument and shares no array with t
 });
 
 const SMALL = {
-  actions: ["explore", "walkTo", "gather", "wander", "eat"],
-  conditions: ["always", "hereBelow", "itemBelow", "temperatureBelow"],
-  items: ["stick", "campfire"],
-  trees: [],
-  creatures: [],
+  ...completeUnderstanding({
+    actions: ["explore", "walkTo", "gather", "wander", "eat"],
+    conditions: ["always", "hereBelow", "itemBelow", "temperatureBelow"],
+    items: ["stick", "campfire"],
+  }),
   predispositions: ALL_SKILLS,
 };
 
@@ -307,13 +299,12 @@ test("an action and a condition that name no target need no item", () => {
 
 test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree's predisposition, and return with it", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "craft", "tend"],
     conditions: ["always"],
     items: ["bandage"],
     trees: ["tending"],
-    creatures: [],
-  };
+  });
   const predispositions = ARCHETYPES.elementalMage.predispositions;
   // „Wytwórz” is grown by the tree of tending with the bandage, by „Wytwarzanie prostych
   // narzędzi” with the rope and the club, by „Wytwarzanie ogniska” with the firewood and the torch, and
@@ -326,11 +317,11 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
       skill !== "eating",
   );
   assert.deepEqual(repertoireOf(understanding, without), {
-    actions: ["explore"],
-    conditions: ["always"],
-    items: ["bandage"],
-    trees: [],
-    creatures: [],
+    ...completeUnderstanding({
+      actions: ["explore"],
+      conditions: ["always"],
+      items: ["bandage"],
+    }),
     predispositions: without,
   });
   assert.deepEqual(repertoireOf(understanding, predispositions), {
@@ -341,13 +332,12 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
 
 test("without the tree of tending alone, Opatrz leaves the repertoire and Wytwórz stays through the tree that grows it with the rope and the club", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "craft", "tend"],
     conditions: ["always"],
     items: ["bandage", "rope"],
     trees: ["tending", "toolmaking"],
-    creatures: [],
-  };
+  });
   const without = ARCHETYPES.elementalMage.predispositions.filter(
     (skill) => skill !== "tending",
   );
@@ -444,14 +434,12 @@ function sent() {
 }
 
 test("the editor shows the repertoire of the mage through the Understanding, outside a map run and in a map run", () => {
-  // decision: D-196 "Outside a map run the program editor offers the repertoire computed from the Understanding through the archetype’s predispositions; bought branches contribute no actions to that editor's offer"
-  const understanding = {
+  // decision: D-196 "Outside a map run the program editor offers the repertoire computed from the Understanding through the predispositions of every archetype the Understanding holds, all of them together; bought branches contribute no actions to that editor's offer"
+  const understanding = completeUnderstanding({
     actions: ["explore", "wander", "eat"],
     conditions: ["always"],
     items: ["stick"],
-    trees: [],
-    creatures: [],
-  };
+  });
   const hq = {
     ...createCharacter(newGame(), "Ala").state,
     understanding,
@@ -463,7 +451,7 @@ test("the editor shows the repertoire of the mage through the Understanding, out
   assert.deepEqual(editorRepertoire(running), mage);
 });
 
-test("a map run of a character the team does not list falls back to the archetype of created characters", () => {
+test("a map run of a character the team does not list falls back to the default archetype", () => {
   const state = sent();
   const stray = {
     ...state,
@@ -478,13 +466,11 @@ test("a map run of a character the team does not list falls back to the archetyp
 
 test("creating, sending, restarting, pausing, changing the program and ending leave the Understanding as it is", () => {
   // decision: D-119 "The Understanding belongs to the player"
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["explore", "walkTo"],
     conditions: ["always", "hereBelow"],
     items: ["stick", "campfire"],
-    trees: [],
-    creatures: [],
-  };
+  });
   const expected = structuredClone(understanding);
   let state = { ...withEdgeSolved(newGame()), understanding };
   const steps = [
@@ -513,22 +499,14 @@ test("a character's death leaves the Understanding as it is", () => {
   // decision: D-119 "The Understanding belongs to the player"
   // The Understanding already holds what the first chill reveals, so the chill on the way to
   // death discovers nothing and only death could change it.
-  const understanding = {
+  const understanding = completeUnderstanding({
     actions: ["wander", "explore", "wrap"],
     conditions: ["always", "temperatureBelow"],
-    items: [],
     trees: ["wrapSpell"],
-    creatures: [],
-  };
+  });
   const state = advanceMinutes({ ...sent(), understanding }, 3000).state;
   assert.ok(state.run.death, "the character died");
-  assert.deepEqual(state.understanding, {
-    actions: ["wander", "explore", "wrap"],
-    conditions: ["always", "temperatureBelow"],
-    items: [],
-    trees: ["wrapSpell"],
-    creatures: [],
-  });
+  assert.deepEqual(state.understanding, understanding);
 });
 
 // A sent mage whose Understanding is `understanding`, running `rules` as the program.

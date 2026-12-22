@@ -21,7 +21,10 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { TabsArea } from "../../dist/browser/view/tabs-area.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import {
+  completeRevelation,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { declarationsOf } from "./rule-reading.mjs";
 
@@ -509,11 +512,7 @@ test("a discovery stands in the role discovery and a change of the player in pla
       {
         kind: "discovered",
         minute: 84,
-        trees: [],
-        actions: ["explore"],
-        conditions: [],
-        items: [],
-        creatures: [],
+        ...completeRevelation({ actions: ["explore"] }),
       },
     ]);
     await inAct(() =>

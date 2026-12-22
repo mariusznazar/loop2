@@ -1,6 +1,6 @@
 import type { GameState, KnowledgeSeen, Understanding } from "./types.js";
 
-/** The five lengths of the lists of an Understanding, by the key of each list (D-531). */
+/** The lengths of the five counted lists of an Understanding, by the key of each list (D-531). */
 export function understandingCounts(
   understanding: Understanding,
 ): KnowledgeSeen {

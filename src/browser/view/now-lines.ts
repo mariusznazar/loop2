@@ -9,6 +9,7 @@ import type {
   Program,
   RuleId,
 } from "../sim/types.js";
+import type { ArchetypeWords } from "./archetype-words.js";
 import { ruleNumber } from "./program-editor.js";
 import { actionSentence } from "./rule-sentence.js";
 
@@ -23,19 +24,23 @@ export const WAIT_TEXT = "Czeka — żadna reguła nie pasuje";
 /** What „Teraz” says of a map run that stands in the pause of its first game minute while a rule would win (D-334). */
 export const PAUSE_WAIT_TEXT = "Czeka — pauza";
 const NO_WINNER_TEXT = "żadna reguła nie pasuje — postać stanie";
-/** What „Teraz” says of a map run ended in death, by its cause (D-334). */
-const DEATH_TEXTS: Record<DeathCause, string> = {
-  cold: "Mag zamarzł",
-  hunger: "Mag umarł z głodu",
-  combat: "Mag zginął w walce",
+/** The ends of the death texts after the word of the archetype (D-334, D-344, D-368). */
+const DEATH_ENDINGS: Record<DeathCause, string> = {
+  cold: "zamarzł",
+  hunger: "umarł z głodu",
+  combat: "zginął w walce",
 };
 
 /**
- * The words of a death by its cause, as „Teraz” says them after the death and the chronicle in the
- * entry of the death (D-334, D-344).
+ * The words of a death by its cause in the words of the character's archetype, with a capital first
+ * letter, as „Rzemieślnik zamarzł”: „Teraz” says them after the death, the chronicle in the entry of the
+ * death and the title of the end-of-run window (D-334, D-344, D-368). Pure.
  */
-export function deathText(cause: DeathCause): string {
-  return DEATH_TEXTS[cause];
+export function archetypeDeathText(
+  cause: DeathCause,
+  words: ArchetypeWords,
+): string {
+  return `${words.capital} ${DEATH_ENDINGS[cause]}`;
 }
 /** Between the parts at the right of a row; the row draws each part whole, so a narrow row breaks at it. */
 export const PART_SEPARATOR = " · ";
@@ -91,7 +96,11 @@ export function startWords(action: Action): string {
   return actionSentence(action);
 }
 
-function nowRow(line: NowLine, program: Program): NowRow {
+function nowRow(
+  line: NowLine,
+  program: Program,
+  words: ArchetypeWords,
+): NowRow {
   switch (line.kind) {
     case "action":
       return {
@@ -115,7 +124,7 @@ function nowRow(line: NowLine, program: Program): NowRow {
     case "death":
       return {
         icon: null,
-        text: deathText(line.cause),
+        text: archetypeDeathText(line.cause, words),
         role: "text",
         right: null,
       };
@@ -140,18 +149,20 @@ export function waitsInPause(state: GameState, lines: NowAndNext): boolean {
 /**
  * The parts of the rows „Teraz” and „Potem” for what `nowAndNext` names, with the program of the copy
  * of the map run, which numbers the rules as the editor does (D-334, D-335). Where `inPause` is true
- * (`waitsInPause`), „Teraz” reads the pause with no rule, no minutes and no icon. Pure.
+ * (`waitsInPause`), „Teraz” reads the pause with no rule, no minutes and no icon. `words` are the words
+ * of the map run's character, which a death names (D-334). Pure.
  */
 export function nowRows(
   lines: NowAndNext,
   program: Program,
   inPause = false,
+  words: ArchetypeWords,
 ): NowRows {
   const next = lines.next;
   return {
     now: inPause
       ? { icon: null, text: PAUSE_WAIT_TEXT, role: "text", right: null }
-      : nowRow(lines.now, program),
+      : nowRow(lines.now, program, words),
     next:
       next.kind === "rule"
         ? {

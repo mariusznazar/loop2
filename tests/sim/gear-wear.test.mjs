@@ -39,8 +39,16 @@ import {
   repertoireOf,
   ruleInRepertoire,
 } from "../../dist/browser/sim/understanding.js";
+
+// The reach of a test that holds one knowledge: the repertoire, what the Understanding knows and what the archetype teaches alike.
+function sameReach(repertoire) {
+  return { repertoire, known: repertoire, taught: repertoire };
+}
 import { programFromRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
+import {
+  completeUnderstanding,
+  newKnowingGame,
+} from "./understanding-fixture.mjs";
 
 const forest = MAPS.forest;
 const deep = MAPS.forestDeep;
@@ -600,27 +608,26 @@ test("the program check takes „Załóż” with an item that fits a place and 
 
 test("a rule with „Załóż” lies in the repertoire only where the Understanding holds its target, and names the target it lacks", () => {
   // decision: D-126 "The simulation passes over a program rule whose condition, action or the target of either lies outside the character's repertoire to the next program rule, as over a program rule whose action cannot be carried out in that game minute, and the program rule stays in the program."
-  const understanding = (items) => ({
-    trees: [],
-    actions: ["explore", "equip"],
-    conditions: ["always"],
-    items,
-    creatures: [],
-  });
+  const understanding = (items) =>
+    completeUnderstanding({
+      actions: ["explore", "equip"],
+      conditions: ["always"],
+      items,
+    });
   const stick = rule(ALWAYS, EQUIP_STICK);
   const bandage = rule(ALWAYS, EQUIP_BANDAGE);
   const knowingStick = repertoireOf(understanding(["stick"]), []);
   assert.equal(ruleInRepertoire(knowingStick, stick), true);
-  assert.equal(outsideReason(knowingStick, knowingStick, stick), null);
+  assert.equal(outsideReason(sameReach(knowingStick), stick), null);
   assert.equal(ruleInRepertoire(knowingStick, bandage), false);
   assert.equal(
-    outsideReason(knowingStick, knowingStick, bandage),
+    outsideReason(sameReach(knowingStick), bandage),
     "jeszcze nieodkryte: opatrunek",
   );
   const knowingNothing = repertoireOf(understanding([]), []);
   assert.equal(ruleInRepertoire(knowingNothing, stick), false);
   assert.equal(
-    outsideReason(knowingNothing, knowingNothing, stick),
+    outsideReason(sameReach(knowingNothing), stick),
     "jeszcze nieodkryte: patyk",
   );
 });

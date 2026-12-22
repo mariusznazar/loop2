@@ -1,5 +1,5 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import type { ArchetypeId } from "../sim/data/archetypes.js";
+import { ARCHETYPES, type ArchetypeId } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import {
   CREATURES as CREATURE_DATA,
@@ -102,6 +102,13 @@ export type SceneCreature = {
   sink: number;
 };
 
+/**
+ * The archetype the player meets at this stop (D-541): the sheets of its figure and the key that tells
+ * one meeting from the next. Where it stands is the scene's to say from where the mage is drawn
+ * (`metFigure`).
+ */
+export type SceneMet = { key: string; idle: SceneSprite; run: SceneSprite };
+
 /** The scene of the map run as plain data for drawing; pure, no DOM, no URL built from a name. */
 export type SceneDrawing = {
   standing: SceneStanding;
@@ -133,6 +140,8 @@ export type SceneDrawing = {
    * none stands (D-316).
    */
   creature: SceneCreature | null;
+  /** The archetype met at the stop the scene stands at; null at any other time (D-316, D-322). */
+  met: SceneMet | null;
   /**
    * The badge over the mage: its icon, the words of the action beside it and the progress of the action
    * from 0 to 1; null without one.
@@ -325,9 +334,26 @@ function iconHref(icon: string): string {
   return `/icons/${icon}.svg`;
 }
 
+/** The met archetype of a stop at a discovery that revealed one; a map run that ended shows none. */
+function metOf(
+  state: GameState,
+  run: GameMapRun,
+  standing: SceneStanding,
+): SceneMet | null {
+  const archetype = state.discovery?.archetypes[0];
+  if (standing !== "discovery" || archetype === undefined) return null;
+  const sheets = MAGES[archetype];
+  return {
+    key: `met:${run.minute}`,
+    idle: spriteOf(sheets.idle),
+    run: spriteOf(sheets.run),
+  };
+}
+
 /**
  * The plaques of what a discovery revealed: the icon of each action, each item, the campfire's
- * included, and each creature that the data gives one, each icon once however many things share it.
+ * included, each creature and each archetype that the data gives one, each icon once however many
+ * things share it.
  * What has no icon in the data, a condition or a skill tree, has no plaque; the band over the program
  * names it (D-122). The plaques stand in rows over the clearing, each row centred (D-322).
  */
@@ -338,6 +364,7 @@ function plaquesOf(discovery: Understanding): ScenePlaque[] {
       iconHref(id === CAMPFIRE.id ? CAMPFIRE.icon : ITEMS[id].icon),
     ),
     ...discovery.creatures.map((id) => iconHref(CREATURE_DATA[id].icon)),
+    ...discovery.archetypes.map((id) => iconHref(ARCHETYPES[id].icon)),
   ]);
   const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
   return [...icons].map((href, index) => {
@@ -592,6 +619,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
     props,
     fire: fireOf(run),
     creature: creature === null ? null : drawnCreature(creature),
+    met: metOf(state, run, standing),
     badge: badgeOf(state, run),
     tint: tintOf(run),
     frost: frostOf(run),
