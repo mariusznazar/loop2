@@ -212,11 +212,11 @@ export function createProgram(state: GameState): GameResult {
 }
 
 /**
- * The name a pulled or a copied program takes on the list: its own name where no program of the list
- * bears it, letter case ignored, else the name, a space and „(n)” for the smallest n from 2 that makes it
- * free (D-169).
+ * The name a carried or a copied program takes on a list whose names, in lower case, are `taken`: its
+ * own name where none of them is it, letter case ignored, else the name, a space and „(n)” for the
+ * smallest n from 2 that makes it free (D-169).
  */
-function freeName(taken: ReadonlySet<string>, name: string): string {
+export function freeName(taken: ReadonlySet<string>, name: string): string {
   if (!taken.has(name.toLowerCase())) return name;
   let n = 2;
   while (taken.has(`${name} (${n})`.toLowerCase())) n += 1;

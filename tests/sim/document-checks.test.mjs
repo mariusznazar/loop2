@@ -8,6 +8,7 @@ import {
   isPlainObject,
   listWithoutHoles,
   ownData,
+  ownField,
 } from "../../dist/browser/sim/document-checks.js";
 
 class Point {
@@ -163,4 +164,14 @@ test("listWithoutHoles refuses values of other prototypes and values that are no
   assert.equal(listWithoutHoles(null), undefined);
   assert.equal(listWithoutHoles(undefined), undefined);
   assert.equal(listWithoutHoles(new Set([1])), undefined);
+});
+
+// invariant: saved-game-reader
+test("ownField gives the value of an own data key of a plain object, and undefined for every other", () => {
+  assert.equal(ownField({ a: 1 }, "a"), 1);
+  assert.equal(ownField({}, "toString"), undefined);
+  assert.equal(ownField(Object.create({ a: 1 }), "a"), undefined);
+  assert.equal(ownField([7], "0"), undefined);
+  assert.equal(ownField(null, "a"), undefined);
+  assert.equal(ownField("text", "length"), undefined);
 });

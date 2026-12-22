@@ -24,6 +24,11 @@ export function ownData(
     : undefined;
 }
 
+/** The value an own data key of any value holds; undefined where the value is no plain object. */
+export function ownField(value: unknown, key: string): unknown {
+  return isPlainObject(value) ? ownData(value, key)?.value : undefined;
+}
+
 /** Whether the object's own keys are exactly `keys`, no key besides them and none missing. */
 export function hasExactKeys(object: object, keys: readonly string[]): boolean {
   const names = Reflect.ownKeys(object);

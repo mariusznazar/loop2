@@ -131,9 +131,9 @@ test("a character whose archetype the data lack is refused as archetype, before 
 });
 
 // invariant: save-version
-test("a document of version 24, the version before the current one, is refused as version", () => {
+test("a document of version 24, an older version than the current one, is refused by the load as version", () => {
   // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load"
-  // The small document of the previous version (guidelines/coding-saved-game.md, "Wersja podnoszona razem z kształtem").
-  const previous = { version: 24, game: { programs: [] } };
-  assertRefused("version 24", previous, "version");
+  // The small document of version 24 (guidelines/coding-saved-game.md, "Wersja podnoszona razem z kształtem").
+  const older = { version: 24, game: { programs: [] } };
+  assertRefused("version 24", older, "version");
 });
