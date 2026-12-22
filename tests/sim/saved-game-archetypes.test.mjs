@@ -4,7 +4,11 @@
 // refusals are the ones foundations/decisions.md (D-213, D-206) and guidelines/coding-saved-game.md give.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
+import {
+  createCharacter,
+  newGame,
+  withSaveTime,
+} from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -20,6 +24,16 @@ function documentWith(understandingArchetypes, characterArchetype) {
   const document = savedGame(withSaveTime(state, SAVED_AT_MS));
   document.game.understanding.archetypes = understandingArchetypes;
   document.game.team.characters[0].archetypeId = characterArchetype;
+  return document;
+}
+
+/**
+ * A saved document of the current version whose team has no character: a new game, which holds no
+ * character, with the archetypes of its Understanding given here.
+ */
+function documentWithoutCharacters(understandingArchetypes) {
+  const document = savedGame(withSaveTime(newGame(), SAVED_AT_MS));
+  document.game.understanding.archetypes = understandingArchetypes;
   return document;
 }
 
@@ -46,11 +60,18 @@ test("a document whose Understanding holds no archetype is refused as shape, the
     documentWith([], "craftsman"),
     "shape",
   );
+  assertRefused(
+    "no archetype in the Understanding, no character at all",
+    documentWithoutCharacters([]),
+    "shape",
+  );
 });
 
 // invariant: save-version
 test("a document whose Understanding knows the craftsman alone, or a list that does not start with the mage, loads as it stands", () => {
-  // decision: D-213 "it loads as it stands a well-formed game state that today's rules and data of the game would not make"
+  // decision: D-213 "The load refuses a document only where it is badly formed — a key missing, foreign or not its own, a number of a wrong type or out of its range, an identifier the game's data do not hold, a reference the simulation follows that leads nowhere, a hole in a list, or a count of pieces other than the pieces in the places they stand in — and it loads as it stands a well-formed game state that today's rules and data of the game would not make, trimming and repairing nothing"
+  const emptyTeam = loadSavedGame(documentWithoutCharacters(["craftsman"]));
+  assert.equal(emptyTeam.ok, true, "a team without characters loads");
   const alone = documentWith(["craftsman"], "craftsman");
   const result = loadSavedGame(alone);
   assert.equal(result.ok, true, "the craftsman alone loads");
@@ -72,7 +93,7 @@ test("a document whose Understanding knows the craftsman alone, or a list that d
 
 // invariant: save-version
 test("a character whose archetype the document's Understanding does not know is refused as shape", () => {
-  // decision: D-213 "The agreement of fields of one document reads no game data, so no change of the balance or of the data ever makes it refuse; it refuses a crafted document or one a fault of the game wrote"
+  // decision: D-213 "The agreement of fields of the same document with each other that reads no game data belongs to the build of the document, and a document whose fields disagree so is refused"
   // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
   assertRefused(
     "the craftsman character, the Understanding knows the mage alone",
