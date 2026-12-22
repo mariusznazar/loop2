@@ -55,6 +55,7 @@ import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { CreditsWindow } from "./credits-section.js";
 import { ResurrectionPlaque } from "./resurrection-plaque.js";
 import { CharacterCreation, TeamCard } from "./team-cards.js";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
 import {
   createTabClosers,
   TabClosersContext,
@@ -79,8 +80,8 @@ export type HeadquartersProps = {
 
 /** What the screen asks of the page; the page turns each into a call of the simulation. */
 export type HeadquartersControls = {
-  /** Creates a character of the given name, already trimmed and not empty. */
-  create: (name: string) => void;
+  /** Creates a character of the given name, already trimmed and not empty, of the archetype picked (D-52). */
+  create: (name: string, archetype: ArchetypeId) => void;
   /** Stops a character's earning loop at once. */
   stop: (characterId: CharacterId) => void;
   /** Closes the whole report on earning loops (D-246). */
@@ -374,6 +375,7 @@ function HeadquartersView({
                 <CharacterCreation
                   key="creation"
                   emptyTeam={characters.length === 0}
+                  archetypes={state.understanding.archetypes}
                   onCreate={controls.create}
                 />
               </ul>
@@ -399,6 +401,8 @@ function HeadquartersView({
 /** Everything the screen draws, as the parts of the state it reads and the lines of the moment. */
 type Drawn = {
   team: Team;
+  /** The archetypes the Understanding holds, which the tile „+ nowa postać” offers (D-52). */
+  archetypes: GameState["understanding"]["archetypes"];
   /** The character of the manual map run, going, paused or ended, or null: it is not in the camp (D-389). */
   runCharacter: CharacterId | null;
   /** The line its card shows of that map run, with its minute and its end (D-447), or null. */
@@ -413,6 +417,7 @@ type Drawn = {
 function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
   return {
     team: state.team,
+    archetypes: state.understanding.archetypes,
     runCharacter: state.run?.character.id ?? null,
     runLine:
       state.run === null ? null : statusLine(state, state.run.character.id),
@@ -426,6 +431,7 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
 function sameDrawn(one: Drawn, other: Drawn): boolean {
   return (
     one.team === other.team &&
+    one.archetypes === other.archetypes &&
     one.runCharacter === other.runCharacter &&
     one.runLine === other.runLine &&
     one.loops === other.loops &&
