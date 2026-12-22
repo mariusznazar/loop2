@@ -81,7 +81,7 @@ const FORMER = {
     gearPlaces: {},
     items: { oldHide: { became: "bandage" } },
     skills: { oldFlame: { became: "flameSpell" } },
-    branches: {},
+    branches: { oldClean: { became: "cleanFlame" } },
     maps: {},
     creatures: {},
     archetypes: {},
@@ -155,6 +155,43 @@ test("two keys of one skill keep the one under today's identifier and name the o
     ranks: {},
   });
   assert.deepEqual(read.lost, [{ name: "Rzucanie czaru Płomyk", of: "Ola" }]);
+});
+
+test("two keys of one branch keep the rank under today's identifier, whichever key comes first", () => {
+  const ranks = (order) =>
+    Object.fromEntries(order.map((key) => [key, key === "oldClean" ? 1 : 2]));
+  const read = carriedTeam(
+    team([
+      character({
+        skills: {
+          flameSpell: { practice: 3, ranks: ranks(["oldClean", "cleanFlame"]) },
+        },
+      }),
+      character({
+        id: 2,
+        name: "Ania",
+        skills: {
+          flameSpell: { practice: 3, ranks: ranks(["cleanFlame", "oldClean"]) },
+        },
+      }),
+    ]),
+    3,
+    NOW,
+    FORMER,
+  );
+  const [first, second] = read.team.characters;
+  assert.deepEqual(first.skills.flameSpell, {
+    practice: 3,
+    ranks: { cleanFlame: 2 },
+  });
+  assert.deepEqual(second.skills.flameSpell, {
+    practice: 3,
+    ranks: { cleanFlame: 2 },
+  });
+  assert.deepEqual(read.lost, [
+    { name: "Czysty płomień", of: "Ola" },
+    { name: "Czysty płomień", of: "Ania" },
+  ]);
 });
 
 test("an unreadable name becomes the word of the archetype", () => {

@@ -72,7 +72,6 @@ type Held = { id: string } | { gone: string };
 const NAMES = {
   items: (id: string) => ITEMS[id as ItemId].name,
   skills: (id: string) => SKILLS[id as SkillId].name,
-  branches: (id: string) => BRANCHES[id as BranchId].name,
   maps: (id: string) => MAPS[id as MapId].name,
 } as const;
 
@@ -233,16 +232,22 @@ function gearOfLost(raw: unknown, source?: FormerSource): Pile {
   return pile;
 }
 
-/** The name of a skill and the practice of its entry; practice unreadable counts as 0 and is named. */
+/**
+ * The entry of one skill as the reader keeps it: its practice, and its ranks, practice unreadable
+ * counting as 0 and named; `lostBranches` names the branches of two keys of one identifier that did
+ * not stay.
+ */
 type SkillRead = {
   entry: NonNullable<CharacterSkills[SkillId]>;
   practiceLost: boolean;
+  lostBranches: string[];
 };
 
 /**
  * One skill's entry: its practice, and its ranks by the branch each names today, a gone branch kept
- * under its own identifier so the tree of its skill is checked where it is held. Undefined where a
- * rank or a branch of another tree is unreadable, which loses the skill.
+ * under its own identifier so the tree of its skill is checked where it is held. Two keys of one
+ * branch keep the rank under today's identifier. Undefined where a rank is unreadable or a branch
+ * belongs to another tree, which loses the skill.
  */
 function carriedSkillEntry(
   id: SkillId,
@@ -252,6 +257,7 @@ function carriedSkillEntry(
   const ranks = ownField(raw, "ranks");
   if (!isPlainObject(ranks)) return undefined;
   const kept = new Map<string, number>();
+  const lostBranches: string[] = [];
   for (const key of Reflect.ownKeys(ranks)) {
     if (typeof key !== "string") return undefined;
     const rank = orNothing(() => identity(ownField(ranks, key)));
@@ -261,14 +267,20 @@ function carriedSkillEntry(
       kept.set(key, rank);
       continue;
     }
-    if (BRANCHES[answer.id as BranchId].skill !== id || kept.has(answer.id))
-      return undefined;
+    const branch = BRANCHES[answer.id as BranchId];
+    if (branch.skill !== id) return undefined;
+    if (kept.has(answer.id)) {
+      if (key === answer.id) kept.set(answer.id, rank);
+      lostBranches.push(branch.name);
+      continue;
+    }
     kept.set(answer.id, rank);
   }
   const practice = orNothing(() => count(ownField(raw, "practice")));
   return {
     entry: { practice: practice ?? 0, ranks: Object.fromEntries(kept) },
     practiceLost: practice === undefined,
+    lostBranches,
   };
 }
 
@@ -313,6 +325,7 @@ function carriedSkills(
     }
     skills[skill] = read.entry;
     if (read.practiceLost) lost.push({ name: NAMES.skills(id), of });
+    for (const name of read.lostBranches) lost.push({ name, of });
   }
   for (const skill of taught) skills[skill] ??= { practice: 0, ranks: {} };
   return { skills, lost };
