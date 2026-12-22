@@ -1,6 +1,7 @@
 // The one entry of the reader of saved game states (D-206, D-213): which documents it carries, what the
 // joints of its units keep, pay, give back and name, and the invariant of the whole reader.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   carriedSave,
@@ -33,6 +34,17 @@ import {
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
 const MAX = Number.MAX_SAFE_INTEGER;
+
+/**
+ * Two full documents as version 24 wrote them, frozen from the test of the load of that version: they
+ * keep that shape whatever the current one becomes, which `older` cannot.
+ */
+const VERSION_24 = JSON.parse(
+  readFileSync(
+    new URL("./saved-game-version-24.json", import.meta.url),
+    "utf8",
+  ),
+);
 
 /** A copy of the game of `document` under version 25 with `change` applied to it. */
 function older(document, change = () => {}) {
@@ -193,6 +205,35 @@ test("only a document from version 24 up to the current one, with a plain object
     { version: 25, game: [] },
   ])
     assert.equal(answer(document), "notReadable", JSON.stringify(document));
+});
+
+test("a document of the true shape of version 24 is carried with no loss, what that version did not have named as none", () => {
+  // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96)"
+  for (const [name, document] of Object.entries(VERSION_24)) {
+    assert.equal(document.version, 24);
+    const { state, report } = carried(document);
+    assert.deepEqual(report.lost, [], name);
+    assert.equal(state.team.characters[0].name, "Ala");
+    assert.deepEqual(state.understanding.archetypes, ["elementalMage"]);
+  }
+});
+
+test("a list of the Understanding its version had, or one there in a shape nobody can read, is still named", () => {
+  const { atHeadquarters } = VERSION_24;
+  const lostAfter = (change) => {
+    const document = structuredClone(atHeadquarters);
+    change(document);
+    return carried(document).report.lost;
+  };
+  for (const change of [
+    (document) => (document.version = 25),
+    (document) => (document.game.understanding.archetypes = 5),
+    (document) => delete document.game.understanding.creatures,
+    (document) => delete document.game.understanding,
+  ])
+    assert.deepEqual(lostAfter(change), [
+      { kind: "part", name: "Wiedza", count: 1 },
+    ]);
 });
 
 test("a game of an older version is carried and one of the current version rescued, an outing told only where one went on", () => {

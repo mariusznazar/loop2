@@ -486,6 +486,15 @@ const LIST_CATALOGUES = {
   archetypes: "archetypes",
 } as const satisfies Record<keyof Understanding, string>;
 
+/**
+ * The version from which the saved game holds a list the first carried version lacks. A document older
+ * than that lost nothing by its absence. A version that adds a list, or any other field the reader
+ * names when it cannot read it, needs its entry here or a check of the same kind.
+ */
+const LIST_SINCE: Partial<Record<keyof Understanding, number>> = {
+  archetypes: 25,
+};
+
 type Discovered = {
   held: Record<keyof Understanding, string[]>;
   /** How many of the entries the player saw on Wiedza are still held; none where the count is unreadable. */
@@ -498,6 +507,7 @@ type Discovered = {
 function discovered(
   value: unknown,
   seenValue: unknown,
+  version: number,
   source?: FormerSource,
 ): Discovered {
   const found: Discovered = {
@@ -514,11 +524,13 @@ function discovered(
     read: true,
   };
   for (const key of Object.keys(LIST_CATALOGUES) as (keyof Understanding)[]) {
-    const list = listWithoutHoles(ownField(value, key));
+    const saved = ownField(value, key);
+    const list = listWithoutHoles(saved);
+    const tooOldForIt = saved === undefined && version < (LIST_SINCE[key] ?? 0);
     const seen = orNothing(() => count(ownField(seenValue, key)));
     const held = new Set<string>();
     let stillSeen = 0;
-    if (list === undefined) found.read = false;
+    if (list === undefined && !tooOldForIt) found.read = false;
     for (const [at, entry] of (list ?? []).entries()) {
       if (typeof entry !== "string") {
         found.read = false;
@@ -672,7 +684,7 @@ function throughTheLoad(state: GameState): GameState {
 /** The game of a document put into a new game made at `nowMs`, unit after unit. */
 function carriedGame(
   game: object,
-  rescued: boolean,
+  version: number,
   nowMs: number,
   source?: FormerSource,
 ): Extract<Carrying, { kind: "carried" }> {
@@ -698,6 +710,7 @@ function carriedGame(
   const found = discovered(
     field("understanding"),
     field("knowledgeSeen"),
+    version,
     source,
   );
   const maps = openedMaps(field("solvedMaps"), closing.team, source);
@@ -740,7 +753,7 @@ function carriedGame(
     kind: "carried",
     state: throughTheLoad(withSaveTime(state, nowMs)),
     report: {
-      rescued,
+      rescued: version === SAVED_GAME_VERSION,
       outingEnded:
         outings.fate === "goesOn" ||
         outings.fate === "unreadable" ||
@@ -790,5 +803,5 @@ export function carriedSave(
   if (version < FIRST_CARRIED_VERSION) return { kind: "tooOld" };
   const game = ownField(saved, "game");
   if (!isPlainObject(game)) return { kind: "notReadable" };
-  return carriedGame(game, version === SAVED_GAME_VERSION, nowMs, source);
+  return carriedGame(game, version, nowMs, source);
 }
