@@ -97,6 +97,7 @@ function assertMet(result) {
 
 test("the data of Zbocze, whose row stands before that of Zbocze — grań, place the figure of the craftsman at the entrance, and those of no other map, its rungs included, place any", () => {
   // decision: D-542 "An archetype whose work is the thing a wall asks for is met on a map that stands before that wall in the order of the rows of the game maps' data"
+  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
   // decision: D-128 "What reveals an archetype stands in the data of the game map that places its figure (D-541), and an archetype the Understanding holds from the start of a new game stands on no map"
   const placing = Object.entries(MAPS)
     .filter(([, map]) => map.figure !== undefined)

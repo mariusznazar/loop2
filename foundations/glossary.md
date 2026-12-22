@@ -345,7 +345,7 @@ Gear is what a character wears, wields and has at hand, apart from its backpack.
 
 ## rung
 
-A rung is a game map that differs from the map that opens it by its numbers alone and is made by the ladder mechanism, from a row of the game maps' data that names the map that opens it and gives only the numbers in which the rung differs from that map (D-464).
+A rung is a game map that differs from the map that opens it by its numbers alone, save that it carries no figure of an archetype, and is made by the ladder mechanism, from a row of the game maps' data that names the map that opens it and gives only the numbers in which the rung differs from that map (D-464).
 
 - **Not:** none
 
