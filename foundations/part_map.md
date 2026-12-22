@@ -102,6 +102,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/invariants/test_node_script_rules.py
   tests/invariants/test_python_script_rules.py
   tests/password-measurement.test.mjs
+  tests/craftsman-sprites.test.mjs
 - **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
 - **Trust boundary:** /package-lock.json
   scripts/audit_dependencies.py

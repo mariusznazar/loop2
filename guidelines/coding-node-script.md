@@ -19,6 +19,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `scripts/build.mjs`             | do not copy | —        | polecenie           |
 | `scripts/kitchen-sink.mjs`      | do not copy | —        | polecenie           |
 | `scripts/local-start.mjs`       | do not copy | —        | polecenie           |
+| `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
 | `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
 | `scripts/static-files.mjs`      | copy        | —        | moduł               |
 | `scripts/test-node-file.mjs`    | do not copy | —        | polecenie           |
