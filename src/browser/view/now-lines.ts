@@ -1,5 +1,4 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import { CREATED_ARCHETYPE } from "../sim/data/archetypes.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { NowAndNext, NowLine } from "../sim/now-next.js";
@@ -10,7 +9,7 @@ import type {
   Program,
   RuleId,
 } from "../sim/types.js";
-import { type ArchetypeWords, archetypeWords } from "./archetype-words.js";
+import type { ArchetypeWords } from "./archetype-words.js";
 import { ruleNumber } from "./program-editor.js";
 import { actionSentence } from "./rule-sentence.js";
 
@@ -167,15 +166,13 @@ export function waitsInPause(state: GameState, lines: NowAndNext): boolean {
  * The parts of the rows „Teraz” and „Potem” for what `nowAndNext` names, with the program of the copy
  * of the map run, which numbers the rules as the editor does (D-334, D-335). Where `inPause` is true
  * (`waitsInPause`), „Teraz” reads the pause with no rule, no minutes and no icon. `words` are the words
- * of the map run's character, which a death names; a caller that names none gets the words of the
- * archetype a new character takes (`CREATED_ARCHETYPE`), so that a caller with no character at hand
- * still names one the game has (D-334). Pure.
+ * of the map run's character, which a death names (D-334). Pure.
  */
 export function nowRows(
   lines: NowAndNext,
   program: Program,
   inPause = false,
-  words: ArchetypeWords = archetypeWords(CREATED_ARCHETYPE),
+  words: ArchetypeWords,
 ): NowRows {
   const next = lines.next;
   return {

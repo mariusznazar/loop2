@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import { NEXT_LABEL, nowRows } from "../../dist/browser/view/now-lines.js";
 
 const ALWAYS = { kind: "always" };
@@ -49,9 +50,11 @@ const PROGRAM = {
 const NO_NEXT = { kind: "none" };
 const NEXT_9 = { kind: "rule", ruleId: 9, action: STICK };
 
-const nowOf = (now, next = NO_NEXT) => nowRows({ now, next }, PROGRAM).now;
+const MAGE = archetypeWords("elementalMage");
+const nowOf = (now, next = NO_NEXT) =>
+  nowRows({ now, next }, PROGRAM, false, MAGE).now;
 const nextOf = (next, now = { kind: "wait" }) =>
-  nowRows({ now, next }, PROGRAM).next;
+  nowRows({ now, next }, PROGRAM, false, MAGE).next;
 
 // Catches a number counted from the rule's id and not from its place in the program, the words of the
 // header („Zbiera: patyk”) in place of the words of the rule's row, a missing icon, or minutes written
@@ -240,6 +243,8 @@ test("Potem does not depend on what Teraz says: after a death it still names the
   const rows = nowRows(
     { now: { kind: "death", cause: "cold" }, next: NEXT_9 },
     PROGRAM,
+    false,
+    MAGE,
   );
   assert.equal(rows.now.text, "Mag zamarzł");
   assert.equal(rows.next.text, "Zbierz — Patyk");

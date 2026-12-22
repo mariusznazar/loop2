@@ -64,6 +64,8 @@ test("Teraz writes „Zakłada {rzecz}” for „Załóż”, the status of the 
       next: { kind: "rule", ruleId: 1, action: EQUIP_BANDAGE },
     },
     PROGRAM,
+    false,
+    archetypeWords("elementalMage"),
   );
   assert.equal(row.now.text, "Zakłada patyk");
   assert.equal(row.now.right, "reguła 1.1 · zostało 1 z 1 min");

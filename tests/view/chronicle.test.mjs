@@ -491,7 +491,10 @@ for (const { item, limit, refill, broke } of [
     }
     assert.ok(events.length > 0, "a seed gives an encounter of two strikes");
     const chronicle = createChronicle({ run: null });
-    chronicle.record({ state: { run }, events }, { run: null });
+    chronicle.record(
+      { state: { run, team: readyGame().team }, events },
+      { run: null },
+    );
     const resolved = events.find((event) => event.kind === "combatEnded");
     const rows = rowsOf(chronicle);
     const lines = rows.filter(
