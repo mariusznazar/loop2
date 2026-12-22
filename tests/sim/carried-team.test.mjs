@@ -15,6 +15,7 @@ import { GEAR_PLACES } from "../../dist/browser/sim/data/gear.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { TRAITS } from "../../dist/browser/sim/data/traits.js";
 import { countedWeaponItems } from "../../dist/browser/sim/wear.js";
 
 const NOW = 1_000_000;
@@ -197,6 +198,20 @@ test("two keys of one branch keep the rank under today's identifier, whichever k
 test("an unreadable name becomes the word of the archetype", () => {
   const read = carriedTeam(team([character({ name: 7 })]), 2, NOW);
   assert.equal(read.team.characters[0].name, "mag");
+});
+
+test("the carrying capacity a character keeps is its own where readable, else the data's for a new character", () => {
+  const read = carriedTeam(
+    team([
+      character({ id: 1, name: "A", traits: { carryingCapacity: 7 } }),
+      character({ id: 2, name: "B", traits: { carryingCapacity: "x" } }),
+    ]),
+    3,
+    NOW,
+  );
+  const [kept, unreadable] = read.team.characters;
+  assert.equal(kept.traits.carryingCapacity, 7);
+  assert.equal(unreadable.traits.carryingCapacity, TRAITS.carryingCapacity);
 });
 
 test("an unreadable generation becomes 1", () => {

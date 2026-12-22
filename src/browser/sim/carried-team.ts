@@ -32,6 +32,7 @@ import {
   orNothing,
   piece,
 } from "./saved-game.js";
+import type { Traits } from "./data/traits.js";
 import { countedWeaponItems } from "./wear.js";
 import type {
   Character,
@@ -362,6 +363,15 @@ function changedSlotsOf(raw: unknown): GearSlot[] {
   return slots;
 }
 
+/** The traits a character keeps: its carrying capacity where readable, else the data's for a new character. */
+function carriedTraits(raw: unknown): Traits {
+  const capacity = orNothing(() => count(ownField(raw, "carryingCapacity")));
+  return {
+    ...newTraits(),
+    carryingCapacity: capacity ?? newTraits().carryingCapacity,
+  };
+}
+
 /** The blows lost by each counted weapon; an unreadable count is a new weapon's, 0. */
 function wearOf(raw: unknown): Wear {
   const wear = {} as Wear;
@@ -411,7 +421,7 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
     character: {
       name: of,
       archetypeId,
-      traits: newTraits(),
+      traits: carriedTraits(ownField(raw, "traits")),
       skills: skills.skills,
       generation: orNothing(() => identity(ownField(raw, "generation"))) ?? 1,
       gear: gear.gear,
