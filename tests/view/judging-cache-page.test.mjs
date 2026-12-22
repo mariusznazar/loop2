@@ -215,7 +215,6 @@ async function momentOfFirstSave(page) {
 }
 
 const NO_SAVE = { ok: true, value: null };
-const NO_PREVIOUS = { ok: true, value: null };
 
 // Catches a path of the page that makes a new game with no moment, so that the game's key is the same for
 // every game of the account, a load that gives its game another moment than the save holds, and the
@@ -274,7 +273,6 @@ test("a new game made by each path of the page carries the clock's moment and ta
       account: PRIVILEGED,
       made: CLOCK_MS,
       async before(page) {
-        await page.answer("loadPreviousSavedGame", NO_PREVIOUS);
         await press(buttonNamed("Zacznij od zera"));
         await press(buttonNamed("Tak, zacznij od zera"));
         await page.answer("resetSavedGame", { ok: true, value: null });
@@ -397,7 +395,6 @@ test("„Zacznij od zera” leaves the account's judgings of the discarded game 
     assert.ok(cacheOf(ALA.id, MADE).read(IDS) !== null, "precondition");
 
     await inAct(() => page.address.follow("#/programy"));
-    await page.answer("loadPreviousSavedGame", NO_PREVIOUS);
     await press(buttonNamed("Zacznij od zera"));
     await press(buttonNamed("Tak, zacznij od zera"));
     await page.answer("resetSavedGame", { ok: true, value: null });

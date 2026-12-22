@@ -919,7 +919,6 @@ test("after an error nothing handled, a reset that succeeds closes the game that
     await startPage(held, fakeAddress("#/programy"));
     await held.answer("currentAccount", PRIVILEGED_ACCOUNT);
     await held.answer("loadSavedGame", saveOf(newGame(), 4));
-    await held.answer("loadPreviousSavedGame", { ok: true, value: null });
     await press(buttonNamed(root, "Zacznij od zera"));
     await press(buttonNamed(root, "Tak, zacznij od zera"));
     assert.deepEqual(

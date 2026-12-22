@@ -262,7 +262,8 @@ test("the stylesheet gives the warning role to the words of a gone element after
     "utf8",
   );
   const action = css.indexOf(".rule-action {");
-  const gone = css.indexOf(".rule-gone {");
+  // The rule may share its selector list with other gone things.
+  const gone = css.search(/\.rule-gone(?:,\s*\.[\w-]+)*\s*\{/);
   assert.ok(
     action >= 0 && gone > action,
     "the gone rule comes after the action rule",
