@@ -67,6 +67,7 @@ import {
   offeredItems,
   offeredResources,
   renameGroup,
+  switchItems,
   withActionItem,
   withActionKind,
   withActionResource,
@@ -185,7 +186,7 @@ function changedProgram(
             index,
             value as Action["kind"],
             offeredResources(state),
-            offeredItems(state),
+            switchItems(state, value as Action["kind"]),
           );
     case "actionTarget":
       if (index === null) return null;

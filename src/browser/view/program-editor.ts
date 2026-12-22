@@ -8,7 +8,12 @@ import { editorRepertoire, skillsOn } from "../sim/understanding.js";
 import type { Action, GameState, GroupId, Program } from "../sim/types.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
-import { itemTargetTime, namesItem, priceText } from "./item-target-pick.js";
+import {
+  itemTargetTime,
+  namesItem,
+  priceText,
+  targetGreyed,
+} from "./item-target-pick.js";
 import { replaceRule, replaceRules } from "./condition-edits.js";
 import {
   actionSentence,
@@ -236,6 +241,19 @@ export function withActionKind(
     ...rule,
     action: { kind, resource },
   });
+}
+
+/**
+ * The items an action with an item target takes on its switch, in the data's order: those the pick
+ * shows open, the first of which the switch writes (D-289); where every target stands greyed, the
+ * items the Understanding holds, as before. Outside a map run the pick greys none, so this is
+ * `offeredItems`. Pure.
+ */
+export function switchItems(state: GameState, kind: ActionKind): ItemId[] {
+  const offered = offeredItems(state);
+  if (!takesItem(kind)) return offered;
+  const open = offered.filter((item) => !targetGreyed(state, { kind, item }));
+  return open.length > 0 ? open : offered;
 }
 
 /** The resource of the rule's action; null when unchanged or the action names none. */
