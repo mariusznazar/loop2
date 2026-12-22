@@ -395,6 +395,20 @@ test("no value at any place of a list of programs makes the reader throw, and th
     }
 });
 
+// invariant: saved-game-reader
+test("a condition 100000 lists deep costs its program and makes the reader throw nothing", () => {
+  let deep = ALWAYS;
+  for (let level = 0; level < 100_000; level += 1)
+    deep = { connective: "all", parts: [deep, ALWAYS] };
+  const content = program({ rules: [rule(1, EXPLORE, deep)] });
+  let carried;
+  assert.doesNotThrow(() => {
+    carried = carriedPrograms([entry(1, "Głęboki", content)], 2);
+  });
+  assert.deepEqual(carried.lost, ["Głęboki"]);
+  assert.equal(loaded(carried).ok, true);
+});
+
 test("a check run for a reader gives nothing where it refuses and lets every other error through", () => {
   const fault = new TypeError("a fault of the code");
   const failing = () =>
