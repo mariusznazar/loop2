@@ -1,6 +1,0 @@
-### Result
-"[\"url(\\\"/icons/wood-stick.svg\\\")\",\"url(\\\"/icons/herbs-bundle.svg\\\")\",\"url(\\\"/icons/anvil.svg\\\")\"]"
-### Ran Playwright code
-```js
-await page.evaluate('() => { const g = document.querySelector(\'svg.terrain-drawing g[data-tile="0,0"]\'); return g ? JSON.stringify([...g.querySelectorAll(\'.icon-mask\')].map(m => m.style.getPropertyValue(\'--icon\'))) : \'no tile\'; }');
-```
