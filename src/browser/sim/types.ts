@@ -106,6 +106,14 @@ export type Action =
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
   | { kind: "renew"; item: ItemId };
 
+/**
+ * What stands in a program where an element the game no longer has stood (D-547): its former name,
+ * as the player reads it, and nothing else that could be run.
+ */
+export type GonePart = { gone: string };
+/** A position of a trip list whose item is gone: the former name with the count it asked for. */
+export type GoneEntry = GonePart & { count: number };
+
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;
 export type GroupId = number;

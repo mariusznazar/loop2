@@ -1,6 +1,7 @@
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
+import { workingEntries } from "./gone-parts.js";
 import { understandingCounts } from "./knowledge-seen.js";
 import {
   teamAfterDeath,
@@ -217,7 +218,10 @@ function startRun(
       run: {
         ...started.run,
         copy,
-        bringPlan: copy.program.tripPlan.bring.map((entry) => ({ ...entry })),
+        // Frozen without its gone positions, which nothing brings (D-547).
+        bringPlan: workingEntries(copy.program.tripPlan.bring).map((entry) => ({
+          ...entry,
+        })),
         ...startRecord(equipment.backpack),
         deposited: null,
         solvedMapRun,
