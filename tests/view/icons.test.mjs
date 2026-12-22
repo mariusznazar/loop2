@@ -186,6 +186,7 @@ const TITLES = {
   "bandage-roll": "Bandage roll icon",
   "first-aid-kit": "First aid kit icon",
   cultist: "Cultist icon",
+  anvil: "Anvil icon",
   "magnifying-glass": "Magnifying glass icon",
   padlock: "Padlock icon",
   gloves: "Gloves icon",
@@ -302,7 +303,10 @@ const CREATURE_ICONS = [
 ];
 
 /** The icon of the archetypes, one line after the creatures' (archetypes.ts). */
-const ARCHETYPE_ICONS = [{ name: "Mag żywiołów", icon: "cultist" }];
+const ARCHETYPE_ICONS = [
+  { name: "Mag żywiołów", icon: "cultist" },
+  { name: "Rzemieślnik", icon: "anvil" },
+];
 
 /**
  * The icons of the interface, which stand for no thing of the game's data, one line each after the
@@ -483,7 +487,7 @@ test("the fox's data names the icon file fox-head.svg and its title on game-icon
   assert.ok(existsSync(`${ICONS}fox-head.svg`));
 });
 
-test("the section credits the elemental mage's icon, the cultist by Lorc, after the creatures' and before the icons of the interface", () => {
+test("the section credits the archetypes' icons, the mage's cultist and the craftsman's anvil, both by Lorc, after the creatures' and before the icons of the interface", () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen; it credits each icon with its title as game-icons.net gives it, its author, its page on game-icons.net and its licence, and says how the icon file differs from its source"
   // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names"
   const items = itemsOf(sectionMarkup());
@@ -496,7 +500,15 @@ test("the section credits the elemental mage's icon, the cultist by Lorc, after 
     linksOf(items[at])[0].attributes,
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/cultist\.html"/,
   );
-  assert.match(textOfMarkup(items[at + 1]), /^szukanie mapy albo zasobu: /);
+  assert.equal(
+    textOfMarkup(items[at + 1]),
+    "Rzemieślnik: „Anvil icon”, Lorc, game-icons.net, CC BY 3.0, zmienione (bez tła, jasny kolor)",
+  );
+  assert.match(
+    linksOf(items[at + 1])[0].attributes,
+    /^href="https:\/\/game-icons\.net\/1x1\/lorc\/anvil\.html"/,
+  );
+  assert.match(textOfMarkup(items[at + 2]), /^szukanie mapy albo zasobu: /);
 });
 
 test("the section credits the magnifying glass of the search field, by Lorc, after the archetype's and before the packs", () => {
@@ -553,6 +565,15 @@ test("the search field's icon names the file magnifying-glass.svg and its title 
   assert.equal(SEARCH_ICON.icon, "magnifying-glass");
   assert.equal(SEARCH_ICON.iconTitle, "Magnifying glass icon");
   assert.ok(existsSync(`${ICONS}magnifying-glass.svg`));
+});
+
+test("the craftsman's data names the icon file anvil.svg and its title on game-icons.net, and the file exists", () => {
+  // decision: D-27 "The game's icons are SVG files from game-icons.net, kept in `assets/icons/`"
+  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name"
+  assert.ok(ARCHETYPES.craftsman, "the craftsman is in the data");
+  assert.equal(ARCHETYPES.craftsman.icon, "anvil");
+  assert.equal(ARCHETYPES.craftsman.iconTitle, "Anvil icon");
+  assert.ok(existsSync(`${ICONS}anvil.svg`));
 });
 
 test("the elemental mage's data names the icon file cultist.svg and its title on game-icons.net, and the file exists", () => {

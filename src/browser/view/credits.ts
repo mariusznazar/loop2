@@ -199,6 +199,11 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/cultist.html",
     changes: CHANGES,
   },
+  anvil: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/anvil.html",
+    changes: CHANGES,
+  },
   "magnifying-glass": {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/magnifying-glass.html",

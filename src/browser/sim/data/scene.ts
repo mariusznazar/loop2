@@ -80,6 +80,12 @@ export const SCENE_MAGES = {
     bend: { file: "mage-bend.png", width: 64, height: 64, frames: 4 },
     death: { file: "mage-death.png", width: 64, height: 64, frames: 6 },
   },
+  craftsman: {
+    idle: { file: "craftsman-idle.png", width: 64, height: 64, frames: 4 },
+    run: { file: "craftsman-run.png", width: 64, height: 64, frames: 6 },
+    bend: { file: "craftsman-bend.png", width: 64, height: 64, frames: 6 },
+    death: { file: "craftsman-death.png", width: 64, height: 64, frames: 8 },
+  },
 } as const satisfies Record<
   ArchetypeId,
   {

@@ -2,6 +2,10 @@ import type { SkillId } from "./skills.js";
 
 export type ArchetypeDef = {
   name: string;
+  /** The word by which the archetype stands in the game's sentences, such as „robi to mag”, in lower case. */
+  word: string;
+  /** Whether the archetype has nature energy, which its spells cost (D-175); the craftsman has none. */
+  hasNatureEnergy: boolean;
   /**
    * File name in assets/icons, without the extension: the sign of the archetype beside its name on
    * the screen Postać (D-446).
@@ -16,6 +20,8 @@ export type ArchetypeDef = {
 export const ARCHETYPES = {
   elementalMage: {
     name: "Mag żywiołów",
+    word: "mag",
+    hasNatureEnergy: true,
     icon: "cultist",
     iconTitle: "Cultist icon",
     predispositions: [
@@ -34,6 +40,23 @@ export const ARCHETYPES = {
       "gustSpell",
       "senseSpell",
       "renewSpell",
+    ],
+  },
+  craftsman: {
+    name: "Rzemieślnik",
+    word: "rzemieślnik",
+    hasNatureEnergy: false,
+    icon: "anvil",
+    iconTitle: "Anvil icon",
+    predispositions: [
+      "exploration",
+      "smallItemGathering",
+      "campfireCrafting",
+      "eating",
+      "oneHandedCombat",
+      "kicking",
+      "dodging",
+      "tending",
     ],
   },
 } as const satisfies Record<string, ArchetypeDef>;
