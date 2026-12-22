@@ -533,6 +533,9 @@ może pokazywać rzeczywiście różne ryzyka.
 - `tests/invariants/test_icon_file_content.py`
 - `tests/invariants/test_local_start_access.py`
 - `tests/invariants/test_loop2_deploy_trigger_input.py`
+- `tests/invariants/test_node_script_rules.py`
+- `tests/invariants/test_python_script_rules.py`
+- `tests/invariants/script_rules_support.py`
 - `tests/quality/test_audit_dependencies.py`
 - `tests/quality/test_node_test_selection.py`
 - `tests/quality/test_test_gate.py`
