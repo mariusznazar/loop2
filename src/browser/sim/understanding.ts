@@ -458,8 +458,9 @@ function undiscoveredActionPart(
  * inside. The first of these that holds is given (D-310): a thing the Understanding does not hold yet,
  * „jeszcze nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
  * {archetyp}”, then an action of a branch the character did not buy, „gałąź niewykupiona”, then an
- * action of a skill the map of the map run suppresses, „wygaszone na tej mapie”. `known` is the knowledge of `knownRepertoire`; `skills` are the character's own, bought
- * branches included, and `mapId` the map of the map run, outside a run none.
+ * action of a skill the map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three
+ * repertoires these are judged by (`reachOf`); `skills` are the character's own, bought branches
+ * included, and `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
   reach: Reach,

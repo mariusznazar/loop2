@@ -69,5 +69,5 @@ const archetypes = {
 export type ArchetypeId = keyof typeof archetypes;
 export const ARCHETYPES = archetypes satisfies Record<string, ArchetypeDef>;
 
-/** The archetype of every character the player creates. */
+/** The archetype a character is created with where none is named, and the one assumed where no character stands. */
 export const CREATED_ARCHETYPE: ArchetypeId = "elementalMage";

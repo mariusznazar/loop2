@@ -66,13 +66,14 @@ export const SCENE = {
 
 /**
  * The sheets of each archetype, by the archetype of the character: idle, run, bend and death, each in
- * its frame size. The bend sheet is the mage of Pixel Crawler bending to the ground, made by hand from its
- * idle frame (D-271): the frames are the full bend, the half bend, the standing frame and the half bend
- * again, so that a loop of them bends and rises, and the sheet stands on its first frame, a bend, where
- * the system's setting asks for no motion. The death sheet of the mage is the pack's own: six frames in
- * which it falls and lies, the last frame the mage lying down, which is where the sheet stands once it has
- * played and wherever the scene shows the last image of a death at once (D-322). The craftsman's death
- * sheet has its own frame count, eight, as the data below gives it.
+ * its frame size. The bend sheet of the mage is the mage of Pixel Crawler bending to the ground, made by
+ * hand from its idle frame (D-271): the frames are the full bend, the half bend, the standing frame and the
+ * half bend again, so that a loop of them bends and rises, and the sheet stands on its first frame, a bend,
+ * where the system's setting asks for no motion. The craftsman's bend sheet is the first six frames of the
+ * gathering of the pack's base character, with its outfit (D-539). The death sheet of the mage is the
+ * pack's own: six frames in which it falls and lies, the last frame the mage lying down, which is where the
+ * sheet stands once it has played and wherever the scene shows the last image of a death at once (D-322).
+ * The craftsman's death sheet has its own frame count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {
   elementalMage: {

@@ -1,6 +1,6 @@
 /**
- * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the four values of
- * the body, each in a cell of its own — its name at the left and its number at the right, under them a
+ * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
+ * the body (nature energy only where the character's archetype has it), each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
  * satiety. Each cell is the shared button of a cell. The
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
