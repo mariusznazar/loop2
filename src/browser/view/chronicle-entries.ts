@@ -337,17 +337,17 @@ export function actEntries(
   }));
 }
 
-/** What a `discovered` event revealed, as the Understanding's shape holds it. */
+/**
+ * What a `discovered` event revealed: every list the event carries, whatever their number, with the
+ * event's kind and minute left out. A list the event gains passes through without a change here.
+ */
 function revealed(
   event: Extract<GameEvent, { kind: "discovered" }>,
 ): Understanding {
-  return {
-    trees: event.trees,
-    actions: event.actions,
-    conditions: event.conditions,
-    items: event.items,
-    creatures: event.creatures,
-  };
+  const notLists: readonly string[] = ["kind", "minute"];
+  return Object.fromEntries(
+    Object.entries(event).filter(([key]) => !notLists.includes(key)),
+  ) as Understanding;
 }
 
 /**

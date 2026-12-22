@@ -23,6 +23,7 @@ import { createRunScreen } from "../../dist/browser/view/run-screen.js";
 import { Scene } from "../../dist/browser/view/scene.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
+  completeRevelation,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -32,13 +33,6 @@ const STYLES = gameStylesheetText();
 const SENT = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 const GATHER_STICK = { kind: "gather", resource: "stick" };
-const NO_UNDERSTANDING_ITEMS = {
-  trees: [],
-  actions: [],
-  conditions: [],
-  items: [],
-  creatures: [],
-};
 const WAITING = {
   activity: { kind: "wait" },
   startMinute: 0,
@@ -312,7 +306,7 @@ const STANDINGS = {
   discovery: () => ({
     ...doing(GATHER_STICK),
     paused: true,
-    discovery: NO_UNDERSTANDING_ITEMS,
+    discovery: completeRevelation(),
   }),
   dead: () =>
     withRun(
@@ -1219,7 +1213,7 @@ test("an effect whose turn comes at a stop is dropped, and one running stands st
       {
         ...carrying(doingFrom(GATHER_STICK, 10, 10), "stick", 1),
         paused: true,
-        discovery: NO_UNDERSTANDING_ITEMS,
+        discovery: completeRevelation(),
       },
       [ended(GATHER_STICK)],
     );
@@ -1645,7 +1639,7 @@ test("a loss of the streak in the player's pause or at a discovery returns the t
   await withPage(async (page) => {
     for (const standing of [
       { paused: true },
-      { paused: true, discovery: NO_UNDERSTANDING_ITEMS },
+      { paused: true, discovery: completeRevelation() },
     ]) {
       const { draw, scene } = await mounted(page, lit({ streak: 480 }));
       const before = tintOf(scene());
@@ -1832,7 +1826,7 @@ const solved = () =>
 const discoveredOf = (found) => ({
   ...doing({ kind: "explore" }),
   paused: true,
-  discovery: { ...NO_UNDERSTANDING_ITEMS, ...found },
+  discovery: completeRevelation(found),
 });
 const going = () => doing({ kind: "explore" });
 const DIED = { kind: "characterDied", minute: 4, cause: "cold" };
@@ -1840,8 +1834,7 @@ const SOLVED = { kind: "mapRunCompleted", minute: 4 };
 const FOUND = (found) => ({
   kind: "discovered",
   minute: 4,
-  ...NO_UNDERSTANDING_ITEMS,
-  ...found,
+  ...completeRevelation(found),
 });
 const playing = (scene) => scene.hasAttribute("data-moment-playing");
 
@@ -2162,7 +2155,7 @@ test("a discovery whose things have no icon shows no plaque, and the scene stays
 test("a death or a completion in the game minute of a discovery shows no plaque", async () => {
   // decision: D-322 "Where the map run ends in the game minute of a discovery"
   await withPage(async (page) => {
-    const held = { ...NO_UNDERSTANDING_ITEMS, actions: ["explore"] };
+    const held = completeRevelation({ actions: ["explore"] });
     for (const [name, state] of [
       [
         "a death",
@@ -2660,7 +2653,7 @@ test("at the stop at a discovery the wolf stands beside the mage with no run in,
     const stopped = {
       ...inCombat(),
       paused: true,
-      discovery: { ...NO_UNDERSTANDING_ITEMS, creatures: ["wolf"] },
+      discovery: completeRevelation({ creatures: ["wolf"] }),
     };
     const { draw, scene } = await mounted(page, doing({ kind: "explore" }));
     await draw(stopped, [ATTACK, FOUND({ creatures: ["wolf"] })]);
