@@ -528,6 +528,46 @@ function actionReason(
 }
 
 /**
+ * The reason „robi to {archetyp}” of an action's cell in a map run (D-289), judged by each of the
+ * `probes` the cell judges, the action with each target of the data, held or not. Null where the
+ * run's archetype teaches the action with one of them, where no archetype the Understanding holds
+ * teaches it with one, or where the Understanding does not hold the action at all; otherwise the word
+ * of the first archetype of the data the Understanding holds that teaches it.
+ */
+export function cellTaughtElsewhere(
+  state: GameState,
+  kind: Action["kind"],
+  probes: readonly Action[],
+): string | null {
+  if (state.run === null || !state.understanding.actions.includes(kind))
+    return null;
+  const judged: Understanding = {
+    ...state.understanding,
+    actions: [kind],
+    items: probes
+      .map((probe) =>
+        "resource" in probe ? probe.resource : targetItem(probe),
+      )
+      .filter((id): id is ItemId => id !== undefined),
+  };
+  const teaches = (predispositions: readonly SkillId[]): boolean => {
+    const repertoire = repertoireOf(
+      judged,
+      predispositions,
+      allBranchesBought(),
+    );
+    return probes.some((probe) => actionInRepertoire(repertoire, probe));
+  };
+  if (teaches(ARCHETYPES[runnerArchetype(state)].predispositions)) return null;
+  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find(
+    (id) =>
+      state.understanding.archetypes.includes(id) &&
+      teaches(ARCHETYPES[id].predispositions),
+  );
+  return teacher === undefined ? null : `robi to ${ARCHETYPES[teacher].word}`;
+}
+
+/**
  * The reason a cell of the rule panel's action stands outside the repertoire of the character in the
  * map run, or of the editor's offer outside a run; null where the cell lies inside (D-289, D-310). An
  * action with no target judges every target of its kind, so the cell shows the reason of its kind.

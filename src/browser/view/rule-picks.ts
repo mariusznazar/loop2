@@ -20,12 +20,16 @@ import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
-import { conditionTarget, takesItem } from "../sim/action-targets.js";
+import {
+  conditionTarget,
+  itemTargets,
+  takesItem,
+} from "../sim/action-targets.js";
 import { fittedPlaces } from "../sim/program.js";
 import { branchActionAvailable } from "../sim/skills.js";
 import {
-  actionInRepertoire,
   BRANCH_NOT_BOUGHT,
+  cellTaughtElsewhere,
   editorRepertoire,
   knownRepertoire,
   SUPPRESSED_ON_MAP,
@@ -173,7 +177,10 @@ function conditionCells(
  */
 function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
-  const known = knownRepertoire(state).actions;
+  // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
+  const known = (
+    state.run ? knownRepertoire(state) : understoodRepertoire(state)
+  ).actions;
   const understood = understoodRepertoire(state).actions;
   const named = knownResources(state).some((resource) => resource.onMap);
   return (Object.keys(ACTIONS) as ActionKind[])
@@ -235,27 +242,21 @@ function archetypeCellReason(
   kind: ActionKind,
 ): string | null {
   if (state.run === null) return null;
-  const probes = actionProbes(state, kind);
-  if (probes.length === 0) return null;
-  const offer = editorRepertoire(state);
-  if (probes.some((action) => actionInRepertoire(offer, action))) return null;
-  for (const action of probes) {
-    const reason = archetypeReason(state, action);
-    if (reason !== null) return reason;
-  }
-  return null;
+  return cellTaughtElsewhere(state, kind, actionProbes(kind));
 }
 
 /**
  * The actions of one kind that the cell of the kind judges: the kind alone when it takes no target,
- * and with each target the Understanding holds when it takes one (D-289). Empty for a kind with
- * none to name.
+ * and with each target of the data when it takes one, held or not, since the archetype's teaching
+ * of the cell does not wait for the Understanding to hold a target (D-289).
  */
-function actionProbes(state: GameState, kind: ActionKind): Action[] {
+function actionProbes(kind: ActionKind): Action[] {
   if (takesResource(kind))
-    return knownResources(state).map(({ id }) => ({ kind, resource: id }));
-  if (takesItem(kind))
-    return knownTargets(state, kind).map((item) => ({ kind, item }));
+    return (Object.keys(RESOURCES) as ResourceId[]).map((id) => ({
+      kind,
+      resource: id,
+    }));
+  if (takesItem(kind)) return itemTargets(kind).map((item) => ({ kind, item }));
   return [{ kind }];
 }
 

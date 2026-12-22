@@ -18,6 +18,7 @@ import {
   withActionKind,
 } from "../../dist/browser/view/program-editor.js";
 import {
+  fullUnderstanding,
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
@@ -151,4 +152,50 @@ test("in a map run of a craftsman choosing „Wytwórz” writes „Opatrunek”
     kind: "craft",
     item: "bandage",
   });
+});
+
+/**
+ * The state of a map run of Las of `archetype`, whose Understanding is `understanding` instead of the
+ * full one: a partial Understanding, as ordinary play gives it.
+ */
+function inForestWith(archetype, understanding) {
+  const base = withEdgeSolved({ ...newKnowingGame(), understanding });
+  const team = createCharacter(base, "Ola", archetype).state;
+  return send(team, { mapId: "forest", characterId: 1 }, 0).state;
+}
+
+test("in a map run of a craftsman „Napraw” known through the mage, with no repairable thing known, stands greyed with „robi to mag”", () => {
+  // Finding 1 of the review: the cell of an action the Understanding holds, which the craftsman does not
+  // learn, stays in the pick and is greyed with the mage's word, even with no target of it known (D-289).
+  const understanding = { ...fullUnderstanding(), items: [] };
+  const cell = actionCell(inForestWith("craftsman", understanding), "repair");
+  assert.ok(cell, "the cell of „Napraw” stands in the pick");
+  assert.equal(cell.greyed, true);
+  assert.equal(cell.reason, "robi to mag");
+});
+
+test("in a map run of a craftsman „Wytwórz” stays open with a partial Understanding of the forest's things", () => {
+  // Finding 2 of the review: the craftsman makes things, so the cell of „Wytwórz” stays open when the
+  // Understanding holds only the stick, the stone and the club (D-289: where the archetype teaches the
+  // action with any target of the data, the cell stays open).
+  const understanding = {
+    ...fullUnderstanding(),
+    items: ["stick", "stone", "club"],
+  };
+  const cell = actionCell(inForestWith("craftsman", understanding), "craft");
+  assert.ok(cell, "the cell of „Wytwórz” stands in the pick");
+  assert.equal(cell.greyed, false);
+  assert.equal(cell.reason, null);
+});
+
+test("outside a map run, with an Understanding that holds only the craftsman, the mage's spells do not stand open", () => {
+  // Finding 3 of the review: outside a map run the pick follows the editor's offer, which holds the
+  // archetypes the Understanding holds (D-196), so „Otul” of the mage, which no held archetype teaches,
+  // is not open.
+  const state = {
+    ...newGame(),
+    understanding: { ...fullUnderstanding(), archetypes: ["craftsman"] },
+  };
+  const cell = actionCell(state, "wrap");
+  assert.ok(cell === undefined || cell.greyed, "„Otul” is not open");
 });
