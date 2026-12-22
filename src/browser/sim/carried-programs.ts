@@ -336,6 +336,15 @@ function carriedProgram(
   }
 }
 
+/** The names of the programs that hold a gone part, the trip plan included (D-547). */
+export function namesWithGone(programs: readonly SavedProgram[]): string[] {
+  return programs
+    .filter((saved) =>
+      Object.values(goneParts(saved.program)).some((names) => names.length),
+    )
+    .map((saved) => saved.name);
+}
+
 /**
  * The programs of an old document from its list and its counter of program numbers. A name already
  * borne by a program carried before is numbered, and an unreadable one gives way to the name of a
@@ -373,11 +382,7 @@ export function carriedPrograms(
     programs,
     nextProgramId: next,
     lost,
-    withGone: programs
-      .filter((saved) =>
-        Object.values(goneParts(saved.program)).some((names) => names.length),
-      )
-      .map((saved) => saved.name),
+    withGone: namesWithGone(programs),
     documentNumbers: stayed,
     listRead: items !== undefined,
   };

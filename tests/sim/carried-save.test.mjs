@@ -1,0 +1,768 @@
+// The one entry of the reader of saved game states (D-206, D-213): which documents it carries, what the
+// joints of its units keep, pay, give back and name, and the invariant of the whole reader.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  carriedSave,
+  FIRST_CARRIED_VERSION,
+} from "../../dist/browser/sim/carried-save.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import {
+  CONDITIONS,
+  CONNECTIVES,
+} from "../../dist/browser/sim/data/conditions.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { GEAR_PLACES } from "../../dist/browser/sim/data/gear.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
+import { emptyProgram } from "../../dist/browser/sim/programs.js";
+import {
+  loadSavedGame,
+  SAVED_GAME_VERSION,
+  savedGame,
+} from "../../dist/browser/sim/saved-game.js";
+import {
+  DOCUMENT,
+  HEADQUARTERS,
+  HOSTILE_VALUES,
+  placesIn,
+} from "./saved-game-fixture.mjs";
+
+/** The real moment of the carrying, after the save of every document here. */
+const NOW = 1_760_000_100_000;
+const MAX = Number.MAX_SAFE_INTEGER;
+
+/** A copy of the game of `document` under version 25 with `change` applied to it. */
+function older(document, change = () => {}) {
+  const copy = structuredClone(document);
+  copy.version = 25;
+  change(copy.game);
+  return copy;
+}
+
+/** What the carrying of `document` gives, which the case takes as carried. */
+function carried(document, source) {
+  const answer = carriedSave(document, NOW, source);
+  assert.equal(answer.kind, "carried");
+  return answer;
+}
+
+/** `HEADQUARTERS`, Ala in her loop, with `change` applied to its game, carried. */
+const fromLoop = (change) => carried(older(HEADQUARTERS, change));
+/** `DOCUMENT`, Ala on the manual run and Ola in a loop, with `change` applied to its game, carried. */
+const fromRun = (change) => carried(older(DOCUMENT, change));
+
+/** The game with Ala alone at the headquarters, no outing and an empty chest, changed by `change`. */
+const fromHome = (change = () => {}, source) =>
+  carried(
+    older(HEADQUARTERS, (game) => {
+      game.loops = {};
+      game.team.chest.pieces = {};
+      const [ala] = game.team.characters;
+      ala.changedSlots = [];
+      change(game, ala);
+    }),
+    source,
+  );
+
+const club = (damage) => ({
+  kind: "club",
+  numbers: { damage, blows: 20 },
+  wear: 1,
+});
+
+const byName = (state, name) =>
+  state.team.characters.find((character) => character.name === name);
+
+const lossesOf = (report, kind) =>
+  report.lost.filter((loss) => loss.kind === kind);
+
+/** Former names made up beside today's data. */
+const formerly = (rows) => ({
+  today: {
+    actions: ACTIONS,
+    conditions: CONDITIONS,
+    connectives: CONNECTIVES,
+    gearPlaces: GEAR_PLACES,
+    items: ITEMS,
+    skills: SKILLS,
+    branches: BRANCHES,
+    maps: MAPS,
+    creatures: CREATURES,
+    archetypes: ARCHETYPES,
+  },
+  former: {
+    actions: {},
+    conditions: {},
+    connectives: {},
+    gearPlaces: {},
+    items: {},
+    skills: {},
+    branches: {},
+    maps: {},
+    creatures: {},
+    archetypes: {},
+    ...rows,
+  },
+});
+
+test("the full document of the current version, carried, keeps the characters and the programs and reports the outing ended", () => {
+  // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96)"
+  // decision: D-213 "The load stays as strict as above and is the last gate of every game the reader makes"
+  // decision: D-546 "The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run"
+  const { state, report } = carried(DOCUMENT);
+  assert.deepEqual(
+    state.team.characters.map(({ id, name, archetypeId }) => [
+      id,
+      name,
+      archetypeId,
+    ]),
+    [
+      [1, "Ala", "elementalMage"],
+      [2, "Ola", "elementalMage"],
+      [3, "Ewa", "elementalMage"],
+    ],
+  );
+  assert.deepEqual(
+    state.programs.map(({ id, name, contentRevision }) => [
+      id,
+      name,
+      contentRevision,
+    ]),
+    [
+      [1, "Program", 0],
+      [3, "Las nocą", 0],
+      [4, "Trzy czasowniki", 0],
+      [5, "Program 2 (z wyprawy)", 0],
+    ],
+  );
+  assert.deepEqual(
+    state.programs[1].program,
+    DOCUMENT.game.programs[1].program,
+  );
+  assert.equal(state.nextProgramId, 6);
+  assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+  // The loop's waiting 12 and 30 and the 2 of its run going on; the manual run pays nothing.
+  assert.equal(byName(state, "Ola").skills.exploration.practice, 14);
+  assert.equal(byName(state, "Ola").skills.smallItemGathering.practice, 30);
+  assert.equal(byName(state, "Ala").skills.exploration.practice, 50);
+  // The chest's 2 sticks, 10 of the manual backpack and 3 of the loop's.
+  assert.equal(state.team.chest.pieces.stick, 15);
+  // The chest's club, the one of the slot Ola changed and the one of the manual backpack, each once.
+  assert.equal(state.team.chest.pieces.club, 3);
+  assert.deepEqual(
+    state.team.chestPieces
+      .filter(({ kind }) => kind === "club")
+      .map(({ numbers }) => numbers.damage),
+    [11, 14, 13],
+  );
+  assert.deepEqual(report, {
+    rescued: true,
+    outingEnded: true,
+    emptiedTrees: [],
+    lost: [],
+    programsWithGone: ["Las nocą", "Trzy czasowniki", "Program 2 (z wyprawy)"],
+    keptProgram: "Program 2 (z wyprawy)",
+  });
+});
+
+test("only a document from version 24 up to the current one, with a plain object as its game, is carried", () => {
+  // invariant: save-version
+  const answer = (document) => carriedSave(document, NOW).kind;
+  const { game } = HEADQUARTERS;
+  assert.equal(FIRST_CARRIED_VERSION, 24);
+  assert.equal(answer({ version: 23, game }), "tooOld");
+  assert.equal(answer({ version: 24, game }), "carried");
+  assert.equal(answer({ version: SAVED_GAME_VERSION, game }), "carried");
+  assert.equal(
+    answer({ version: SAVED_GAME_VERSION + 1, game }),
+    "notReadable",
+  );
+  for (const document of [
+    null,
+    "x",
+    [],
+    { game },
+    { version: "25", game },
+    { version: 24.5, game },
+    { version: 25 },
+    { version: 25, game: null },
+    { version: 25, game: [] },
+  ])
+    assert.equal(answer(document), "notReadable", JSON.stringify(document));
+});
+
+test("a game of an older version is carried and one of the current version rescued, an outing told only where one went on", () => {
+  assert.equal(fromHome().report.rescued, false);
+  assert.equal(fromHome().report.outingEnded, false);
+  assert.equal(fromLoop(() => {}).report.outingEnded, true);
+  const settled = fromRun((game) => {
+    game.loops = {};
+    game.run.death = { minute: 212, cause: "cold" };
+    game.run.deathSettlement = { kind: "noPractice" };
+  });
+  assert.equal(settled.report.outingEnded, false);
+});
+
+test("a carried game is made, and saved, at the moment of its carrying, and its document stays as it was", () => {
+  // decision: D-04 "A carried game (D-206) takes the moment of its carrying"
+  const before = structuredClone(DOCUMENT);
+  const { state } = carried(DOCUMENT);
+  assert.equal(state.madeAtMs, NOW);
+  assert.equal(state.saveTimeMs, NOW);
+  assert.deepEqual(DOCUMENT, before);
+});
+
+test("gear of a slot the data no longer has reaches the chest once, though the character and its loop both hold it", () => {
+  const { state } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    const worn = game.loops[1].run.character;
+    for (const one of [ala, worn]) {
+      one.gear.belt = "club";
+      one.gearPieces.belt = club(17);
+      one.gear.tail = "bandage";
+    }
+  });
+  assert.equal(state.team.chest.pieces.club, 1);
+  assert.deepEqual(state.team.chestPieces, [club(17)]);
+  assert.equal(state.team.chest.pieces.bandage, 1);
+});
+
+test("gear of a gone slot the player changed during the loop reaches the chest beside the gear of the loop", () => {
+  const { state } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.gear.belt = "bandage";
+    ala.changedSlots.push("belt");
+    game.loops[1].run.character.gear.belt = "stone";
+  });
+  assert.equal(state.team.chest.pieces.bandage, 1);
+  assert.equal(state.team.chest.pieces.stone, 1);
+});
+
+test("an unknown item the character and its outing both hold is named once", () => {
+  for (const wear of [fromLoop, fromRun]) {
+    const { report } = wear((game) => {
+      const held = game.run ?? game.loops[1].run;
+      for (const one of [game.team.characters[0], held.character])
+        one.gear.legs = "oldBoots";
+    });
+    assert.deepEqual(lossesOf(report, "item"), [
+      { kind: "item", name: "oldBoots", count: 1 },
+    ]);
+  }
+});
+
+test("a run that ended with its end settled names no gear a second time and gives nothing back", () => {
+  const { state, report } = fromRun((game) => {
+    game.loops = {};
+    game.run.completion = { minute: 212 };
+    game.run.completionSettlement = { kind: "resurrectionReady" };
+    for (const one of [game.team.characters[0], game.run.character])
+      one.gear.legs = "oldBoots";
+  });
+  assert.deepEqual(lossesOf(report, "item"), [
+    { kind: "item", name: "oldBoots", count: 1 },
+  ]);
+  assert.equal(state.team.chest.pieces.stick, 2);
+  assert.equal(byName(state, "Ala").gear.secondHand, "hideShield");
+});
+
+test("a lost character's gear reaches the chest once, from its loop, with the loop's backpack and no practice", () => {
+  // decision: D-546 "An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice"
+  const { state, report } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.archetypeId = "druid";
+    ala.gear = { ...ala.gear, mainHand: "stick", head: null, pocket1: null };
+    ala.gearPieces.mainHand = null;
+    ala.changedSlots = [];
+  });
+  assert.deepEqual(state.team.characters, []);
+  // One stick of the hand and three of the backpack.
+  assert.equal(state.team.chest.pieces.stick, 4);
+  assert.deepEqual(report.lost, [{ kind: "character", name: "Ala", count: 1 }]);
+});
+
+test("a character whose number is too great to hand out the next keeps no gear its untied loop gave to the chest", () => {
+  const { state } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.id = MAX;
+    ala.changedSlots = [];
+    game.loops = { [MAX]: game.loops[1] };
+    game.loops[MAX].run.character.id = MAX;
+    game.nextCharacterId = MAX;
+  });
+  const [ala] = state.team.characters;
+  assert.equal(ala.id, 1);
+  assert.equal(state.nextCharacterId, 2);
+  assert.equal(ala.gear.mainHand, null);
+  assert.equal(ala.skills.exploration.practice, 0);
+  assert.equal(state.team.chest.pieces.stick, 4);
+});
+
+test("of two characters of one number the loop is of the one still carried, and the lost one's gear reaches the chest", () => {
+  const { state } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    const druid = { ...structuredClone(ala), archetypeId: "druid" };
+    druid.gear = { ...druid.gear, mainHand: "stone", pocket1: null };
+    druid.gearPieces.mainHand = null;
+    druid.changedSlots = [];
+    ala.changedSlots = [];
+    game.team.characters = [druid, ala];
+  });
+  assert.equal(state.team.chest.pieces.stone, 1);
+  assert.equal(byName(state, "Ala").gear.mainHand, "stick");
+});
+
+test("a loop is of the character its key names, or its run where the key names none, so no gear is doubled", () => {
+  const beltsAfter = (change) =>
+    fromLoop((game) => {
+      const [ala] = game.team.characters;
+      for (const one of [ala, game.loops[1].run.character])
+        one.gear.belt = "stone";
+      change(game);
+    }).state.team.chest.pieces.stone;
+  assert.equal(
+    beltsAfter((game) => {
+      game.loops[1].run.character.id = "x";
+    }),
+    1,
+  );
+  assert.equal(
+    beltsAfter((game) => {
+      game.loops = { x: game.loops[1] };
+    }),
+    1,
+  );
+});
+
+test("a slot an outing gives a piece alone for keeps that piece once, in the chest", () => {
+  const { state } = fromLoop((game) => {
+    game.team.characters[0].changedSlots = [];
+    const worn = game.loops[1].run.character;
+    delete worn.gear.mainHand;
+    worn.gearPieces.mainHand = club(17);
+  });
+  assert.equal(state.team.characters[0].gear.mainHand, null);
+  assert.deepEqual(state.team.chestPieces, [club(17)]);
+});
+
+test("gear the player changed stays on the character alone where the outing's gear cannot be read", () => {
+  const { state } = fromLoop((game) => {
+    delete game.loops[1].run.character.gear;
+    delete game.loops[1].run.character.gearPieces;
+  });
+  assert.equal(state.team.characters[0].gear.mainHand, "club");
+  assert.deepEqual(state.team.chestPieces, []);
+});
+
+test("a character both on the manual run and in a loop takes its loop's gear, and the run's goes to the chest", () => {
+  const { state } = fromRun((game) => {
+    game.loops = { 1: game.loops[2] };
+    game.loops[1].run.character.id = 1;
+  });
+  const ala = byName(state, "Ala");
+  assert.equal(ala.gear.mainHand, "club");
+  assert.equal(ala.gearPieces.mainHand.numbers.damage, 14);
+  // The stick of the run's hand beside the chest's 2 and the 10 and 3 of the backpacks.
+  assert.equal(state.team.chest.pieces.stick, 16);
+  // The chest's one, and two of the run's pockets and one of its backpack.
+  assert.equal(state.team.chest.pieces.bandage, 4);
+  assert.equal(ala.skills.exploration.practice, 64);
+});
+
+test("an outing whose gear and wear cannot be read leaves the character's own, and an unread backpack is named", () => {
+  const { state, report } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.changedSlots = [];
+    game.loops[1].run.character = { id: 1 };
+  });
+  const [ala] = state.team.characters;
+  assert.equal(ala.gear.mainHand, "club");
+  assert.equal(ala.gearPieces.mainHand.wear, 5);
+  assert.equal(ala.gear.pocket1, "bandage");
+  assert.equal(ala.wear.stick, 5);
+  assert.equal(ala.skills.exploration.practice, 14);
+  assert.deepEqual(report.lost, [{ kind: "part", name: "Pętle", count: 1 }]);
+});
+
+test("a run going on whose backpack cannot be read is named, and its gear still comes back", () => {
+  const { state, report } = fromRun((game) => {
+    game.run.character.backpackPieces = "x";
+  });
+  assert.equal(byName(state, "Ala").gear.pocket1, "bandage");
+  assert.deepEqual(report.lost, [{ kind: "part", name: "Wyprawa", count: 1 }]);
+});
+
+test("a run whose end cannot be read names what it held with the counts, none of it in the chest", () => {
+  const { state, report } = fromRun((game) => {
+    game.loops = {};
+    delete game.run.death;
+  });
+  assert.equal(state.team.chest.pieces.stick, 2);
+  // Ten of the backpack and one of the hand.
+  assert.deepEqual(
+    lossesOf(report, "item").find(({ name }) => name === ITEMS.stick.name),
+    { kind: "item", name: ITEMS.stick.name, count: 11 },
+  );
+  assert.equal(report.outingEnded, true);
+});
+
+test("a first completion not settled gives a use back, and one of a map solved before gives none", () => {
+  // decision: D-546 "A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying"
+  const spentAfter = (solvedMapRun) =>
+    fromRun((game) => {
+      game.run.completion = { minute: 212 };
+      game.run.solvedMapRun = solvedMapRun;
+    }).state.team.resurrectionUsesSpent;
+  assert.equal(spentAfter(false), 1);
+  assert.equal(spentAfter(true), 2);
+  assert.equal(spentAfter("x"), 2);
+});
+
+test("a death not settled spends the last use and gives the gear back, and with none left takes it, naming nothing", () => {
+  const died = (usesSpent) =>
+    fromRun((game) => {
+      game.loops = {};
+      game.team.resurrectionUsesSpent = usesSpent;
+      game.run.death = { minute: 212, cause: "cold" };
+      game.run.character.gear.belt = "stone";
+      game.run.character.gear.legs = "oldBoots";
+      game.run.character.backpack.oldNut = 4;
+      game.run.character.backpackPieces.push({ kind: "oldAxe" });
+    });
+  const saved = died(2);
+  assert.equal(saved.state.team.resurrectionUsesSpent, 3);
+  assert.equal(byName(saved.state, "Ala").gear.mainHand, "stick");
+  assert.equal(saved.state.team.chest.pieces.stone, 4);
+  assert.equal(saved.state.team.chest.pieces.stick, 2);
+  assert.deepEqual(saved.report.lost, [
+    { kind: "item", name: "oldBoots", count: 1 },
+  ]);
+  const taken = died(3);
+  const ala = byName(taken.state, "Ala");
+  assert.equal(ala.gear.mainHand, null);
+  assert.equal(ala.generation, 3);
+  assert.equal(ala.skills.exploration.practice, 0);
+  assert.equal(taken.state.team.chest.pieces.stone, 3);
+  assert.deepEqual(taken.report.lost, []);
+});
+
+test("what finds no room in the chest is named with its count, a piece taken off standing before a backpack", () => {
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters"
+  const { state, report } = fromLoop((game) => {
+    game.team.chest.pieces = { berry: 58 };
+    game.loops[1].run.character.gear.belt = "bandage";
+    game.team.characters[0].changedSlots = [];
+  });
+  assert.deepEqual(state.team.chest.pieces, {
+    berry: 58,
+    bandage: 1,
+    stick: 1,
+  });
+  assert.deepEqual(report.lost, [
+    { kind: "item", name: ITEMS.stick.name, count: 2 },
+  ]);
+});
+
+test("a piece in a slot it does not fit reaches the chest once, in its counts and in its pieces", () => {
+  const { state } = fromHome((game, ala) => {
+    ala.gear.head = "club";
+    ala.gearPieces.head = club(17);
+  });
+  assert.equal(state.team.chest.pieces.club, 1);
+  assert.deepEqual(state.team.chestPieces, [club(17)]);
+});
+
+test("a chest beside characters nobody can read is kept, and the team is named", () => {
+  const { state, report } = fromHome((game) => {
+    game.team.characters = 5;
+    game.team.chest.pieces = { stone: 3 };
+  });
+  assert.deepEqual(state.team.characters, []);
+  assert.deepEqual(state.team.chest.pieces, { stone: 3 });
+  assert.deepEqual(report.lost, [{ kind: "part", name: "Drużyna", count: 1 }]);
+});
+
+test("the archetype of a character and the tree of a skill it practised enter the Understanding, not yet seen", () => {
+  // decision: D-548 "It adds as well the archetype of every carried character and the tree of every skill in which such a character has practice or ranks."
+  const { state } = fromHome((game, ala) => {
+    ala.archetypeId = "craftsman";
+    ala.skills = {
+      kicking: { practice: 12, ranks: {} },
+      dodging: { practice: 0, ranks: { oldStep: 1 } },
+    };
+  });
+  assert.ok(state.understanding.archetypes.includes("craftsman"));
+  assert.ok(state.understanding.trees.includes("kicking"));
+  assert.ok(state.understanding.trees.includes("dodging"));
+  assert.equal(state.understanding.trees.includes("tending"), false);
+  assert.equal(state.knowledgeSeen.trees, 0);
+});
+
+test("a tree whose branch is gone comes back empty and is named, its practice counted with what the loop pays", () => {
+  const { state, report } = fromLoop((game) => {
+    const { skills } = game.team.characters[0];
+    skills.flameSpell = { practice: 6, ranks: { oldSpark: 1 } };
+    // The first tier needs 15; the loop pays 14.
+    skills.exploration = { practice: 1, ranks: { practicedStep: 1 } };
+  });
+  const [ala] = state.team.characters;
+  assert.deepEqual(ala.skills.flameSpell, { practice: 6, ranks: {} });
+  assert.deepEqual(ala.skills.exploration, {
+    practice: 15,
+    ranks: { practicedStep: 1 },
+  });
+  assert.deepEqual(
+    report.emptiedTrees.map(({ skill, characterName }) => [
+      skill,
+      characterName,
+    ]),
+    [["flameSpell", "Ala"]],
+  );
+});
+
+test("a gone discovery is lost and named and lowers what was seen by itself alone, the campfire staying", () => {
+  const { state, report } = fromHome((game) => {
+    game.understanding.items = [
+      "oldNut",
+      "campfire",
+      "campfire",
+      "stick",
+      "oldRope",
+    ];
+    game.knowledgeSeen.items = 3;
+  });
+  assert.deepEqual(state.understanding.items, ["campfire", "stick"]);
+  assert.equal(state.knowledgeSeen.items, 1);
+  assert.deepEqual(report.lost, [
+    { kind: "discovery", name: "oldNut", count: 1 },
+    { kind: "discovery", name: "oldRope", count: 1 },
+  ]);
+});
+
+test("a map a character completed is opened, and a gone map is one loss, whichever fields name it", () => {
+  const { state, report } = fromHome((game, ala) => {
+    ala.completedMaps = ["forest", "oldMarsh"];
+    game.solvedMaps = ["forestEdge", "oldMarsh"];
+  });
+  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest"]);
+  assert.deepEqual(report.lost, [{ kind: "map", name: "oldMarsh", count: 1 }]);
+});
+
+test("a choice stays where it names a carried character and a carried program, and else goes in silence", () => {
+  const { state, report } = fromHome((game) => {
+    game.pickedPrograms = { 1: 1, 7: 1 };
+    game.lastUsedPrograms = { 1: 9, "01": 1 };
+    game.lastEnteredProgram = 1;
+  });
+  assert.deepEqual(state.pickedPrograms, { 1: 1 });
+  assert.deepEqual(state.lastUsedPrograms, {});
+  assert.equal(state.lastEnteredProgram, 1);
+  assert.deepEqual(report.lost, []);
+});
+
+test("the hints of the data and the pace are kept, a gone hint and an unknown pace going in silence", () => {
+  const kept = fromHome((game) => {
+    game.hints = {
+      shown: ["pickAnimation", "oldHint", "pickAnimation", 5],
+      restored: true,
+    };
+    game.pace = 8;
+  });
+  assert.deepEqual(kept.state.hints, {
+    shown: ["pickAnimation"],
+    restored: true,
+  });
+  assert.equal(kept.state.pace, 8);
+  assert.deepEqual(kept.report.lost, []);
+  const none = fromHome((game) => {
+    game.hints = { shown: 5, restored: "x" };
+    game.pace = 3;
+  });
+  assert.deepEqual(none.state.hints, { shown: [], restored: false });
+  assert.equal(none.state.pace, 1);
+});
+
+test("the losses stand in the notice's order, equal ones added up with their counts", () => {
+  const { report } = carried(
+    older(HEADQUARTERS, (game) => {
+      const [ala] = game.team.characters;
+      const druid = { ...structuredClone(ala), id: 5, archetypeId: "druid" };
+      druid.gear.mainHand = "oldClub";
+      ala.skills.oldSong = { practice: 1, ranks: {} };
+      game.team.characters = [ala, druid, { ...druid, id: 6 }];
+      game.team.chest.pieces = { oldClub: 5, oldNut: 0 };
+      game.solvedMaps = ["oldMarsh"];
+      game.understanding.creatures = ["oldFox"];
+      game.programs.push({ id: 2, name: "Zepsuty", program: 5 });
+      game.team.resurrectionUsesSpent = "x";
+      game.loops = 5;
+    }),
+  );
+  assert.deepEqual(report.lost, [
+    { kind: "character", name: "Ala", count: 2 },
+    { kind: "skill", name: "oldSong", of: "Ala", count: 1 },
+    { kind: "item", name: "oldClub", count: 7 },
+    { kind: "map", name: "oldMarsh", count: 1 },
+    { kind: "discovery", name: "oldFox", count: 1 },
+    { kind: "program", name: "Zepsuty", count: 1 },
+    { kind: "part", name: "Wskrzeszenia", count: 1 },
+    { kind: "part", name: "Pętle", count: 1 },
+  ]);
+});
+
+test("each whole part nobody can read stands as in a new game and is named", () => {
+  const PARTS = {
+    team: "Drużyna",
+    understanding: "Wiedza",
+    solvedMaps: "Mapy",
+    programs: "Programy",
+    loops: "Pętle",
+    run: "Wyprawa",
+  };
+  for (const [key, name] of Object.entries(PARTS)) {
+    const { report } = fromHome((game) => {
+      game[key] = 5;
+    });
+    assert.ok(
+      lossesOf(report, "part").some((loss) => loss.name === name),
+      key,
+    );
+  }
+});
+
+test("a copy with an unreadable base is kept, and a copy of a program the reader loses is kept under its name", () => {
+  const onRun = (change) =>
+    fromRun((game) => {
+      game.run.copy = {
+        program: emptyProgram(),
+        programId: 3,
+        deletedName: null,
+        base: emptyProgram(),
+      };
+      change(game);
+    }).report;
+  assert.equal(onRun(() => {}).keptProgram, null);
+  assert.equal(
+    onRun((game) => {
+      game.run.copy.base = 5;
+    }).keptProgram,
+    "Las nocą (z wyprawy)",
+  );
+  const lost = onRun((game) => {
+    game.programs[1].program = 5;
+  });
+  assert.equal(lost.keptProgram, "Las nocą (z wyprawy)");
+  assert.deepEqual(lost.lost, [
+    { kind: "program", name: "Las nocą", count: 1 },
+  ]);
+  const unread = onRun((game) => {
+    game.run.copy.program = 5;
+    game.run.completion = { minute: 212 };
+  });
+  assert.equal(unread.keptProgram, null);
+  assert.deepEqual(unread.lost, [
+    { kind: "program", name: "Las nocą (z wyprawy)", count: 1 },
+  ]);
+});
+
+test("numbers at the edge of the safe integers are carried, a sum stopping at the largest", () => {
+  const merged = fromHome(
+    (game) => {
+      game.team.chest.pieces = { oldHide: MAX, bandage: MAX };
+      game.programs[0].program.tripPlan.take = [
+        { item: "oldNut", count: MAX },
+        { item: "oldNut", count: MAX },
+      ];
+      game.programs[0].id = MAX;
+      game.nextProgramId = MAX;
+    },
+    formerly({ items: { oldHide: { became: "bandage" } } }),
+  );
+  assert.equal(merged.state.team.chest.pieces.bandage, MAX);
+  assert.deepEqual(merged.state.programs[0].program.tripPlan.take, [
+    { gone: "oldNut", count: MAX },
+  ]);
+  assert.equal(merged.state.programs[0].id, 1);
+  assert.equal(merged.state.nextProgramId, 2);
+  const paid = fromLoop((game) => {
+    game.team.characters[0].skills.exploration.practice = 1;
+    game.loops[1].practice.exploration = MAX;
+  });
+  assert.equal(paid.state.team.characters[0].skills.exploration.practice, MAX);
+  for (const moment of [MAX, -MAX]) {
+    const { state } = fromHome((game) => {
+      game.team.resurrectionUsesSpent = 1;
+      game.team.resurrectionNextReturnAtMs = moment;
+    });
+    // The late moment starts the clock anew, 240 minutes from now; the early one returned the use.
+    assert.equal(
+      state.team.resurrectionNextReturnAtMs,
+      moment > 0 ? NOW + 14_400_000 : null,
+    );
+  }
+});
+
+/** Whether a place stands in a tile after the first of its map, of the same shape as the first. */
+const inLaterTile = (path) => {
+  const at = path.indexOf("tiles");
+  return at >= 0 && path[at + 1] !== undefined && path[at + 1] !== "0";
+};
+
+/** The places an end not settled is read with: the character and the ends of the run, and the team. */
+const readAtTheEnd = ([, part, field]) =>
+  part === "team" ||
+  (part === "run" && /^(character|death|completion|solved)/.test(field));
+
+/** Carries `document` and fails where that throws, or where the load refuses the game it gives. */
+function carriedWithoutThrowing(name, document) {
+  let answer;
+  assert.doesNotThrow(() => {
+    answer = carriedSave(document, NOW);
+  }, name);
+  if (answer.kind === "carried")
+    assert.equal(loadSavedGame(savedGame(answer.state)).ok, true, name);
+}
+
+/**
+ * Carries a copy of `document` with each hostile value in each of `places`, and with the place taken
+ * out. One copy serves the sweep, each place put back after its turn, as the carrying changes nothing
+ * of a document and a copy for each value would take most of the time.
+ */
+function sweep(document, places) {
+  assert.ok(places.length > 50, "precondition: the sweep reaches the game");
+  const copy = structuredClone(document);
+  for (const path of places) {
+    const label = path.join(".");
+    const key = path.at(-1);
+    const holder = path.slice(0, -1).reduce((value, step) => value[step], copy);
+    const stood = holder[key];
+    for (const hostile of [...HOSTILE_VALUES, MAX, "__proto__"]) {
+      holder[key] = hostile;
+      carriedWithoutThrowing(label, copy);
+    }
+    delete holder[key];
+    carriedWithoutThrowing(`${label} removed`, copy);
+    holder[key] = stood;
+  }
+  assert.deepEqual(copy, document);
+}
+
+// invariant: saved-game-reader
+// Fault: a value nobody thought of makes the reader throw, or give a game its last gate refuses, and
+// the player cannot open the game until a fix.
+test("no value a document can hold, at any place of it, throws out of the carrying, and the load takes each game it gives", () => {
+  for (const document of [DOCUMENT, HEADQUARTERS])
+    sweep(
+      document,
+      placesIn(document).filter((path) => !inLaterTile(path)),
+    );
+  for (const end of ["death", "completion"]) {
+    const document = structuredClone(DOCUMENT);
+    document.game.run[end] = { minute: 212, cause: "cold" };
+    sweep(document, placesIn(document).filter(readAtTheEnd));
+  }
+});
