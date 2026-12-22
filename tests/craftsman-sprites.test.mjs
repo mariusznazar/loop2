@@ -7,6 +7,12 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import {
+  coloursOf,
+  crop,
+  opaqueBox,
+  readPicture,
+} from "../.claude/skills/loop2-scene-art/image.mjs";
+import {
   FRAME,
   SHEETS,
   UsageError,
@@ -18,6 +24,9 @@ const script = fileURLToPath(
   new URL("../scripts/craftsman-sprites.mjs", import.meta.url),
 );
 const sprites = fileURLToPath(new URL("../assets/sprites/", import.meta.url));
+const layers = fileURLToPath(
+  new URL("../assets/sprite-sources/craftsman/", import.meta.url),
+);
 const CLEAR = [0, 0, 0, 0];
 const WHITE = [255, 255, 255, 255];
 const RED = [255, 0, 0, 255];
@@ -100,6 +109,58 @@ test("the table gives the four sheets with 4, 6, 6 and 8 frames, one shift for e
       assert.ok(shift.every(Number.isInteger), sheet.name);
     }
   }
+});
+
+// The box of the figure in each frame of a finished file, its right and bottom edges exclusive.
+function figureBoxes(name, frames) {
+  const file = `craftsman-${name}.png`;
+  const picture = readPicture(join(sprites, file));
+  assert.deepEqual([picture.width, picture.height], [frames * 64, 64], file);
+  return Array.from({ length: frames }, (_, frame) =>
+    opaqueBox(crop(picture, frame * 64, 0, 64, 64, file)),
+  );
+}
+
+test("each colour of the outfit layers is held by a picture of the packs", async () => {
+  // decision: D-271 "The craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs."
+  const packColours = new Set();
+  for (const name of await readdir(sprites))
+    if (name.endsWith(".png") && !name.startsWith("craftsman-"))
+      for (const colour of coloursOf(readPicture(join(sprites, name))).keys())
+        packColours.add(colour);
+  for (const name of ["idle", "run", "bend", "death"]) {
+    const file = `outfit-${name}.png`;
+    const colours = [...coloursOf(readPicture(join(layers, file))).keys()];
+    assert.ok(colours.length > 0, `${file} holds no visible pixel`);
+    assert.deepEqual(
+      colours.filter((colour) => !packColours.has(colour)),
+      [],
+      `${file}: colours no picture of the packs holds`,
+    );
+  }
+});
+
+test("the standing craftsman lies in columns 16-47 and rows 30-63 of each frame", () => {
+  for (const [frame, box] of figureBoxes("idle", 4).entries()) {
+    const where = `frame ${frame + 1}: ${JSON.stringify(box)}`;
+    assert.ok(box.left >= 16 && box.right <= 48, where);
+    assert.ok(box.top >= 30 && box.bottom <= 64, where);
+  }
+});
+
+test("the craftsman's lowest pixel lies on the last row of every frame, the mage's line of feet", () => {
+  // decision: D-271 "A script joins the body and the outfit into the craftsman's sprite files before the game takes them (D-539), so that the game draws them as it draws the mage's, and each frame stands in the frame of the scene as the mage's does."
+  for (const [name, frames] of [
+    ["idle", 4],
+    ["run", 6],
+    ["bend", 6],
+    ["death", 8],
+  ])
+    assert.deepEqual(
+      figureBoxes(name, frames).map((box) => box.bottom),
+      Array(frames).fill(64),
+      name,
+    );
 });
 
 test("an opaque outfit pixel replaces the body's pixel in its frame", () => {

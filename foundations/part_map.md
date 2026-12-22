@@ -12,6 +12,7 @@ The part draws the game's screens in the browser, sends the browser's requests t
   assets/icons/**
   assets/fonts/**
   assets/sprites/**
+  assets/sprite-sources/**
   tests/view/**
   tests/account-api.test.mjs
   tests/invariants/test_browser_view_framework.py

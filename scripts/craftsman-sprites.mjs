@@ -21,13 +21,37 @@ const USAGE =
 export const FRAME = 64;
 
 // Per sheet: its frames and, for each frame, the shift in whole pixels across and down that puts
-// the figure where the mage's stands. These are first guesses; the drawing sets them. The dying
-// body reaches row 54, so its shift is smaller, to keep it inside the frame.
+// the figure where the mage's stands: the lowest pixel on the last row, as in every frame of the
+// mage. The pack draws the frames of one sheet to different last rows, so a frame has its own shift.
 export const SHEETS = [
   { name: "idle", frames: 4, shifts: repeat([0, 16], 4) },
-  { name: "run", frames: 6, shifts: repeat([0, 16], 6) },
+  {
+    name: "run",
+    frames: 6,
+    shifts: [
+      [0, 17],
+      [0, 16],
+      [0, 16],
+      [0, 18],
+      [0, 17],
+      [0, 17],
+    ],
+  },
   { name: "bend", frames: 6, shifts: repeat([0, 16], 6) },
-  { name: "death", frames: 8, shifts: repeat([0, 9], 8) },
+  {
+    name: "death",
+    frames: 8,
+    shifts: [
+      [0, 16],
+      [0, 16],
+      [0, 16],
+      [0, 14],
+      [0, 15],
+      [0, 15],
+      [0, 9],
+      [0, 10],
+    ],
+  },
 ];
 
 export class UsageError extends Error {}
