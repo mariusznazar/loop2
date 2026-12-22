@@ -18,6 +18,7 @@ import {
 } from "react";
 import { nowAndNext } from "../sim/run-readouts.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
+import { runnerWords } from "./archetype-words.js";
 import {
   NEXT_LABEL,
   NOW_LABEL,
@@ -155,7 +156,7 @@ export function NowRows({
   if (run === null || lines === null) return null;
   const program = run.copy.program;
   const inPause = waitsInPause(state, lines);
-  const rows = nowRows(lines, program, inPause);
+  const rows = nowRows(lines, program, inPause, runnerWords(state));
   // In the pause of the first game minute the row names no rule and holds no bar (D-334).
   const progress = inPause ? null : nowProgress(lines.now, state.realMsCarry);
   return (

@@ -21,10 +21,11 @@ import type {
   TripEntry,
   Understanding,
 } from "../sim/types.js";
+import { runnerWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
 import { breakWords, refillWords } from "./combat-line.js";
 import { discoveryBandText } from "./discovery-band-text.js";
-import { deathText, startWords, WAIT_TEXT } from "./now-lines.js";
+import { archetypeDeathText, startWords, WAIT_TEXT } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
 
@@ -404,7 +405,7 @@ export function eventEntry(
       return {
         kind: "world",
         minute: event.minute,
-        text: deathText(event.cause),
+        text: archetypeDeathText(event.cause, runnerWords(after)),
         role: "text",
       };
     case "mapRunCompleted":
