@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
-import { makeState, startOf } from "../../balance/engine.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   completedByAll,
@@ -10,9 +9,10 @@ import {
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
 
-// A character without nature energy, the craftsman, in each kind of map run: the manual run of
-// `send`, the earning loop of `startLoop`, the judging of `judgeOnSeeds` and the balance
-// instrument's `startOf`. The expected values are written out by hand from the decisions: the rule
+// A character without nature energy, the craftsman, in the map runs of the game: the manual run of
+// `send` and the earning loop of `startLoop`. The balance instrument's start of the same case is in
+// `tests/balance/craftsman-start.test.mjs`, since this part does not import the balance tools. The
+// expected values are written out by hand from the decisions: the rule
 // of „Energia natury poniżej” never starts on the craftsman, whatever number it asks for (D-175), a
 // rule with a spell of the mage is passed over (D-120, D-126), and a rule of the survival actions
 // the craftsman has starts (D-119, D-120). The mage has nature energy and starts at the cap of 100
@@ -128,17 +128,6 @@ test("an earning loop of a craftsman never starts a rule of „Energia natury po
     .state.loops[CHARACTER_ID];
   assert.equal(loop.run.hasNatureEnergy, false);
   assert.equal(firstActivity(loop.run).kind, "wait");
-});
-
-test("the balance instrument's start of a craftsman passes over the rule of „Energia natury poniżej 101”", () => {
-  const state = storing(
-    makeState({ archetype: "craftsman" }),
-    programFromRules(rule(natureEnergyBelow(101), WANDER)),
-  );
-  const [character] = state.team.characters;
-  const started = startOf(state, MAP, 1, character.skills);
-  assert.equal(started.run.hasNatureEnergy, false);
-  assert.equal(firstActivity(started.run).kind, "wait");
 });
 
 test("createCharacter takes the archetype it is given and refuses one the Understanding does not know", () => {
