@@ -42,7 +42,6 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/now-next.ts`          | copy        | —        |
 | `src/browser/sim/pieces.ts`            | copy        | —        |
 | `src/browser/sim/pick-reading.ts`      | copy        | —        |
-| `src/browser/sim/previous-programs.ts` | copy        | —        |
 | `src/browser/sim/program-check.ts`     | copy        | —        |
 | `src/browser/sim/program.ts`           | copy        | —        |
 | `src/browser/sim/programs.ts`          | copy        | —        |

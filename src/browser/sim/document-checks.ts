@@ -1,6 +1,6 @@
 /**
- * The functions that check a document read from outside the program: a saved game, the programs of a
- * previous save, an answer of the server (D-213, D-401). Each returns a value or a mark of failure,
+ * The functions that check a document read from outside the program: a saved game and an answer of
+ * the server (D-213). Each returns a value or a mark of failure,
  * a type guard or `undefined`, and never throws; the caller answers a failure in its own way. The own
  * keys are read with `Reflect.ownKeys`, so an inherited key never counts and an own `__proto__` does.
  */
