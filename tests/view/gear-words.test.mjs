@@ -12,6 +12,7 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { combatText } from "../../dist/browser/view/combat-line.js";
+import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import { eventEntry } from "../../dist/browser/view/chronicle-entries.js";
 import { nowRows } from "../../dist/browser/view/now-lines.js";
 import { sceneEffect } from "../../dist/browser/view/scene-picture.js";
@@ -26,6 +27,10 @@ const EQUIP_STICK = { kind: "equip", item: "stick" };
 const EQUIP_BANDAGE = { kind: "equip", item: "bandage" };
 const STICK = { kind: "gather", resource: "stick" };
 const SENT = { mapId: "forest", characterId: 1 };
+
+/** The paragraph of an encounter of the mage, whose rows begin with „Mag”. */
+const mageText = (combat) =>
+  combatText(combat, archetypeWords("elementalMage"));
 
 const PROGRAM = {
   groups: [
@@ -84,7 +89,7 @@ test("the chronicle writes „Zakłada {rzecz}” when „Załóż” starts", (
 // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
 test("a turn of „Załóż” gives „Mag zakłada {rzecz}” with no health of the creature", () => {
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,
@@ -113,7 +118,7 @@ test("a turn of „Załóż” gives „Mag zakłada {rzecz}” with no health o
 // decision: D-457 "An empty slot of the gear stays empty until a rule puts something on it or the character uses an action that takes a piece from that slot. That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
 test("a strike that refilled the empty main hand reads its refill as an element before the strike", () => {
   assert.equal(
-    combatText({
+    mageText({
       ...creature,
       result: {
         characterHealth: 93,

@@ -6,8 +6,8 @@
  * their group, drawn as small rounded pills, and under it the list of the entries of the filter, newest
  * first, each row the game minute alone in a column and the entry's text in the role of its kind.
  * The paragraph of the last encounter stands among the entries at the place the chronicle memory
- * keeps for it, composed here from the `lastCombat` of the game state drawn, again only when that
- * changed (D-147). The list draws a window of the newest entries and grows it by a scroll near its
+ * keeps for it, composed here from the `lastCombat` of the game state drawn, in the words of the
+ * character's archetype (D-147). The list draws a window of the newest entries and grows it by a scroll near its
  * end, so the rows drawn do not grow with the chronicle, and a row is drawn again only when its own
  * entry changed (D-382).
  *
@@ -27,6 +27,7 @@
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import type { GameState, LastCombat } from "../sim/types.js";
+import { type ArchetypeWords, runnerWords } from "./archetype-words.js";
 import type {
   Chronicle,
   ChronicleFilter,
@@ -126,7 +127,10 @@ const Row = memo(function Row({ minute, text, role }: RowProps) {
 type ListProps = {
   chronicle: Chronicle;
   snapshot: ChronicleSnapshot;
+  /** The last encounter of the map run, or null when it has none. */
   combat: LastCombat | null;
+  /** The words of the character's archetype the paragraph's rows begin with; null with no encounter. */
+  words: ArchetypeWords | null;
 };
 
 /**
@@ -135,15 +139,16 @@ type ListProps = {
  * by „Restart”, start the window anew (D-382). The window is read from the memory only when the
  * memory, the filter or the window changed.
  */
-function ChronicleList({ chronicle, snapshot, combat }: ListProps) {
+function ChronicleList({ chronicle, snapshot, combat, words }: ListProps) {
   const [size, setSize] = useState(WINDOW_SIZE);
   const visible = useMemo(
     () => chronicle.window(snapshot.filter, size),
     [chronicle, snapshot, size],
   );
   const paragraph = useMemo(
-    () => (combat === null ? null : combatText(combat)),
-    [combat],
+    () =>
+      combat === null || words === null ? null : combatText(combat, words),
+    [combat, words],
   );
   const rows = visible.rows.flatMap((row) => {
     if (row.kind === "entry")
@@ -193,6 +198,7 @@ const ChronicleView = memo(function ChronicleView({
   chronicle,
   snapshot,
   combat,
+  words,
   hidden,
   card,
 }: ListProps & { hidden: boolean; card: boolean }) {
@@ -214,6 +220,7 @@ const ChronicleView = memo(function ChronicleView({
         chronicle={chronicle}
         snapshot={snapshot}
         combat={combat}
+        words={words}
       />
     </div>
   );
@@ -238,6 +245,8 @@ export function TabsArea({
     chronicle.snapshot,
   );
   const phone = phoneTab !== undefined;
+  const combat = state.run?.lastCombat ?? null;
+  const words = combat === null ? null : runnerWords(state);
   const chronicleShown = phone
     ? phoneTab === "chronicle"
     : snapshot.tab === "chronicle";
@@ -263,7 +272,8 @@ export function TabsArea({
         <ChronicleView
           chronicle={chronicle}
           snapshot={snapshot}
-          combat={state.run?.lastCombat ?? null}
+          combat={combat}
+          words={words}
           hidden={!chronicleShown}
           card={phone}
         />

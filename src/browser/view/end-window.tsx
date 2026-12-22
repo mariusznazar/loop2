@@ -20,6 +20,7 @@ import { MAPS, type MapId } from "../sim/data/maps.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
+import { runnerWords } from "./archetype-words.js";
 import { combatText } from "./combat-line.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
@@ -90,7 +91,10 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
     backpackCap(run.character),
     map,
   );
-  const paragraph = run.lastCombat === null ? null : combatText(run.lastCombat);
+  const paragraph =
+    run.lastCombat === null
+      ? null
+      : combatText(run.lastCombat, runnerWords(state));
   return (
     <section
       ref={root}
