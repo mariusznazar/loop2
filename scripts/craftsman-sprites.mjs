@@ -1,11 +1,11 @@
 // Joins the craftsman's body strips and its outfit layers into the four finished sprite files of
 // assets/sprites/ (D-539), so that the game takes them as it takes the mage's.
 //
-//   node scripts/craftsman-sprites.mjs <directory with body-idle.png, body-run.png, body-bend.png and body-death.png>
+//   node scripts/craftsman-sprites.mjs [directory with body-idle.png, body-run.png, body-bend.png and body-death.png]
 //
-// The body strips are cut from the pack with the skill loop2-scene-art and are never committed;
-// the outfit layers are read from assets/sprite-sources/craftsman/. Nothing is written unless all
-// four sheets join. Built-in modules and the skill's picture code only.
+// The body strips, cut from the pack with the skill loop2-scene-art, lie beside the outfit layers in
+// assets/sprite-sources/craftsman/ (D-539); a directory named as the argument gives other strips.
+// Nothing is written unless all four sheets join. Built-in modules and the skill's picture code only.
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,8 +17,11 @@ import {
 
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const USAGE =
-  "usage: node scripts/craftsman-sprites.mjs <directory with body-idle.png, body-run.png, body-bend.png and body-death.png>";
+  "usage: node scripts/craftsman-sprites.mjs [directory with body-idle.png, body-run.png, body-bend.png and body-death.png]";
 export const FRAME = 64;
+
+const sources = (repository) =>
+  join(repository, "assets", "sprite-sources", "craftsman");
 
 // Per sheet: its frames and, for each frame, the shift in whole pixels across and down that puts
 // the figure where the mage's stands: the lowest pixel on the last row, as in every frame of the
@@ -113,11 +116,11 @@ export function joinSheet(sheet, body, outfit) {
 }
 
 export function readArguments(argv) {
-  if (argv.length !== 1)
+  if (argv.length > 1)
     throw new UsageError(
-      `expected one argument, the directory of the body strips, got ${argv.length}`,
+      `expected at most one argument, the directory of the body strips, got ${argv.length}`,
     );
-  return argv[0];
+  return argv[0] ?? sources(REPOSITORY);
 }
 
 const bodyName = (sheet) => `body-${sheet.name}.png`;
@@ -141,15 +144,7 @@ export function makeSprites(directory, repository = REPOSITORY) {
     picture: joinSheet(
       sheet,
       readPicture(join(directory, bodyName(sheet))),
-      readPicture(
-        join(
-          repository,
-          "assets",
-          "sprite-sources",
-          "craftsman",
-          `outfit-${sheet.name}.png`,
-        ),
-      ),
+      readPicture(join(sources(repository), `outfit-${sheet.name}.png`)),
     ),
   }));
   for (const { name, picture } of joined)

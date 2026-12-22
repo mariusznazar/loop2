@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -64,8 +74,8 @@ function pixelAt(picture, x, y) {
   return [...picture.data.subarray(at, at + 4)];
 }
 
-function run(args) {
-  const result = spawnSync(process.execPath, [script, ...args], {
+function run(args, command = script) {
+  const result = spawnSync(process.execPath, [command, ...args], {
     encoding: "utf8",
     timeout: 60000,
   });
@@ -271,16 +281,71 @@ test("a shift that pushes a visible pixel out of its frame is refused, naming th
   );
 });
 
-test("the argument is one directory: none or more than one is a usage error", () => {
-  assert.throws(() => readArguments([]), UsageError);
+test("the argument is at most one directory: more than one is a usage error", () => {
   assert.throws(() => readArguments(["one", "two"]), UsageError);
   assert.equal(readArguments(["one"]), "one");
 });
 
-test("the command with no argument refuses with a usage line and writes no sprite", async () => {
-  const before = await listing();
-  assertUsage(run([]));
-  assert.deepEqual(await listing(), before);
+// A repository of its own with the script, the picture code it uses, the committed inputs and no
+// finished sprite, so that a run that joins writes nothing into this repository.
+async function scratchRepository(t) {
+  // The real path: the script runs only when the path it was called by is its own module's.
+  const root = await realpath(
+    await mkdtemp(join(tmpdir(), "loop2-craftsman-")),
+  );
+  t.after(() => rm(root, { recursive: true, force: true }));
+  for (const path of [
+    "scripts/craftsman-sprites.mjs",
+    ".claude/skills/loop2-scene-art",
+    "assets/sprite-sources/craftsman",
+  ])
+    await cp(
+      fileURLToPath(new URL(`../${path}`, import.meta.url)),
+      join(root, path),
+      { recursive: true },
+    );
+  await mkdir(join(root, "assets", "sprites"));
+  return root;
+}
+
+// Each finished file the run wrote holds, pixel by pixel, what the committed one holds.
+function assertCommittedSheets(root) {
+  for (const name of ["idle", "run", "bend", "death"]) {
+    const file = `craftsman-${name}.png`;
+    const written = readPicture(join(root, "assets", "sprites", file));
+    const committed = readPicture(join(sprites, file));
+    assert.deepEqual(
+      [written.width, written.height],
+      [committed.width, committed.height],
+      file,
+    );
+    assert.ok(
+      Buffer.from(written.data).equals(Buffer.from(committed.data)),
+      `${file}: the committed sheet is not what the script joins from the committed inputs`,
+    );
+  }
+}
+
+test("with no argument the script joins the committed strips and layers into the committed sheets", async (t) => {
+  // decision: D-539 "That script is run by hand before the commit, never by the build, and joins the body and the outfit into the finished files of `assets/sprites/`"
+  const root = await scratchRepository(t);
+  const result = run([], join(root, "scripts", "craftsman-sprites.mjs"));
+  assert.equal(result.status, 0, result.stderr);
+  assertCommittedSheets(root);
+});
+
+test("a directory named to the script is where it reads the body strips", async (t) => {
+  const root = await scratchRepository(t);
+  const named = join(root, "strips");
+  await mkdir(named);
+  for (const name of ["idle", "run", "bend", "death"])
+    await rename(
+      join(root, "assets", "sprite-sources", "craftsman", `body-${name}.png`),
+      join(named, `body-${name}.png`),
+    );
+  const result = run([named], join(root, "scripts", "craftsman-sprites.mjs"));
+  assert.equal(result.status, 0, result.stderr);
+  assertCommittedSheets(root);
 });
 
 test("the command with two arguments refuses with a usage line and writes no sprite", async () => {
