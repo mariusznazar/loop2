@@ -147,7 +147,7 @@ const skills = {
     grownBy: [{ action: "flintCampfire" }, { action: "flintItem" }],
     thresholds: [2, 6, 14, 30, 60],
   },
-  // The six spell trees, after the trees above, in the order of the spells' data (D-379).
+  // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
     grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
@@ -178,6 +178,16 @@ const skills = {
     name: "Rzucanie czaru Odnowa",
     grownBy: [{ action: "renew" }],
     thresholds: [5, 15, 35, 80, 140],
+  },
+  emberSpell: {
+    name: "Rzucanie czaru Żar",
+    grownBy: [{ action: "ember" }],
+    thresholds: [5, 15, 30, 55, 90],
+  },
+  frostSpell: {
+    name: "Rzucanie czaru Szron",
+    grownBy: [{ action: "frost" }],
+    thresholds: [5, 15, 30, 55, 90],
   },
 } as const;
 

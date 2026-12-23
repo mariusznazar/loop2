@@ -126,8 +126,8 @@ function healed(
 
 /** The map run as the program and the creature read it in a turn: as the turns before left it. */
 function viewOf(run: MapRun, fight: Fight): RunView {
-  const { character, natureEnergy, wrap } = fight;
-  return { ...run, character, natureEnergy, wrap };
+  const { character, natureEnergy, wrap, lasting } = fight;
+  return { ...run, character, natureEnergy, wrap, lasting };
 }
 
 /**

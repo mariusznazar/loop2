@@ -112,6 +112,10 @@ export type Action =
   | { kind: "gust" }
   /** „Zawierucha”: a spell of combat that takes the creature's next two turns and names nothing (D-140). */
   | { kind: "gale" }
+  /** „Żar”: a spell of combat that sets the creature burning and names nothing (D-582). */
+  | { kind: "ember" }
+  /** „Szron”: a spell of combat that slows the creature and names nothing (D-582). */
+  | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
@@ -202,8 +206,8 @@ export type CombatOutcome =
   "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
 /**
- * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha”, an entry of
- * its own among the turns (D-140).
+ * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha” or to slowing,
+ * an entry of its own among the turns (D-140).
  */
 export type CombatCreatureAction =
   | { kind: "strike"; damage: number; characterHealth: number }
@@ -221,7 +225,15 @@ export type Wrap =
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind =
-  "strike" | "kick" | "dodge" | "pressure" | "spark" | "gust" | "gale";
+  | "strike"
+  | "kick"
+  | "dodge"
+  | "pressure"
+  | "spark"
+  | "gust"
+  | "gale"
+  | "ember"
+  | "frost";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of

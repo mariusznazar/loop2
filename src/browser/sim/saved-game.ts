@@ -353,6 +353,8 @@ const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   spark: true,
   gust: true,
   gale: true,
+  ember: true,
+  frost: true,
 };
 
 function isCombatVerb(

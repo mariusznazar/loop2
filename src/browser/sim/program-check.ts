@@ -421,11 +421,13 @@ export function checkAction(
       return { kind: "kick" };
     case "dodge":
       return { kind: "dodge" };
-    // The spells that name nothing: „Otul” and the three of combat.
+    // The spells that name nothing: „Otul” and those of combat.
     case "wrap":
     case "spark":
     case "gust":
     case "gale":
+    case "ember":
+    case "frost":
       return { kind: value.kind };
     default:
       throw new ProgramCheckError(

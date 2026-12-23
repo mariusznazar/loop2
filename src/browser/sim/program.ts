@@ -10,7 +10,7 @@ import {
 import { itemTargets, takesItem } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
-import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import {
   GEAR_PLACES,
@@ -82,7 +82,13 @@ export type RunView = Pick<
   | "hasNatureEnergy"
   | "wrap"
   | "mapId"
->;
+> & {
+  /**
+   * The effects that stay on the creature, at most one of a kind, in a turn of an encounter; absent
+   * outside a turn, so the signs of the rules never read them (D-309).
+   */
+  lasting?: Partial<Record<LastingEffect["kind"], LastingEffect>>;
+};
 
 /**
  * The nature energy a kind of action costs a character of `skills`, from the actions' data; 0 for one
@@ -724,6 +730,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "spark":
     case "gust":
     case "gale":
+    case "ember":
+    case "frost":
       return "tylko w walce";
   }
 }
@@ -845,8 +853,9 @@ function missingInCombat(
 /**
  * Why a rule's action cannot be carried out in a combat turn at `health`, the health of the side that
  * picks in that turn: null where it can. Only an action of combat can, and one the data mark as also
- * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-458); one that
- * heals is refused at full health first (D-144, D-380); an action of combat that uses an item needs a
+ * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-458); one whose
+ * effect is not cast again while it lasts is refused first, as long as it lasts (D-582, D-309); one that
+ * heals is refused at full health (D-144, D-380); an action of combat that uses an item needs a
  * piece of it in one of its slots or, where one of them is empty, in the backpack (D-457), and a
  * strike with another weapon in the hand names that weapon before it names its own lack; a healing one
  * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); a spell of
@@ -860,6 +869,9 @@ function combatRefusal(
   const def = ACTIONS[action.kind] as ActionDef;
   if (def.alsoInCombat) return actionRefusal(run, action);
   if (!def.combat) return "trwa walka";
+  const { leaves } = def.combat;
+  if (leaves?.recast === "refused" && run.lasting?.[leaves.kind] !== undefined)
+    return "trwa walka";
   if (healsInCombat(action.kind) && health >= BALANCE.body.startHealth)
     return "zdrowie pełne";
   const item = combatItem(action);

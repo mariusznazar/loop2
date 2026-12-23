@@ -391,7 +391,37 @@ export const ACTIONS = {
     combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
     icon: "whirlwind",
     iconTitle: "Whirlwind icon",
-    description: "Czar walki, który na chwilę odbiera stworzeniu ruch.",
+    description:
+      "Czar walki, który na chwilę odbiera stworzeniu ruch, a rzucony znowu, zanim stworzenie się pozbiera, odbiera mu go od nowa.",
+  },
+  // „Żar” burns and „Szron” slows the creature; neither is cast again while its effect lasts (D-582).
+  ember: {
+    label: "Żar",
+    group: "foodAndCombat",
+    status: "Rzuca żar",
+    minutes: null,
+    natureEnergy: 15,
+    revealedBy: { kind: "attacked", creature: "bear" },
+    combat: {
+      leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
+    },
+    icon: "whirlwind",
+    iconTitle: "Whirlwind icon",
+    description:
+      "Czar walki, który podpala stworzenie, tak że przez kilka jego tur traci zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
+  },
+  frost: {
+    label: "Szron",
+    group: "foodAndCombat",
+    status: "Rzuca szron",
+    minutes: null,
+    natureEnergy: 25,
+    revealedBy: { kind: "attacked", creature: "bear" },
+    combat: { leaves: { kind: "slow", turns: 4, recast: "refused" } },
+    icon: "whirlwind",
+    iconTitle: "Whirlwind icon",
+    description:
+      "Czar walki, który spowalnia stworzenie, tak że przez kilka jego tur traci co drugą, a póki szron trzyma, nie da się go rzucić znowu.",
   },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
