@@ -272,7 +272,7 @@ export const ACTIONS = {
     status: "Zasila",
     minutes: 5,
     itemTargets: { property: "fuel" },
-    revealedBy: { kind: "lit" },
+    revealedBy: { kind: "kindled" },
     icon: "logging",
     iconTitle: "Logging icon",
     description:

@@ -25,6 +25,10 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { actionMinutes } from "../../dist/browser/sim/skills.js";
+import {
+  discover,
+  newUnderstanding,
+} from "../../dist/browser/sim/understanding.js";
 import { priceText } from "../../dist/browser/view/item-target-pick.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
@@ -194,6 +198,41 @@ test("a finished „Skrzesaj” lights the fire and takes its pieces and one use
   assert.equal(thing.burningItems.length, 1);
   assert.equal(thing.character.backpack[stick], 1);
   assert.equal(thing.character.backpackPieces[0].wear, 1);
+});
+
+test("a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a finished „Zapal” of the same campfire also the condition on nature energy", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  const flintCamp = endingNext(at({ campfires: unlit() }), CAMP);
+  const flintLit = step(flintCamp);
+  const flintFound = discover(
+    newUnderstanding(),
+    flintCamp,
+    flintLit.run,
+    flintLit.events,
+  );
+  assert.deepEqual(flintFound.revealed.actions, ["feedCampfire"]);
+  assert.deepEqual(flintFound.revealed.conditions, []);
+
+  const spellCamp = endingNext(at({ campfires: unlit() }), {
+    kind: "lightCampfire",
+  });
+  const spellLit = step(spellCamp);
+  const spellFound = discover(
+    newUnderstanding(),
+    spellCamp,
+    spellLit.run,
+    spellLit.events,
+  );
+  assert.deepEqual(spellFound.revealed.actions, ["feedCampfire"]);
+  assert.deepEqual(spellFound.revealed.conditions, ["natureEnergyBelow"]);
+});
+
+test("a finished „Skrzesaj” with no flint in the backpack reveals nothing", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  const camp = endingNext(at({ flints: [], campfires: unlit() }), CAMP);
+  const { run, events } = step(camp);
+  assert.equal(run.campfires[0].minutesLeft, 0, "precondition: no lighting");
+  assert.equal(discover(newUnderstanding(), camp, run, events), null);
 });
 
 test("a lighting that finds no flint at its end takes nothing", () => {

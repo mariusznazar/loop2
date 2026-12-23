@@ -464,6 +464,13 @@ test("a later revealed tile adds its new items only, and a tile of known items r
 
 // The rows of D-121 after the first two, each as the finish that the row names and exactly what it
 // reveals.
+// A piece of the flint in the backpack, unused (D-560): the one a lighting with the flint takes its use from.
+const FLINT_PIECE = {
+  kind: "flint",
+  numbers: { shortening: 0, uses: 20 },
+  wear: 0,
+};
+
 const ROWS = [
   {
     name: "the first gathered stick",
@@ -596,6 +603,42 @@ const ROWS = [
     }),
     actions: ["feedCampfire"],
     conditions: ["natureEnergyBelow"],
+    items: [],
+    trees: ["campfireCrafting"],
+    creatures: [],
+    archetypes: [],
+  },
+  {
+    name: "the first finished Skrzesaj of a campfire",
+    prepare: (run) => ({
+      character: {
+        ...run.character,
+        backpack: { ...run.character.backpack, stick: 2, flint: 1 },
+        backpackPieces: [FLINT_PIECE],
+      },
+      campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+      current: ending(run, { kind: "flintCampfire" }),
+    }),
+    // D-121: the first finished „Skrzesaj” brings „Zasil” and not the condition on nature energy.
+    actions: ["feedCampfire"],
+    conditions: [],
+    items: [],
+    trees: ["campfireCrafting"],
+    creatures: [],
+    archetypes: [],
+  },
+  {
+    name: "the first finished Skrzesaj of a stick",
+    prepare: (run) => ({
+      character: {
+        ...run.character,
+        backpack: { ...run.character.backpack, stick: 1, flint: 1 },
+        backpackPieces: [FLINT_PIECE],
+      },
+      current: ending(run, { kind: "flintItem", item: "stick" }),
+    }),
+    actions: ["feedCampfire"],
+    conditions: [],
     items: [],
     trees: ["campfireCrafting"],
     creatures: [],

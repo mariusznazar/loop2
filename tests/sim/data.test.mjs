@@ -1844,9 +1844,19 @@ const ROWS = [
     items: [],
   },
   {
+    // D-121: the first finished „Zapal” brings the condition on nature energy; a finished lighting of
+    // either kind brings „Zasil” (the row below).
     event: { kind: "lit" },
-    actions: ["feedCampfire"],
+    actions: [],
     conditions: ["natureEnergyBelow"],
+    items: [],
+  },
+  {
+    // D-121: the first finished „Skrzesaj”, of a campfire or of a thing, brings „Zasil” alone; a
+    // finished „Zapal” brings it too, as a fire started in either way.
+    event: { kind: "kindled" },
+    actions: ["feedCampfire"],
+    conditions: [],
     items: [],
   },
   {

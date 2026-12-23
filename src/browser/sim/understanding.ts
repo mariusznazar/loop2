@@ -769,8 +769,17 @@ function happened(
       break;
     case "lightCampfire":
     case "lightItem":
+      // The spell's first finished lighting reveals the condition, and a fire started by it „Zasil” (D-121).
       if ((after.practice.flameSpell ?? 0) > (before.practice.flameSpell ?? 0))
-        found.push({ kind: "lit" });
+        found.push({ kind: "lit" }, { kind: "kindled" });
+      break;
+    case "flintCampfire":
+    case "flintItem":
+      // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
+      if (
+        (after.practice.fireStriking ?? 0) > (before.practice.fireStriking ?? 0)
+      )
+        found.push({ kind: "kindled" });
       break;
     case "craft":
       if (
