@@ -93,19 +93,6 @@ to include a copy of the licence, or its URI, with every copy of the work they d
 
 - **Source:** https://creativecommons.org/licenses/by/3.0/legalcode § 4(a) — "You must include a copy of, or the Uniform Resource Identifier (URI) for, this License with every copy of the Work You Distribute or Publicly Perform."; read 2026-10-13
 
-## cc-by-4-credit
-
-The Creative Commons Attribution 4.0 International Public License requires whoever shares licensed
-material, including in modified form, to retain, where the licensor supplies it with the material,
-the identification of the creator, a copyright notice, a notice that refers to the licence, a notice
-that refers to the disclaimer of warranties and, to the extent reasonably practicable, a URI or
-hyperlink to the material, to indicate if the material was modified, and to indicate that the
-material is licensed under the licence and include the text of, or the URI or hyperlink to, the
-licence, and allows these conditions to be satisfied in any reasonable manner based on the medium,
-means and context of sharing.
-
-- **Source:** https://creativecommons.org/licenses/by/4.0/legalcode § 3(a)(1) — "If You Share the Licensed Material (including in modified form), You must:" · § 3(a)(1)(A) — "retain the following if it is supplied by the Licensor with the Licensed Material:" · "identification of the creator(s) of the Licensed Material and any others designated to receive attribution, in any reasonable manner requested by the Licensor (including by pseudonym if designated);" · "a copyright notice;" · "a notice that refers to this Public License;" · "a notice that refers to the disclaimer of warranties;" · "a URI or hyperlink to the Licensed Material to the extent reasonably practicable;" · § 3(a)(1)(B) — "indicate if You modified the Licensed Material and retain an indication of any previous modifications; and" · § 3(a)(1)(C) — "indicate the Licensed Material is licensed under this Public License, and include the text of, or the URI or hyperlink to, this Public License." · § 3(a)(2) — "You may satisfy the conditions in Section 3(a)(1) in any reasonable manner based on the medium, means, and context in which You Share the Licensed Material."; read 2026-11-25
-
 ## game-icons-wood-stick-title
 
 The page of Delapouite's icon `wood-stick` on game-icons.net names the icon "Wood stick icon".
@@ -1113,12 +1100,6 @@ The page of the pack Smoke & Fire Animated Particle [16x16] on OpenGameArt gives
 
 - **Source:** https://opengameart.org/content/smoke-fire-animated-particle-16x16 (archived: https://web.archive.org/web/20260929142553/https://opengameart.org/content/smoke-fire-animated-particle-16x16, 2026-09-29) § author — "KnoblePersona" · § License(s) — "CC-BY 3.0", a link to http://creativecommons.org/licenses/by/3.0/; read 2026-11-14
 
-## lpc-bears-deer-lions-licence
-
-The page of the pack [LPC] bears, deer, lions and more on OpenGameArt gives tapatilorenzo as its author, offers the pack under the licence CC-BY 4.0, the name of the licence linking to the Creative Commons Attribution 4.0 licence at https://creativecommons.org/licenses/by/4.0/, lists among its sprites bears of 64 × 64 pixels, grizzly, black and polar, and foxes of 64 × 64 pixels, red and arctic, in rows of walk animation, and says in its notice that the pack is adapted from work by Sevarihk — the shiba dog, shark, giant rat, walking mushroom and underwater tile sprites — under CC-BY 4.0, while saying that any work not derived from his may be used explicitly under CC0, no attribution required.
-
-- **Source:** https://opengameart.org/content/lpc-bears-deer-lions-and-more (archived: https://web.archive.org/web/20260412212533/https://opengameart.org/content/lpc-bears-deer-lions-and-more, 2026-04-12) § Author — "tapatilorenzo" · § License(s) — "CC-BY 4.0", a link to https://creativecommons.org/licenses/by/4.0/ · § Sprite Info — "Bear sprites (64x64). Grizzly, black bear, polar bear. Each has the same animations." · § Sprite Info — "Fox sprites (64x64). Red fox, arctic fox. Each row is a walk animation. Foxes are designed for 48x48 but were slightly too long." · § License — "Note that any work which isn't derivative of Sevarihk's work may be used explicitly under CC0, no attribution required. I also don't require attribution for my adaptations of Sevarihk's work (though attribution to him is still required when using derivative work)." · § Copyright/Attribution Notice — "Adapted from work by Sevarihk under CC-BY 4.0 license, including the shiba dog, shark, giant rat, walking mushroom, and underwater tile sprites."; read 2026-11-29
-
 ## docker-desktop-start-detach
 
 `docker desktop start` starts Docker Desktop, and with the option `--detach` it does not synchronously wait for the requested operation to complete.
@@ -1373,3 +1354,5 @@ With Origin Cache Control enabled, as it is on every Free, Pro and Business plan
 | git-path-patterns | withdrawn: no decision is based on it and no invariant rests on it | none |
 | game-icons-sharp-axe-title | withdrawn: the icon was not picked for Naostrz, as it reads as the hatchet item | game-icons-stone-wheel-title |
 | lpc-wolf-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
+| cc-by-4-credit | withdrawn: no decision is based on it and no invariant rests on it | none |
+| lpc-bears-deer-lions-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
