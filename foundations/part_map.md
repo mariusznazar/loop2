@@ -78,7 +78,7 @@ The part is the account and save server: it serves the built game, handles the H
 
 ## build-tools
 
-The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, builds the browser view's drawings page and serves it on the developer's machine under `/rysunki/`, and starts Docker Desktop, where it is installed, for a test of the test gate that needs a Docker daemon when none answers. It also joins the body and the outfit of the craftsman into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; that is why it may depend on `agent-workflow`. It draws the still picture of the forest, `assets/sprites/forest-scene.png`, from the built game and the colour of the sky of the token file, with the same picture code. It joins the parts of the mage into the sprite files the game takes, with that picture code too.
+The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, builds the browser view's drawings page and serves it on the developer's machine under `/rysunki/`, and starts Docker Desktop, where it is installed, for a test of the test gate that needs a Docker daemon when none answers. It drives the built game with its server in a real browser for the browser tests, with the measure of the layout of the skill `loop2-play`. It also joins the body and the outfit of the craftsman into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; for both it may depend on `agent-workflow`. It draws the still picture of the forest, `assets/sprites/forest-scene.png`, from the built game and the colour of the sky of the token file, with the same picture code. It joins the parts of the mage into the sprite files the game takes, with that picture code too.
 
 - **Files:** /package.json
   /package-lock.json
@@ -89,6 +89,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tsconfig.sim.json
   scripts/**
   tests/quality/**
+  tests/browser/**
   eslint.config.mjs
   prettier.config.mjs
   ruff.toml
@@ -223,6 +224,7 @@ may not.
 | HTTP clients | both | untrusted |
 | npm registry | both | untrusted |
 | Python Package Index | them → us | untrusted |
+| the browser downloads of Playwright | them → us | untrusted |
 | GitHub Actions | both | untrusted |
 | Cloudflare | both | untrusted |
 | the Mikrus host | both | trusted |

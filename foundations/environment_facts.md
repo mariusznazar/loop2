@@ -1257,6 +1257,12 @@ Random-bytes 1.0.0's synchronous function returns the bytes that the function `r
 
 - **Source:** https://registry.npmjs.org/random-bytes/-/random-bytes-1.0.0.tgz § package/index.js, crypto — "var crypto = require('crypto')" · § randomBytesSync — "for (var i = 0; i < generateAttempts; i++) {" · "return crypto.randomBytes(size)" · "throw err"; read 2026-11-17
 
+## playwright-browser-version-match
+
+Each version of Playwright needs specific versions of browser binaries, which its command line installs.
+
+- **Source:** https://raw.githubusercontent.com/microsoft/playwright/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/docs/src/browsers.md § Introduction — "Each version of Playwright needs specific versions of browser binaries to operate. You will need to use the Playwright CLI to install these browsers."; read 2026-12-23
+
 ## playwright-firefox-webkit-releases
 
 The Firefox and WebKit releases that Playwright holds on the author's computer, 1532 and 2311, are older than the releases, 1553 and 2368, that Playwright CLI 0.1.22 expects.

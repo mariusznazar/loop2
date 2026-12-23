@@ -117,7 +117,7 @@ export type DrawingCell = { label: string } & (
 /**
  * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
  * the kind of the group it belongs to, since a creature and a character share their motions' names and
- * not their tempos (D-600, spec decision 6).
+ * not their tempos (D-600).
  */
 export type DrawingRow = {
   kind: DrawingKind;

@@ -4,9 +4,11 @@
  * variants the command wrote beside the page and puts the page into the body, drawn with what the
  * browser gives. Beyond this directory the page imports only modules the game itself uses.
  */
+import { errorWords } from "../view/last-resort.js";
 import { loadPicture } from "../view/scene-pictures.js";
 import { openStage } from "../view/stage.js";
 import { drawingSurroundings } from "./drawing-unit.js";
+import { createNoVariantsPage } from "./drawings-foot.js";
 import { createDrawingsPage } from "./drawings-page.js";
 import { GAME_DRAWINGS } from "./drawings-list.js";
 import type { Variant } from "./drawings-list.js";
@@ -22,14 +24,25 @@ async function readVariants(): Promise<Variant[]> {
 }
 
 document.body.dataset.page = PAGE_MARKER;
-const page = createDrawingsPage(
-  {
-    ...drawingSurroundings(window),
-    createCanvas: () => document.createElement("canvas"),
-    openStage,
-    loadPicture,
-  },
-  GAME_DRAWINGS,
-  await readVariants(),
+// Where the list cannot be read the page says so in one sentence, with its foot, and draws nothing.
+const variants = await readVariants().catch((error: unknown) => {
+  const { kind } = errorWords(error);
+  console.error(
+    `drawings-not-drawn kind=${kind} code=variants-missing place=drawings/drawings.readVariants`,
+  );
+  return null;
+});
+document.body.append(
+  variants === null
+    ? createNoVariantsPage()
+    : createDrawingsPage(
+        {
+          ...drawingSurroundings(window),
+          createCanvas: () => document.createElement("canvas"),
+          openStage,
+          loadPicture,
+        },
+        GAME_DRAWINGS,
+        variants,
+      ).element,
 );
-document.body.append(page.element);

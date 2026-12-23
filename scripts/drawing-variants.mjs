@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { checkPng } from "./png-check.mjs";
 
 // Reads the variants of the drawings from `<kind>/<identifier>/<label>/`, each holding one PNG per
-// part and an optional `variant.json` (D-601, spec decisions 9 and 10). It checks every picture with
+// part and an optional `variant.json` (D-601). It checks every picture with
 // `checkPng`, measures a frame from the picture and the frames the description gives, and returns the
 // variants with the addresses the page loads them from. A file that is missing is no refusal: the page
 // shows it as a gap. Any other file it refuses by its name. Nothing runs when the module is imported.
@@ -15,6 +15,8 @@ import { checkPng } from "./png-check.mjs";
 const KINDS = ["characters", "creatures", "things", "landscapes"];
 const RESERVED = ["campfire", "dust"];
 const LABEL = /^[A-Za-z0-9-]+$/;
+// The label of the picture the game has now; the page's own cell for it stands in every row.
+const PRESENT_LABEL = "obecny";
 const README = "README.md";
 const DESCRIPTION = "variant.json";
 const DESCRIPTION_KEYS = ["frames", "sink"];
@@ -116,6 +118,8 @@ function readFiles(kind, identifier, label, entries, parts, description) {
     const width = bytes.readUInt32BE(16);
     const height = bytes.readUInt32BE(20);
     const count = Object.hasOwn(frames, part) ? frames[part] : 1;
+    if (kind === "landscapes" && count !== 1)
+      refuse(description.path, "a landscape's pictures have one frame each");
     if (!Number.isInteger(count) || count < 1 || count > width)
       refuse(
         description.path,
@@ -140,12 +144,14 @@ function readVariant(kind, identifier, labelEntry, parts) {
       labelEntry.path,
       "its label is not letters without diacritics, digits and hyphens",
     );
+  if (label === PRESENT_LABEL)
+    refuse(labelEntry.path, "the label obecny is the present drawing's own");
   const entries = entriesOf(labelEntry.path);
   const description = readDescription(labelEntry.path, kind, entries);
   const files = readFiles(kind, identifier, label, entries, parts, description);
   const variant = { kind, identifier, label, files };
   if (kind === "creatures") {
-    const sink = description.sink ?? 0;
+    const sink = description.sink === undefined ? 0 : description.sink;
     const lowest = Math.min(Infinity, ...files.map((file) => file.height));
     if (!Number.isInteger(sink) || sink < 0 || sink >= lowest)
       refuse(
