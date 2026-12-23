@@ -456,6 +456,21 @@ export const ACTIONS = {
     iconTitle: "Auto repair icon",
     description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
   },
+  // „Załataj” takes the targets of the clothing that carries the mark of patching, and outside combat
+  // patches the piece of one that the character wears in its place, giving back the minutes the mark
+  // names (D-561). Its icon is that of „Napraw” for now.
+  patch: {
+    label: "Załataj",
+    question: "Co załatać?",
+    group: "crafting",
+    status: "Łata",
+    minutes: 10,
+    itemTargets: { property: "patch" },
+    revealedBy: { kind: "treeDiscovered", skill: "clothingCrafting" },
+    icon: "auto-repair",
+    iconTitle: "Auto repair icon",
+    description: "Łata noszone ubranie, oddając mu część zużycia.",
+  },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.
   wrap: {

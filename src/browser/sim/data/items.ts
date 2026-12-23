@@ -176,6 +176,15 @@ export type ItemDef = {
     uses: { item: ItemId; count: number };
     wear: number;
   };
+  /**
+   * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
+   * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
+   * carried out.
+   */
+  patch?: {
+    uses: { item: ItemId; count: number };
+    minutes: number;
+  };
 };
 
 /**
@@ -183,7 +192,8 @@ export type ItemDef = {
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
  * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
- * (D-145), and `sharpen`, the mark of a sharpening, gives „Naostrz” its targets (D-561). `food`, `fuel`
+ * (D-145), and `sharpen`, the mark of a sharpening, gives „Naostrz” its targets (D-561), and `patch`,
+ * the mark of a patching, gives „Załataj” its targets (D-561). `food`, `fuel`
  * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484).
  */
@@ -195,6 +205,7 @@ export type TargetProperty =
   | "weapon"
   | "repair"
   | "sharpen"
+  | "patch"
   | "food"
   | "fuel"
   | "lightable";
@@ -232,7 +243,7 @@ function wordsOf(resource: ResourceId) {
  */
 type ItemRow = Omit<
   ItemDef,
-  "revealedBy" | "recipe" | "repair" | "sharpen" | "serves"
+  "revealedBy" | "recipe" | "repair" | "sharpen" | "patch" | "serves"
 > & {
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
@@ -251,6 +262,10 @@ type ItemRow = Omit<
   sharpen?: {
     uses: { item: string; count: number };
     wear: number;
+  };
+  patch?: {
+    uses: { item: string; count: number };
+    minutes: number;
   };
 };
 
@@ -537,6 +552,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 4 }], minutes: 10 },
     fits: "head",
     clothing: { insulation: 8, minutes: 480 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     // The widths and the bonuses of the draw, the same for each piece of clothing (D-472, D-18).
     drawn: {
       insulation: { width: 4, bonus: 1 },
@@ -557,6 +573,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 8 }], minutes: 20 },
     fits: "torso",
     clothing: { insulation: 16, minutes: 600 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -576,6 +593,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 6 }], minutes: 15 },
     fits: "legs",
     clothing: { insulation: 12, minutes: 600 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -595,6 +613,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "wolfHide", count: 2 }], minutes: 20 },
     fits: "torso",
     clothing: { insulation: 26, minutes: 900 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -614,6 +633,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "bearFur", count: 1 }], minutes: 25 },
     fits: "torso",
     clothing: { insulation: 40, minutes: 1200 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },

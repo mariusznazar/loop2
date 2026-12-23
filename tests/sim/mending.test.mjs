@@ -17,7 +17,12 @@ import {
   ProgramCheckError,
   checkProgram,
 } from "../../dist/browser/sim/program-check.js";
-import { sharpened, sharpenRefusal } from "../../dist/browser/sim/mending.js";
+import {
+  patched,
+  patchRefusal,
+  sharpened,
+  sharpenRefusal,
+} from "../../dist/browser/sim/mending.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 
@@ -230,6 +235,217 @@ test("the reasons of the hatchet and the stone stand before the branch that is n
   );
   assert.equal(
     actionRefusal(at({ stones: 1, pockets: [10] }), SHARPEN),
+    "gałąź niewykupiona",
+  );
+});
+
+// „Załataj — {ubranie}”, the second action that takes wear off a piece of the gear (D-561): its row, its
+// place in the group and in the Understanding, the mark of patching of the clothing, the reasons that
+// refuse it and their order, its price and its effect on the piece the character wears in the place of
+// the clothing, and the end of the minutes of patching when that piece breaks meanwhile. Every number
+// below is written out by hand: a patching lasts 10 game minutes, uses up 2 fibre and gives back 120
+// minutes of wear, and a tunic of the data withstands 600 minutes of wearing (D-561, D-481, D-145).
+const TUNIC_KIND = "fiberTunic";
+const PATCH = { kind: "patch", item: TUNIC_KIND };
+const FIBRE = "fiber";
+const CLOTHING_NUMBERS = {
+  fiberTunic: { insulation: 16, minutes: 600 },
+  leatherTunic: { insulation: 26, minutes: 900 },
+};
+
+/**
+ * A run at minute 3 at the entrance, with `kind` of clothing worn on the torso after `minutes` minutes
+ * of wearing, or nothing there when `on` is unset, and `fibre` pieces of fibre in the backpack.
+ */
+function wearing({
+  kind = TUNIC_KIND,
+  minutes = 0,
+  fibre = 2,
+  on = true,
+} = {}) {
+  const { run } = newMapRun(forest, 3, IDLE, { mapId, characterId });
+  const backpack = Object.fromEntries(
+    Object.keys(run.character.backpack).map((id) => [id, 0]),
+  );
+  const gear = { ...run.character.gear };
+  const gearPieces = { ...run.character.gearPieces };
+  if (on) {
+    gear.torso = kind;
+    gearPieces.torso = { kind, numbers: CLOTHING_NUMBERS[kind], wear: minutes };
+  }
+  return {
+    ...run,
+    tiles: run.tiles.map((tile) =>
+      sameHex(tile.at, run.character.at) ? { ...tile, revealed: true } : tile,
+    ),
+    character: {
+      ...run.character,
+      gear,
+      gearPieces,
+      backpack: { ...backpack, [FIBRE]: fibre },
+    },
+  };
+}
+
+test("„Załataj — {ubranie}” stands right after „Naostrz” in the group Wytwarzanie, 10 minutes, with the icon of „Napraw”", () => {
+  const ids = Object.keys(ACTIONS);
+  assert.equal(ids[ids.indexOf("sharpen") + 1], "patch");
+  const def = ACTIONS.patch;
+  assert.equal(def.label, "Załataj");
+  assert.equal(def.group, ACTIONS.repair.group);
+  assert.equal(def.minutes, 10);
+  assert.equal(def.icon, ACTIONS.repair.icon);
+  assert.equal(
+    def.description,
+    "Łata noszone ubranie, oddając mu część zużycia.",
+  );
+  assert.equal(def.natureEnergy, undefined);
+});
+
+test("„Załataj” enters the Understanding with the tree „Wytwarzanie ubrań”", () => {
+  assert.deepEqual(ACTIONS.patch.revealedBy, {
+    kind: "treeDiscovered",
+    skill: "clothingCrafting",
+  });
+});
+
+test("the bought branch „Łatanie” of „Wytwarzanie ubrań” is tier 5, costs 3 and opens „Załataj”, and the patching grows the tree", () => {
+  const branch = BRANCHES.patching;
+  assert.equal(branch.name, "Łatanie");
+  assert.equal(branch.skill, "clothingCrafting");
+  assert.equal(branch.tier, 5);
+  assert.deepEqual(branch.costs, [3]);
+  assert.deepEqual(branch.effect, { kind: "action", action: "patch" });
+  assert.equal(
+    branch.description,
+    "Włókno cofa 120 minut zużycia noszonego ubrania.",
+  );
+  assert.deepEqual(
+    SKILLS.clothingCrafting.grownBy.filter((pair) => pair.action === "patch"),
+    [
+      { action: "patch", item: "fiberCap" },
+      { action: "patch", item: "fiberTunic" },
+      { action: "patch", item: "fiberLeggings" },
+      { action: "patch", item: "leatherTunic" },
+      { action: "patch", item: "furTunic" },
+    ],
+  );
+});
+
+test("the five pieces of clothing carry the mark of patching: 2 fibre for 120 minutes, and the shield carries none", () => {
+  // decision: D-469 "They mark for sharpening only a tool kept piece by piece, the hatchet and not the flint, and for patching only clothing, each piece of it and not the shield (D-561)."
+  assert.deepEqual(ITEMS[TUNIC_KIND].patch, {
+    uses: { item: FIBRE, count: 2 },
+    minutes: 120,
+  });
+  assert.equal(ITEMS.hideShield.patch, undefined);
+  assert.deepEqual(itemTargets("patch"), [
+    "fiberCap",
+    "fiberTunic",
+    "fiberLeggings",
+    "leatherTunic",
+    "furTunic",
+  ]);
+});
+
+test("the program takes clothing as the target of „Załataj” and refuses the shield", () => {
+  const program = programFromRules({ condition: ALWAYS, action: PATCH });
+  assert.deepEqual(checkProgram(program, null), program);
+  assert.throws(
+    () =>
+      checkProgram(
+        programFromRules({
+          condition: ALWAYS,
+          action: { kind: "patch", item: "hideShield" },
+        }),
+        null,
+      ),
+    ProgramCheckError,
+  );
+});
+
+test("„Załataj” refuses for the clothing in its place first, then the minutes, then the fibre", () => {
+  // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
+  assert.equal(
+    patchRefusal(wearing({ on: false, fibre: 0 }).character, TUNIC_KIND),
+    "na sobie: nic",
+  );
+  assert.equal(
+    patchRefusal(wearing({ kind: "leatherTunic" }).character, TUNIC_KIND),
+    "na sobie: kaftan ze skóry",
+  );
+  assert.equal(
+    patchRefusal(wearing({ minutes: 119 }).character, TUNIC_KIND),
+    "za małe zużycie: 119 z 120 min",
+  );
+  assert.equal(
+    patchRefusal(wearing({ minutes: 0, fibre: 0 }).character, TUNIC_KIND),
+    "za małe zużycie: 0 z 120 min",
+  );
+  assert.equal(
+    patchRefusal(wearing({ minutes: 120, fibre: 1 }).character, TUNIC_KIND),
+    "brakuje 1 × włókno",
+  );
+  assert.equal(
+    patchRefusal(wearing({ minutes: 120, fibre: 2 }).character, TUNIC_KIND),
+    null,
+  );
+});
+
+test("a patching takes 2 fibre out of the backpack and gives 120 minutes back to the tunic in its place", () => {
+  const run = wearing({ minutes: 300, fibre: 2 });
+  const after = patched(run.character, TUNIC_KIND);
+  assert.deepEqual(after.gearPieces.torso, {
+    kind: "fiberTunic",
+    numbers: { insulation: 16, minutes: 600 },
+    wear: 180,
+  });
+  assert.equal(after.backpack[FIBRE], 0);
+  assert.equal(run.character.gearPieces.torso.wear, 300);
+  assert.equal(run.character.backpack[FIBRE], 2);
+});
+
+test("a patching of a tunic that has worn 120 minutes gives them all back, and no less than 0 is left", () => {
+  const after = patched(
+    wearing({ minutes: 120, fibre: 2 }).character,
+    TUNIC_KIND,
+  );
+  assert.equal(after.gearPieces.torso.wear, 0);
+  assert.equal(after.backpack[FIBRE], 0);
+});
+
+test("its price is 2 fibre, and it lasts 10 game minutes", () => {
+  const run = wearing({ minutes: 120 });
+  const price = actionPrice("patch", run.character.skills, TUNIC_KIND);
+  assert.deepEqual(price.pieces, [{ item: FIBRE, count: 2 }]);
+  assert.equal(price.natureEnergy, 0);
+  assert.equal(ACTIONS.patch.minutes, 10);
+});
+
+test("a patching that ends on a tunic that has worn 598 minutes gives 120 back and takes the fibre", () => {
+  const run = wearing({ minutes: 598, fibre: 2 });
+  const { run: next } = step(endingNext(run, PATCH));
+  assert.equal(next.character.backpack[FIBRE], 0);
+  assert.equal(next.character.gearPieces.torso.wear, 479);
+});
+
+test("a patching whose tunic breaks in its last minute has no effect: the fibre stays and no practice comes", () => {
+  // The tunic of 600 minutes breaks at its 600th minute of wearing, which the minute of the patching brings it to.
+  const run = wearing({ minutes: 599, fibre: 2 });
+  const { run: next } = step(endingNext(run, PATCH));
+  assert.equal(next.character.gear.torso, null);
+  assert.equal(next.character.gearPieces.torso, null);
+  assert.equal(next.character.backpack[FIBRE], 2);
+  assert.deepEqual(next.practice, run.practice);
+});
+
+test("the reasons of the clothing and the fibre stand before the branch that is not bought", () => {
+  assert.equal(
+    actionRefusal(wearing({ on: false, fibre: 0 }), PATCH),
+    "na sobie: nic",
+  );
+  assert.equal(
+    actionRefusal(wearing({ minutes: 120, fibre: 2 }), PATCH),
     "gałąź niewykupiona",
   );
 });

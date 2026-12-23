@@ -105,6 +105,7 @@ const TIERS = {
     ["clothingNimbleHands", 1],
     ["warmWeave", 2],
     ["durableSeams", 4],
+    ["patching", 5],
     ["strongShield", 6],
   ],
   wrapSpell: [

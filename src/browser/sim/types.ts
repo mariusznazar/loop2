@@ -102,6 +102,8 @@ export type Action =
   | { kind: "repair"; item: ItemId }
   /** „Naostrz — {narzędzie}”: sharpens the tool of the first pocket that holds it, giving back wear (D-561). */
   | { kind: "sharpen"; item: ItemId }
+  /** „Załataj — {ubranie}”: patches the clothing the character wears in its place, giving back minutes of wear (D-561). */
+  | { kind: "patch"; item: ItemId }
   /** „Otul”: takes nothing and names nothing; its Otulina lasts after it (D-58, D-290). */
   | { kind: "wrap" }
   /** „Iskra”: a spell of combat that deals damage of its own and names nothing (D-144). */

@@ -174,6 +174,7 @@ function startActivity(
       case "equip":
       case "repair":
       case "sharpen":
+      case "patch":
       case "wrap":
       case "sense":
       case "renew":
