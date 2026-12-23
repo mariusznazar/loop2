@@ -1510,6 +1510,16 @@ test("every item carries the gender, the accusative and the instrumental of its 
   );
 });
 
+// Catches a tool of the backpack laid with no name after „użycie”, so that the price of its use reads
+// „1 użycie undefined”.
+test("every tool taken from the backpack holds the name that stands after „użycie” in a price", () => {
+  const tools = Object.values(ITEMS).filter(
+    (item) => item.serves?.from === "backpack",
+  );
+  assert.ok(tools.length > 0, "the data hold such a tool");
+  for (const item of tools) assert.equal(typeof item.genitive, "string");
+});
+
 // Catches an item given a place its slot list does not give it, one that loses its place, and a new item
 // laid with a place.
 test("each item of the data fits the one place D-456 gives it, and every other item fits no slot", () => {
@@ -1574,6 +1584,7 @@ test("the archetype and the pace are in data", () => {
 // The expectations below come from D-118, D-120, D-121 and D-195.
 
 test("the character skills grow the listed pairs of verb and target, and the walks stand in none", () => {
+  // decision: D-560 "Both grow „Krzesanie ognia”, the fourth character skill of the craftsman, which has a tree of its own."
   // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”, whose targets are the things to light of the game's data"
   // decision: D-120 "An action that no character skill grows, such as a move onto a neighbouring tile"
   // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
@@ -1761,6 +1772,8 @@ test("the three trees of making give a level at the practice D-495 sets", () => 
 // Each maker holds every rank of its trees. The numbers are those of D-562, and a piece of another kind
 // gets nothing from them.
 test("the branches of making raise the numbers of the pieces of their own tree at the ranks bought", () => {
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie narzędzi” gives"
   // decision: D-562 "Each rank of a branch of „Wytwarzanie ubrań” gives"
   const maker = {
     weaponCrafting: { practice: 0, ranks: { keenEdge: 1 } },

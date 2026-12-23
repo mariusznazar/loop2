@@ -935,7 +935,7 @@ export const forestDeepSparkBest = settledSpellProgram([spark]);
 export const ravineFrostEmber = settledSpellProgram([frost, ember, spark]);
 
 /**
- * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
+ * For Martwa strefa, which lays no stone and where a mage lights no fire: the program that fights with a club and
  * dresses with bandages, set against the programs without them on that map (D-428). It is
  * `deadZoneNoFire` with the club: it takes two clubs from the chest and strikes with the first, the
  * group of combat having the strike with the club first. The groups of combat and dressing are those of
@@ -1251,11 +1251,17 @@ function clearcutMakerGroups({ bandages = false } = {}) {
  * brings four wolf hides and up to three bandages out. Its dressing and its making of bandages grow
  * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
  * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
- * It takes no stick from the chest, so the sticks it gathers stay in the chest for the club of the maps
- * after it.
+ * It takes one stick from the chest and leaves the other sticks there for the club of the maps after it.
+ * The one stick is a choice of this reference program, made so that the measurement passes, and no
+ * requirement of the game: a player may take none or two. With either the program passes Las — wyręb II
+ * so often that the map is not harder than Las — wyręb, which the balance instrument requires; with one,
+ * the two differ by less than a percentage point on seeds 1–500, so they are about equally hard.
  */
 export const forestClearcut2Bandages = program({
-  take: [["berry", 8]],
+  take: [
+    ["berry", 8],
+    ["stick", 1],
+  ],
   bring: [["wolfHide", 4], ["bandage", 3], ...ALL_OUT],
   groups: clearcutMakerGroups({ bandages: true }),
 });

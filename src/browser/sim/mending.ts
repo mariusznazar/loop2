@@ -1,5 +1,5 @@
-// The actions that take wear off a piece of the gear (D-561): „Naostrz — {narzędzie}” now, and the
-// patching of clothing after it. Each reads what it works on and what it uses from the marks of the
+// The actions that take wear off a piece of the gear (D-561): „Naostrz — {narzędzie}” and „Załataj —
+// {ubranie}”. Each reads what it works on and what it uses from the marks of the
 // items' rows, so the code names no item (D-443). It imports only the pieces, the wear and the
 // backpack helpers, so the program can take its refusals and effects in without a cycle of imports.
 import { fitsSlot, gearSlots, holds, itemName, lacking } from "./character.js";

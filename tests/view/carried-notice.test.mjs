@@ -115,8 +115,8 @@ test("a program that holds a gone part is named after the losses", () => {
   );
 });
 
-// The sentence about the programs whose rules the mage passes over takes its words from the task, so
-// no decision line holds them here; the names it gives are the programs' own, in the order of the list.
+// decision: D-563 "The last sentence of the notice of such a game, standing only where a program of the player's list holds a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”"
+// The names the sentence gives are the programs' own, in the order of the list.
 test("the programs whose rules the mage passes over are named in the last sentence", () => {
   assert.deepEqual(
     carriedNotice(

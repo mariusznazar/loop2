@@ -318,7 +318,7 @@ export type RuleField =
  * branches the map suppresses (D-120); „tura” for an action of combat; for a movement the step of
  * the map of the map run, and nothing outside one. An action whose time its target gives has it
  * from `target`, and none of the bare verb; the toporek of the map run's character shortens a
- * gathering (D-387).
+ * gathering (D-387), and the flint of its backpack both „Skrzesaj” (D-560).
  */
 export function actionTime(
   state: GameState,
@@ -346,8 +346,9 @@ export function actionTime(
 
 /**
  * What one carrying out of an action costs, as the rule panel shows it after the action's name
- * (D-363): the pieces it uses up, then the nature energy, each with its name in the form the count
- * takes — „6 patyków”, „2 patyki, 10 energii natury”. The price follows the character of the map
+ * (D-363): the pieces it uses up, then the nature energy or the use of a tool of the backpack, each
+ * with its name in the form the count takes — „6 patyków”, „2 patyki, 10 energii natury”,
+ * „2 patyki, 1 użycie krzesiwa”. The price follows the character of the map
  * run as the simulation gives it, branches of a skill the map suppresses left out (D-120), and
  * outside a map run it is the price from the data. Null for an action that costs nothing, a strike
  * with a stick among them, which leaves the stick in the backpack (D-145). An action with a target

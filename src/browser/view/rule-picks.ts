@@ -242,8 +242,8 @@ function ownCellReason(
 /**
  * The reason „robi to {archetyp}” of an action's cell in a map run (D-289): the archetype of the run's
  * character teaches the action with any target of the data, or with the action itself where it takes
- * none, and then the cell stays open; otherwise, when another archetype the Understanding holds teaches
- * it, the reason stands on the cell. Null outside a map run and for an action no held archetype teaches.
+ * none, and then the cell stays open; otherwise, when another archetype of the data teaches it, met or
+ * not, the reason stands on the cell. Null outside a map run and for an action no archetype teaches.
  */
 function archetypeCellReason(
   state: GameState,

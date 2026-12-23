@@ -395,6 +395,14 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (game.run.pieceRandom = -1),
     "a fractional generator state of pieces": (game) =>
       (game.run.pieceRandom = 1.5),
+    "the map run without its generator state of the flint": (game) =>
+      delete game.run.flintRandom,
+    "a generator state of the flint beyond 32 bits": (game) =>
+      (game.run.flintRandom = 2 ** 32),
+    "a generator state of the flint below 0": (game) =>
+      (game.run.flintRandom = -1),
+    "a fractional generator state of the flint": (game) =>
+      (game.run.flintRandom = 1.5),
     "the team's chest holding its pieces inside the chest": (game) => {
       game.team.chest.kept = game.team.chestPieces;
     },

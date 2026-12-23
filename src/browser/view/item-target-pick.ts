@@ -116,7 +116,7 @@ export function itemTargetPick(
 
 /**
  * The reason „robi to {archetyp}” of an action or of its target in a map run: the archetype of the
- * run's character does not learn it, while another archetype the Understanding holds does (D-289,
+ * run's character does not learn it, while another archetype of the data does, met or not (D-289,
  * D-310). Null where the reason does not hold, and outside a map run, where the picks follow the
  * editor's offer.
  */

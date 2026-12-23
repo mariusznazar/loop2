@@ -75,7 +75,7 @@ export type ItemDef = {
     /** Game minutes eating one piece takes, before bought branches (D-387). */
     minutes: number;
   };
-  /** Present for an item that can be lit and held to burn on its own. */
+  /** Present for an item that „Zapal” and „Skrzesaj” light, to burn on its own (D-443, D-560). */
   lightable?: {
     /** Minutes the lit piece burns. */
     burnMinutes: number;
@@ -152,7 +152,10 @@ export type ItemDef = {
     target?: ItemId;
     from?: "backpack";
   };
-  /** The name after „użycie”, for a tool of the backpack, whose use stands in a price (D-363). */
+  /**
+   * The name after „użycie”, which every tool of the backpack holds, since its use stands in a price
+   * (D-363).
+   */
   genitive?: string;
   /**
    * Present for an item held together by binding: the blows a weapon so marked withstands rise with

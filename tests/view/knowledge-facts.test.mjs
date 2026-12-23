@@ -62,7 +62,9 @@ test("a tool that shortens nothing gives its uses and its making in its base val
   try {
     assert.equal(
       itemBaseValues("stoneHatchet"),
-      joined(`${BASE}wytrzymuje 30_użyć · wytwarzanie 15_min`),
+      joined(
+        `${BASE}wytrzymuje 30_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
+      ),
     );
   } finally {
     ITEMS.stoneHatchet.tool = tool;
@@ -112,7 +114,7 @@ test("an item and the campfire give their base values from the data, saying they
     [
       "fiberCap",
       joined(
-        `${BASE}−8_% chłodu · wytrzymuje 480_min noszenia · wytwarzanie 10_min`,
+        `${BASE}−8_% chłodu · wytrzymuje 480_min noszenia · Załataj oddaje 120_min · wytwarzanie 10_min`,
       ),
     ],
     [
@@ -124,7 +126,7 @@ test("an item and the campfire give their base values from the data, saying they
     [
       "stoneHatchet",
       joined(
-        `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · wytwarzanie 15_min`,
+        `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
       ),
     ],
     ["hideCarrier", joined(`${BASE}+5_miejsc w plecaku · wytwarzanie 20_min`)],
