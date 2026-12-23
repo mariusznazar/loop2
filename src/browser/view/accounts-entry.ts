@@ -6,11 +6,12 @@
  * make through the account client; the screen itself (`accounts-screen.tsx`) only draws it. Nothing
  * here runs when the module is imported.
  */
-import type {
-  AccountClient,
-  AccountFailure,
-  AccountResult,
-  PanelOutcome,
+import {
+  signedOut,
+  type AccountClient,
+  type AccountFailure,
+  type AccountResult,
+  type PanelOutcome,
 } from "../account-api.js";
 import {
   createAccountsScreen,
@@ -38,10 +39,6 @@ const NO_RIGHT = "To konto nie ma prawa do listy kont.";
 const OPERATION_FAILED = "Nie udało się wykonać operacji.";
 const OWNER_NOT_BLOCKABLE = "Konta z rolą właściciela nie można zablokować.";
 const UNKNOWN_ACCOUNT = "Konta o tym adresie już nie ma.";
-
-function signedOut(failure: AccountFailure): boolean {
-  return failure.kind === "refused" && failure.status === 401;
-}
 
 function ownerForbidden(failure: AccountFailure): boolean {
   return failure.kind === "refused" && failure.code === "owner-forbidden";
