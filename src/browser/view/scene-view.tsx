@@ -215,7 +215,8 @@ export function SceneView({
         {drawn ? null : (
           <img
             className="scene-still"
-            src={stillPicture}
+            // A page given no address has none to load, and an empty one React reports as an error.
+            src={stillPicture || undefined}
             alt=""
             decoding="sync"
           />

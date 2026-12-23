@@ -235,8 +235,8 @@ type RunScreenViewProps = {
   onShowRule: (ruleId: RuleId) => void;
   /** The layout of the page, which the screen draws in and tells the chronicle memory (D-396, D-346). */
   pageLayout: PageLayoutStore;
-  /** The host of the scene, which the screen tells whether the end-of-run window covers it. */
-  sceneHost: SceneHost;
+  /** The scene of the page, whose host the screen tells whether the end-of-run window covers it. */
+  scene: RunScreenScene;
 };
 
 /**
@@ -260,7 +260,7 @@ function RunScreenView({
   chronicle,
   onShowRule,
   pageLayout,
-  sceneHost,
+  scene,
 }: RunScreenViewProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -297,8 +297,8 @@ function RunScreenView({
 
   // A covered scene is not drawn, and what runs in it ends (D-367).
   useLayoutEffect(() => {
-    sceneHost.cover(covering);
-  }, [sceneHost, covering]);
+    scene.host.cover(covering);
+  }, [scene, covering]);
 
   // The window takes the focus as it appears, which scrolls the page to its top edge, past the menu
   // bar of the page where the player had scrolled down the screen it covers now; the page goes to
@@ -347,7 +347,7 @@ function RunScreenView({
               state={state}
               events={events}
               onShowRule={onShowRule}
-              onEffectEnd={() => controls.effectEnded()}
+              scene={scene}
             />
           )}
         </section>
@@ -490,11 +490,18 @@ export function createRunScreen(
     },
   };
 
-  const stopEffectEnds = scene.host.subscribeEffectEnd(() =>
-    controls.effectEnded(),
-  );
+  // The host may tell that an effect has ended while the screen is being drawn, as the scene reads the
+  // game in a layout effect. The window that waited is opened by a render of its own, which React
+  // refuses inside another one, so the word is passed on once the screen has been drawn.
+  let beingDrawn = false;
+  let ended = false;
+  const stopEffectEnds = scene.host.subscribeEffectEnd(() => {
+    if (beingDrawn) ended = true;
+    else controls.effectEnded();
+  });
 
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
+    beingDrawn = true;
     flushSync(() => {
       root.render(
         <RunScreenView
@@ -507,10 +514,14 @@ export function createRunScreen(
           chronicle={chronicle}
           onShowRule={onShowRule}
           pageLayout={layout}
-          sceneHost={scene.host}
+          scene={scene}
         />,
       );
     });
+    beingDrawn = false;
+    if (!ended) return;
+    ended = false;
+    controls.effectEnded();
   }
   draw(null, []);
 

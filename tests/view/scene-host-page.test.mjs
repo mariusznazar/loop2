@@ -9,6 +9,7 @@ import {
   CLOCK_MS,
   fakeAddress,
   follow,
+  handClock,
   heldClient,
   onPage,
   pageDocument,
@@ -16,13 +17,14 @@ import {
   saveOf,
 } from "./page-setup.mjs";
 import { assert, inAct, press, settle } from "./page-document.mjs";
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import {
   advanceMinutes,
   createCharacter,
   newGame,
   send,
   setPaused,
+  setProgram,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
@@ -33,7 +35,11 @@ import {
 } from "../../dist/browser/view/run-screen.js";
 import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
 import { createSceneHost } from "../../dist/browser/view/scene-host.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import { programFromRules } from "../sim/program-fixture.mjs";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 
 const NOT_DRAWN =
   "scene-not-drawn kind=none code=webgl-unavailable place=view/scene-host.createSceneHost";
@@ -254,19 +260,13 @@ test("the host's word that the effect has ended opens the window that waited", (
     await inAct(() => screen.dispose());
   }));
 
-test("a death opens the window where the scene is not drawn: the state takes it, then the host reads it", () =>
+test("a death opens the window where the scene is not drawn, once the screen has drawn it", () =>
   onPage(async () => {
     await keepingLines(async (lines) => {
       const host = hostWithoutWebgl();
       const { screen, held, take, windowStands } = await screenOf(host);
-      await inAct(() => {
-        host.enter();
-        host.read(held.state, []);
-      });
-      const result = death(held.state);
-      await take(result);
-      assert.equal(windowStands(), false, "the window waits for the effect");
-      await inAct(() => host.read(result.state, result.events));
+      await inAct(() => host.enter());
+      await take(death(held.state));
       assert.equal(windowStands(), true);
       assert.deepEqual(lines, [NOT_DRAWN]);
       await inAct(() => screen.dispose());
@@ -284,6 +284,44 @@ test("the scene of a caller with no host answers a death at once that the effect
   host.read(result.state, result.events);
   assert.equal(ended, 1);
 });
+
+/**
+ * Ala's map run under a program with no rule: she waits, no discovery stops the map run, and the cold
+ * kills her as the clock passes.
+ */
+const freezing = () =>
+  send(
+    createCharacter(
+      setProgram(withEdgeSolved(newKnowingGame()), programFromRules()).state,
+      "Ala",
+    ).state,
+    { mapId: "forest", characterId: 1, programId: 1 },
+    0,
+  ).state;
+
+test("a death by the clock opens the window of the game view where the scene is not drawn", () =>
+  onPage(async () => {
+    // The game's clock measures real time by `performance`, which the case moves by hand.
+    const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
+    let now = 0;
+    Object.defineProperty(globalThis, "performance", {
+      configurable: true,
+      value: handClock(() => now),
+    });
+    try {
+      await keepingLines(async (lines) => {
+        const { view } = await viewOf(freezing(), hostWithoutWebgl());
+        now += 400_000;
+        await inAct(() => mock.timers.tick(200));
+        assert.ok(view.keep().document.game.run.death, "precondition: died");
+        assert.equal(byClass(view.element, "end-window").length, 1);
+        assert.deepEqual(lines, [NOT_DRAWN]);
+        await inAct(() => view.dispose());
+      });
+    } finally {
+      Object.defineProperty(globalThis, "performance", saved);
+    }
+  }));
 
 /** The page started at the screen of a map run that goes on, over `host`; left out, its own. */
 async function runningPage(held, host) {

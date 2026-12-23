@@ -23,7 +23,6 @@
  * keeps the classes those modules give, so the rules of the stylesheet apply (D-265). Nothing runs
  * when the module is imported.
  */
-import { PICTURE_PIXEL, SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState, RuleId } from "../sim/types.js";
 import { backpackBadges } from "./backpack-badges.js";
@@ -32,21 +31,13 @@ import { practiceText } from "./character-skills.js";
 import { ReactItemBadge, type ItemBadge } from "./controls/react-item-badge.js";
 import { gearBadges } from "./gear-lines.js";
 import { NowRows } from "./now-rows.js";
-import { Scene } from "./scene.js";
+import type { RunScreenScene } from "./run-screen.js";
 import { standingOf } from "./scene-picture.js";
+import { SceneView } from "./scene-view.js";
 import { TerrainDrawing } from "./terrain-drawing.js";
 import { tileLine } from "./tile-list.js";
 import { solvedRunText, tripTexts } from "./trip-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
-
-/**
- * The size the scene's picture is given, 672 × 304 pixels, twice its picture of 336 × 152, the forest
- * of D-314: the larger of the scene's two sizes, the one of the computer layout (D-349). The stylesheet
- * draws it once its picture, 336 × 152, in a phone layout too narrow for the larger; both are whole
- * multiples, so every pixel of the picture stays equal in size.
- */
-const SCENE_WIDTH = SCENE.background.width * PICTURE_PIXEL;
-const SCENE_HEIGHT = SCENE.background.height * PICTURE_PIXEL;
 
 /** The badges of items in a box of their own, one badge each; nothing where there are none. */
 function ItemBadges({ badges }: { badges: readonly ItemBadge[] }) {
@@ -68,16 +59,17 @@ export type WorldAreaProps = {
   events: readonly GameEvent[];
   /** Called with the number of the rule a click on „Teraz” or „Potem” names (D-336). */
   onShowRule: (ruleId: RuleId) => void;
-  /** Called when the scene's effect of a discovery, a death or a completion has ended (D-322). */
-  onEffectEnd: () => void;
+  /** The scene of the page: the host that draws it and the still picture it starts with (D-552). */
+  scene: RunScreenScene;
 };
 
 /**
  * The world area. The scene is a picture drawn from the game state, with no text on it or over it
- * and nothing in it to take a click or the keyboard (D-272, D-321). It stands in a place of its own,
- * which keeps the scene's frame at the size of its picture, so every part placed in it by a
- * percentage stays where it is, and centres it and crops its sides evenly where the place is a few
- * pixels narrower than the picture (D-349). The paragraph of the last encounter
+ * but the words of its badge and nothing in it to take a click or the keyboard (D-272, D-321). It
+ * stands in a place of its own, which keeps the scene's frame at the size of its picture, so every
+ * part placed in it by a percentage stays where it is, centres it and crops its sides evenly where
+ * the place is a few pixels narrower than the picture (D-349), and holds under it the sentence of a
+ * scene that cannot be drawn (D-551). The paragraph of the last encounter
  * stands in the chronicle in the area with the tabs, not here (D-311, D-147); the deposit and the
  * settlement of a death stand in the end-of-run window, not here (D-185, D-216). A value of the body
  * row below its threshold stands in `danger`, as do „marznie” and „głoduje” under it (D-509); the other
@@ -87,7 +79,7 @@ export function WorldArea({
   state,
   events,
   onShowRule,
-  onEffectEnd,
+  scene,
 }: WorldAreaProps) {
   const run = state.run;
   if (run === null) return null;
@@ -101,12 +93,11 @@ export function WorldArea({
           className="scene-place"
           {...{ [TUTORIAL_MARKS.element]: "runScene" }}
         >
-          <Scene
+          <SceneView
+            host={scene.host}
             state={state}
-            width={SCENE_WIDTH}
-            height={SCENE_HEIGHT}
             events={events}
-            onEffectEnd={onEffectEnd}
+            stillPicture={scene.stillPicture}
           />
         </div>
         <NowRows state={state} onShowRule={onShowRule} />
