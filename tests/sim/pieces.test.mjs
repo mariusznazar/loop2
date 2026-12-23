@@ -406,8 +406,8 @@ test("a row of a tool kept piece by piece that names no verb and target it serve
   }
 });
 
-// Catches a tool that shortens nothing refused for naming no verb and target it serves, so that the
-// flint, which serves no action yet (D-469), could not be a kind of piece.
+// Catches a tool that shortens nothing refused for naming no verb and target it serves: its piece has
+// no minutes to give an action, so the draw asks none of it (D-469).
 test("a tool kept piece by piece that shortens nothing needs no verb and target, and its piece has no minutes", () => {
   // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is"
   // decision: D-469 "Those minutes are 0 in the data, with no width and no bonus of a level, so that a branch alone raises them (D-562), and a „Skrzesaj” reads them from the flint of the backpack it takes."

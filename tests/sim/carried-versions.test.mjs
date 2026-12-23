@@ -26,7 +26,7 @@ import {
   DOCUMENT_OF_26,
 } from "./carried-documents.mjs";
 
-/** The real moment of the carrying, after the save of both documents. */
+/** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
 const MAX = Number.MAX_SAFE_INTEGER;
 
@@ -142,17 +142,26 @@ test("the document of version 26 keeps its characters and its programs, and name
     "Program 2 (z wyprawy)",
   ]);
   // The programs with a rule of making a craftsman's thing or of repair, which the mage now passes over
-  // (D-96), in the order of the list: „Tłuk i sznur” makes the club and the rope, „Naprawa” mends.
+  // (D-563), in the order of the list: „Tłuk i sznur” makes the club and the rope, „Naprawa” mends.
+  // decision: D-563 "The last sentence of the notice of such a game, standing only where a program of the player's list holds a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”"
+
   assert.deepEqual(answer.report.programsPassedOver, [
     "Tłuk i sznur",
     "Naprawa",
   ]);
+  // Their rules are carried as the document holds them, the rules the mage passes over among them.
+  for (const name of ["Tłuk i sznur", "Naprawa"]) {
+    const held = DOCUMENT_OF_26.game.programs.find((p) => p.name === name);
+    const carriedProgram = answer.state.programs.find((p) => p.name === name);
+    assert.deepEqual(carriedProgram.program, held.program, name);
+  }
   const [ala] = answer.state.team.characters;
   assert.equal(ala.skills.toolmaking, undefined);
   assert.equal(answer.state.understanding.trees.includes("toolmaking"), false);
 });
 
 test("a second mage with practice in the gone skill is named once beside the first", () => {
+  // decision: D-563 "A game carried (D-206) from a version whose data hold „Wytwarzanie prostych narzędzi” loses the practice of that character skill and the branches bought in it, and the notice of D-96 names the skill among the lost things once for each mage that had practice in it"
   const document = edited(DOCUMENT_OF_26, (game) => {
     game.team.characters[1].skills.toolmaking.practice = 1;
   });

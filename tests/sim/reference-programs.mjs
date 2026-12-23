@@ -913,7 +913,7 @@ export const forestDeepSparkBest = program({
 });
 
 /**
- * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
+ * For Martwa strefa, which lays no stone and where a mage lights no fire: the program that fights with a club and
  * dresses with bandages, set against the programs without them on that map (D-428). It is
  * `deadZoneNoFire` with the club: it takes two clubs from the chest and strikes with the first, the
  * group of combat having the strike with the club first. The groups of combat and dressing are those of

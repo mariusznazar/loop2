@@ -98,8 +98,8 @@ test("in a map run of a mage no cell of the mage's own actions carries „robi t
   // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”"
   const state = inForestAs("elementalMage");
   assert.equal(actionCell(state, "wrap").greyed, false);
-  // „Napraw” belongs to the branch „Wytwarzanie prostych narzędzi”, which the character has not bought:
-  // its reason is the branch's, not the archetype's.
+  // „Napraw” is opened by the branch „Naprawa” of „Wytwarzanie broni” (D-562), which the character has
+  // not bought: its reason is the branch's, not the archetype's.
   assert.notEqual(actionCell(state, "repair").reason, "robi to mag");
   assert.equal(actionCell(state, "craft").greyed, false);
 });

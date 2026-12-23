@@ -205,10 +205,11 @@ test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal —
   );
 });
 
-test("Skrzesaj — Patyk, Naostrz and Załataj leave the mage where it stands, as Zapal — Patyk does", () => {
+test("Skrzesaj — Patyk, Napraw, Naostrz and Załataj leave the mage where it stands, as Zapal — Patyk does", () => {
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const actions = [
     { kind: "flintItem", item: "stick" },
+    { kind: "repair", item: "club" },
     { kind: "sharpen", item: "stoneHatchet" },
     { kind: "patch", item: "fiberTunic" },
   ];
