@@ -7,7 +7,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
-import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import {
   createCharacter,
   send,
@@ -306,32 +305,23 @@ const burn = (creatureHealth, ends = false) => ({
 const slow = (takesTurn, ends = false) => ({ takesTurn, ends });
 const BITE = { kind: "strike", damage: 12, characterHealth: 80 };
 
-// The two spells that leave the effects do not exist yet, so the case lays on the data, for its time,
-// the status each of them reads in the paragraph.
 // Catches a turn of an effect left out, the fire's sentence after the creature's action, the frost's
 // sentence after it, and a turn slowing took read as getting up from the ground.
 // decision: D-147 "The paragraph also gives each turn of an effect that lasts over turns (D-140) and the effect's end: a turn of burning reads „{creature} płonie: {creature} {health}/{most}” before the creature's action or its lost turn, a turn a slowing takes reads „{creature} grzęźnie w szronie”, a turn of a slowing in which the creature acts reads „{creature} brnie przez szron” before its action, and a turn a stunning takes reads „{creature} zbiera się z ziemi”, alone also where a slowing takes it too."
 test("the first three turns of a mage with frost and ember read the turns of both effects word for word", () => {
-  ACTIONS.testFrost = { status: "Rzuca szron" };
-  ACTIONS.testEmber = { status: "Rzuca żar" };
-  try {
-    assert.equal(
-      mageText(
-        withBear([
-          turn(BITE, cast("testFrost", 70)),
-          effectTurn(LOST, cast("testEmber", 70), { slow: slow(true) }),
-          effectTurn(BITE, cast("spark", 53, 12), {
-            burn: burn(65),
-            slow: slow(false),
-          }),
-        ]),
-      ),
-      `${BEAR_INTRO} Niedźwiedź gryzie: −12 · Mag rzuca szron: niedźwiedź 70/70 · Niedźwiedź grzęźnie w szronie · Mag rzuca żar: niedźwiedź 70/70 · Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź brnie przez szron · Niedźwiedź gryzie: −12 · Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź odszedł.`,
-    );
-  } finally {
-    delete ACTIONS.testFrost;
-    delete ACTIONS.testEmber;
-  }
+  assert.equal(
+    mageText(
+      withBear([
+        turn(BITE, cast("frost", 70)),
+        effectTurn(LOST, cast("ember", 70), { slow: slow(true) }),
+        effectTurn(BITE, cast("spark", 53, 12), {
+          burn: burn(65),
+          slow: slow(false),
+        }),
+      ]),
+    ),
+    `${BEAR_INTRO} Niedźwiedź gryzie: −12 · Mag rzuca szron: niedźwiedź 70/70 · Niedźwiedź grzęźnie w szronie · Mag rzuca żar: niedźwiedź 70/70 · Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź brnie przez szron · Niedźwiedź gryzie: −12 · Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź odszedł.`,
+  );
 });
 
 // Catches a turn that a stun and slowing take together read with a sentence of the frost, and the

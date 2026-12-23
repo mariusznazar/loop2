@@ -282,7 +282,7 @@ test("the server's save of the current version loads into the game it holds, its
 test("a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   const lengths = {
-    trees: 12,
+    trees: 16,
     actions: 18,
     conditions: 10,
     items: 8,

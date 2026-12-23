@@ -159,6 +159,12 @@ test("the document of version 27 keeps its characters, programs and skills, and 
   assert.equal(answer.report.outingEnded, true);
   assert.deepEqual(answer.report.lost, []);
   assert.deepEqual(answer.report.emptiedTrees, []);
+  // The programs that hold a gone part (D-547) are named as such, not as lost.
+  assert.deepEqual(answer.report.programsWithGone, [
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
   assert.deepEqual(answer.report.programsPassedOver, []);
   assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
   assert.deepEqual(programNames(answer.state), [

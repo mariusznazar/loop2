@@ -1,8 +1,8 @@
 // The effects over turns in combat (D-140): burning and slowing on the creature, beside the stun of
 // „Zawierucha”. Each case lays an effect of its own numbers on an action of the data for its own time,
-// apart from the spells that carry burning and slowing. Every expected number is written out by hand: the wolf starts with 24 health,
-// strikes 7 and dodges below 8 health, „Iskra” deals 6 for 10 nature energy, „Zawierucha” costs 30, and a
-// character starts with 100 health.
+// apart from the spells that carry burning and slowing. Every expected number is written out by hand:
+// the wolf starts with 24 health, strikes 7 and dodges below 8 health, „Iskra” deals 6 for 10 nature
+// energy, „Zawierucha” costs 30, and a character starts with 100 health.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";

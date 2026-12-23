@@ -7650,8 +7650,9 @@ and an attack interrupts the action under way, which is lost.
 
 „Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute.
 
-An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked. After „Zawierucha” the creature loses its next two turns and the
-encounter goes on.
+An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought:
+it acts first in every turn of the encounter, also when the creature attacked. After „Zawierucha” the
+creature loses its next two turns and the encounter goes on.
 
 An effect that lasts over turns (D-580) sits on the creature and counts the creature's turns from
 the first one after the cast, and it ends with the encounter at the latest. A stunning, such as that
@@ -7781,16 +7782,21 @@ The first attack of any creature brings the spells „Iskra” and „Podmuch”
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-128 · derives from D-141 · derives from D-458 · derives from D-459
-- **Verification:** tests: the first wolf attack bringing the wolf, „Uderz”, „Kopnij”,
-  „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding and pausing the
-  game after the attack minute and before the first turn; the game adding no rule at that attack; a
-  later attack of the known wolf leaving time running; the first attack bringing „Załóż” and
-  „Puste” into the Understanding with them, neither known before it; the first wolf attack bringing
-  „Iskra” and „Podmuch” with their trees in its minute, neither known before it. For a later attack in a minute that discovers something else and for a first attack of the fox or the bear bringing what this decision gives, which no test holds yet, an agent compares a change with the part no test holds:
+- **Verification:** tests: the first wolf attack bringing the wolf, „Uderz”, „Kopnij”, „Odskocz”,
+  „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding and pausing the game after the
+  attack minute and before the first turn; the game adding no rule at that attack; a later attack of
+  the known wolf leaving time running; the first attack bringing „Załóż” and „Puste” into the
+  Understanding with them, neither known before it; the first wolf attack bringing „Iskra” and
+  „Podmuch” with their trees in its minute, neither known before it. For a later attack in a minute
+  that discovers something else and for a first attack of the fox or the bear bringing what this
+  decision gives, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: an attack of the known wolf in the game minute a finished exploration reveals a new
-    item, the game stopping for that discovery; the first attack of a bear, met before any wolf, bringing the set of combat and the bear; a first attack of the wolf after it bringing the wolf alone
+    item, the game stopping for that discovery; the first attack of a bear, met before any wolf,
+    bringing the set of combat and the bear; a first attack of the wolf after it bringing the wolf
+    alone
   - violates: such a minute running on without the stop because the attacking creature is already
-    known; a bear met before any wolf bringing no action of combat; the fox bringing the set of combat again to a player who holds it
+    known; a bear met before any wolf bringing no action of combat; the fox bringing the set of
+    combat again to a player who holds it
 - **Origin:** none
 
 *Rationale:* The encounter teaches the player what its counter can use; keeping the program theirs accepts that resuming with no combat rule can kill the character. „Załóż” and „Puste” come with the encounter, together with the strike, the kick and the dodge, and so do the spells of combat „Iskra” and „Podmuch”. Accepted with it: before the first attack the player puts pieces on the gear on the screen Postać alone, and a program does not put bandages into the pockets by itself. The set comes with whichever creature attacks first, so a player who meets the bear before the wolf gets the actions of combat and can write a rule against it. Accepted with it: the first fight may be with a creature stronger than the wolf, and the player gets the whole set at once.
@@ -7935,7 +7941,7 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
   - violates: „Napraw — Włócznia” waiting for another number of lost blows than „Napraw — Tłuk”
 - **Origin:** none
 
-*Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The wear of a weapon kept piece by piece counts at the piece, since a piece differs from another in its numbers and its wear is one of them (D-471), so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; the stick, counted in pieces, keeps the count of the character for its kind, as the predecessor game counted wear for a kind of item, and a death that takes the gear leaves no piece that was wearing, so it sets the count of the stick to zero and takes the pieces the character carried, while the pieces of the chest keep their wear. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. The spear is bound with rope as the club is, and one rope costs less than a new spear of a stick, a stone and a rope, so it carries the mark and waits for as many lost blows as the club; the knives have no binding and no mark. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear takes the pieces the character carried, worn or not, and sets the count of the stick to zero, though taking a worn piece off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). „Odnów — {rzecz}” renews the piece in the main hand as the repair with rope does, and it needs no threshold of lost blows, since the spell uses up no rope that a renewal of a few blows would waste. A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first wolf attack (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero. A hatchet wears as the gathering uses it, as the weapons wear in combat, so that an item that gives an advantage still asks for its stock to be renewed. Every finished gathering takes a use, so the rule of the wear asks nothing of the draw of the gathering; accepted with it: a miss costs the hatchet a use too.
+*Rationale:* Weapons wear in combat so that items that give an advantage still ask for their stock to be renewed and for further items to be gathered, the stick as the club. The wear of a weapon kept piece by piece counts at the piece, since a piece differs from another in its numbers and its wear is one of them (D-471), so a worn piece taken off and put on again comes back worn and two rules „Załóż” repair nothing; the stick, counted in pieces, keeps the count of the character for its kind, as the predecessor game counted wear for a kind of item, and a death that takes the gear leaves no piece that was wearing, so it sets the count of the stick to zero and takes the pieces the character carried, while the pieces of the chest keep their wear. The repair is a branch that opens an action, so the new tree has a branch that is no number, and it waits for 10 lost blows, so that a rule „Zawsze → Napraw — Tłuk” spends no rope on a club that is almost whole; the stick has no mark for a repair, since it is gathered from the ground and a rope is three fibres, so a repair of a stick would cost more than a new one. The spear is bound with rope as the club is, and one rope costs less than a new spear of a stick, a stone and a rope, so it carries the mark and waits for as many lost blows as the club; the knives have no binding and no mark. Accepted with it: a player who puts a worn club into the chest and puts on another gets it as worn; the death that takes the gear takes the pieces the character carried, worn or not, and sets the count of the stick to zero, though taking a worn piece off does not, a second exception beside the break for the player to learn; a character that does not buy „Naprawa” never repairs a club and makes a new one; the threshold of 10 lost blows is a new reason of refusal with words of its own (D-380). „Odnów — {rzecz}” renews the piece in the main hand as the repair with rope does, and it needs no threshold of lost blows, since the spell uses up no rope that a renewal of a few blows would waste. A bandage gives health back whatever took it, so the game keeps no account of wounds apart from the rest of the health. The action takes its piece and gives its health when it ends, as a lighting takes its sticks when it ends (D-63), so an interruption costs time alone, and it cannot be carried out at full health, as „Zapal — ognisko” cannot be at a burning campfire, so a rule „Zawsze → Opatrz — Opatrunek” never stops a program at full health. A bought rank of „Mocniejszy zwój” raises what a bandage gives back, as a bought branch of another tree raises what its action does, so the healing is one number of the thing and the ranks add to it. Accepted with it: below full health such a rule uses up a whole bandage for a point of health, and the condition „Zdrowie poniżej”, which defends against it, is known to the player only from the first attack of a creature (D-143); a bandage gives health back on the cold maps too, which is a stock for a program, though it does not save a streak, since a game minute with health lost to cold or hunger sets the streak to zero. A hatchet wears as the gathering uses it, as the weapons wear in combat, so that an item that gives an advantage still asks for its stock to be renewed. Every finished gathering takes a use, so the rule of the wear asks nothing of the draw of the gathering; accepted with it: a miss costs the hatchet a use too.
 *Rejected:* the count of blows held by the map run, as in the predecessor game, each map run starting the weapon fresh — the least work, but at the predecessor's numbers Las — jar takes about 15 of the 20 blows of the club, so the club does not break in one map run, the repair with rope has no use there, and wear takes mainly sticks on the maps with several wolves; the count held by the main hand, a piece that leaves the hand, taken off or swapped by „Załóż”, going back whole — two rules „Załóż” in two minutes repair a weapon for free, so the repair with rope loses its sense, and the count of the hand is a count of the piece, not of the kind; the count left as it stood at a death that takes the gear, the break alone setting it to zero — a character that lost everything gets a new stick from the chest already worn, though the player took nothing off; the repair as an ordinary action that the first rope made reveals, with no branch — the new tree then has numerical branches alone, against the rule of the game's concept that every tree has at least one branch that is no number; a repair to full in 10 minutes, refused only at a club with no wear — a rule „Zawsze → Napraw — Tłuk” then repairs after every fight and spends a rope, three fibres, on a few blows, and the player has no condition on wear to hold it back; other numbers of the repair given by the human — no cost to the product known; the repair with rope named „Owiń — {rzecz}”, with the branch „Owijanie” and the icon `knot`, the word „Napraw” left to a spell of repair — „Owiń — Tłuk” in a rule does not say by itself that it repairs; one word and one icon for the repair with rope and for a spell of repair — „Napraw — Tłuk” would mean two different actions told apart only by their group in the pick; dressing only the wounds of combat — the game would remember apart how much health a fight took, show it to the player and settle which part of the health returns by itself, a new state of the character, a new reading on the screen and a changed shape of the saved game state; „Opatrz” at full health lasting its minutes and using up nothing — a rule „Zawsze → Opatrz — Opatrunek” set high stops the whole program at full health for as long as the character has a bandage, and the defence, „Zdrowie poniżej”, the player may not have yet; a piece used up when health came back to full during the action, as „Zjedz — Jagoda” uses up a berry at full satiety — the player loses a bandage with no effect, though only at health from 99.5 up; „Opatrz” carried out in combat — no cost to the product known; a tree of „Ucisk” and „Wprawna dłoń” alone, with no branch that raises the healing of a bandage — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, and cheap to undo; a tree of „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, and cheap to undo; „Odnów — {rzecz}” with every item that wears as its target, the stick too — 15 nature energy for the renewal of a stick that gives one gathering; other numbers of the spell given by the human — no cost to the product known; a use of the hatchet taken by a successful gathering alone — at the same numbers a hatchet lasts on average about 1.4 times as many gatherings, and the rule of the wear has one condition more, cheap to undo.
 
 ### D-146 — What ends an encounter?
@@ -7988,18 +7994,21 @@ A blow of „Uderz” names its weapon by the instrumental of that item's name t
 - **Relations:** derives from D-04 · derives from D-40 · derives from D-122 · derives from D-140 · derives from D-141 · derives from D-144 · derives from D-338 · derives from D-444
 - **Verification:** invariants: rule-state-from-pick. tests: the last encounter's facts kept in the
   map run and its paragraph in `text` standing as one entry of the chronicle at the game minute of
-  the attack, with no entry for an exchange of blows or the end of the encounter and nowhere in the world
-  area, giving the creature's starting health and program before the turns and each action and its
-  outcome in order with the result after them, the outcome of a turn of „Ucisk” being the mage's own
-  health after it, cut down to a whole number as the body row cuts it, with no creature's health; the paragraph standing through „Wznów”, an edit and a
-  load until the next attack moves it or „Restart” or „Zakończ” removes it, and a completion before
-  the turns keeping the attack description with no outcome; the paragraph in a section of its own in
-  the end-of-run window, outside „Ostatnie minuty”; „Teraz” reading „Walczy z wilkiem” in every
-  minute of an attack, the resolution minute included, death and completion taking precedence, and „Mag zginął w walce” after the death of a mage in combat and „Rzemieślnik zginął w walce” after that of a craftsman, and „Walczy z niedźwiedziem” at the bear, the form
-  of the name after „z” read from the creature's data; a blow that takes no health reading „Wilk
-  gryzie: cios zablokowany”, at the bear with its name, and a blow of 1 reading „−1”. For the wrapping of the paragraph, the frozen screen and the window after a load, and for the
-  turns and ends of effects and the weapon of a blow, which no test holds yet, an agent compares a
-  change with the part no test and no invariant holds:
+  the attack, with no entry for an exchange of blows or the end of the encounter and nowhere in the
+  world area, giving the creature's starting health and program before the turns and each action and
+  its outcome in order with the result after them, the outcome of a turn of „Ucisk” being the mage's
+  own health after it, cut down to a whole number as the body row cuts it, with no creature's health;
+  the paragraph standing through „Wznów”, an edit and a load until the next attack moves it or
+  „Restart” or „Zakończ” removes it, and a completion before the turns keeping the attack description
+  with no outcome; the paragraph in a section of its own in the end-of-run window, outside „Ostatnie
+  minuty”; „Teraz” reading „Walczy z wilkiem” in every minute of an attack, the resolution minute
+  included, death and completion taking precedence, and „Mag zginął w walce” after the death of a
+  mage in combat and „Rzemieślnik zginął w walce” after that of a craftsman, and „Walczy z
+  niedźwiedziem” at the bear, the form of the name after „z” read from the creature's data; a blow
+  that takes no health reading „Wilk gryzie: cios zablokowany”, at the bear with its name, and a blow
+  of 1 reading „−1”. For the wrapping of the paragraph, the frozen screen and the window after a
+  load, and for the turns and ends of effects and the weapon of a blow, which no test holds yet, an
+  agent compares a change with the part no test and no invariant holds:
   - complies: a paragraph longer than the width of the chronicle going on onto further lines; after a
     death in the fight the paragraph still standing in the chronicle of the frozen screen; after a
     reload of a game whose map run ended in a death, the window holding the paragraph of the last
@@ -8008,9 +8017,9 @@ A blow of „Uderz” names its weapon by the instrumental of that item's name t
     pokonany.”, with no „Niedźwiedź gaśnie”; a turn that a stunning and a slowing take reading
     „Niedźwiedź zbiera się z ziemi” with no sentence of the frost; a blow with a spear reading „Mag
     uderza włócznią: wilk 18/24” and a kick „Mag kopie: wilk 21/24”
-  - violates: the paragraph cut off on one line; the paragraph gone from the chronicle at a death or a
-    completion; the window after a load leaving out the
-    paragraph the facts of the saved state give;
+  - violates: the paragraph cut off on one line; the paragraph gone from the chronicle at a death or
+    a completion; the window after a load leaving out the paragraph the facts of the saved state
+    give;
     a turn of burning left out of the paragraph; „Niedźwiedź gaśnie” standing after the mage's next
     action; a blow with a spear reading „Mag uderza: wilk 18/24”
 - **Origin:** none
@@ -11715,12 +11724,14 @@ moves over the program, and in a map run it is not seen which rule wins when the
 
 ### D-309 — What do the signs of a program rule show in the minutes of an attack?
 
-In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of
-the copy show what the first combat turn would choose now, at the health of the mage and of the creature
-as they stand: the combat rule the turn would choose stands on the background `rule-winning`, no rule
-stands on `rule-running`, and an ordinary rule whose condition holds is amber with the reason „trwa
-walka”. Outside those minutes a combat rule whose condition holds is amber with the reason „tylko w
-walce”. A rule with „Załóż”, which D-140 lets be carried out in combat, is amber with neither reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does.
+In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs
+of the copy show what the first combat turn would choose now, at the health of the mage and of the
+creature as they stand: the combat rule the turn would choose stands on the background
+`rule-winning`, no rule stands on `rule-running`, and an ordinary rule whose condition holds is amber
+with the reason „trwa walka”. Outside those minutes a combat rule whose condition holds is amber with
+the reason „tylko w walce”. A rule with „Załóż”, which D-140 lets be carried out in combat, is amber
+with neither reason, in those minutes or outside them, and where the turn would choose it, its row
+stands on `rule-winning` as that of a combat rule does.
 
 In a later turn of combat, a rule with „Żar” or „Szron” whose effect still lasts on the creature (D-582) has the reason „trwa walka” too, with no words of its own, and the signs of the rules, which read the first turn, do not show it.
 
@@ -11733,27 +11744,30 @@ In a later turn of combat, a rule with „Żar” or „Szron” whose effect st
   the combat conditions reading the health of the two sides given; outside those minutes, after a
   death in combat too, a combat rule whose condition holds unable to start with „tylko w walce”; a
   rule with „Załóż” amber with neither „trwa walka” nor „tylko w walce”, in the minutes of an attack
-  and outside them, and winning in the minutes where the turn would choose it. For the mage's health the signs read, the backgrounds of those minutes and the reason of „Żar” and „Szron” while their effect lasts, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: in the minutes of an attack „Odskocz” under „Zdrowie poniżej 50 pkt” winning while the mage
-    has 40 health, its row on `rule-winning`; a rule with „Szron” passed over in a later turn with „trwa walka” while the slowing lasts, before any lack of nature energy
+  and outside them, and winning in the minutes where the turn would choose it. For the mage's health
+  the signs read, the backgrounds of those minutes and the reason of „Żar” and „Szron” while their
+  effect lasts, an agent compares a change with the part no invariant and no test holds:
+  - complies: in the minutes of an attack „Odskocz” under „Zdrowie poniżej 50 pkt” winning while the
+    mage has 40 health, its row on `rule-winning`; a rule with „Szron” passed over in a later turn
+    with „trwa walka” while the slowing lasts, before any lack of nature energy
   - violates: the signs of an attack counted at the mage's full health; the row of the combat rule
     the turn would choose on `rule-running` or on `highlight`; a new word of refusal such as „szron trwa”
 - **Origin:** none
 
-*Rationale:* in the minutes of an attack the simulation chooses no ordinary action, and it resolves the
-turns together at the end of those minutes with the program as it stands then (D-141), so what the
-first turn would choose now is what the program does. Fixing it once keeps every sign that names the
-rule that wins now, and „Potem” in the minutes of an attack, from counting those minutes in its own
-way; outside them „Potem” follows D-335. In a pause the
-player sees at once whether a rule just written would start the fight, and the words are those of
-loop. „Załóż” is carried out in a turn as well as outside combat, so its rule is neither one that
-combat refuses nor a combat rule that waits for a fight, and the turn may choose it. Accepted with it: the turns that follow may choose another rule, and
-outside a fight every combat rule whose condition holds shows amber.
-*Rejected:* no rule on the background of the rule that wins during the minutes of an attack — it is not
-seen what the mage will start the fight with, and D-308 would need an exception; the words
-„czynność walki — tylko przy napaści” and „trwa walka — działają tylko reguły walki” — a longer text in
-a narrow column; for „Żar” and „Szron” while their effect lasts, the words „żar trwa” and „szron trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them.
+*Rationale:* in the minutes of an attack the simulation chooses no ordinary action, and it resolves
+the turns together at the end of those minutes with the program as it stands then (D-141), so what
+the first turn would choose now is what the program does. Fixing it once keeps every sign that names
+the rule that wins now, and „Potem” in the minutes of an attack, from counting those minutes in its
+own way; outside them „Potem” follows D-335. In a pause the player sees at once whether a rule just
+written would start the fight, and the words are those of loop. „Załóż” is carried out in a turn as
+well as outside combat, so its rule is neither one that combat refuses nor a combat rule that waits
+for a fight, and the turn may choose it. Accepted with it: the turns that follow may choose another
+rule, and outside a fight every combat rule whose condition holds shows amber.
+*Rejected:* no rule on the background of the rule that wins during the minutes of an attack — it is
+not seen what the mage will start the fight with, and D-308 would need an exception; the words
+„czynność walki — tylko przy napaści” and „trwa walka — działają tylko reguły walki” — a longer text
+in a narrow column; for „Żar” and „Szron” while their effect lasts, the words „żar trwa” and „szron
+trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them.
 
 ### D-310 — How does a program rule that cannot start name its reason?
 
