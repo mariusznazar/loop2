@@ -121,6 +121,7 @@
       "tests/sim/purity.test.mjs",
       "tests/sim/random.test.mjs",
       "tests/sim/repertoire.test.mjs",
+      "tests/sim/reset-scope.test.mjs",
       "tests/sim/restart-seed.test.mjs",
       "tests/sim/rozblysk.test.mjs",
       "tests/sim/rule-pick-data.test.mjs",

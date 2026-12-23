@@ -2,14 +2,7 @@
 // (D-96, D-212, D-217, D-225, D-280, D-281, D-283, D-284, D-286, D-352). These tests run the page's logic
 // on jsdom through tests/view/page-document.mjs (D-264): they prove which elements it builds and what it
 // does with the client's answers, never real events, focus or rendering, which the browser check covers (D-88).
-import {
-  assert,
-  inAct,
-  press,
-  settle,
-  typeInto,
-  withPage,
-} from "./page-document.mjs";
+import { assert, inAct, press, settle, withPage } from "./page-document.mjs";
 import {
   ACCOUNT,
   argsOf,
@@ -27,7 +20,6 @@ import {
   gameShown,
   handClock,
   heldClient,
-  inputLabelled,
   INVALID_LINK,
   LINK,
   logoutOf,
@@ -36,7 +28,6 @@ import {
   noticeTexts,
   OLDER_VERSION,
   onPage,
-  OTHER_VERSION,
   pageDocument,
   pageSentences,
   passing,
@@ -1011,10 +1002,10 @@ test("on Programy the list and the editor are the two areas, and an open group d
 
 // D-286. Catches the sentence standing above Programy and Postać until a
 // reload, and one that comes back on the return to Siedziba.
-test("the page's sentence above the first screen leaves at the first change of screen and does not come back", async () => {
+test("the page's sentence above the first screen leaves at the first change of screen, and the notice of a carried game stays through the screens until it is closed", async () => {
   // decision: D-156 "The game page the link opens sends the token to the account server in a request meeting D-104, also without a session, and shows „Potwierdzanie adresu…” in `text-secondary`, then „Adres e-mail potwierdzony.” in `positive`, „Odnośnik jest nieważny albo wygasł.” in `warning`, or, when the request gets neither answer, the account client's sentence of its failure in `warning` with the token kept in the page's address for a reload, above the account forms for a signed-out player and above the game for a signed-in one"
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
-  // decision: D-286 "A sentence the page puts above the game, such as „Adres e-mail potwierdzony.” or the sentence of a discarded saved game state, stands above the first screen the game opens on and leaves at the first change of screen"
+  // decision: D-96 "Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”"
+  // decision: D-286 "A sentence the page puts above the game, such as „Adres e-mail potwierdzony.”, stands above the first screen the game opens on and leaves at the first change of screen."
   await onPage(async ({ root }) => {
     const held = heldClient();
     const address = fakeAddress(LINK);
@@ -1027,21 +1018,30 @@ test("the page's sentence above the first screen leaves at the first change of s
     );
     assert.deepEqual(pageSentences(root), [
       ["Adres e-mail potwierdzony.", "positive"],
-      [OTHER_VERSION, "warning"],
+      [
+        "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.",
+        "warning",
+      ],
     ]);
     await held.answer("saveGame", { kind: "saved", revision: 5 });
-    // An act that changes no screen leaves the sentences standing; „Nowy program” now opens the new
-    // program on Programy, so the act is a new character.
-    await typeInto(inputLabelled(root, "Imię nowej postaci"), "Ola");
-    await press(buttonNamed(root, "Załóż"));
-    await held.answer("saveGame", { kind: "saved", revision: 6 });
     assert.equal(pageSentences(root).length, 2);
 
+    // The address sentence leaves at the change of screen; the notice of the carried game stays.
     await follow(address, "#/programy");
-    assert.deepEqual(pageSentences(root), []);
+    assert.deepEqual(pageSentences(root), [
+      [
+        "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.",
+        "warning",
+      ],
+    ]);
     await goBack(address);
     assert.equal(shownScreen(root), "headquarters");
-    assert.deepEqual(pageSentences(root), []);
+    assert.deepEqual(pageSentences(root), [
+      [
+        "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.",
+        "warning",
+      ],
+    ]);
   });
 });
 

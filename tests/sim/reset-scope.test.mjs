@@ -1,0 +1,205 @@
+// The reset of a saved game by scope (D-402): the whole game, what each field takes, and every
+// combination of the five fields over a game with a run going on, loops, a chest and discoveries.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  createCharacter,
+  end,
+  newGame,
+  send,
+  withSaveTime,
+} from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
+import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
+import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
+
+/** A real moment of the browser's clock, in ms. */
+const T0 = 1_760_000_000_000;
+/** A later real moment, at which the reset is made. */
+const T1 = 1_760_100_000_000;
+/** The renewal of one spent use of the resurrection, 240 real minutes in ms (D-190). */
+const RENEWAL_MS = 14_400_000;
+const FIELDS = ["characters", "chest", "maps", "discoveries", "programs"];
+const NONE = Object.fromEntries(FIELDS.map((field) => [field, false]));
+const ALL = Object.fromEntries(FIELDS.map((field) => [field, true]));
+const only = (...fields) =>
+  Object.fromEntries(FIELDS.map((field) => [field, fields.includes(field)]));
+
+/**
+ * Ala (1) on a manual map run of the forest and Ola (2) in an earning loop of it, both having
+ * completed the forest; the chest holds berries, one resurrection use is spent.
+ */
+function outings() {
+  let state = newKnowingGame();
+  state = createCharacter(state, "Ala").state;
+  state = createCharacter(state, "Ola").state;
+  state = completedByAll({
+    ...state,
+    solvedMaps: ["forestEdge", "forest"],
+    team: {
+      ...state.team,
+      chest: { pieces: { berry: 58 } },
+      resurrectionUsesSpent: 1,
+      resurrectionNextReturnAtMs: T0 + RENEWAL_MS,
+    },
+  });
+  state = send(state, { mapId: "forest", characterId: 1 }, T0).state;
+  return startLoop(state, { mapId: "forest", characterId: 2 }, T0).state;
+}
+
+/** The state after the strict load of its saved document; the load must take it. */
+function loads(state) {
+  const loaded = loadSavedGame(savedGame(withSaveTime(state, T1)));
+  assert.ok(loaded.ok, "the strict load takes the state");
+  return loaded.state;
+}
+
+test("the whole game is a new game made at the moment of the reset", () => {
+  const next = resetByScope(outings(), ALL, T1).state;
+  assert.deepEqual(next, newGame(T1));
+});
+
+test("a scope with nothing ticked throws, since the window cannot confirm it", () => {
+  assert.throws(() => resetByScope(outings(), NONE, T1), /no field/);
+});
+
+test("Skrzynka alone empties the chest and leaves the run and the loops as they were", () => {
+  const state = outings();
+  assert.deepEqual(state.team.chest, { pieces: { berry: 58 } });
+  const next = resetByScope(state, only("chest"), T1).state;
+  assert.deepEqual(next.team.chest, { pieces: {} });
+  assert.deepEqual(next.team.chestPieces, []);
+  assert.deepEqual(next.run, state.run);
+  assert.deepEqual(next.loops, state.loops);
+  assert.deepEqual(next.team.characters, state.team.characters);
+  loads(next);
+});
+
+test("Odkrycia ticks Postacie with it, and the Understanding goes back to that of a new game", () => {
+  const state = outings();
+  const next = resetByScope(state, only("discoveries"), T1).state;
+  assert.deepEqual(next.team.characters, []);
+  assert.equal(next.run, null);
+  assert.deepEqual(next.loops, {});
+  assert.deepEqual(next.understanding, newUnderstanding());
+  loads(next);
+});
+
+// decision: D-402 "„Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so."
+test("every combination of the five fields gives a game that loads, where a character can be made and sent to a map", () => {
+  for (let mask = 1; mask < 2 ** FIELDS.length; mask += 1) {
+    const scope = Object.fromEntries(
+      FIELDS.map((field, bit) => [field, Boolean(mask & (1 << bit))]),
+    );
+    const label = FIELDS.filter((field) => scope[field]).join(" + ");
+    const reset = resetByScope(outings(), scope, T1).state;
+    const next = loads(reset);
+    if (scope.chest) assert.deepEqual(next.team.chest, { pieces: {} }, label);
+    if (scope.characters || scope.discoveries) {
+      assert.deepEqual(next.team.characters, [], label);
+      assert.equal(next.team.resurrectionUsesSpent, 0, label);
+    }
+    if (scope.maps || scope.characters) {
+      assert.equal(next.run, null, label);
+      assert.deepEqual(next.loops, {}, label);
+      assert.deepEqual(next.stoppedLoops, {}, label);
+      assert.deepEqual(next.awayReport, [], label);
+    }
+    if (scope.maps) {
+      assert.deepEqual(next.solvedMaps, [], label);
+      assert.ok(
+        next.team.characters.every((c) => c.completedMaps.length === 0),
+        label,
+      );
+    }
+    if (scope.discoveries)
+      assert.deepEqual(next.understanding, newUnderstanding(), label);
+    // „Odkrycia” ticks „Postacie”, so with the other four ticked the five are all ticked: the whole
+    // game, a new game whose first program is number 1.
+    const whole = FIELDS.every(
+      (field) => scope[field] || (field === "characters" && scope.discoveries),
+    );
+    if (whole) assert.deepEqual(reset, newGame(T1), label);
+    if (scope.programs && !whole) {
+      assert.equal(next.programs.length, 1, label);
+      assert.equal(next.programs[0].id, 2, label);
+    }
+    // A character is made where none is left, and then sent to a map once no run goes on, since a
+    // run that stays is ended first; both states load.
+    const idle = next.run ? end(next).state : next;
+    const made =
+      idle.team.characters.length > 0
+        ? idle
+        : createCharacter(idle, "Ada").state;
+    const sent = send(
+      made,
+      { mapId: "forestEdge", characterId: made.team.characters[0].id },
+      T1,
+    ).state;
+    loads(sent);
+  }
+});
+
+test("Programy alone leaves one empty program under the next number and the run going on with its copy, which then belongs to no program", () => {
+  const state = outings();
+  const next = resetByScope(state, only("programs"), T1).state;
+  assert.equal(next.programs.length, 1);
+  assert.equal(next.programs[0].id, 2);
+  assert.equal(next.programs[0].contentRevision, 0);
+  assert.equal(next.programs[0].program.groups[0].rules.length, 0);
+  assert.deepEqual(next.run, {
+    ...state.run,
+    copy: { ...state.run.copy, programId: null, deletedName: "Program" },
+  });
+  assert.deepEqual(next.loops, state.loops);
+  assert.deepEqual(next.pickedPrograms, {});
+  assert.deepEqual(next.lastUsedPrograms, {});
+  assert.equal(next.lastEnteredProgram, null);
+  assert.deepEqual(next.ruleCounts, state.ruleCounts);
+  loads(next);
+});
+
+// decision: D-173 "A map run that the game closes at the carrying of a saved game state (D-206) or at a reset (D-402) asks no such question: what becomes of the unsaved changes of its copy, D-546 gives."
+test("the unsaved changes of a closed run's copy are kept as a program at the end of the list, unless the programs go too", () => {
+  const state = outings();
+  const copy = state.run.copy;
+  const edited = {
+    ...state,
+    run: {
+      ...state.run,
+      copy: {
+        ...copy,
+        program: { ...copy.program, nextRuleId: copy.program.nextRuleId + 1 },
+      },
+    },
+  };
+  const kept = resetByScope(edited, only("maps"), T1);
+  assert.equal(kept.keptName, "Program (z wyprawy)");
+  assert.deepEqual(
+    kept.state.programs.map((saved) => saved.name),
+    ["Program", "Program (z wyprawy)"],
+  );
+  assert.deepEqual(kept.state.programs[1].program, edited.run.copy.program);
+  assert.equal(kept.state.run, null);
+  loads(kept.state);
+
+  const dropped = resetByScope(edited, only("maps", "programs"), T1);
+  assert.equal(dropped.keptName, null);
+  assert.equal(dropped.state.programs.length, 1);
+});
+
+test("Mapy opens the maps of a new game, makes the characters forget the maps they completed, and ends the outings", () => {
+  const state = outings();
+  assert.ok(state.team.characters[0].completedMaps.includes("forest"));
+  const next = resetByScope(state, only("maps"), T1).state;
+  assert.deepEqual(next.solvedMaps, []);
+  assert.ok(next.team.characters.every((c) => c.completedMaps.length === 0));
+  assert.equal(next.run, null);
+  assert.deepEqual(next.loops, {});
+  assert.deepEqual(next.stoppedLoops, {});
+  assert.deepEqual(next.awayReport, []);
+  assert.equal(next.team.characters.length, state.team.characters.length);
+  loads(next);
+});
