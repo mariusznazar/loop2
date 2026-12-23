@@ -19,10 +19,6 @@ import { TRAITS } from "../../dist/browser/sim/data/traits.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
-/**
- * A row of the data without its description, which the case of the descriptions holds
- * (`descriptions.test.mjs`): this file reads the other fields of a row whole.
- */
 /** The row without the words that tests of their own pin: its description and the forms of its name. */
 function withoutPinnedWords(row) {
   const copy = { ...row };

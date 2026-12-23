@@ -2763,7 +2763,7 @@ Each browser holds its own random, opaque session identifier in a loop2 host-sco
 
 Five failed logins for one normalized email address within a rolling 15-minute window lock that address for 15 minutes from the fifth failure; success clears pre-lock email history but not IP failures, a locked address remains locked even for correct credentials, and a successful password reset clears that address's failures and lock and leaves the client address's failures as they are. One client IP admits at most 20 failed logins per rolling 15 minutes and five successfully created accounts per rolling hour, with in-flight reservations counted before asynchronous password work so concurrency cannot overshoot those limits. Invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure.
 
-Every refusal of an attempt reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”.
+Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”.
 
 - **Scope:** account-server, browser-view
 - **Based on:** none

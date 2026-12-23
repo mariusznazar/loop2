@@ -230,6 +230,11 @@ test("the paragraph of an encounter and the chronicle write the refill and the b
     entry({ kind: "pieceBroke", minute: 15, item: "fiberLeggings" }),
     "Nogawice z włókna pękły",
   );
+  // No weapon is neuter today, so the fourth form is read at a neuter item that no strike breaks.
+  assert.equal(
+    entry({ kind: "pieceBroke", minute: 15, item: "bearFur" }),
+    "Futro niedźwiedzia pękło",
+  );
   assert.deepEqual(
     ownWords({ action: { kind: "equip", item: "spear" }, damage: 0 }),
     ["Mag zakłada włócznię"],

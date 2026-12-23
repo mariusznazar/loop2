@@ -441,7 +441,7 @@ function takeEnd(
  * none left the character loses its practice and ranks and the earning loop is dropped with what it
  * gathered; where the earning loop goes on, the run of map runs with no death starts anew at 0 and the
  * loop record stays. The carried items go with the run and the chest stays as it stood. At every end
- * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), after
+ * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), before
  * the loot of a completion, and the character takes the map run's counts of blows (D-145); both are
  * taken, every count set to 0, where the death finds no use left (D-190); the next map run starts with
  * the gear so merged and those counts. One `loopRunEnded` event follows for the end.

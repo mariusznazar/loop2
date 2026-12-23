@@ -1241,7 +1241,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "Every refusal of an attempt reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-102 "Invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: success not clearing earlier failures; a lock skipped for correct
@@ -1294,7 +1294,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "Every refusal of an attempt reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: a success clearing address failures; in-flight attempts not
     // counted; another client sharing the restriction.
@@ -1363,7 +1363,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "Every refusal of an attempt reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-102 "Invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure."
     // decision: D-110 "In the private Cloudflare Tunnel topology of D-10, account requests require exactly one X-Forwarded-Proto value of https and one syntactically valid CF-Connecting-IP, normalized for equivalent IP representations and used directly for admission limits"
     // decision: D-110 "Duplicate, list or malformed values are refused, and X-Forwarded-For, X-Real-IP, Forwarded and forwarded host values never select account authority, limiter identity or expected origin"
@@ -1447,7 +1447,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "Every refusal of an attempt reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: releasing the reservation when the client disconnects, and
     // dropping the outcome of work whose client has gone.
