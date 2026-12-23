@@ -159,10 +159,12 @@
           "turns": 3
         },
         "farLeg": {
-          "drawing": "ahead"
+          "drawing": "ahead",
+          "shift": [-2, 0]
         },
         "nearLeg": {
-          "drawing": "behind"
+          "drawing": "behind",
+          "shift": [2, 0]
         },
         "torso": {
           "drawing": "leaning"
@@ -271,7 +273,8 @@
           "drawing": "stooped"
         },
         "head": {
-          "drawing": "bowed"
+          "drawing": "bowed",
+          "shift": [0, 1]
         },
         "nearArm": {
           "drawing": "straight"

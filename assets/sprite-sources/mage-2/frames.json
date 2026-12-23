@@ -300,7 +300,8 @@
           "drawing": "leaning"
         },
         "head": {
-          "drawing": "bowed"
+          "drawing": "bowed",
+          "shift": [0, 1]
         },
         "nearArm": {
           "drawing": "slanted"
@@ -348,7 +349,8 @@
           "drawing": "leaning"
         },
         "head": {
-          "drawing": "bowed"
+          "drawing": "bowed",
+          "shift": [0, 1]
         },
         "nearArm": {
           "drawing": "slanted"
