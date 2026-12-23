@@ -3,6 +3,9 @@
  * the screen Programy: the sentences of failure and those above the game a reset built. Plain text that draws nothing, and nothing runs
  * when the module is imported. A failure is shown as a warning, never as a positive result (D-39, D-40).
  */
+import { ITEMS, type ItemId } from "../sim/data/items.js";
+import type { ResetResult } from "../sim/reset-scope.js";
+import { lostSentence } from "./carried-notice.js";
 
 /** The sentence of a 403 of the reset: the account no longer holds the privilege (D-400, D-402). */
 export const RESET_NOT_ALLOWED =
@@ -42,11 +45,24 @@ export const GAME_STARTS_ANEW =
 
 /**
  * The one-time sentence above the game that a reset of a part built (D-402), which names the program
- * the unsaved changes of a closed map run's copy were kept as (D-546), where there is one.
+ * the unsaved changes of a closed map run's copy were kept as, where there is one, and what did not
+ * fit in the chest (D-546).
  */
-export function partResetSentence(keptName: string | null): string {
+export function partResetSentence({
+  keptName,
+  lost,
+}: Pick<ResetResult, "keptName" | "lost">): string {
   const waits = "Poprzednia gra czeka jako poprzedni zapis";
-  return keptName === null
-    ? `${waits}.`
-    : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
+  const first =
+    keptName === null
+      ? `${waits}.`
+      : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
+  const gone = lostSentence(
+    Object.entries(lost).map(([item, count]) => ({
+      kind: "item",
+      name: ITEMS[item as ItemId].name,
+      count,
+    })),
+  );
+  return gone === null ? first : `${first} ${gone}`;
 }

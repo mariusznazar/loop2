@@ -79,7 +79,8 @@ export function startAnewConsequences(
   ];
   if (scope.maps && scope.chest) {
     lines.push("Plecaki przepadną.");
-  } else if (scope.maps && !scope.chest) {
+  } else if (scope.maps && !scope.characters) {
+    // With „Postacie” the backpacks go with the characters, and nothing is put into the chest.
     lines.push("Co nie zmieści się w skrzynce, przepadnie.");
   }
   if (copyUnsaved && !scope.programs && (scope.maps || scope.characters)) {
@@ -87,7 +88,7 @@ export function startAnewConsequences(
       "Niezapisane zmiany z wyprawy zostaną zachowane jako osobny program.",
     );
   }
-  if (copyUnsaved && scope.programs) {
+  if (copyUnsaved && scope.programs && (scope.maps || scope.characters)) {
     lines.push("Niezapisane zmiany z wyprawy przepadną razem z programami.");
   }
   return lines;

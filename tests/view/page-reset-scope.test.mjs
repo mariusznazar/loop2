@@ -254,6 +254,29 @@ test("a reset that keeps the copy of the closed map run as a program names that 
   });
 });
 
+// Catches a loss the reset computes and the player never reads.
+test("a reset of „Mapy” names what does not fit in the chest in its sentence", async () => {
+  // decision: D-546 "what does not fit is lost and named"
+  const state = orphanedRun();
+  const full = {
+    ...state,
+    team: { ...state.team, chest: { pieces: { berry: 60 } } },
+    run: {
+      ...state.run,
+      character: { ...state.run.character, backpack: { stick: 4 } },
+    },
+  };
+  await onGame(full, async (page) => {
+    await page.reset({ ...NONE, maps: true });
+    await page.answer("saveGame", SAVED);
+    const [notice] = page.places.shown().notices;
+    assert.equal(
+      notice.text,
+      "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”. Przepadło: patyk × 4.",
+    );
+  });
+});
+
 // Catches a reset that goes on after the present game was not saved, which loses it, and a game left
 // standing still or without its sentence.
 test("a save of the present game that does not succeed resets nothing, and the game goes on with one sentence", async () => {

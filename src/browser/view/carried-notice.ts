@@ -40,6 +40,13 @@ function lostName(loss: CarryingLoss): string {
   }
 }
 
+/** The sentence that names what was lost, at a carrying or at a reset (D-546); nothing lost, none. */
+export function lostSentence(lost: readonly CarryingLoss[]): string | null {
+  return lost.length === 0
+    ? null
+    : `Przepadło: ${lost.map(lostName).join(", ")}.`;
+}
+
 /**
  * The sentences of the notice in their order: the first one of the kind of the carrying, then only the
  * sentences that are true of the report. A report with nothing lost gives the first sentence alone.
@@ -55,8 +62,8 @@ export function carriedNotice(report: CarryingReport): string[] {
         )
         .join(", ")}.`,
     );
-  if (report.lost.length > 0)
-    sentences.push(`Przepadło: ${report.lost.map(lostName).join(", ")}.`);
+  const lost = lostSentence(report.lost);
+  if (lost !== null) sentences.push(lost);
   if (report.programsWithGone.length > 0)
     sentences.push(
       `Programy z elementami, które nie działają w tej wersji: ${report.programsWithGone.join(", ")}.`,

@@ -179,6 +179,35 @@ test("before the confirmation the window says what vanishes, and the lines for t
   });
 });
 
+// Catches a warning of a loss that does not happen, and one that promises a chest the reset never fills.
+test("the lines for the copy and the chest follow whether the run ends and whether the backpack goes with the characters", async () => {
+  // decision: D-402 "„Programy” leaves one empty program, the map run and the loops going on with their copies."
+  await withPage(async ({ document: doc }) => {
+    const view = await drawn(doc, { copyUnsaved: true });
+    const text = () => view.host.textContent;
+    const copyGoes =
+      "Niezapisane zmiany z wyprawy przepadną razem z programami.";
+    const overflow = "Co nie zmieści się w skrzynce, przepadnie.";
+    await tick(boxNamed(view.host, "Programy"));
+    assert.ok(
+      !text().includes(copyGoes),
+      "Programy alone leaves the run its copy",
+    );
+    await tick(boxNamed(view.host, "Skrzynka"));
+    assert.ok(!text().includes(copyGoes), "Skrzynka with Programy ends no run");
+    await tick(boxNamed(view.host, "Skrzynka"));
+    await tick(boxNamed(view.host, "Postacie"));
+    assert.ok(text().includes(copyGoes), "Postacie ends the run");
+    await tick(boxNamed(view.host, "Programy"));
+    await tick(boxNamed(view.host, "Mapy"));
+    assert.ok(
+      !text().includes(overflow),
+      "with Postacie the whole backpack goes",
+    );
+    await view.unmount();
+  });
+});
+
 test("without unsaved changes in the copy the window names no copy", async () => {
   await withPage(async ({ document: doc }) => {
     const view = await drawn(doc, { copyUnsaved: false });

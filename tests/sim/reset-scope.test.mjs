@@ -6,6 +6,7 @@ import {
   createCharacter,
   end,
   newGame,
+  passRealTime,
   send,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
@@ -49,6 +50,30 @@ function outings() {
   return startLoop(state, { mapId: "forest", characterId: 2 }, T0).state;
 }
 
+/**
+ * The same game at the moments a run holds more than its minute: part of a second since the last
+ * game minute, and stopped at a discovery.
+ */
+function outingsAtMoments() {
+  const going = outings();
+  return {
+    "a whole minute": going,
+    "a part of a second carried": passRealTime(going, 437).state,
+    "stopped at a discovery": {
+      ...going,
+      paused: true,
+      discovery: {
+        trees: [],
+        actions: ["gather"],
+        conditions: [],
+        items: [],
+        creatures: [],
+        archetypes: [],
+      },
+    },
+  };
+}
+
 /** The state after the strict load of its saved document; the load must take it. */
 function loads(state) {
   const loaded = loadSavedGame(savedGame(withSaveTime(state, T1)));
@@ -89,12 +114,19 @@ test("Odkrycia ticks Postacie with it, and the Understanding goes back to that o
 
 // decision: D-402 "„Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so."
 test("every combination of the five fields gives a game that loads, where a character can be made and sent to a map", () => {
-  for (let mask = 1; mask < 2 ** FIELDS.length; mask += 1) {
+  const moments = outingsAtMoments();
+  // Preconditions: a part of a second is held, and each moment loads as it stands.
+  assert.equal(moments["a part of a second carried"].realMsCarry, 437);
+  for (const state of Object.values(moments)) loads(state);
+  const masks = Array.from({ length: 2 ** FIELDS.length - 1 }, (_, i) => i + 1);
+  for (const [moment, state, mask] of Object.entries(moments).flatMap(
+    ([name, held]) => masks.map((bits) => [name, held, bits]),
+  )) {
     const scope = Object.fromEntries(
       FIELDS.map((field, bit) => [field, Boolean(mask & (1 << bit))]),
     );
-    const label = FIELDS.filter((field) => scope[field]).join(" + ");
-    const reset = resetByScope(outings(), scope, T1).state;
+    const label = `${FIELDS.filter((field) => scope[field]).join(" + ")}, ${moment}`;
+    const reset = resetByScope(state, scope, T1).state;
     const next = loads(reset);
     if (scope.chest) assert.deepEqual(next.team.chest, { pieces: {} }, label);
     if (scope.characters || scope.discoveries) {
@@ -202,4 +234,21 @@ test("Mapy opens the maps of a new game, makes the characters forget the maps th
   assert.deepEqual(next.awayReport, []);
   assert.equal(next.team.characters.length, state.team.characters.length);
   loads(next);
+});
+
+// Catches a loss named where the chest is emptied anyway, which would name a part of what went.
+test("what does not fit in the chest is named with „Mapy” alone, and nothing with „Skrzynka” beside it", () => {
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named"
+  const state = outings();
+  const full = {
+    ...state,
+    team: { ...state.team, chest: { pieces: { berry: 60 } } },
+    run: {
+      ...state.run,
+      character: { ...state.run.character, backpack: { stick: 9 } },
+    },
+    loops: {},
+  };
+  assert.deepEqual(resetByScope(full, only("maps"), T1).lost, { stick: 9 });
+  assert.deepEqual(resetByScope(full, only("maps", "chest"), T1).lost, {});
 });

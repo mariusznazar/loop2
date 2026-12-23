@@ -196,7 +196,7 @@ function resetPart(
   { owner, present }: HeldGame,
   scope: ResetScope,
 ): void {
-  const { state, keptName } = resetByScope(
+  const { state, ...named } = resetByScope(
     present.document.game,
     scope,
     Date.now(),
@@ -204,7 +204,7 @@ function resetPart(
   showReset(
     page,
     owner,
-    partResetSentence(keptName),
+    partResetSentence(named),
     {
       state,
       revision: present.revision,

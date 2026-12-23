@@ -64,7 +64,8 @@ export function resetByScope(
   if (scope.maps && !scope.characters) {
     const closed = closedOutings(state, NOTHING, nowMs);
     team = closed.team;
-    lost = closed.lost;
+    // With „Skrzynka” the chest goes with all that was put into it, so no part of it is named.
+    if (!scope.chest) lost = closed.lost;
   }
 
   // The unsaved changes of a closed run's copy stay as a program, unless the programs go too.
@@ -106,10 +107,13 @@ export function resetByScope(
   }
 
   let run = state.run;
-  let paused = state.paused;
+  let { paused, discovery, realMsCarry } = state;
   if (outingsEnd) {
+    // The load refuses what only a run holds once there is none.
     run = null;
     paused = false;
+    discovery = null;
+    realMsCarry = 0;
   } else if (scope.programs && run) {
     // The copy belongs to no program once its program is deleted; its name stays with it.
     const deletedName =
@@ -144,7 +148,8 @@ export function resetByScope(
       knowledgeSeen: scope.discoveries
         ? understandingCounts(understanding)
         : state.knowledgeSeen,
-      discovery: scope.discoveries ? null : state.discovery,
+      discovery,
+      realMsCarry,
       solvedMaps: scope.maps ? [] : state.solvedMaps,
       ruleCounts: countsEnd ? null : state.ruleCounts,
       countsProgram: countsEnd ? null : state.countsProgram,
