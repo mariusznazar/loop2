@@ -1,6 +1,13 @@
 """`npm run drawings -- --build-only` builds the drawings page of D-600 into `dist/drawings/` and
 writes nothing else; a stopped command leaves no `dist/drawings/`. Each run happens in a fresh
 temporary copy of the working tree; the real tree is never written.
+
+Invariant application-build-drawings: nothing `npm run build` writes holds the drawings page or a
+file of `assets/sprite-variants/`. Covers, by the `invariant:` lines below:
+- made-up game code that imports a module of the page, imports only a type of it, or imports a
+  variant's picture: `npm run build` stops, naming the file, and leaves no file below `dist/`;
+- a variant that nobody imports: `npm run build` succeeds and leaves it out of `dist/`.
+Does NOT cover: a variant reached by a route other than the game's imports, which review keeps out.
 """
 
 import json
@@ -20,6 +27,27 @@ MARKER = b"loop2-drawings-page"
 # A tree and the tile of snow of the landscape, two pictures the page takes from the game's data.
 DATA_PICTURES = ("forest-tree-snow.png", "forest-ground.png")
 ROOT_ADDRESS = re.compile(r"""(?:\b(?:href|src)\s*=\s*|url\(\s*|@import\s+)["']?/""")
+GAME_PAGE = "dist/public/index.html"
+# Made-up game code, written as the game's own module beside its entry. Each probe is the way
+# page code or a variant could reach the game's build despite tsconfig.browser.json.
+PROBE_MODULE = "src/browser/invariant_check_drawings_module.ts"
+PROBE_TYPE = "src/browser/invariant_check_drawings_type.ts"
+PROBE_PICTURE = "src/browser/invariant_check_drawings_picture.ts"
+PROBE_IMPORTS_VALUE = (
+    "// Written by the invariant check application-build-drawings.\n"
+    'import { GAME_DRAWINGS } from "./drawings/drawings-list.js";\n'
+    "export const invariantCheckDrawingsModule = GAME_DRAWINGS;\n"
+)
+PROBE_IMPORTS_TYPE = (
+    "// Written by the invariant check application-build-drawings.\n"
+    'import type { DrawingsData } from "./drawings/drawings-list.js";\n'
+    "export type InvariantCheckDrawingsType = DrawingsData;\n"
+)
+PROBE_IMPORTS_PICTURE = (
+    "// Written by the invariant check application-build-drawings.\n"
+    'import picture from "../../assets/sprite-variants/things/dust/proba-1/picture.png";\n'
+    "export const invariantCheckDrawingsPicture = picture;\n"
+)
 
 
 def chunk(kind, data):
@@ -46,6 +74,11 @@ def write(copy, relative, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as handle:
         handle.write(data)
+
+
+def write_text(copy, relative, text):
+    with open(copy.file(relative), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
 
 
 def files_of(copy):
@@ -149,6 +182,55 @@ class DrawingsPageBuild(unittest.TestCase):
         with open(copy.file("src/browser/tokens.css"), "a", encoding="utf-8", newline="\n") as css:
             css.write('@font-face /* probe */ {\n  src: url("/fonts/probe.woff2");\n}\n')
         self.assert_stops_naming(copy, "@font-face")
+
+    def assert_build_refused_naming(self, copy, name):
+        # invariant: application-build-drawings
+        code, output = copy.npm("run", "build")
+        self.assertNotEqual(code, 0, output[-2000:])
+        self.assertIn(name, output)
+        # A refused build removes dist/browser/ and dist/public/ (the spec's decision 11); the
+        # server's output stays, and holds no page or variant.
+        for directory in ("dist/browser", "dist/public"):
+            self.assertFalse(os.path.exists(copy.file(directory)), f"{directory} is left behind")
+        built = support.files_under("dist", copy.path) if os.path.isdir(copy.file("dist")) else []
+        self.assertEqual([p for p in built if "drawings" in p or "sprite-variants" in p], [])
+
+    def test_game_code_importing_a_page_module_stops_the_build_by_its_name(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write_text(copy, PROBE_MODULE, PROBE_IMPORTS_VALUE)
+        self.assert_build_refused_naming(copy, "drawings/drawings-list.js")
+
+    def test_game_code_importing_only_a_type_of_the_page_stops_the_build_by_its_name(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write_text(copy, PROBE_TYPE, PROBE_IMPORTS_TYPE)
+        self.assert_build_refused_naming(copy, "drawings/drawings-list.js")
+
+    def test_game_code_importing_a_variant_picture_stops_the_build_by_its_name(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write(copy, VARIANT + "picture.png", PICTURE)
+        write_text(copy, PROBE_PICTURE, PROBE_IMPORTS_PICTURE)
+        # The bundle starts from the game's entry, so the probe must be reached from it; a module the
+        # entry never imports is compiled but not bundled.
+        with open(copy.file("src/browser/main.ts"), "a", encoding="utf-8", newline="\n") as main:
+            main.write('import "./invariant_check_drawings_picture.js";\n')
+        self.assert_build_refused_naming(copy, "sprite-variants/things/dust/proba-1/picture.png")
+
+    def test_a_variant_nobody_imports_stays_out_of_the_build(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write(copy, VARIANT + "picture.png", PICTURE)
+        code, output = copy.npm("run", "build")
+        self.assertEqual(code, 0, output[-2000:])
+        self.assertTrue(os.path.isfile(copy.file(GAME_PAGE)), "the build wrote no game page")
+        built = support.files_under("dist", copy.path)
+        self.assertEqual([p for p in built if "sprite-variants" in p], [])
 
 
 if __name__ == "__main__":
