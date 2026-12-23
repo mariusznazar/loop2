@@ -683,11 +683,13 @@ test("one description moves the mage, the craftsman and the figure of six parts,
   );
   const held = { near: "club", far: "club" };
   const { elementalMage, craftsman } = ARCHETYPE_FIGURES;
-  for (const [name, figure] of Object.entries({
-    elementalMage,
-    craftsman,
-    PARTS,
-  })) {
+  // The row of the frame the lowest pixel stands in, written out: the last row of the 64 of the
+  // sheets of both characters, and row 12 of the 14 of the figure made here.
+  for (const [name, figure, feetRow] of [
+    ["elementalMage", elementalMage, 63],
+    ["craftsman", craftsman, 63],
+    ["PARTS", PARTS, 12],
+  ]) {
     assert.ok(figure, name);
     assert.deepEqual(lackedDrawings(figure, movement, held, CLUBS), [], name);
     const nearHands = [];
@@ -715,7 +717,7 @@ test("one description moves the mage, the craftsman and the figure of six parts,
         const lowest = Math.max(
           ...standing.flatMap(pixelsOf).map(({ y }) => y),
         );
-        assert.equal(lowest, figure.frame.height - 1 - figure.sink, name);
+        assert.equal(lowest, feetRow, name);
       }
       assert.deepEqual(
         hands.left,

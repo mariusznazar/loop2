@@ -220,8 +220,11 @@ export function createDrawingsPage(
   const root = createRoot(element);
   // Made once: the unit knows a row and a cell by the object itself.
   // The trial stands here alone. The change that first gives both characters a real movement, for an
-  // action, a resource or a turn of a fight, removes it: this argument, `trial-movement.ts`,
-  // `trial-thing.png` and the copying of that picture by the page's command.
+  // action, a resource or a turn of a fight, removes it: this argument, `trial-movement.ts` and
+  // `trial-thing.png`; in `movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field
+  // `trial` and what only they use; in `scripts/drawings.mjs` the copying of that picture and the
+  // trial its guard reads; the picture's pattern in the trust boundary of the part map, since a
+  // pattern with no file fails the foundation check; and the tests of the trial.
   const groups = drawingsList({ ...data, trial: TRIAL }, variants);
   const { landscapes } = data;
   flushSync(() => {

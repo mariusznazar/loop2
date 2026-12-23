@@ -34,6 +34,8 @@ OWN_PROBE = "loop2-probe/picture.PNG"
 LIST_MODULE = "src/browser/drawings/drawings-list.ts"
 # The line of the list that says what a cell of one sheet loads.
 LIST_LOADS = "loads: [{ href: picture.href, address: picture.href }],"
+TRIAL_MODULE = "src/browser/drawings/trial-movement.ts"
+TRIAL_PICTURE = "pictures/trial-thing.png"
 MARKER = b"loop2-drawings-page"
 # A tree and the tile of snow of the landscape, two pictures the page takes from the game's data.
 DATA_PICTURES = ("forest-tree-snow.png", "forest-ground.png")
@@ -225,6 +227,26 @@ class DrawingsPageBuild(unittest.TestCase):
         # The name differs from the file's in the case of its letters alone.
         self.name_in_list(copy, "pictures/loop2-probe/picture.png")
         self.assert_stops_naming(copy, "loop2-probe/picture.png")
+
+    def test_a_picture_of_the_page_under_a_name_no_address_can_ask_for_stops_the_command(self):
+        # decision: D-600 "The page shows everything the game's data give the scene to draw"
+        # "?" needs no case of its own: Windows gives no file such a name.
+        for name in ("loop2-probe#.png", "loop2-probe%41.png"):
+            with self.subTest(name):
+                copy = self.fresh_copy()
+                write(copy, OWN_PICTURES + name, PICTURE)
+                self.name_in_list(copy, "pictures/" + name)
+                self.assert_stops_naming(copy, name)
+
+    def test_a_picture_of_the_trial_with_no_file_stops_the_command_by_its_name(self):
+        # decision: D-600 "The page shows everything the game's data give the scene to draw"
+        copy = self.fresh_copy()
+        with open(copy.file(TRIAL_MODULE), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text.count(TRIAL_PICTURE), 1, "precondition: the trial names its picture")
+        # The name differs from the file's in the case of its letters alone.
+        write_text(copy, TRIAL_MODULE, text.replace(TRIAL_PICTURE, "pictures/Trial-thing.png"))
+        self.assert_stops_naming(copy, "Trial-thing.png")
 
     def assert_build_refused_naming(self, copy, name):
         # invariant: application-build-drawings

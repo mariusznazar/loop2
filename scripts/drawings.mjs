@@ -89,6 +89,12 @@ async function checkPicturesOfData(root, groups, ownPictures) {
     .flatMap((row) => row.cells)
     .flatMap((cell) => cell.loads ?? []);
   for (const { address } of loads) {
+    // The page asks for the address as it is written, where "#" and "?" end a name and "%" starts
+    // a code, so it would get another file or none.
+    if (/[#?%]/.test(address))
+      throw new Error(
+        `the page cannot ask for ${address}: its name holds "#", "?" or "%"`,
+      );
     if (address.startsWith(OWN_ADDRESS)) {
       const name = address.slice(OWN_ADDRESS.length);
       if (!own.has(name))
@@ -174,14 +180,16 @@ async function writeDrawings(root, out) {
   });
   const staging = new URL("staging/", out);
   compile(root);
-  const { drawingsList, GAME_DRAWINGS } = await import(
-    new URL("drawings/drawings-list.js", staging).href
-  );
+  const load = (name) => import(new URL(`drawings/${name}.js`, staging).href);
+  const { drawingsList, GAME_DRAWINGS } = await load("drawings-list");
+  const { TRIAL } = await load("trial-movement");
   const variants = readDrawingVariants(
     fileURLToPath(new URL("assets/sprite-variants/", root)),
     knownParts(GAME_DRAWINGS),
   );
-  await checkPicturesOfData(root, drawingsList(GAME_DRAWINGS, []), ownPictures);
+  // The trial joins the data as it does on the page, so that its picture is checked too.
+  const shown = drawingsList({ ...GAME_DRAWINGS, trial: TRIAL }, []);
+  await checkPicturesOfData(root, shown, ownPictures);
   await bundle(root, staging, out);
   await copyPage(root, out, variants);
   await copyOwnPictures(root, out, ownPictures);

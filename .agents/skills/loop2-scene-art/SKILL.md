@@ -287,8 +287,12 @@ The trial movement of the page stands only until the game has a real one. Whiche
 add the movements of fighting, of gathering and of the other actions (6, 7 and 8 of the project's
 plan) first gives both characters a real movement removes the trial: its files
 `src/browser/drawings/trial-movement.ts` and `src/browser/drawings/trial-thing.png`, the argument
-that hands `TRIAL` to the page in `src/browser/drawings/drawings-page.tsx`, the copying of its picture
-by `scripts/drawings.mjs`, and the tests of the trial.
+that hands `TRIAL` to the page in `src/browser/drawings/drawings-page.tsx`; in
+`src/browser/drawings/movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field `trial`
+and what only they use; in `scripts/drawings.mjs` the copying of its picture and the trial its guard
+reads; the line `src/browser/drawings/*.png` in the *Trust boundary* of `browser-view` in
+`foundations/part_map.md`, since a pattern that matches no file fails the foundation check; and the
+tests of the trial.
 
 ## Variants of a drawing
 
