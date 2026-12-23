@@ -10,7 +10,6 @@ import {
   advanceMemory,
   figureEffectEnded,
   firstMemory,
-  walkStarted,
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
@@ -75,9 +74,37 @@ const attack = {
   current: null,
 };
 
-/** The memory after the reading of `state`, with the events of a call of its own. */
-const read = (memory, state) =>
-  advanceMemory(memory, state, sceneDrawing(state), []);
+const NO_TIMES = { scene: 0, moment: 0 };
+
+/**
+ * The memory after the reading of `state`, with the events of a call of its own, where the mage has
+ * reached `reached`, which a reading reads only where it moves or stops the mage.
+ */
+const read = (memory, state, reached = memory.shown?.x) =>
+  advanceMemory(
+    memory,
+    state,
+    sceneDrawing(state),
+    [],
+    () => reached,
+    NO_TIMES,
+  );
+
+/** The memory of a scene whose mage walks from `from` to `place`, read at `state`. */
+const walkingTo = (memory, state, place, from) =>
+  read(
+    {
+      ...memory,
+      shown: {
+        ...memory.shown,
+        x: place,
+        from,
+        walk: memory.shown.walk + 1,
+      },
+    },
+    state,
+    from,
+  );
 
 /** The memory of a scene that stands at `mageX` and then reads `state`. */
 function standingAt(mageX, state) {
@@ -96,10 +123,7 @@ function stopAfterSticks() {
   const before = doing(GATHER);
   const stop = meeting();
   const reading = read(read(firstMemory(before, []), before), stop);
-  const memory = read(
-    walkStarted(reading, reading.shown, RIGHT_EDGE, AT_STICKS),
-    stop,
-  );
+  const memory = read(reading, stop);
   return { stop, memory };
 }
 
@@ -128,14 +152,11 @@ test("the craftsman stands on the left where the figure does not fit on the righ
     assert.deepEqual([figure.idle.x, figure.faces], [x, faces], `${mageX}`);
     assert.equal(memory.shown.facing, faces === "left" ? "right" : "left");
   }
-  const walking = read(
-    walkStarted(
-      standingAt(RIGHT_EDGE, state),
-      { x: AT_STICKS, from: null, facing: "right", walk: 1 },
-      RIGHT_EDGE,
-      AT_STICKS + 200,
-    ),
+  const walking = walkingTo(
+    standingAt(RIGHT_EDGE, state),
     state,
+    RIGHT_EDGE,
+    AT_STICKS + 200,
   );
   assert.equal(
     walking.shown.facing,
@@ -204,9 +225,9 @@ test("after „Wznów” a mage that turned to a craftsman on its left turns bac
   // decision: D-316 "The figure of an archetype the player meets (D-541) stands at the stop of that discovery beside the place where the scene draws the character"
   const stop = meeting();
   const first = standingAt(RIGHT_EDGE, stop);
-  const walk = read(walkStarted(first, first.shown, RIGHT_EDGE, 250), stop);
+  const walk = walkingTo(first, stop, RIGHT_EDGE, 250);
   assert.equal(walk.shown.facing, "right");
-  const memory = read(walkStarted(walk, walk.shown, 290, 270), stop);
+  const memory = walkingTo(walk, stop, 290, 270);
   assert.equal(memory.shown.facing, "left");
   const resumed = { ...stop, paused: false, discovery: null };
   assert.equal(read(memory, resumed).shown.facing, "right");
@@ -221,10 +242,13 @@ test("a map run that ends or starts anew at the stop runs no craftsman off", () 
   );
   assert.equal(read(memory, ended).figureEffects.shown, null);
   const restarted = { ...stop, paused: false, discovery: null };
-  assert.equal(
-    advanceMemory(memory, restarted, sceneDrawing(restarted), [
-      { kind: "mapRunStarted", minute: 0 },
-    ]).figureEffects.shown,
-    null,
+  const anew = advanceMemory(
+    memory,
+    restarted,
+    sceneDrawing(restarted),
+    [{ kind: "mapRunStarted", minute: 0 }],
+    () => RIGHT_EDGE,
+    NO_TIMES,
   );
+  assert.equal(anew.figureEffects.shown, null);
 });

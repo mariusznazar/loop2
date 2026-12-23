@@ -75,10 +75,8 @@ import {
   figureEffectEnded,
   firstMemory,
   momentSettled,
-  placeOf,
   tintReturned,
   walkEnded,
-  walkStarted,
 } from "./scene-memory.js";
 import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
 import { SceneArchetypeFigure } from "./scene-archetype-figure.js";
@@ -124,6 +122,9 @@ export type SceneProps = {
 function pixel(frame: number): string {
   return `${Number((100 / frame).toFixed(6))}%`;
 }
+
+/** The times this scene gives its memory: CSS runs what it shows, so the starts it keeps are not read. */
+const NO_TIMES = { scene: 0, moment: 0 };
 
 /** Events of no simulation call, one value, so a scene drawn without events sees no new ones. */
 const NO_EVENTS: readonly GameEvent[] = [];
@@ -654,21 +655,38 @@ function prefersReducedMotion(element: Element | null): boolean {
 }
 
 /**
- * The memory after a walk starts, as `walkStarted` gives; where `still`, the walk is over at once, as
- * the stylesheet leaves it out and no animation would end it: the mage is drawn at its place (D-319),
- * and a met archetype stands beside that place and not beside the one the walk set out from.
+ * The memory after this reading, as `advanceMemory` gives, with the place the mage has reached read
+ * from `mage`, its element of the previous commit: a new place starts a walk from where the mage stands
+ * now, which only the browser knows on the way. Under the system's setting for reduced motion the
+ * stylesheet leaves the walk out and no animation would end it, so the walk is over at once: the mage is
+ * drawn at its place (D-319), and a met archetype stands beside that place.
  */
-function walkBegun(
-  memory: SceneMemory,
-  shown: Shown,
-  place: number,
-  from: number,
-  still: boolean,
+function memoryAfter(
+  kept: SceneMemory,
+  state: GameState,
+  drawing: SceneDrawing | null,
+  events: readonly GameEvent[],
+  mage: HTMLElement | null,
 ): SceneMemory {
-  const started = walkStarted(memory, shown, place, from);
-  return still && started.shown !== null
-    ? walkEnded(started, started.shown.walk)
-    : started;
+  const frameWidth = drawing?.mage.idle.width ?? 0;
+  const memory = advanceMemory(
+    kept,
+    state,
+    drawing,
+    events,
+    () =>
+      kept.shown === null
+        ? SCENE.clearingX
+        : reachedX(mage, kept.shown, frameWidth),
+    NO_TIMES,
+  );
+  const { shown } = memory;
+  return shown !== null &&
+    shown.from !== null &&
+    shown.walk !== kept.shown?.walk &&
+    prefersReducedMotion(mage)
+    ? walkEnded(memory, shown.walk)
+    : memory;
 }
 
 /**
@@ -688,31 +706,13 @@ export function Scene({
   const mageRef = useRef<HTMLDivElement>(null);
 
   // Advanced while rendering, as the props change: what the scene keeps meets the state and the events
-  // of this reading, and the render that follows draws from what it then keeps (`advanceMemory`).
-  const memory = advanceMemory(kept, state, drawing, events);
+  // of this reading, and the render that follows draws from what it then keeps.
+  const memory = memoryAfter(kept, state, drawing, events, mageRef.current);
   if (memory !== kept) setKept(memory);
   const { shown, effects, creatureEffects, tint, moment } = memory;
 
-  const frameWidth = drawing?.mage.idle.width ?? 0;
-  // Where the mage is led: where its goal is to stay, the place its walk under way has brought it to,
-  // so that it stops there and does not run on to the place of that walk (D-318, D-319).
-  const next =
-    drawing === null || shown === null
-      ? null
-      : placeOf(drawing, () => reachedX(mageRef.current, shown, frameWidth));
   // Where the creature that attacks stands, from the place the mage stands at (D-316).
   const place = creatureStands(drawing, shown);
-  const pending = shown !== null && next !== shown.x ? next : null;
-
-  // A new place starts a walk from where the mage stands now, which only the browser knows on the
-  // way: the walk's offset reached is read from the element before the new walk replaces it, and the
-  // render that follows, before the browser paints, starts the walk on a new element.
-  useLayoutEffect(() => {
-    if (pending === null || shown === null) return;
-    const from = reachedX(mageRef.current, shown, frameWidth);
-    const still = prefersReducedMotion(mageRef.current);
-    setKept((now) => walkBegun(now, shown, pending, from, still));
-  }, [pending, shown, frameWidth]);
 
   if (drawing === null || shown === null || tint === null) return null;
   const frame = drawing.background;
