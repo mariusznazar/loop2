@@ -1,5 +1,6 @@
 import {
   createAccountClient,
+  signedOut,
   type Account,
   type AccountClient,
 } from "../account-api.js";
@@ -30,7 +31,6 @@ import { openedSave, type OpenedSave } from "./opened-save.js";
 import {
   logOut,
   onPlace,
-  signedOut,
   whenNotBusy,
   type GameActsPage,
   type GameStart,

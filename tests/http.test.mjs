@@ -4123,7 +4123,7 @@ test(
       assert.equal(loadBrowserGame(fetched[0]).ok, true, "a whole game");
       assert.equal(saver.revision(), 2);
 
-      // Another browser saves the same game a millisecond apart from every save sent here.
+      // Another browser saves the same game, its save time that of no save sent here.
       answersLost = true;
       await saver.saveBeforeLogout();
       const { version, game } = fetched[0];

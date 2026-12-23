@@ -7,17 +7,22 @@
  * planned retry, so that one request waits at a time (D-207, D-208); each document holding the
  * clock's moment as its save time, which changes no state (D-248). The sentence of what the player
  * sees of saving and the planned retry are kept by `save-failures.ts`. An exception of its own code
- * before the request leaves, and a rejection of the client's promise, count as a failed save, for the
- * sentence, the retries and the save before a logout, and the error is left unhandled for the last
- * resort of the page (D-208, D-97, D-323). It remembers the save time of each save whose outcome it
- * does not know, and when the server then refuses a save for another revision, it fetches the
- * server's save first: one of its own there gives the revision to go on from, and the current state
- * goes at once; any other wins as another browser's (D-209). For a swap of games it sends the present
- * state as before a logout and then stands still until the game is let go on: it sends nothing, and
- * the store and the clock read `standing()` (D-207). It is created with the game and disposed with
- * it; nothing here runs when the module is imported.
+ * before the request leaves or on the save's answer, the comparison below included, and a rejection
+ * of the client's promise, count as a failed save, for the sentence, the retries and the save before
+ * a logout, and the error is left unhandled for the last resort of the page (D-208, D-97, D-323). It
+ * remembers the save time of each save whose outcome it does not know, and when the server then
+ * refuses a save for another revision, it fetches the server's save first: one of its own there gives
+ * the revision to go on from, and the current state goes at once; any other wins as another browser's
+ * (D-209). For a swap of games it sends the present state as before a logout and then stands still
+ * until the game is let go on: it sends nothing, and the store and the clock read `standing()`
+ * (D-207). It is created with the game and disposed with it; nothing here runs when the module is
+ * imported.
  */
-import type { AccountClient, SaveOutcome } from "../account-api.js";
+import {
+  signedOut,
+  type AccountClient,
+  type SaveOutcome,
+} from "../account-api.js";
 import { ownField } from "../sim/document-checks.js";
 import { withSaveTime } from "../sim/game.js";
 import { savedGame } from "../sim/saved-game.js";
@@ -256,9 +261,10 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     const load = await client.loadSavedGame();
     if (disposed) return;
     if (!load.ok) {
-      const { failure } = load;
-      const noSession = failure.kind === "refused" && failure.status === 401;
-      settled({ kind: noSession ? "signed-out" : "failed" }, purpose);
+      settled(
+        { kind: signedOut(load.failure) ? "signed-out" : "failed" },
+        purpose,
+      );
       return;
     }
     const held = load.value;

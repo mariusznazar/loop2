@@ -1,4 +1,8 @@
-import type { Account, AccountFailure } from "../account-api.js";
+import {
+  signedOut,
+  type Account,
+  type AccountFailure,
+} from "../account-api.js";
 import {
   effectiveScope,
   isWholeScope,
@@ -8,7 +12,7 @@ import {
 import { newGame, withMadeMoment } from "../sim/game.js";
 import type { GameView } from "./game-view.js";
 import { openedSave } from "./opened-save.js";
-import { signedOut, type GameActsPage } from "./page-game-acts.js";
+import type { GameActsPage } from "./page-game-acts.js";
 import type { PagePlaces } from "./page-places.js";
 import {
   GAME_STARTS_ANEW,

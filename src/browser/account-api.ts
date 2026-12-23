@@ -99,6 +99,11 @@ export type AccountFailure =
       readonly message: string;
     };
 
+/** The server's answer that this browser has no valid session: the player is signed out. */
+export function signedOut(failure: AccountFailure): boolean {
+  return failure.kind === "refused" && failure.status === 401;
+}
+
 export type AccountResult<Value> =
   | { readonly ok: true; readonly value: Value }
   | { readonly ok: false; readonly failure: AccountFailure };

@@ -1,4 +1,4 @@
-import type { Account, AccountClient, AccountFailure } from "../account-api.js";
+import { signedOut, type Account, type AccountClient } from "../account-api.js";
 import type { GameState } from "../sim/types.js";
 import type { GameView, ScreenPlace } from "./game-view.js";
 import type { OpenedSave } from "./opened-save.js";
@@ -15,11 +15,6 @@ import { screenAddress } from "./screen-address.js";
  */
 
 const OUTDATED = "Gra została zaktualizowana. Odśwież stronę.";
-
-/** The server's answer that this browser has no valid session: the player is signed out. */
-export function signedOut(failure: AccountFailure): boolean {
-  return failure.kind === "refused" && failure.status === 401;
-}
 
 /**
  * What a game is built from: its state, the revision it is based on, and what it tells of a save
