@@ -29,29 +29,79 @@ function contrast(a, b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-// The condition of D-271 for the frost: its outline stands out from the snow it lies on by 3:1. The
-// snow colours are fixed literals, the snow measured once at each value of the tint:
-// `#bccae5` without a tint, `#bacfd0` under the cool tint at streak 0, `#c2cebe` at t = 0.4, `#d4caa5`
-// at t = 0.8 and `#ddc69e` under the full gold. A measurement of the scene as the browser draws it on
-// 2026-11-12 gave `#c2cebe` at t = 0.4 and `#d4caa6` at t = 0.8. What this test guards: the token of
-// the outline against those snow samples, measured once. It does not follow the tint tokens: a change
-// to `--scene-tint-*` that changes the snow under the frost passes unseen, and its author measures
-// the snow again.
-test("the frost's outline stands out from the snow at every tint, 3:1 at least", () => {
-  // decision: D-271 "CSS may draw in the scene layers"
-  const SNOW = {
-    "no tint": "#bccae5",
-    "streak 0": "#bacfd0",
-    "t = 0.4": "#c2cebe",
-    "t = 0.8, the required streak": "#d4caa5",
-    "full gold, a completion": "#ddc69e",
-  };
+// The condition of D-271 for the frost: it stands out from the ground it lies on, the snow and at the top
+// of the frame the sky, by 3:1. The colours are fixed literals: the darkest and the lightest snow and sky
+// of each state, measured on 2026-12-23 in screenshots of the built game at density 1, the clock held, at
+// both sizes of the scene. Measured at 37 °C, where no frost stands, is every pixel of snow and of sky
+// within the outer 16 pixels of the scene; after a death of cold, where the frost always stands, the
+// snow and sky in sight within 24 pixels of the frame's edges. Trees are left out, as are the props and
+// the figures, which are neither. A death of cold ends the streak, so the cold layer meets the cool tint
+// alone.
+// What this test guards: the frost's tokens against those colours, measured once. It does not follow the
+// light: a change to a token of the light, the tint or the finish passes unseen, and its author measures
+// the colours again.
+const colours = (snow, sky) => ({ snow, sky });
+
+/** Where the frost may be one pixel thick, so that its outline stands alone. */
+const AT_THE_EDGE = {
+  "streak 0": colours(["#869eab", "#bfcecf"], ["#8f938e", "#afb2b0"]),
+  "streak 0, full flame": colours(
+    ["#869eab", "#e6e3dc"],
+    ["#8f938e", "#afb2b0"],
+  ),
+  "half of the required streak": colours(
+    ["#8f9e99", "#c7cdbd"],
+    ["#97937d", "#b7b29f"],
+  ),
+  "half of the required streak, full flame": colours(
+    ["#8f9e99", "#ede2ca"],
+    ["#97937d", "#b7b29f"],
+  ),
+  "required streak": colours(["#a29a81", "#d9caa6"], ["#a78f66", "#c7ae87"]),
+  "required streak, full flame": colours(
+    ["#a29a81", "#f9dfc3"],
+    ["#a78f66", "#c7ae87"],
+  ),
+  completion: colours(["#ae9777", "#e2c7a2"], ["#b28b5c", "#d2aa7e"]),
+  "completion, full flame": colours(
+    ["#ae9777", "#fadecb"],
+    ["#b28b5c", "#d2aa7e"],
+  ),
+};
+
+/** After a death of cold the frost is at its thickest, so its outline and its fill both stand. */
+const AFTER_A_DEATH_OF_COLD = {
+  "death of cold": colours(["#7b9cd5", "#b9cce7"], ["#8199ca", "#a1b2d8"]),
+  "death of cold, full flame": colours(
+    ["#7b9cd5", "#e7eaef"],
+    ["#8199ca", "#a1b2d8"],
+  ),
+};
+
+/** Each measured colour of the states, with a name for the message of a failure. */
+const measured = (states) =>
+  Object.entries(states).flatMap(([state, grounds]) =>
+    Object.entries(grounds).flatMap(([ground, ends]) =>
+      ends.map((colour) => [`${state}, ${ground} ${colour}`, colour]),
+    ),
+  );
+
+test("the frost's outline alone stands out from the snow and the sky at the edge of the frame, 3:1 at least", () => {
+  // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
   const outline = token("--scene-frost-outline");
-  for (const [name, snow] of Object.entries(SNOW))
+  for (const [name, colour] of measured(AT_THE_EDGE))
     assert.ok(
-      contrast(outline, snow) >= 3,
-      `${name}: ${contrast(outline, snow)}`,
+      contrast(outline, colour) >= 3,
+      `${name}: ${contrast(outline, colour)}`,
     );
+});
+
+test("after a death of cold the outline or the fill of the frost stands out from the snow and the sky, 3:1 at least", () => {
+  const frost = [token("--scene-frost-outline"), token("--scene-frost-fill")];
+  for (const [name, colour] of measured(AFTER_A_DEATH_OF_COLD)) {
+    const best = Math.max(...frost.map((part) => contrast(part, colour)));
+    assert.ok(best >= 3, `${name}: ${best}`);
+  }
 });
 
 // A hand check of the helper on two colours whose ratio was measured outside it: 3.21 on the snow

@@ -211,7 +211,7 @@
   --scene-tint-cool-opacity: 0.4; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant A of the pair of tints: the opacity of the cool tint's layer */
   --scene-tint-warm-opacity: 0.5; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant A of the pair of tints: the opacity of the warm tint's layer */
   --scene-frost-fill: #f3fbff; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its fill */
-  --scene-frost-outline: #3c7289; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its inner outline of one pixel of the scene */
+  --scene-frost-outline: #234756; /* Source: the agent's choice, which task Scena na three.js (To do 10; question Q2.2: the maker chooses the colours of the light) leaves to it, 2026-12-23; the 3:1 of D-271 bounds it, against the snow and the sky that tests/view/scene-frost-contrast.test.mjs holds, measured in the built game in a real browser on 2026-12-23; read from the outline #3c7289 of variant FA of the frost, Mariusz's choice of 2026-11-11, darkened with its hue kept; repository github.com/mariusznazar/screenshots, branch loop2/scena-na-three-js, commit 541b94cbb7fba6573b6664cf735357072bc9ac30, files loop2/scena-na-three-js/slice-33-frost.png and slice-33-frost-small.png: the inner outline of one pixel of the scene */
   --scene-frost-crystal: #c5dfed; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its crystals */
 
   /* Sky of the scene, above the horizon */
