@@ -1,1 +1,127 @@
-/* The drawings page's own stylesheet (D-600), read after tokens.css and the game's styles.css. */
+/*
+ * The drawings page's own stylesheet (D-600), read after tokens.css and the game's styles.css: the
+ * layout of its choices, sections, groups, rows and cells, from the design tokens by var(--…). The
+ * sizes of the drawings are the geometry of the scene and stand in drawing-rows.tsx (D-43). The rules of
+ * the phone layout stand in a block `@media (width < 1280px)` (D-396).
+ */
+.drawings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  padding-bottom: var(--space-2xl);
+}
+
+.drawings-title {
+  margin: var(--space-l) 0 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+/* The choices stay in sight, so that a drawing far down the page is seen as they change. */
+.drawings-choices {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-xl);
+  padding-block: var(--space-s);
+  color: var(--text);
+  background: var(--page);
+}
+
+.drawings-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+/*
+ * Groups stand beside each other where they fit, and the rows of a group too, so a row of one cell
+ * shares its line and a row with variants takes a line of its own. None is wider than the page: the
+ * cells that do not fit scroll within their row.
+ */
+.drawing-groups,
+.drawing-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.drawing-groups {
+  gap: var(--space-2xl) var(--space-xl);
+}
+
+.drawing-rows {
+  gap: var(--space-l) var(--space-xl);
+}
+
+.drawing-group,
+.drawing-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  max-width: 100%;
+}
+
+/* The margin keeps a row the keyboard comes to out from under the choices, one line of them high. */
+.drawing-row-cells {
+  display: flex;
+  gap: var(--space-l);
+  overflow-x: auto;
+  scroll-margin-top: calc(var(--touch-target-min) + var(--space-2xl));
+}
+
+.drawing-cell {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.drawing-cell figcaption {
+  font-size: var(--font-size-detail);
+  color: var(--text);
+}
+
+.drawing-size {
+  display: block;
+}
+
+.drawing-gap {
+  box-sizing: border-box;
+  padding: var(--space-s);
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+  border: var(--frame-width) dashed var(--text-disabled);
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The phone layout (D-396). The narrower padding of the card leaves room for a drawing at two times, and
+ * a background reaches over most of what is left of it, so that the whole frame of 336 px stands there.
+ * A background at two times is wider than a phone, so it stands at one time alone, as the scene does.
+ */
+@media (width < 1280px) {
+  .drawings-choices {
+    column-gap: var(--space-m);
+  }
+
+  .drawings-section {
+    --dense-card-padding: var(--space-s);
+  }
+
+  .drawing-group[data-kind="landscapes"] {
+    max-width: calc(100% + 2 * (var(--space-s) - var(--space-2xs)));
+    margin-inline: calc(var(--space-2xs) - var(--space-s));
+  }
+
+  .drawing-group[data-kind="landscapes"] .drawing-size[data-scale="2"] {
+    display: none;
+  }
+}
