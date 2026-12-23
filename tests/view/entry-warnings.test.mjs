@@ -62,6 +62,14 @@ const CASES = [
 const warnings = (root) =>
   [...root.querySelectorAll(".trip-warning")].map((line) => line.textContent);
 
+/** The warnings among the elements of a row, each of them a line or a block of lines. */
+const warningsAmong = (elements) =>
+  elements.flatMap((element) =>
+    element.matches(".trip-warning")
+      ? [element.textContent]
+      : warnings(element),
+  );
+
 /** A map run of Ala on Las whose copy of the program holds the take list given. */
 function running(take) {
   const state = send(
@@ -147,15 +155,10 @@ inEachCase("the card „Wyślij na wyprawę”", async (page, take, lines) => {
 inEachCase("the header beside „Restart”", async ({ document }, take, lines) => {
   const container = await draw(document, header(take, false));
   assert.deepEqual(warnings(container), lines);
-  // Each line stands between „Restart” and „Zakończ”, on a line of its own, which a block holds.
+  // The lines stand between „Restart” and „Zakończ”; the look of the row is the browser's (D-88).
   const row = [...container.querySelector(".run-header").children];
   const restart = row.findIndex((child) => child.textContent === "Restart");
-  const between = row.slice(restart + 1, -1);
-  assert.deepEqual(
-    between.flatMap((child) => warnings(child)),
-    lines,
-  );
-  assert.equal(between.length, lines.length === 0 ? 0 : 1);
+  assert.deepEqual(warningsAmong(row.slice(restart + 1, -1)), lines);
 });
 
 // decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
@@ -186,10 +189,5 @@ inEachCase("the end-of-run window", async ({ document }, take, lines) => {
   );
   assert.deepEqual(warnings(container), lines);
   const row = [...container.querySelector(".end-window-buttons").children];
-  const between = row.slice(1, row.length - 1);
-  assert.deepEqual(
-    between.flatMap((child) => warnings(child)),
-    lines,
-  );
-  assert.equal(between.length, lines.length === 0 ? 0 : 1);
+  assert.deepEqual(warningsAmong(row.slice(1, -1)), lines);
 });
