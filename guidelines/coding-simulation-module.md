@@ -6,8 +6,10 @@
 ## When to read
 
 Przed dodaniem lub zmianą modułu symulacji w `src/browser/sim/`, poza danymi
-treści gry i poza plikiem zapisu gry `src/browser/sim/saved-game.ts`, który
-ma własne wytyczne w `guidelines/coding-saved-game.md`. Czytaj również ogólne
+treści gry i poza plikami zapisu gry `src/browser/sim/saved-game.ts` oraz
+czytnika zapisów poprzednich wersji (`carried-*.ts`, `closed-outings.ts` i
+`completed-understanding.ts`), które mają własne wytyczne w
+`guidelines/coding-saved-game.md`. Czytaj również ogólne
 wytyczne kodowania.
 
 Zmiana symulacji, która nie ma zmieniać rozgrywki — przeniesienie kodu między
@@ -17,52 +19,65 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 
 ## Files of this kind
 
-| File                                   | Status      | Decision |
-| -------------------------------------- | ----------- | -------- |
-| `src/browser/sim/game.ts`              | exemplar    | D-35     |
-| `src/browser/sim/action-targets.ts`    | copy        | —        |
-| `src/browser/sim/body.ts`              | copy        | —        |
-| `src/browser/sim/character.ts`         | copy        | —        |
-| `src/browser/sim/combat-spells.ts`     | copy        | —        |
-| `src/browser/sim/combat.ts`            | copy        | —        |
-| `src/browser/sim/document-checks.ts`   | copy        | —        |
-| `src/browser/sim/first-rule.ts`        | copy        | —        |
-| `src/browser/sim/gathering.ts`         | copy        | —        |
-| `src/browser/sim/gear.ts`              | copy        | —        |
-| `src/browser/sim/hex.ts`               | copy        | —        |
-| `src/browser/sim/hints.ts`             | copy        | —        |
-| `src/browser/sim/judging-record.ts`    | copy        | —        |
-| `src/browser/sim/judging.ts`           | copy        | —        |
-| `src/browser/sim/knowledge-seen.ts`    | copy        | —        |
-| `src/browser/sim/landing.ts`           | copy        | —        |
-| `src/browser/sim/layout.ts`            | copy        | —        |
-| `src/browser/sim/loop.ts`              | do not copy | —        |
-| `src/browser/sim/loot.ts`              | copy        | —        |
-| `src/browser/sim/map-card.ts`          | copy        | —        |
-| `src/browser/sim/now-next.ts`          | copy        | —        |
-| `src/browser/sim/pieces.ts`            | copy        | —        |
-| `src/browser/sim/pick-reading.ts`      | copy        | —        |
-| `src/browser/sim/program-check.ts`     | copy        | —        |
-| `src/browser/sim/program.ts`           | copy        | —        |
-| `src/browser/sim/programs.ts`          | copy        | —        |
-| `src/browser/sim/random.ts`            | copy        | —        |
-| `src/browser/sim/resurrection.ts`      | copy        | —        |
-| `src/browser/sim/run-end.ts`           | copy        | —        |
-| `src/browser/sim/run-readouts.ts`      | copy        | —        |
-| `src/browser/sim/run-record.ts`        | copy        | —        |
-| `src/browser/sim/run.ts`               | copy        | —        |
-| `src/browser/sim/safe-moment.ts`       | copy        | —        |
-| `src/browser/sim/skills.ts`            | do not copy | —        |
-| `src/browser/sim/solving.ts`           | copy        | —        |
-| `src/browser/sim/spells.ts`            | copy        | —        |
-| `src/browser/sim/tools.ts`             | copy        | —        |
-| `src/browser/sim/trip.ts`              | copy        | —        |
-| `src/browser/sim/tutorial.ts`          | copy        | —        |
-| `src/browser/sim/types.ts`             | copy        | —        |
-| `src/browser/sim/understanding.ts`     | copy        | —        |
-| `src/browser/sim/wear.ts`              | copy        | —        |
-| `src/browser/sim/world.ts`             | copy        | —        |
-| `src/browser/sim/worn.ts`              | copy        | —        |
+| File                                         | Status      | Decision |
+| -------------------------------------------- | ----------- | -------- |
+| `src/browser/sim/action-targets.ts`          | copy        | —        |
+| `src/browser/sim/body.ts`                    | copy        | —        |
+| `src/browser/sim/carried-numbers.ts`         | copy        | —        |
+| `src/browser/sim/carried-outings.ts`         | copy        | —        |
+| `src/browser/sim/carried-programs.ts`        | copy        | —        |
+| `src/browser/sim/carried-save.ts`            | copy        | —        |
+| `src/browser/sim/carried-team.ts`            | copy        | —        |
+| `src/browser/sim/carried-trees.ts`           | copy        | —        |
+| `src/browser/sim/character.ts`               | copy        | —        |
+| `src/browser/sim/closed-outings.ts`          | copy        | —        |
+| `src/browser/sim/combat-spells.ts`           | copy        | —        |
+| `src/browser/sim/combat.ts`                  | copy        | —        |
+| `src/browser/sim/completed-understanding.ts` | copy        | —        |
+| `src/browser/sim/document-checks.ts`         | copy        | —        |
+| `src/browser/sim/element-words.ts`           | copy        | —        |
+| `src/browser/sim/first-rule.ts`              | copy        | —        |
+| `src/browser/sim/former-names-lookup.ts`     | copy        | —        |
+| `src/browser/sim/game.ts`                    | exemplar    | D-35     |
+| `src/browser/sim/gathering.ts`               | copy        | —        |
+| `src/browser/sim/gear.ts`                    | copy        | —        |
+| `src/browser/sim/gone-parts.ts`              | copy        | —        |
+| `src/browser/sim/hex.ts`                     | copy        | —        |
+| `src/browser/sim/hints.ts`                   | copy        | —        |
+| `src/browser/sim/judging-record.ts`          | copy        | —        |
+| `src/browser/sim/judging.ts`                 | copy        | —        |
+| `src/browser/sim/kept-copy.ts`               | copy        | —        |
+| `src/browser/sim/knowledge-seen.ts`          | copy        | —        |
+| `src/browser/sim/landing.ts`                 | copy        | —        |
+| `src/browser/sim/layout.ts`                  | copy        | —        |
+| `src/browser/sim/loop.ts`                    | do not copy | —        |
+| `src/browser/sim/loot.ts`                    | copy        | —        |
+| `src/browser/sim/map-card.ts`                | copy        | —        |
+| `src/browser/sim/now-next.ts`                | copy        | —        |
+| `src/browser/sim/pick-reading.ts`            | copy        | —        |
+| `src/browser/sim/pieces.ts`                  | copy        | —        |
+| `src/browser/sim/program-check.ts`           | copy        | —        |
+| `src/browser/sim/program.ts`                 | copy        | —        |
+| `src/browser/sim/programs.ts`                | copy        | —        |
+| `src/browser/sim/random.ts`                  | copy        | —        |
+| `src/browser/sim/reset-scope.ts`             | copy        | —        |
+| `src/browser/sim/resurrection.ts`            | copy        | —        |
+| `src/browser/sim/run-end.ts`                 | copy        | —        |
+| `src/browser/sim/run-readouts.ts`            | copy        | —        |
+| `src/browser/sim/run-record.ts`              | copy        | —        |
+| `src/browser/sim/run.ts`                     | copy        | —        |
+| `src/browser/sim/safe-moment.ts`             | copy        | —        |
+| `src/browser/sim/skills.ts`                  | do not copy | —        |
+| `src/browser/sim/solving.ts`                 | copy        | —        |
+| `src/browser/sim/spells.ts`                  | copy        | —        |
+| `src/browser/sim/tools.ts`                   | copy        | —        |
+| `src/browser/sim/trip.ts`                    | copy        | —        |
+| `src/browser/sim/tutorial.ts`                | copy        | —        |
+| `src/browser/sim/types.ts`                   | copy        | —        |
+| `src/browser/sim/understanding.ts`           | copy        | —        |
+| `src/browser/sim/wear.ts`                    | copy        | —        |
+| `src/browser/sim/world.ts`                   | copy        | —        |
+| `src/browser/sim/worn.ts`                    | copy        | —        |
 
 ## Rules
 
