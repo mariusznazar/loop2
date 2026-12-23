@@ -166,6 +166,13 @@ function labelsOf(sources) {
   }
   if (labels.length === 0)
     throw new Refusal(`${sources}: it holds no directory mage-<label>`);
+  for (const label of labels) {
+    const taken = labels.find((other) => label === `${other}-kaftan`);
+    if (taken !== undefined)
+      throw new Refusal(
+        `${join(sources, `mage-${label}`)}: its plain variant would take the directory of mage ${taken} in the kaftan`,
+      );
+  }
   return labels.sort();
 }
 

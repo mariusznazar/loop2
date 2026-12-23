@@ -424,6 +424,16 @@ test("refused with nothing written: a label the drawings page does not take", (t
   assertRefused(root, writeMaterials(root, "2_b"), /unknown name/);
 });
 
+test("refused with nothing written: a label that is another mage's kaftan variant", (t) => {
+  const root = scratch(t);
+  writeMaterials(root, "1");
+  assertRefused(
+    root,
+    writeMaterials(root, "1-kaftan"),
+    /its plain variant would take the directory of mage 1 in the kaftan/,
+  );
+});
+
 test("with no materials of a mage the script refuses", (t) => {
   const root = scratch(t);
   assertRefused(root, "sprite-sources", /holds no directory mage-<label>/);
