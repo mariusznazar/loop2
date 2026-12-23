@@ -188,7 +188,7 @@ function lightOf(things) {
 function cardsOf(things) {
   const scene = new Scene();
   const stage = addThings(scene, { pictures: pictureSet(), look: LOOK });
-  stage.show({ things, glow: null }, 1);
+  stage.show({ things, character: null, glow: null }, 1);
   const cards = [];
   scene.traverse((object) => {
     if (object.isMesh && object.visible) cards.push(object);

@@ -44,6 +44,69 @@ const rowOf = (...cells) => ({
   cells,
 });
 
+/** A figure of a torso alone, whose frame reaches two rows below the line it stands on. */
+const TORSO = { file: "made-torso.png", width: 16, height: 32, frames: 1 };
+const FIGURE = {
+  drawnFacing: "right",
+  frame: { width: 64, height: 64 },
+  baseColumn: 30,
+  sink: 2,
+  torso: {
+    upright: [
+      {
+        picture: TORSO,
+        cell: 0,
+        points: { base: { x: 10, y: 20 } },
+        box: { left: 8, top: 4, right: 12, bottom: 25 },
+      },
+    ],
+  },
+  parts: {
+    head: null,
+    nearArm: null,
+    farArm: null,
+    nearLeg: null,
+    farLeg: null,
+  },
+};
+
+/** An image of 160 ms that stands `forward` pixels ahead of the figure's place. */
+const postureAt = (forward) => ({
+  parts: {
+    torso: { drawing: "upright" },
+    head: { drawing: "level" },
+    nearArm: { drawing: "straight" },
+    farArm: { drawing: "straight" },
+    nearLeg: { drawing: "straight" },
+    farLeg: { drawing: "straight" },
+  },
+  shift: { forward, up: 0 },
+});
+
+/** A cell of the figure in a described movement, facing right and facing left, on the line 136. */
+const described = (images = [postureAt(0), postureAt(3)]) => ({
+  label: "obecny",
+  loads: [],
+  drawing: {
+    kind: "movement",
+    figure: FIGURE,
+    movement: {
+      kind: "described",
+      images,
+      beatMs: 160,
+      repeats: true,
+      still: images.length - 1,
+      holds: {},
+    },
+    held: {},
+    things: {},
+    stands: [
+      { faces: "right", x: 112, y: 138 },
+      { faces: "left", x: 176, y: 138 },
+    ],
+  },
+});
+
 /** A canvas of the page with the copies made onto it. */
 function pageCanvas() {
   const copies = [];
@@ -279,6 +342,7 @@ test("the stage gets the picture where the cell puts it, the tint and nothing el
         mark: "full-flame",
       },
     ],
+    character: null,
     strengths: { tint: 0.6, cold: 0, frost: 0 },
     glow: null,
     specks: [],
@@ -306,6 +370,64 @@ test("a drawing is drawn again only when its frame changes, and all cells of a r
     [0, 2],
     [0, 2],
   ]);
+});
+
+test("a cell of a described movement gives the stage the figure of layers facing right and, mirrored, facing left", () => {
+  const bench = setUp();
+  const cell = described([postureAt(0)]);
+  bench.see(bench.place(rowOf(cell), cell));
+  // The lowest filled row of the torso, its row 25, falls on row 61 of the frame, over the two rows of
+  // the sink; the base of the torso, its column 10, stands over column 30, and over 34 where mirrored.
+  const layer = { picture: TORSO, cell: 0, y: 36, turns: 0 };
+  const figure = { y: 136, width: 64, height: 64, sink: 2 };
+  assert.deepEqual(bench.draws[0].shown.things, [
+    {
+      ...figure,
+      faces: "right",
+      x: 112,
+      layers: [{ ...layer, x: 20, mirrored: false }],
+    },
+    {
+      ...figure,
+      faces: "left",
+      x: 176,
+      layers: [{ ...layer, x: 28, mirrored: true }],
+    },
+  ]);
+  assert.equal(bench.draws[0].shown.character, null);
+  // One image alone never changes.
+  assert.equal(bench.asked(), 0);
+});
+
+/** The left edges of the layers of the two figures, which tell one image of the movement from another. */
+const layersShown = (canvas) =>
+  canvas.copies.map(({ shown }) =>
+    shown.things.map(({ layers }) => layers[0].x),
+  );
+
+test("a cell of a described movement is drawn again only when its image changes, and moves on", () => {
+  const bench = setUp();
+  const cell = described();
+  const canvas = bench.place(rowOf(cell), cell);
+  bench.see(canvas);
+  bench.frame(100);
+  assert.equal(canvas.copies.length, 1);
+  bench.frame(60);
+  assert.deepEqual(layersShown(canvas), [
+    [20, 28],
+    [23, 25],
+  ]);
+  assert.equal(bench.asked(), 1);
+});
+
+test("under reduced motion a cell of a described movement stands on its still image", () => {
+  const bench = setUp();
+  bench.reducedMotion.set(true);
+  const cell = described();
+  const canvas = bench.place(rowOf(cell), cell);
+  bench.see(canvas);
+  assert.deepEqual(layersShown(canvas), [[23, 25]]);
+  assert.equal(bench.asked(), 0);
 });
 
 test("a still drawing asks for no frame of the page, and neither does a moving one under reduced motion", () => {

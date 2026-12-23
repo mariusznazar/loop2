@@ -1,7 +1,7 @@
 /**
  * What the scene of a map run keeps from one reading to the next, and its advance from one reading to
- * the next (D-04, D-316, D-317, D-322): how it shows the mage, the events of the last simulation call it
- * has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
+ * the next (D-04, D-316, D-317, D-322): how it shows the mage, when its doing
+ * began, the events of the last simulation call it has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
  * effect and the run off of a met archetype it shows, the tint of its light and the moment in which time stands still. All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
  * state and the events it is drawn from, ends a walk, a return of the tint or the effect of a moment,
@@ -21,6 +21,8 @@ import type { SceneEffect } from "./scene-gathering.js";
 import { momentBegins } from "./scene-moments.js";
 import { creatureEffect, creaturePlace } from "./scene-fight.js";
 import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
+import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
+import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
 import { sceneDrawing, tintShown } from "./scene-picture.js";
 import type { SceneDrawing, TintShown } from "./scene-picture.js";
 
@@ -37,13 +39,15 @@ export type SceneTimes = { scene: number; moment: number };
 /**
  * How the scene shows the mage, kept from reading to reading: the left edge of its frame where it
  * stands or walks to, in the scene's pixels; where a walk started, or null while it stands; the scene
- * time at which its walk, or its placing, started; the way it faces; and the number of the walk, or of
- * the placing at a first draw or a map run started, which tells one walk from the next.
+ * time at which its walk, or its placing, started; the scene time at which it is at its place, the end
+ * of its last walk, its placing or its stop on the way; the way it faces; and the number of the walk,
+ * or of the placing at a first draw or a map run started, which tells one walk from the next.
  */
 export type Shown = {
   x: number;
   from: number | null;
   start: number;
+  arrives: number;
   facing: Facing;
   walk: number;
 };
@@ -66,6 +70,7 @@ type TintKept = TintShown & { start: number };
 
 /**
  * What the scene keeps from reading to reading: how it shows the mage, null until it draws a map run;
+ * what the mage does and since when, null while it does nothing;
  * the events of the last simulation call it has seen, so that it tells new ones; the game state of its
  * previous reading; the effect of a gathering's end, the creature's effect and the run off of a met
  * archetype it shows; the tint of its
@@ -73,6 +78,7 @@ type TintKept = TintShown & { start: number };
  */
 export type SceneMemory = {
   shown: Shown | null;
+  doing: DoingKept | null;
   seenEvents: readonly GameEvent[];
   lastState: GameState;
   effects: Effects<SceneEffect>;
@@ -84,8 +90,8 @@ export type SceneMemory = {
 
 /**
  * A reading as the memory takes it: the game state, the scene's drawing of it, the events of the
- * simulation call, whether they are new to the scene, whether a map run started among them and the
- * times of the reading.
+ * simulation call, whether they are new to the scene, whether a map run started among them, the times
+ * of the reading and the data of the movements.
  */
 type Reading = {
   state: GameState;
@@ -94,6 +100,7 @@ type Reading = {
   fresh: boolean;
   started: boolean;
   times: SceneTimes;
+  data: MovementData;
 };
 
 /** The memory of a scene before its first draw, which has seen the state and the events it is drawn from. */
@@ -103,6 +110,7 @@ export function firstMemory(
 ): SceneMemory {
   return {
     shown: null,
+    doing: null,
     seenEvents: events,
     lastState: state,
     effects: { shown: null, start: 0 },
@@ -164,6 +172,7 @@ function mageAfter(shown: Shown | null, reading: Reading): Shown | null {
       x: placeOf(drawing, () => SCENE.clearingX),
       from: null,
       start: reading.times.scene,
+      arrives: reading.times.scene,
       facing: current?.facing ?? "right",
       walk: (current?.walk ?? 0) + 1,
     };
@@ -181,8 +190,15 @@ function walkTo(
   start: number,
 ): Shown {
   return from === place
-    ? { ...mage, x: place, from: null }
-    : { ...mage, x: place, from, start, walk: mage.walk + 1 };
+    ? { ...mage, x: place, from: null, arrives: start }
+    : {
+        ...mage,
+        x: place,
+        from,
+        start,
+        arrives: start + WALK_MS,
+        walk: mage.walk + 1,
+      };
 }
 
 /**
@@ -208,6 +224,49 @@ function mageMoved(
   }
   const facing = facingAfter(drawing, current);
   return facing === current.facing ? current : { ...current, facing };
+}
+
+/** Whether the mage the memory shows is still on its way, its walks that are over ended. */
+const phaseOf = (shown: Shown): Phase =>
+  shown.from === null ? "place" : "way";
+
+/**
+ * What the mage does after a reading that shows it as `shown`. A doing keeps its start and its end
+ * until another one, or none, takes its place; one of the same kind and target that follows it is told
+ * by its later end. A repeating movement that the doing before plays at this reading goes on through a
+ * doing that plays it too, unless a walk starts between the two (D-710).
+ */
+function doingAfter(
+  memory: SceneMemory,
+  reading: Reading,
+  shown: Shown | null,
+): DoingKept | null {
+  const { drawing, times, data } = reading;
+  if (drawing === null || shown === null) return null;
+  const { doing, figure, leftMs } = drawing.mage;
+  if (doing === null) return null;
+  const before = reading.started ? null : memory.doing;
+  if (
+    before !== null &&
+    before.doing.kind === doing.kind &&
+    before.doing.target === doing.target &&
+    before.doing.endMinute === doing.endMinute
+  )
+    return before;
+  const start = times.scene;
+  const kept = { doing, start, ends: start + leftMs, goesOn: null };
+  const stood = memory.shown;
+  if (before === null || stood === null || stood.walk !== shown.walk)
+    return kept;
+  const now = (of: DoingKept, mage: Shown) =>
+    movementNow(figure, of, phaseOf(mage), mage.arrives, data);
+  const last = now(before, stood);
+  const { movement } = now(kept, shown);
+  return movement === last.movement &&
+    movement.kind === "described" &&
+    movement.repeats
+    ? { ...kept, goesOn: { movement, start: last.start } }
+    : kept;
 }
 
 /** The effects with none shown; the ones given where none shows. */
@@ -320,7 +379,7 @@ function tintAfter(tint: TintKept | null, reading: Reading): TintKept | null {
  * `reached` gives the place the mage has reached at this instant, on a walk under way the place the
  * walk has brought it to, and is read only where the reading moves or stops it. The tint of the light
  * stands at once at a first draw and at a map run started, and otherwise follows the reading as
- * `tintShown` gives.
+ * `tintShown` gives. The movements of the mage are those of `data`.
  */
 export function advanceMemory(
   memory: SceneMemory,
@@ -329,18 +388,29 @@ export function advanceMemory(
   events: readonly GameEvent[],
   reached: () => number,
   times: SceneTimes,
+  data: MovementData = GAME_MOVEMENTS,
 ): SceneMemory {
   const fresh = events !== memory.seenEvents;
   const started = fresh && events.some((e) => e.kind === "mapRunStarted");
-  const reading: Reading = { state, drawing, events, fresh, started, times };
+  const reading: Reading = {
+    state,
+    drawing,
+    events,
+    fresh,
+    started,
+    times,
+    data,
+  };
   const stood = mageAfter(memory.shown, reading);
   const { effects, creatureEffects } = effectsAfter(memory, reading, stood);
   const figureEffects = figureEffectsAfter(memory, reading);
   const shown = mageMoved(stood, stood !== memory.shown, reading, reached);
+  const doing = doingAfter(memory, reading, shown);
   const tint = tintAfter(memory.tint, reading);
   const moment = momentAfter(memory.moment, reading);
   const unchanged =
     shown === memory.shown &&
+    doing === memory.doing &&
     events === memory.seenEvents &&
     state === memory.lastState &&
     effects === memory.effects &&
@@ -352,6 +422,7 @@ export function advanceMemory(
     ? memory
     : {
         shown,
+        doing,
         seenEvents: events,
         lastState: state,
         effects,

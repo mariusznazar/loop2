@@ -9,7 +9,8 @@
 import { SCENE } from "../sim/data/scene.js";
 import { pageSurroundings } from "../view/scene-host.js";
 import type { SceneSurroundings } from "../view/scene-host.js";
-import type { SceneShown } from "../view/scene-timeline.js";
+import { sceneFigure } from "../view/scene-timeline.js";
+import type { SceneFigure, SceneShown } from "../view/scene-timeline.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
 import type {
   Stage,
@@ -20,6 +21,7 @@ import type {
 } from "../view/stage.js";
 import type { Crop, DrawingCell, DrawingRow } from "./drawings-list.js";
 import { motionFrames } from "./motion.js";
+import type { MovementDrawing } from "./movement-rows.js";
 
 /** Whether canvases of the page can be seen, told of all that changed at one instant together. */
 export type SightWatch = {
@@ -96,6 +98,7 @@ class DrawingUnavailableError extends Error {
 
 /** All that a picture of a cell depends on; the same picture need not be drawn twice. */
 type Instant = {
+  /** Of the sheet, or the place of the image among those of a described movement. */
   frame: number;
   landscape: StageLandscape;
   tint: number;
@@ -122,7 +125,22 @@ const isBackground = ({ cell }: DrawingPlace): boolean =>
 
 /** Whether a later instant can show another frame of the cell. */
 const moves = ({ cell: { drawing } }: DrawingPlace): boolean =>
-  drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1;
+  drawing.kind === "movement"
+    ? drawing.movement.images.length > 1
+    : drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1;
+
+/** The figure of a described movement in one of its images, once at each place it stands (D-711). */
+function figuresOf(
+  { figure, movement, held, things, stands }: MovementDrawing,
+  image: number,
+): SceneFigure[] {
+  // The list gives a figure that lacks a drawing of the movement a gap, never a cell.
+  return stands.map(({ faces, x, y }) => {
+    // The cell gives the lower edge of the frame, the scene takes the line the figure stands on.
+    const place = { faces, x, y: y - figure.sink };
+    return sceneFigure(figure, movement.images[image], held, things, place);
+  });
+}
 
 /** The cell as the scene would show it alone: no cold, no frost, no glow and no specks. */
 function shownOf(
@@ -130,6 +148,7 @@ function shownOf(
   { frame, tint }: Instant,
 ): SceneShown {
   const things: SceneShown["things"] = [];
+  if (drawing.kind === "movement") things.push(...figuresOf(drawing, frame));
   if (drawing.kind === "sprite") {
     const { picture, x, y, grey, mark } = drawing;
     // As its sheet is drawn, so it is never turned over.
@@ -138,6 +157,7 @@ function shownOf(
   }
   return {
     things,
+    character: null,
     strengths: { tint, cold: 0, frost: 0 },
     glow: null,
     specks: [],

@@ -10,6 +10,7 @@ import {
   firstMemory,
   runsEnded,
 } from "../../dist/browser/view/scene-memory.js";
+import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
   reachedAt,
@@ -67,8 +68,19 @@ export const image = (thing) => [fileOf(thing), thing.frame];
 /**
  * A scene that takes readings and is asked what it shows, each at a scene time and a moment time in
  * milliseconds, the moment time 0 where none is given. It is first drawn at 0, with the events given.
+ * `movements` replaces parts of the game's data of movements, and `drawn` gives the drawing of a
+ * state, for what no state of the game brings yet.
  */
-export function sceneOf(first, { reducedMotion = false, events = [] } = {}) {
+export function sceneOf(
+  first,
+  {
+    reducedMotion = false,
+    events = [],
+    movements = {},
+    drawn = sceneDrawing,
+  } = {},
+) {
+  const data = { ...GAME_MOVEMENTS, ...movements };
   let state = first;
   let memory = firstMemory(first, events);
   const instant = (ms, moment = 0) => ({ scene: ms, moment, reducedMotion });
@@ -79,16 +91,17 @@ export function sceneOf(first, { reducedMotion = false, events = [] } = {}) {
       memory = advanceMemory(
         before,
         next,
-        sceneDrawing(next),
+        drawn(next),
         came,
         () => reachedAt(before, now),
         now,
+        data,
       );
       state = next;
       return scene;
     },
     at: (ms, moment) =>
-      sceneAt(sceneDrawing(state), memory, instant(ms, moment)),
+      sceneAt(drawn(state), memory, instant(ms, moment), data),
     /** Ends everything that runs, as a scene left by the player does. */
     cut() {
       memory = runsEnded(memory);
