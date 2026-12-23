@@ -1,8 +1,8 @@
 /**
  * The finish of the scene on the stage: what is done to the finished picture before it reaches the canvas.
- * Bright places glow, the top of the picture is blurred, the tint of the streak colours it and the cold
- * layer of a death of cold lies over it. Colours and strengths come from the look (D-553); how far a glow
- * reaches and where the blur begins are geometry and stand here.
+ * Bright places glow, the top of the picture is blurred, a tint of the streak's warmth or of the gold of
+ * a completion colours it and the cold layer of a death of cold lies over it. Colours and strengths come
+ * from the look (D-553); how far a glow reaches and where the blur begins are geometry and stand here.
  */
 import {
   BufferGeometry,
@@ -21,7 +21,7 @@ import {
   WebGLRenderTarget,
 } from "three";
 import type { Camera, IUniform, Scene, WebGLRenderer } from "three";
-import { SCENE } from "../sim/data/scene.js";
+import { SCENE, SCENE_TINT } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 
@@ -343,7 +343,10 @@ export function createFinish(
       }
     },
     draw(scene, camera, strengths) {
-      const { colour, opacity } = tintAt(strengths.tint);
+      const { warmth, gold } = strengths;
+      const { colour, opacity } = tintAt(
+        gold === 1 ? 1 : SCENE_TINT.requiredShare * warmth,
+      );
       uniforms.tint.value = colour;
       uniforms.tintOpacity.value = opacity;
       uniforms.chillOpacity.value = chill.opacity * strengths.cold;

@@ -12,7 +12,7 @@ import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
-import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
+import { creatureStands, walkEnded, warmthReturned } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import type { SceneDrawing } from "./scene-picture.js";
@@ -41,8 +41,8 @@ const PLAQUE_GAP_MS = 150;
 /** How long a speck of light of a completion rises after its delay, in milliseconds. */
 const SPECK_MS = 1800;
 
-/** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
-const TINT_RETURN_MS = 2000;
+/** How long the warmth takes to return to a lower one after a loss of the streak, in milliseconds (D-620). */
+const WARMTH_RETURN_MS = 2000;
 
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
@@ -80,8 +80,8 @@ export type SceneIcon = ScenePoint & { href: string; opacity: number };
 export type SceneShown = {
   /** The things, from the lowest to the topmost. */
   things: SceneThing[];
-  /** The tint from 0, cool, to 1, warm; the cold layer from 0 to 1; the frost in the scene's pixels. */
-  strengths: { tint: number; cold: number; frost: number };
+  /** The warmth and the gold from 0 to 1; the cold layer from 0 to 1; the frost in the scene's pixels. */
+  strengths: { warmth: number; gold: number; cold: number; frost: number };
   /** The glow of Otulina around the character, drawn under it; null while Otulina does not last. */
   glow: SceneGlow | null;
   /** The specks of light of a completion that show, over everything but the page's elements. */
@@ -166,28 +166,30 @@ export function reachedAt(memory: SceneMemory, instant: SceneInstant): number {
     : characterX(memory.shown, instant);
 }
 
-/** Whether the return to a cooler tint that started at `start` is still on its way at the instant. */
-function tintOnTheWay(start: number, instant: SceneInstant): boolean {
-  return !instant.reducedMotion && sinceStart(start, instant) < TINT_RETURN_MS;
+/** Whether the return of the warmth that started at `start` is still on its way at the instant. */
+function warmthOnTheWay(start: number, instant: SceneInstant): boolean {
+  return (
+    !instant.reducedMotion && sinceStart(start, instant) < WARMTH_RETURN_MS
+  );
 }
 
 /**
- * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
+ * The memory with a walk and a return of the warmth ended that are over at the instant. It is taken before
  * each advance: the memory knows no length of a movement, and a character it holds to be walking would
- * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
+ * not turn to a creature that attacks, nor a warmth it holds to be returning start a new return.
  */
 export function walkSettled(
   memory: SceneMemory,
   instant: SceneInstant,
 ): SceneMemory {
-  const { shown, tint } = memory;
+  const { shown, warmth } = memory;
   const walked =
     shown === null || onTheWay(shown, instant)
       ? memory
       : walkEnded(memory, shown.walk);
-  return tint === null || tintOnTheWay(tint.start, instant)
+  return warmth === null || warmthOnTheWay(warmth.start, instant)
     ? walked
-    : tintReturned(walked, tint.serial);
+    : warmthReturned(walked, warmth.serial);
 }
 
 /** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
@@ -571,16 +573,16 @@ function coldOf(drawing: SceneDrawing, passed: number | null): number {
 }
 
 /**
- * The tint at the instant: on a return, on its way from the tint it started at to the one the memory
- * shows, evenly; otherwise the one the memory shows (D-316).
+ * The warmth at the instant: on a return, on its way from the warmth it started at to the one the
+ * memory shows, evenly; otherwise the one the memory shows (D-620).
  */
-function tintAt(memory: SceneMemory, instant: SceneInstant): number {
-  const { tint } = memory;
-  if (tint === null) return 0;
-  if (tint.from === null || !tintOnTheWay(tint.start, instant))
-    return tint.shown;
-  const share = sinceStart(tint.start, instant) / TINT_RETURN_MS;
-  return tint.from + (tint.shown - tint.from) * share;
+function warmthAt(memory: SceneMemory, instant: SceneInstant): number {
+  const { warmth } = memory;
+  if (warmth === null) return 0;
+  if (warmth.from === null || !warmthOnTheWay(warmth.start, instant))
+    return warmth.shown;
+  const share = sinceStart(warmth.start, instant) / WARMTH_RETURN_MS;
+  return warmth.from + (warmth.shown - warmth.from) * share;
 }
 
 /**
@@ -656,7 +658,8 @@ export function sceneAt(
       ...fight.cloud,
     ],
     strengths: {
-      tint: tintAt(memory, instant),
+      warmth: warmthAt(memory, instant),
+      gold: drawing.gold,
       cold: coldOf(drawing, moment.passed),
       frost: drawing.frost,
     },
@@ -690,7 +693,7 @@ export function shownAtRest(
 ): SceneShown {
   return {
     things,
-    strengths: { tint: streakShare, cold: 0, frost: 0 },
+    strengths: { warmth: streakShare, gold: 0, cold: 0, frost: 0 },
     glow: null,
     specks: [],
     elements: { badge: null, flight: null, plaques: [] },
