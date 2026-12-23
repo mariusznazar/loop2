@@ -89,7 +89,11 @@ function loopingPair() {
  * store sends are kept in `sent`, each answered at once. `delays` lists the intervals the game
  * registered, in the order it registered them.
  */
-async function onStore(state, body, { revision = 0, afterRefusedLoad } = {}) {
+async function onStore(
+  state,
+  body,
+  { revision = 0, afterRefusedLoad, unansweredSaves } = {},
+) {
   await withPage(async () => {
     mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
     const date = mock.method(Date, "now", () => CLOCK_MS);
@@ -123,6 +127,7 @@ async function onStore(state, body, { revision = 0, afterRefusedLoad } = {}) {
       state,
       revision,
       afterRefusedLoad,
+      unansweredSaves,
       client: {
         saveGame(submission) {
           sent.push(submission);
@@ -382,6 +387,22 @@ test("keep carries the mark of the first save after a refused load while it is p
       );
     },
     { afterRefusedLoad: true },
+  );
+});
+
+// Catches a kept state that forgets the saves without an answer, or a store that starts without
+// those that came with it.
+test("keep carries the save times of the saves without an answer until a save is answered saved", async () => {
+  // decision: D-211 "The memory of the saves whose outcome the game does not know (D-209) stays and goes with that state"
+  await onStore(
+    passing(),
+    async ({ store }) => {
+      assert.deepEqual(store.keep().unansweredSaves, [5, 6]);
+      store.saveNow();
+      await turns();
+      assert.deepEqual(store.keep().unansweredSaves, []);
+    },
+    { unansweredSaves: [5, 6] },
   );
 });
 
