@@ -23,6 +23,7 @@ import {
   pickActivity,
   stepMinute,
 } from "../../dist/browser/sim/run.js";
+import { streamState } from "../../dist/browser/sim/random.js";
 import { actionMinutes } from "../../dist/browser/sim/skills.js";
 import { priceText } from "../../dist/browser/view/item-target-pick.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
@@ -51,12 +52,13 @@ const flint = (shortening = 0, uses = 20, wear = 0) => ({
  * campfires on the map, the entrance revealed unless said otherwise.
  */
 function at({
+  seed = 3,
   sticks = 2,
   flints = [flint()],
   campfires = [],
   revealed = true,
 } = {}) {
-  const { run } = newMapRun(forest, 3, IDLE, { mapId, characterId });
+  const { run } = newMapRun(forest, seed, IDLE, { mapId, characterId });
   const backpack = Object.fromEntries(
     Object.keys(run.character.backpack).map((id) => [id, 0]),
   );
@@ -296,4 +298,104 @@ test("„Sucha hubka” lights the campfire with no sticks, and „Zapal — ogn
   assert.equal(lit.campfires[0].minutesLeft, 60);
   assert.equal(lit.character.backpackPieces[0].wear, 1);
   assert.notEqual(actionRefusal(start, { kind: "lightCampfire" }), null);
+});
+
+// „Oszczędne krzesanie” (D-562): each bought rank gives a finished lighting with the flint a chance of
+// 25 % that it takes no use of the flint, drawn at the end of the lighting from the map run's own
+// generator, started from the run's seed (D-22). The seeds below are literal; their first draws, read
+// off that generator, are 0.3645 for seed 5, 0.5708 for seed 4, 0.5090 for seed 3 and 0.2253 for seed 42.
+/** The wear of the flint after one finished lighting `action` of a run with `seed` and the given ranks. */
+function wearAfter(seed, ranks, action = THING) {
+  const start = at({ seed, campfires: unlit() });
+  const skilled = {
+    ...start,
+    character: { ...start.character, skills: withRanks(ranks) },
+  };
+  return step(endingNext(skilled, action)).run.character.backpackPieces[0].wear;
+}
+
+test("the generator of the flint starts from the seed of the map run, as the others do (D-22)", () => {
+  const { run } = newMapRun(forest, 5, IDLE, { mapId, characterId });
+  assert.equal(run.flintRandom, streamState(5, "sparing"));
+  assert.notEqual(run.flintRandom, streamState(5, "gather"));
+});
+
+test("with no bought rank a finished lighting takes its use and draws nothing", () => {
+  const start = at({ seed: 5, campfires: unlit() });
+  const { run } = step(endingNext(start, THING));
+  assert.equal(run.character.backpackPieces[0].wear, 1);
+  assert.equal(run.flintRandom, start.flintRandom);
+});
+
+test("at two ranks seed 5 spares the use, at one rank it does not; seed 4 and seed 3 do not spare at two ranks", () => {
+  assert.equal(wearAfter(5, { slowFlint: 2 }), 0);
+  assert.equal(
+    wearAfter(5, { slowFlint: 2 }),
+    0,
+    "the same seed, the same result",
+  );
+  assert.equal(wearAfter(5, { slowFlint: 1 }), 1);
+  assert.equal(wearAfter(42, { slowFlint: 1 }), 0);
+  assert.equal(wearAfter(4, { slowFlint: 2 }), 1);
+  assert.equal(wearAfter(3, { slowFlint: 2 }), 1);
+});
+
+test("in a long run at two ranks, of six finished lightings with seed 5 the 1st, 5th and 6th spare the use", () => {
+  const start = at({ seed: 5, sticks: 6, campfires: unlit() });
+  let run = {
+    ...start,
+    character: { ...start.character, skills: withRanks({ slowFlint: 2 }) },
+  };
+  const wears = [];
+  for (let lighting = 0; lighting < 6; lighting += 1) {
+    run = step(endingNext(run, THING)).run;
+    wears.push(run.character.backpackPieces[0].wear);
+  }
+  assert.deepEqual(wears, [0, 1, 2, 3, 3, 3]);
+});
+
+test("a spared lighting keeps the sticks, the campfire and the flint's piece as without the branch", () => {
+  for (const action of [CAMP, THING]) {
+    const start = at({ seed: 5, campfires: unlit() });
+    const withBranch = step(
+      endingNext(
+        {
+          ...start,
+          character: {
+            ...start.character,
+            skills: withRanks({ slowFlint: 2 }),
+          },
+        },
+        action,
+      ),
+    ).run;
+    const without = step(endingNext(start, action)).run;
+    assert.equal(withBranch.character.backpackPieces[0].wear, 0);
+    assert.equal(without.character.backpackPieces[0].wear, 1);
+    assert.deepEqual(withBranch.character.backpack, without.character.backpack);
+    assert.deepEqual(withBranch.campfires, without.campfires);
+    assert.equal(withBranch.burningItems.length, without.burningItems.length);
+  }
+});
+
+test("the draws of gathering, attacks, wandering and pieces stay the same with and without the branch", () => {
+  const start = at({ seed: 5, campfires: unlit() });
+  const withBranch = step(
+    endingNext(
+      {
+        ...start,
+        character: { ...start.character, skills: withRanks({ slowFlint: 2 }) },
+      },
+      THING,
+    ),
+  ).run;
+  const without = step(endingNext(start, THING)).run;
+  for (const field of [
+    "gatherRandom",
+    "attackRandom",
+    "wanderRandom",
+    "pieceRandom",
+  ]) {
+    assert.equal(withBranch[field], without[field], field);
+  }
 });

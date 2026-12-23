@@ -15,6 +15,7 @@ import {
   repaired,
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
+import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { patched, sharpened } from "./mending.js";
 import { wornOnce } from "./wear.js";
@@ -81,6 +82,31 @@ function toolUsed(
 }
 
 /**
+ * The character and the flint's generator after a lighting takes its use (D-562): where a bought rank
+ * of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's generator and,
+ * when the draw falls under the chance, the use is not taken. Only a lighting with the flint draws, and
+ * with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
+ */
+function flintUsed(
+  character: RunCharacter,
+  action: Action,
+  skills: CharacterSkills,
+  flintRandom: number,
+): { character: RunCharacter; flintRandom: number } | null {
+  const used = toolUsed(character, action);
+  if (used === null) return null;
+  const flintLighting =
+    action.kind === "flintCampfire" || action.kind === "flintItem";
+  const chance = flintLighting ? skillBonus(skills, "flintSpare") : 0;
+  if (chance === 0) return { character: used, flintRandom };
+  const draw = nextRandom(flintRandom);
+  return {
+    character: draw.value < chance ? character : used,
+    flintRandom: draw.state,
+  };
+}
+
+/**
  * The kind of the tool of the backpack that the end of `action` broke, told from the character before
  * and after it; null where none broke.
  */
@@ -105,6 +131,7 @@ export type Landing = Pick<
   | "campfires"
   | "burningItems"
   | "pieceRandom"
+  | "flintRandom"
 >;
 
 /**
@@ -146,11 +173,17 @@ function landUse<T extends Landing>(
           ? flintLightCount(skills)
           : campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
-      const paid = toolUsed(using(item, count), action);
+      const paid = flintUsed(
+        using(item, count),
+        action,
+        skills,
+        state.flintRandom,
+      );
       if (paid === null) return state;
       return {
         ...state,
-        character: paid,
+        character: paid.character,
+        flintRandom: paid.flintRandom,
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
@@ -163,11 +196,12 @@ function landUse<T extends Landing>(
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
-      const paid = toolUsed(using(item, 1), action);
+      const paid = flintUsed(using(item, 1), action, skills, state.flintRandom);
       if (paid === null) return state;
       return {
         ...state,
-        character: paid,
+        character: paid.character,
+        flintRandom: paid.flintRandom,
         burningItems: [
           ...state.burningItems,
           { item, at: { ...at }, minutesLeft: lightable.burnMinutes },

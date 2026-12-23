@@ -481,6 +481,12 @@ export type MapRun = {
    */
   pieceRandom: number;
   /**
+   * Generator state of the stream of the flint's uses, from which a finished lighting with the flint
+   * draws whether it spares its use, with a bought rank of „Oszczędne krzesanie” (D-562, D-22);
+   * started from the seed at the start.
+   */
+  flintRandom: number;
+  /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
    */
