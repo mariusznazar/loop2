@@ -21,6 +21,7 @@ import {
 } from "./account-policy.js";
 import type { AccountRuntime } from "./configuration.js";
 import type { Account, IssueOutcome, LinkPurpose } from "./database.js";
+import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import {
   hashPassword,
   PasswordCapacityError,
@@ -582,12 +583,12 @@ export function accountRoutes(
   });
 
   // The previous save of the session's account, for an account with the
-  // privilege (D-401). The privilege is read at this request, after the session.
+  // privilege (D-544). The privilege is read at this request, after the session.
   // The stored text is embedded as it is, as GET /api/saved-game does (D-07).
   router.get(paths.previousSavedGame, (request, response) => {
     const account = signedInAccount(runtime, request, response);
     if (!account) return;
-    if (!account.previousSaveAllowed) {
+    if (!mayRestoreAndStartAnew(account.previousSaveAllowed)) {
       previousSaveForbidden(response);
       return;
     }
