@@ -1,12 +1,13 @@
 // Joins the parts of the mage into the finished sheets of standing, running, bending and dying that
-// the game draws (D-539). It is run by hand before a commit, never by the build.
+// the game draws, and into the picture of its parts that a described movement puts together (D-539,
+// D-711). It is run by hand before a commit, never by the build.
 //
 //   node scripts/mage-sprites.mjs
 //
 // From the materials in `assets/sprite-sources/mage/`, whose files `mage-materials.mjs` reads, it
 // makes the mage in its starting clothes and writes `assets/sprites/mage-idle.png`, `mage-run.png`,
-// `mage-bend.png` and `mage-death.png`, which are not edited by hand. Nothing is written unless all
-// four sheets join. Built-in modules and the skill's picture code only.
+// `mage-bend.png`, `mage-death.png` and `mage-parts.png`, which are not edited by hand. Nothing is
+// written unless all four sheets join. Built-in modules and the skill's picture code only.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -59,29 +60,40 @@ function seenLayers(figure, part, worn) {
   return ["body", ...(hidden ? [] : ["start"]), ...worn];
 }
 
-// Draws one part of one frame into the sheet, whose frame starts at the column `left`.
-function drawPart(sheet, left, figure, part, move, place, worn, where) {
-  const { points, layers } = figure.drawings.get(part).get(move.drawing);
-  const pivot = points[PARTS[part].placedBy];
+// The visible pixels of a drawing in the layers that are seen, from below, so that a later one lies
+// over an earlier one at the same place.
+function* seenPixels(figure, part, drawing, worn) {
+  const { layers } = figure.drawings.get(part).get(drawing);
   for (const layer of seenLayers(figure, part, worn)) {
     const { width, height, data } = layers[layer];
     for (let y = 0; y < height; y++)
       for (let x = 0; x < width; x++) {
         const at = (y * width + x) * 4;
         if (data[at + 3] === 0) continue;
-        const [column, row] = moved(
-          place,
-          turned(offset(pivot, [x, y]), move.turns),
-        );
-        if (column < 0 || column >= FRAME || row < 0 || row >= FRAME)
-          throw new Refusal(
-            `${where}: the visible pixel at ${x},${y} of the ${part}'s ${move.drawing} in the ${layer} layer would leave the frame`,
-          );
-        sheet.data.set(
-          data.subarray(at, at + 4),
-          (row * sheet.width + left + column) * 4,
-        );
+        yield { layer, x, y, colour: data.subarray(at, at + 4) };
       }
+  }
+}
+
+// Draws one part of one frame into the sheet, whose frame starts at the column `left`.
+function drawPart(sheet, left, figure, part, move, place, worn, where) {
+  const { points } = figure.drawings.get(part).get(move.drawing);
+  const pivot = points[PARTS[part].placedBy];
+  for (const { layer, x, y, colour } of seenPixels(
+    figure,
+    part,
+    move.drawing,
+    worn,
+  )) {
+    const [column, row] = moved(
+      place,
+      turned(offset(pivot, [x, y]), move.turns),
+    );
+    if (column < 0 || column >= FRAME || row < 0 || row >= FRAME)
+      throw new Refusal(
+        `${where}: the visible pixel at ${x},${y} of the ${part}'s ${move.drawing} in the ${layer} layer would leave the frame`,
+      );
+    sheet.data.set(colour, (row * sheet.width + left + column) * 4);
   }
 }
 
@@ -137,14 +149,41 @@ export function joinFigure(figure, worn) {
   return { sheets, hands };
 }
 
-/** Writes the sheets of the mage, after all of them have joined; returns the files written. */
+/**
+ * Every drawing of every part of the figure in its starting clothes, unturned, a cell for each in one
+ * row: the parts in the order of PARTS, the drawings of a part in the order the materials give them.
+ * Only `src/browser/sim/data/figures.ts` says again which cell holds which drawing.
+ */
+export function joinParts(figure) {
+  const cells = [...figure.drawings].flatMap(([part, drawings]) =>
+    [...drawings.keys()].map((drawing) => ({ part, drawing })),
+  );
+  const { width, height } = figure.drawings
+    .get(cells[0].part)
+    .get(cells[0].drawing).layers.body;
+  const picture = {
+    width: width * cells.length,
+    height,
+    data: new Uint8Array(width * cells.length * height * 4),
+  };
+  for (const [index, { part, drawing }] of cells.entries())
+    for (const { x, y, colour } of seenPixels(figure, part, drawing, []))
+      picture.data.set(colour, (y * picture.width + index * width + x) * 4);
+  return picture;
+}
+
+/** Writes the pictures of the mage, after all of them have joined; returns the files written. */
 export function makeSprites(repository = REPOSITORY) {
   const materials = join(repository, "assets", "sprite-sources", "mage");
-  const { sheets } = joinFigure(readFigure(materials), []);
+  const figure = readFigure(materials);
+  const pictures = {
+    ...joinFigure(figure, []).sheets,
+    parts: joinParts(figure),
+  };
   mkdirSync(join(repository, "assets", "sprites"), { recursive: true });
-  return Object.entries(sheets).map(([name, sheet]) => {
+  return Object.entries(pictures).map(([name, picture]) => {
     const file = `assets/sprites/mage-${name}.png`;
-    writePicture(join(repository, file), sheet);
+    writePicture(join(repository, file), picture);
     return file;
   });
 }

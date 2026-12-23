@@ -94,26 +94,42 @@ export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
 
 export const THINGS: Things = {};
 
-const MAGE_BODIES = {
-  file: "mage-bodies.png",
-  width: 64,
-  height: 64,
-  frames: 7,
+/**
+ * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that
+ * joins its sheets makes the picture (D-539) from the materials, whose points stand below.
+ */
+const MAGE_PARTS = {
+  file: "mage-parts.png",
+  width: 48,
+  height: 48,
+  frames: 22,
 } as const satisfies ScenePicture;
 
-const MAGE_ARMS = {
-  file: "mage-arms.png",
-  width: 64,
-  height: 64,
-  frames: 8,
-} as const satisfies ScenePicture;
-
-/** Both arms of the mage are drawn alike, the far one in darker tones, so their points are the same. */
+/** The two arms of the mage differ in their points only where they hang. */
 const MAGE_ARM_POINTS = {
-  straight: { pivot: { x: 30, y: 28 }, hand: { x: 30, y: 37 } },
-  slanted: { pivot: { x: 30, y: 28 }, hand: { x: 37, y: 35 } },
-  bent: { pivot: { x: 30, y: 28 }, hand: { x: 37, y: 33 } },
-  folded: { pivot: { x: 30, y: 28 }, hand: { x: 36, y: 29 } },
+  slanted: { pivot: { x: 24, y: 16 }, hand: { x: 30, y: 22 } },
+  bent: { pivot: { x: 24, y: 16 }, hand: { x: 30, y: 21 } },
+  folded: { pivot: { x: 24, y: 16 }, hand: { x: 29, y: 16 } },
+} as const;
+
+/** Both legs of the mage are drawn at the same pixels, the far one in darker tones. */
+const MAGE_LEGS = {
+  straight: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 27, bottom: 28 },
+  },
+  ahead: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 34, bottom: 27 },
+  },
+  behind: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 14, top: 14, right: 26, bottom: 27 },
+  },
+  bent: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 31, bottom: 24 },
+  },
 } as const;
 
 const CRAFTSMAN_BODIES = {
@@ -140,161 +156,129 @@ const CRAFTSMAN_ARM_POINTS = {
 
 /** The characters, by their archetype. */
 export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
-  // Its robe hides the legs, so only the walk has bodies of its own for a posture of them.
   elementalMage: {
     drawnFacing: "right",
     frame: { width: 64, height: 64 },
-    baseColumn: 33,
+    baseColumn: 32,
     sink: 0,
     torso: {
       upright: [
         {
-          picture: MAGE_BODIES,
-          cell: 0,
+          picture: MAGE_PARTS,
+          cell: 12,
           points: {
-            base: { x: 33, y: 56 },
-            neck: { x: 33, y: 47 },
-            nearShoulder: { x: 30, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 31, y: 56 },
-            farHip: { x: 35, y: 56 },
+            base: { x: 24, y: 30 },
+            neck: { x: 24, y: 22 },
+            nearShoulder: { x: 21, y: 24 },
+            farShoulder: { x: 27, y: 24 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
           },
-          box: { left: 20, top: 32, right: 44, bottom: 63 },
+          box: { left: 15, top: 20, right: 28, bottom: 38 },
         },
       ],
       leaning: [
         {
-          picture: MAGE_BODIES,
-          cell: 1,
+          picture: MAGE_PARTS,
+          cell: 13,
           points: {
-            base: { x: 33, y: 56 },
-            neck: { x: 36, y: 47 },
-            nearShoulder: { x: 33, y: 49 },
-            farShoulder: { x: 42, y: 49 },
-            nearHip: { x: 31, y: 56 },
-            farHip: { x: 35, y: 56 },
+            base: { x: 24, y: 30 },
+            neck: { x: 27, y: 22 },
+            nearShoulder: { x: 23, y: 24 },
+            farShoulder: { x: 29, y: 24 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
           },
-          box: { left: 23, top: 32, right: 47, bottom: 63 },
-        },
-        {
-          picture: MAGE_BODIES,
-          cell: 3,
-          legs: { near: { drawing: "ahead" }, far: { drawing: "behind" } },
-          points: {
-            base: { x: 32, y: 54 },
-            neck: { x: 35, y: 45 },
-            nearShoulder: { x: 32, y: 47 },
-            farShoulder: { x: 41, y: 47 },
-            nearHip: { x: 30, y: 54 },
-            farHip: { x: 34, y: 54 },
-          },
-          box: { left: 21, top: 30, right: 46, bottom: 63 },
-        },
-        {
-          picture: MAGE_BODIES,
-          cell: 4,
-          legs: { near: { drawing: "straight" }, far: { drawing: "bent" } },
-          points: {
-            base: { x: 32, y: 53 },
-            neck: { x: 35, y: 44 },
-            nearShoulder: { x: 32, y: 46 },
-            farShoulder: { x: 41, y: 46 },
-            nearHip: { x: 30, y: 53 },
-            farHip: { x: 34, y: 53 },
-          },
-          box: { left: 22, top: 29, right: 46, bottom: 63 },
-        },
-        {
-          picture: MAGE_BODIES,
-          cell: 5,
-          legs: { near: { drawing: "behind" }, far: { drawing: "ahead" } },
-          points: {
-            base: { x: 32, y: 54 },
-            neck: { x: 35, y: 45 },
-            nearShoulder: { x: 32, y: 47 },
-            farShoulder: { x: 41, y: 47 },
-            nearHip: { x: 30, y: 54 },
-            farHip: { x: 34, y: 54 },
-          },
-          box: { left: 21, top: 30, right: 46, bottom: 63 },
-        },
-        {
-          picture: MAGE_BODIES,
-          cell: 6,
-          legs: { near: { drawing: "bent" }, far: { drawing: "straight" } },
-          points: {
-            base: { x: 32, y: 53 },
-            neck: { x: 35, y: 44 },
-            nearShoulder: { x: 32, y: 46 },
-            farShoulder: { x: 41, y: 46 },
-            nearHip: { x: 30, y: 53 },
-            farHip: { x: 34, y: 53 },
-          },
-          box: { left: 22, top: 29, right: 46, bottom: 63 },
+          box: { left: 10, top: 20, right: 31, bottom: 36 },
         },
       ],
       stooped: [
         {
-          picture: MAGE_BODIES,
-          cell: 2,
+          picture: MAGE_PARTS,
+          cell: 14,
           points: {
-            base: { x: 33, y: 57 },
-            neck: { x: 43, y: 49 },
-            nearShoulder: { x: 39, y: 52 },
-            farShoulder: { x: 46, y: 52 },
-            nearHip: { x: 31, y: 57 },
-            farHip: { x: 35, y: 57 },
+            base: { x: 24, y: 30 },
+            neck: { x: 32, y: 25 },
+            nearShoulder: { x: 29, y: 26 },
+            farShoulder: { x: 32, y: 27 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
           },
-          box: { left: 21, top: 34, right: 54, bottom: 63 },
+          box: { left: 12, top: 21, right: 34, bottom: 33 },
         },
       ],
     },
     parts: {
       farArm: {
         straight: {
-          picture: MAGE_ARMS,
-          cell: 4,
-          // A pixel nearer the back than the near arm's, so that the hand shows past the wide robe.
-          points: { ...MAGE_ARM_POINTS.straight, pivot: { x: 29, y: 28 } },
-        },
-        slanted: {
-          picture: MAGE_ARMS,
-          cell: 5,
-          points: MAGE_ARM_POINTS.slanted,
-        },
-        bent: {
-          picture: MAGE_ARMS,
-          cell: 6,
-          points: MAGE_ARM_POINTS.bent,
-        },
-        folded: {
-          picture: MAGE_ARMS,
-          cell: 7,
-          points: MAGE_ARM_POINTS.folded,
-        },
-      },
-      farLeg: null,
-      nearLeg: null,
-      head: null,
-      nearArm: {
-        straight: {
-          picture: MAGE_ARMS,
+          picture: MAGE_PARTS,
           cell: 0,
-          points: MAGE_ARM_POINTS.straight,
+          points: { pivot: { x: 24, y: 16 }, hand: { x: 26, y: 25 } },
         },
         slanted: {
-          picture: MAGE_ARMS,
+          picture: MAGE_PARTS,
           cell: 1,
           points: MAGE_ARM_POINTS.slanted,
         },
         bent: {
-          picture: MAGE_ARMS,
+          picture: MAGE_PARTS,
           cell: 2,
           points: MAGE_ARM_POINTS.bent,
         },
         folded: {
-          picture: MAGE_ARMS,
+          picture: MAGE_PARTS,
           cell: 3,
+          points: MAGE_ARM_POINTS.folded,
+        },
+      },
+      farLeg: {
+        straight: { picture: MAGE_PARTS, cell: 4, ...MAGE_LEGS.straight },
+        ahead: { picture: MAGE_PARTS, cell: 5, ...MAGE_LEGS.ahead },
+        behind: { picture: MAGE_PARTS, cell: 6, ...MAGE_LEGS.behind },
+        bent: { picture: MAGE_PARTS, cell: 7, ...MAGE_LEGS.bent },
+      },
+      nearLeg: {
+        straight: { picture: MAGE_PARTS, cell: 8, ...MAGE_LEGS.straight },
+        ahead: { picture: MAGE_PARTS, cell: 9, ...MAGE_LEGS.ahead },
+        behind: { picture: MAGE_PARTS, cell: 10, ...MAGE_LEGS.behind },
+        bent: { picture: MAGE_PARTS, cell: 11, ...MAGE_LEGS.bent },
+      },
+      head: {
+        level: {
+          picture: MAGE_PARTS,
+          cell: 15,
+          points: { neck: { x: 24, y: 30 } },
+        },
+        bowed: {
+          picture: MAGE_PARTS,
+          cell: 16,
+          points: { neck: { x: 24, y: 30 } },
+        },
+        raised: {
+          picture: MAGE_PARTS,
+          cell: 17,
+          points: { neck: { x: 24, y: 30 } },
+        },
+      },
+      nearArm: {
+        straight: {
+          picture: MAGE_PARTS,
+          cell: 18,
+          points: { pivot: { x: 24, y: 16 }, hand: { x: 22, y: 25 } },
+        },
+        slanted: {
+          picture: MAGE_PARTS,
+          cell: 19,
+          points: MAGE_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: MAGE_PARTS,
+          cell: 20,
+          points: MAGE_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: MAGE_PARTS,
+          cell: 21,
           points: MAGE_ARM_POINTS.folded,
         },
       },

@@ -385,9 +385,9 @@ const SWING_AT_GATHER = [
 
 test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
   const data = moving(...SWING_AT_GATHER);
-  for (const [identifier, figure] of [
-    [MAGE, "mage"],
-    ["craftsman", "craftsman"],
+  for (const [identifier, pictures] of [
+    [MAGE, ["mage-parts"]],
+    ["craftsman", ["craftsman-arms", "craftsman-bodies"]],
   ]) {
     const rows = movementRows(data, [], identifier);
     assert.deepEqual(
@@ -402,11 +402,10 @@ test("a movement added to the data is a row at each character, with both facings
       { faces: "right", x: 112, y: 136 },
       { faces: "left", x: 176, y: 136 },
     ]);
-    assert.deepEqual(cell.loads.map((load) => load.href).sort(), [
-      `/sprites/${figure}-arms.png`,
-      `/sprites/${figure}-bodies.png`,
-      "/sprites/rod.png",
-    ]);
+    assert.deepEqual(
+      cell.loads.map((load) => load.href).sort(),
+      [...pictures, "rod"].map((name) => `/sprites/${name}.png`),
+    );
   }
   assert.equal(
     groupOf(drawingsList(data, []), "creatures", "wolf").rows.length,
@@ -457,10 +456,7 @@ test("a variant of a character is a gap in a movement's row that names the part 
   const [, gap] = row.cells;
   assert.equal(gap.label, "a");
   assert.equal(gap.drawing, undefined);
-  assert.deepEqual([...gap.missing].sort(), [
-    "mage-arms.png",
-    "mage-bodies.png",
-  ]);
+  assert.deepEqual(gap.missing, ["mage-parts.png"]);
 });
 
 test("a figure that lacks a drawing or a thing is a gap that names it", () => {
@@ -522,7 +518,7 @@ test("every picture the scene loads is on the list, also with a play that names 
     (picture) => `/sprites/${picture.file}`,
   );
   // Precondition: the play brings the parts and both things into the set.
-  for (const name of ["mage-arms", "craftsman-bodies", "rod", "pan"])
+  for (const name of ["mage-parts", "craftsman-bodies", "rod", "pan"])
     assert.ok(set.includes(`/sprites/${name}.png`), name);
   const shown = new Set(
     drawingsList(data, []).flatMap((group) =>

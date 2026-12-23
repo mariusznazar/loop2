@@ -199,7 +199,7 @@ test("under reduced motion a described movement stands on its still image", () =
 });
 
 test("the cells of a row of a described movement share one clock, and a gap among them stands on 0", () => {
-  const gap = { label: "gap", missing: ["mage-arms.png"] };
+  const gap = { label: "gap", missing: ["mage-parts.png"] };
   assert.deepEqual(
     imagesAt([described(false), gap, described(false)], [300, 1500]),
     [

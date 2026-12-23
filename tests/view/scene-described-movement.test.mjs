@@ -4,6 +4,7 @@
 // ahead of it. Times are milliseconds of the scene; a walk lasts 640 of them.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
@@ -89,11 +90,14 @@ const until = (end, action, { pace = 1, minute = 0, carry = 0 } = {}) => ({
 function showing(scene, ms) {
   const { character } = scene.at(ms);
   if (!("layers" in character)) return fileOf(character).split(".")[0];
-  // The mage's body stands in the middle of its frame, so its left edge is the shift of the image.
+  // The mage's torso, in a cell of 48 pixels, stands in the middle of its frame of 64, so its left
+  // edge is off the eighth column by the shift of the image.
+  const [torso] = ARCHETYPE_FIGURES.elementalMage.torso.upright;
   const body = character.layers.find(
-    ({ picture }) => picture.file === "mage-bodies.png",
+    ({ picture, cell }) =>
+      picture.file === torso.picture.file && cell === torso.cell,
   );
-  return Math.abs(body.x);
+  return Math.abs(body.x - 8);
 }
 
 /** The drawing of a state that says where its doing leads the character, which no doing changes yet. */

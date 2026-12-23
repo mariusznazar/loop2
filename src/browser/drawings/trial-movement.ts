@@ -157,12 +157,13 @@ const IMAGES: readonly [MovementImage, ...MovementImage[]] = [
     },
     things: { near: { drawing: "slanted", turns: 1 } },
   },
-  // Lies on its back, every part turned with the torso.
+  // Lies on its back, every part turned with the torso, the chin on the chest: the brim of the mage's
+  // hat would reach into the ground from a head thrown back.
   {
     beats: 4,
     parts: {
       torso: { drawing: "upright", turns: 1 },
-      head: { drawing: "raised", turns: 1 },
+      head: { drawing: "bowed", turns: 1 },
       nearArm: { drawing: "slanted", turns: 1 },
       farArm: { drawing: "straight", turns: 2 },
       nearLeg: { drawing: "straight", turns: 1 },

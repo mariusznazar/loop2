@@ -330,10 +330,7 @@ test("the trial's row stands at both characters in both sizes, with a gap at a v
         const gaps = [...cell.querySelectorAll(".drawing-gap")];
         assert.equal(gaps.length, 2, "one gap for each size");
         for (const gap of gaps)
-          assert.equal(
-            gap.textContent,
-            "Brakuje: mage-bodies.png, mage-arms.png",
-          );
+          assert.equal(gap.textContent, "Brakuje: mage-parts.png");
       }
     }
     const own = asked.filter((address) => !address.startsWith("sprite"));

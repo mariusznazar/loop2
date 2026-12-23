@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -16,6 +17,7 @@ import {
   readPicture,
   writePicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
+import { ARCHETYPE_FIGURES } from "../dist/browser/sim/data/figures.js";
 import { readFigure } from "../scripts/mage-materials.mjs";
 import { joinFigure, makeSprites } from "../scripts/mage-sprites.mjs";
 import {
@@ -424,25 +426,43 @@ function runCopy(root, args) {
   return runScript(join(root, "scripts", "mage-sprites.mjs"), args);
 }
 
-test("the command writes the four sheets of the mage in its starting clothes", (t) => {
+test("the command writes the four sheets and the parts of the mage in its starting clothes", (t) => {
   // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
   const root = scratch(t);
-  writeMaterials(root, ({ layers }) =>
-    // The kaftan lies one pixel right of the near arm's body pixel, which no sheet may show.
-    layers.kaftan.data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4),
-  );
+  writeMaterials(root, ({ layers }) => {
+    // The kaftan lies one pixel right of the near arm's body pixel, which no picture may show.
+    layers.kaftan.data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4);
+    // The starting clothes lie over the head's body pixel.
+    layers.start.data.set(CLOTHES_PIXEL, (3 * 48 + 4 * CELL + 3) * 4);
+  });
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(readdirSync(spritesOf(root)).sort(), [
     "mage-bend.png",
     "mage-death.png",
     "mage-idle.png",
+    "mage-parts.png",
     "mage-run.png",
   ]);
   const run = readPicture(join(spritesOf(root), "mage-run.png"));
   assert.deepEqual([run.width, run.height], [128, 64]);
   assert.deepEqual(pixelAt(run, 84, 40), COLOURS.nearArm);
   assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
+  // A cell for each part in one row, from the far arm to the near one.
+  const parts = readPicture(join(spritesOf(root), "mage-parts.png"));
+  assert.deepEqual([parts.width, parts.height], [48, CELL]);
+  assert.deepEqual(
+    [3, 11, 19, 27, 35, 43].map((x) => pixelAt(parts, x, 3)),
+    [
+      COLOURS.farArm,
+      COLOURS.farLeg,
+      COLOURS.nearLeg,
+      COLOURS.torso,
+      CLOTHES_PIXEL,
+      COLOURS.nearArm,
+    ],
+  );
+  assert.deepEqual(pixelAt(parts, 44, 3), CLEAR);
 });
 
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
@@ -452,24 +472,25 @@ test("the command with an argument refuses with a usage line and writes nothing"
   assert.equal(existsSync(spritesOf(root)), false);
 });
 
-test("the committed sheets of the mage are what the script makes of the committed materials", (t) => {
+test("the committed pictures of the mage are what the script makes of the committed materials", (t) => {
   // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  for (const [name, frames] of [
-    ["idle", 4],
-    ["run", 6],
-    ["bend", 4],
-    ["death", 6],
+  for (const [name, width, height] of [
+    ["idle", 4 * 64, 64],
+    ["run", 6 * 64, 64],
+    ["bend", 4 * 64, 64],
+    ["death", 6 * 64, 64],
+    ["parts", 22 * 48, 48],
   ]) {
     const file = `mage-${name}.png`;
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(
       [committed.width, committed.height],
-      [frames * 64, 64],
+      [width, height],
       file,
     );
     assert.deepEqual(
@@ -481,6 +502,50 @@ test("the committed sheets of the mage are what the script makes of the committe
       Buffer.from(written.data).equals(Buffer.from(committed.data)),
       file,
     );
+  }
+});
+
+test("the mage's figure in the game's data has each drawing of the materials, clothed, with its points", () => {
+  // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype"
+  const { torso, parts } = ARCHETYPE_FIGURES.elementalMage;
+  const materials = materialsOf(REPOSITORY);
+  const { cells } = JSON.parse(
+    readFileSync(join(materials, "parts.json"), "utf8"),
+  );
+  const [body, start] = ["body", "start"].map((layer) =>
+    readPicture(join(materials, `${layer}.png`)),
+  );
+  const named = Object.values(parts).reduce(
+    (sum, drawings) => sum + Object.keys(drawings).length,
+    Object.values(torso).flat().length,
+  );
+  assert.equal(named, cells.length);
+  for (const { at, part, drawing, points } of cells) {
+    const drawn = part === "torso" ? torso[drawing][0] : parts[part][drawing];
+    const name = `${part} ${drawing}`;
+    assert.deepEqual(
+      Object.fromEntries(
+        Object.entries(drawn.points).map(([point, { x, y }]) => [
+          point,
+          [x, y],
+        ]),
+      ),
+      points,
+      name,
+    );
+    const picture = readPicture(
+      join(spritesOf(REPOSITORY), drawn.picture.file),
+    );
+    for (let y = 0; y < 48; y++)
+      for (let x = 0; x < 48; x++) {
+        const from = [at[0] * 48 + x, at[1] * 48 + y];
+        const clothes = pixelAt(start, ...from);
+        assert.deepEqual(
+          pixelAt(picture, drawn.cell * 48 + x, y),
+          clothes[3] === 0 ? pixelAt(body, ...from) : clothes,
+          `${name} at ${x},${y}`,
+        );
+      }
   }
 });
 
