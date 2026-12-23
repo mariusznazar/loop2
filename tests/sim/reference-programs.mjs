@@ -52,6 +52,8 @@ export const dodge = { kind: "dodge" };
 export const wrap = { kind: "wrap" };
 export const spark = { kind: "spark" };
 export const gust = { kind: "gust" };
+export const ember = { kind: "ember" };
+export const frost = { kind: "frost" };
 export const tend = (item) => ({ kind: "tend", item });
 export const pressure = (item) => ({ kind: "pressure", item });
 
@@ -877,14 +879,17 @@ function withWrapWhenCold(groups) {
 }
 
 /**
- * The settling program with the spell of fire in combat: its group "Walka" casts „Iskra” before the
- * strike, while the nature energy reaches its price; the rules of the group stand as they do in
- * the settling program with the fight.
+ * The settling program with spells in combat: its group "Walka" casts `spells`, in their order, before
+ * the strike, each while the game lets it be cast; the rules of the group stand as they do in the
+ * settling program with the fight.
  */
-function withSparkInCombat(groups) {
+function withSpellsInCombat(groups, spells) {
   return groups.map((group) =>
     group.name === "Walka"
-      ? { ...group, rules: [[always, spark], ...group.rules] }
+      ? {
+          ...group,
+          rules: [...spells.map((spell) => [always, spell]), ...group.rules],
+        }
       : group,
   );
 }
@@ -899,18 +904,35 @@ export const forestSettledWrap = program({
 });
 
 /**
+ * The settling program with the group "Walka" that casts `spells` first, with eight sticks and seven
+ * berries taken from the chest.
+ */
+function settledSpellProgram(spells) {
+  return program({
+    take: [
+      ["stick", 8],
+      ["berry", 7],
+    ],
+    bring: ALL_OUT,
+    groups: withSpellsInCombat(
+      settlingGroups({ fight: true, berries: 4 }),
+      spells,
+    ),
+  });
+}
+
+/**
  * The settling program with the group "Walka" on Las - głębiej, with eight sticks and seven berries
  * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” first,
  * while the nature energy reaches its price.
  */
-export const forestDeepSparkBest = program({
-  take: [
-    ["stick", 8],
-    ["berry", 7],
-  ],
-  bring: ALL_OUT,
-  groups: withSparkInCombat(settlingGroups({ fight: true, berries: 4 })),
-});
+export const forestDeepSparkBest = settledSpellProgram([spark]);
+
+/**
+ * For Las — jar: `forestDeepSparkBest` whose group "Walka" casts „Szron” and „Żar” above „Iskra”. A
+ * spell is refused while its effect lasts, so the program then takes a rule below it.
+ */
+export const ravineFrostEmber = settledSpellProgram([frost, ember, spark]);
 
 /**
  * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
@@ -1039,8 +1061,9 @@ export const slopeToporekKeeper = program({
  * with the group "Walka" that casts „Iskra” first and the spell of Otulina below 36 degrees.
  */
 function clearcutGroups() {
-  return withSparkInCombat(
+  return withSpellsInCombat(
     withWrapWhenCold(settlingGroups({ fight: true, berries: 4 })),
+    [spark],
   );
 }
 
@@ -1143,29 +1166,36 @@ const SPARK_FIGHT = [
 ];
 
 /**
- * For Pustkowie — legowisko, the program without „Podmuch”: that of Pustkowie with „Otul” that
- * fights the bear with „Iskra”, with a stick where it has no energy for the spell, and with a kick
- * where it has neither. It takes four berries and two sticks.
+ * A program of Pustkowie — legowisko: that of Pustkowie with „Otul” that fights the bear by the rules
+ * `fight`. It takes four berries and two sticks.
  */
-export const wastelandDenFight = program({
-  take: [
-    ["berry", 4],
-    ["stick", 2],
-  ],
-  groups: wrapGroups({ fight: SPARK_FIGHT }),
-});
+function denProgram(fight) {
+  return program({
+    take: [
+      ["berry", 4],
+      ["stick", 2],
+    ],
+    groups: wrapGroups({ fight }),
+  });
+}
+
+/**
+ * For Pustkowie — legowisko, the program without „Podmuch”: it fights the bear with „Iskra”, with a
+ * stick where it has no energy for the spell, and with a kick where it has neither.
+ */
+export const wastelandDenFight = denProgram(SPARK_FIGHT);
 
 /**
  * For Pustkowie — legowisko, `wastelandDenFight` that ends each encounter with „Podmuch” while its
  * nature energy reaches the price, before it would strike.
  */
-export const wastelandDenGust = program({
-  take: [
-    ["berry", 4],
-    ["stick", 2],
-  ],
-  groups: wrapGroups({ fight: [[always, gust], ...SPARK_FIGHT] }),
-});
+export const wastelandDenGust = denProgram([[always, gust], ...SPARK_FIGHT]);
+
+/** For Pustkowie — legowisko, `wastelandDenFight` that casts „Żar” before „Iskra”. */
+export const wastelandDenEmber = denProgram([[always, ember], ...SPARK_FIGHT]);
+
+/** For Pustkowie — legowisko, `wastelandDenFight` that casts „Szron” before „Iskra”. */
+export const wastelandDenFrost = denProgram([[always, frost], ...SPARK_FIGHT]);
 
 /**
  * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
@@ -1450,6 +1480,9 @@ export const REFERENCE_PROGRAMS = {
   forestLairClub,
   forestClearcut2Bandages,
   slopeBandages,
+  wastelandDenEmber,
+  wastelandDenFrost,
+  ravineFrostEmber,
 };
 
 /**
@@ -1502,6 +1535,9 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeRidgeFire: "slopeRidge",
   slopeRidgeTunic: "slopeRidge",
   forestLairClub: "forestLair",
+  wastelandDenEmber: "wastelandDen",
+  wastelandDenFrost: "wastelandDen",
+  ravineFrostEmber: "forestRavine",
 };
 
 /**
@@ -1537,4 +1573,7 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["secondSkin", "strongerSpark"],
     gear: ["club", "bandage", "bandage", "bandage"],
   },
+  wastelandDenEmber: { branches: ["strongerSpark"] },
+  wastelandDenFrost: { branches: ["strongerSpark"] },
+  ravineFrostEmber: { branches: ["strongerSpark"] },
 };

@@ -443,9 +443,9 @@ with the agent (D-428, D-429).
 ## Changes that need a full measurement before the merge
 
 A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498, D-562), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a
-character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`, needs
-before its merge one full run of `progression`, as a new rung does above, in which every map passes
+D-495, D-496, D-497, D-498, D-562, D-581), of healing — the items that heal, „Opatrz”, „Ucisk” and the
+health a character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`,
+needs before its merge one full run of `progression`, as a new rung does above, in which every map passes
 every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
 the second table names no map. Such a change can move what the character built for a later map holds,
 as the practice that buys „Ucisk” for the reference program of Las — matecznik, with no test of the
