@@ -90,14 +90,14 @@ const endingNext = (run, action) => ({
 
 const step = (run) => stepMinute(run, forest, IDLE);
 
-test("„Naostrz — {narzędzie}” stands right after „Napraw” in the group Wytwarzanie, 10 minutes, with the icon of „Napraw”", () => {
+test("„Naostrz — {narzędzie}” stands right after „Napraw” in the group Wytwarzanie, 10 minutes, with the icon stone-wheel", () => {
   const ids = Object.keys(ACTIONS);
   assert.equal(ids[ids.indexOf("repair") + 1], "sharpen");
   const def = ACTIONS.sharpen;
   assert.equal(def.label, "Naostrz");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, ACTIONS.repair.icon);
+  assert.equal(def.icon, "stone-wheel");
   assert.equal(
     def.description,
     "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
@@ -215,6 +215,7 @@ test("its price is the stone, and it lasts 10 game minutes", () => {
 });
 
 test("a sharpening that ends on a hatchet that has borne 12 uses gives 10 back and takes the stone", () => {
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), uses up one stone from the backpack, lasts 10 game minutes and gives back 10 uses of wear"
   const run = at({ stones: 1, pockets: [12] });
   const { run: next } = step(endingNext(run, SHARPEN));
   assert.equal(next.character.backpack[STONE], 0);
@@ -287,14 +288,14 @@ function wearing({
   };
 }
 
-test("„Załataj — {ubranie}” stands right after „Naostrz” in the group Wytwarzanie, 10 minutes, with the icon of „Napraw”", () => {
+test("„Załataj — {ubranie}” stands right after „Naostrz” in the group Wytwarzanie, 10 minutes, with the icon sewing-needle", () => {
   const ids = Object.keys(ACTIONS);
   assert.equal(ids[ids.indexOf("sharpen") + 1], "patch");
   const def = ACTIONS.patch;
   assert.equal(def.label, "Załataj");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, ACTIONS.repair.icon);
+  assert.equal(def.icon, "sewing-needle");
   assert.equal(
     def.description,
     "Łata noszone ubranie, oddając mu część zużycia.",
@@ -310,6 +311,8 @@ test("„Załataj” enters the Understanding with the tree „Wytwarzanie ubra�
 });
 
 test("the bought branch „Łatanie” of „Wytwarzanie ubrań” is tier 5, costs 3 and opens „Załataj”, and the patching grows the tree", () => {
+  // decision: D-561 "The bought branch „Łatanie” of „Wytwarzanie ubrań” opens „Załataj — {ubranie}”, whose targets are the items the game's data mark for patching, each piece of clothing and not the shield."
+  // decision: D-561 "„Naostrz” grows „Wytwarzanie narzędzi” and „Załataj” grows „Wytwarzanie ubrań”."
   const branch = BRANCHES.patching;
   assert.equal(branch.name, "Łatanie");
   assert.equal(branch.skill, "clothingCrafting");
@@ -365,6 +368,7 @@ test("the program takes clothing as the target of „Załataj” and refuses the
 });
 
 test("„Załataj” refuses for the clothing in its place first, then the minutes, then the fibre", () => {
+  // decision: D-561 "Outside combat it patches the piece the character wears in the place of that clothing, uses up two fibres from the backpack, lasts 10 game minutes and gives back 120 minutes of wear, and it is not carried out until that piece has lost at least 120 minutes, nor where the character does not wear it."
   // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
   assert.equal(
     patchRefusal(wearing({ on: false, fibre: 0 }).character, TUNIC_KIND),
@@ -430,6 +434,7 @@ test("a patching that ends on a tunic that has worn 598 minutes gives 120 back a
 });
 
 test("a patching whose tunic breaks in its last minute has no effect: the fibre stays and no practice comes", () => {
+  // decision: D-561 "Where the piece breaks while it is patched, the action ends with no effect: the fibres stay in the backpack and the practice does not grow."
   // The tunic of 600 minutes breaks at its 600th minute of wearing, which the minute of the patching brings it to.
   const run = wearing({ minutes: 599, fibre: 2 });
   const { run: next } = step(endingNext(run, PATCH));
@@ -437,6 +442,30 @@ test("a patching whose tunic breaks in its last minute has no effect: the fibre 
   assert.equal(next.character.gearPieces.torso, null);
   assert.equal(next.character.backpack[FIBRE], 2);
   assert.deepEqual(next.practice, run.practice);
+});
+
+// Catches a patching that looks for the cap or the leggings in another place than their own.
+test("a patching gives the minutes back to the cap on the head and to the leggings on the legs", () => {
+  // decision: D-561 "Outside combat it patches the piece the character wears in the place of that clothing"
+  const cases = [
+    ["head", "fiberCap", { insulation: 8, minutes: 480 }],
+    ["legs", "fiberLeggings", { insulation: 12, minutes: 600 }],
+  ];
+  for (const [slot, kind, numbers] of cases) {
+    const bare = wearing({ on: false, fibre: 2 });
+    const character = {
+      ...bare.character,
+      gear: { ...bare.character.gear, [slot]: kind },
+      gearPieces: {
+        ...bare.character.gearPieces,
+        [slot]: { kind, numbers, wear: 300 },
+      },
+    };
+    assert.equal(patchRefusal(character, kind), null, kind);
+    const after = patched(character, kind);
+    assert.equal(after.gearPieces[slot].wear, 180, kind);
+    assert.equal(after.backpack[FIBRE], 0, kind);
+  }
 });
 
 test("the reasons of the clothing and the fibre stand before the branch that is not bought", () => {

@@ -43,7 +43,7 @@ import { givenName, identity, orNothing } from "./saved-game.js";
 import { skillsGrowing } from "./skills.js";
 import type { Action, Program, ProgramId, SavedProgram } from "./types.js";
 
-/** The mage is the archetype a character is created with (D-96); the others are the archetypes it is not. */
+/** The mage is the archetype a character is created with; the others are the archetypes it is not. */
 const mageSkills: readonly SkillId[] =
   ARCHETYPES[CREATED_ARCHETYPE].predispositions;
 const otherArchetypes = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
@@ -54,7 +54,7 @@ const otherSkills: readonly SkillId[] = otherArchetypes.flatMap(
 );
 
 /**
- * The words of the mage and of the maker in the notice's sentence, as the data gives them (D-96). The
+ * The words of the mage and of the maker in the notice's sentence, as the data gives them (D-563). The
  * maker is the other archetype that teaches a skill the mage does not, which is the craftsman.
  */
 export function passedOverWords(): { mageWord: string; makerWord: string } {
@@ -71,7 +71,7 @@ export function passedOverWords(): { mageWord: string; makerWord: string } {
 
 /**
  * Whether the mage passes over a rule with this action: a repair, or the making of a thing that only
- * skills of the other archetypes grow (D-96). Read from the data of the skills, not from a list of names.
+ * skills of the other archetypes grow (D-563). Read from the data of the skills, not from a list of names.
  */
 function mageSkipsRule(action: Action): boolean {
   if (action.kind === "repair") return true;
@@ -391,7 +391,7 @@ export function namesWithGone(programs: readonly SavedProgram[]): string[] {
     .map((saved) => saved.name);
 }
 
-/** The names of the programs with a rule the mage passes over (D-96), in the order of the list; a trip plan counts for none. */
+/** The names of the programs with a rule the mage passes over (D-563), in the order of the list; a trip plan counts for none. */
 export function namesPassedOver(programs: readonly SavedProgram[]): string[] {
   return programs
     .filter((saved) =>

@@ -584,3 +584,51 @@ test("with „Druga skóra” bought, „Dłuższa otulina” and „Trwała otu
     "teraz 25 energii natury → po kupnie 20 energii natury",
   );
 });
+
+// Catches „Wprawne krzesanie” without „do ” before its values above 0, a before-and-after value on
+// „Oszczędne krzesanie” at a rank that gives none, and a branch with no number given a before-and-after
+// value or a price left out.
+test("the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, „Oszczędne krzesanie” as its chance, and „Ostrzenie”, „Łatanie” and „Sucha hubka” with their prices alone", () => {
+  // decision: D-199 "The preview of „Szybki posiłek” and of „Wprawne krzesanie” writes „do ” before a value above 0, as „do 3 min skrócenia”, and the value with no rank bought as „0 min skrócenia”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
+  // decision: D-562 "Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” −1 minute of „Skrzesaj — ognisko” and of every „Skrzesaj — {rzecz}”, never below one game minute, prices 1, 1, 1; „Oszczędne krzesanie” +25 percentage points of the chance that a finished „Skrzesaj” takes no use of the flint (D-561), prices 1, 1; „Sucha hubka”, with which „Skrzesaj — ognisko” uses up no sticks, price 3."
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchWords(
+        skilledIn("fireStriking", 999, { quickFlint: rank }),
+        "quickFlint",
+      ),
+    ),
+    [
+      "Wprawne krzesanie 0/3 — Krótsze krzesanie ognia · teraz 0 min skrócenia → po kupnie do 1 min skrócenia · cena 1",
+      "Wprawne krzesanie 1/3 — Krótsze krzesanie ognia · teraz do 1 min skrócenia → po kupnie do 2 min skrócenia · cena 1",
+      "Wprawne krzesanie 2/3 — Krótsze krzesanie ognia · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+      "Wprawne krzesanie 3/3 — Krótsze krzesanie ognia · teraz do 3 min skrócenia",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(
+        skilledIn("fireStriking", 999, { slowFlint: rank }),
+        "slowFlint",
+      ),
+    ),
+    [
+      "Oszczędne krzesanie 0/2 — Krzesiwo zużywa się wolniej · teraz 0 % szansy → po kupnie 25 % szansy · cena 1",
+      "Oszczędne krzesanie 1/2 — Krzesiwo zużywa się wolniej · teraz 25 % szansy → po kupnie 50 % szansy · cena 1",
+      "Oszczędne krzesanie 2/2 — Krzesiwo zużywa się wolniej · teraz 50 % szansy",
+    ],
+  );
+  assert.equal(
+    branchWords(skilledIn("toolCrafting", 999, {}), "sharpening"),
+    "Ostrzenie 0/1 — Kamień cofa 10 użyć zużycia toporka. · cena 3",
+  );
+  assert.equal(
+    branchWords(skilledIn("clothingCrafting", 999, {}), "patching"),
+    "Łatanie 0/1 — Włókno cofa 120 minut zużycia noszonego ubrania. · cena 3",
+  );
+  assert.equal(
+    branchWords(skilledIn("fireStriking", 999, {}), "dryTinder"),
+    "Sucha hubka 0/1 — Rozpala ognisko krzesiwem bez zużywania patyków · cena 3",
+  );
+});

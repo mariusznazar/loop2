@@ -1,11 +1,11 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or taken from a new pack - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture, an effect or a movement of the scene.
 ---
 
 # loop2-scene-art
 
-Scripts and an order of steps for a task that adds or changes a picture or an effect of the scene:
+Scripts and an order of steps for a task that adds or changes a picture, an effect or a movement of the scene:
 the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.
@@ -17,7 +17,9 @@ stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
 judges the colour of an effect against its prop and whether another element covers it, no threshold
 decides, and the merge does not wait for the human; only the human changes the colour of the cold
-layer) and the section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
+layer) and the sections "The screen of a map run" and "The style of the mage and of the wolf" of
+`guidelines/styleguide-browser-view.md`. The second gives the style of a new drawing, in which the
+craftsman follows the mage and the bear and the fox follow the wolf.
 
 The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
 the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
@@ -72,21 +74,31 @@ A task goes through as many steps as its picture needs; most stop at the second.
    node .claude/skills/loop2-scene-art/grid.mjs to-png .runs/<name>/frame.txt <out.png> --reference <the grid before the edit>
    ```
 
-5. **A new pack.** D-271 names the packs the pictures of the game come from, and a picture of another
-   pack is a violation of it, so the change that brings a pack in also writes, each through its
-   project skill of the-way:
-   - the change of D-271 that names the pack and what its pictures are for (`the-way-record-decision`);
-   - the fact of the pack's licence in `foundations/environment_facts.md`: the author, the licence and
-     the passage of its page, quoted, with the date it was read, as `lpc-wolf-licence` is
-     (`the-way-record-environment-fact`);
-   - where the licence asks for a credit, a line in the game's credits, `PACK_CREDITS` in
-     `src/browser/view/credits.ts`, that names what the pack is for, its title, author, page with a
-     link, licence with a link and how the files of the game differ from the source; the invariant
-     `sprite-credits` asks for it and then rests on the fact of that licence (`the-way-record-invariant`);
-   - a row in the table "External context" of `foundations/part_map.md`, `them → us`, `untrusted`
-     (`the-way-update-part-map`).
+5. **The game's own drawing.** A picture of the game is its own drawing and no further pack comes in
+   (D-271): the packs the game already uses stay until the human chooses the own drawing that takes
+   the place of their picture. A variant waits for that choice in `assets/sprite-variants/` (D-601),
+   as its `README.md` gives.
 
-   Before the pack is proposed, make the first check below: its scale against Pixel Crawler's.
+6. **A thing with no picture yet.** A thing with no picture in the scene, such as the prop of a new
+   resource, the maker of the change draws, in the spirit of the pictures of Pixel Crawler and traced from
+   no picture of a pack (D-271); the merge does not wait for the human (D-415). It is written as a grid
+   from nothing, one letter to a pixel, and `grid.mjs to-png` of step 4 makes it a PNG:
+
+   ```sh
+   node .claude/skills/loop2-scene-art/grid.mjs to-png .runs/<name>/<thing>.txt assets/sprites/<thing>.png
+   ```
+
+   - Look first at the things that stand beside it: `grid.mjs to-grid` of `moss.png`, `sticks.png` or
+     `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 34, a dark outline of one pixel
+     and four to six colours.
+   - Give it a shape no other thing has, not a colour alone, and draw no light of a fire and no shadow on
+     the snow, which the scene lays (D-315).
+   - Look at it on the snow at both sizes of the scene, `preview.mjs` with `--scale 1` and `--scale 2`,
+     with the cloud of dust beside it, and make the second and third checks below.
+   - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place;
+     `tests/view/scene-props.test.mjs` holds where it may stand and that no other resource has its
+     picture. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
+     `tests/view/icons.test.mjs`, under the game's own drawings.
 
 ## The three checks
 
@@ -96,9 +108,9 @@ afterwards (D-415). A check sets no threshold: a threshold binds only where a de
 gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
-1. **The scale of a new pack against Pixel Crawler.** Measure the figure each frame draws, the new
-   one and the mage's, and set the numbers side by side; `#<w>` after a file name is the width of
-   its frames:
+1. **The scale of a new drawing against the mage or the wolf.** Measure the figure each frame draws,
+   the new one and the mage's or the wolf's, and set the numbers side by side; `#<w>` after a file
+   name is the width of its frames:
 
    ```sh
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
@@ -165,6 +177,185 @@ into a decision, a test or a rule of style.
    its y the cell's top, which is its bottom edge less the frame's height, plus T. The box differs
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
+
+## The frames of the mage and of the craftsman
+
+A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
+`assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The same run makes
+`assets/sprites/mage-parts.png` or `assets/sprites/craftsman-parts.png`, the drawings of the character's
+parts for a described movement (section "Movements"). After a change of a part, a drawing or a point,
+bring the character's figure in `src/browser/sim/data/figures.ts` to the same cells, points and boxes;
+`tests/mage-sprites.test.mjs` and `tests/view/scene-figure.test.mjs` fail while they differ.
+
+```sh
+node scripts/mage-sprites.mjs
+node scripts/craftsman-sprites.mjs
+```
+
+## Movements
+
+A character's movement is data, apart from any drawing, so one description moves every character
+(D-710); the scene puts the figure together from part drawings (D-711). The names of the parts and of
+their drawings are in `src/browser/sim/data/figure-parts.ts`.
+
+### A movement and its play
+
+Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
+with no line of the view changed (D-18).
+
+1. The movement, in `MOVEMENTS`, of `kind: "described"`:
+   - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
+     a figure facing right) where not 0, and may give `beats` (1), `shift` (`forward` and `up`, whole
+     pixels), `order` (the parts from back to front) and `things` (below);
+   - `beatMs`, `repeats`, and `still`, the index of the image shown under reduced motion (D-317);
+   - `when`: `way`, `place` or `both`, `place` where not given;
+   - `holds`: the hands that hold a thing, each with a thing or with `null` for the play to fill;
+     `{}` for empty hands.
+2. Its play, in `PLAYS`, under the kind of the doing. The kind of an action is its key in `ACTIONS`.
+   The states that are no action are the rows of `STATES` (`hitTaken`, `hitHeldOff`); a new state is
+   one more row there. The scene reads no state yet: the change that adds the turns of a fight reads
+   each into a doing.
+   - `movements`: one identifier, or `{ way, place }` for two movements, each then playing in its
+     phase whatever its `when` says;
+   - `things`: the thing in a hand where it differs from the movement's own;
+   - `turnsToProp`: the character turns to the prop of the target while it plays at the place;
+   - `targets`: rows for single targets (a resource or an item) that change only what they name.
+
+A movement that does not repeat fits into the time left of its doing where that is shorter than its
+length, and otherwise stands on its last image; a repeating one keeps its beat at every pace.
+
+### A thing in a hand
+
+A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, under its identifier: its
+`picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
+between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
+as a figure facing right holds it. Quarter turns give the eight directions; a thing that looks the
+same both ways names one cell twice. The grip falls on the arm's `hand`, and the thing lies just
+behind its arm.
+
+- The movement names the hand in `holds`, with the thing's identifier or `null`.
+- Each image in which the thing is in the hand says which drawing and turns:
+  `things: { near: { drawing: "slanted", turns: 1 } }`. A holding hand not named has nothing in that
+  image.
+- A play gives another thing, or fills a `null`, with `things: { near: "<thing>" }`, in its row or in
+  the row of a target. It does so only for a hand the movement holds.
+
+A new picture in `assets/sprites/` also goes into point 2 on the graphics in `README.md` and into the
+table of packs `PACK_OF_SPRITE` in `tests/view/icons.test.mjs`.
+
+### What a new figure needs
+
+A character's figure is a row of `ARCHETYPE_FIGURES` in `src/browser/sim/data/figures.ts`:
+
+- `drawnFacing`, `frame`, `baseColumn` (the column the base of the torso stands over, facing right)
+  and `sink` (the rows of the frame below the ground line);
+- `torso`: for each torso drawing one or more cells, each with its picture and cell, the points
+  `base`, `neck`, `nearShoulder`, `farShoulder`, `nearHip` and `farHip`, and the `box` of its filled
+  pixels. A cell with `legs`, a posture whose turns are counted from the torso's own, shows for that
+  posture alone; one without them for any other;
+- `parts`: for `head`, `nearArm`, `farArm`, `nearLeg` and `farLeg` a cell for each drawing, with its
+  points (`neck` for a head, `pivot` and `hand` for an arm, `pivot` for a leg, a leg also its `box`),
+  or `null` for a part painted into the body cells. A part that is `null` is not drawn apart, and
+  neither is a thing in the hand of such an arm.
+
+The mage and the craftsman draw all six parts apart, so the head and the legs show as the movement
+names them. The lowest row of the torso and the legs stands on the ground, and nothing holds the head
+above it: of a figure lying down, look on the page whether the head and the brim of the mage's hat stay
+above the ground, and name another drawing of the head where they do not.
+
+To take the movements of the game it needs every drawing that the movements of `PLAYS` ask for;
+`tests/view/scene-figure.test.mjs` fails where an archetype lacks one, and holds every point to a
+filled pixel and every box to the filled pixels of its cell.
+
+An animal is a row of `CREATURE_FIGURES` and takes what its frames allow: the wolf has the torso
+drawings `upright` and `leaning` and no part drawn apart, so of a movement it takes the torso drawings
+and the shift. Its cells may be drawn facing left (`drawnFacing: "left"`). The scene plays no movement
+of a creature yet, and the page gives a creature no row for one; the change that first makes a
+creature play one adds both (D-600).
+
+### A drawing that is missing, and the page
+
+A figure that lacks a drawing of a movement, or a thing with no row in `THINGS`, looks as it does with
+no movement: it runs on the way and stands at the place, never half drawn. On the drawings page
+(`npm run drawings`) its cell is a labelled gap that names what is missing.
+
+The page shows each new movement of the plays by itself, a row for each movement with what its hands
+hold, at each character, with no change of its code. The part pictures and the things join the set the
+scene loads (D-552) by themselves once a play names a described movement.
+
+The trial movement of the page stands only until the game has a real one. Whichever of the tasks that
+add the movements of fighting, of gathering and of the other actions (6, 7 and 8 of the project's
+plan) first gives both characters a real movement removes the trial: its files
+`src/browser/drawings/trial-movement.ts` and `src/browser/drawings/trial-thing.png`, the argument
+that hands `TRIAL` to the page in `src/browser/drawings/drawings-page.tsx`; in
+`src/browser/drawings/movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field `trial`
+and what only they use; in `scripts/drawings.mjs` the copying of its picture and the trial its guard
+reads; the line `src/browser/drawings/*.png` in the *Trust boundary* of `browser-view` in
+`foundations/part_map.md`, since a pattern that matches no file fails the foundation check; and the
+tests of the trial.
+
+## Variants of a drawing
+
+A variant is another version of a thing the scene already draws (D-601). Variants wait in
+`assets/sprite-variants/`, outside `assets/sprites/`, so the build of the game never takes them. The
+place and the rules stand in `assets/sprite-variants/README.md`; the script that reads them is
+`scripts/drawing-variants.mjs`, and the page that shows them is opened as follows.
+
+To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<label>/`:
+
+- `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
+- `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
+  key of a prop or a character or creature, the key of a landscape. A prop whose key is `campfire` or
+  `dust` stops `npm run drawings`.
+- `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
+  digits and hyphens. It never changes, even when more variants come. A removed label is not given
+  again while the choice is open. To see the labels of past variants, use the history of git, for
+  example `git log --all --oneline -- assets/sprite-variants/` or
+  `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
+- Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
+  campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
+  file per tree key: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
+  and `saplingSnow`.
+- The description file variant.json has at most two keys, `frames` and `sink`. A character and a
+  creature need it; for a thing it is optional, and a landscape's trees have one frame each, so its
+  description gives no frames:
+
+  ```json
+  { "frames": { "idle": 4, "run": 6 }, "sink": 2 }
+  ```
+
+  `frames` gives the number of frames of each file that has more than one; a file it does not name has
+  one frame. A frame's width is the picture's width divided by its frames, so the frames must divide
+  the width, and the number must not be larger than the width. A character or a creature gives the
+  frames of every motion it has. `sink` belongs to a creature only: the number of scene pixel rows from
+  the ground line down to the frame's lower edge; left out, it is 0. A `frames` entry for a file that is
+  not in the folder stops `npm run drawings`.
+
+A file that is missing is a gap, not an error. The page then shows the label in the place of the
+drawing with the words "Brakuje:" and the names of the missing files, and never the present drawing in
+its place. The rest of the page still works. Extinguished is drawn from `full.png` in grey, as in the
+game, so the campfire's extinguished version is a gap exactly when `full.png` is missing. A landscape
+variant is a gap as a whole while one of its trees is missing. A file the script cannot read, a name it
+does not know, or any other file in the folder stops `npm run drawings` and names that file; a stray name is
+refused, not skipped, so a misspelt motion does not show up as a gap.
+
+To look at the variants, run `npm run drawings`. It builds `dist/drawings/`, serves it on 127.0.0.1
+under `/rysunki/`, prints the address and opens it in the default browser. Stop it with Ctrl+C.
+`npm run drawings -- --build-only` only builds the folder. Nothing that `npm run build` writes holds the
+page or a variant, and the page is not copied anywhere on its own.
+
+After Mariusz chooses one variant, the change that brings the chosen drawing into the game also removes
+the other variants of that drawing from the repository, in the same change. Until he chooses, all
+variants stay, including when he asks for more. If none of them convinces him, the present drawing stays
+in the game and the variants stay until he says that he wants none; then the change that makes that
+decision removes them. A rejected version is found again in the history of git.
+
+A copy of the page for the lab (`lab.mariusznazar.com`) is made only when Mariusz asks for it or agrees
+to it. No task cycle makes it on its own.
+
+Known limit: the shader recognises an ember by its strong red. An ember of a variant in another colour
+does not glow, on the page as in the game.
 
 ## The still picture of the forest
 

@@ -6,8 +6,8 @@ description: Loop2's test-server deployment - the commit that runs, deploy log a
 # loop2-deploy
 
 Loop2 runs in a Docker Compose project with an application and a Cloudflare Tunnel connector.
-The application keeps player accounts, sessions and saved game states in a SQLite database in
-the named Docker volume `loop2_accounts`, signs session cookies with keys read from a root-provisioned file
+The application keeps player accounts, sessions, saved game states and players' previous saves in a
+SQLite database in the named Docker volume `loop2_accounts`, signs session cookies with keys read from a root-provisioned file
 on the host and sends account mail through Outsider's SMTP server with a password read from
 another root-provisioned file.
 A push to `main` starts `.github/workflows/deploy.yml`, whose SSH call passes the commit to the
@@ -185,8 +185,8 @@ the old game's state and installed-script mismatches are also logged.
   listens: the deployment ends with exit 8.
 - **Database:** the volume `loop2_accounts` is created by the deployment itself and mounted
   only into `app` at `/app/data`; nothing is prepared on the host by hand. Container
-  replacement keeps it. The database holds the accounts, the sessions and the players' saved game
-  states. Never run volume pruning on the host: while no loop2 container references the
+  replacement keeps it. The database, and so each backup of it, holds the accounts, the sessions,
+  the players' saved game states and their previous saves. Never run volume pruning on the host: while no loop2 container references the
   volume, `docker volume prune --all` removes the accounts and every saved game state with
   them (the commands that remove it: "The account database" in `references/setup_and_secrets.md`).
 - **Deploying a request and accepting it:** "Deploying a request head" in
@@ -512,7 +512,7 @@ case $email in
     printf '%s\n' "$out"
     printf '%s\n' "$out" | while IFS= read -r line; do
       case $line in
-        '{"event":"account-'*'}' | '{"failure":"account-block"'*'}')
+        '{"event":"account-'*'}' | '{"failure":"account-block"'*'}' | '{"failure":"uncaught"'*'"place":"account-block"}')
           printf '%s account-block | %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$line" ;;
       esac
     done >> /var/log/loop2-app.log
@@ -523,11 +523,11 @@ esac
 An address that holds a line feed or a carriage return is refused with that message: the command
 does not run and nothing reaches the file. Otherwise the terminal shows what the plain command
 shows, then `exit` and the status. The file gets only
-the lines that begin with one of the two exact starts of the command's JSON lines and end with
+the lines that begin with one of the three exact starts of the command's JSON lines, the crash line
+of the command (`"failure":"uncaught"` with its name in `"place"`) among them, and end with
 `}`, each with a UTC time and the tag `account-block` in front, in the shape of the file's other
 lines. The command's sentences carry the email address and never reach the file; a line that
-begins with a bare `{` does not pass either, because a registered address can begin with `{`. A
-crash line of the command (`"failure":"uncaught"`) is not appended. The server accepts any text
+begins with a bare `{` does not pass either, because a registered address can begin with `{`. The server accepts any text
 around exactly one `@`, so a registered address can hold a line break, and the check above
 refuses it before the command runs. Residual risk: an address that reaches the command another
 way, such as a command typed without the check or the address put into a different variable
@@ -598,7 +598,7 @@ case $email in
     printf '%s\n' "$out"
     printf '%s\n' "$out" | while IFS= read -r line; do
       case $line in
-        '{"event":"account-'*'}' | '{"failure":"account-previous-save"'*'}')
+        '{"event":"account-'*'}' | '{"failure":"account-previous-save"'*'}' | '{"failure":"uncaught"'*'"place":"account-previous-save"}')
           printf '%s account-previous-save | %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$line" ;;
       esac
     done >> /var/log/loop2-app.log

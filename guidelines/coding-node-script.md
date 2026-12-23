@@ -20,8 +20,13 @@ Czytaj również ogólne wytyczne kodowania.
 | `scripts/kitchen-sink.mjs`      | do not copy | —        | polecenie           |
 | `scripts/local-start.mjs`       | do not copy | —        | polecenie           |
 | `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
+| `scripts/drawing-variants.mjs`  | copy        | —        | moduł               |
+| `scripts/drawings.mjs`          | copy        | —        | polecenie           |
 | `scripts/forest-scene.mjs`      | copy        | —        | polecenie           |
+| `scripts/mage-materials.mjs`    | copy        | —        | moduł               |
+| `scripts/mage-sprites.mjs`      | copy        | —        | polecenie           |
 | `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
+| `scripts/png-check.mjs`         | copy        | —        | moduł               |
 | `scripts/static-files.mjs`      | copy        | —        | moduł               |
 | `scripts/test-node-file.mjs`    | do not copy | —        | polecenie           |
 
@@ -77,7 +82,9 @@ Strażnik uruchomienia wprost, klasa `UsageError`, pętla po parach nazwa
 i wartość z trzema odmowami oraz wypisanie powodu z linią `usage:` stoją
 w każdym poleceniu osobno: rama ma być widoczna w pliku, który się czyta,
 a import wspólnego modułu niczego by w niej nie skrócił na tyle, żeby to
-opłacić.
+opłacić. Tak samo w poleceniu bez argumentów stoją osobno funkcja
+`readArguments`, która odrzuca każdy argument, i blok na końcu pliku, który
+odmowę zamienia w kod 2, a błąd pracy w kod 1.
 
 ### Argument, który może być sekretem
 

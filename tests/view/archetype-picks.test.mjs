@@ -13,6 +13,7 @@ import {
   actionPickGroups,
   actionTargetStep,
 } from "../../dist/browser/view/rule-picks.js";
+import { actionOutsideReason } from "../../dist/browser/sim/understanding.js";
 import {
   offeredResources,
   switchItems,
@@ -97,8 +98,8 @@ test("in a map run of a mage no cell of the mage's own actions carries „robi t
   // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”"
   const state = inForestAs("elementalMage");
   assert.equal(actionCell(state, "wrap").greyed, false);
-  // „Napraw” belongs to the branch „Wytwarzanie prostych narzędzi”, which the character has not bought:
-  // its reason is the branch's, not the archetype's.
+  // „Napraw” is opened by the branch „Naprawa” of „Wytwarzanie broni” (D-562), which the character has
+  // not bought: its reason is the branch's, not the archetype's.
   assert.notEqual(actionCell(state, "repair").reason, "robi to mag");
   assert.equal(actionCell(state, "craft").greyed, false);
 });
@@ -200,4 +201,40 @@ test("outside a map run, with an Understanding that holds only the craftsman, th
   };
   const cell = actionCell(state, "wrap");
   assert.ok(cell === undefined || cell.greyed, "„Otul” is not open");
+});
+
+test("in a map run of a mage the craftsman's actions stand greyed whole with „robi to rzemieślnik”, before the craftsman is met", () => {
+  // The Understanding holds the five actions with the mage alone held: the craftsman's cells stay in the
+  // pick, greyed with the craftsman's word, as the craftsman teaches them (D-289, D-310).
+  // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”"
+  const understanding = {
+    ...fullUnderstanding(),
+    archetypes: ["elementalMage"],
+  };
+  const state = inForestWith("elementalMage", understanding);
+  for (const kind of [
+    "flintCampfire",
+    "flintItem",
+    "repair",
+    "sharpen",
+    "patch",
+  ]) {
+    const cell = actionCell(state, kind);
+    assert.ok(cell, `the cell of ${kind} stands in the pick`);
+    assert.equal(cell.greyed, true, `${kind} is greyed`);
+    assert.equal(cell.reason, "robi to rzemieślnik", kind);
+  }
+});
+
+test("a rule of a mage with the craftsman's „Napraw” reads „robi to rzemieślnik” as the cell does", () => {
+  // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”"
+  const understanding = {
+    ...fullUnderstanding(),
+    archetypes: ["elementalMage"],
+  };
+  const state = inForestWith("elementalMage", understanding);
+  assert.equal(
+    actionOutsideReason(state, { kind: "repair" }),
+    "robi to rzemieślnik",
+  );
 });

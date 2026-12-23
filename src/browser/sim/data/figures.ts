@@ -1,0 +1,494 @@
+/**
+ * How each character and animal draws the common parts of `figure-parts.ts` (D-711), and the things
+ * a hand can hold. A figure made of finished frames is the same form with fewer parts: a cell with
+ * the body whole stands in the place of the torso, and the parts painted into it are null.
+ */
+import type { ArchetypeId } from "./archetypes.js";
+import type { CreatureId } from "./creatures.js";
+import type {
+  FIGURE_PARTS,
+  FigurePart,
+  PART_KINDS,
+  PartDrawing,
+  PartKind,
+} from "./figure-parts.js";
+import type { PartPose, ThingId } from "./movements.js";
+import { SCENE_CREATURES, SCENE_FIGHT, type ScenePicture } from "./scene.js";
+
+/** A pixel of a cell, from its left and top edges. */
+export type CellPixel = { x: number; y: number };
+
+/** The columns and rows the filled pixels of a cell reach, the last ones included. */
+export type FilledBox = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+};
+
+/** One frame of a picture, counted from 0 at its left edge. */
+export type PictureCell = { picture: ScenePicture; cell: number };
+
+type PointsOf<Kind extends PartKind> = Readonly<
+  Record<
+    | (typeof PART_KINDS)[Kind]["placedBy"]
+    | (typeof PART_KINDS)[Kind]["carries"][number],
+    CellPixel
+  >
+>;
+
+/** The drawing of a part of a figure; only the torso and the legs say how low they reach. */
+export type PartCell<Kind extends PartKind> = PictureCell & {
+  points: PointsOf<Kind>;
+} & (Kind extends "torso" | "leg" ? { box: FilledBox } : unknown);
+
+/** A posture of the legs, their quarter turns counted from the torso's own turn. */
+export type LegsPosture = {
+  near: PartPose<"nearLeg">;
+  far: PartPose<"farLeg">;
+};
+
+/** A cell with `legs` shows for that posture of the legs alone, one without them for any other. */
+export type TorsoCell = PartCell<"torso"> & { legs?: LegsPosture };
+
+type DrawingsOf<Kind extends PartKind> = Readonly<
+  Partial<Record<PartDrawing<Kind>, PartCell<Kind>>>
+>;
+
+export type Figure = {
+  /** The way all its cells are drawn facing; points and boxes are pixels of the cell as drawn. */
+  drawnFacing: "right" | "left";
+  /** The figure's frame, whose middle it is mirrored about. */
+  frame: { width: number; height: number };
+  /** The column of the frame the base of the torso stands over when the figure faces right. */
+  baseColumn: number;
+  /** How many rows of the frame lie below the line the figure stands on. */
+  sink: number;
+  torso: Readonly<
+    Partial<Record<PartDrawing<"torso">, readonly [TorsoCell, ...TorsoCell[]]>>
+  >;
+  /** The drawings of the other parts; null for a part the figure does not draw apart. */
+  parts: {
+    readonly [Part in Exclude<FigurePart, "torso">]: DrawingsOf<
+      (typeof FIGURE_PARTS)[Part]["kind"]
+    > | null;
+  };
+};
+
+/** One drawing of a held thing: its cell and its grip, the pixel it is held by. */
+export type ThingCell = { cell: number; grip: CellPixel };
+
+/**
+ * A thing a hand can hold, drawn as a figure facing right holds it. A thing that looks the same both
+ * ways names one cell twice.
+ */
+export type HeldThing = {
+  picture: ScenePicture;
+  /** Hangs straight down from the grip. */
+  straight: ThingCell;
+  /** Points half way between down and forward. */
+  slanted: ThingCell;
+};
+
+export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
+
+export const THINGS: Things = {};
+
+/**
+ * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that
+ * joins its sheets makes the picture (D-539) from the materials, whose points stand below.
+ */
+const MAGE_PARTS = {
+  file: "mage-parts.png",
+  width: 48,
+  height: 48,
+  frames: 22,
+} as const satisfies ScenePicture;
+
+/** The two arms of the mage differ in their points only where they hang. */
+const MAGE_ARM_POINTS = {
+  slanted: { pivot: { x: 24, y: 16 }, hand: { x: 30, y: 22 } },
+  bent: { pivot: { x: 24, y: 16 }, hand: { x: 30, y: 21 } },
+  folded: { pivot: { x: 24, y: 16 }, hand: { x: 29, y: 16 } },
+} as const;
+
+/** Both legs of the mage are drawn at the same pixels, the far one in darker tones. */
+const MAGE_LEGS = {
+  straight: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 27, bottom: 28 },
+  },
+  ahead: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 34, bottom: 27 },
+  },
+  behind: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 14, top: 14, right: 26, bottom: 27 },
+  },
+  bent: {
+    points: { pivot: { x: 24, y: 16 } },
+    box: { left: 22, top: 14, right: 31, bottom: 24 },
+  },
+} as const;
+
+/** Every drawing of every part of the craftsman, made as the mage's are and in the same cells. */
+const CRAFTSMAN_PARTS = {
+  file: "craftsman-parts.png",
+  width: 48,
+  height: 48,
+  frames: 22,
+} as const satisfies ScenePicture;
+
+/** Both arms of the craftsman are drawn at the same pixels, the far one in darker tones. */
+const CRAFTSMAN_ARM_POINTS = {
+  straight: { pivot: { x: 24, y: 20 }, hand: { x: 24, y: 28 } },
+  slanted: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 26 } },
+  bent: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 24 } },
+  folded: { pivot: { x: 24, y: 20 }, hand: { x: 29, y: 19 } },
+} as const;
+
+/** So are both legs of the craftsman. */
+const CRAFTSMAN_LEGS = {
+  straight: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 19, right: 27, bottom: 32 },
+  },
+  ahead: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 32, bottom: 31 },
+  },
+  behind: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 16, top: 18, right: 26, bottom: 30 },
+  },
+  bent: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 30, bottom: 27 },
+  },
+} as const;
+
+/** The characters, by their archetype. */
+export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
+  elementalMage: {
+    drawnFacing: "right",
+    frame: { width: 64, height: 64 },
+    baseColumn: 32,
+    sink: 0,
+    torso: {
+      upright: [
+        {
+          picture: MAGE_PARTS,
+          cell: 12,
+          points: {
+            base: { x: 24, y: 30 },
+            neck: { x: 24, y: 22 },
+            nearShoulder: { x: 21, y: 24 },
+            farShoulder: { x: 27, y: 24 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
+          },
+          box: { left: 15, top: 20, right: 28, bottom: 38 },
+        },
+      ],
+      leaning: [
+        {
+          picture: MAGE_PARTS,
+          cell: 13,
+          points: {
+            base: { x: 24, y: 30 },
+            neck: { x: 27, y: 22 },
+            nearShoulder: { x: 23, y: 24 },
+            farShoulder: { x: 29, y: 24 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
+          },
+          box: { left: 10, top: 20, right: 31, bottom: 36 },
+        },
+      ],
+      stooped: [
+        {
+          picture: MAGE_PARTS,
+          cell: 14,
+          points: {
+            base: { x: 24, y: 30 },
+            neck: { x: 32, y: 25 },
+            nearShoulder: { x: 29, y: 26 },
+            farShoulder: { x: 32, y: 27 },
+            nearHip: { x: 22, y: 29 },
+            farHip: { x: 26, y: 29 },
+          },
+          box: { left: 12, top: 21, right: 34, bottom: 33 },
+        },
+      ],
+    },
+    parts: {
+      farArm: {
+        straight: {
+          picture: MAGE_PARTS,
+          cell: 0,
+          points: { pivot: { x: 24, y: 16 }, hand: { x: 26, y: 25 } },
+        },
+        slanted: {
+          picture: MAGE_PARTS,
+          cell: 1,
+          points: MAGE_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: MAGE_PARTS,
+          cell: 2,
+          points: MAGE_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: MAGE_PARTS,
+          cell: 3,
+          points: MAGE_ARM_POINTS.folded,
+        },
+      },
+      farLeg: {
+        straight: { picture: MAGE_PARTS, cell: 4, ...MAGE_LEGS.straight },
+        ahead: { picture: MAGE_PARTS, cell: 5, ...MAGE_LEGS.ahead },
+        behind: { picture: MAGE_PARTS, cell: 6, ...MAGE_LEGS.behind },
+        bent: { picture: MAGE_PARTS, cell: 7, ...MAGE_LEGS.bent },
+      },
+      nearLeg: {
+        straight: { picture: MAGE_PARTS, cell: 8, ...MAGE_LEGS.straight },
+        ahead: { picture: MAGE_PARTS, cell: 9, ...MAGE_LEGS.ahead },
+        behind: { picture: MAGE_PARTS, cell: 10, ...MAGE_LEGS.behind },
+        bent: { picture: MAGE_PARTS, cell: 11, ...MAGE_LEGS.bent },
+      },
+      head: {
+        level: {
+          picture: MAGE_PARTS,
+          cell: 15,
+          points: { neck: { x: 24, y: 30 } },
+        },
+        bowed: {
+          picture: MAGE_PARTS,
+          cell: 16,
+          points: { neck: { x: 24, y: 30 } },
+        },
+        raised: {
+          picture: MAGE_PARTS,
+          cell: 17,
+          points: { neck: { x: 24, y: 30 } },
+        },
+      },
+      nearArm: {
+        straight: {
+          picture: MAGE_PARTS,
+          cell: 18,
+          points: { pivot: { x: 24, y: 16 }, hand: { x: 22, y: 25 } },
+        },
+        slanted: {
+          picture: MAGE_PARTS,
+          cell: 19,
+          points: MAGE_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: MAGE_PARTS,
+          cell: 20,
+          points: MAGE_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: MAGE_PARTS,
+          cell: 21,
+          points: MAGE_ARM_POINTS.folded,
+        },
+      },
+    },
+  },
+  craftsman: {
+    drawnFacing: "right",
+    frame: { width: 64, height: 64 },
+    baseColumn: 32,
+    sink: 0,
+    torso: {
+      upright: [
+        {
+          picture: CRAFTSMAN_PARTS,
+          cell: 12,
+          points: {
+            base: { x: 20, y: 30 },
+            neck: { x: 22, y: 21 },
+            nearShoulder: { x: 18, y: 24 },
+            farShoulder: { x: 25, y: 24 },
+            nearHip: { x: 18, y: 29 },
+            farHip: { x: 23, y: 29 },
+          },
+          box: { left: 14, top: 19, right: 25, bottom: 32 },
+        },
+      ],
+      leaning: [
+        {
+          picture: CRAFTSMAN_PARTS,
+          cell: 13,
+          points: {
+            base: { x: 20, y: 30 },
+            neck: { x: 25, y: 21 },
+            nearShoulder: { x: 20, y: 24 },
+            farShoulder: { x: 27, y: 24 },
+            nearHip: { x: 19, y: 29 },
+            farHip: { x: 21, y: 29 },
+          },
+          box: { left: 15, top: 19, right: 28, bottom: 32 },
+        },
+      ],
+      stooped: [
+        {
+          picture: CRAFTSMAN_PARTS,
+          cell: 14,
+          points: {
+            base: { x: 20, y: 30 },
+            neck: { x: 30, y: 25 },
+            nearShoulder: { x: 26, y: 26 },
+            farShoulder: { x: 29, y: 27 },
+            nearHip: { x: 18, y: 29 },
+            farHip: { x: 22, y: 29 },
+          },
+          box: { left: 15, top: 21, right: 30, bottom: 32 },
+        },
+      ],
+    },
+    parts: {
+      farArm: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 0,
+          points: CRAFTSMAN_ARM_POINTS.straight,
+        },
+        slanted: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 1,
+          points: CRAFTSMAN_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 2,
+          points: CRAFTSMAN_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 3,
+          points: CRAFTSMAN_ARM_POINTS.folded,
+        },
+      },
+      farLeg: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 4,
+          ...CRAFTSMAN_LEGS.straight,
+        },
+        ahead: { picture: CRAFTSMAN_PARTS, cell: 5, ...CRAFTSMAN_LEGS.ahead },
+        behind: { picture: CRAFTSMAN_PARTS, cell: 6, ...CRAFTSMAN_LEGS.behind },
+        bent: { picture: CRAFTSMAN_PARTS, cell: 7, ...CRAFTSMAN_LEGS.bent },
+      },
+      nearLeg: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 8,
+          ...CRAFTSMAN_LEGS.straight,
+        },
+        ahead: { picture: CRAFTSMAN_PARTS, cell: 9, ...CRAFTSMAN_LEGS.ahead },
+        behind: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 10,
+          ...CRAFTSMAN_LEGS.behind,
+        },
+        bent: { picture: CRAFTSMAN_PARTS, cell: 11, ...CRAFTSMAN_LEGS.bent },
+      },
+      head: {
+        level: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 15,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        bowed: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 16,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        raised: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 17,
+          points: { neck: { x: 24, y: 28 } },
+        },
+      },
+      nearArm: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 18,
+          points: CRAFTSMAN_ARM_POINTS.straight,
+        },
+        slanted: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 19,
+          points: CRAFTSMAN_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 20,
+          points: CRAFTSMAN_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 21,
+          points: CRAFTSMAN_ARM_POINTS.folded,
+        },
+      },
+    },
+  },
+};
+
+const WOLF = SCENE_CREATURES.wolf;
+
+/** The animals that take from a description what their own frames allow. */
+export const CREATURE_FIGURES = {
+  // Its hips stand over one column in both cells, so that facing left it is drawn as its sheets are.
+  wolf: {
+    drawnFacing: "left",
+    frame: { width: WOLF.idle.width, height: WOLF.idle.height },
+    baseColumn: 18,
+    sink: SCENE_FIGHT.sink.wolf,
+    torso: {
+      upright: [
+        {
+          picture: WOLF.idle,
+          cell: 0,
+          points: {
+            base: { x: 45, y: 15 },
+            neck: { x: 19, y: 11 },
+            nearShoulder: { x: 22, y: 15 },
+            farShoulder: { x: 26, y: 15 },
+            nearHip: { x: 47, y: 15 },
+            farHip: { x: 43, y: 15 },
+          },
+          box: { left: 1, top: 0, right: 62, bottom: 31 },
+        },
+      ],
+      // The lunge of the bite, the head low and the mouth open.
+      leaning: [
+        {
+          picture: WOLF.bite,
+          cell: 2,
+          points: {
+            base: { x: 45, y: 13 },
+            neck: { x: 18, y: 11 },
+            nearShoulder: { x: 18, y: 15 },
+            farShoulder: { x: 22, y: 15 },
+            nearHip: { x: 47, y: 13 },
+            farHip: { x: 43, y: 13 },
+          },
+          box: { left: 0, top: 2, right: 62, bottom: 31 },
+        },
+      ],
+    },
+    parts: {
+      farArm: null,
+      farLeg: null,
+      nearLeg: null,
+      head: null,
+      nearArm: null,
+    },
+  },
+} as const satisfies Partial<Record<CreatureId, Figure>>;

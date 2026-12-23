@@ -77,7 +77,7 @@ import { newWear } from "./wear.js";
 /** The oldest version of the saved game state the reader carries (D-206). */
 export const FIRST_CARRIED_VERSION = 24;
 
-/** The first version in which the mage passes over the rules of making and repair that a craftsman does (D-96). */
+/** The first version in which the mage passes over the rules of making and repair that a craftsman does (D-563). */
 const MAGE_PASSES_OVER_FROM = 27;
 
 /** A part of the document that could not be read, by the name the player reads for it. */
@@ -127,9 +127,9 @@ export type CarryingReport = {
   lost: CarryingLoss[];
   /** The names of the programs that hold a gone part (D-547). */
   programsWithGone: string[];
-  /** The names of the programs with a rule the mage now passes over, from a version before 27 alone (D-96). */
+  /** The names of the programs with a rule the mage now passes over, from a version before 27 alone (D-563). */
   programsPassedOver: string[];
-  /** The words of the mage and of the maker in that sentence, as the data gives them (D-96). */
+  /** The words of the mage and of the maker in that sentence, as the data gives them (D-563). */
   passedOverWords: { mageWord: string; makerWord: string };
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
@@ -538,7 +538,10 @@ type Discovered = {
   read: boolean;
 };
 
-/** The Understanding of the document under today's identifiers, a gone entry but a tree lost and named. */
+/**
+ * The Understanding of the document under today's identifiers, a gone entry lost and named, but for
+ * the tree of a skill the data removed, which is named only with the practice lost in it.
+ */
 function discovered(
   value: unknown,
   seenValue: unknown,
@@ -577,8 +580,10 @@ function discovered(
           ? ({ kind: "today", id: entry } as const)
           : formerIdentifier(LIST_CATALOGUES[key], entry, source);
       if (answer.kind === "gone") {
-        // A gone skill is named only where a character loses practice in it (D-563), not for its tree.
-        if (key !== "trees") found.lost.push(answer.name);
+        // A removed skill is named only where a character loses practice in it (D-563), not for its
+        // tree. An identifier with no former name answers itself, and nothing else would name it.
+        if (key !== "trees" || answer.name === entry)
+          found.lost.push(answer.name);
         continue;
       }
       if (!held.has(answer.id) && seen !== undefined && at < seen)

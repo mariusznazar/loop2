@@ -184,7 +184,8 @@ test("the full document of the current version, carried, keeps the characters an
 });
 
 test("the same rule of making a club is named only in a document from before version 27", () => {
-  // The mage passes over the craftsman's rules from version 27 on (D-96): the current version's save
+  // decision: D-563 "The last sentence of the notice of such a game, standing only where a program of the player's list holds a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”"
+  // The mage passes over the craftsman's rules from version 27 on (D-563): the current version's save
   // gets no sentence about them, and the same save read as version 26 names its programs.
   const document = structuredClone(DOCUMENT);
   for (const { program } of document.game.programs)
@@ -225,7 +226,7 @@ test("only a document from version 24 up to the current one, with a plain object
     assert.equal(answer(document), "notReadable", JSON.stringify(document));
 });
 
-test("a document of the true shape of version 24 is carried with no loss, what that version did not have named as none", () => {
+test("a document of the true shape of version 24 is carried with no loss but that of the gone skill practised, what that version did not have named as none", () => {
   // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96)"
   // Ala had practice of the gone skill on the manual run, and none at the headquarters.
   const lost = {
@@ -802,6 +803,28 @@ test("a gone skill's practice waiting at a loop is lost and named, of a map run 
     }),
     [],
   );
+});
+
+test("a gone skill's practice both at the character and waiting at its loop is named once", () => {
+  // decision: D-563 "A game carried (D-206) from a version whose data hold „Wytwarzanie prostych narzędzi” loses the practice of that character skill and the branches bought in it, and the notice of D-96 names the skill among the lost things once for each mage that had practice in it"
+  const { report } = fromLoop((game) => {
+    const [ala] = game.team.characters;
+    ala.skills.toolmaking = { practice: 3, ranks: {} };
+    game.loops[ala.id].practice.toolmaking = 2;
+  });
+  assert.deepEqual(report.lost, [toolsLost("Ala")]);
+});
+
+// Catches an identifier of a tree that no version of the data named dropped with no word, and the tree
+// of a removed skill named for itself.
+test("a tree of the Understanding that no version of the data named is lost and named, a removed skill's tree is not", () => {
+  const { state, report } = fromHome((game) => {
+    game.understanding.trees = ["toolmaking", "stargazing"];
+  });
+  assert.deepEqual(report.lost, [
+    { kind: "discovery", name: "stargazing", count: 1 },
+  ]);
+  assert.equal(state.understanding.trees.includes("stargazing"), false);
 });
 
 test("a death not settled that takes all practice leaves none of a gone skill for the carrying to lose", () => {

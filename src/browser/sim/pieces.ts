@@ -88,7 +88,7 @@ function drawsExactly(
  * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
  * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
  * draws name other numbers than those of its kind, or a tool that shortens an action with no verb and
- * target (`serves`). A tool that shortens nothing in the data names no action it serves yet (D-469).
+ * target (`serves`). A tool that shortens nothing in the data needs none for its piece (D-469).
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;

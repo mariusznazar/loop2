@@ -247,8 +247,8 @@ export const ACTIONS = {
     status: "Zapala ognisko",
     minutes: 5,
     revealedBy: { kind: "crafted", item: "flint" },
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "sparkles",
+    iconTitle: "Sparkles icon",
     description: "Zapala ognisko na kafelku postaci krzesiwem.",
   },
   flintItem: {
@@ -259,8 +259,8 @@ export const ACTIONS = {
     minutes: 5,
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "crafted", item: "flint" },
-    icon: "match-tip",
-    iconTitle: "Match tip icon",
+    icon: "sparkles",
+    iconTitle: "Sparkles icon",
     description:
       "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
   },
@@ -443,7 +443,7 @@ export const ACTIONS = {
   },
   // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
   // sharpens the piece of one in the first pocket that holds it, giving back the uses the mark names
-  // (D-561). Its icon is that of „Napraw” for now.
+  // (D-561). Its icon is a stone wheel.
   sharpen: {
     label: "Naostrz",
     question: "Co naostrzyć?",
@@ -452,13 +452,13 @@ export const ACTIONS = {
     minutes: 10,
     itemTargets: { property: "sharpen" },
     revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
-    icon: "auto-repair",
-    iconTitle: "Auto repair icon",
+    icon: "stone-wheel",
+    iconTitle: "Stone wheel icon",
     description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
   },
   // „Załataj” takes the targets of the clothing that carries the mark of patching, and outside combat
   // patches the piece of one that the character wears in its place, giving back the minutes the mark
-  // names (D-561). Its icon is that of „Napraw” for now.
+  // names (D-561). Its icon is a sewing needle.
   patch: {
     label: "Załataj",
     question: "Co załatać?",
@@ -467,8 +467,8 @@ export const ACTIONS = {
     minutes: 10,
     itemTargets: { property: "patch" },
     revealedBy: { kind: "treeDiscovered", skill: "clothingCrafting" },
-    icon: "auto-repair",
-    iconTitle: "Auto repair icon",
+    icon: "sewing-needle",
+    iconTitle: "Sewing needle icon",
     description: "Łata noszone ubranie, oddając mu część zużycia.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes

@@ -765,7 +765,8 @@ const ROWS = {
     opensAfter: "forestPack",
   },
   // Dead zone suppresses every spell tree of the mage: with Płomyk suppressed the mage lights no fire at
-  // all, so the map must be lived through without fire. At 37 °C the body does not cool (D-58). The
+  // all, so a mage lives through the map without fire, while a craftsman still lights one with
+  // „Skrzesaj”. At 37 °C the body does not cool (D-58). The
   // resources are those of Las; there is no stone and no cap in either direction, as in the predecessor game.
   // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,

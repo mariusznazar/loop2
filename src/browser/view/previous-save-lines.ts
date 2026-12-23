@@ -15,6 +15,13 @@ export const RESET_NOT_ALLOWED =
 export const RESET_FAILED =
   "Nie udało się zacząć gry od nowa. Gra zostaje bez zmian.";
 
+/**
+ * The sentence above the new game of a reset that the page took for failed and that did happen, which
+ * stands until the player closes it (D-661).
+ */
+export const RESET_HAPPENED =
+  "Gra jednak zaczęła się od nowa. To, co zdarzyło się po komunikacie, że się nie udało, przepadło. Poprzednią grę przywróci „Przywróć poprzedni zapis” na ekranie Programy.";
+
 /** The sentence of a 403 of the restore: the account no longer holds the privilege (D-400). */
 export const RESTORE_NOT_ALLOWED =
   "To konto nie ma już uprawnienia do przywrócenia poprzedniego zapisu.";

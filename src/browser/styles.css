@@ -304,8 +304,9 @@ header .failure-line {
  * The shell of the page in the phone layout (D-396, D-280): it leaves the screens their width. The side
  * padding of the page and that of an area are the steps of the spacing scale chosen so that the scene of a
  * map run, whose picture is 336 px wide (D-349), loses at most 32 px of it to its crop in a window with a page
- * area 360 px wide: the mage at the right edge ends on column 319 of 336 (`SCENE.rightEdgeX` in
- * src/browser/sim/data/scene.ts), so 304 px must stay. The card of the scene then holds 360 - 2 × 8 (the
+ * area 360 px wide: the mage at the right edge ends on column 317 of 336 and the envelope of a character
+ * there on column 319 (`SCENE.rightEdgeX` in src/browser/sim/data/scene.ts), and the crop takes as much from
+ * each side, so 304 px must stay. The card of the scene then holds 360 - 2 × 8 (the
  * page) - 2 × (12 + 1) (the card, of a dense place, and its frame) = 318 px; the place of the scene takes
  * the card's side padding of 12 px too (run-screen.css), so the scene has 342 px there and stands whole. The
  * menu bar stands in one line where its name, its items and „Konto” fit in it, as the computer layout's

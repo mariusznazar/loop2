@@ -199,10 +199,6 @@ export type BranchEffect =
    * the starting satiety (D-379).
    */
   | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
-  /**
-   * Gives a finished „Skrzesaj” a chance, `amount` for each rank, that it takes no use of the flint
-   * (D-562); the draw of that chance has its own generator (D-22).
-   */
   | {
       kind:
         | "gatherChance"
@@ -211,10 +207,14 @@ export type BranchEffect =
         | "reduction"
         | "healing"
         | "healthRegain"
-        | "bindingBlows"
-        | "flintSpare";
+        | "bindingBlows";
       amount: number;
     }
+  /**
+   * Gives a finished „Skrzesaj” a chance, `amount` for each rank, that it takes no use of the flint
+   * (D-562); the draw of that chance has its own generator (D-22).
+   */
+  | { kind: "flintSpare"; amount: number }
   /**
    * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
    * number, by `amount` for each rank its maker holds at the making (D-473). A piece won has no maker and
@@ -236,8 +236,9 @@ export type BranchEffect =
       amount: number;
     }
   | { kind: "lastingWrap"; blows: number }
+  | { kind: "cleanFlame" | "scout" | "firstStrike" }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
-  | { kind: "cleanFlame" | "cleanFlint" | "scout" | "firstStrike" }
+  | { kind: "cleanFlint" }
   | { kind: "action"; action: ActionId };
 
 /**

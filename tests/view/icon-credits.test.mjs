@@ -126,6 +126,10 @@ const AUTHORS = {
   "hatchet.svg": "Delapouite",
   "trash-can.svg": "Delapouite",
   "knapsack.svg": "Lorc",
+  "flint-spark.svg": "Delapouite",
+  "sparkles.svg": "Delapouite",
+  "stone-wheel.svg": "Delapouite",
+  "sewing-needle.svg": "Lorc",
 };
 // Titles of the current icon files, as the headings of their pages on game-icons.net give them
 // (the environment facts game-icons-<file name less .svg>-title).
@@ -188,6 +192,10 @@ const TITLES = {
   "hatchet.svg": "Hatchet icon",
   "trash-can.svg": "Trash can icon",
   "knapsack.svg": "Knapsack icon",
+  "flint-spark.svg": "Flint spark icon",
+  "sparkles.svg": "Sparkles icon",
+  "stone-wheel.svg": "Stone wheel icon",
+  "sewing-needle.svg": "Sewing needle icon",
 };
 
 /** `html` read by the page's document: a container of the nodes it holds. */

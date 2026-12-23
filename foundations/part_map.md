@@ -2,17 +2,19 @@
 
 ## browser-view
 
-The part draws the game's screens in the browser, sends the browser's requests to the account and save server, reports to that server each distinct line its last-resort handling writes for an error nothing handled, keeps in the browser's lasting storage the lasting state it holds, the last judging of each character, program and map of a game, for a map whose data name a creature for it, the record of the most health that creature lost in one fight of a judging, and the setting of the switch „Objaśnienia” in the header of the program, and holds the kitchen-sink page that shows the shared controls, roles and tiles in every state.
+The part draws the game's screens in the browser, sends the browser's requests to the account and save server, reports to that server each distinct line its last-resort handling writes for an error nothing handled, keeps in the browser's lasting storage the lasting state it holds, the last judging of each character, program and map of a game, for a map whose data name a creature for it, the record of the most health that creature lost in one fight of a judging, and the setting of the switch „Objaśnienia” in the header of the program, and holds the kitchen-sink page that shows the shared controls, roles and tiles in every state and the drawings page that shows the drawings of the game's scene beside their variants.
 
 - **Files:** src/browser/*.ts
   src/browser/*.css
   src/browser/index.html
   src/browser/view/**
   src/browser/kitchen-sink/**
+  src/browser/drawings/**
   assets/icons/**
   assets/fonts/**
   assets/sprites/**
   assets/sprite-sources/**
+  assets/sprite-variants/**
   tests/view/**
   tests/account-api.test.mjs
   tests/invariants/test_browser_view_framework.py
@@ -25,6 +27,8 @@ The part draws the game's screens in the browser, sends the browser's requests t
 - **Trust boundary:** assets/icons/**
   assets/fonts/**
   assets/sprites/**
+  assets/sprite-variants/**
+  src/browser/drawings/*.png
   src/browser/view/screen-address.ts
   src/browser/view/email-confirmation.ts
   src/browser/view/password-reset.ts
@@ -75,16 +79,18 @@ The part is the account and save server: it serves the built game, handles the H
 
 ## build-tools
 
-The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, and starts Docker Desktop, where it is installed, for a test of the test gate that needs a Docker daemon when none answers. It also joins the body and the outfit of the craftsman into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; that is why it may depend on `agent-workflow`. It draws the still picture of the forest, `assets/sprites/forest-scene.png`, from the built game and the colour of the sky of the token file, with the same picture code.
+The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, builds the browser view's drawings page and serves it on the developer's machine under `/rysunki/`, and starts Docker Desktop, where it is installed, for a test of the test gate that needs a Docker daemon when none answers. It drives the built game with its server in a real browser for the browser tests, with the measure of the layout of the skill `loop2-play`. It also joins the parts of the craftsman into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; for both it may depend on `agent-workflow`. It draws the still picture of the forest, `assets/sprites/forest-scene.png`, from the built game and the colour of the sky of the token file, with the same picture code. It joins the parts of the mage into the sprite files the game takes, with that picture code too.
 
 - **Files:** /package.json
   /package-lock.json
   tsconfig.browser.json
   tsconfig.server.json
   tsconfig.kitchen-sink.json
+  tsconfig.drawings.json
   tsconfig.sim.json
   scripts/**
   tests/quality/**
+  tests/browser/**
   eslint.config.mjs
   prettier.config.mjs
   ruff.toml
@@ -94,12 +100,13 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   .gitignore
   .gitattributes
   .git-blame-ignore-revs
-  README.md
+  /README.md
   tests/invariants/test_account_server_runtime.py
   tests/invariants/test_account_server_typecheck.py
   tests/invariants/test_application_build_output.py
   tests/invariants/test_application_package_layout.py
   tests/invariants/test_application_build_kitchen_sink.py
+  tests/invariants/test_application_build_drawings.py
   tests/invariants/test_simulation_type_check.py
   tests/invariants/test_cross_part_imports.py
   tests/invariants/test_local_start_access.py
@@ -109,9 +116,16 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/password-measurement.test.mjs
   tests/craftsman-sprites.test.mjs
   tests/forest-scene.test.mjs
+  tests/mage-sprites.test.mjs
+  tests/node-script-support.mjs
+  tests/png-check.test.mjs
+  tests/drawing-variants.test.mjs
+  tests/drawings-server.test.mjs
+  tests/invariants/test_sprite_file_content.py
 - **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
 - **Trust boundary:** /package-lock.json
   scripts/audit_dependencies.py
+  scripts/drawings.mjs
   scripts/kitchen-sink.mjs
   scripts/local-start.mjs
 
@@ -211,6 +225,7 @@ may not.
 | HTTP clients | both | untrusted |
 | npm registry | both | untrusted |
 | Python Package Index | them → us | untrusted |
+| the browser downloads of Playwright | them → us | untrusted |
 | GitHub Actions | both | untrusted |
 | Cloudflare | both | untrusted |
 | the Mikrus host | both | trusted |
@@ -221,8 +236,6 @@ may not.
 | github.com/vercel/geist-font | them → us | untrusted |
 | the Pixel Crawler pack of Anokolisa | them → us | untrusted |
 | the pack Smoke & Fire Animated Particle [16x16] of KnoblePersona | them → us | untrusted |
-| the pack [LPC] Wolf Animation of William.Thompsonj and Redshrike | them → us | untrusted |
-| the pack [LPC] bears, deer, lions and more of tapatilorenzo | them → us | untrusted |
 | Mikrus Outsider | both | untrusted |
 | Mikrus Strych | both | untrusted |
 | the `pusher` service of Mikrus | both | untrusted |

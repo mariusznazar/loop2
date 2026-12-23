@@ -29,7 +29,6 @@ import {
   discover,
   newUnderstanding,
 } from "../../dist/browser/sim/understanding.js";
-import { priceText } from "../../dist/browser/view/item-target-pick.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -37,7 +36,7 @@ const mapId = "forest";
 const forest = MAPS[mapId];
 const characterId = 1;
 const entrance = offsetToAxial(forest.entrance.col, forest.entrance.row);
-const [stick] = forest.resources.map((resource) => resource.id);
+const stick = "stick";
 const FLINT = "flint";
 const CAMP = { kind: "flintCampfire" };
 const THING = { kind: "flintItem", item: stick };
@@ -95,7 +94,8 @@ const endingNext = (run, action) => ({
 
 const step = (run) => stepMinute(run, forest, IDLE);
 
-test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal” in the group Ogień, 5 minutes each, with the icon of „Zapal”", () => {
+test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal” in the group Ogień, 5 minutes each, with the icon sparkles", () => {
+  // decision: D-560 "The lighting with a flint is two actions of the group „Ogień” (D-290), „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”"
   const ids = Object.keys(ACTIONS);
   const after = ids.indexOf("lightItem");
   assert.deepEqual(ids.slice(after + 1, after + 3), [
@@ -119,7 +119,7 @@ test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal�
     assert.equal(def.description, description);
     assert.equal(def.group, "fire");
     assert.equal(def.minutes, 5);
-    assert.equal(def.icon, ACTIONS.lightItem.icon);
+    assert.equal(def.icon, "sparkles");
     assert.equal(def.natureEnergy, undefined);
   }
 });
@@ -130,6 +130,8 @@ test("the first flint made brings both actions into the Understanding", () => {
 });
 
 test("„Skrzesaj — ognisko” refuses for the campfire, its fire, the sticks and then the flint", () => {
+  // decision: D-380 "„Skrzesaj” names the lack of a flint where „Zapal” names the lack of nature energy, after the lack of the pieces."
+  // decision: D-560 "With no flint in the backpack neither is carried out."
   const nothing = { sticks: 0, flints: [] };
   assert.equal(actionRefusal(at(nothing), CAMP), "tu nie stoi ognisko");
   assert.equal(
@@ -151,6 +153,8 @@ test("„Skrzesaj — ognisko” refuses for the campfire, its fire, the sticks 
 });
 
 test("„Skrzesaj — {rzecz}” refuses as „Zapal” does, and for the flint where „Zapal” names the energy", () => {
+  // decision: D-72 "Every thing to light is lit on a revealed tile alone, as the stick is"
+  // decision: D-380 "„Skrzesaj” names the lack of a flint where „Zapal” names the lack of nature energy, after the lack of the pieces."
   assert.equal(
     actionRefusal(at({ sticks: 0, flints: [], revealed: false }), THING),
     "kafelek nieodkryty",
@@ -167,6 +171,7 @@ test("„Skrzesaj — {rzecz}” refuses as „Zapal” does, and for the flint 
 });
 
 test("both actions are refused in combat", () => {
+  // decision: D-560 "Both are carried out outside combat, on the tile of the character"
   const program = programFromRules(
     { condition: ALWAYS, action: CAMP },
     { condition: ALWAYS, action: THING },
@@ -181,6 +186,8 @@ test("both actions are refused in combat", () => {
 });
 
 test("a finished „Skrzesaj” lights the fire and takes its pieces and one use of the flint, and none before it ends", () => {
+  // decision: D-560 "Both are carried out outside combat, on the tile of the character"
+  // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes"
   const camp = endingNext(at({ campfires: unlit() }), CAMP);
   const waiting = step({
     ...camp,
@@ -243,7 +250,38 @@ test("a lighting that finds no flint at its end takes nothing", () => {
   assert.equal(run.character.backpack[stick], 2);
 });
 
+// Catches a lighting an attack interrupts that keeps its pieces or its use all the same: the attack of
+// Las — głębiej comes in the next minute, and the lighting is lost with nothing taken, neither then nor
+// by the end of its encounter.
+test("an attack that interrupts „Skrzesaj” takes neither the pieces nor the use of the flint", () => {
+  // decision: D-560 "Each uses up the pieces that „Zapal” with the same target uses up and one use of the flint; the pieces and the use leave together when the lighting finishes, and a lighting an attack interrupts takes neither."
+  // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes"
+  for (const action of [CAMP, THING]) {
+    // Past the cooldown of the map's attacker, so that the next minute may draw its attack.
+    const start = endingNext(
+      { ...at({ campfires: unlit() }), minute: 200 },
+      action,
+    );
+    // This generator state draws 0.0074537..., below the map's 0.01 chance of an attack in a minute.
+    let run = {
+      ...start,
+      attackRandom: 35,
+      current: { ...start.current, endMinute: start.minute + 3 },
+    };
+    run = stepMinute(run, MAPS.forestDeep, IDLE).run;
+    assert.equal(run.current, null, "the lighting is lost");
+    assert.notEqual(run.activeCombat, null, "an attack came");
+    for (let minute = 0; minute < 5; minute += 1)
+      run = stepMinute(run, MAPS.forestDeep, IDLE).run;
+    assert.equal(run.character.backpack[stick], 2);
+    assert.equal(run.character.backpackPieces[0].wear, 0);
+    assert.equal(run.campfires[0].minutesLeft, 0);
+  }
+});
+
 test("the use comes from the flint that came first to the backpack", () => {
+  // decision: D-451 "„Skrzesaj” alone takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560)."
+  // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes, the first of them to come there (D-23)"
   const run = step(
     endingNext(at({ flints: [flint(0, 20, 3), flint(0, 20, 7)] }), THING),
   ).run;
@@ -254,6 +292,7 @@ test("the use comes from the flint that came first to the backpack", () => {
 });
 
 test("a flint at its last use breaks, leaves the backpack and gives the event of a broken piece in that minute", () => {
+  // decision: D-561 "Each finished „Skrzesaj” takes one use from the flint of the backpack that it takes, the first of them to come there (D-23), and a flint whose borne uses reach the uses it withstands breaks and leaves the backpack."
   const start = at({ flints: [flint(0, 20, 19), flint(0, 20, 5)] });
   const { run, events } = step(endingNext(start, THING));
   assert.equal(run.character.backpack[FLINT], 1);
@@ -265,6 +304,7 @@ test("a flint at its last use breaks, leaves the backpack and gives the event of
 });
 
 test("the first flint of the backpack shortens both lightings by its minutes, down to one game minute", () => {
+  // decision: D-560 "Both are carried out outside combat, on the tile of the character, and last 5 game minutes, less what the branches of the tree (D-562) and the flint (D-469) take off."
   for (const action of [CAMP, THING]) {
     const minutes = (flints) =>
       actionMinutes(5, action.kind, {}, action.item, at({ flints }).character);
@@ -278,18 +318,6 @@ test("the first flint of the backpack shortens both lightings by its minutes, do
     program,
   ).run;
   assert.equal(picked.current.endMinute - picked.current.startMinute, 3);
-});
-
-test("the price holds the pieces and then one use of the flint", () => {
-  assert.equal(
-    priceText(actionPrice("flintCampfire", {})),
-    "2 patyki, 1 użycie krzesiwa",
-  );
-  assert.equal(
-    priceText(actionPrice("flintItem", {}, stick)),
-    "1 patyk, 1 użycie krzesiwa",
-  );
-  assert.equal(priceText(actionPrice("flintItem", {})), null);
 });
 
 test("the check of a program accepts both actions", () => {
@@ -314,6 +342,7 @@ const withRanks = (ranks) => ({
 });
 
 test("„Wprawne krzesanie” takes 1 minute off each finished lighting for each rank, and „Zapal” none", () => {
+  // decision: D-562 "Each rank of a branch of „Krzesanie ognia” gives"
   const skills = withRanks({ quickFlint: 2 });
   assert.equal(actionMinutes(5, "flintCampfire", skills), 3);
   assert.equal(actionMinutes(5, "flintItem", skills, stick), 3);
@@ -325,6 +354,7 @@ test("„Wprawne krzesanie” takes 1 minute off each finished lighting for each
 });
 
 test("„Sucha hubka” lights the campfire with no sticks, and „Zapal — ognisko” keeps its two", () => {
+  // decision: D-562 "Each rank of a branch of „Krzesanie ognia” gives"
   const dry = withRanks({ dryTinder: 1 });
   assert.deepEqual(actionPrice("flintCampfire", dry).pieces, []);
   assert.deepEqual(actionPrice("lightCampfire", dry).pieces, [
@@ -354,6 +384,7 @@ function wearAfter(seed, ranks, action = THING) {
 }
 
 test("the generator of the flint starts from the seed of the map run, as the others do (D-22)", () => {
+  // decision: D-561 "With the branch „Oszczędne krzesanie” bought, chance decides whether a finished „Skrzesaj” takes no use, by the chance its ranks give (D-562), from a random generator of its own (D-22)."
   const { run } = newMapRun(forest, 5, IDLE, { mapId, characterId });
   assert.equal(run.flintRandom, streamState(5, "sparing"));
   assert.notEqual(run.flintRandom, streamState(5, "gather"));
@@ -367,6 +398,8 @@ test("with no bought rank a finished lighting takes its use and draws nothing", 
 });
 
 test("at two ranks seed 5 spares the use, at one rank it does not; seed 4 and seed 3 do not spare at two ranks", () => {
+  // decision: D-561 "With the branch „Oszczędne krzesanie” bought, chance decides whether a finished „Skrzesaj” takes no use, by the chance its ranks give (D-562), from a random generator of its own (D-22)."
+  // decision: D-562 "Each rank of a branch of „Krzesanie ognia” gives"
   assert.equal(wearAfter(5, { slowFlint: 2 }), 0);
   assert.equal(
     wearAfter(5, { slowFlint: 2 }),

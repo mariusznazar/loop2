@@ -287,3 +287,108 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
     true,
   );
 });
+
+/** The pieces of the gear slots that hold a piece with numbers of its own: none, unless named. */
+const NO_GEAR_PIECES = Object.fromEntries(
+  Object.keys(EMPTY_GEAR).map((slot) => [slot, null]),
+);
+const HATCHET_PIECE = {
+  kind: "stoneHatchet",
+  numbers: { shortening: 4, uses: 30 },
+  wear: 0,
+};
+const SHIELD_PIECE = {
+  kind: "hideShield",
+  numbers: { reduction: 2, blows: 20 },
+  wear: 0,
+};
+
+/** A map run at its start, with `sticks` in the backpack, `gear` and the pieces of `gearPieces` held. */
+function holding(program, sticks, gear, gearPieces) {
+  return newMapRun(
+    map,
+    1,
+    program,
+    { mapId, characterId: 1 },
+    {
+      skills: {},
+      backpack: { ...NO_PIECES, stick: sticks },
+      gear,
+      gearPieces: { ...NO_GEAR_PIECES, ...gearPieces },
+    },
+  ).run;
+}
+
+// The hatchet fits a pocket of the belt and is no weapon, so a strike with a stick in the main hand must
+// deal the same damage whether a hatchet lies in a pocket or not. The first strike of a stick held from
+// the start deals 6, as the test of the stick held from the start above gives.
+test("a hatchet in a pocket of the belt leaves the damage of a strike as it is", () => {
+  // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear"
+  const program = programFromRules({ condition: ALWAYS, action: STRIKE });
+  const withoutHatchet = resolveCombat(
+    holding(program, 2, STICK_IN_HAND, {}),
+    "wolf",
+    program,
+  );
+  const withHatchet = resolveCombat(
+    holding(
+      program,
+      2,
+      { ...STICK_IN_HAND, pocket1: "stoneHatchet" },
+      { pocket1: HATCHET_PIECE },
+    ),
+    "wolf",
+    program,
+  );
+
+  assert.equal(withHatchet.exchanges[0].characterAction.damage, 6);
+  assert.equal(withHatchet.outcome, withoutHatchet.outcome);
+  assert.equal(withHatchet.characterHealth, withoutHatchet.characterHealth);
+  assert.equal(withHatchet.characterHealth, 79);
+  assert.deepEqual(
+    withHatchet.exchanges.map((exchange) => exchange.characterAction?.damage),
+    withoutHatchet.exchanges.map(
+      (exchange) => exchange.characterAction?.damage,
+    ),
+  );
+});
+
+// A shield in the second hand takes 2 off each blow of the wolf (7 − 2 = 5). A hatchet in a pocket must
+// take nothing more off and nothing less, so the blows and the character's health come out the same.
+test("a hatchet in a pocket of the belt leaves what the shield of the second hand takes off a blow as it is", () => {
+  // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero"
+  const program = programFromRules({ condition: ALWAYS, action: KICK });
+  const shieldOnly = resolveCombat(
+    holding(
+      program,
+      0,
+      { ...EMPTY_GEAR, secondHand: "hideShield" },
+      { secondHand: SHIELD_PIECE },
+    ),
+    "wolf",
+    program,
+  );
+  const shieldAndHatchet = resolveCombat(
+    holding(
+      program,
+      0,
+      { ...EMPTY_GEAR, secondHand: "hideShield", pocket1: "stoneHatchet" },
+      { secondHand: SHIELD_PIECE, pocket1: HATCHET_PIECE },
+    ),
+    "wolf",
+    program,
+  );
+
+  const blows = (result) =>
+    result.exchanges
+      .map((exchange) => exchange.creatureAction)
+      .filter((record) => record?.kind === "strike")
+      .map((record) => record.damage);
+  assert.ok(blows(shieldOnly).length > 0);
+  assert.ok(blows(shieldOnly).every((damage) => damage === 5));
+  assert.deepEqual(blows(shieldAndHatchet), blows(shieldOnly));
+  assert.equal(shieldAndHatchet.outcome, shieldOnly.outcome);
+  assert.equal(shieldAndHatchet.characterHealth, shieldOnly.characterHealth);
+});

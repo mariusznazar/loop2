@@ -182,15 +182,37 @@ test("a player's gear that names the club puts its piece of the kind's numbers o
   assert.deepEqual(state.team.chestPieces, []);
 });
 
-// A stocker and a user of the club on made-up programs laid over the reference ones for the time of one
-// case: the club of the data takes a stone and a rope, which no map of the chain gives, so an overlay
-// lets sticks alone make it, and the stocker is the best program of Skraj lasu with the making of a
-// club put first and the club brought out, the user takes a club and puts it in the hand.
-const STICKS_ONLY = {
+// A stocker and a user of a made-up piece on programs laid over the reference ones for the time of one
+// case. The spear is a piece kept piece by piece, and the overlay lays its making on „Wytwarzanie
+// ogniska”, a skill the mage has, and sticks alone as its ingredients, so the mage makes it
+// by its own skill. The stocker makes the spear first and brings it out; the user takes a spear and puts
+// it in the hand. The club of the data is made by a skill of the craftsman, which the mage
+// lacks (D-562), so the pieces here come from a maker of the mage's own.
+const MADE = "spear";
+const LAID = {
   ITEMS: {
-    club: { recipe: { uses: [{ item: "stick", count: 1 }], minutes: 15 } },
+    [MADE]: { recipe: { uses: [{ item: "stick", count: 1 }], minutes: 15 } },
+  },
+  SKILLS: {
+    campfireCrafting: {
+      grownBy: [
+        { action: "craftCampfire" },
+        { action: "feedCampfire" },
+        { action: "craft", item: "firewood" },
+        { action: "craft", item: "torch" },
+        { action: "craft", item: MADE },
+      ],
+    },
   },
 };
+
+/** A program that takes the pieces of `item` given and equips them, so a run of it stands where the start left it. */
+function takingPieces(item, count) {
+  return program({
+    take: [[item, count]],
+    groups: [{ name: "Włócznia", rules: [[always, equip(item)]] }],
+  });
+}
 
 /** The groups of a built program in the notation `program` takes. */
 function notationOf(built) {
@@ -202,9 +224,12 @@ function notationOf(built) {
 }
 
 const STOCKER = program({
-  bring: [["club", 1]],
+  bring: [[MADE, 1]],
   groups: [
-    { name: "Tłuk", rules: [[itemBelow("club", 1), craft("club")]] },
+    {
+      name: "Włócznia",
+      rules: [[itemBelow(MADE, 1), craft(MADE)]],
+    },
     ...notationOf(forestBest),
   ],
 });
@@ -218,7 +243,7 @@ function chestAfterManualRuns(wanted) {
   });
   const characterId = state.team.characters[0].id;
   for (let runs = 1; state.team.chestPieces.length < wanted; runs += 1) {
-    assert.ok(runs <= 20, "the stocker brings a club out within 20 runs");
+    assert.ok(runs <= 20, "the stocker brings a spear out within 20 runs");
     const sent = send(
       { ...state, lastSeed: runs },
       { mapId: "forestEdge", characterId },
@@ -233,20 +258,20 @@ function chestAfterManualRuns(wanted) {
 }
 
 test("the stock the mode progression brings out holds the pieces its manual runs made, with their numbers and wear, beside the counts", () => {
-  const restore = applyOverlay(STICKS_ONLY);
+  const restore = applyOverlay(LAID);
   try {
     const stock = stockFor({
-      take: [{ item: "club", count: 1 }],
+      take: [{ item: MADE, count: 1 }],
       candidates: [{ mapId: "forestEdge", program: STOCKER }],
       practice: {},
     });
     const played = chestAfterManualRuns(1);
     assert.equal(stock.complete, true);
-    assert.equal(stock.chest.club, played.chest.club);
+    assert.equal(stock.chest[MADE], played.chest[MADE]);
     assert.deepEqual(stock.chestPieces, played.chestPieces);
-    assert.equal(stock.chestPieces.length, stock.chest.club);
+    assert.equal(stock.chestPieces.length, stock.chest[MADE]);
     for (const piece of stock.chestPieces) {
-      assert.equal(piece.kind, "club");
+      assert.equal(piece.kind, MADE);
       assert.equal(piece.wear, 0);
     }
   } finally {
@@ -269,8 +294,8 @@ test("a stock that holds no piece of a kind kept piece by piece holds no piece",
 });
 
 test("a program measured after a stock starts each map run with the pieces of that stock in its backpack", () => {
-  const restore = applyOverlay(STICKS_ONLY);
-  REFERENCE_PROGRAMS.userOfTheClub = takingClubs(1);
+  const restore = applyOverlay(LAID);
+  REFERENCE_PROGRAMS.userOfTheClub = takingPieces(MADE, 1);
   try {
     const { row, results } = measureProgram({
       mapId: "forest",

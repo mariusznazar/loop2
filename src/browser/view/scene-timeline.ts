@@ -7,23 +7,33 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
-import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
+import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
+import type { Figure, Things } from "../sim/data/figures.js";
+import type { MovementImage } from "../sim/data/movements.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
+import { figureLayers } from "./scene-figure.js";
+import type { FigureLayer } from "./scene-figure.js";
+import { propSide } from "./scene-gathering.js";
 import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
+import {
+  GAME_MOVEMENTS,
+  movementImage,
+  movementNow,
+  WALK_MS,
+} from "./scene-movement.js";
+import type { HeldThings, MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
+import { spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
   ScenePoint,
   SceneSprite,
 } from "./scene-sprite.js";
-
-/** How long a walk lasts, in milliseconds, at every pace and over every distance (D-319). */
-export const WALK_MS = 640;
 
 /** How long a frame of a sheet shows, in milliseconds, at every pace (D-319). */
 export const FRAME_MS = 160;
@@ -43,17 +53,6 @@ const SPECK_MS = 1800;
 /** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
 const TINT_RETURN_MS = 2000;
 
-/**
- * The boxes of the glow of Otulina in the character's frame: how many columns from its left edge the box
- * begins, for a character facing right and left, how far under the line it stands on it ends, and its
- * size. The standing box reaches 13 pixels beyond the sides of the standing figure and 12 over and under
- * it; the lying one the same round the last frame of the death sheet, where the character lies.
- */
-const GLOW = {
-  standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
-  lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
-} as const;
-
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
 
@@ -61,9 +60,15 @@ const BADGE_LIFT = 0.56;
 export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
+ * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
+ * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ */
+export type SceneMark = "full-flame" | "small-flame" | "dust";
+
+/**
  * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
- * whether its picture has to be turned over for that.
+ * whether its picture has to be turned over for that. `mark` is set on a flame and on dust only.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -74,6 +79,20 @@ export type SceneThing = {
   faces: Facing;
   mirrored: boolean;
   grey: boolean;
+  mark?: SceneMark;
+};
+
+/**
+ * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
+ * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
+ * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
+ * the front, are placed in the frame and turned and mirrored as they show.
+ */
+export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
+  width: number;
+  height: number;
+  sink: number;
+  layers: readonly FigureLayer[];
 };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
@@ -82,7 +101,9 @@ export type SceneIcon = ScenePoint & { href: string; opacity: number };
 /** What the scene shows at an instant. */
 export type SceneShown = {
   /** The things, from the lowest to the topmost. */
-  things: SceneThing[];
+  things: (SceneThing | SceneFigure)[];
+  /** The thing of `things` that is the character; null where the scene shows none. */
+  character: SceneThing | SceneFigure | null;
   /** The tint from 0, cool, to 1, warm; the cold layer from 0 to 1; the frost in the scene's pixels. */
   strengths: { tint: number; cold: number; frost: number };
   /** The glow of Otulina around the character, drawn under it; null while Otulina does not last. */
@@ -171,7 +192,7 @@ function tintOnTheWay(start: number, instant: SceneInstant): boolean {
 
 /**
  * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
- * each advance: the memory knows no length of a movement, and a character it holds to be walking would
+ * each advance: the memory by itself ends neither, and a character it holds to be walking would
  * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
  */
 export function walkSettled(
@@ -263,10 +284,12 @@ function fireThings(
 ): SceneThing[] {
   const { fire } = drawing;
   if (fire === null) return [];
+  const small = fire.href === spriteOf(SCENE_FIRE.low.picture).href;
   return [
     thingOf(fire, {
       frame: fire.burning ? loopFrame(fire, 0, instant) : 0,
       grey: !fire.burning,
+      mark: small ? "small-flame" : "full-flame",
     }),
   ];
 }
@@ -277,7 +300,7 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
   const share = effectShare(start, instant);
   if (shown?.kind !== "dust" || share === null) return [];
   const frame = onceFrame(shown.sprite, share, instant);
-  return [thingOf(shown.sprite, { frame })];
+  return [thingOf(shown.sprite, { frame, mark: "dust" })];
 }
 
 /**
@@ -355,7 +378,12 @@ function creatureThings(
   return {
     creature: [standingThing],
     cloud: creature.scuffling
-      ? [thingOf(cloud, { frame: loopFrame(cloud, since, instant) })]
+      ? [
+          thingOf(cloud, {
+            frame: loopFrame(cloud, since, instant),
+            mark: "dust",
+          }),
+        ]
       : [],
   };
 }
@@ -475,38 +503,69 @@ function fallenThing(
 }
 
 /**
- * The character: walking, bending where it gathers, or standing. Its frames count from the start of its
- * last walk or placing, which stays the same when the walk ends, so they never jump. Its sheets face
- * right.
+ * A figure in one image of a described movement, standing where `place` says, its `y` the line it
+ * stands on. Throws where the figure lacks a drawing of the image, which the caller has ruled out.
+ */
+export function sceneFigure(
+  figure: Figure,
+  image: MovementImage,
+  held: HeldThings,
+  things: Things,
+  place: Pick<SceneFigure, "x" | "y" | "faces">,
+): SceneFigure {
+  const layers = figureLayers(figure, image, held, things, place.faces);
+  if (layers === null) throw new Error("the figure cannot draw the movement");
+  const { frame, sink } = figure;
+  return { ...place, ...frame, sink, layers };
+}
+
+/**
+ * The character in the movement the data give its doing, on the way or at the place. The frames of a
+ * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
+ * they never jump, and the sheets face right. A described movement counts from a start of its own.
  */
 function characterThing(
   drawing: SceneDrawing,
+  memory: SceneMemory,
   shown: Shown,
   instant: SceneInstant,
   turnedTo: Facing | null,
-): SceneThing {
+  data: MovementData,
+): SceneThing | SceneFigure {
   const { mage } = drawing;
-  const walking = onTheWay(shown, instant);
-  const bending = mage.bending && !walking;
-  const picture = walking ? mage.run : bending ? mage.bend : mage.idle;
-  const faces = (bending ? mage.bendFacing : null) ?? turnedTo ?? shown.facing;
-  return {
-    picture,
-    frame: loopFrame(picture, shown.start, instant),
-    x: characterX(shown, instant),
-    y: SCENE.groundLine,
-    faces,
-    mirrored: faces === "left",
-    grey: false,
-  };
+  const { movement, held, turnsToProp, start, givenMs } = movementNow(
+    mage.figure,
+    memory.doing,
+    onTheWay(shown, instant) ? "way" : "place",
+    shown.arrives,
+    data,
+  );
+  const toProp = turnsToProp ? propSide(mage.doing?.target ?? null) : null;
+  const faces = toProp ?? turnedTo ?? shown.facing;
+  const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
+  if (movement.kind === "sheet") {
+    const picture = mage[movement.sheet];
+    return {
+      picture,
+      frame: loopFrame(picture, shown.start, instant),
+      ...place,
+      mirrored: faces === "left",
+      grey: false,
+    };
+  }
+  const passed = instant.reducedMotion ? null : sinceStart(start, instant);
+  const image = movementImage(movement, passed, givenMs);
+  return sceneFigure(mage.figure, image, held, data.things, place);
 }
 
 /** Where the badge stands: over the middle of the character, clear of its head. */
 function badgePlace(
   drawing: SceneDrawing,
-  character: SceneThing,
+  character: SceneThing | SceneFigure,
 ): ScenePoint | null {
-  const { width, height } = character.picture;
+  // The character's frame and never its layers, so the badge does not move with a movement.
+  const { width, height } =
+    "layers" in character ? character : character.picture;
   return drawing.badge === null
     ? null
     : {
@@ -579,13 +638,14 @@ function tintAt(memory: SceneMemory, instant: SceneInstant): number {
  * state of the scene, so it stands at every stop, and no effect that runs out (D-317).
  */
 function glowOf(
+  drawing: SceneDrawing,
   memory: SceneMemory,
-  character: SceneThing,
+  character: SceneThing | SceneFigure,
   lying: boolean,
 ): SceneGlow | null {
   const { run } = memory.lastState;
   if (run === null || wrapLeft(run) === null) return null;
-  const box = lying ? GLOW.lying : GLOW.standing;
+  const box = lying ? drawing.mage.glow.lying : drawing.mage.glow.standing;
   return {
     x: character.x + box[character.faces],
     y: character.y + box.under,
@@ -618,12 +678,14 @@ function stillEffectStands(
 
 /**
  * What the scene shows at the instant, from the drawing of the game state the memory has last read;
- * null where no map run stands.
+ * null where no map run stands. The movements of the character are those of `data`, the same the memory
+ * was advanced with.
  */
 export function sceneAt(
   drawing: SceneDrawing | null,
   memory: SceneMemory,
   instant: SceneInstant,
+  data: MovementData = GAME_MOVEMENTS,
 ): SceneShown | null {
   const { shown } = memory;
   if (drawing === null || shown === null) return null;
@@ -632,7 +694,7 @@ export function sceneAt(
   const moment = momentPlayed(drawing, memory, instant);
   const character = dead
     ? fallenThing(drawing, shown, moment.passed)
-    : characterThing(drawing, shown, instant, figure.mageFaces);
+    : characterThing(drawing, memory, shown, instant, figure.mageFaces, data);
   const fight = creatureThings(drawing, memory, instant);
   return {
     things: [
@@ -645,12 +707,13 @@ export function sceneAt(
       character,
       ...fight.cloud,
     ],
+    character,
     strengths: {
       tint: tintAt(memory, instant),
       cold: coldOf(drawing, moment.passed),
       frost: drawing.frost,
     },
-    glow: glowOf(memory, character, dead),
+    glow: glowOf(drawing, memory, character, dead),
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),

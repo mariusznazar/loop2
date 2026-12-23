@@ -343,3 +343,56 @@ test("the gathering that takes the last use of a toporek gives one entry „Topo
     [{ kind: "action", minute: 41, text: "Toporek pękł", role: "text" }],
   );
 });
+
+/**
+ * A map run of Las at minute 40, one minute before the end of a „Skrzesaj — ognisko” of 5 minutes that
+ * started at minute 35 on an unlit campfire of its tile, its character holding in the backpack two sticks
+ * and one flint of 18 uses with 17 borne, so that the lighting takes its last use. The flint is neuter,
+ * so its break is written in that form.
+ */
+function lastUseOfFlint() {
+  const forest = MAPS.forest;
+  const idle = programFromRules();
+  const { run } = newMapRun(forest, 3, idle, {
+    mapId: "forest",
+    characterId: 1,
+  });
+  const lighting = {
+    ...run,
+    minute: 40,
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, flint: 1, stick: 2 },
+      backpackPieces: [
+        {
+          kind: "flint",
+          numbers: { shortening: 0, uses: 18 },
+          wear: 17,
+        },
+      ],
+    },
+    current: {
+      activity: ruleActivity({ kind: "flintCampfire" }),
+      startMinute: 35,
+      endMinute: 41,
+      stepTo: null,
+    },
+  };
+  return { lighting, forest, idle };
+}
+
+// Catches a break of the flint with no entry, an entry that names an actor, the masculine form of the
+// toporek's entry, and one written at the minute the lighting started instead of the one it ends in.
+test("the lighting that takes the last use of a flint gives one entry „Krzesiwo pękło” with no actor, at the game minute in which the lighting ends", () => {
+  // decision: D-340 "The break of a flint (D-561) gives one entry of its own, „Krzesiwo pękło”, with no name of an actor, at the game minute in which the „Skrzesaj” that took its last use ends."
+  const { lighting, forest, idle } = lastUseOfFlint();
+  const stepped = stepMinute(lighting, forest, idle);
+  const entries = stepped.events.flatMap((event) =>
+    eventEntries(event, { run: stepped.run }),
+  );
+  assert.deepEqual(
+    entries.filter((entry) => entry.text.includes("pękł")),
+    [{ kind: "action", minute: 41, text: "Krzesiwo pękło", role: "text" }],
+  );
+});

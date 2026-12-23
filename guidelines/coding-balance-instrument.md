@@ -19,6 +19,7 @@ kodowania.
 | `balance/character.mjs`    | copy     | —        |
 | `balance/check-map.mjs`    | copy     | —        |
 | `balance/cli.mjs`          | copy     | —        |
+| `balance/craftwork.mjs`    | copy     | —        |
 | `balance/describe.mjs`     | copy     | —        |
 | `balance/loop.mjs`         | copy     | —        |
 | `balance/overlay.mjs`      | copy     | —        |

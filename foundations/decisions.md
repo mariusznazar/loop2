@@ -300,7 +300,8 @@ that cannot be diagnosed.
 
 The game's content — game maps, items, creatures, character skills and their numbers — stands in
 data files. A game map, an item or a creature of a kind the simulation already handles is added by a
-change of data alone.
+change of data alone. A new movement of a character is added by a change of data alone, with no
+exception for one action in the code of the scene.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
@@ -308,10 +309,13 @@ change of data alone.
 - **Verification:** invariants: content-identifiers. tests: the simulation and the view taking a
   game map's step, ambient temperature, solving requirements, entry and exit caps, resources'
   densities and times to renew and an attacker's chance from the row of the map's data they are
-  given. For the numbers of items, creatures and character skills and for what a change of data
-  alone adds, an agent compares a change with the part no invariant and no test holds:
+  given; the view giving an action, and a state that is no action, the movement a play names for it
+  by the data of the play alone. For the numbers of items, creatures and character skills, for what
+  a change of data alone adds besides and for an exception in the code of the scene, an agent
+  compares a change with the part no invariant and no test holds:
   - complies: a new creature added as a row of the creatures' data, which the simulation reads
-  - violates: a wolf's damage written as a number in the combat code
+  - violates: a wolf's damage written as a number in the combat code; a condition in the code
+    of the scene that picks a movement for one action by its name
 - **Origin:** none
 
 *Rationale:* content in data makes a new item, game map or creature cheap, lets the content grow
@@ -319,8 +323,9 @@ by rules rather than by code, and keeps names and look swappable, which a world 
 systems, objects, recipes and lore texts stand in data files, not in code, so swapping the skin or
 the names is cheap, which matters for the author's own intellectual property. A game map is a row of
 data, and a further map differs from the map that opens it by its numbers alone, or asks for
-something new, as D-448 gives.
-*Rejected:* none considered
+something new, as D-448 gives. A condition in the scene for each action would gather in one place that
+every change bringing a movement has to edit.
+*Rejected:* for where the content lives: none considered; for a movement added by data alone: unknown
 
 ### D-229 — How does the account and save server access SQLite?
 
@@ -457,18 +462,18 @@ The scene also draws from where a thing it draws stands and how far its movement
 
 The library three.js draws the scene of a map run, on one canvas in the browser, and no other graphics library stands in the game. The screens around the scene stay in React and no wrapper of three.js for React comes in. Between frames the scene may remember only what D-04 and D-532 name for it, and it holds no other state of the game.
 
-Siedziba, the screen Postać and the scene show a figure from the same picture files.
+Siedziba, the screen Postać and the scene show a standing figure from the same picture files.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game. For the library, what the scene remembers and the figures of the screens, an agent compares a change with the part no invariant and no test holds:
-  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać
-  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a figure of the scene put together in code while Siedziba shows it from a file
+- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
+  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
+  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
 
 *Rationale:* the human played a trial on a phone, where the scene ran at almost always 60 frames a second, and chose its look. The library is free under the licence MIT, needs nothing on the server and has types that the game's compiler accepts. Lacks taken: it needs WebGL 2; it ships no types of its own; its site shows no documentation of older versions; every release from 178 to 188 asks something of callers and may change the picture, so it is updated on purpose, with a look at the scenes; the code the player downloads at every opening of the game grows from about 224 to about 380 kB compressed, as measured on the trial, a measurement of the product's own whose record is not open to a reader of the repository. Risks taken, each a hypothesis: agents check a picture other than the player's; the trial leaned on the earlier scene, so its removal may bring stuck walks and unfinished moments; the look liked in a snowy forest may not carry over to other places, figures and clothes; choosing drawings may take more of the human's time than there is; movements that differ in the data may look alike on a phone in dark weather; two checks of one moment give different pictures, so motion is hard to judge; the scene may grow into one dense file that nobody changes safely.
-*Rejected:* none considered
+*Rejected:* for the library: none considered; for the standing figure as the one the three places share: unknown
 
 ## Code rules, exemplars and static checks
 
@@ -1026,7 +1031,7 @@ The testing discipline loop2 adopts: the levels, shape and exemplars of tests, t
 
 ### D-73 — Which testing discipline does loop2 adopt?
 
-Loop2 adopts the testing-guideline template of its pinned the-way in full, with only the departures of D-74, D-75, D-76, D-77, D-78, D-79, D-82, D-163, D-235, D-273 and D-422. Its testing rules and the recipes of its levels stand in `guidelines/testing.md`, read before writing or changing a test.
+Loop2 adopts the testing-guideline template of its pinned the-way in full, with only the departures of D-74, D-75, D-76, D-77, D-78, D-79, D-82, D-163, D-235 and D-422. Its testing rules and the recipes of its levels stand in `guidelines/testing.md`, read before writing or changing a test.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
@@ -1056,18 +1061,18 @@ Tests on generated inputs are considered only when the task author names a game 
 
 ### D-75 — When are complete player journeys tested in a real browser?
 
-Permanent tests of complete player journeys in a real browser are deferred, and a changed journey is checked manually. Automation is reconsidered when a critical-journey defect escapes smaller tests or repeated manual checking becomes a significant task cost; that task settles the tool and scope. The return waits for the end of the project that brings the craftsman — making, enchanting and new maps — also where a condition of the return is already met.
+Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211). Every other player journey is checked manually after a change, and an agent still looks at a changed screen in a browser whatever those tests gave. A new scenario comes with the fix of a defect that only a browser shows.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** narrows D-73
-- **Verification:** an agent compares a change with the decision:
-  - complies: a changed player journey checked by hand in a browser, with no permanent test of the whole journey; a task that, after a critical-journey defect escaped smaller tests, chooses the tool and the scope of automating journeys
-  - violates: a permanent test of a complete player journey in a real browser added before the craftsman's project ends, or with no defect that escaped smaller tests and no significant cost of manual checks behind it; a change of a player journey merged with no manual check of that journey
+- **Verification:** tests: each screen of the game opened and measured in both layouts; the tabs on top and open to a tap while a screen scrolls; a rule dragged by the mouse and by a finger to the place its line shows; the focus, with no ring and no scroll, after a change of the address; the game of the next account, the server's save and the restored game after a save whose answer was lost. An agent compares a change with the part no test holds:
+  - complies: a changed player journey outside the set checked by hand in a browser; a changed screen looked at in a browser though every test of the set passed; the fix of a defect that only a browser shows coming with a scenario that fails without it
+  - violates: a change of a screen merged unseen because the tests in the browser passed; a scenario in the browser added with no such defect behind it, or for what a lower level of tests shows; a change of a player journey outside the set merged with no manual check of that journey
 - **Origin:** none
 
-*Rationale:* Manual checks keep the initial testing discipline proportionate to the game, at the cost of evidence of one run rather than permanent protection against recurrence. Automation would give repeatable protection at once, but it needs a new environment and the upkeep of its tests. The template recommends a test of every critical journey in a real browser; this is a departure from that recommendation, justified by the scope of adopting the guidelines and the present complexity of the game. It leaves the duty of refusal tests on trust boundaries as it is, and it gives no leave to remove an existing test without the reason the rules for changing a test require.
-*Rejected:* Automating every critical journey at once — adds a browser environment and test maintenance before their cost is justified.
+*Rationale:* Manual checks alone give evidence of one run and no protection against a defect that comes back, and defects of this kind passed the smaller tests: the page that scrolled to the screen it opened, the line of a drag that jumped, and the content of a screen that lay over its tabs. A permanent test in a browser needs a browser on the machine and the upkeep of its scenarios, so the set stays small and grows only with a defect that nothing cheaper shows. The tests watch their own list alone, so a person or an agent still looks at what changed. The template recommends a test of every critical journey in a real browser; this is a departure from that recommendation, justified by the scope of adopting the guidelines and the present complexity of the game. It leaves the duty of refusal tests on trust boundaries as it is, and it gives no leave to remove an existing test without the reason the rules for changing a test require. The author of the game asked on 2026-12-23 for as much work at once as goes, at a higher cost if it goes faster; that these tests therefore no longer wait for the end of the project that brings the craftsman was derived from it by the agent that advises him that day, and he did not say it himself.
+*Rejected:* Automating every critical journey at once — adds a browser environment and test maintenance before their cost is justified; a closed set, a new scenario only with the consent of the game's author — the time stays under control, but the same defect can come back.
 
 ### D-76 — When do fonts and the preview server gain refusal tests?
 
@@ -1081,7 +1086,7 @@ Permanent refusal tests for font files and the local interface preview server ar
   - violates: a change of a boundary's principle merged with no refusal test of that boundary, or with its invariant still checked by review; a new font file whose review does not check it against the release of the Geist font repository; a change that lets the preview server serve outside its own directory or to another machine, passed by its review
 - **Origin:** none
 
-*Rationale:* The departure is temporary and limits the rule that every trust boundary of the part map has a written refusal rule and at least one permanent test checking it directly. Neither boundary has such a test: the fonts are chosen by name and copied byte for byte with no check against the release they come from, and the preview server is a local one over the directory of the built page, while the existing test of that page's build expressly leaves its serving out of its scope; an audit of the tests found no direct refusal test for either. The template allows a departure through a justified decision of the product; this is not its exception for a boundary that is only the configuration of a service owned by another. Keeping the guideline work bounded leaves these boundaries dependent on review until the departure ends, which can miss a defect; the lack of a test stays explicit, and absence of a test proves neither refusal nor a vulnerability. Their refusals are written as invariants checked by review of changes — font files come only from the release of the Geist font repository named in D-46, and the preview server serves only its own directory and only on the developer's machine — so that the rule on trust boundaries names their refusal; the first change of a boundary's principle moves its invariant to a test. A change that leaves the principle of a boundary as it was gives a refusal test nothing new to refuse, at the cost of the server staying without a permanent test. The departure stands beside the rule on trust boundaries, not in the general section of behaviours deliberately left untested, and the departure for the sprite files (D-273) refers to this reading of what ends it.
+*Rationale:* The departure is temporary and limits the rule that every trust boundary of the part map has a written refusal rule and at least one permanent test checking it directly. Neither boundary has such a test: the fonts are chosen by name and copied byte for byte with no check against the release they come from, and the preview server is a local one over the directory of the built page, while the existing test of that page's build expressly leaves its serving out of its scope; an audit of the tests found no direct refusal test for either. The template allows a departure through a justified decision of the product; this is not its exception for a boundary that is only the configuration of a service owned by another. Keeping the guideline work bounded leaves these boundaries dependent on review until the departure ends, which can miss a defect; the lack of a test stays explicit, and absence of a test proves neither refusal nor a vulnerability. Their refusals are written as invariants checked by review of changes — font files come only from the release of the Geist font repository named in D-46, and the preview server serves only its own directory and only on the developer's machine — so that the rule on trust boundaries names their refusal; the first change of a boundary's principle moves its invariant to a test. A change that leaves the principle of a boundary as it was gives a refusal test nothing new to refuse, at the cost of the server staying without a permanent test. The departure stands beside the rule on trust boundaries, not in the general section of behaviours deliberately left untested.
 *Rejected:* Adding both refusal tests with the guidelines — expands the work by two cases and requires a choice of font verification; no invariants for these two boundaries and an exception written into the rule — shorter, but the rule on trust boundaries would not name their refusal; every change of a file of the boundary ending the exception — a refusal test in changes that alter no principle of the boundary; new files of the boundary ending it, and a change of the build not — the same costs.
 
 ### D-77 — How are tests selected and limited as a whole?
@@ -1131,17 +1136,17 @@ The npm registry has no separate contract test: the real dependency audit in the
 
 ### D-81 — At which levels do loop2 tests stand?
 
-Loop2 tests stand at three levels: unit test and integration test as defined in its glossary, and smoke test in its ordinary meaning. A smoke test starts the built application through its entry point or a container and checks readiness or a simple response, without proving a complete game journey; a level follows the resources exercised, not the test directory.
+Loop2 tests stand at four levels: unit test and integration test as defined in its glossary, smoke test in its ordinary meaning, and browser test, which drives the built game with its server in a real browser and serves only what no lower level shows. A smoke test starts the built application through its entry point or a container and checks readiness or a simple response, without proving a complete game journey; a level follows the resources exercised, not the test directory.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-73
 - **Verification:** an agent compares a change with the decision:
-  - complies: a test in `tests/view/` that starts child processes counted as an integration test; a test that starts the built application in a container and checks only that it answers, counted as a smoke test
-  - violates: a test that reads files of test data, uses the network or starts a process counted as a unit test because it stands in `tests/sim/` or `tests/view/`; a smoke test presented as proof of a complete game journey; a fourth level of tests added to `guidelines/testing.md`
+  - complies: a test in `tests/view/` that starts child processes counted as an integration test; a test that starts the built application in a container and checks only that it answers, counted as a smoke test; a test that opens a screen in Chromium to measure whether its page scrolls sideways, counted as a browser test
+  - violates: a test that reads files of test data, uses the network or starts a process counted as a unit test because it stands in `tests/sim/` or `tests/view/`; a smoke test presented as proof of a complete game journey; a browser test of a rule that a test on jsdom or of the simulation shows; a fifth level of tests added to `guidelines/testing.md`
 - **Origin:** none
 
-*Rationale:* The levels distinguish calculations from real connections and packaging, so a missing environment names which evidence is absent. A unit test executes the rules of the simulation or the logic that prepares a view in memory, with no real network, no reading or writing of data in files, no process and no browser; importing a built module is not an operation on test data in files, and a unit test may cover several functions together when that is the smallest fragment that shows the error. It is a fast and exact check of a rule, but proves nothing about files, the server or the screen. An integration test checks a concrete operation or connection on real files, local HTTP or processes, scripts among them, and the check of repository files by scripts belongs here too; it costs the preparation and cleanup of resources, and it can find a wrong path, command or response of the server. The test of starting the finished application as a whole belongs to the smoke level. A smoke test is a short check that building, configuration and start fit together, without proof of the whole game; it costs building and starting a process or container, and a separate name lets one say what was not checked when the container environment does not work. The tests of views that use a hand-made document model check only the logic modelled, not clicks, focus or look in a real browser, and the division does not present them as end-to-end tests; D-88 settles that exclusion. The glossary gets entries for unit test, which in loop2 may span several functions, and for integration test, which includes scripts that check repository files, each defined by the resources it may use; smoke test means the same as in the field and gets none.
+*Rationale:* The levels distinguish calculations from real connections and packaging, so a missing environment names which evidence is absent. A unit test executes the rules of the simulation or the logic that prepares a view in memory, with no real network, no reading or writing of data in files, no process and no browser; importing a built module is not an operation on test data in files, and a unit test may cover several functions together when that is the smallest fragment that shows the error. It is a fast and exact check of a rule, but proves nothing about files, the server or the screen. An integration test checks a concrete operation or connection on real files, local HTTP or processes, scripts among them, and the check of repository files by scripts belongs here too; it costs the preparation and cleanup of resources, and it can find a wrong path, command or response of the server. The test of starting the finished application as a whole belongs to the smoke level. A smoke test is a short check that building, configuration and start fit together, without proof of the whole game; it costs building and starting a process or container, and a separate name lets one say what was not checked when the container environment does not work. The tests of views that use a hand-made document model check only the logic modelled, not clicks, focus or look in a real browser, and the division does not present them as end-to-end tests; D-88 settles that exclusion. The glossary gets entries for unit test, which in loop2 may span several functions, and for integration test, which includes scripts that check repository files, each defined by the resources it may use; smoke test means the same as in the field and gets none. A browser test costs a browser, a server and a database for its run, so it stands only where the layout, the real events, the focus or the cookies and requests of a browser are what may break, and the sentence that names the level says what it is, so the glossary gets no entry for it.
 *Rejected:* A separate unit test for every function — more mechanical, but ties tests to code decomposition; treating imports as an application startup — leaves packaging and entry points untested; substituting every response in a test of an operation on files, HTTP or processes — cheaper, but gives no proof of a wrong path, command or server response; a glossary entry for each of the three names — consistent, at the cost of an entry nobody needs.
 
 ### D-82 — Which product documents supply test expectations?
@@ -1161,19 +1166,19 @@ The expectation of a test comes from the loop2 foundation — its decisions, inv
 
 ### D-83 — Where are tests written and how do they enter the gate?
 
-Tests keep Node and Python, their existing directories, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate's runner, `.the-way/gate/run_tests.py`, runs each directory that holds a `test_*.py` file git tracks, so a new `test_*.py` file runs once git tracks it. A test that runs the built game, whether it checks what the game computes or what it draws, is a Node test named `*.test.mjs`, because the mutation tests of the simulation (D-94) see no Python test; the Python tests are the tests of files, configuration, git, processes and containers and the test of `simulation-isolation` (D-393).
+Tests keep Node and Python, their existing directories, to which the browser tests (D-81) add one of their own, and the names `*.test.mjs` and `test_*.py`. Every `*.test.mjs` file under `tests/` is selected by `npm test`, and the gate's runner, `.the-way/gate/run_tests.py`, runs each directory that holds a `test_*.py` file git tracks, so a new `test_*.py` file runs once git tracks it. A test that runs the built game, whether it checks what the game computes or what it draws, is a Node test named `*.test.mjs`, because the mutation tests of the simulation (D-94) see no Python test; the Python tests are the tests of files, configuration, git, processes and containers and the test of `simulation-isolation` (D-393).
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-73
 - **Verification:** invariants: node-test-selection. An agent compares a change with the part no invariant holds:
   - complies: a new test that imports a module of the built game and checks what it computes, written as a Node test `*.test.mjs`; a new Python test of a file, a configuration, git, a process or a container; the test of `simulation-isolation` kept in Python
-  - complies: a new Node test named `*.test.mjs` in an existing directory of tests; a new `test_*.py` file that git tracks, in an existing or a new directory, which the gate's runner runs with the others of its directory
+  - complies: a new Node test named `*.test.mjs` in an existing directory of tests, a browser test in the directory of the browser tests; a new `test_*.py` file that git tracks, in an existing or a new directory, which the gate's runner runs with the others of its directory
   - violates: a new Python test that writes a Node program importing a module of the built game and checks what it computes or draws
   - violates: a new test named `*.spec.mjs` or written for another test runner; a new `test_*.py` file that git does not track, counted as covered by the gate because it stands on the disk
 - **Origin:** none
 
-*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the runner of the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. The tests of the built game stand in Node because the mutation tests of the simulation (D-94) list only Node test files and do not see a Python test, so a Python test of the game leaves it unknown whether that test catches a broken game. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; moving the tests of the built game costs a rewrite of each of them in Node, while the Python tests of files, configuration, git, processes and containers stay, since a migration of them would unify the layout only, with no change in the behaviour of the game.
+*Rationale:* Keeping the conventions avoids moving tests without changing their protection, while for Node an explicit inclusion check prevents a new file being silently omitted, and for Python the runner of the gate finds each directory by the files git tracks, so no list of directories is kept by hand. The browser tests have a directory of their own because the gate runs them apart from the other Node tests (D-405). The command that runs the Node tests selects only some of the test directories, so a file placed elsewhere would silently not run. The tests of the built game stand in Node because the mutation tests of the simulation (D-94) list only Node test files and do not see a Python test, so a Python test of the game leaves it unknown whether that test catches a broken game. Cost: the current rules of finding files have to be watched, one small test guards the inclusion of the Node files, and a Python test file that git does not track yet does not run; moving the tests of the built game costs a rewrite of each of them in Node, while the Python tests of files, configuration, git, processes and containers stay, since a migration of them would unify the layout only, with no change in the behaviour of the game.
 *Rejected:* Migrating the tools and directories for uniformity, for the tests that do not run the built game — requires movement and coverage checks without a change to game behaviour; leaving the tests of the built game in Python — the mutation tests do not see them; changing the rule only for new tests — leaves the present Python tests of the game outside the mutation tests; inclusion by review alone — depends on a reviewer noticing an omitted file.
 
 ### D-84 — Which real mechanisms do new or changed tests exercise?
@@ -1195,15 +1200,17 @@ A new or changed simulation test supplies explicit state, elapsed time and seed 
 
 The unit exemplar is the case "the count of a hand-made backpack is the pieces of all items together" in `tests/sim/traits.test.mjs`, for explicit data and independent arithmetic, not time or a whole game. The integration exemplar is "raw and encoded traversal cannot expose files outside dist/public" in `tests/http.test.mjs`, for real requests and visible refusal, not the whole file or its timeout and cleanup helpers. The smoke exemplar is `test_occupied_address_exits_without_reporting_ready` in `tests/invariants/test_account_server_occupied_address.py`, for normal-start controls around forced refusal, not full HTTP, container or gameplay evidence.
 
+The browser exemplar is "the open pick of an action fits the phone layout" in `tests/browser/screen-layout.test.mjs`, for a state built by the game's functions, an act of the player, a wait on what the page shows and a failure that names the place and the sizes, not for the measure itself or the helpers beside it.
+
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-81
 - **Verification:** an agent compares a change with the decision:
-  - complies: `guidelines/testing.md` naming the three cases of this decision as the exemplars of their levels, each with its limits; a new unit test that follows the backpack case in its explicit data and independent arithmetic, not in its handling of time
-  - violates: `guidelines/testing.md` naming another case, the whole file of an exemplar or its helpers as the exemplar of a level; one of the three cases renamed or removed while the guidelines still name it as an exemplar
+  - complies: `guidelines/testing.md` naming the four cases of this decision as the exemplars of their levels, each with its limits; a new unit test that follows the backpack case in its explicit data and independent arithmetic, not in its handling of time
+  - violates: `guidelines/testing.md` naming another case, the whole file of an exemplar or its helpers as the exemplar of a level; one of the four cases renamed or removed while the guidelines still name it as an exemplar
 - **Origin:** none
 
-*Rationale:* Selected cases show useful patterns without treating every neighbouring case or helper as approved practice; their limits remain part of the selection. The unit exemplar states the content of the backpack in the test and expects the sums 15, 7 and 0; the requirement of counting pieces together comes from D-64 and the expectations from arithmetic, with no call of a product function on the expected side. Its gain is a model of readable data and an independent result. The integration exemplar sends real requests that try to leave the public directory and checks the refusal and the absence of the files' content; its gain is a model of checking the visible effect of a real request instead of a call of a function. The selection does not approve the whole file of that case or its helpers as a model of limits and cleanup; the expected refusal and its invariant are settled by D-86, and the choice adds no repair of the helpers to any work. The smoke exemplar checks a normal start, forces an occupied port and requires an error without a report of readiness, then checks the normal start again; its gain is the control that the refusal comes from the forced problem and not from an application that does not start at all, and it rests on the invariant account-server-occupied-address. It is a model of the control of a start and a refusal, not proof of the full handling of HTTP, the working of the container or the game. The selection takes existing cases, without rewriting tests; cost: an example needs upkeep with the guidelines, and its limits must not be stretched to a whole file.
+*Rationale:* Selected cases show useful patterns without treating every neighbouring case or helper as approved practice; their limits remain part of the selection. The unit exemplar states the content of the backpack in the test and expects the sums 15, 7 and 0; the requirement of counting pieces together comes from D-64 and the expectations from arithmetic, with no call of a product function on the expected side. Its gain is a model of readable data and an independent result. The integration exemplar sends real requests that try to leave the public directory and checks the refusal and the absence of the files' content; its gain is a model of checking the visible effect of a real request instead of a call of a function. The selection does not approve the whole file of that case or its helpers as a model of limits and cleanup; the expected refusal and its invariant are settled by D-86, and the choice adds no repair of the helpers to any work. The smoke exemplar checks a normal start, forces an occupied port and requires an error without a report of readiness, then checks the normal start again; its gain is the control that the refusal comes from the forced problem and not from an application that does not start at all, and it rests on the invariant account-server-occupied-address. It is a model of the control of a start and a refusal, not proof of the full handling of HTTP, the working of the container or the game. The browser exemplar is the first test of its level: it opens the screen on a state the functions of the game build, does one act of the player, waits for what that act shows and reports each fault with its place and sizes. The selection of the other three takes existing cases, without rewriting tests; cost: an example needs upkeep with the guidelines, and its limits must not be stretched to a whole file.
 *Rejected:* New examples covering every rule at once — a new exemplar would show the whole set of rules in one place, but it adds test work and more tests to adopting the guidelines; rules without examples — leave later authors no concrete model and make the rules harder to apply.
 
 ### D-87 — When are whole-screen pixel comparisons used?
@@ -1223,17 +1230,17 @@ Whole screens are not preserved by pixel-by-pixel image comparison, while agreed
 
 ### D-88 — How are real browser events, focus and SVG checked?
 
-Real browser events, focus and SVG rendering are checked manually after a change and are not automated; tests on a hand-made document model or on a ready-made document imitation prove only the logic they run, never real events, focus or rendering. Automation is reconsidered on a defect that such a test missed or together with the player-journey automation of D-75, and this exclusion never covers a trust boundary. Either return waits for the end of the project that brings the craftsman — making, enchanting and new maps — also where its condition is already met.
+Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout. Tests on a hand-made document model or on a ready-made document imitation prove only the logic they run, never real events, focus or rendering. A further automatic check comes as D-75 gives for a scenario, and this exclusion never covers a trust boundary.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
-- **Relations:** derives from D-73
-- **Verification:** an agent compares a change with the decision:
+- **Relations:** derives from D-73 · derives from D-75
+- **Verification:** tests: the four checks in a real browser that the first sentence names. An agent compares a change with the part no test holds:
   - complies: a change of a click, a key or the focus of a screen checked by hand in a browser, its test on jsdom proving only the logic it runs; a test of a trust boundary kept whatever this exclusion leaves to a person
-  - violates: a test on a hand-made document model or on jsdom presented as proof of a real event, of focus or of the drawing of SVG; an automated test of real browser events, focus or SVG added before the craftsman's project ends, or with no defect that such a test missed and apart from the automation of the player journeys of D-75; a refusal test of a trust boundary left out on the ground of this exclusion
+  - violates: a test on a hand-made document model or on jsdom presented as proof of a real event, of focus or of the drawing of SVG; an automated test of real browser events, focus or SVG added with no defect behind it that only a browser shows; a refusal test of a trust boundary left out on the ground of this exclusion
 - **Origin:** none
 
-*Rationale:* A document model or a ready-made imitation provides quick logic checks but cannot establish the browser's behaviour; until automation is justified a person catches event and focus defects. The tests of views on a hand-made document model do not check real events, focus or the drawing of SVG. The deferral of player-journey tests in D-75 covers only whole player journeys, so this exclusion stands separately from it. Weak point: until automation is justified, only a person catches a defect of an event or of focus. Screens built with React lose the hand-made document model in their tests and take a ready-made imitation of the document in its place; the exclusion covers that imitation as it covers the model.
+*Rationale:* A document model or a ready-made imitation provides quick logic checks but cannot establish the browser's behaviour; what no permanent test in a browser holds, a person catches. The tests of views on a hand-made document model do not check real events, focus or the drawing of SVG. The set of D-75 covers the journeys and the screens, so this exclusion of single events stands separately from it. The four checks have permanent tests because defects of theirs passed the tests on an imitation; that they no longer wait for the end of the project that brings the craftsman has the same source as in D-75: the agent that advises the game's author derived it from his wish of 2026-12-23 for speed, and he did not say it himself. Weak point: a defect of any other event, or of focus elsewhere, only a person catches. Screens built with React lose the hand-made document model in their tests and take a ready-made imitation of the document in its place; the exclusion covers that imitation as it covers the model.
 *Rejected:* Treating a document model or a ready-made imitation as real-browser evidence — claims protection neither can give.
 
 ### D-89 — Who revisits a deliberate testing exclusion?
@@ -1244,7 +1251,7 @@ For a change touching a category deliberately left without tests, its author and
 - **Based on:** none
 - **Relations:** derives from D-73 · derives from D-75 · derives from D-87 · derives from D-88
 - **Verification:** an agent compares a change with the decision:
-  - complies: a change of a player journey whose author and reviewer check whether a critical-journey defect escaped smaller tests or the manual checks grew costly; a change of the focus of a screen whose author and reviewer check whether a test on jsdom missed a defect of a real event or of focus
+  - complies: a change of a player journey whose author and reviewer check whether it fixes a defect that only a browser shows, so that a scenario comes with it; a change of the focus of a screen whose author and reviewer check whether a test on jsdom missed a defect of a real event or of focus
   - violates: a change of the look of a screen whose author and reviewer do not check whether a concrete visual defect or an agreed requirement of an exact layout now calls for image comparison; a change of a player journey merged with no check of whether a defect of that journey escaped smaller tests
 - **Origin:** none
 
@@ -1295,6 +1302,36 @@ Automatic tests hold what the scene is to show, and an agent looks at its appear
 
 *Rationale:* the environment of the tests draws no picture, so a test can hold what the scene is told to show and not how it looks. The browser an agent drives may draw without the graphics card or show the still picture, and an agent that does not check it approves what the player never sees. The same picture of the same moment comes, on one computer, from holding the browser's clock from outside, where the scene draws nothing by chance. Accepted with it: a fault in the drawing alone passes the tests and is found only by the look in the browser.
 *Rejected:* a hidden switch in the game that holds the clock — surer than a tool from outside, but code for checking reaches the players; screenshots of the scene compared with saved ones before each merge, beside these tests — it catches a spoiled look too, but the tests are slower, the saved pictures have to be renewed after each change of a drawing, and different computers give false alarms.
+
+### D-690 — What drives the browser of the browser tests, and where does that browser come from?
+
+The browser tests (D-81) run in `node --test` and drive Chromium with the library `playwright-core`, a development dependency pinned at one exact version, in the Chromium that belongs to that version. The run of the tests that needs the browser downloads it where it is missing, a run of one file too, and the installation of the packages downloads none. Where the browser cannot be downloaded, the run fails with one sentence that says so and skips nothing.
+
+- **Scope:** build-tools
+- **Based on:** playwright-browser-version-match
+- **Relations:** derives from D-75 · derives from D-81
+- **Verification:** tests: a run of the gate and a run of one browser test calling the installer of the library before the tests, a run with no browser test calling it not at all, and a run whose installer fails ending with the sentence and with no test run. An agent compares a change with the part no test holds:
+  - complies: a new version of the library named exactly in `package.json`; a step of CI that downloads the browser before the one command
+  - violates: `playwright-core` declared with a range of versions; the browser tests started in the Chrome or the Edge installed on the machine; a second runner of tests, such as Playwright's own; a script of the package's installation that downloads a browser
+- **Origin:** none
+
+*Rationale:* a browser that comes with an exact version of the library changes only in a change of the repository, so a test that begins to fail points at the game or at that change. The tests stay in the runner the other tests of the game use. The installation of the packages downloads no browser because the same command builds the image of the server, which needs none. A step that skipped its tests for want of a browser would look like a pass. Accepted with it: a download once for each version, measured on 2026-12-23 at 126 MiB and 293 MB on the disk for the Chromium with no window, on a runner of CI at each run; that measurement is the product's own, and its record is not open to a reader of the repository.
+*Rejected:* the same library with the Chrome installed on the machine — no download, but the browser changes by itself, and a test may fail with no change of the game.
+
+### D-691 — On which state of the game do the browser tests measure the screens?
+
+The measure of the screens stands on a state of the game in which the character knows everything the data of the game hold, has every branch bought and every item in its backpack, and is on a map run that stands still, with a program of several rules in more than one group. Functions of the game build that state from its data, and no saved file holds it. The browser tests name no content of the game — no skill, item, spell, creature, map but the first, nor a number of the game's balance — so a new one enters the measure with no change of a test, and a real fault it brings to a screen fails the gate.
+
+- **Scope:** build-tools
+- **Based on:** none
+- **Relations:** derives from D-75 · derives from D-255 · derives from D-396
+- **Verification:** an agent compares a change with the decision:
+  - complies: a new item of the data that joins the backpack of the measured state by itself; a measure that fails on a name of a new skill wider than its frame, mended in the screen
+  - violates: a saved game kept in a file for the browser tests; a browser test that opens the page of a named map other than the first, or waits for a named item; an item left out of the measured state because its name does not fit
+- **Origin:** none
+
+*Rationale:* the faults of the layout arise on full screens, where a long name or one more tile meets the edge, so the measure looks at the fullest state the data give, and what later work adds to the data comes under it with no work on the tests. The failure names the screen, the layout, the text or the control and the sizes measured and allowed, so the author of another change mends it with no inquiry. Accepted with it: a change of the content of the game may fail a test its author never saw, which is what the measure is for; a fault seen only on a map other than the first passes.
+*Rejected:* a small fixed state from the start of the game — new content almost never fails it, but the measure does not see the full screens, where the faults arise.
 
 ## The gate, test tools and the local start
 
@@ -1546,7 +1583,8 @@ field does not send a form, a click on a label does not move focus, and nothing 
 *Rejected:* happy-dom — faster and lighter, but a browser constructor the product calls has to be
 written by the test, on a path most cases walk, and it does not honour `hidden` in computed styles;
 extending the hand-made model until React runs on it — a browser imitation of the product's own to
-keep, where a ready one runs the same cases; real-browser tests — D-75 and D-88 defer them; `press`
+keep, where a ready one runs the same cases; real-browser tests — D-81 keeps them for what no lower
+level shows; `press`
 and `fire` in a module of their own beside the harness — one more import in each test file, standing
 after the harness, with no gain over the harness that already carries `act`.
 
@@ -1680,18 +1718,18 @@ The gate starts Docker Desktop whatever the free memory of the computer is; it k
 
 ### D-405 — In which order does the full gate run its stages, and where does it stop?
 
-The full gate runs its stages one after another: the build, the Node tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails. The check of the instruction files stops the gate where it reports an error, and does not where it reports only warnings. The Node tests do not run at the same time as the directories of Python tests.
+The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails. The check of the instruction files stops the gate where it reports an error, and does not where it reports only warnings. Neither the Node tests nor the browser tests run at the same time as the directories of Python tests or as one another.
 
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77
-- **Verification:** tests: a run of the full gate running the build, the Node tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build and the check of the instruction files last; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0. An agent compares a change with the part no test holds:
-  - complies: the Node tests run as a stage of their own before the directories of Python tests, and the foundation check after those, and the check of the instruction files after the foundation check; a run that finds a stage failing runs no stage after it
-  - violates: the Node tests started beside the directories of Python tests; the foundation check run before the directories of Python tests; the check of the instruction files run before the foundation check; a stage run after a stage that failed
+- **Verification:** tests: a run of the full gate running the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build, the browser tests after the Node tests and the check of the instruction files last; a browser test that fails and a foundation check that fails each ending the gate; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0. An agent compares a change with the part no test holds:
+  - complies: the Node tests run to their end, then the browser tests to theirs, before the directories of Python tests start
+  - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; a later stage run after a build, a Node test or a Python test that failed
 - **Origin:** none
 
-*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them.
-*Rejected:* the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order.
+*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them.
+*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order.
 
 ### D-406 — Does the full gate run the directories of Python tests one after another or at the same time?
 
@@ -1754,7 +1792,7 @@ D-75 and D-88 leave with a person and replaces none of them.
 - **Verification:** an agent compares a change with the decision:
   - complies: a changed screen operated once through Playwright CLI, the evidence in the request,
     and the person's check of that change still made
-  - violates: a Playwright test left in the repository; a request that drops the person's check
+  - violates: a script of such an inspection left in the repository outside the set of browser tests that D-75 bounds; a request that drops the person's check
     because an agent has seen the screen
 - **Origin:** none
 
@@ -1766,9 +1804,10 @@ the CLI to agents writing code for the tokens it saves, though with no figures, 
 certificate stands in a file of the repository, and it holds the same engine as the MCP server, so
 going back costs almost nothing. The inspection only adds to the checks of D-75 and D-88: an agent
 that looks in addition collides with neither, while one that replaced the person would collide, on
-one reading, with „a changed journey is checked manually” of D-75 and „a person catches event and
-focus defects” of D-88, though both set manual checking against permanent tests and not against an
-agent, and a script left in the repository would be a permanent test against both. Motion is read
+one reading, with the manual check of D-75 and with the person who catches what no permanent test
+holds of D-88, though both set manual checking against permanent tests and not against an agent, and
+a script of an inspection left in the repository would widen the set of permanent tests that D-75
+bounds. Motion is read
 from a stream of frames because the text of a page shows none, a single screenshot of a short
 effect taken a second late shows the state before it, and the model takes images one at a time and
 uses only the first frame of an animated one. A stream of frames, measured once with the library
@@ -1788,8 +1827,8 @@ CLI reads one file of the repository, a version that changes with no question be
 latest release and is not pinned in the repository, a setting for a certificate that lies in a
 plugin and not in the repository, and a stream of frames only through its tool that runs any code;
 Playwright as a library — a script written at each check costs tokens, each version wants its own
-browser version, and kept in the repository the script is a permanent test against D-75 and D-88,
-with a new dependency for the audit and the lock file and files that must each belong to a part;
+browser version, and kept in the repository the script is a permanent test outside the set of D-75,
+and its files must each belong to a part;
 Chrome DevTools MCP and agent-browser — no clock found in their descriptions, which only a return
 after an absence needs, and a stream of frames never shown to arrive as images, the first also
 sending usage statistics to Google by default, though it has ready tools for measuring performance,
@@ -1934,7 +1973,7 @@ Players reach loop2 at `https://loop2.mariusznazar.com/` through an encrypted re
   - violates: a connector left to choose its protocol or IP version itself; a connector service with no memory limit; a locally managed tunnel run from a configuration file of its own; a proxied AAAA record, Origin Rule or Configuration Rule kept for loop2 beside the tunnel's hostname
 - **Origin:** none
 
-*Rationale:* The tunnel encrypts traffic across the public network without adding certificate handling to the application, and keeping its connector in the product's deployment makes its version and resource boundary reviewable. The application depends on a working connector and its credential; replacing it during deployment adds a short interruption. HTTP/2 uses the observed TCP route; container connectivity still needs observation on the host. The memory bounds were looked at once, on 2026-11-14, three hours after a deployment: the application used 77.07MiB of its limit of 512MiB and the connector 23.2MiB of 256MiB, one sample and no peak. That nothing in Cloudflare bypasses the tunnel is a remark of the operator's check of the Cloudflare panel on 2026-11-14, as the operator gave it: in the DNS of the zone `mariusznazar.com`, `loop2` has one record, a proxied CNAME to `<tunnel UUID>.cfargotunnel.com`, and no AAAA or A record; the zone has no Origin Rule and no Configuration Rule; the route published in the tunnel sends `loop2.mariusznazar.com` to `http://app:3000`. The hostname remains independent of the hosting provider.
+*Rationale:* The tunnel encrypts traffic across the public network without adding certificate handling to the application, and keeping its connector in the product's deployment makes its version and resource boundary reviewable. The application depends on a working connector and its credential; replacing it during deployment adds a short interruption. HTTP/2 uses the observed TCP route; the container that connects the game to Cloudflare was seen on the server on 2026-11-14 in the state „healthy”, which its health check gives only with an active connection. The memory bounds were looked at once, on 2026-11-14, three hours after a deployment: the application used 77.07MiB of its limit of 512MiB and the connector 23.2MiB of 256MiB, one sample and no peak. That nothing in Cloudflare bypasses the tunnel is a remark of the operator's check of the Cloudflare panel on 2026-11-14, as the operator gave it: in the DNS of the zone `mariusznazar.com`, `loop2` has one record, a proxied CNAME to `<tunnel UUID>.cfargotunnel.com`, and no AAAA or A record; the zone has no Origin Rule and no Configuration Rule; the route published in the tunnel sends `loop2.mariusznazar.com` to `http://app:3000`. The hostname remains independent of the hosting provider.
 *Rejected:* A manually installed host connector — its version and updates would sit outside the product's deployment, although it would avoid restarting the tunnel with the application; Origin CA and Full (strict) in the game server — adds TLS handling or another server process and still needs a separate, unverified restriction on direct port access; a new Mikrus subdomain — ties the address to the provider; replacing the old game's public address — breaks the separate public address D-08 gives loop2; automatic QUIC selection — adds an unverified UDP route and fallback delay.
 
 
@@ -2345,8 +2384,8 @@ How the database is backed up, where the copies go, and what a checked restore m
 
 A completed, consistent backup of the account and save database is stored outside the game server
 host, so the accounts and saved game states can be restored to the latest retained backup after
-that host is lost. Mikrus Strych is the destination when it passes a capacity and restore check
-with the planned retained backups; otherwise another device outside the game server host is used.
+that host is lost. Mikrus Strych is the destination; when backups stop fitting there or a restore
+from it fails, another device outside the game server host is used.
 
 - **Scope:** account-server, deployment, agent-workflow
 - **Based on:** sqlite-online-backup · loop2-backup-log-nightly-sends · Docker volumes persist beyond a container but reside on a Docker host (https://docs.docker.com/engine/storage/volumes/, read 2026-10-04) · https://wiki.mikr.us/strych_backupy/ (archived: https://web.archive.org/web/20260921154829/https://wiki.mikr.us/strych_backupy/, 2026-09-21) § Strych (backupy) — "Strych to współdzielony serwer backupowy, na którym każdy z użytkowników posiada 200MB przestrzeni do przechowywania własnych plików. Aby uzyskać do niego dostęp, wystarczy o niego poprosić przez panel, klikając odpowiednią opcję w sekcji “Backup”."; read 2026-10-31 · NCSC guidance on separated and restorable backups (https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks, read 2026-10-04)
@@ -2356,18 +2395,17 @@ with the planned retained backups; otherwise another device outside the game ser
   database; only a backup whose command and encryption ended well sent, by `rsync` to Mikrus
   Strych; a backup made by the backup command giving back an account's login and saved game state
   in a fresh container. An agent compares a change with the part no test holds:
-  - complies: tested retained backups fit and restore from Strych, so the deployment uses Strych;
-    they do not fit, so the deployment uses another device outside the game server host
-  - violates: Strych passes the checks but another location is chosen without review; Strych fails
-    and the only remaining backup is on the game server host
+  - complies: the deployment keeping its backups on Strych while they fit there and restore;
+    moving them to another device outside the game server host once they stop fitting or a restore
+    from Strych fails
+  - violates: another destination chosen while the backups fit on Strych and restore; the only
+    backup left on the game server host after a restore from Strych failed
 - **Origin:** none
 
 *Rationale:* a second file on the game server protects against some mistakes but disappears with
 the host. Keeping a consistent backup elsewhere preserves the possibility of restoring accounts and
-progress after that loss. Strych may meet this boundary within the existing Mikrus arrangement;
-its activation, capacity for real saved games and restore path need a practical check. Another device
-can serve the same boundary if Strych does not. The choice is to be looked at again when backups
-stop fitting at their destination or a restore from outside the game server fails. That a backup
+progress after that loss. Strych meets this boundary within the existing Mikrus arrangement, and
+another device can serve the same boundary where Strych does not. That a backup
 stands outside the game server host is read from the log the backup script writes: on each of the
 14 nights from 2026-11-01 to 2026-11-14 it shows a backup made and a line that the send ended, read
 on 2026-11-14. That line is what the script writes after its send; it does not show that the file
@@ -2399,16 +2437,16 @@ command deletes one, and nothing reads the destination's list of files.
 *Rationale:* a player loses at most a day of play, and a fault noticed after a week has no clean
 backup. Each backup takes its full size, since the database changes between backups. While a send
 runs, the new file stands beside the old one, so eight backups stand at the destination for its
-length and the limit on Strych is 25 MB for each backup, about 385 accounts at the full limit of
-D-104; a night whose eighth backup does not fit fails and leaves the old file in place. A failed
+length and the limit on Strych is 25 MB for each backup, about 190 accounts at the full limit of
+D-104, each with its current and its previous save; a night whose eighth backup does not fit fails and leaves the old file in place. A failed
 night keeps the older backup in its weekday file, so seven still stand, one of them then fourteen
 days old, and the failure reaches the operator by D-233. Fixed names mean a shared server supplies no
 name that any command acts on, and replacing a file needs no deletion, which Strych's documentation
 does not describe. Which backup is the newest shows in the file's time.
-*Rejected:* a backup each night with 14 kept — the same loss and two weeks of history, at about 220
-accounts at the full limit; a backup every 6 hours with 28 kept — at most 6 hours lost, at about 110
+*Rejected:* a backup each night with 14 kept — the same loss and two weeks of history, at about 100
+accounts at the full limit; a backup every 6 hours with 28 kept — at most 6 hours lost, at about 50
 accounts at the full limit, while Strych's documentation advises rarer backups, best at night; a
-backup each night with 3 kept — about 1000 accounts at the full limit, but only three days of
+backup each night with 3 kept — about 380 accounts at the full limit, but only three days of
 history, so a fault noticed after a weekend may have no clean backup; dated names, then deleting
 what a listing of the destination shows as old — takes names from a shared server's answer into a
 deleting command, and deletion on Strych is undocumented and untried; `rsync --delete` with a name
@@ -2962,11 +3000,14 @@ In the private Cloudflare Tunnel topology of D-10, account requests require exac
 
 Production requires valid `LOOP2_DATABASE_PATH`, `LOOP2_SESSION_SECRET_FILE`, `LOOP2_PUBLIC_ORIGIN`, `LOOP2_PROXY_MODE`, `LOOP2_MAIL_FROM`, `LOOP2_SMTP_HOST`, `LOOP2_SMTP_PORT`, `LOOP2_SMTP_USER` and `LOOP2_SMTP_PASSWORD_FILE`, and every partial or invalid explicit configuration refuses before listening; wholly unconfigured non-production may serve public files with JSON 503 from known account routes, without anonymous gameplay or generated-secret, in-memory-database or MemoryStore fallback. The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents, and startup does not contact the mail service. After configuration and required resources validate, a start with neither listen variable set retains `127.0.0.1:3000` and the existing occupied-address error, and startup failure or shutdown disposes opened resources.
 
+In production the only proxy mode allowed is `cloudflare-tunnel`.
+
 - **Scope:** account-server, deployment, build-tools
 - **Based on:** session-secret-rotation
 - **Relations:** derives from D-13 · derives from D-107 · derives from D-153
 - **Verification:** invariants: account-server-default-address · account-server-occupied-address · account-startup-configuration.
-  tests: wholly unconfigured non-production answering every known account route with JSON 503; the
+  tests: wholly unconfigured non-production answering every known account route with JSON 503; a
+  production start with another proxy mode refused; the
   configured origin, the signing file, the sender, the SMTP host, port and login and the password
   file each refused in its invalid forms, a byte-order mark followed by a password accepted with the
   mark dropped and a password file of 1 KiB read whole; every refusal naming its setting or path and
@@ -3019,13 +3060,13 @@ An account with the owner role (D-410) also blocks and unblocks a player account
   - violates: a skill instruction in which an agent runs the command through the `mikrus` MCP server; a block that marks the account in one transaction and deletes its sessions or stops its links in another
 - **Origin:** none
 
-*Rationale:* the operator already reaches the server through SSH, so a command in the container adds no new way into the server, and it reports its outcome where the operator typed it; the command opens the database beside the running server, waiting at most the bounded busy timeout for its write. The owner panel adds one more way in, five routes inside the trust boundary of the account server, answered only to a session of an account with the owner role. The risk is that whoever takes over such a session blocks every player and reads the list of addresses; it is accepted while the server holds five accounts, all the human's (D-12), and it is to be judged again when the game opens to others. The panel refuses to block an account with the owner role inside the transaction of the block, so a role given between a check and the block cannot be missed and an account with the owner role cannot lock itself out of the panel by a block; the command has no such refusal and stays the way to block an account with the owner role, and the way left when the panel does not work or the account of its owner is blocked. Deleting the sessions and stopping the emailed links at the block, as logout deletes one session, leaves nothing that unblocking could bring back. The same holds for the emailed links of the account,
+*Rationale:* the operator already reaches the server through SSH, so a command in the container adds no new way into the server, and it reports its outcome where the operator typed it; the command opens the database beside the running server, waiting at most the bounded busy timeout for its write. The owner panel adds one more way in, five routes inside the trust boundary of the account server, answered only to a session of an account with the owner role. The risk is that whoever takes over such a session blocks every player and reads the list of addresses; it is accepted also with players other than the operator, one person besides him as of 2026-12-23 (D-12); the day advisor accepted it, and the operator has not confirmed that. The way for later is that the panel asks for the password again. The panel refuses to block an account with the owner role inside the transaction of the block, so a role given between a check and the block cannot be missed and an account with the owner role cannot lock itself out of the panel by a block; the command has no such refusal and stays the way to block an account with the owner role, and the way left when the panel does not work or the account of its owner is blocked. Deleting the sessions and stopping the emailed links at the block, as logout deletes one session, leaves nothing that unblocking could bring back. The same holds for the emailed links of the account,
 the confirmation of the address and the reset of the password: a link that kept working under a block
 would change the state of a blocked account, and a blocked player could set a new password with it.
 Accepted with it: after an unblock the player signs in and asks for a new link with „Wyślij ponownie”,
 and a blocked player learns nothing of the reason from a link that no longer works, but learns it at
 the login (D-139).
-*Rejected:* a panel that only lists the accounts, with the block and the unblock left to the command — the two roles and the test of a refusal stand, but the aim of doing it in the game and not through SSH is lost; no panel and no change — the project does not meet the requirement of two roles; the panel blocking any account, as the command does, an account with the owner role and the caller's own included — an owner who blocks the own account loses the session and the panel, and SSH is the rescue; the commands removed as doubled by the panel — less code, but when the panel fails only a hand edit of the database file is left, which this decision rejects; changing the database file by hand with an SQLite tool — skips the normalization of the address, the deletion of the sessions and the schema check; a block that cannot be undone — the operator could not take back a mistaken block; marking the sessions invalid instead of deleting them — every read and renewal has to check the mark, and unblocking must never clear it; an operator-only HTTP route reached from inside the container — has to prove that the tunnel cannot reach it, and needs a secret or an address check; a signal or a file the running server watches — a new channel into the server with no outcome to report; emailed links that work in spite of the block — the blocked account changes state anyway, and with a reset link a blocked player sets a new password; emailed links that do not work during the block but work again after the unblock if they have not expired — inconsistent with the sessions, and a reset link intercepted before the block works the moment the account is unblocked.
+*Rejected:* a panel that only lists the accounts, with the block and the unblock left to the command — the two roles and the test of a refusal stand, but the aim of doing it in the game and not through SSH is lost; no panel and no change — the project does not meet the requirement of two roles; the panel blocking any account, as the command does, an account with the owner role and the caller's own included — an owner who blocks the own account loses the session and the panel, and SSH is the rescue; the commands removed as doubled by the panel — less code, but when the panel fails only a hand edit of the database file is left, which this decision rejects; changing the database file by hand with an SQLite tool — skips the normalization of the address, the deletion of the sessions and the schema check; a block that cannot be undone — the operator could not take back a mistaken block; marking the sessions invalid instead of deleting them — every read and renewal has to check the mark, and unblocking must never clear it; an operator-only HTTP route reached from inside the container — has to prove that the tunnel cannot reach it, and needs a secret or an address check; a signal or a file the running server watches — a new channel into the server with no outcome to report; emailed links that work in spite of the block — the blocked account changes state anyway, and with a reset link a blocked player sets a new password; emailed links that do not work during the block but work again after the unblock if they have not expired — inconsistent with the sessions, and a reset link intercepted before the block works the moment the account is unblocked; the panel asking for the password again after a while, such as 15 minutes — a new window, a new path on the server and a change of several decisions, the way for later; blocking by the command on the server alone — removes a function made on purpose, and the players' addresses stay visible in the panel.
 
 ### D-138 — How is a player's login kept between requests?
 
@@ -3192,9 +3233,9 @@ Above a carried game (D-206) stands once a notice that begins „Gra ma nową we
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-51 · derives from D-53
-- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. tests: the signed-out card with the game's name, its sentence about the game, the switch, the fields of „Zaloguj się” and of „Załóż konto”, „Nie pamiętam hasła” under the first and the folded credits last in every state, with no game; that button putting in the card its form with an empty field „Adres e-mail”, „Wyślij odnośnik” and „Wróć do logowania”, the last bringing back „Zaloguj się”; a page opened by a password-reset link showing „Ustaw nowe hasło” in the card with no request sent, whoever is signed in, and no game built; signing in with the form and a reload with no fragment leading to Siedziba or to the manual map run the saved game state holds, at a reload paused while it goes on and on its screen after a death, a reload at another address staying on that address's screen and an emailed link opening Siedziba; no game built before the server confirms the session and answers about the saved game state; a failed or uncertain answer to either request and an error of the code in the load showing their sentence and „Spróbuj ponownie” with no game built and nothing saved, the retry asking both again; a saved game state discarded whole starting a new game with its sentence above it, the sentence of another version or of a damaged save, which does not come back; a carried game with nothing lost and no outing ended showing the first sentence of the notice alone, and the sentence of the outings only where one ended; a lost skill named with its character; the notice of a carried game and the sentence of a discarded saved game state still standing after a change of screen, with the button that closes them. An agent compares a change with the part no invariant and no test holds:
-  - complies: the card standing on a picture of the game, its sentence about the game read from the game's data; a created account entering Siedziba; signing in with the form while the saved game state holds a manual map run of Las that goes on opening that map run's screen, paused; „Nie udało się wczytać gry. Spróbuj ponownie.” and the sentence of a discarded saved game state in `warning`; the sentence of D-563 standing after every other sentence of the notice
-  - violates: the sentence about the game written in the code of the view; the card on a plain background with no picture of the game; a created account entering the screen Programy; signing in leading to a manual map run that goes on, running; „Nie udało się wczytać gry. Spróbuj ponownie.” or the sentence of a discarded saved game state in `text` or `danger`; a program with a gone thing of its trip plan left out of the notice; the sentence of D-563 standing before the lost things
+- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. tests: the signed-out card with the game's name, its sentence about the game, the switch, the fields of „Zaloguj się” and of „Załóż konto”, „Nie pamiętam hasła” under the first and the folded credits last in every state, with no game; that button putting in the card its form with an empty field „Adres e-mail”, „Wyślij odnośnik” and „Wróć do logowania”, the last bringing back „Zaloguj się”; a page opened by a password-reset link showing „Ustaw nowe hasło” in the card with no request sent, whoever is signed in, and no game built; signing in with the form and a reload with no fragment leading to Siedziba or to the manual map run the saved game state holds, at a reload paused while it goes on and on its screen after a death, a reload at another address staying on that address's screen and an emailed link opening Siedziba; no game built before the server confirms the session and answers about the saved game state; a failed or uncertain answer to either request and an error of the code in the load showing their sentence and „Spróbuj ponownie” with no game built and nothing saved, the retry asking both again; a saved game state discarded whole starting a new game with its sentence above it, the sentence of another version or of a damaged save, which does not come back; a carried game with nothing lost and no outing ended showing the first sentence of the notice alone, and the sentence of the outings only where one ended; a lost skill named with its character; the notice of a carried game and the sentence of a discarded saved game state still standing after a change of screen, with the button that closes them; the sentence of D-563 last in the notice. An agent compares a change with the part no invariant and no test holds:
+  - complies: the card standing on a picture of the game, its sentence about the game read from the game's data; a created account entering Siedziba; signing in with the form while the saved game state holds a manual map run of Las that goes on opening that map run's screen, paused; „Nie udało się wczytać gry. Spróbuj ponownie.” and the sentence of a discarded saved game state in `warning`
+  - violates: the sentence about the game written in the code of the view; the card on a plain background with no picture of the game; a created account entering the screen Programy; signing in leading to a manual map run that goes on, running; „Nie udało się wczytać gry. Spróbuj ponownie.” or the sentence of a discarded saved game state in `text` or `danger`; a program with a gone thing of its trip plan left out of the notice
 - **Origin:** none
 
 *Rationale:* An account provides the entry to the game and Siedziba its starting place. The first screen says what the game is in one sentence and shows a picture of it, and one card holds every state, so a visitor sees one form at a time; the third state, the request for a reset link, costs the screen two new buttons. A player who signs in again or opens the game at an address with no fragment comes back to a manual map run as it stood, and a reload keeps the screen its address leads to, since the map run waits safely in its pause and „Wróć do przejścia” leads back to it. The map run returns at the minute of the save, stopped by the pause, at the pace of the save, and the time away does not move it; the player starts it with „Wznów”. Accepted with it: one click after each load that finds a map run in progress, and one click of „Wróć do przejścia” after a reload. A page opened by a password-reset link shows its form even to a player signed in in that browser, in place of the game and the account forms, since the link itself entitles to the change. A game built before the server has answered about the saved game state would save itself over the real one at its first save, and an error of the code in the load says nothing about the saved game state, so it costs the player a retry and never the state. A player whose saved game state is discarded learns that it was and why, and a saved game state of a wrong shape has a sentence of its own, since the version is not the cause; accepted with it: one more message in the code and in the tests. A player whose game was carried reads what stayed, what ended and what was lost, each named, so nobody has to search for what is missing; a rescued save of the current version opens with a sentence of its own, since „Gra ma nową wersję” would be untrue of it. Both stand until the player closes them, since what they say cannot be read anywhere else once they are gone (D-286).
@@ -3473,7 +3514,7 @@ The account server sends at most 30 account messages per hour in total and at mo
     two hourly limits would let through
 - **Origin:** none
 
-*Rationale:* Hourly limits bound a burst while retaining a simple sending rule; they can exhaust the provider's monthly allowance and prevent recovery messages until delivery becomes available again. The chosen policy accepts that risk rather than reserving a monthly balance, and accepts through D-223 that the hourly limit too can be exhausted by requests for password-reset links. A player above a limit reads in the one answer only its condition and its ending, because a sentence of its own would tell anyone that the address has a confirmed account.
+*Rationale:* Hourly limits bound a burst while retaining a simple sending rule; they can exhaust the provider's monthly allowance and prevent recovery messages until delivery becomes available again. The chosen policy accepts that risk rather than reserving a monthly balance, and accepts that requests for account messages can exhaust the hourly limit too, which D-223 bounds for one client address. A player above a limit reads in the one answer only its condition and its ending, because a sentence of its own would tell anyone that the address has a confirmed account.
 *Rejected:* A persistent monthly cap below the provider allowance — adds a shared balance and restricts sends earlier; unrestricted sending — lets a burst consume delivery capacity; a sentence of its own for a request above a limit, „Za dużo wiadomości. Spróbuj ponownie za godzinę.” — a fourth request in an hour shows anyone that the address has an account with a confirmed address, the gain being that this decision stays as it was and the player knows not to wait.
 
 ### D-152 — How does a player sign in and reset a forgotten password?
@@ -3574,6 +3615,8 @@ The link of a confirmation message is the configured public origin followed by `
 
 A signed-in player whose email address is unconfirmed sees in the menu „Konto” „Adres e-mail niepotwierdzony.” in `text-secondary` and the shared button „Wyślij ponownie”, both gone once the address is confirmed. Only a signed-in player asks for another confirmation message, and it goes only to the address of that player's own account. Right after registration and after each sending asked for, the sentence in that place gives the outcome of the sending: „Wysłaliśmy odnośnik potwierdzający na <adres>.” in `text-secondary` when the message was sent, „Za dużo wiadomości. Spróbuj ponownie za godzinę.” above a limit of D-105, „Nie udało się wysłać wiadomości. Spróbuj ponownie później.” when the sending failed and the account client's sentence of its failure when the request for a message fails for another reason than an address already confirmed, the last three in `warning`, each beside „Wyślij ponownie”.
 
+The sentence of a limit of D-105 also stands after a „Wyślij ponownie” that the limit of D-223 refuses.
+
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-152 · derives from D-105
@@ -3669,8 +3712,8 @@ colour (D-279) and never in `positive`, and the form stays with its address fiel
 „Podaj adres e-mail w postaci nazwa@domena.” under the field and nothing is sent: the form holds
 that condition, and so does the server, which refuses such an address with that sentence. Only after
 the answer does the server record and send a link, and only for an account with a confirmed address
-that is not blocked and within the limits of D-105, and a failure of that work shows only in the
-server's log.
+that is not blocked and within the limits of D-105 and of D-223, and a failure of that work shows only
+in the server's log.
 
 - **Scope:** account-server, browser-view
 - **Based on:** https://raw.githubusercontent.com/OWASP/CheatSheetSeries/995524d4a18e64672c80c8e13869d29ef850bd43/cheatsheets/Forgot_Password_Cheat_Sheet.md § Forgot Password Request — "Return a consistent message for both existent and non-existent accounts." · "Ensure that responses return in a consistent amount of time to prevent an attacker enumerating which accounts exist."; read 2026-10-30
@@ -3683,7 +3726,7 @@ server's log.
   and „Wróć do logowania” staying;
   an address not written as name@domain refused with its sentence under the field by the form,
   which sends nothing, and with that sentence by the server; a link recorded and sent only after
-  the answer, only for a confirmed account that is not blocked and within the limits of D-105, and
+  the answer, only for a confirmed account that is not blocked and within the limits of D-105 and D-223, and
   a failure of the lookup, of the recording or of the sending showing only as a line of the
   server's log, the process going on. An agent compares a change with the part no test holds:
   - complies: the sentence under the form in `text`, with a bar at its left in the colour of the
@@ -3734,36 +3777,20 @@ own — a sixth signal colour, a new decision, a value to find, new contrast thr
 green — it would betray nothing of the account, but it would claim that the message left; orange — it
 would say that something failed.
 
-### D-223 — Does a request for a password-reset link have a limit of its own per client address?
+### D-223 — Does a request for an account message have a limit of its own per client address?
 
-A request for a password-reset link has no limit of its own per client address, and only the limits
-of D-105 bound it. This holds while only the operator has accounts, and the decision is reviewed before
-the game's address is given to other players, if abuse has become real.
+The server takes from one client address at most five requests for an account message in a rolling hour, requests for a password-reset link and „Wyślij ponownie” counted together. Every request for a link whose address is well formed counts, also for an address with no account, and so does every „Wyślij ponownie” of a signed-in player whose address is not confirmed, while the message of a registration does not count and a request that this limit refuses takes no place.
+
+Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing, while „Wyślij ponownie” gets the outcome of a limit of D-105, with its sentence of D-157. The client address is the one the account limit of D-102 counts, the count lives in the process's memory within the bounds of D-103, in the table of client addresses that logins and registrations share, and a request that this table, full, cannot track is treated as above the limit. A refusal by this limit writes no line of its own, and the limits of D-105 stay.
 
 - **Scope:** account-server
 - **Based on:** https://raw.githubusercontent.com/OWASP/CheatSheetSeries/995524d4a18e64672c80c8e13869d29ef850bd43/cheatsheets/Forgot_Password_Cheat_Sheet.md § Forgot Password Request — "Implement protections against excessive automated submissions such as rate-limiting on a per-account basis"; read 2026-10-30
-- **Relations:** derives from D-105 · derives from D-222
-- **Verification:** tests: ten requests for a link from one client address within an hour, each
-  answered and handed on as far as the two limits of D-105 allow and no further. An agent compares
-  a change with the part no test holds:
-  - complies: a request for a link going through the two limits of D-105 and no other count,
-    however many requests one client address sends in an hour; this decision looked at again before
-    the game's address is given to players other than the operator, once abuse has become real
-  - violates: a counter of requests per client address added beside those limits while this
-    decision stands, also one that lets ten or more requests an hour through
+- **Relations:** derives from D-102 · derives from D-103 · derives from D-105 · derives from D-157 · derives from D-222
+- **Verification:** tests: five requests of one client address within an hour admitted and the sixth refused, requests for a link and „Wyślij ponownie” counted together; a refused request for a link answered as every other, with no account looked up, no link recorded, no message and no line of the log; a refused „Wyślij ponownie” answered as a limit; the message of a registration not counted; a refused request taking no place; a new address refused while the table is full; another address keeping its own count.
 - **Origin:** none
 
-*Rationale:* accounts belong to the operator alone for now, so a limit of its own would guard against
-nobody yet; the operator counted on 2026-11-13, with a read-only command in the `loop2` container, 5
-accounts on the server, all the operator's and none of another person. Accepted with it, as no other entry accepts it, since D-105 accepts only the exhaustion
-of the provider's monthly allowance and not that of an hourly ceiling: whoever knows ten confirmed
-addresses exhausts the 30 messages within an hour, and for that hour nobody gets a message, a new player's
-confirmation included; and the same person can stop another player's waiting link three times an hour
-(D-155).
-*Rejected:* a limit of its own, for example five requests from a client address per hour, counted in
-memory as D-102 and D-103 count — a new counter, changes of D-102, D-103 and `account-attempt-limits`,
-a limit to show without spoiling the one answer of D-222, and an attack from many client addresses
-gets through anyway.
+*Rationale:* the people who play are the operator and one person besides him, as of 2026-12-23. The limit of five keeps one client address from spending the whole hourly ceiling of D-105, which whoever knows enough confirmed addresses, or a signed-in player pressing „Wyślij ponownie”, could otherwise do alone. Accepted with it: an attack from many client addresses gets through anyway; players behind one address share the five; and one person can still stop another player's waiting link three times an hour (D-155).
+*Rejected:* a limit for requests for a link alone — the way through „Wyślij ponownie” stays open; no limit of its own, with the risk recorded — one person can keep the ceiling of messages spent, and no player gets a message.
 
 ### D-224 — What form does a password-reset link take?
 
@@ -4523,7 +4550,7 @@ Where an error that no code of the game handled came first (D-323), a reset that
 - **Verification:** invariants: previous-save-slot. tests: the control only for an account with the privilege, and the click that opens its window sending and changing nothing; the control disabled and „Wyloguj” not pressable while the reset waits; the server reading the block, the privilege and the saved game state in the transaction of the move, leaving the account with no saved game state and answering 204 also when nothing moved; on 204 a new game on revision 0 with its sentence above it and no save sent at once, and a later save on another revision refused; a reset that succeeds after an error nothing handled leaving the waiting screen with the sentence of the failure alone, with no game, no saving and nothing sent; a conflict and a missing session answered to the saver of the game a reset built, while the logout of the old game still waits, acting at once, the conflict reloading the game and the missing session showing the forms; „Odkrycia” ticking and locking „Postacie” and the window saying why; the window naming before the confirmation both the way back and the replacement of the previous save; „Skrzynka” alone leaving the map run and its backpack; „Mapy” with „Skrzynka” leaving nothing of the backpacks in the chest; a reset of a part sending two saves, the second marked, and no `POST /api/saved-game-reset`; a reset of the whole game sending that request only after a save that succeeded, and nothing reset after one that failed; the sentence of a reset of a part naming the kept program, and what does not fit in the chest standing in a notice of its own.
 - **Origin:** none
 
-*Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset; a reset whose answer is lost shows its failure sentence and heals itself, the next save being refused as a conflict and the page loading the server's none.
+*Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset.
 *Rejected:* the reset as a command of the operator, like the block — every reset is an SSH session and a `docker exec`; everything but the programs erased by a reset of its own — the window gives that choice as one of its scopes; a reset of the characters alone, the chest, the discoveries and the maps staying for good — one of the scopes of the window too; for the save before every reset, for the marked save of a reset of a part and for what each scope keeps, what was weighed is unknown; the revision continuing from that of the previous save after a reset — it closes the case of a card whose basis equals a revision the new game has reached, with one more read in the save write, but it changes D-209, which this decision keeps, couples two tables and calls for a sentence of its own.
 
 ### D-544 — How does an account with the privilege bring its previous save back?
@@ -4618,9 +4645,9 @@ The last sentence of the notice of such a game, standing only where a program of
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-96 · derives from D-206 · derives from D-479 · derives from D-548
-- **Verification:** For the whole decision, which no test holds yet, an agent compares a change with the decision:
-  - complies: a carried game with two mages that made clubs naming the lost skill twice, once with each name; a program „Las nocą” with the rule „Wytwórz — Tłuk” named in the last sentence, and the same program with „Wytwórz — Opatrunek” alone not
-  - violates: a mage with no practice in the skill named among the losses; the sentence of the programs standing above a game carried from a later version; the practice of the lost skill given to a craftsman
+- **Verification:** tests: the lost skill named once for each mage that had practice in it, on the character, at its loop or both, and for none without; the sentence of the programs last, naming in the order of the list every program with a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”, and no such sentence for a document of the current version. For the practice of the lost skill going to no other character, which no test holds, an agent compares a change with the part no test holds:
+  - complies: a carried game whose craftsmen hold the practice their document gives them and no more
+  - violates: the practice of the lost skill given to a craftsman
 - **Origin:** none
 
 *Rationale:* The mage uses nothing more of that tree, since it makes and repairs no weapon, tool or clothing (D-479), so its practice buys nothing and is lost, and the player reads it once, by name, as every loss of a carrying is read. A program that made a club still stands and its rule is only passed over, so without a word the player who sends such a program into a loop learns of it from the death of the mage; the sentence speaks of repair too, since a program with „Napraw” alone leaves the mage without a weapon in the same way. Accepted with it: the practice is time of the player and cannot be given back later; the copies of programs in the loops that the carrying ends are not named, since they cannot be started again.
@@ -5121,7 +5148,7 @@ The steps of „Szybki posiłek” and „Wprawne krzesanie” write „do ” b
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282 · derives from D-494
-- **Verification:** tests: the title and its sentence, the four tabs with their counters and a tab with nothing standing nowhere, the tiles and the card of the thing picked, the first tile picked at each entering of a tab, the plaque „nowe” and the dot of its tab for a thing the Understanding gained since the last visit and for no other, the facts of an action — its minutes and what it uses — and of a creature — the open maps it attacks on and its loot — in its card, computed from the data, and the steps of a branch as tiles; each thing with its icon and its name from the data, in the order of discovery with the newest thing last, the campfire among the items; in the card of a thing its description from its own row, and in that of an item and of the campfire where it comes from and its base values, those of food, fuel, a thing to light, a healing, a weapon, clothing, a shield, a tool, a raise of the backpack and a repair and the minutes of a making, the campfire's included, read from the data in the forms their counts take, each number joined to its unit or noun by a no-break space, after the words that say they are base, and no such line for an item whose data hold no number; the known trees in the order of the data as folded rows with their names and numbers of branches and a collapser at their start, opened by a click anywhere on the row and folded again by a click on the collapser, an open tree showing each branch with its name, its number of steps, its description and the prices of all its steps, and its steps — the value with no step bought and each step with its value and price — for a branch whose data give a number and none for a branch whose data give none, and the trees folded at each entering of the screen; no level of a character, no practice, no points, no „Kup” and no change of the game state on the screen but the counts set at its entering, by which it tells what is new; the counters declining by their number; the unit of each value of the steps in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”, „6 ciosów”; the steps of „Szybki posiłek” with „do ” before the value of each step and „0 min skrócenia” with no step bought; „od poziomu {n}” in the first line of a branch of a tier above the first, the level of its tier, and none at a branch of the first tier. For the keyboard in a real browser, which the tests on a document imitation do not show, and for the layout, an agent compares a change with the part no test holds:
+- **Verification:** tests: the title and its sentence, the four tabs with their counters and a tab with nothing standing nowhere, the tiles and the card of the thing picked, the first tile picked at each entering of a tab, the plaque „nowe” and the dot of its tab for a thing the Understanding gained since the last visit and for no other, the facts of an action — its minutes and what it uses — and of a creature — the open maps it attacks on and its loot — in its card, computed from the data, and the steps of a branch as tiles; each thing with its icon and its name from the data, in the order of discovery with the newest thing last, the campfire among the items; in the card of a thing its description from its own row, and in that of an item and of the campfire where it comes from and its base values, those of food, fuel, a thing to light, a healing, a weapon, clothing, a shield, a tool, a raise of the backpack, a repair, a sharpening and a patching and the minutes of a making, the campfire's included, read from the data in the forms their counts take, each number joined to its unit or noun by a no-break space, after the words that say they are base, and no such line for an item whose data hold no number; the known trees in the order of the data as folded rows with their names and numbers of branches and a collapser at their start, opened by a click anywhere on the row and folded again by a click on the collapser, an open tree showing each branch with its name, its number of steps, its description and the prices of all its steps, and its steps — the value with no step bought and each step with its value and price — for a branch whose data give a number and none for a branch whose data give none, and the trees folded at each entering of the screen; no level of a character, no practice, no points, no „Kup” and no change of the game state on the screen but the counts set at its entering, by which it tells what is new; the counters declining by their number; the unit of each value of the steps in the form that value takes, „Cięższy kop” reading „3 obrażenia”, „4 obrażenia”, „5 obrażeń” and „Głębsza odnowa” „4 ciosy”, „6 ciosów”; the steps of „Szybki posiłek” with „do ” before the value of each step and „0 min skrócenia” with no step bought; „od poziomu {n}” in the first line of a branch of a tier above the first, the level of its tier, and none at a branch of the first tier. For the keyboard in a real browser, which the tests on a document imitation do not show, and for the layout, an agent compares a change with the part no test holds:
   - complies: Enter and Space on the collapser of the row of a tree opening it in the browser, as the browser's own click of a native button; in the phone layout the card of a thing in a sheet from the bottom on `panel` framed in `accent`, and the row of a tree across the width of its area with the steps of each open branch under its description, as in the computer layout; the description of a thing and its lines of where it comes from and of its base values breaking between their words in the card, in both layouts; the steps of „Wprawne krzesanie” reading „0 min skrócenia” and then „do 1 min skrócenia”; „Ostrzenie” standing with its description and price and no tiles of steps
   - violates: a key handler on the collapser of a tree that stops Enter or Space, or a collapser that is no native button; the row of a tree as wide as its text alone; the description of a thing standing under its tile in the grid; the steps hidden in the phone layout; the plaque „nowe” in `accent`; the description of a thing crossing its card; a tile of steps at „Sucha hubka”
 - **Origin:** none
@@ -5552,28 +5579,21 @@ In the file of design tokens of the browser view, each role of its styleguide's 
 
 ### D-271 — Where do the scene's pictures come from?
 
-The scene's pictures and the picture of the game behind the login card are sprites of the packs
-Pixel Crawler, LPC Wolf and „[LPC] bears, deer, lions and more”, and the dust of a miss and the cloud of a scuffle are sprites of the
-pack Smoke & Fire Animated Particle [16x16] recoloured to the scene's colours, all kept in
-`assets/sprites/` outside the directory the account and save server serves and copied into it when
-the application is built. The pictures in the picture band at the top of Siedziba, its clearing, fire, chest
-and characters, and the figure of a character on the screen Postać, are sprites of the pack Pixel
-Crawler kept there in the same way, the figure being the character in the frames of the idle sheet of its archetype, the
-picture a character of the band stands in, and the chest is one still picture whatever it holds. A sprite file holds pixels alone, the game credits each pack
-whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the
-bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its
-licence CC BY 4.0 and credits, and the mage of the scene is the mage of Pixel Crawler.
+The game's own drawings are the source of its pictures: the characters, the creatures, the
+plants and the things, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a
+pack. A picture of a pack the game already uses — Pixel Crawler and Smoke & Fire Animated Particle
+[16x16] — stays until the human chooses the own drawing that takes its place from variants shown in
+motion beside it, and no further pack comes in.
 
-The picture of each region, which stands on the strip of the region on the screen Mapy and at the
-top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack
-Pixel Crawler, every pixel of them unchanged, kept in `assets/sprites/` as the other sprites are, so
-that the regions differ by their pictures, and the picture of Pustkowie stands on dry ground.
+Every picture is kept in `assets/sprites/` outside the directory the account and save server serves
+and copied into it when the application is built. A sprite file holds pixels alone. The game credits
+each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it,
+stands in the game.
 
-The craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running,
-gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of
-the palettes of the packs. A script joins the body and the outfit into the craftsman's sprite files
-before the game takes them (D-539), so that the game draws them as it draws the mage's, and each frame
-stands in the frame of the scene as the mage's does.
+The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of
+Siedziba with its chest, one still picture whatever it holds, and the picture behind the login card
+stay as they are, composed of the pictures of Pixel Crawler, the regions differing by their pictures
+and Pustkowie standing on dry ground.
 
 The view may draw without a picture file only what has no drawing of its own — light, the sky in one
 flat colour, specks and the frost — while a character, a creature or a thing comes from a file. The
@@ -5581,112 +5601,104 @@ colour of an effect stands out from the ground it stands on, the outline or the 
 at least 3:1 against the ground it lies on.
 
 - **Scope:** browser-view · build-tools · deployment
-- **Based on:** pixel-crawler-terms · lpc-wolf-licence · lpc-bears-deer-lions-licence · smoke-fire-particle-licence · cc-by-3-adaptation-credit · cc-by-4-credit
+- **Based on:** pixel-crawler-terms · smoke-fire-particle-licence · cc-by-3-adaptation-credit
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
   the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
   chest of the picture band holding pixels alone; the outline of the frost, and after a death of cold its outline or its fill, standing out by 3:1 or more
   from the colours of the snow and of the sky measured where the frost lies; the specks of light rising over the open snow alone; the chest of the picture band one still picture, the same empty and full;
-  the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band; the craftsman's idle figure standing where the pictures of a character cut their frames, and each colour of its outfit one that a picture of the packs holds; the
-  credit line of the pack LPC Wolf naming its licence CC BY 3.0 and the credit line of the pack
-  „[LPC] bears, deer, lions and more” naming its licence CC BY 4.0, its title, its author, its page
-  and how the files differ from it; every picture file of the sprites
-  having an assignment to a pack in the table of its test, which does not judge whether the
-  assignment is right, and every pack that table assigns a file to, where its licence asks for a
-  credit, having a line among the game's credits. For where the
-  pictures come from, the sprite files no test reads, what the view draws without a file and the
-  colours of the effects, an agent
-  compares a change with the part no invariant and no test holds:
-  - complies: a picture composed from the pack's trees, fire and mage kept in `assets/sprites/` as a
+  every picture file of the sprites having an assignment to a pack or to the game's own drawings in
+  the table of its test, which does not judge whether the assignment is right, and every pack that
+  table assigns a file to, where its licence asks for a credit, having a line among the game's
+  credits. For where the pictures come from, the sprite files no test reads, what the view draws
+  without a file and the colours of the effects, an agent compares a change with the part no
+  invariant and no test holds:
+  - complies: a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
     PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
-    band's characters the files of their archetypes and its fire that of the fire, as the scene takes them; the mage of the scene drawn from a sprite file made from the pack's mage; the craftsman of the scene drawn from sprite files that hold the pack's base character and its outfit already joined, each frame moved so that its feet stand on the line the mage's stand on; the cloud of dust a sprite file made from the
-    smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the cloud of a
-    scuffle is too; the wolf a set of sprite files made from the side views of the pack LPC Wolf,
-    every pixel of them moved unchanged into frames of one size; the bear a set of sprite files made
-    from the side views of the pack „[LPC] bears, deer, lions and more”, every pixel of them moved
-    unchanged into frames of one size, its standing figure made of a frame of its walk; the smaller flame of the campfire a
-    sprite file made from the frames of the pack's fire with the flame cut down by hand; the fall of
-    the mage a sprite file made from the pack's death sheet of the mage; the light of
-    the scene with its shadows, the sky, the specks of light after a completion and the frost on the
-    edges of the frame drawn by the code of the view with no picture file; the specks standing out from the open snow they rise over; the picture of each region composed of sprites of Pixel Crawler, every
-    pixel of them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
+    band's characters the files of their archetypes and its fire that of the fire, as the scene
+    takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
+    the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
+    from the smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the
+    cloud of a scuffle is too; the smaller flame of the campfire a sprite file made from the frames
+    of the pack's fire with the flame cut down by hand; the light of the scene with its shadows, the
+    sky, the specks of light after a completion and the frost on the edges of the frame drawn by the
+    code of the view with no picture file; the specks standing out from the open snow they rise
+    over; the mushrooms of the scene drawn from nothing for the game, in the outline and the few colours the pack's things have; the picture of each region composed of sprites of Pixel Crawler, every pixel of them moved
+    unchanged, the picture of Pustkowie on dry, rust-coloured ground
   - violates: a picture of a region made from the forest of the scene recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
-    test reads carrying text or metadata chunks; a picture drawn from a
-    pack other than the four named, or an outfit drawn over no figure of a pack; the craftsman drawn by the game as a body with a layer of clothing over it; a frame of the craftsman standing above or below the mage's line of feet; an outfit in a colour no picture of a pack holds; the cloud of dust in a colour that does not stand out from the
-    ground it stands on; the hooded figure of loop as the mage of the scene; a mage, a
-    creature, a prop, a tree or the flame of the campfire drawn by the code of the view as a shape; a colour
-    of the snow or of the sky changed with no new measure of the frost against it; a speck in a colour that does
-    not stand out from the snow it rises over; a chest of the picture band drawn from an icon file as a mask
+    test reads carrying text or metadata chunks; a picture taken from a
+    further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
+    human did not choose; the cloud of dust in a colour that does not stand out from the ground it
+    stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
+    tree or the flame of the campfire drawn by the code of the view as a shape; a colour of the snow
+    or of the sky changed with no new measure of the frost against it; a speck in a colour that does
+    not stand out from the snow it rises over; a chest of the picture band drawn from an icon file
+    as a mask
 - **Origin:** none
 
-*Rationale:* the packs of loop keep one style and known terms, and Pixel Crawler holds the mage,
-fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
-The wolf, which no pack the game used before holds, comes from LPC Wolf, whose sheets hold side views
-of it standing, running, biting and dying. Its page offers the pack under five licences, and the game
-takes it under CC BY 3.0: the terms of that licence the game already keeps for its icons, so the pack
-needs no new terms to read.
-The bear, which no pack the game used before holds, comes from „[LPC] bears, deer, lions and more”,
-whose sheets hold a bear walking, attacking and dying in four directions, under CC BY 4.0, which the
-game credits; the pack has no animation of standing, so the bear's standing figure is made of a frame
-of its walk.
-The mage matches its archetype and its frames are ready, but only for standing, running
-and dying: the clothed characters of the pack have no pose of gathering. The free pack holds no clothed character with all four motions a played character needs, and its base character alone holds a ready gathering besides standing, running and dying; one body with an outfit drawn over it serves every archetype, so a later archetype is a new outfit on the same body. A script joins the body and the outfit before the game, so the game draws an archetype's sprite files as it draws the mage's, with no layers in its code; layers drawn by the game, which could later show on a character what it wears, stay possible. Kept apart from what the
-server serves, as the icons and
-the fonts are, a picture reaches the player only through the build; it comes from outside the
-product, and holding pixels alone it cannot act in the player's page. The pack's terms ask for no
-credit of a game with no saxophone solo and allow its arts to be altered, so a picture made from them may be dimmed, composed and cut
-down by hand.
-The smoke of the pack Pixel Crawler is about as light as the ground and cannot be seen on it, and
-the pack Smoke & Fire Animated Particle holds a ready cloud in a flat style without outline, like the
-smoke of Pixel Crawler, that, recoloured to the browns of the scene, stands out from the ground; its
-licence asks for a credit, which the game gives. Light, a
-sky of one flat colour, a speck of one square and the frost need no drawing, so the code of the view
-draws them, and the one pixel style stays; a shape with a drawing, as a mage or a prop, would stand
-beside the pixels as a smooth shape. The sky shows no cloud and no shade, so a file of it would hold one
-colour and nothing more. A colour that does not stand out from the ground it stands on is not seen, so
-the outline or the fill of the frost is measured against the ground it lies on, the snow and at the top
-of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320). Accepted with it: credits for the pack of the dust, for the pack of the wolf and for the pack of the bear, a bear
-that the page of its pack calls „a little jankier than the others” and whose legs a comment finds too long
-against its body, whose scale beside the mage and the wolf is checked on a screenshot, frames of a
-bending mage made by hand or, where hand work comes out weak, generated for those few frames, a
-smaller flame cut down by hand from the frames of the pack's fire, and pixel work whose look is
-judged only once it is made. The picture band at the top of Siedziba needs no pack beyond the one
-the scene stands on: Pixel Crawler holds a chest with fittings in the same style, so the chest is cut out of its
-sheet as the trees were, the clearing is composed of the same pictures as the forest, and the pack asks for no
-credit of a game with no saxophone solo, so the game's credits stay as they are. The chest is one picture because how much it holds is said by
-the heading of the chest's section, not by the picture; accepted with it: one more cut from the pack's sheet.
-The pictures of the regions are composed from the pack the scene and the picture band already stand
-on, so no licence and no line of the credits comes with them, and each region has a picture of its
-own, as the mockup of the screen Mapy gives each region another, so that the regions read as
+*Rationale:* on a figure of a pack the player does not see what they put on it, and pictures of several
+authors give the game a mixed look, so the game's own drawings are the source of its pictures, drawn
+in the spirit of Pixel Crawler, whose style the scene stands in, and traced from no picture of a pack.
+A picture of a pack stays until the human chooses the drawing that takes its place, so the game stays
+playable meanwhile and the choice of a drawing is the human's. The packs of loop keep one style and
+known terms, and Pixel Crawler holds the fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
+Kept apart from what the server serves, as the icons and the fonts are, a picture reaches the player
+only through the build; it comes from outside the product, and holding pixels alone it cannot act in
+the player's page. The terms of Pixel Crawler ask for no credit of a game with no saxophone solo and
+allow its arts to be altered, so a picture made from them may be dimmed, composed and cut down by
+hand. The smoke of the pack Pixel Crawler is about as light as the ground and cannot be seen on it,
+and the pack Smoke & Fire Animated Particle holds a ready cloud in a flat style without outline,
+like the smoke of Pixel Crawler, that, recoloured to the browns of the scene, stands out from the
+ground; its licence asks for a credit, which the game gives. Light, a sky of one flat colour, a
+speck of one square and the frost need no drawing, so the code of the view draws them, and the one
+pixel style stays; a shape with a drawing, as a mage or a prop, would stand beside the pixels as a
+smooth shape. The sky shows no cloud and no shade, so a file of it would hold one colour and nothing
+more. A colour that does not stand out from the ground it stands on is not seen, so the outline or
+the fill of the frost is measured against the ground it lies on, the snow and at the top of the
+frame the sky, at 3:1, the threshold the badge's bar keeps (D-320). Accepted with it: credits for
+the pack of the dust, a smaller flame cut down by hand from the frames of the pack's fire, and pixel
+work whose look is judged only once it is made. The things to gather that no pack in use gives in the style of the scene are drawn for the game, since a further pack would bring another hand, another palette and another licence for a few small things; accepted with it: things whose look is judged only once they are made. The picture band at the top of Siedziba needs no
+pack beyond the one the scene stands on: Pixel Crawler holds a chest with fittings in the same
+style, so the chest is cut out of its sheet as the trees were, the clearing is composed of the same
+pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so the
+game's credits stay as they are. The chest is one picture because how much it holds is said by the
+heading of the chest's section, not by the picture; accepted with it: one more cut from the pack's
+sheet. The pictures of the regions are composed from the pack the scene and the picture band already
+stand on, so no licence and no line of the credits comes with them, and each region has a picture of
+its own, as the mockup of the screen Mapy gives each region another, so that the regions read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
 more than what stands on snow. Accepted with it: snow in the scene of each map, the cold maps of
-Pustkowie included, is a matter of the scene and not of the picture of its region. Accepted with the craftsman: an outfit of about twenty-six frames drawn by hand for each archetype, pixel work whose look is judged only once it is made; a base character with another outline, slimmer than the mage and sharing none of its colours, beside a mage that keeps its own sprites; and risks, each a hypothesis: the base character stands in its frame otherwise than the mage, its feet higher and, in its frames of dying, its body below the line of its feet, so each frame is moved by hand, and the first frame of its gathering, which a player with reduced motion sees alone, is standing.
-*Rejected:* for the craftsman: the knight of Pixel Crawler recoloured to browns — it reads as a knight, not as a craftsman, and the pack's clothed figures in the mage's style run out with the next archetype; the rogue of Pixel Crawler — a hooded wanderer, not a craftsman; the mage recoloured with another head — one silhouette for two characters, about twenty frames of a new head; the dwarf of the pack „Pixel Dwarfs” — lower than the mage, another drawing, and a pickaxe swung at a bush in place of gathering; the smith of chierit — no running and no dying, an anvil in each frame of work, another style and a credit; a figure of the LPC generator — about one and a half times the mage's height, another drawing and many authors to credit; Mana Seed — its licence forbids use beside code written by AI; the craftsman in the mage's frames — the player cannot tell the two apart; layers of the outfit drawn by the game — code in the scene, the picture band and the screen Postać for what a script gives; for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
+Pustkowie included, is a matter of the scene and not of the picture of its region.
+*Rejected:* for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
 brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
-of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter of
-the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
+of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter
+of the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
 Zbocze and Pustkowie look like the same forest in another hue, with no rocks and no dead trees; one
 picture of the forest of the scene, unchanged, for every region — the regions do not differ by their
-pictures, while the mockup gives each region another; for the chest of the picture band: an icon of game-icons.net drawn by a mask, as the icons over the mage's
-head are — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in
-the scene, and a new row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond 3.0 for the wolf, whose
-terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and few readers know the name; GPL 2.0 and GPL 3.0 —
-they put on distribution terms of copyleft that the other licences do not, and the game gets nothing
-for them; the hooded figure of loop as the mage — its sheet is the pack's rogue, though the game calls the
-character a mage; generated pictures as the main way — frames drift apart, which the makers of such
-tools name as their main problem, and the pixels need correcting by hand; for the wolf, any other new pack — a
-wider choice, but another palette and scale, new licences and more credits; for the bear's pictures:
-a new creature with the bear's numbers, such as a wolf of the pack, made of reworked pictures of the
-wolf with no new pack — the lair would leave the predecessor game, and after the wolf pack the player would meet the wolf again, only larger; for the dust of a miss:
-the smoke of Pixel Crawler — it cannot be seen on the
+pictures, while the mockup gives each region another; for the chest of the picture band: an icon of
+game-icons.net drawn by a mask, as the icons over the mage's head are — a smooth drawing beside
+pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
+row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond
+3.0 for the wolf, whose terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and
+few readers know the name; GPL 2.0 and GPL 3.0 — they put on distribution terms of copyleft that the
+other licences do not, and the game gets nothing for them; the hooded figure of loop as the mage —
+its sheet is the pack's rogue, though the game calls the character a mage; generated pictures as the
+main way — frames drift apart, which the makers of such tools name as their main problem, and the
+pixels need correcting by hand; for the wolf, any other new pack — a wider choice, but another
+palette and scale, new licences and more credits; for the bear's pictures: a new creature with the
+bear's numbers, such as a wolf of the pack, made of reworked pictures of the wolf with no new pack —
+the lair would leave the predecessor game, and after the wolf pack the player would meet the wolf
+again, only larger; for the dust of a miss: the smoke of Pixel Crawler — it cannot be seen on the
 ground; particles of single pixels in a brown that stands out from the ground — barely visible; a
-cloud drawn by hand from the pixels of Pixel Crawler — hand pixel work whose look is judged only once it is made; any shape CSS draws in the scene in a colour of a token — smooth shapes of CSS beside
-pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks taken
-from the packs — the missing specks would have to be made from the pixels of another sheet; to wait
-with the scene until the packs of effects and the tools for pixel scenes are explored — the work on
-the scene would wait; for the sky among what is drawn with no file: unknown.
+cloud drawn by hand from the pixels of Pixel Crawler — hand pixel work whose look is judged only
+once it is made; any shape CSS draws in the scene in a colour of a token — smooth shapes of CSS
+beside pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks
+taken from the packs — the missing specks would have to be made from the pixels of another sheet; to
+wait with the scene until the packs of effects and the tools for pixel scenes are explored — the
+work on the scene would wait; for the sky among what is drawn with no file: unknown; for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end; for the sentences
+on the pictures of the packs that stay: unknown.
 
 ### D-272 — Where may a picture of the game stand?
 
@@ -5780,38 +5792,20 @@ middle and the amber layer of 12 %, still on one frame at a fractional scale, as
 picture that does not move stand, with no fire and with a new token for the layer — an empty
 clearing with trees cut off and unequal pixels.
 
-### D-273 — When do the files of `assets/sprites/` gain a refusal test?
+### D-273 — How are the files of `assets/sprites/` checked when a build takes them?
 
-A permanent refusal test for the files the build copies from `assets/sprites/` is deferred until
-the first task changing that boundary, which introduces its refusal test and changes the method of
-sprite-file-content to test; what changes the boundary is read as D-76 reads it, so a further PNG
-file does not. Until then, review checks that the build copies from `assets/sprites/` only PNG
-files holding pixels alone, and only into what `npm run build` writes.
+The build of the game and the build of the drawings page are the two builds that take files of `assets/sprites/`. Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone, and a permanent test holds that refusal. A further build that takes these files makes the same check.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
-- **Relations:** narrows D-73 · derives from D-76
-- **Verification:** an agent compares a change with the decision:
-  - complies: a task adding a further PNG picture to `assets/sprites/` with no refusal test, its
-    review checking that the file holds pixels alone
-  - violates: a change making the build copy SVG files from `assets/sprites/`, or copy the
-    directory into the kitchen-sink page, with no refusal test and sprite-file-content still checked
-    by review
+- **Relations:** derives from D-271
+- **Verification:** invariants: sprite-file-content. tests: the build of the game and the build of the drawings page each refusing, by its name, a sprite file that holds more than pixels. An agent compares a change with the part no invariant and no test holds:
+  - complies: a new build that takes the pictures of the sprites checking each of them before it writes anything
+  - violates: a third build copying the pictures of `assets/sprites/` with no such check
 - **Origin:** none
 
-*Rationale:* the boundary of the pictures is kept as the fonts and the preview server are, by review
-until a change of its principle, so a further picture of the scene brings no test file. The
-rule on trust boundaries in the testing guidelines asks a permanent refusal test of each boundary,
-and `assets/sprites/` is a new one, but the invariant sprite-file-content has the method review. The
-deferral ends only with a change of the boundary's principle — another kind of file, another way in,
-another recipient — and a further PNG file is none of these. When this was settled, one function
-copied the static files for the build of the application and for the build of the kitchen-sink page
-alike, so a sprite file added to it would have reached the preview server too, and that new
-recipient is what ends the deferral. Accepted with it: further files are kept by review alone, so
-the deferral may in practice last for good, and absence of a test proves no refusal.
-*Rejected:* a permanent refusal test, as the rule „Trust boundaries” of the testing guidelines asks;
-every change of the files of the boundary ending the deferral — a test with the first picture added;
-new files ending it, and a change of the build not.
+*Rationale:* A picture comes from outside the product, and a file holding pixels alone cannot act in the page that shows it (D-271). What a build takes leaves the repository, the game for its players and a copy of the drawings page for whoever knows its link, so each such build refuses on its own, and a test shows the refusal where a review would only expect it.
+*Rejected:* for when the permanent test comes: every change of the files of the boundary bringing it — a test with the first picture added; new files bringing it, and a change of the build not. For the sentences on the builds and their check: unknown.
 
 ### D-274 — What do the three levels of a button look like, and which button takes which?
 
@@ -5955,7 +5949,7 @@ A fault of the phone layout is fixed where a window of its width that is taller 
 - **Scope:** browser-view, agent-workflow
 - **Based on:** playwright-firefox-webkit-releases · android-touch-target-size
 - **Relations:** none
-- **Verification:** tests: the name of a cell of a pick free, by the stylesheets, to wrap beside its icon and to break where no space helps, in an element of its own between the icon and the reason; the collapser drawn 40 px wide in the phone layout, its row taking the touch over at least 48 px, and the switch of a setting holding the touch target of the phone layout; the row of a rule holding no button and the header of a group its collapser alone, and no arrow, no deletion and no „✕” standing in the list at a page area 360 px wide. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: every screen, the login card and the open pick of an action measured in Chromium in both layouts on the state of D-691, the page not scrolling to the side in either and, in the phone layout, no frame scrolling to the side save the two the decision names, no text over its frame and every control but a link inside a sentence taking its touch over at least 48 px each way; the name of a cell of a pick free, by the stylesheets, to wrap beside its icon and to break where no space helps, in an element of its own between the icon and the reason; the collapser drawn 40 px wide in the phone layout, its row taking the touch over at least 48 px, and the switch of a setting holding the touch target of the phone layout; the row of a rule holding no button and the header of a group its collapser alone, and no arrow, no deletion and no „✕” standing in the list at a page area 360 px wide. An agent compares a change with the part no invariant and no test holds, the layout of a screen in a state other than the measured ones included:
   - complies: a check of a change in Chromium at a page area of 1280 × 720 px and, for the phone layout, at a page area 360 px wide in an upright window; a fix of a name crossing the border of its frame in the phone layout at a page area 1100 px wide; a table of the phone layout laid out to fit the width of its frame at a page area 360 px wide; a button of the phone layout 48 px high and 48 px wide or larger at a page area 360 px wide; a link of the credits inside a running sentence at the size of its text in the phone layout; the four tabs of Wiedza scrolling sideways inside their bar at a page area 360 px wide, the page not scrolling; a collapser drawn 40 px wide whose row takes its touch over at least 48 px
   - violates: a screen of the phone layout that scrolls to the side at a page area 360 px wide; a frame of the phone layout, other than a bar of tabs or the strip of a region, whose content scrolls to the side inside it; a control of the phone layout with a touch target smaller than 48 px in height or in width, a link that stands by itself as a control among them; an action of the phone layout done only by dragging with a mouse or by hovering; a change that is known to break in Firefox at a page area of 1280 × 720 px and is left so; a check of a change at a screen resolution of 1280 × 720 px; a layout of its own for a window narrower than 1280 px and wider than a phone; a change made only to fix a fault seen in a phone turned sideways that a window of the same width taller than it is wide does not show
 - **Origin:** none
@@ -6078,20 +6072,58 @@ The tile of a thing is a kind of the shared button (D-44) that stands in a grid:
 
 ### D-539 — Where do the layers of a joined sprite lie, and what joins them?
 
-The layers of an outfit that are drawn by hand for a sprite file lie in `assets/sprite-sources/`, those of the craftsman in its directory `craftsman/`, and no build reads that directory. The strips of the body the outfit is drawn over, cut unchanged from the pack Pixel Crawler, stand in the repository beside the layers, and the script that joins them reads them there when it gets no argument and from a directory named to it as its one argument.
+The parts, the starting clothes and the kaftans of the figures composed of parts lie in `assets/sprite-sources/`, those of each figure in a directory of its own, and no build reads that directory.
 
-That script is run by hand before the commit, never by the build, and joins the body and the outfit into the finished files of `assets/sprites/` with the picture code of the skill `loop2-scene-art`.
+A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`.
+
+A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`. Each of the two also makes one finished file that holds every drawing of its figure's parts in the starting clothes, each in a cell of its own, for the scene to put a described movement together from (D-711). Both scripts join with the picture code of the skill `loop2-scene-art`.
 
 - **Scope:** browser-view · build-tools · agent-workflow
-- **Based on:** pixel-crawler-terms
+- **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** tests: the join of a body and an outfit on small pictures made in the test; the script reading the committed strips with no argument and the strips of a named directory with one, and the craftsman's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
-  - complies: the outfit layers of the craftsman and the strips of its body committed in `assets/sprite-sources/craftsman/` with the finished files in `assets/sprites/`; `README.md` saying whose the strips are, how they are cut and how the script is run
-  - violates: a strip of the body or an outfit layer in `assets/sprites/`, from which the build copies every picture; the script run by the build of the application; a second reader of PNG files written for the script, or a library installed for it
+- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join, the picture of each figure's parts in the starting clothes among them. An agent compares a change with the part no test holds:
+  - complies: the parts and the kaftans of the mage and of the craftsman in their directories of `assets/sprite-sources/`, their finished files in `assets/sprites/`; `README.md` saying how each script is run
+  - violates: a layer of the mage or of the craftsman, its body without clothes or its kaftan, in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
 
-*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the layers lie beside that directory and not in it, and the player gets the finished files alone. The terms of the pack allow its pictures to be altered and used in a project and forbid selling them as a final product, and say nothing of handing them on in their source form in a public repository; the strips stand there by the human's choice, and the history of the public repository keeps them even where a later commit takes them out. With the strips beside the layers the repository holds all the join reads, so the files are joined anew without the pack, and a test compares the committed files with what the join makes. The outfit is the game's own drawing and may lie in the open. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
-*Rejected:* the strips of the body in no commit, cut from the pack by whoever joins the files anew — the join needs the pack and the cut first, and no test can compare the committed files with what the join makes; the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does.
+*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The parts and the kaftans are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game draws sprite files with no layer of clothing in its code. That holds for the picture of a figure's parts too, where each drawing has its clothes on already. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
+*Rejected:* for the materials of the craftsman of a pack once the own craftsman stands in the game: they stay in the repository — a script to keep up for a drawing nobody sees; for where the materials lie and what joins them: the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does; for the parts of the mage and of the craftsman, their scripts and the pictures of the parts: unknown.
+
+### D-600 — What is the drawings page, and what does it show?
+
+The drawings page is built from `src/browser/drawings/` and opened on the developer's machine, where the game is made, by one command of its own, `npm run drawings`. A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing.
+
+The page shows everything the game's data give the scene to draw, and a change that brings a new kind of drawing of the scene adds it to the page. The drawings of the scene are those of its characters, creatures, things and backgrounds; the icons of the interface over the scene, and the frost, glow and specks of light it draws with no picture, are none of them.
+
+The page draws with the scene's own code, so a variant of a drawing looks on it as it looks in the game.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** none
+- **Verification:** invariants: application-build-drawings · drawings-server-access. tests: the page's own command building the page and writing nothing else of the repository; every picture file the scene loads, and an entry added to a table of the data the page reads, standing on the page's list; each cell of the page drawn through the stage the page is given. An agent compares a change with the part no invariant and no test holds:
+  - complies: a new landscape or a new state of a thing, drawn from pictures the page already shows, also put on the page; the command handing the page the stage that draws the scene of a map run; a change of the page that copies nothing to the lab
+  - violates: a new landscape or a new state of a thing, drawn from pictures the page already shows, left off the page; a simpler stage written for the page alone and handed to it in place of the scene's; an agent putting a copy of the page on the lab that the human neither asked for nor consented to
+- **Origin:** none
+
+*Rationale:* A drawing of the scene is otherwise seen only while the game happens to show it, and two versions of one figure cannot be seen side by side, so the human chooses a drawing on a page that shows everything in motion. Drawn by the scene's code, a drawing looks there as it will in the game. A copy on the lab is for looking on a phone, and whoever knows its link sees the drafts, so it goes there only with the human's word.
+*Rejected:* for where the page stands: on the developer's machine alone — a drawing is seen on a phone only in the game, after the choice; the least work, and a version for the phone can be added later; in the game, at an address only the human's account sees — variants would reach the game's server before the human chooses, so every batch of drafts would have to be merged first, access would have to be guarded, and it turns around the rule that helper pages do not enter the game (D-45); on the developer's machine with a phone in the same home network — it works only at home and only while the command runs, the firewall of the system may ask for consent, and the page is no longer reached from that machine alone. For what the page shows and what draws it: unknown.
+
+### D-601 — Where do the variants of a drawing wait, and when do they go?
+
+Until the human chooses, the variants of a drawing stand in `assets/sprite-variants/`, outside `assets/sprites/`, and the present drawing stays in the game.
+
+The change that brings the chosen variant into the game removes the variants not chosen from the repository. Where none convinces the human, the present drawing stays, and the variants go once the human says none is wanted.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** derives from D-415
+- **Verification:** invariants: application-build-drawings. An agent compares a change with the part no invariant and no test holds:
+  - complies: the change that brings the mage the human chose also removing the other variants of the mage; all variants of a creature kept while the human asks for further ones
+  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted
+- **Origin:** none
+
+*Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository.
+*Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there.
 
 ## Maps: their content, time and solving
 
@@ -7509,12 +7541,12 @@ A character crafts a campfire and lights a stick on a revealed tile, as it gathe
   passing over them on the entrance not yet revealed to explore it, and carrying them out once
   „Eksploruj” has revealed it; a thing to light other than the stick, laid in a test, feasible on a
   revealed tile with a piece of it, and refused on a tile not yet revealed for the tile, before the
-  lack of the thing. For such a thing carried on a tile not yet revealed and for the program passing
+  lack of the thing; „Skrzesaj — {rzecz}” refused on a tile not yet revealed. For such a thing carried on a tile not yet revealed and for the program passing
   over its rule there and carrying it out once the tile is revealed, which no test holds yet, an
   agent compares a change with the part no test holds:
   - complies: „Zapal — Pochodnia” passed over on the entrance not yet revealed and carried out once
-    „Eksploruj” has revealed it; „Skrzesaj — Patyk” passed over on the entrance not yet revealed
-  - violates: a torch lit on a tile not yet revealed; „Skrzesaj — Patyk” carried out on a tile not yet revealed
+    „Eksploruj” has revealed it
+  - violates: a torch lit on a tile not yet revealed
 - **Origin:** none
 
 *Rationale:* Every campfire and every burning stick then stands on a revealed tile, so the drawing shows the campfire's icon and the list of revealed tiles shows its state and the burning stick's, as for the stock a gathering takes from; the list of revealed tiles and the drawing keep the meanings they have. Accepted with it: a program that crafts a campfire or lights a stick after wandering onto a tile not yet revealed passes on to its next program rule.
@@ -7603,9 +7635,7 @@ Both are carried out outside combat, on the tile of the character, and last 5 ga
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-63 · derives from D-119 · derives from D-191
-- **Verification:** invariants: craftsman-first-maps. For the two actions, which no test holds yet, an agent compares a change with the decision:
-  - complies: „Skrzesaj — ognisko” of a craftsman lighting a campfire for two sticks and one use of the flint, both leaving in the game minute it finishes, and growing „Krzesanie ognia”
-  - violates: „Skrzesaj — Patyk” taking the stick at its start, so that an attack burns it; a craftsman lighting with „Zapal”; „Skrzesaj” growing „Wytwarzanie narzędzi”
+- **Verification:** invariants: craftsman-first-maps. tests: „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}” standing in the group „Ogień” at 5 minutes each, less what „Wprawne krzesanie” and the flint take off, carried out outside combat, each using up the pieces of „Zapal” with the same target and one use of the flint, which leave together when the lighting finishes and neither while it goes on or where an attack interrupts it, refused with no flint in the backpack, and both growing „Krzesanie ognia”.
 - **Origin:** none
 
 *Rationale:* The craftsman holds the mage's skills of survival without its spells, and with no fire it would die on every map with cold, which on Las and the maps like it is most of them. Each archetype lights a fire in its own way, so the programs of the two differ in it too. The lighting has a skill of its own as the mage's lighting grows its own spell, so lighting many fires makes no better hatchet, and the mage, who lacks the skill, strikes no fire. Accepted with it: a craftsman that lights much makes no better flints by it, and on a map that lets nothing of the backpack in, as Las — matecznik, the craftsman lights no fire.
@@ -8387,12 +8417,12 @@ With „Druga skóra” bought, the tiles of „Dłuższa otulina” and „Trwa
   „Dłuższa otulina” and „Trwała otulina” with „Druga skóra” bought; under the name of the tab „Umiejętności” „{k} pkt do wydania” in `accent` while the
   character has points to spend and otherwise the number of its known trees declined in
   `text-label`; in the phone layout the row of a tree in the columns of the collapser, the name and
-  the bar under the name, with no level, no numbers of the practice and no points. For the keyboard
+  the bar under the name, with no level, no numbers of the practice and no points; „do ” before the values of „Wprawne krzesanie” and the price alone for „Ostrzenie”, „Łatanie” and „Sucha hubka”. For the keyboard
   on the collapser of a row in a real browser and the price alone of „Czysty płomień”, an agent
   compares a change with the part no test holds:
   - complies: Enter and Space on the collapser of the row of a tree opening the tree in the
-    browser, as the browser's own click of a native button; „Czysty płomień” at rank 0 reading its description and „cena 3” with no before-and-after values; „Wprawne krzesanie” at rank 0 reading „teraz 0 min skrócenia → po kupnie do 1 min skrócenia”
-  - violates: a key handler on the collapser that stops Enter or Space; „false → true” beside „Czysty płomień”; „teraz 0 → po kupnie 1” beside „Łatanie”
+    browser, as the browser's own click of a native button; „Czysty płomień” at rank 0 reading its description and „cena 3” with no before-and-after values
+  - violates: a key handler on the collapser that stops Enter or Space; „false → true” beside „Czysty płomień”
 
   For the layout of the tiles within a tier, which no test holds, an agent compares a change with
   the part no test holds:
@@ -8561,9 +8591,7 @@ and „Zbieranie małych przedmiotów” by a gathering, grows by it with every 
   a garment, the shield, the rope and the item of „Plecy” among them, and the dressing and the repair the
   data pair with an item standing in the tree of its kind, and the feeding of the campfire, the
   lighting, the gathering, the eating and the strike standing in pairs with no target, so that they
-  take every item. For the three skills of making, which no test holds yet, an agent compares a change with the decision:
-  - complies: a craftsman with practice in „Wytwarzanie broni” from a club and none in „Wytwarzanie ubrań”
-  - violates: the making of a rope growing a character skill of the mage
+  take every item; the making of weapons, of tools and of clothing growing three skills of the craftsman and none of the mage, the rope, the item of „Plecy” and the repair growing one of them.
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat.
@@ -8670,8 +8698,8 @@ The eighteen character skills give a level and a point at each of these amounts 
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493
 - **Verification:** tests: the thresholds of the eighteen character skills, each giving a level and a point. For where the thresholds stand, which no test holds, an agent compares a change with the
   decision:
-  - complies: the thresholds read by the simulation from the data of the character skills; the making of a rope growing „Wytwarzanie narzędzi” and that of the hide shield „Wytwarzanie ubrań”
-  - violates: a threshold written into the code of the simulation rather than into the data; the making of the bandage growing a tree of the craftsman
+  - complies: the thresholds read by the simulation from the data of the character skills
+  - violates: a threshold written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons.
@@ -8755,9 +8783,9 @@ Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-473 · derives from D-479
-- **Verification:** tests: „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” with their prices, „Mocne wiązanie” giving the club 5 blows more for each rank and the stick, the rope and the bandage none, adding them to the blows of a club at its making from the ranks of its maker and nothing else, and a rank bought after the making or held by the striker changing no club made, a shield and a piece of clothing marked for binding, laid in the data, getting no blows from it at their making, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not, and each piece of clothing and the shield 2 minutes sooner at its first rank, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and a weapon laid in the data getting „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches. For the other branches and for „Mocne wiązanie” on the spear and „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, which no test holds yet, an agent compares a change with the decision:
-  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not; „Ostra krawędź” adding 2 damage to a club at its making; „Ciepły splot” raising a tunic of 26 % to 28 %; „Sucha hubka” leaving the sticks of the backpack at „Skrzesaj — ognisko” and taking the stick at „Skrzesaj — Patyk”
-  - violates: a rank bought after the making changing a piece made; „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
+- **Verification:** tests: „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” with their prices, „Mocne wiązanie” giving the club 5 blows more for each rank and the stick, the rope and the bandage none, adding them to the blows of a club at its making from the ranks of its maker and nothing else, and a rank bought after the making or held by the striker changing no club made, a shield and a piece of clothing marked for binding, laid in the data, getting no blows from it at their making, „Sprawne ręce” making the rope and the club 2 minutes sooner for each rank and the bandage not, and each piece of clothing and the shield 2 minutes sooner at its first rank, „Naprawa” costing 3 and opening „Napraw” to its buyer alone, and a weapon laid in the data getting „Mocne wiązanie” by its mark, a marked item that is no weapon none, and „Sprawne ręce” by its pair of the tree, with no change of the branches; the branches of making raising the numbers of the pieces of their own tree at the ranks bought; „Sprawne ręce” of each of the three trees of making shortening the making of the things of that tree alone; „Wprawne krzesanie”, „Oszczędne krzesanie” and „Sucha hubka” with what they give; the prices of „Ostra krawędź”, „Ostrzenie”, „Łatanie” and the branches of „Krzesanie ognia”. For „Mocne wiązanie” on the spear, „Sprawne ręce” on the knives, the spear, the hatchet, the flint and the hide carrier, and the prices of „Wytrzymałe narzędzia”, „Ostrzejsze narzędzia”, „Ciepły splot”, „Trwałe szwy” and „Mocna tarcza”, which no test holds yet, an agent compares a change with the decision:
+  - complies: „Mocne wiązanie” giving the spear 5 blows more for each rank and the knives none; „Sprawne ręce” of the tree of tools making the rope, the flint, the hatchet and the hide carrier 2 minutes sooner for each rank and the club not
+  - violates: „Mocne wiązanie” giving a knife blows more; „Ostrzejsze narzędzia” of the character that uses a hatchet, and not of its maker, shortening the gathering; a number of a branch written into the code of the simulation rather than into the data
 - **Origin:** none
 
 *Rationale:* „Mocne wiązanie”, „Sprawne ręce” and „Naprawa” are those of the old loop game's data, with their effects and prices, preliminary numbers, save that there „Mocne wiązanie” gave 5 uses more to every weapon and tool, the stick too, and here it gives them to a weapon the data mark for binding alone. „Mocne wiązanie” acts on weapons alone and „Naprawa” repairs weapons, so both stand in the tree of weapons, and „Sprawne ręce” stands in each tree of making, so that every specialist makes the things of its kind sooner. Each of the four trees has a branch with no number, „Naprawa”, „Ostrzenie”, „Łatanie” and „Sucha hubka”, which costs 3 as „Obchód” does and after which a program can be written otherwise and not only better. The numerical branches take their targets from the data, so an item that a later change brings gets them by a row of data with no change of the branches in the code. The branches that raise a number of a piece act at its making, from the ranks its maker holds then, since the numbers of a piece come from its maker (D-470), so a piece keeps what its maker had whoever uses it, and the player sees a rank bought only in the next piece made (D-473). „Wprawne krzesanie” shortens the lighting with a flint as „Szybka ręka” shortens the mage's, and „Sucha hubka” spares the sticks of the campfire as „Czysty płomień” does (D-63). Accepted with it: three branches „Sprawne ręce” with one effect take the place of branches that would tell specialists apart; no branch softens the wear of the stick on the maps with wolves, so whether those maps keep their order of difficulty rests on the stick's number of blows alone; no measurement of the maps sees these numbers, so play shows whether they are too generous or too mean.
@@ -8942,7 +8970,7 @@ The first flint crafted brings „Skrzesaj — ognisko” and „Skrzesaj”, an
   knife, the leather tunic, the hide shield and the hide carrier brought by a wolf beaten with no room
   in the backpack; the condition „Mam co najmniej” coming with the same event as „Wytwórz”, in the
   data, with a gathered stick, a stone a patrol brings and a piece looted from a creature, and not
-  with a piece no recipe uses. For what reveals the mushroom and the herb by a tile that holds them,
+  with a piece no recipe uses; the first finished „Skrzesaj” bringing „Zasil” alone, and the first gathered stone not bringing „Skrzesaj”. For what reveals the mushroom and the herb by a tile that holds them,
   for the discovery of a bear beaten in a map run, for „Wyrzuć” where the loot of a beaten attack
   fills the backpack or a character enters a map with it full, and for the hide carrier brought in a
   map run, which no test holds yet, an agent compares a change with the part no invariant and no
@@ -8951,10 +8979,10 @@ The first flint crafted brings „Skrzesaj — ognisko” and „Skrzesaj”, an
     beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a
     wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute
     the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its
-    other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends; the first finished „Skrzesaj — Patyk” bringing „Zasil” alone
+    other things in the game minute its turns resolve; the first flint crafted bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the craft ends
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
     tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it;
-    the first wolf beaten in a manual map run bringing its other things and not the hide carrier; „Skrzesaj” brought by the first gathered stone; the condition „Energia natury poniżej” brought by the first finished „Skrzesaj”
+    the first wolf beaten in a manual map run bringing its other things and not the hide carrier
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9693,9 +9721,7 @@ Among the reasons of the world and the backpack that refuse the action of a prog
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561
-- **Verification:** tests: the reason about the state of things before the lack in the backpack, at healing at full health, at putting an item on and at a strike with another weapon in the main hand; for „Napraw”, the hand before the wear and the wear before the lack of the rope; for „Ucisk”, the full pockets named where its thing lies in the backpack, and full health before the full pockets; „Załóż” of a second hatchet refused. For the order of „Naostrz”, „Załataj” and „Skrzesaj”, which no test holds yet, an agent compares a change with the decision:
-  - complies: „Naostrz — Toporek” with a hatchet worn by 4 uses and no stone naming the wear; „Skrzesaj — ognisko” with no stick and no flint naming the sticks
-  - violates: „Załataj” of a cap not worn naming the lack of fibre
+- **Verification:** tests: the reason about the state of things before the lack in the backpack, at healing at full health, at putting an item on and at a strike with another weapon in the main hand; for „Napraw”, the hand before the wear and the wear before the lack of the rope; for „Ucisk”, the full pockets named where its thing lies in the backpack, and full health before the full pockets; „Załóż” of a second hatchet refused; for „Naostrz” and „Załataj”, the place of the gear before the wear and the wear before the lack in the backpack; for „Skrzesaj”, the lack of the pieces before that of the flint.
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas poniżej” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place.
@@ -9715,9 +9741,9 @@ An action is a verb with a target, and the targets a verb takes follow from the 
   do not give; the targets of „Ucisk” following the healing property of the items in the data, a
   second item laid in a test becoming one, and the check of a program refusing „Ucisk” with another
   item or none; and the price of „Zjedz”, „Zasil”, „Zapal”, „Opatrz” and „Ucisk” given an item the verb does not take
-  holding no piece and no nature energy. An agent compares a change with the part no test holds:
-  - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206); „Skrzesaj — ognisko” a kind of its own beside „Skrzesaj” with a thing to light as its target
-  - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states; „Skrzesaj — Patyk” and „Skrzesaj — Pochodnia” two kinds of action
+  holding no piece and no nature energy; „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}” two kinds of action. An agent compares a change with the part no test holds:
+  - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206)
+  - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states
 - **Origin:** none
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests. The campfire stands on a tile and is made and fed there; no row of the items describes it, so no property of an item could make it a target.
@@ -11346,12 +11372,12 @@ In a map run an action or a target that the archetype of the map run's character
   action; in a map run on a map that suppresses skills, the actions of those skills greyed with
   „wygaszone na tej mapie”, a branch action of one not bought with „gałąź niewykupiona” and one with
   no target to point at with „nie znasz jeszcze celu”, the other actions open, and with no map run
-  and on a map that suppresses nothing those actions open; in the map run of a craftsman the spells of the mage greyed with „robi to mag”, before every other reason. An agent compares a change with the part no test holds:
+  and on a map that suppresses nothing those actions open; in the map run of a craftsman the spells of the mage greyed with „robi to mag”, before every other reason; the craftsman's actions greyed whole for a mage before the craftsman is met, and „nie znasz jeszcze celu” at „Naostrz” with no hatchet known. An agent compares a change with the part no test holds:
   - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its
-    skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”, and „Napraw”, „Naostrz”, „Załataj” and both „Skrzesaj” greyed whole; „Naostrz” of a craftsman with „Ostrzenie” bought and no hatchet known reading „nie znasz jeszcze celu”
+    skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”
   - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed
     whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of
-    its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met; „Naostrz” of a mage reading „gałąź niewykupiona”
+    its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -11388,11 +11414,11 @@ The pick of an action sets the actions in six named groups: Ruch — „Eksploru
   „Iskra”, „Podmuch” and „Zawierucha” in „Żywność i walka” after „Odskocz” and before „Ucisk”,
   „Załóż” still ending that group, and „Otul”, „Wyczuj” and „Odnów” in „Czary”, the sixth group,
   after „Wytwarzanie”, in the data and in the rule panel, each with its price in brackets; „Wyrzuć”
-  in Zbieranie right after „Obchód” in the data and in the rule panel; the conditions in the data and in the pick in the four named groups Ciało, Plecak, Teren and Inne in the order of this decision, „Mam co najmniej” right after „Zapas poniżej” and „Przeciwnik ma poniżej” in Inne, the pick of a condition opening on the group the rule holds, the names of the four groups standing in a row over the cells of that group alone.
+  in Zbieranie right after „Obchód” in the data and in the rule panel; the conditions in the data and in the pick in the four named groups Ciało, Plecak, Teren and Inne in the order of this decision, „Mam co najmniej” right after „Zapas poniżej” and „Przeciwnik ma poniżej” in Inne, the pick of a condition opening on the group the rule holds, the names of the four groups standing in a row over the cells of that group alone; „Skrzesaj — ognisko” and „Skrzesaj” in „Ogień”, and „Naostrz” and „Załataj” in „Wytwarzanie” after „Napraw”.
   For the columns of the cells of a pick, an agent compares a change with the part no test holds:
   - complies: the cells in two columns in the computer layout and in one at a page area 360 px
-    wide; „Skrzesaj” one cell in Ogień right after „Skrzesaj — ognisko”, its targets in the pick of the target
-  - violates: two columns of cells at a page area 360 px wide; „Naostrz” and „Załataj” standing in Czary or before „Napraw”
+    wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Przeciwnik ma poniżej”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -11492,9 +11518,9 @@ In the second step of the pick of an action each target that may be picked stand
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
-- **Verification:** tests: each pick changing the rule at once, and a pick of the value held changing nothing; Enter committing the number; the arrow keys moving among the cells of a grid, a greyed one reached, Enter picking and doing nothing on a greyed cell; Escape in the number field confirming the number typed; the editing opening with no pick open; a click on the row of a condition opening its pick under it, and a click on the row of the action then folding that pick and opening the pick of the action in two steps, „1 Czynność” and, for an action that takes a target, „2” under the question of the data, none for one that takes none; one pick open at a time, folded by a second click on its row or by „Gotowe z warunkiem”; no pick moving on by itself to the next field; „Gotowe”, „← Program”, Escape and „Usuń regułę” bringing back the list; during a map run the notes of the targets, „leży na tej mapie” under a target of „Idź”, „Zbierz”, „Obchód” or „Wyczuj” that the map holds, the pieces the backpack holds or „brak w plecaku — reguła poczeka” under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map run. For the number confirmed by leaving its field and the tap of a real phone, an agent compares a change with the part no invariant and no test holds:
-  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule; „2 w plecaku” under „Patyk” as the target of „Skrzesaj” with two sticks in the backpack; no note under „Toporek” as the target of „Naostrz”
-  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule; „brak w plecaku — reguła poczeka” under a cap the character wears, as the target of „Załataj”
+- **Verification:** tests: each pick changing the rule at once, and a pick of the value held changing nothing; Enter committing the number; the arrow keys moving among the cells of a grid, a greyed one reached, Enter picking and doing nothing on a greyed cell; Escape in the number field confirming the number typed; the editing opening with no pick open; a click on the row of a condition opening its pick under it, and a click on the row of the action then folding that pick and opening the pick of the action in two steps, „1 Czynność” and, for an action that takes a target, „2” under the question of the data, none for one that takes none; one pick open at a time, folded by a second click on its row or by „Gotowe z warunkiem”; no pick moving on by itself to the next field; „Gotowe”, „← Program”, Escape and „Usuń regułę” bringing back the list; during a map run the notes of the targets, „leży na tej mapie” under a target of „Idź”, „Zbierz”, „Obchód” or „Wyczuj” that the map holds, the pieces the backpack holds or „brak w plecaku — reguła poczeka” under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map run; the note of the backpack under a target of „Skrzesaj” and none under one of „Naostrz” or „Załataj”. For the number confirmed by leaving its field and the tap of a real phone, an agent compares a change with the part no invariant and no test holds:
+  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule
+  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
@@ -11651,12 +11677,12 @@ A rule with an element that does not work in this version (D-547) in its action 
   nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, on a
   map that suppresses and on one that does not; „robi to mag” for a rule with a spell of the mage in
   the map run of a craftsman; a rule with a gone action and an undiscovered item in its condition
-  reading the reason of the gone element alone. For the place of combat in the order of the reasons,
+  reading the reason of the gone element alone; „robi to rzemieślnik” for a rule with a thing of the craftsman before the craftsman is met. For the place of combat in the order of the reasons,
   an agent compares a change with the part no invariant and no test holds:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; „Wytwórz — Sznur” in the program of a mage on Las reading „robi to rzemieślnik” before the craftsman is met
+    on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; the same rule reading „jeszcze nieodkryte” because the archetype is not met
+    „Zbierz — Mech” in the minutes of an attack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the
@@ -11701,9 +11727,9 @@ The price of „Skrzesaj — ognisko” and of „Skrzesaj — {rzecz}”, which
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443 · derives from D-560 · derives from D-561
-- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target; and for „Zjedz”, „Zasil” and „Zapal” in the editor, no price at their cells of the pick of actions, the price of each target in the pick of its target and the price its target gives for the action chosen; in the simulation, for „Wyrzuć” with the stick or the club as the target, one piece of the target as the price and no nature energy, and no piece and no nature energy with no target; in the editor, for „Wyrzuć” with the stick as the target, its cell of the pick showing no price, the pick of its target showing „Patyk (1 patyk)” and the action chosen in the panel „Wyrzuć — Patyk (1 patyk)” beside the time of 1 minute. For the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, and for the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, which no test holds yet, an agent compares a change with the part no test holds:
-  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick; „Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)” at the cell of its pick; „Naostrz” with no price at its cell and „Toporek (1 kamień)” in the pick of its target
-  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Skrzesaj — ognisko (2 patyki)”, the flint left out; „Zbierz — Patyk (1 użycie toporka)”
+- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target; and for „Zjedz”, „Zasil” and „Zapal” in the editor, no price at their cells of the pick of actions, the price of each target in the pick of its target and the price its target gives for the action chosen; in the simulation, for „Wyrzuć” with the stick or the club as the target, one piece of the target as the price and no nature energy, and no piece and no nature energy with no target; in the editor, for „Wyrzuć” with the stick as the target, its cell of the pick showing no price, the pick of its target showing „Patyk (1 patyk)” and the action chosen in the panel „Wyrzuć — Patyk (1 patyk)” beside the time of 1 minute; „1 użycie krzesiwa” after the pieces in the price of „Skrzesaj”, and the price of „Naostrz” and „Załataj” at their targets and none at their cells. For the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, and for the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, which no test holds yet, an agent compares a change with the part no test holds:
+  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick
+  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”
 - **Origin:** none
 
 *Rationale:* the four verbs of a campfire stand side by side, and a player who sees no price learns it only after the fact, so a rule that waits for a missing stick looks like a fault. In a trial of 2026-10-31 an agent playing in the role of a new player had the four verbs „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” side by side with no price anywhere: it counted that a campfire takes 6 sticks only when they left the backpack, counted the price of lighting from the screen, did not know how many sticks were needed or how the two lightings differ, and did not know that nature energy is a fuel; with 3 sticks in the backpack both rules of the campfire stayed at „0×” and the game did not say what was missing. The price stands where the action is picked, as the time does; the row of a rule does not grow, and a rule that waits for a stick is explained there by its reason (D-310). A price read as a sentence, as the row of a rule is (D-288), with the names of things in the form their count takes and the energy by its full name, as the reason does (D-310), is the form of the example „Wytwórz — ognisko (6 patyków)” that the binding sentence gives, and every new thing will need those forms; the price stands in the same text as the name, so it needs no new role of the style guide. The price follows the character of the map run, so it tells the truth about what leaves the backpack and agrees with the reason at the rule. Accepted with it: reading a program, the player sees no prices without opening the panel, which is poorer in that row than the old loop, and the same rule shows another price on two screens. „Zjedz”, „Zasil” and „Zapal” take their piece from their target, so their price is read at the target too and names no item the rule does not use. „Wyrzuć” uses up the piece of its target as „Zjedz” does, so its price is read where that of „Zjedz” is. „Ucisk” uses up the piece of its target as „Opatrz” does, so its price is read where that of „Opatrz” is, and „Napraw” uses up a rope with its target, so its price is read at the target in the same way, its cell in the pick of actions showing none, as at „Wytwórz”, „Opatrz” and „Ucisk”. An action whose price its target gives shows the price at each target, so the player compares the targets before choosing one; while a verb has a single target, that gives the player nothing more than the chosen action does. The price of „Skrzesaj” names the use of the flint, since a price says without what an action does not start, as the energy does for the mage, and it gives the highest cost, while the chance of „Oszczędne krzesanie” is read at the branch. A gathering goes on without a hatchet, so its use is no price. Accepted with it: with „Oszczędne krzesanie” a lighting may take no use though the price names one, and the two tools read differently.
@@ -13260,15 +13286,15 @@ The break of a flint (D-561) gives one entry of its own, „Krzesiwo pękło”,
   actor, for the gathering of sticks that takes the last use of a hatchet, at the game minute in which
   that gathering ends and not that in which it started. Each name in the case and each
   „pękł” in the gender its sentence asks for, a spear taken in the accusative, a spear broken in the
-  feminine and leggings broken in the plural. For the paragraph of the encounter
+  feminine and leggings broken in the plural; the entry „Krzesiwo pękło” for the lighting that takes the last use of a flint. For the paragraph of the encounter
   naming no loot and for the names of a list written in lower case, which no test holds, since the
   data give the names of the loot in lower case already, an agent compares a change with the part no
   test holds:
   - complies: the paragraph of an encounter with a beaten wolf giving its turns and its result and
     naming neither the skin nor the fang; a thing of the loot whose data begin its name with a
-    capital letter written in lower case in the list of the entry; one entry „Krzesiwo pękło” at the game minute in which the „Skrzesaj — ognisko” that takes the last use of the flint ends
+    capital letter written in lower case in the list of the entry
   - violates: the loot named in the paragraph of the encounter; a name in a list of the loot written
-    with the capital letter its data give it; „Krzesiwo pękł”; the entry at the game minute in which that „Skrzesaj” starts
+    with the capital letter its data give it
 - **Origin:** none
 
 *Rationale:* the player reads in the chronicle the words of „Teraz” and of the row of the rule, so
@@ -13604,8 +13630,8 @@ the picture as it is lets a time of day lay its own darkness over the scene late
 creature and the dust stand in the light because figures outside it would look pasted on a tinted
 forest. The signs the player reads, the flying icon on its plaque among them, keep their colours in every
 light: each stands on its solid `panel`, so that it is read as D-320 gives. The frost lies over the light
-so that its colour is the same at every streak. Accepted with it: the violet robe of the mage turns brown
-in the gold, and the grey of an extinguished fire and of a dead mage takes the hue of the light.
+so that its colour is the same at every streak. Accepted with it: the red robe of the mage takes the hue of
+the gold, and the grey of an extinguished fire and of a dead mage takes the hue of the light.
 *Rejected:* a background darkened or tinted in its file — the tint would have to replace the file; a
 landscape drawn anew for each light — many files for one place; the mage and the wolf outside the tint —
 they look pasted on a tinted forest; the frost under the tint — in the gold light it loses its icy colour
@@ -13616,8 +13642,7 @@ light.
 
 The scene draws the character, its campfire, what attacks it and the moment of the map run from the game
 state, its previous reading and the events the simulation returned, and it holds no state of the game,
-the picture of each resource, creature and archetype it shows standing in the game's data. Sticks, the
-berry bush and moss always stand in the scene, and the campfire only while it stands on the
+the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
 
@@ -13637,8 +13662,8 @@ does not follow the pace, and it stands still where D-322 says. The scuffle pict
 The tint of its light (D-315), never blue and never greying the
 scene as the pause does, follows the streak: it goes evenly from a cool grey-green at streak 0 to
 a trace of the cool tint, 20 %, at the streak the map's condition asks for, stays there while the
-streak grows on, and is full warm gold only at a completion, and it leaves the brightness of the
-picture as it is and has no effect in the game. A loss of the streak while the map run goes on takes
+streak grows on, and is full warm gold only at a completion, and it changes neither the
+brightness of the picture nor the game. A loss of the streak while the map run goes on takes
 the tint back to the cool one over 2 s as a change of the scene's state, not an effect, which in the
 player's pause and at a discovery, where time stands still (D-322), begins where the scene goes on,
 while at a death, at a completion, at the start of a map run,
@@ -13653,8 +13678,7 @@ The figure of an archetype the player meets (D-541) stands at the stop of that d
 - **Relations:** derives from D-04 · derives from D-18 · derives from D-271
 - **Verification:** invariants: loop2-container-sprites. tests: the scene drawing from its previous
   reading and from the events of the simulation call — the place the mage keeps, a map run started,
-  the attack and the moment; the sticks, the berry bush and the moss always in the scene, also on a
-  tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
+  the attack and the moment; the props of the resources of each map in its scene and no others, also on a tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
   combat, running in from the right edge at the reading of its attack, standing on the mage's right
   facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
   the mage by a death or a completion within its run; the wolf in the frames of its bite with a
@@ -13667,8 +13691,7 @@ The figure of an archetype the player meets (D-541) stands at the stop of that d
   draw; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion, the colours
   of its tint and the spells of combat, an agent compares a change with the part no
   invariant and no test holds:
-  - complies: the place where the mage stands kept by the scene and not in the game state; the file
-    and the place of the sticks, the bush, the moss and the wolf read from the files of the game's
+  - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's
     data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
     its idle sheet while it scuffles; the tint never blue, never greying the scene, leaving its
     brightness as it is and changing nothing in the game; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
@@ -13685,8 +13708,7 @@ from the pace keeps the figure legible at the fastest pace. The clock of the vie
 moment. Accepted with it: a library in the game (D-550), and a use of the battery in longer play that
 nobody has measured. The mage walks to its place in 640 ms at every pace, a walk being a motion of the
 character and not an effect of an ordinary event, so the limit of D-317 does not cover it. The
-pictures stand in the game's data, as the rest of the game's content does, so the code of the view
-names no resource. The scene may thus show what the character's tile does not hold, which can
+pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a resource the map does not hold misleads the player and makes the places alike. The scene may thus show what the character's tile does not hold, which can
 mislead the reading of a condition such as „Tu leży mniej niż”, as the scene of loop, which did not
 show the tile either, could; the numbers of the stock are given by the table and the line under the
 map. An extinguished campfire is the picture of a
@@ -13720,7 +13742,7 @@ wolf that stands there. Otulina lasts an hour of game minutes, and the scene sho
 movement for each action;
 a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
 scene showing the character's tile, as a sketch of the scene does, and the scene would change at
-„Eksploruj” with no transition; no props — the mage would have nothing to walk to; a walk as long
+„Eksploruj” with no transition; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
 as the shorter of 640 ms and the time of the action — its length would follow the pace, while the
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a night that
@@ -13765,7 +13787,8 @@ The effect that Otulina shows around the mage is no effect of an ordinary event:
 The scene follows the system's setting for reduced motion: the frames stand
 still, every move from place to place and every change of its state shows its end at once, a short
 effect of an ordinary event appears still at its place for at most 300 ms and goes, and the effect of
-a moment shows its last image at once.
+a moment shows its last image at once. The description of each movement (D-710) names the image the
+movement stands on under that setting.
 
 The scene shows no flash of its whole area.
 
@@ -13784,9 +13807,9 @@ The scene shows no flash of its whole area.
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every
   move and the return of the tint at its end at once, a short effect standing still at its place for
-  300 ms and then gone, and a moment on its last image at once. For the state of the whole scene and
-  a flash of the whole area, an agent compares a change with the part no invariant and no test
-  holds:
+  300 ms and then gone, and a moment on its last image at once; a described movement standing there
+  on the image its description names. For the state of the whole scene and a flash of the whole
+  area, an agent compares a change with the part no invariant and no test holds:
   - complies: the tint, the cold layer and the frost changing at the rate set for each and never
     dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
     it is; an effect of the scene that changes a part of its area
@@ -13824,6 +13847,8 @@ events and have no such limit, since game minutes do not pass in them. The scene
 setting for reduced motion shows the end of every move and of every change of state at once, as the
 walk of the mage does, a short effect of an ordinary event still at its place for as long as it would
 last, so that the player still sees what the event came to, and the effect of a moment its last image.
+On its first image a character often still only stands, so a movement held there would not show what the
+character does, and its description names the image that does.
 The cloud of a scuffle and the frames of the wolf change a part of the scene alone: a frame of the
 wolf is 8,192 pixels at the scene's size and the cloud 1,024, both under the 21,824 pixels of the
 general flash threshold.
@@ -13836,44 +13861,38 @@ about 625 ms and 312 ms; a classification made anew for each kind of effect — 
 another, and the decision would gather the exceptions one by one; under the system's setting for
 reduced motion no effect of an ordinary event at all, the wolf standing at once beside the mage and
 the outcome of a combat not shown by an effect — the fewest stimuli, but a player with the setting
-would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”.
+would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for
+the image a movement stands on under that setting: unknown.
 
 ### D-318 — Where does the character go for each action?
 
-The character walks to the place its current action leads it to: with „Zbierz” and „Obchód” to the
-sticks, the berry bush or the moss, as the target says, with „Wytwórz — ognisko”, „Zapal — ognisko”,
-„Skrzesaj — ognisko” and „Zasil” with every fuel to the place of the campfire, with „Eksploruj”,
-„Wędruj”, „Idź” and „Idź — ognisko” to the right edge of the scene, always the same place, and while
-it waits, no program rule fitting, to the middle of the clearing. With every other action, and in a
-fight, the character stays where it stands.
+The character walks to the place its current action leads it to: with „Zbierz” and „Obchód” to the prop
+of the resource the target names, with „Wytwórz — ognisko”, „Zapal — ognisko”,
+„Skrzesaj — ognisko” and „Zasil” with every
+fuel to the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the right
+edge of the scene, and while it waits, no program rule fitting, to the middle of the clearing. At every
+other action, and in a fight, it stays where it stands.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316
-- **Verification:** tests: the mage going, with „Zbierz” and „Obchód”, to the sticks, the berry bush
-  or the moss as the target says, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil — Patyk” to
+- **Verification:** tests: the mage going, with „Zbierz” and „Obchód”, to the prop of the resource the target names, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil — Patyk” to
   the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the one place
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
-  stands; „Zbierz” and „Obchód” with fibre as the target, „Zapal — Patyk”, „Zjedz — Jagoda” and a
-  fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
+  stands; „Zapal — Patyk”, „Zjedz — Jagoda” and a fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
   mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
-  stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a
-  food other than the berry, and „Zbierz” and „Obchód” with mushrooms or herbs as the target,
-  which no test holds, an agent compares a change with the part no test holds:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zbierz — Grzyb”
-    leaving it where it stands; „Skrzesaj — ognisko” taking the craftsman to the place of the campfire, and „Skrzesaj — Patyk”, „Napraw” and „Naostrz” leaving it where it stands
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a place of its
-    own for „Zbierz — Zioło”; „Załataj” taking the character to a place of its own
+  stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
 fire it tends, the edge it sets out through, as in loop. The place is fixed for every action, also
 for those that no earlier choice named, so that later work on the scene does not rearrange the
-places. The scene holds no thing of mushrooms or of herbs, so the mage gathers them where it stands,
-as it gathers fibre. Making a thing and dressing the character's wounds happen where the mage
+places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing and dressing the character's wounds happen where the mage
 stands, as eating does, and the scene holds no picture of either; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk. „Wyrzuć” leads nowhere
 as eating does: no prop of the scene stands for throwing a piece away, and a new place would need
@@ -13881,7 +13900,7 @@ a picture.
 Accepted with it: the right edge does not say which way the character really walks on the map, and
 „Zapal” with a thing to light as its target departs from loop, where the mage walked to the
 campfire. The staying is one rule for every action the decision gives no place, so an action that a later change brings needs no word here until a place is given to it.
-*Rejected:* the sticks and the campfire alone, the mage standing at the rest — less than loop has,
+*Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
 of the scene passes, that no source asks for; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added.
@@ -14063,12 +14082,12 @@ scene would stand out visibly when the effect ends; at the meeting of an archety
 
 ### D-364 — How does the mage show a gathering?
 
-While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side, and where the resource has no prop it bends as it stands.
+While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, fibre included, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss to its left, whatever way it walked, and the mage at fibre bending as it faces. For the pace, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, at each resource, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss and the fibre to its left, whatever way it walked. For the pace, an agent compares a change with the part no invariant and no test holds:
   - complies: the mage at the sticks bending at the same beat at 1× and at 4×
   - violates: a beat of the bend that follows the pace
 - **Origin:** none
@@ -14078,32 +14097,32 @@ While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it b
 
 ### D-365 — What flies when something is gathered?
 
-When a gathering ends with a piece more in the backpack, the icon of the gathered resource, the one the game's data gives it and the drawing of the map shows, flies in an arc from the prop of the resource to the mage on a small plaque on a solid `panel` background, and vanishes at the mage. A resource with no prop sends it from under the mage's feet, and „Obchód” sends one icon for its whole result.
+When a gathering ends with a piece more in the backpack, the icon of the gathered resource, the one the game's data gives it and the drawing of the map shows, flies in an arc from the prop of the resource to the mage on a small plaque on a solid `panel` background, and vanishes at the mage. „Obchód” sends one icon for its whole result.
 
 The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320).
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
-- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; the icon of fibre starting under the mage's feet; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
   - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
   - violates: the icon on a plaque with no background of its own, straight on the picture of the forest
 - **Origin:** none
 
-*Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it.
+*Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it. Every resource has a prop, so every icon has a thing to fly from.
 *Rejected:* the icon alone on the forest, with no plaque — it takes `text-strong` and on a light ground it can vanish, for the reason D-320 puts the icon over the head on a plaque; a pixel picture of the resource from a pack in place of the icon — a new cut-out picture for each resource, the pack holds none of fibre
 
 ### D-366 — Where does the dust of a miss stand?
 
-When „Zbierz” ends with no piece more in the backpack, a cloud of dust stands at the prop of the resource, and where the resource has no prop, under the mage's feet.
+When „Zbierz” ends with no piece more in the backpack, a cloud of dust stands at the prop of the resource.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-66 · derives from D-271 · derives from D-316 · derives from D-317
-- **Verification:** tests: a „Zbierz” that ends with no piece more in the backpack putting a cloud of dust at the prop of the resource, whatever the mage does next, and for fibre, which has no prop, under the mage's feet.
+- **Verification:** tests: a „Zbierz” that ends with no piece more in the backpack putting a cloud of dust at the prop of the resource, whatever the mage does next.
 - **Origin:** none
 
-*Rationale:* a miss leaves the stock of the tile and the backpack as they were, and the dust shows it where the hand reached for the prop, so that the player sees the gathering fail and not only the numbers stand still. Under the feet the dust stands for the fibre, which has no prop.
+*Rationale:* a miss leaves the stock of the tile and the backpack as they were, and the dust shows it where the hand reached for the prop, so that the player sees the gathering fail and not only the numbers stand still. Every resource has a prop, so the dust always has one to stand at.
 *Rejected:* particles of single pixels in a brown that stands out from the ground — barely visible, and more or larger particles are still weak; a cloud drawn by hand from the pixels of Pixel Crawler in the colours of the scene — hand pixel work whose look is seen only once it is made; the cloud of smoke of the campfire of Pixel Crawler — the files showed it about as light as the ground and covering at most 36 in 255, so it cannot be seen on the scene, and the pack holds no cloud; dust drawn by CSS alone — a new colour value in the token file and a departure from D-271
 
 ### D-367 — Which readings of the game show an effect of the end of a gathering?
@@ -14164,18 +14183,20 @@ less.
 
 The maker of a change to the scene picks the colours of its light, its effects and its frost, and judges, from the numbers and the picture the request of the change shows, whether the colour of an effect stands out from the prop it stands at and whether another element of the scene covers it; the merge does not wait for the human, who may have any of it changed afterwards. No threshold decides either, and a threshold binds only where a decision gives it, as D-271 gives the outline or the fill of the frost 3:1 against the ground it lies on. The cold layer after a death of cold (D-322) keeps the colour the human chose for it, and only the human changes it.
 
-A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271).
+A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271). A drawing the human chose is not changed without the human, also where it is hardly seen by night. A thing with no picture in the scene, such as the prop of a new action or a new resource, the maker draws, and the merge does not wait for the human, who may have the drawing changed afterwards.
+
+A movement drawn for a character or a creature whose drawing the human chose enters the game without asking the human again; the request of the change shows it in motion, and the human may have it changed.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-271
 - **Verification:** an agent compares a change with the decision:
-  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light changed later because the human asked for it
-  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose
+  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light changed later because the human asked for it; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
+  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion; a new resource held back from the merge until the human picks its prop; the colours of a drawing the human chose changed without the human because the figure is hardly seen by night
 - **Origin:** none
 
-*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice. Accepted with it: a player may see, before the human does, a colour the human does not want or an effect that is hardly seen.
-*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found.
+*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour or a new thing the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does. Of the sentences on a chosen drawing and on a new movement, the human confirmed on 2026-12-23 only that they always choose the drawings; that a chosen drawing is not changed without them, also where it is hardly seen by night, and that a new movement enters without asking is the answer of the day's advisor for the human.
+*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice; for the change of a chosen drawing: unknown.
 
 ### D-540 — Which figure does the scene show?
 
@@ -14253,6 +14274,74 @@ Where time stands and nothing in the scene changes, and where the scene is out o
 
 *Rationale:* frames drawn while nothing changes or nobody sees them would use the battery of a phone for nothing. A scene that draws no frames keeps its last image, so what the player is to see has to be drawn once when it changes.
 *Rejected:* unknown
+
+### D-640 — How are the game's own characters and animals drawn?
+
+The own mage and the own craftsman are composed of parts that movement shifts, and clothing is drawn on those parts once, in a few arrangements. A worn item takes the place of the starting clothes of its gear place and of no other.
+
+The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** derives from D-271
+- **Verification:** tests: a worn item hiding the starting clothes of its gear place and of no other. For how the figures are drawn, an agent compares a change with the part no test holds:
+  - complies: a new movement of the mage made by shifting its parts; a kaftan drawn in a few arrangements and laid on the parts of the craftsman; a pose of the wolf or of the bear that its frames lack drawn into them
+  - violates: a frame of the mage or of the craftsman drawn whole by hand; a garment drawn anew for every frame of the mage; a movement of the wolf, of the bear or of the fox composed of shifted parts
+- **Origin:** none
+
+*Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and animals taking the movements described apart from a drawing only in part.
+*Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
+
+### D-710 — How is a character's movement described?
+
+A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
+
+The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317). The data that give an action its movement may put another thing into a hand than the description names.
+
+Given less time than its length, the whole movement goes faster, and given more it goes no slower; one that does not repeat stands on its last image for as long as what the character does goes on. A described movement keeps the rhythm of its description, on the way too, in place of the beat of 160 ms (D-319), and that rhythm follows no pace, except that a described movement that does not repeat fits into a shorter time of what the character does; there this decision prevails over D-316 and D-319.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-271 · derives from D-316 · narrows D-316 · narrows D-319
+- **Verification:** tests: one description moving the mage, the craftsman and a figure of separate parts; a movement that says nothing of when it plays playing at the place alone, and one for the way, for the place or for both playing then; the data that give an action its movement putting another thing into a hand; a movement given less time going faster and given more going no slower, one that does not repeat standing on its last image; a movement that repeats keeping its rhythm at every pace. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a blow of a new action written once in the data of movements, for every archetype
+  - violates: a movement written once for the mage and once for the craftsman
+- **Origin:** none
+
+*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
+*Rejected:* unknown
+
+### D-711 — How does the scene draw a described movement?
+
+The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head. A held thing is a picture of its own, held by its grip at the hand.
+
+An animal takes from a description what its own frames allow. A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
+
+The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710
+- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; an animal taking what its own frames allow; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
+  - violates: a weapon painted into the drawing of an arm
+- **Origin:** none
+
+*Rationale:* one drawing of a part serves every movement that names it, and a thing with a picture of its own serves every movement that holds it. Whole pixels and quarter turns keep the pixels of the figure equal, as D-349 asks of a character. The player sees one character and not a pile of pictures, so its shadow, its glow and its badge treat it as one. A figure with a part missing looks like a fault, while the figure on its usual sheet looks right. One missing picture takes the whole scene away (D-552), so a picture that nothing shows is not asked for.
+*Rejected:* unknown
+
+### D-720 — How does the scene show what the character does?
+
+The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-18
+- **Verification:** invariants: scene-picture-coverage.
+- **Origin:** none
+
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
+*Rejected:* none considered
 
 ## Balance measurement
 
@@ -14359,11 +14448,11 @@ Where a program names in its gear or its list „Zabierz” a thing that the cra
   written for it or for a map before it solves left out of the candidates, though a program written
   for a later map solves it; and an item that no map lays and that a candidate's best program makes
   and brings out reaching the stock by a fed attempt, though that candidate's runs from an empty
-  chest bring the item its map lays. For the runs of a supplier,
+  chest bring the item its map lays; a thing the craftsman alone makes brought out as its ingredients and made from them with the middle numbers, none where one lacks or on the meeting map. For the runs of a supplier,
   which no test holds yet, an agent compares a change with the part no test holds:
   - complies: a supplier whose own stock came from a fed attempt filling the chest by runs of its
-    map alone; a program that names a hatchet in its gear making the stock seek a stone, a stick and three fibres, and the hatchet made of them with 4 minutes and 30 uses
-  - violates: the runs of a supplier fed in their turn by runs of its own supplier; a hatchet in the stock of a map whose stock holds no stone; the leather tunic in the gear of the program measured on the map where the craftsman is met; the numbers of a made club drawn by chance
+    map alone
+  - violates: the runs of a supplier fed in their turn by runs of its own supplier
 - **Origin:** none
 
 *Rationale:* the stock is what a player gathers on the maps before a map, by runs of the game, and never a chest given from above. A map whose best program cannot live through it from an empty chest brings out its own items only when the chest holds the supply its best program takes, so the map that supplied that program in its own measurement fills the chest before each run, as a player brings supplies there, and the closing fill puts back what the last runs of the candidate took, so the chest stands as a player's would. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, the best program of Zbocze, which takes 8 sticks and 7 berries, solved none of them from an empty chest and 4.2 % of them in its own check with that stock, so the stone of Zbocze, the one map that lays it, reached no list „Zabierz” from an empty chest, and manual runs started once from the stock that Zbocze's own measurement took out brought none either, the first run taking it whole and dying. The attempts from an empty chest stand first and a fed attempt is made only where none of them completes the list, so the stock of every list that one map completes stays as it was. Accepted with it: a fed attempt is one level deep, so a candidate whose supplier itself needs a fed supply runs only from an empty chest; a fed attempt adds runs to a measurement where it is made. The candidates are the maps that stand before the measured map in the order of the data and not only those that open it (D-438), and the gear a program names is brought out with its list, so that what the measured character wears comes from runs of the game as its stock does. A candidate is run by its best program as D-438 reads it, so that the stock of a map comes from programs that count on the maps it is brought out of. A candidate's best program can also live through its runs from an empty chest and bring out what its map lays without the thing it makes only of what its supplier brings: in the product's own measurement on the seeds 1 to 100, whose record is not open to a reader of the repository, with a program of Zbocze that made a club and the character built for Las — matecznik, those runs brought 60 stones out in 100 runs and no club, and since the stone was then held, no fed attempt was made and the club reached no list. So an item that no map lays and that a candidate's best program brings out counts as an own item of that candidate, as the stone of its map does. No reference program is a craftsman's, and the mage makes no weapon, tool or clothing, so the instrument makes such a thing itself, from what the maps before gave, as the player's craftsman does. Accepted with it: the measurement does not see the better pieces of a grown craftsman, so a map may read harder than it is for the player, while D-438 asks only whether it can be solved.
@@ -14560,10 +14649,10 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469
-- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was, and with an empty hand or another item in it renewing no club of the backpack. For a club of the chest, which no
+- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was, and with an empty hand or another item in it renewing no club of the backpack; „Skrzesaj” taking its use from a flint of the backpack. For a club of the chest, which no
   test holds, an agent compares a change with the part no test holds:
-  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club; „Skrzesaj” taking the use from the flint of the backpack
-  - violates: „Odnów — Tłuk” renewing a club of the chest; „Skrzesaj” not carried out with a flint in the backpack because no pocket of the gear holds one
+  - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club
+  - violates: „Odnów — Tłuk” renewing a club of the chest
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece. A flint is what the character carries and uses up, and a lighting is no act of a fight that needs a thing at hand, so the flint takes no pocket from a bandage or a hatchet; accepted with it: its wear is read in the chest of Siedziba and not in the backpack of a map run.
@@ -14625,7 +14714,7 @@ The item that raises the backpack's height (D-64) is named „nosidło ze skóry
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-64
-- **Verification:** tests: a stick in the main hand counted neither by the cap of the backpack nor by „Zapas poniżej” nor by the badges of the backpack, burnt by no „Zasil — Patyk” and lit by no „Zapal — Patyk”; an action that takes pieces from the backpack taking none from the gear; „Wyrzuć — tłuk” taking the club of the backpack and leaving that of the main hand, and refused where the main hand alone holds a club; the item that raises the backpack's height named „nosidło ze skóry”, with no „plecak” in its name or its plural forms. For „Wyrzuć — {rzecz}” with its thing in a pocket, which no test holds yet, an agent compares a change with the part no test holds:
+- **Verification:** tests: a stick in the main hand counted neither by the cap of the backpack nor by „Zapas poniżej” nor by the badges of the backpack, burnt by no „Zasil — Patyk” and lit by no „Zapal — Patyk”; an action that takes pieces from the backpack taking none from the gear; „Wyrzuć — tłuk” taking the club of the backpack and leaving that of the main hand, and refused where the main hand alone holds a club; the item that raises the backpack's height named „nosidło ze skóry”, with no „plecak” in its name or its plural forms. For „Wyrzuć — {rzecz}” with its thing in a pocket and for „Skrzesaj — Patyk” with a stick in the main hand alone, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; „Skrzesaj — Patyk” refused with a stick in the main hand alone
   - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket; „Skrzesaj — Patyk” lighting the stick of the main hand
 - **Origin:** none
@@ -14793,9 +14882,9 @@ Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-145 · derives from D-461 · derives from D-471 · derives from D-475
-- **Verification:** tests: the words „{Przedmiot} — {n}/{limit} ciosów” with the item's name capitalised, and none for an item that is no weapon; a club of 12 damage worn by 6 of its 20 blows reading „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece in its badge in the gear of a map run, a club of 14 damage worn by 6 of its 22 blows reading „Tłuk — 16/22 ciosów, 14 obrażeń”, the blows the stick lost and the wear of the character's counts not read, and that badge standing in the gear beside the backpack on the screen of a map run; the club in the main hand giving „Tłuk — 14/20 ciosów, 12 obrażeń” on the screen Postać in its line by the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone; the blows left of a club being its piece's own limit and wear at each reading of the state, whatever ranks of „Mocne wiązanie” the character bought and whatever the counts of the character hold, and the stick's words reading its count against the limit its data give, with no damage; a main hand with no weapon in it having no count, whatever blows the character has lost; a hatchet of 30 uses worn by 6 reading „toporek pod ręką (Toporek — 24/30 użyć)” in its badge in the gear of a map run, with no minutes, and two hatchets of different uses and wear standing apart there, each in a badge of its own, in the order of the pockets, with a bandage of the pocket between them; a hatchet of 30 uses and 4 minutes worn by 6 reading „Toporek — 24/30 użyć, 4 min szybciej”; on the screen Postać a line by the tiles for each pocket that holds a hatchet, with that hatchet's own uses and minutes, after that of „Nogi” and in the order of the pockets, and none for a pocket with a bandage; the words of a hatchet in the name of the tile of its pocket, which shows the icon of the hatchet alone, above the pick of that pocket and in the cell of that pick for a hatchet of the chest; on the screen Postać the lines of the wear in the second column of the tab, beside the tiles; a hatchet of the chest of Siedziba on a tile named with its words, its details giving the same. For the width of the badges of the gear of a map run and for the lines of the wear on the screen Postać in the phone layout, which no test holds, an agent compares a change with the decision:
-  - complies: the badge of the main hand in the gear of a map run with a club in it giving that club's damage beside its wear as one number and standing within a page area 360 px wide; on the screen Postać the lines of the wear under the tiles of the gear in the phone layout; a flint of 20 uses worn by 3 that shortens nothing on a tile named „Krzesiwo — 17/20 użyć”, and one of a maker with „Ostrzejsze narzędzia” ending with „, 1 min szybciej”; „Czapka z włókna” giving its minutes and its insulation in its line on the screen Postać
-  - violates: the same badge crossing its frame or scrolling the page to the side at a page area 360 px wide; the lines of the wear beside the tiles in the phone layout, the screen scrolling to the side; „Krzesiwo — 17/20 użyć, 0 min szybciej”; the wear of a flint in the badge of the backpack
+- **Verification:** tests: the words „{Przedmiot} — {n}/{limit} ciosów” with the item's name capitalised, and none for an item that is no weapon; a club of 12 damage worn by 6 of its 20 blows reading „Tłuk — 14/20 ciosów, 12 obrażeń” right after its piece in its badge in the gear of a map run, a club of 14 damage worn by 6 of its 22 blows reading „Tłuk — 16/22 ciosów, 14 obrażeń”, the blows the stick lost and the wear of the character's counts not read, and that badge standing in the gear beside the backpack on the screen of a map run; the club in the main hand giving „Tłuk — 14/20 ciosów, 12 obrażeń” on the screen Postać in its line by the tiles, in the header of its pick and in the name of its tile, which shows the icon of the club alone; the blows left of a club being its piece's own limit and wear at each reading of the state, whatever ranks of „Mocne wiązanie” the character bought and whatever the counts of the character hold, and the stick's words reading its count against the limit its data give, with no damage; a main hand with no weapon in it having no count, whatever blows the character has lost; a hatchet of 30 uses worn by 6 reading „toporek pod ręką (Toporek — 24/30 użyć)” in its badge in the gear of a map run, with no minutes, and two hatchets of different uses and wear standing apart there, each in a badge of its own, in the order of the pockets, with a bandage of the pocket between them; a hatchet of 30 uses and 4 minutes worn by 6 reading „Toporek — 24/30 użyć, 4 min szybciej”; on the screen Postać a line by the tiles for each pocket that holds a hatchet, with that hatchet's own uses and minutes, after that of „Nogi” and in the order of the pockets, and none for a pocket with a bandage; the words of a hatchet in the name of the tile of its pocket, which shows the icon of the hatchet alone, above the pick of that pocket and in the cell of that pick for a hatchet of the chest; on the screen Postać the lines of the wear in the second column of the tab, beside the tiles; a hatchet of the chest of Siedziba on a tile named with its words, its details giving the same; the words of a piece of clothing and of the shield on the screen Postać, in its line by the tiles, in the header of its pick and in the name of its tile, and on its tile in the chest of Siedziba; the words of a flint on its tile in the chest, with minutes only where it shortens. For the width of the badges of the gear of a map run, for the lines of the wear on the screen Postać in the phone layout and for a flint giving no wear in the backpack of a map run, which no test holds, an agent compares a change with the decision:
+  - complies: the badge of the main hand in the gear of a map run with a club in it giving that club's damage beside its wear as one number and standing within a page area 360 px wide; on the screen Postać the lines of the wear under the tiles of the gear in the phone layout
+  - violates: the same badge crossing its frame or scrolling the page to the side at a page area 360 px wide; the lines of the wear beside the tiles in the phone layout, the screen scrolling to the side; the wear of a flint in the badge of the backpack
 - **Origin:** none
 
 *Rationale:* the player who sees how many blows the weapon in the hand has left knows when to repair it, so the choice between a repair and a new club is made by sight. The count is written „{n}/{limit}”, with a stroke, so that its words stay the same whatever the two numbers, which a count worded with „z” would not: Polish says „ze” before some numbers, such as 16 or 610. The count stands where the gear is read on each screen; on the screen Postać it stands beside the tiles and in the pick and not on the tile, since the style guide keeps a number off a tile with an icon, and the tile is a shared control whose look and states would change for it. Accepted with it: more work in the view, and on the screen Postać the count stands beside or under the tiles rather than on the tile of the hand. The count is that of the piece in the hand, since the wear and the limit of a weapon kept piece by piece are the piece's (D-471), so two clubs of the player read differently. The player who sees how many uses a hatchet has left sees its wear before the entry of its break, as with the weapon in the hand. In the gear of a map run each hatchet stands in a badge of its own, since two hatchets differ in wear, and gives its wear alone, the minutes being read where a hatchet is put on and kept; the words of a hatchet name no action, so they hold for what it shortens whatever that is. Clothing and a shield wear as a weapon does, by minutes and by blows, so the player reads them where the weapon is read, each with what it gives. A flint has no slot of the gear, so its wear is read in the chest, where each piece has a tile of its own; minutes of 0 are left out, since the player feels nothing of them.
@@ -14875,9 +14964,7 @@ The data mark for binding (D-562) only a weapon kept piece by piece. They mark f
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-136
-- **Verification:** tests: every row of the items' data carrying the mark of its keeping; no row of the data carrying the mark of binding but that of a weapon kept piece by piece; the club, the stone knife, the spear, the fang knife, each piece of clothing, the shield and the hatchet kept piece by piece and every other kind of the data counted; each kind kept piece by piece giving the numbers of a weapon, of a piece of clothing, of a shield or of a tool, one of the four, and drawing each of them; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a piece of clothing, of the shield or of the hatchet with the numbers of another kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece; on laid maps, the cords made on a map that asks for them counted in the map run beside those of the backpack, none counted on a map that does not, and the load refusing a number above the cords of the backpack. For the flint and the marks of sharpening and patching, which no test holds yet, an agent compares a change with the decision:
-  - complies: a flint made at the first level whose words give no minutes; the mark of patching on the fur tunic and none on the hide shield
-  - violates: a flint that shortens „Skrzesaj” though its maker held no rank of „Ostrzejsze narzędzia”; the mark of sharpening on the flint
+- **Verification:** tests: every row of the items' data carrying the mark of its keeping; no row of the data carrying the mark of binding but that of a weapon kept piece by piece; the club, the stone knife, the spear, the fang knife, each piece of clothing, the shield and the hatchet kept piece by piece and every other kind of the data counted; each kind kept piece by piece giving the numbers of a weapon, of a piece of clothing, of a shield or of a tool, one of the four, and drawing each of them; whether a kind is kept piece by piece read from the mark of its row and from no name; the piece of a kind carrying the kind's numbers and no wear, and a counted kind having no piece and no draw; a kind laid in the data with the mark and its numbers drawn by its row; „Załóż — patyk” leaving the pieces of the clubs of the backpack as they were; the load refusing a piece of a counted kind, a piece of clothing, of the shield or of the hatchet with the numbers of another kind, a count of a kind kept piece by piece that its pieces do not equal, and a hand that names the club with no piece; on laid maps, the cords made on a map that asks for them counted in the map run beside those of the backpack, none counted on a map that does not, and the load refusing a number above the cords of the backpack; the flint kept piece by piece with minutes of 0 in the data, with no width and no bonus, its piece drawn with no verb and target and a „Skrzesaj” reading its minutes from the flint it takes; only the hatchet marked for sharpening, and each piece of clothing and not the shield for patching.
 - **Origin:** none
 
 *Rationale:* With kinds alone the game would end by adding several very similar items that differ in details, each as a kind of its own; two swords are to be two different swords, while sticks and berries are a count. Clothing and a shield are worn and worn out one by one, so they differ as weapons do, and a tool differs likewise in what it gives and in how long it lasts, while loot is a material of making and food, fuel and poultices are a stock that is used up. A weapon the data mark for binding is kept piece by piece, since „Mocne wiązanie” adds its blows to a piece at its making (D-473), so a weapon counted in pieces would carry the mark and get nothing from the branch. The flint is made and worn out as the hatchet is, so a better maker makes a better flint, and it takes the numbers of a tool rather than a kind of numbers of its own. Accepted with it: a craftsman who lights much makes no better flints by it.
@@ -14924,9 +15011,7 @@ The number the game's data give a kind kept piece by piece is the centre of an i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-470 · derives from D-471 · derives from D-18 · derives from D-191
-- **Verification:** tests: a maker at the first level drawing the numbers of a piece around those of the kind, within the width of the data, and each level above the first, up to the fourth, moving the interval up by exactly its bonus; the width and the bonus of each kind kept piece by piece standing in its row of the data, the numbers whole, and a kind laid in the data drawn by its row; no counted item having a draw. For the levels above the fourth, which no test holds yet, an agent compares a change with the decision:
-  - complies: a maker at the ninth level with no branch drawing a piece in the interval of the fourth
-  - violates: a maker at the fifth level drawing in an interval higher than that of the fourth
+- **Verification:** tests: a maker at the first level drawing the numbers of a piece around those of the kind, within the width of the data, and each level above the first, up to the fourth, moving the interval up by exactly its bonus; the width and the bonus of each kind kept piece by piece standing in its row of the data, the numbers whole, and a kind laid in the data drawn by its row; no counted item having a draw; no level above the fourth moving the interval.
 - **Origin:** none
 
 *Rationale:* The number of the kind stands in the data as the centre of the draw, so the data hold one number for a kind and two numbers more, the width and the bonus, which a change of data tunes (D-18). Each level above the first moves the interval, up to the fourth, so the first levels give the maker a visible gain, and the higher ones give points for branches, which raise the numbers further. In a deep tree a bonus at every level would make the best pieces too strong: a shield of the highest level would take the whole blow of a wolf, a fox and a bear. Accepted with it: two pieces of one maker differ by a few points as a rule; a maker with no practice draws around the numbers of the data and gets nothing from the skill, the gain showing from the second level; a craftsman of the tenth level makes the same base as one of the fourth, so long making gives less than a deep tree suggests; with a narrow interval the pieces stay alike, with a wide one chance weighs more than the maker; cheap to undo, since the width and the bonus are data.
@@ -15005,9 +15090,7 @@ The bought branch „Łatanie” of „Wytwarzanie ubrań” opens „Załataj �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-23 · derives from D-145 · derives from D-471 · derives from D-562
-- **Verification:** For the wear of the flint and the two actions, which no test holds yet, an agent compares a change with the decision:
-  - complies: a flint of 20 uses worn by 19 leaving the backpack when the next „Skrzesaj” finishes; „Naostrz — Toporek” with two hatchets at the belt sharpening the one of the first pocket; a cap with 4 minutes left breaking under „Załataj” and both fibres staying
-  - violates: an interrupted „Skrzesaj” wearing the flint; „Naostrz” sharpening a hatchet of the backpack; „Załataj” carried out on a cap that has lost 60 minutes; the chance of „Oszczędne krzesanie” drawn from the generator of the gatherings
+- **Verification:** tests: each finished „Skrzesaj” taking one use of the flint that came first to the backpack, none where an attack interrupts it, and the flint at its last use breaking and leaving the backpack; „Oszczędne krzesanie” sparing the use by its chance, drawn from a generator of its own; „Ostrzenie” and „Łatanie” opening „Naostrz” and „Załataj” to their targets, their refusals with the wear they ask for, their prices, their minutes and what each gives back, the hatchet of the first pocket sharpened, the piece in the place of the clothing patched, a patching whose piece breaks leaving the fibres and the practice, and the trees the two grow.
 - **Origin:** none
 
 *Rationale:* A flint wears by its lightings as a hatchet does by its gatherings, so the craftsman pays for fire with a thing it has to renew, as the mage pays with nature energy. Each of the trees of tools and of clothing has a branch after which a program can be written otherwise and not only better, as „Naprawa” is for weapons, and the two actions are cut as „Napraw” is: a piece of the gear, one material of the first maps and a part of the wear given back, once so much of it is gone that nothing given back is lost. „Załataj” leaves out the shield, which wears by blows and not by minutes. The wear of a game minute counts before the effect of an action, so a piece can break under the patching, and then there is nothing to patch. A chance is a kind of draw of its own, so it takes a generator of its own and moves no other draw (D-22). Accepted with it: both actions serve only what the character that carries them out has on itself, as „Napraw” does.
@@ -15306,3 +15389,33 @@ When a step of a first visit or of the first map run stands at its element, the 
 | D-403 | withdrawn: its refusal of a saved game state whose Understanding lacks „Zawsze” or „Eksploruj” stands in D-213 with its reason and its rejected ways, and what the reader adds to such a state stands in D-548; the saved game states it was written for are of a version the game no longer reads | D-213 |
 | D-511 | withdrawn: the lines of a bracket of a condition it gave a role are gone, since a bracket now stands as a frame on a lighter background of its own with a dashed edge in the role of the frame of a bracket (D-40), and the row of a rule and the header of a group show it in round brackets (D-288), so the area in which it narrowed D-40 is gone with them | D-288 |
 | D-517 | withdrawn: what it gave the hints of the column of the program while the editing of a rule or a rule group stands is given more widely by D-525, which holds every step of a later moment and the first play of the animation of the pick while its element is hidden, the editing of a rule among the places that hide it, and the second place of the step on the campfire stands in D-482 | D-525 · D-482 |
+
+### D-660 — How does the browser keep the files of the game?
+
+The browser may keep every file of the game but its page, `index.html`, and asks the server at each use whether the file it keeps is current, getting 304 with no body where it is. Such a file goes with `Cache-Control: private, no-cache` and the validator `ETag` that Express makes from the file's size and time. The page, also under `/`, every answer under `/api/` and every other answer with `no-store`, such as a 404 or a redirect, keep `Cache-Control: no-store`.
+
+- **Scope:** account-server, browser-view
+- **Based on:** send-file-entity-tag · etag-file-entity-tag · cloudflare-origin-cache-control
+- **Relations:** derives from D-10
+- **Verification:** tests: a file of the game, asked for with and without the metadata of the proxy, sent with `private, no-cache` and a validator, a repeated request with that validator answered 304 with no body, and after the file is written anew answered 200 with the new content; the page under `/` and under `/index.html`, and a missing file, sent with `no-store`.
+- **Origin:** none
+
+*Rationale:* a file kept and asked about costs one short request at an open and no download while nothing changed, and a change on the server reaches the player at the next open. A deployment that builds the game anew gives its files new times, so the player then downloads all of them once, which is accepted. `private` keeps out of shared caches, the one in front of the server included, an answer that carries the player's session cookie (D-101).
+*Rejected:* names of files that depend on their content, each file then kept without asking — changes how the game is built, and gains about one short request for each file at an open; a time for which the browser uses a file without asking — after a change on the server the player runs the former file until that time ends; a validator made from the content — an unchanged file would answer 304 also after a deployment, for more code and tests on the server; no change — every open downloads the whole game.
+
+### D-661 — What does the game do when the outcome of a reset of the whole game is unknown?
+
+Where the answer to `POST /api/saved-game-reset` is lost or does not say what happened, the page at once asks the server for the save, as for a save of unknown outcome (D-209). With no save the reset succeeded, and the page goes on as after a 204. Where the server still holds a save, or the save cannot be fetched, the sentence of a failed reset shows, the game goes on and it remembers that it does not know the outcome, until the server accepts its next save.
+
+Where the server then refuses a save of such a game and holds no save at all, the page puts the new game of such an account in its place, without the sentence of another browser, under „Gra jednak zaczęła się od nowa. To, co zdarzyło się po komunikacie, że się nie udało, przepadło. Poprzednią grę przywróci „Przywróć poprzedni zapis” na ekranie Programy.”, which stands until closed as D-286 gives. The save before a logout ends the logout as D-97 gives, and after a save before a repeated „Zacznij od nowa” or „Przywróć poprzedni zapis” the repeated act is not carried out. A save of another browser still wins as D-209 gives.
+
+A missing session leads where it leads for any request.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-402 · derives from D-286 · narrows D-209
+- **Verification:** tests: a reset answered with a server error or with nothing asking for the save at once; with none the new game with its sentence and no save sent at once; with a save, or with no answer to that question, the failed sentence and the game going on; a later refused save with no save on the server bringing the new game under its sentence, without that of another browser, standing until closed; a save of another browser still winning; a refused save after an accepted one taken as before; the save before a logout ending the logout as after any refusal; the save before a repeated reset bringing the new game with no second request for a reset; the unknown outcome kept through an ended session for the same account.
+- **Origin:** none
+
+*Rationale:* the page saves the game right before a reset, so no save at all means that the server moved it. A lost answer, an error page of the tunnel or a failing server leave the page not knowing, and the server may carry the reset out even after the page asked, so the page keeps remembering that it does not know. What the player did after the failed sentence is lost with the game it was done in, and the new sentence says so.
+*Rejected:* the old game going on and saved on the server — the reset has to be repeated, and a reset made meanwhile in another browser would be undone too; remembering the unknown outcome only where the save could not be fetched — where the server carries the reset out a moment later, the untrue sentence of another browser remains; no change — that untrue sentence, with the same loss.

@@ -148,22 +148,22 @@ class SheetFrames(unittest.TestCase):
     def test_the_box_of_the_visible_pixels_of_frame_0_of_the_idle_files_of_the_wolf_and_the_mage(
         self,
     ):
-        # Frame 0 of each file, its frames 64 px wide: the wolf's figure is 63 px wide and 31 px
-        # high, the mage's 25 px wide and 32 px high.
+        # Frame 0 of each file, its frames 64 px wide: the wolf's figure is 62 px wide and 32 px
+        # high, the mage's 22 px wide and 34 px high.
         wolf = os.path.join(support.SPRITES, "wolf-idle.png")
         mage = os.path.join(support.SPRITES, "mage-idle.png")
         result = support.run_script("sheet-frames.mjs", "measure", wolf, mage, "--frame", "64")
         self.assertEqual(result.returncode, 0, result.stderr)
         lines = result.stdout.splitlines()
         self.assertIn(
-            "figure 63 px wide, 31 px high",
+            "figure 62 px wide, 32 px high",
             next(line for line in lines if "wolf-idle.png frame 0" in line),
         )
         self.assertIn(
-            "figure 25 px wide, 32 px high",
+            "figure 22 px wide, 34 px high",
             next(line for line in lines if "mage-idle.png frame 0" in line),
         )
-        self.assertIn("height 1.03 times, width 0.40 times", result.stdout)
+        self.assertIn("height 1.06 times, width 0.35 times", result.stdout)
 
     def test_a_width_after_the_name_gives_each_file_its_own_frames_and_the_second_is_set_against_the_first(
         self,

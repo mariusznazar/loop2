@@ -108,7 +108,7 @@ function useParts(row: ItemDef): string[] {
   return parts;
 }
 
-/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and its repair. */
+/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and what its wear gets back. */
 function gearParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.weapon !== undefined)
@@ -142,6 +142,14 @@ function gearParts(row: ItemDef): string[] {
   if (row.repair !== undefined)
     parts.push(
       `${ACTIONS.repair.label} oddaje ${counted(row.repair.blows, BLOWS)}`,
+    );
+  if (row.sharpen !== undefined)
+    parts.push(
+      `${ACTIONS.sharpen.label} oddaje ${counted(row.sharpen.wear, USES)}`,
+    );
+  if (row.patch !== undefined)
+    parts.push(
+      `${ACTIONS.patch.label} oddaje ${withUnit(row.patch.minutes, "min")}`,
     );
   return parts;
 }

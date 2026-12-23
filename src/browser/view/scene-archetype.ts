@@ -1,9 +1,9 @@
 /**
  * Where the figure of an archetype met at a discovery stands in the scene, and how it leaves (D-316,
  * D-322, D-541): beside the place where the scene draws the mage, which its memory keeps as the start
- * of a walk held at the stop, or else the place it stands at. The figures are told apart by the columns
- * the mage's figure takes (`SCENE_FIGHT.mageFigure`), which the figure of every archetype lies within,
- * and they stand the creature's gap apart. Pure; nothing runs when the module is imported.
+ * of a walk held at the stop, or else the place it stands at. The figures are told apart by the envelope
+ * of columns `SCENE_FIGHT.mageFigure`, which the figure of every archetype lies within, and they stand
+ * the creature's gap apart. Pure; nothing runs when the module is imported.
  */
 import { SCENE, SCENE_FIGHT } from "../sim/data/scene.js";
 import { creaturePlace } from "./scene-fight.js";
