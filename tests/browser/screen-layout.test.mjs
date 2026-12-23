@@ -1,0 +1,167 @@
+// Every screen of the game measured in a real browser, in both layouts, on a state where the
+// character knows everything the data hold: whether the page scrolls sideways and, in the phone
+// layout, whether a frame scrolls sideways, a text goes over its frame or a control takes the touch
+// on less than D-396 asks. The measure is the one of the skill loop2-play, phone-measure.js.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import vm from "node:vm";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
+import { knownGame } from "./known-game.mjs";
+import {
+  LAYOUTS,
+  openGame,
+  OPEN_SCREEN,
+  settled,
+  withLocalGame,
+} from "./local-game.mjs";
+import { chosen, openTabs, SCREENS } from "./screens.mjs";
+
+const MEASURE = new URL(
+  "../../.claude/skills/loop2-play/phone-measure.js",
+  import.meta.url,
+);
+/** The file holds one function and no module, as `playwright-cli run-code` takes it. */
+const measure = vm.runInThisContext(`(${readFileSync(MEASURE, "utf8")})`, {
+  filename: "phone-measure.js",
+});
+
+/** The lists of the measure that stand empty in the phone layout, save what `ALLOWED` names. */
+const PHONE_LISTS = [
+  "framesThatScrollToTheSide",
+  "textOverItsFrame",
+  "touchAreasSmallerThan48",
+];
+
+/** What the measure may find, each with the decision that lets it; `at` is the start of the line. */
+const ALLOWED = [
+  { decision: "D-276", in: "framesThatScrollToTheSide", at: "div.tabs " },
+  {
+    decision: "D-331",
+    in: "framesThatScrollToTheSide",
+    at: "div.region-scroll ",
+    screen: "maps",
+  },
+];
+
+/** The faults of what the page shows now, each as one line that names where it stands. */
+async function faults(page, layout, screen, part) {
+  await settled(page);
+  const result = await measure(page);
+  const where = `${screen}${part === "" ? "" : `, ${part}`}, ${layout} layout`;
+  const found = [];
+  if (result.scrollsToTheSide !== false)
+    found.push(
+      `${where}: the page scrolls sideways: ${result.scrollsToTheSide}`,
+    );
+  if (layout === "phone")
+    for (const list of PHONE_LISTS)
+      for (const line of result[list])
+        if (
+          !ALLOWED.some(
+            (each) =>
+              each.in === list &&
+              line.startsWith(each.at) &&
+              (each.screen ?? screen) === screen,
+          )
+        )
+          found.push(`${where}: ${list}: ${line}`);
+  return found;
+}
+
+const measured = (found) => assert.equal(found.join("\n"), "");
+
+const state = knownGame();
+let owner;
+const game = withLocalGame(async () => {
+  owner = await game.newPlayer();
+  game.operate("account-role", "owner", owner.email);
+  await owner.putState(state);
+});
+
+/** Opens the pick of the action of the first rule whose action takes a target, so both steps stand. */
+async function openActionPick(page) {
+  const [rule] = state.programs[0].program.groups
+    .flatMap(({ rules }) => rules)
+    .filter(({ action }) => ACTIONS[action.kind].question !== undefined);
+  const row = page.locator(`${OPEN_SCREEN} [data-rule="${rule.id}"]`);
+  await row.locator(".rule-condition").click();
+  await page
+    .locator(`${OPEN_SCREEN} button[aria-label^="Czynność"]`)
+    .filter({ visible: true })
+    .click();
+  await page
+    .locator(`${OPEN_SCREEN} .rule-panel-action-open`)
+    .filter({ visible: true })
+    .waitFor();
+}
+
+// Catches a new kind of screen that no measure looks at.
+test("every kind of screen the game knows has a screen measured here", () => {
+  assert.deepEqual(Object.keys(SCREENS).sort(), [...SCREEN_KINDS].sort());
+});
+
+for (const layout of Object.keys(LAYOUTS)) {
+  for (const [kind, screen] of Object.entries(SCREENS)) {
+    // Catches a name longer than its place, a row wider than the window and a button drawn small.
+    test(`${kind} fits the ${layout} layout under each of its tabs`, async () => {
+      // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+      await game.onPage({ layout, player: owner }, async ({ page }) => {
+        await openGame(page, game.origin(), screen);
+        const tabs = openTabs(page);
+        const count = await tabs.count();
+        const found = [];
+        if (count === 0) found.push(...(await faults(page, layout, kind, "")));
+        // The first tab with a fault ends the walk: a page wider than the phone takes no further click.
+        for (let index = 0; index < count && found.length === 0; index += 1) {
+          const tab = tabs.nth(index);
+          if ((await tab.getAttribute("aria-pressed")) !== "true")
+            await tab.click();
+          await chosen(page, tab);
+          const name = `the tab „${await tab.innerText()}”`.replace(
+            /\s+/g,
+            " ",
+          );
+          found.push(...(await faults(page, layout, kind, name)));
+        }
+        measured(found);
+      });
+    });
+  }
+
+  // Catches the names of the actions going over the frames of their cells.
+  test(`the open pick of an action fits the ${layout} layout`, async () => {
+    await game.onPage({ layout, player: owner }, async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.program);
+      await openActionPick(page);
+      measured(await faults(page, layout, "program", "the pick of an action"));
+    });
+  });
+
+  // Catches a form of the card that no signed-in screen shows.
+  test(`every form of the login card fits the ${layout} layout`, async () => {
+    await game.onPage({ layout }, async ({ page }) => {
+      const found = [];
+      const look = async (heading) =>
+        found.push(...(await faults(page, layout, "login card", heading)));
+      await page.goto(game.origin());
+      for (const name of ["Załóż konto", "Zaloguj się"]) {
+        const tab = openTabs(page).filter({ hasText: name });
+        await tab.click();
+        await chosen(page, tab);
+        await look(`„${name}”`);
+      }
+      const forgotten = "Nie pamiętam hasła";
+      await page.getByRole("button", { name: forgotten }).click();
+      await page.getByRole("heading", { name: forgotten }).waitFor();
+      await look(`„${forgotten}”`);
+      // The form a link of an e-mail opens; it reads its token only when it is sent.
+      await page.goto("about:blank");
+      await page.goto(`${game.origin()}/#reset-password=token`);
+      await page.getByLabel("Nowe hasło").waitFor();
+      await look("„Ustaw nowe hasło”");
+      measured(found);
+    });
+  });
+}

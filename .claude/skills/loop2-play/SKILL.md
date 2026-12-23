@@ -10,7 +10,14 @@ that start. An agent operates it in a real browser with Playwright CLI, and with
 where the CLI fails (D-417). A check made here touches neither the test server nor a player's save.
 
 This inspection adds to what a person checks and replaces none of it. Nothing of it stays in the
-repository of loop2: no Playwright test, no frame, no snapshot, no screenshot. A screenshot you
+repository of loop2: no script, no frame, no snapshot, no screenshot. The permanent tests in a real
+browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
+the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
+a rule dragged to another group, the focus after a change of the address, and a save whose answer
+was lost. You still look at what no test of them sees: whether the changed screen looks right and
+reads well, its other states, the motion, and every act of the player outside that list. Passed
+tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
+(`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
 show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
 description of the request as an image (section "Show a screenshot to the human"); the rest of its
 evidence goes into the report.
@@ -152,32 +159,35 @@ playwright-cli --raw run-code "async (page) => { await page.locator('.terrain-dr
 ```
 
 **Measure.** Read that nothing scrolls to the side, no text crosses the border of its frame and no
-control is smaller than the touch target. Until permanent browser tests exist (D-75, D-88), run this
-measure on every screen you changed, in every state you changed. It is the file
-`phone-measure.js` of this skill; run it on the open page after each change of the screen:
+control takes the touch on less than the touch target. The permanent tests in `tests/browser/` run
+this measure on each screen with each of its tabs, on the open pick of an action and on the forms of
+the login card, in one state of the game (D-691). Run it yourself on every other state of a screen
+you changed: an open window, a warning, an empty list. It is the file `phone-measure.js` of this
+skill, the same one the tests read; run it on the open page after each change of the screen:
 
 ```sh
 playwright-cli --raw run-code --filename .claude/skills/loop2-play/phone-measure.js
 ```
 
-`scrollsToTheSide` is true when the page scrolls to the side. `contentWiderThanItsBox` lists each
-element whose content is wider than its own box, with both widths: text that crosses the border of
-its frame, and the content of a frame that scrolls to the side, which `scrollsToTheSide` does not
-show. `outsideTheWindow` lists each element with a side beyond the window. The three must say
-`false`, an empty list and an empty list. `controlsSmallerThan48` lists each button, link, field,
-cell and item of a menu lower or narrower than 48 px, the touch-target minimum of D-396, with its
-size; for another size, copy the file under
-`.playwright-cli/`, change `const min = 48;` in the copy and run the copy. A link inside a running sentence stands on that
-list too, and D-396 exempts it: it keeps the size of its text, while a link that stands by itself as
-a control holds the minimum. A line of the lists is
-a sign, not a verdict: the picture of the scene or a clipped element may show there, and a screenshot
-(section "Show a screenshot to the human") shows whether text crosses a border. On the screen Mapy the strip of a region longer than its frame stands on `contentWiderThanItsBox` as
-`div.region-scroll`, and its picture, path and circles beyond the window stand on `outsideTheWindow`:
-the strip scrolls sideways inside its own frame (D-331, D-396), so it is no fault while
-`scrollsToTheSide` is `false`. On the page of a map the bar at the bottom reaches over the side space of
-the page, so the boxes above it, `div.maps-screen-host` among them, report content 8 px wider than
-themselves; on a screen with a bar of tabs they report 4 px, the room its tabs keep for the focus ring.
-Neither is a fault.
+It scrolls the page to each control to feel for its touch, and puts the page back where it stood.
+
+- `scrollsToTheSide` is `false`, or gives the width of the content and of the window where the page
+  scrolls to the side.
+- `framesThatScrollToTheSide` lists each frame the player can scroll to the side, with both widths.
+  A bar of tabs (`div.tabs`, D-276) and the strip of a region on the screen Mapy
+  (`div.region-scroll`, D-331) may stand there, and nothing else.
+- `textOverItsFrame` lists each text a part of which stands outside its frame, with where the text
+  and the frame lie. The list is empty.
+- `touchAreasSmallerThan48` lists each control whose touch reaches it over less than 48 px in height
+  or in width, the touch-target minimum of D-396, with the size measured. It measures the area that
+  takes the touch and not the drawn button, so a collapser 40 px wide whose row folds stands on no
+  list. The list is empty in the phone layout, and means nothing in the computer layout. For another
+  size, copy the file under `.playwright-cli/`, change `const min = 48;` in the copy and run the copy.
+- `linksInsideSentences` lists the links D-396 exempts from that minimum. Read that each stands
+  inside a sentence: a link that stands by itself as a control holds the minimum.
+
+A box whose content is wider than itself stands on no list while nothing scrolls and no text goes
+over a frame, such as the boxes above the bottom bar of the page of a map.
 
 **Take another page area.** `resize` on the open session takes another page area, for instance the
 one of a fault seen at 1100 px; the touch stays and the layout is the phone layout below 1280 px:
