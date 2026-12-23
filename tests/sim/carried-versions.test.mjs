@@ -1,4 +1,4 @@
-// The carried versions: one full document each of versions 24, 25 and 26 carried into a new game,
+// The carried versions: one full document each of versions 24, 25, 26 and 27 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -24,9 +24,10 @@ import {
   DOCUMENT_OF_24,
   DOCUMENT_OF_25,
   DOCUMENT_OF_26,
+  DOCUMENT_OF_27,
 } from "./carried-documents.mjs";
 
-/** The real moment of the carrying, after the save of both documents. */
+/** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
 const MAX = Number.MAX_SAFE_INTEGER;
 
@@ -150,6 +151,38 @@ test("the document of version 26 keeps its characters and its programs, and name
   const [ala] = answer.state.team.characters;
   assert.equal(ala.skills.toolmaking, undefined);
   assert.equal(answer.state.understanding.trees.includes("toolmaking"), false);
+});
+
+test("the document of version 27 keeps its characters, programs and skills, and names nothing as lost", () => {
+  const answer = carried(DOCUMENT_OF_27);
+  assert.equal(answer.report.rescued, false);
+  assert.equal(answer.report.outingEnded, true);
+  assert.deepEqual(answer.report.lost, []);
+  assert.deepEqual(answer.report.emptiedTrees, []);
+  assert.deepEqual(answer.report.programsPassedOver, []);
+  assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
+  assert.deepEqual(programNames(answer.state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  // Every skill of the document is kept; the carried game may hold empty ones beside them. Ola's loop
+  // closes with the carrying: it gives the 12 and 30 waiting in it and the 2 of its run going on.
+  const fromTheLoop = {
+    exploration: { practice: 14, ranks: {} },
+    smallItemGathering: { practice: 30, ranks: {} },
+  };
+  DOCUMENT_OF_27.game.team.characters.forEach((character, at) => {
+    const kept = answer.state.team.characters[at];
+    const skills = {
+      ...character.skills,
+      ...(character.name === "Ola" ? fromTheLoop : {}),
+    };
+    for (const [id, skill] of Object.entries(skills)) {
+      assert.deepEqual(kept.skills[id], skill, `${character.name} ${id}`);
+    }
+  });
 });
 
 test("a second mage with practice in the gone skill is named once beside the first", () => {
@@ -290,7 +323,12 @@ test("the numbers at their edge are carried with no exception and pass the last 
     },
   };
   for (const [label, change] of Object.entries(cases)) {
-    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25, DOCUMENT_OF_26]) {
+    for (const document of [
+      DOCUMENT_OF_24,
+      DOCUMENT_OF_25,
+      DOCUMENT_OF_26,
+      DOCUMENT_OF_27,
+    ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
       );
