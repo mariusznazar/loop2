@@ -215,7 +215,7 @@ function resetPart(
   );
 }
 
-/** „Zacznij od zera” confirmed, with the scope the player asked for (D-402). */
+/** „Zacznij od nowa” confirmed, with the scope the player asked for (D-402). */
 export function resetGame(page: GameActsPage, scope: ResetScope): void {
   void (async () => {
     const held = await holdPresentGame(page, RESET_FAILED, "reset");

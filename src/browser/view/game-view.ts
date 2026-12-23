@@ -70,7 +70,7 @@ export type GameViewOptions = {
    */
   readonly role?: AccountRole;
   /**
-   * The page's act of a confirmed „Zacznij od zera” (D-402): the game calls it once for each
+   * The page's act of a confirmed „Zacznij od nowa” (D-402): the game calls it once for each
    * confirmation, with the scope of the reset, and sends no request of its own for it. Left out,
    * the game shows no reset control, so that no page that gives none offers the reset. The page gives
    * it only to an account that may start anew (`previous-save-access.ts`, D-400).

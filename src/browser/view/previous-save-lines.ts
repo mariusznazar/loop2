@@ -6,11 +6,11 @@
 
 /** The sentence of a 403 of the reset: the account no longer holds the privilege (D-400, D-402). */
 export const RESET_NOT_ALLOWED =
-  "To konto nie ma już uprawnienia do zacznięcia gry od zera.";
+  "To konto nie ma już uprawnienia do zacznięcia gry od nowa.";
 
 /** The sentence of a reset that failed otherwise: the game stays, and the control is at rest (D-402). */
 export const RESET_FAILED =
-  "Nie udało się zacząć gry od zera. Gra zostaje bez zmian.";
+  "Nie udało się zacząć gry od nowa. Gra zostaje bez zmian.";
 
 /** The sentence of a 403 of the restore: the account no longer holds the privilege (D-400). */
 export const RESTORE_NOT_ALLOWED =

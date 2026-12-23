@@ -397,7 +397,7 @@ async function checkSession(page: Page): Promise<void> {
  * to mark, with „Wróć do przejścia” where a map run waits.
  *
  * For an account that may start anew (`previous-save-access.ts`) the page gives the game the acts of
- * the restore of the previous save and of „Zacznij od zera” (D-402): after the player's confirmation it saves the present game, which stands
+ * the restore of the previous save and of „Zacznij od nowa” (D-402): after the player's confirmation it saves the present game, which stands
  * still until the act ends, with „Wyloguj” not pressable, and where that save does not succeed it
  * says so and the game goes on. A reset of the whole game then sends the request for it and on 204
  * replaces the game with a new one on revision 0, saved only at the player's first act; a reset of
