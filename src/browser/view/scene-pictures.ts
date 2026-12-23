@@ -19,7 +19,8 @@ import { spriteOf } from "./scene-sprite.js";
 
 const RETRY_WAIT_MS = 3000;
 
-const PICTURES: readonly ScenePicture[] = [
+/** Every picture the scene loads; the drawings page is held to show each of them (D-600). */
+export const SCENE_PICTURES: readonly ScenePicture[] = [
   ...Object.values(SCENE_MAGES).flatMap((sheets) =>
     Object.values<ScenePicture>(sheets),
   ),
@@ -34,7 +35,7 @@ const PICTURES: readonly ScenePicture[] = [
   SCENE_SNOW,
 ];
 
-const HREFS = PICTURES.map((picture) => spriteOf(picture).href);
+const HREFS = SCENE_PICTURES.map((picture) => spriteOf(picture).href);
 
 export type ScenePicturesDeps<Picture> = {
   /** Loads one picture by its URL; rejects where it cannot. */

@@ -6,8 +6,9 @@ temporary copy of the working tree, which holds no `dist` (git ignores it, so th
 out); the real tree is never written. The two configurations, their source and their output
 directories are written out below as literals, not read from the configurations at run time. The
 browser configuration's source is `src/browser` without `src/browser/kitchen-sink/`, the sources
-of the kitchen-sink page, which `tsconfig.browser.json` excludes and a configuration of their own
-compiles outside the application's build (D-45).
+of the kitchen-sink page (D-45), and `src/browser/drawings/`, the sources of the drawings page
+(D-600), which `tsconfig.browser.json` excludes and configurations of their own compile outside
+the application's build.
 
 Covers:
 - on the unchanged copy, `npm run build` exits 0 and, for each configuration, emits a JavaScript
@@ -41,9 +42,9 @@ Covers:
 
 Does NOT cover: what the compiled code does when run; files the build copies rather than compiles
 (the HTML page), but for the licence above; that the bundle is minified or which language level it targets, which are choices
-and no behaviour; a configuration other than the two named; the kitchen-sink page's sources,
-left out of the browser's source here, and whether the build leaves them out of its output
-(application-build-kitchen-sink); whether the build's output is up to date with sources changed
+and no behaviour; a configuration other than the two named; the sources of the kitchen-sink and
+drawings pages, left out of the browser's source here, and whether the build leaves them out of its
+output (application-build-kitchen-sink, application-build-drawings); whether the build's output is up to date with sources changed
 after it ran.
 """
 
@@ -61,8 +62,8 @@ CONFIGURATIONS = (
     ("server", "tsconfig.server.json", "src/server", "dist/server"),
 )
 # Directories of a configuration's source directory that are not its source: the kitchen-sink
-# page's sources, which tsconfig.browser.json excludes (D-45).
-LEFT_OUT = {"browser": ("src/browser/kitchen-sink/",), "server": ()}
+# and drawings pages' sources, which tsconfig.browser.json excludes (D-45, D-600).
+LEFT_OUT = {"browser": ("src/browser/kitchen-sink/", "src/browser/drawings/"), "server": ()}
 EMITTED_EXTENSION = {".ts": ".js", ".mts": ".mjs", ".cts": ".cjs", ".tsx": ".js"}
 
 PROBE_NAME = "invariant_check_build_probe"
