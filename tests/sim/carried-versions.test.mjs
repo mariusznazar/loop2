@@ -255,11 +255,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
     },
   };
   for (const [label, change] of Object.entries(cases)) {
-    for (const document of [
-      DOCUMENT_OF_24,
-      DOCUMENT_OF_25,
-      DOCUMENT_OF_26,
-    ]) {
+    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25, DOCUMENT_OF_26]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
       );

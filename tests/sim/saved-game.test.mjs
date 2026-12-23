@@ -235,8 +235,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 26 is the current version since the raise, so 25, 24, 23, 22, 21, 20, 19 and 14 are other
+  // D-206: 27 is the current version since the raise, so 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other
   // ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 26 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 25 }), {
     ok: false,
     reason: "version",
@@ -592,10 +596,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 26 is the current version, so 25 and the earlier ones stand in for another one.
+  // D-206: 27 is the current version, so 26 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, -1,
+    21, 22, 23, 24, 25, 26, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -677,6 +681,10 @@ const DOCUMENT_OF_VERSION = {
   },
   25: {
     version: 25,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  26: {
+    version: 26,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
