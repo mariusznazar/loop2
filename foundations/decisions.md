@@ -6059,7 +6059,7 @@ A second script, run by hand before the commit and never by the build, joins the
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** tests: the second script joining the parts of the mage into its finished files, and the mage's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
+- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join. An agent compares a change with the part no test holds:
   - complies: the parts and the kaftans of the mage and of the craftsman in their directories of `assets/sprite-sources/`, their finished files in `assets/sprites/`; `README.md` saying how each script is run
   - violates: a part of the mage in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
