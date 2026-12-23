@@ -114,6 +114,9 @@ const FULL = {
   "landscapes/forest/a/oakRound.png": picture(30, 60),
 };
 
+// The files sorted by their part, so that the assertions do not pin the order the folder lists them in.
+const byPart = (files) => [...files].sort((a, b) => (a.part < b.part ? -1 : 1));
+
 function entryOf(list, kind, identifier, label) {
   const found = list.find(
     (each) =>
@@ -126,43 +129,50 @@ function entryOf(list, kind, identifier, label) {
 }
 
 test("a full variant of each kind is read with its frame sizes and addresses", () => {
-  // invariant: sprite-file-content
   const list = readTree(FULL);
 
-  assert.deepEqual(entryOf(list, "characters", "craftsman", "c-1").files, [
-    {
-      part: "bend",
-      address: "sprite-variants/characters/craftsman/c-1/bend.png",
-      width: 64,
-      height: 64,
-      frames: 6,
-    },
-    {
-      part: "death",
-      address: "sprite-variants/characters/craftsman/c-1/death.png",
-      width: 64,
-      height: 64,
-      frames: 8,
-    },
-    {
-      part: "idle",
-      address: "sprite-variants/characters/craftsman/c-1/idle.png",
-      width: 64,
-      height: 64,
-      frames: 4,
-    },
-    {
-      part: "run",
-      address: "sprite-variants/characters/craftsman/c-1/run.png",
-      width: 64,
-      height: 64,
-      frames: 6,
-    },
-  ]);
+  assert.deepEqual(
+    byPart(entryOf(list, "characters", "craftsman", "c-1").files),
+    [
+      {
+        part: "bend",
+        address: "sprite-variants/characters/craftsman/c-1/bend.png",
+        width: 64,
+        height: 64,
+        frames: 6,
+      },
+      {
+        part: "death",
+        address: "sprite-variants/characters/craftsman/c-1/death.png",
+        width: 64,
+        height: 64,
+        frames: 8,
+      },
+      {
+        part: "idle",
+        address: "sprite-variants/characters/craftsman/c-1/idle.png",
+        width: 64,
+        height: 64,
+        frames: 4,
+      },
+      {
+        part: "run",
+        address: "sprite-variants/characters/craftsman/c-1/run.png",
+        width: 64,
+        height: 64,
+        frames: 6,
+      },
+    ],
+  );
   const bear = entryOf(list, "creatures", "bear", "b-1");
   assert.equal(bear.sink, 4);
   assert.deepEqual(
-    bear.files.map((file) => [file.part, file.width, file.height, file.frames]),
+    byPart(bear.files).map((file) => [
+      file.part,
+      file.width,
+      file.height,
+      file.frames,
+    ]),
     [
       ["bite", 64, 64, 3],
       ["death", 64, 64, 4],
@@ -176,7 +186,7 @@ test("a full variant of each kind is read with its frame sizes and addresses", (
     false,
   );
   assert.deepEqual(
-    entryOf(list, "things", "campfire", "c-1").files.map((file) => [
+    byPart(entryOf(list, "things", "campfire", "c-1").files).map((file) => [
       file.part,
       file.width,
       file.frames,
@@ -205,7 +215,7 @@ test("a full variant of each kind is read with its frame sizes and addresses", (
     },
   ]);
   assert.deepEqual(
-    entryOf(list, "landscapes", "forest", "a").files.map((file) => [
+    byPart(entryOf(list, "landscapes", "forest", "a").files).map((file) => [
       file.part,
       file.width,
       file.height,
@@ -252,7 +262,6 @@ test("a picture that holds more than pixels is refused by its name", () => {
 });
 
 test("a description that cannot be read is refused by its name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({
       "characters/elementalMage/b-1/idle.png": picture(64, 64),
@@ -263,7 +272,6 @@ test("a description that cannot be read is refused by its name", () => {
 });
 
 test("a frame count that is not whole and fitting is refused by the description's name", () => {
-  // invariant: sprite-file-content
   for (const frames of [1.5, 0, "4", 65]) {
     assert.match(
       refusalOf({
@@ -279,7 +287,6 @@ test("a frame count that is not whole and fitting is refused by the description'
 });
 
 test("a width the frames do not divide is refused by the picture's name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({
       "characters/elementalMage/b-1/idle.png": picture(100, 64),
@@ -292,7 +299,6 @@ test("a width the frames do not divide is refused by the picture's name", () => 
 });
 
 test("a sink on anything but a creature is refused by the description's name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({
       "characters/elementalMage/b-1/idle.png": picture(64, 64),
@@ -306,8 +312,7 @@ test("a sink on anything but a creature is refused by the description's name", (
 });
 
 test("a creature's sink that is not whole or does not fit its frame is refused", () => {
-  // invariant: sprite-file-content
-  for (const sink of [1.5, -1, 64]) {
+  for (const sink of [1.5, -1, 64, null]) {
     assert.match(
       refusalOf({
         "creatures/bear/b-1/idle.png": picture(64, 64),
@@ -323,7 +328,6 @@ test("a creature's sink that is not whole or does not fit its frame is refused",
 });
 
 test("a motion that is there without its frames is refused by the description's name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({
       "characters/elementalMage/b-1/idle.png": picture(64, 64),
@@ -340,7 +344,6 @@ test("a motion that is there without its frames is refused by the description's 
 });
 
 test("frames given for a file that is not there are refused by the description's name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({
       "characters/elementalMage/b-1/idle.png": picture(64, 64),
@@ -353,7 +356,6 @@ test("frames given for a file that is not there are refused by the description's
 });
 
 test("an unknown kind, identifier or part is refused by its name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf({ "plants/fern/a/idle.png": picture(64, 64) }),
     /plants/,
@@ -375,7 +377,6 @@ test("an unknown kind, identifier or part is refused by its name", () => {
 });
 
 test("a label of other letters than ASCII letters, digits and hyphens is refused by its name", () => {
-  // invariant: sprite-file-content
   for (const label of ["a_b", "Bł", "b 2"]) {
     const message = refusalOf({
       [`characters/elementalMage/${label}/idle.png`]: picture(64, 64),
@@ -388,7 +389,6 @@ test("a label of other letters than ASCII letters, digits and hyphens is refused
 });
 
 test("a stray file at any level is refused by its name, not skipped", () => {
-  // invariant: sprite-file-content
   assert.match(refusalOf({ "notes.txt": "x" }), /notes\.txt/);
   assert.match(refusalOf({ "characters/readme.txt": "x" }), /readme\.txt/);
   assert.match(
@@ -411,7 +411,6 @@ test("a stray file at any level is refused by its name, not skipped", () => {
 });
 
 test("a prop whose key is campfire or dust is refused by its name", () => {
-  // invariant: sprite-file-content
   assert.match(
     refusalOf(
       { "things/campfire/a/picture.png": picture(26, 21) },
@@ -422,7 +421,6 @@ test("a prop whose key is campfire or dust is refused by its name", () => {
 });
 
 test("a prop keyed campfire or dust stops the command with no variant of it on disk", () => {
-  // invariant: sprite-file-content
   for (const key of ["campfire", "dust"]) {
     assert.match(
       refusalOf({}, { ...KNOWN, props: [key] }),
@@ -437,4 +435,25 @@ test("a prop keyed campfire or dust stops the command with no variant of it on d
     ),
     /campfire/,
   );
+});
+
+test("a label obecny is refused by its name, since the page's own cell has it", () => {
+  assert.match(
+    refusalOf({
+      "characters/elementalMage/obecny/idle.png": picture(64, 64),
+      "characters/elementalMage/obecny/variant.json": json({
+        frames: { idle: 1 },
+      }),
+    }),
+    /obecny/,
+  );
+});
+
+test("a landscape's picture has one frame: other frames are refused by the description's name", () => {
+  const files = (frames) => ({
+    "landscapes/forest/a/pineTall2.png": picture(80, 80),
+    "landscapes/forest/a/variant.json": json({ frames: { pineTall2: frames } }),
+  });
+  assert.equal(refusalOf(files(1)), null);
+  assert.match(refusalOf(files(2)), /variant\.json/);
 });
