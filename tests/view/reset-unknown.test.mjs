@@ -142,6 +142,21 @@ test("the save before a repeated „Zacznij od nowa” brings the new game with 
   });
 });
 
+test("the save before „Przywróć poprzedni zapis” brings the new game with its sentence, and the restore is not carried out", async () => {
+  // decision: D-661 "The save before a logout ends the logout as D-97 gives, and after a save before a repeated „Zacznij od nowa” or „Przywróć poprzedni zapis” the repeated act is not carried out"
+  await onPage(async () => {
+    const page = await resetTakenForFailed();
+    await press(pageButton("Przywróć poprzedni zapis"));
+    await press(pageButton("Przywróć"));
+    await page.answer("saveGame", { kind: "conflict" });
+    await page.answer("loadSavedGame", loaded(null));
+    assert.deepEqual(programNames(), ["Program"]);
+    assert.deepEqual(lossSentences(), [DID_HAPPEN]);
+    assert.deepEqual(page.named("loadPreviousSavedGame"), []);
+    assert.deepEqual(page.named("saveGame"), []);
+  });
+});
+
 test("the save before „Wyloguj” ends the logout as after any refused save", async () => {
   // decision: D-661 "The save before a logout ends the logout as D-97 gives"
   await onPage(async () => {

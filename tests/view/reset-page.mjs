@@ -124,6 +124,7 @@ export async function startedPage(options = {}) {
     currentAccount: hold("currentAccount"),
     loadSavedGame: hold("loadSavedGame"),
     resetSavedGame: hold("resetSavedGame"),
+    loadPreviousSavedGame: hold("loadPreviousSavedGame"),
     saveGame: hold("saveGame"),
     logout: hold("logout"),
     login: hold("login"),

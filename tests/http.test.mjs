@@ -3376,6 +3376,9 @@ test(
     await waitFor(() => f.mailer.messages.length === 4, "four messages");
     let lookups = 0;
     f.hooks.beforeFind = () => (lookups += 1);
+    // Half an hour after the five, so that a refused request counted by
+    // mistake would still stand when the five have left the window.
+    f.clock.time += 30 * minute;
     const refused = await askReset(f, sixth.email, { address });
     assert.deepEqual(
       shapeOf(refused),
@@ -3395,12 +3398,12 @@ test(
       204,
     );
     await waitFor(() => f.mailer.messages.length === 5, "another address");
-    // An hour after the first five, the address asks again: the refused
-    // request of the same hour held no place.
-    f.clock.time += hour;
+    // An hour after the first five the address has all five again: the
+    // request refused half an hour ago holds no place.
+    f.clock.time += 30 * minute;
     for (let index = 0; index < 5; index += 1)
-      await askReset(f, "nobody@example.test", { address });
-    assert.equal(f.policy.admitMessageRequest(address), false, "five again");
+      assert.equal(f.policy.admitMessageRequest(address), true, "five again");
+    assert.equal(f.policy.admitMessageRequest(address), false, "and no sixth");
   },
 );
 
@@ -3412,11 +3415,24 @@ test(
     // decision: D-223 "Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing, while „Wyślij ponownie” gets the outcome of a limit of D-105"
     // Faults: a count of its own for either route; the registration's message
     // counted; a resend of a confirmed address counted; a message handed on
-    // above the limit.
+    // above the limit; a line in the log for the refusal.
     const f = await accountFixture(t);
+    const logged = captureLog(t);
     const address = "192.0.2.61";
     const created = await register(f, "shared@example.test", { address });
     const cookie = issuedSession(created, "registration").cookie;
+    // Refused because the address is confirmed, which takes no place among
+    // the five below.
+    const confirm = f.inspection.prepare(
+      "UPDATE accounts SET email_confirmed_at = ? WHERE email = ?",
+    );
+    confirm.run(Date.now(), "shared@example.test");
+    assert.equal(
+      (await resend(f, cookie, {}, { address })).status,
+      409,
+      "confirmed",
+    );
+    confirm.run(null, "shared@example.test");
     for (let index = 0; index < 3; index += 1)
       await askReset(f, "nobody@example.test", { address });
     for (let index = 0; index < 2; index += 1)
@@ -3426,6 +3442,7 @@ test(
       );
     const handed = f.mailer.messages.length;
     const links = linkCount(f);
+    const lines = logged.length;
     const above = await resend(f, cookie, {}, { address });
     assert.deepEqual(JSON.parse(above.body), {
       confirmationMessage: "limited",
@@ -3433,6 +3450,7 @@ test(
     assert.equal(above.status, 200);
     assert.equal(f.mailer.messages.length, handed, "nothing handed on");
     assert.equal(linkCount(f), links, "nothing recorded");
+    assert.deepEqual(logged.slice(lines), [], "no line for the refusal");
     assert.equal(f.policy.admitMessageRequest(address), false);
   },
 );
