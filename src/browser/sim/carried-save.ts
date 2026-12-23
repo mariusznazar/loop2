@@ -13,6 +13,7 @@ import {
 } from "./carried-outings.js";
 import {
   carriedPrograms,
+  namesPassedOver,
   namesWithGone,
   type CarriedPrograms,
 } from "./carried-programs.js";
@@ -75,6 +76,9 @@ import { newWear } from "./wear.js";
 /** The oldest version of the saved game state the reader carries (D-206). */
 export const FIRST_CARRIED_VERSION = 24;
 
+/** The first version in which the mage passes over the rules of making and repair that a craftsman does (D-96). */
+const MAGE_PASSES_OVER_FROM = 27;
+
 /** A part of the document that could not be read, by the name the player reads for it. */
 const PART_NAMES: Record<
   UnreadPart | "programs" | "understanding" | "maps" | "run" | "loops",
@@ -122,6 +126,8 @@ export type CarryingReport = {
   lost: CarryingLoss[];
   /** The names of the programs that hold a gone part (D-547). */
   programsWithGone: string[];
+  /** The names of the programs with a rule the mage now passes over, from a version before 27 alone (D-96). */
+  programsPassedOver: string[];
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
 };
@@ -806,6 +812,8 @@ function carriedGame(
         ),
       ]),
       programsWithGone: namesWithGone(kept.programs),
+      programsPassedOver:
+        version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
       keptProgram: kept.name,
     },
   };

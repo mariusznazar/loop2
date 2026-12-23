@@ -13,6 +13,10 @@ const OUTINGS_ENDED = "Trwające wyprawy i pętle zostały zakończone.";
 const KEPT_PROGRAM = (name: string) =>
   `Niezapisane zmiany z wyprawy zapisano jako program „${name}”.`;
 
+/** The last sentence of a save from before version 27: the craftsman makes and mends, the mage passes over their rules. */
+const PASSED_OVER = (names: readonly string[]) =>
+  `Broń, narzędzia i ubrania robi i naprawia teraz rzemieślnik. Mag pominie te reguły w programach: ${names.join(", ")}.`;
+
 /** A loss with the character or the skill it belongs to, where it has one. */
 function withOwner(name: string, of: string | undefined): string {
   return of === undefined ? name : `${name} (${of})`;
@@ -70,5 +74,7 @@ export function carriedNotice(report: CarryingReport): string[] {
     );
   if (report.keptProgram !== null)
     sentences.push(KEPT_PROGRAM(report.keptProgram));
+  if (report.programsPassedOver.length > 0)
+    sentences.push(PASSED_OVER(report.programsPassedOver));
   return sentences;
 }

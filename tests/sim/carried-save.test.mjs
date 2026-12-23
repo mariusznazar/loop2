@@ -177,8 +177,25 @@ test("the full document of the current version, carried, keeps the characters an
     emptiedTrees: [],
     lost: [],
     programsWithGone: ["Las nocą", "Trzy czasowniki", "Program 2 (z wyprawy)"],
+    programsPassedOver: [],
     keptProgram: "Program 2 (z wyprawy)",
   });
+});
+
+test("the same rule of making a club is named only in a document from before version 27", () => {
+  // The mage passes over the craftsman's rules from version 27 on (D-96): the current version's save
+  // gets no sentence about them, and the same save read as version 26 names its programs.
+  const document = structuredClone(DOCUMENT);
+  for (const { program } of document.game.programs)
+    for (const group of program.groups)
+      for (const rule of group.rules)
+        if (rule.action.kind === "craft" && rule.action.item === "bandage")
+          rule.action = { kind: "craft", item: "club" };
+  assert.deepEqual(carried(document).report.programsPassedOver, []);
+  assert.notDeepEqual(
+    carried({ ...document, version: 26 }).report.programsPassedOver,
+    [],
+  );
 });
 
 test("only a document from version 24 up to the current one, with a plain object as its game, is carried", () => {

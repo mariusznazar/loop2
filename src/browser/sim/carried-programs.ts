@@ -4,6 +4,7 @@
 import { itemTargets } from "./action-targets.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
 import { ACTIONS } from "./data/actions.js";
+import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -19,7 +20,7 @@ import {
   type FormerAnswer,
   type FormerSource,
 } from "./former-names-lookup.js";
-import { goneParts } from "./gone-parts.js";
+import { goneParts, holdsActionOfToday } from "./gone-parts.js";
 import {
   allowedResources,
   checkAction,
@@ -33,8 +34,33 @@ import {
   freeName,
   suggestedProgramName,
 } from "./programs.js";
+import type { SkillId } from "./data/skills.js";
 import { givenName, identity, orNothing } from "./saved-game.js";
+import { skillsGrowing } from "./skills.js";
 import type { Action, Program, ProgramId, SavedProgram } from "./types.js";
+
+/** The skills the mage's archetype teaches, and those the other archetypes teach (D-96, D-479). */
+const mageSkills: readonly SkillId[] = ARCHETYPES.elementalMage.predispositions;
+const otherSkills: readonly SkillId[] = (
+  Object.keys(ARCHETYPES) as ArchetypeId[]
+)
+  .filter((id) => id !== "elementalMage")
+  .flatMap((id) => ARCHETYPES[id].predispositions);
+
+/**
+ * Whether the mage passes over a rule with this action: a repair, or the making of a thing that only
+ * skills of the other archetypes grow (D-96). Read from the data of the skills, not from a list of names.
+ */
+function mageSkipsRule(action: Action): boolean {
+  if (action.kind === "repair") return true;
+  if (action.kind !== "craft") return false;
+  const growers = skillsGrowing(action.kind, action.item);
+  return (
+    growers.length > 0 &&
+    growers.every((skill) => !mageSkills.includes(skill)) &&
+    growers.some((skill) => otherSkills.includes(skill))
+  );
+}
 
 /** What the reader gives of a list of programs. */
 export type CarriedPrograms = {
@@ -339,6 +365,19 @@ export function namesWithGone(programs: readonly SavedProgram[]): string[] {
   return programs
     .filter((saved) =>
       Object.values(goneParts(saved.program)).some((names) => names.length),
+    )
+    .map((saved) => saved.name);
+}
+
+/** The names of the programs with a rule the mage passes over (D-96), in the order of the list; a trip plan counts for none. */
+export function namesPassedOver(programs: readonly SavedProgram[]): string[] {
+  return programs
+    .filter((saved) =>
+      saved.program.groups.some((group) =>
+        group.rules.some(
+          (rule) => holdsActionOfToday(rule) && mageSkipsRule(rule.action),
+        ),
+      ),
     )
     .map((saved) => saved.name);
 }

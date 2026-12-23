@@ -94,6 +94,7 @@ function assertKeptWhole(answer) {
   assert.deepEqual(answer.report.lost, ALA_LOSES);
   assert.deepEqual(answer.report.emptiedTrees, []);
   assert.deepEqual(answer.report.programsWithGone, []);
+  assert.deepEqual(answer.report.programsPassedOver, []);
   assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
   assert.deepEqual(
     answer.state.team.characters.map((character) => character.id),
@@ -139,6 +140,12 @@ test("the document of version 26 keeps its characters and its programs, and name
     "Las nocą",
     "Trzy czasowniki",
     "Program 2 (z wyprawy)",
+  ]);
+  // The programs with a rule of making a craftsman's thing or of repair, which the mage now passes over
+  // (D-96), in the order of the list: „Tłuk i sznur” makes the club and the rope, „Naprawa” mends.
+  assert.deepEqual(answer.report.programsPassedOver, [
+    "Tłuk i sznur",
+    "Naprawa",
   ]);
   const [ala] = answer.state.team.characters;
   assert.equal(ala.skills.toolmaking, undefined);
