@@ -54,11 +54,9 @@ export const SEEN = {
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
  * optional branch the game state has.
- * The shape gained the mark of a made piece and the numbers of made pieces under version 27, which
- * no server holds yet, so the document was rewritten without raising the version.
  */
 export const DOCUMENT = {
-  version: 27,
+  version: 28,
   game: {
     programs: [
       {
@@ -1643,7 +1641,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 27,
+  version: 28,
   game: {
     programs: [
       {
