@@ -405,8 +405,8 @@ export const ACTIONS = {
     combat: {
       leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
     },
-    icon: "whirlwind",
-    iconTitle: "Whirlwind icon",
+    icon: "burning-embers",
+    iconTitle: "Burning embers icon",
     description:
       "Czar walki, który podpala stworzenie, tak że przez kilka jego tur traci zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
   },
@@ -418,8 +418,8 @@ export const ACTIONS = {
     natureEnergy: 25,
     revealedBy: { kind: "attacked", creature: "bear" },
     combat: { leaves: { kind: "slow", turns: 4, recast: "refused" } },
-    icon: "whirlwind",
-    iconTitle: "Whirlwind icon",
+    icon: "frozen-orb",
+    iconTitle: "Frozen orb icon",
     description:
       "Czar walki, który spowalnia stworzenie, tak że przez kilka jego tur traci co drugą, a póki szron trzyma, nie da się go rzucić znowu.",
   },

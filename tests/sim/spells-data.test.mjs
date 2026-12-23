@@ -55,7 +55,10 @@ test("the eight spells stand in the data with their labels, prices and times", (
 
 test("each spell has its icon and the title its game-icons.net page gives", () => {
   assert.deepEqual(
-    SPELLS.map((id) => [ACTIONS[id].icon, ACTIONS[id].iconTitle]),
+    [...SPELLS, "ember", "frost"].map((id) => [
+      ACTIONS[id].icon,
+      ACTIONS[id].iconTitle,
+    ]),
     [
       ["heat-haze", "Heat haze icon"],
       ["spark-spirit", "Spark spirit icon"],
@@ -63,6 +66,8 @@ test("each spell has its icon and the title its game-icons.net page gives", () =
       ["whirlwind", "Whirlwind icon"],
       ["radar-sweep", "Radar sweep icon"],
       ["glowing-hands", "Glowing hands icon"],
+      ["burning-embers", "Burning embers icon"],
+      ["frozen-orb", "Frozen orb icon"],
     ],
   );
 });
