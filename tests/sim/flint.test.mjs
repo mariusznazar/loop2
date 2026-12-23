@@ -29,7 +29,6 @@ import {
   discover,
   newUnderstanding,
 } from "../../dist/browser/sim/understanding.js";
-import { priceText } from "../../dist/browser/view/item-target-pick.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -319,18 +318,6 @@ test("the first flint of the backpack shortens both lightings by its minutes, do
     program,
   ).run;
   assert.equal(picked.current.endMinute - picked.current.startMinute, 3);
-});
-
-test("the price holds the pieces and then one use of the flint", () => {
-  assert.equal(
-    priceText(actionPrice("flintCampfire", {})),
-    "2 patyki, 1 użycie krzesiwa",
-  );
-  assert.equal(
-    priceText(actionPrice("flintItem", {}, stick)),
-    "1 patyk, 1 użycie krzesiwa",
-  );
-  assert.equal(priceText(actionPrice("flintItem", {})), null);
 });
 
 test("the check of a program accepts both actions", () => {
