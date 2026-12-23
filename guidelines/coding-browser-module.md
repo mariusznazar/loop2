@@ -413,7 +413,7 @@ korzeń Reacta: pasek menu,
 ekran oczekiwania (`waiting-screen.tsx`), zdania nad grą (`page-sentences.tsx`),
 wiersz zapisu i wiersz awarii (`header-rows.tsx`) oraz karta logowania. Zdanie
 potwierdzenia adresu, zdanie o zapisie, który się nie wczytał, i zdania o utracie
-przy przeniesieniu gry rysuje `PageSentence` z `page-sentences.tsx`, w korzeniu
+przy przeniesieniu gry albo przy resecie części gry rysuje `PageSentence` z `page-sentences.tsx`, w korzeniu
 zdań nad grą albo w karcie; zdania o utracie stoją, aż gracz je zamknie (D-407,
 D-286, D-96).
 

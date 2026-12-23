@@ -216,7 +216,8 @@ header .failure-line {
 
 /*
  * A sentence of the page of a loss, above every screen until closed (D-286): the notice of a carried
- * game or the sentence of a saved game state that did not load, in `warning` (D-39), with its button
+ * game, that of what a reset of a part lost or the sentence of a saved game state that did not load,
+ * in `warning` (D-39), with its button
  * „Zamknij” under it. The names in it, which the player typed, break in their row.
  */
 .page-loss {

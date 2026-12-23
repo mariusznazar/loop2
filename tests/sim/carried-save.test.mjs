@@ -558,6 +558,21 @@ test("a chest beside characters nobody can read is kept, and the team is named",
   assert.deepEqual(report.lost, [{ kind: "part", name: "Drużyna", count: 1 }]);
 });
 
+// Catches a carrying that stops completing the Understanding: the tree of a held action stays out,
+// though no character practised it.
+test("a tree that follows from a held action enters the carried Understanding with no practice in it, not yet seen", () => {
+  // decision: D-548 "Carrying adds to the Understanding of the document what a new game holds from its start and what follows from the held itself, again until nothing new comes"
+  // decision: D-195 "In a game carried from a saved game state (D-206) a tree enters also as D-548 gives, with no band of a discovery."
+  // decision: D-118 "The one exception is the carrying of a saved game state (D-206), which adds to the Understanding, outside play and with no stop of game time, what D-548 gives."
+  const { state } = fromHome((game, ala) => {
+    game.understanding.actions = ["explore", "gather"];
+    game.understanding.trees = [];
+    ala.skills = {};
+  });
+  assert.ok(state.understanding.trees.includes("smallItemGathering"));
+  assert.equal(state.knowledgeSeen.trees, 0);
+});
+
 test("the archetype of a character and the tree of a skill it practised enter the Understanding, not yet seen", () => {
   // decision: D-548 "It adds as well the archetype of every carried character and the tree of every skill in which such a character has practice or ranks."
   const { state } = fromHome((game, ala) => {
