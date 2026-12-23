@@ -2,7 +2,8 @@ import { CAMP, SCENE_FIRE, SCENE_MAGES } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import type { CharacterId, GameState } from "../sim/types.js";
-import type { SceneSprite } from "./scene-picture.js";
+import { spriteOf } from "./scene-sprite.js";
+import type { SceneSprite } from "./scene-sprite.js";
 
 /** A character drawn in the picture band: its number, for the element's key, and the sheet it stands in. */
 export type CampMember = {
@@ -34,15 +35,6 @@ export type CampDrawing = {
 };
 
 const MAGES: Record<ArchetypeId, { idle: ScenePicture }> = SCENE_MAGES;
-
-function spriteOf(picture: ScenePicture): SceneSprite {
-  return {
-    href: `/sprites/${picture.file}`,
-    width: picture.width,
-    height: picture.height,
-    frames: picture.frames,
-  };
-}
 
 /**
  * How many characters the row at the left of the fire holds at the widest band: the clearing's

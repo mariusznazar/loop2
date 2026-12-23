@@ -4,8 +4,10 @@
 // tests/view/page-document.mjs (D-264). The look — the capitals of the words, the colours, the
 // thickness and the smooth growth of the bar, the one height — is the stylesheet's, which jsdom does not
 // judge (D-88), so a case here holds the structure and the share the bar shows. Every comparison is of
-// plain data or of a handful of words (D-268).
+// plain data or of a handful of words (D-268). The scene's host is one of the test's own, which draws, so
+// the badge stands over the mage's head.
 import { assert, inAct, withPage } from "./page-document.mjs";
+import { STILL, fakeHost } from "./scene-view-fixture.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -50,6 +52,7 @@ const exploring = () =>
 
 /** Draws the world area alone in a root of its own; `show(state)` draws it anew. */
 async function draw(document, state) {
+  const scene = { host: fakeHost("drawn").host, stillPicture: STILL };
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
@@ -60,7 +63,7 @@ async function draw(document, state) {
           state: next,
           events: [],
           onShowRule: () => {},
-          onEffectEnd: () => {},
+          scene,
         }),
       ),
     );

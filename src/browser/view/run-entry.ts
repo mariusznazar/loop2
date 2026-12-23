@@ -5,8 +5,9 @@
  * its panel the state of the screen (`run-screen-state.ts`), from which each reads the question
  * „Zapisać, odrzucić, wrócić?” and the end-of-run window itself (D-407). It moves the focus after a change, to the
  * question, to the window and to a button of the header, and carries out the focus owed to the
- * window. The screen takes its map run as a parameter and reads none by itself (D-281). Nothing
- * here runs when the module is imported.
+ * window. It tells the host of the scene, which outlives the game, when the player comes onto the
+ * screen and leaves it. The screen takes its map run as a parameter and reads none by itself
+ * (D-281). Nothing here runs when the module is imported.
  */
 import {
   end,
@@ -34,7 +35,12 @@ import {
   type ProgramPanelControls,
 } from "./program-panel.js";
 import type { RunScreenState } from "./run-screen-state.js";
-import { createRunScreen, type RunScreenControls } from "./run-screen.js";
+import {
+  createRunScreen,
+  noScene,
+  type RunScreenControls,
+  type RunScreenScene,
+} from "./run-screen.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
 
@@ -50,11 +56,14 @@ export type RunEntryOptions = {
   readonly chronicle: Chronicle;
   /** The game's element, whose being in the page the focus owed to the window waits for. */
   readonly gameElement: HTMLElement;
+  /** The scene of the page; left out, one that shows nothing. */
+  readonly scene?: RunScreenScene;
 };
 
 /** Makes the entry of Przejście. */
 export function createRunEntry(options: RunEntryOptions): ScreenEntry {
   const { store, screenState } = options;
+  const scene = options.scene ?? noScene();
   return {
     kinds: ["run"],
     lives: "always",
@@ -246,8 +255,14 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
         options.chronicle,
         screenState,
         createPageLayout(),
+        scene,
       );
-      if (port.current().kind === "run") screenState.entered();
+      /** Tells the state of the screen, then the host of the scene, that the player is on it. */
+      function entered(): void {
+        screenState.entered();
+        scene.host.enter();
+      }
+      if (port.current().kind === "run") entered();
       /** Whether the player is on this screen: set when it is placed, cleared when it is left. */
       let here = false;
 
@@ -263,6 +278,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
               take(setPaused(state, true));
           });
           screenState.left();
+          scene.host.leave();
           here = false;
         },
         // The window opens at every entering of the screen of an ended map run (D-368), which
@@ -273,7 +289,7 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
           if (screen.kind !== "run") return;
           if (!here) document.documentElement.scrollTop = 0;
           here = true;
-          screenState.entered();
+          entered();
         },
         // Przejście, its program panel included, is given the state's map run while the state holds
         // one (D-281); without one it keeps what it showed, hidden, until the next send.
@@ -292,6 +308,8 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
         },
         dispose() {
           runScreen.dispose();
+          // The host outlives the game, so a game taken down on this screen leaves it too.
+          scene.host.leave();
           panel.dispose();
         },
       };

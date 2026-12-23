@@ -104,7 +104,7 @@ roli tekstu. Plakietka „nowe” ma wypełnienie w `discovery`, rolę rodzaju `
 
 ### No value in place of a design token
 
-- **Decision:** D-43 · D-46 · D-48 · D-349 · D-389 · D-445 · D-446 · D-272 · D-322
+- **Decision:** D-43 · D-46 · D-48 · D-349 · D-389 · D-445 · D-446 · D-272 · D-322 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555
 - **Invariant:** browser-view-token-values
 - **Good:** Odstęp w arkuszu stylów zapisany przez `var()` z tokenu skali odstępów.
 - **Bad:** Moduł TypeScript wpisuje do stylu elementu kolor zapisany szesnastkowo.
@@ -148,9 +148,10 @@ pilnuje przegląd zmiany (D-43).
 
 Wyjątki ze sceny przepuszcza test `browser-view-token-values`, bo żaden z nich
 nie jest kolorem, nazwą czcionki ani wartością w `px`, `rem` lub `em` spoza
-wymiarów układu, a to test czyta: geometria i położenia obrazków stoją w TypeScripcie
-(`src/browser/view/scene.tsx`, `src/browser/view/scene-sheet.tsx`, `src/browser/view/scene-picture.ts`, `src/browser/view/scene-archetype.ts`) jako procenty
-kadru; rozmiar ikony na plakietce lotu do maga i na plakietce odkrycia jest wymiarem układu w `src/browser/run-screen.css`,
+wymiarów układu, a to test czyta: geometria sceny stoi w TypeScripcie, w plikach
+`src/browser/view/scene-*.ts` i `src/browser/view/stage*.ts`, jako liczby pikseli
+sceny, a elementy strony nad płótnem dostają z niej położenia jako procenty
+kadru (`src/browser/view/scene-view.tsx`); rozmiar ikony na plakietce lotu do maga i na plakietce odkrycia jest wymiarem układu w `src/browser/run-screen.css`,
 w rozmiarze własnym, niezależnym od rozmiaru sceny, więc ten sam przy obu rozmiarach sceny (D-349); ikona plakietki przedmiotu czyta token `--item-badge-icon-size`. Geometria obozu w Siedzibie — rozmiary jego obrazków, odstępy i położenia —
 stoi w TypeScripcie (`src/browser/view/camp.tsx`, `src/browser/view/camp-picture.ts`) jako liczby pikseli
 obrazka razy rozmiar piksela obrazka, wpisane w style elementów, a jej liczby w danych gry, w
@@ -171,12 +172,15 @@ D-272), są tokenami `src/browser/tokens.css` (`--portrait-card-*`, `--portrait-
 `src/browser/view/character-portrait.tsx` nie wpisuje żadnej liczby, a nazwę pliku arkusza stania i jego
 klatkę 64 px bierze z danych gry, z `src/browser/sim/data/scene.ts`, które część czyta i nie zmienia
 (D-446, D-272, D-43).
-Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, paska, lotu ikony, kurzu, powrotu odcienia i efektów odkrycia, śmierci i rozwiązania), wiersza ciała
+Ten przewodnik nie wymienia w liście wartości czasów ruchu sceny (klatek, dojścia maga, lotu ikony, kurzu, powrotu odcienia i efektów odkrycia, śmierci i rozwiązania), czasu wypełniania paska w plakietce nad głową i paska „Teraz”, wiersza ciała
 (płynnej zmiany długości, pulsu, drgania i gaśnięcia napisu ciosu) i arkusza od dołu Siedziby ani dwóch
-filtrów szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Ich wartości stoją w regułach
-w `src/browser/run-screen.css` i `src/browser/over-screen.css`, a źródła w komentarzach przy tych regułach; geometria szronu stoi w
-TypeScripcie jako grubość w pikselach obrazu sceny i jako procenty kadru, a okresy jego zębów i
-kryształków w regułach szronu. D-43 ich też
+szarości sceny, pauzy i martwego maga z wygasłym ogniskiem. Czasy ruchu sceny stoją w
+`src/browser/view/scene-timeline.ts`; czasy pasków i wiersza ciała oraz szarość pauzy w regułach
+`src/browser/run-screen.css`, arkusz od dołu w `src/browser/over-screen.css`; szarość martwego maga i
+wygasłego ogniska w `src/browser/view/stage-things.ts`; grubość szronu w pikselach sceny liczy
+`src/browser/view/scene-picture.ts`, a okresy jego zębów i kryształków stoją w
+`src/browser/view/stage-overlay.ts`. Źródła są w komentarzach przy tych regułach i stałych. Światło
+sceny ma kolory i siły w tokenach `--scene-*` (D-553), a geometrię w TypeScripcie. D-43 ich też
 nie liczy; czy staną się tokenami, ten przewodnik nie rozstrzyga.
 
 ### Visible focus
@@ -201,7 +205,10 @@ ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki, gdy fokus nie
 z klawiatury; obwódka kontrolki, do której doszła klawiatura, zostaje bez zmiany. Przeglądarka
 liczy fokus przeniesiony ze skryptu po przeładowaniu albo po kliknięciu za widoczny, więc strona
 przenosi go z `focusVisible: false` (reguła Focus does not fall to the page), a reguła
-`:focus-visible` i jej selektor zostają bez zmiany.
+`:focus-visible` i jej selektor zostają bez zmiany. Po „Spróbuj ponownie” w panelu właściciela
+kontener nie rysuje obwódki także wtedy, gdy gracz nacisnął przycisk klawiaturą. Powód: przycisk
+znika, a obwódka wokół całego ekranu nie wskazuje niczego, co da się nacisnąć; następny Tab
+prowadzi do pierwszego przycisku.
 
 Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Kontrolka,
 która potrzebowałaby innej obwódki, wymaga zmiany D-47. Obwódkę wyłączoną
@@ -521,7 +528,10 @@ Kontrolki odstępujące od tej listy stanów:
   bez wypełnienia; w mocy: wypełnienie `selected` i napis w `on-accent`, nie w
   `text-strong` ani `page`. Hover — przycisk nie w mocy dostaje tło `highlight`; w mocy
   zostaje przy wypełnieniu i napisie, bo `highlight` zostawiłby ciemny napis nieczytelny.
-  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem.
+  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem, a pod
+  obwódką leży pasek w roli `page`, od przycisku do 2 px za linią obwódki, narysowany cieniem,
+  bo `outline` ustawia tylko reguła Visible focus. Powód: bez paska jasna obwódka zlewa się z jasnym
+  wypełnieniem przycisku w mocy, własnego albo sąsiedniego (D-42).
   Disabled — każdy napis w `text-disabled`, wypełnienie przycisku w mocy zostaje, żeby
   wartość było widać. Error, empty i loading nie dotyczą: przełącznik nie ma wpisu ani
   listy i nie czeka na serwer. 36 px wysokości w układzie komputera, a w układzie
@@ -736,8 +746,7 @@ makiety:
 - dla wartości, których loop nie pokazała, a które Mariusz wybrał z podglądu wartości wyglądu
   sceny — chłodny i ciepły odcień światła sceny z ich kryciami oraz wypełnienie, obrys
   i kryształki szronu — wybór Mariusza z tego podglądu, wariant A odcieni i wariant FA szronu,
-  z datą wyboru, 2026-11-11; tę samą datę niesie komentarz przy regule powrotu odcienia, której
-  wartość nie jest tokenem;
+  z datą wyboru, 2026-11-11;
 - dla wartości, których żadne źródło nie ustala, a które zaproponowano na zrzutach sceny trzech chwil,
   gdy czas stoi, a Mariusz wybrał, przyjmując propozycję bez zmian — chłodna warstwa po śmierci
   z zimna z jej kryciem oraz dwa kolory drobinek światła — komentarz `Source:` niesie wybór Mariusza
@@ -754,16 +763,16 @@ makiety:
   wiersza ciała, którą zadanie podaje samo — bursztyn ramki komórki
   temperatury i krycie przygaszonej fazy pulsowania alarmu;
 - dla wartości wyglądu efektu sceny, której żadne miejsce do odczytania nie ustala,
-  a którą agent wybrał, oglądając zbudowaną grę w prawdziwej przeglądarce, i którą człowiek
-  przyjął uwagą do prośby o scalenie, 2026-11-30 — dziś krycie rdzenia i krycie obrzeża
+  a którą agent wybrał, oglądając zbudowaną grę w prawdziwej przeglądarce — dziś krycie rdzenia i krycie obrzeża
   poświaty Otulina, `--scene-otulina-glow-core-opacity` i `--scene-otulina-glow-rim-opacity`
   — komentarz `Source:` niesie wybór agenta („the agent's choice”) z zadaniem, które go
   zostawia, z datą wyboru i z zapisem, że wartość nie jest odczytana z żadnego miejsca
   (ani z gry loop, ani z jej kodu, ani z palety, ani z podglądu Mariusza), oraz nazwane
   zrzuty, na których wartość oglądano: repozytorium `github.com/mariusznazar/screenshots`,
   jego gałąź, commit i ścieżka każdego pliku. Samo „obejrzano w grze” bez zrzutów nie jest
-  źródłem tego rodzaju; czy efekt z tą wartością wygląda dobrze, ocenia człowiek na tych
-  zrzutach przy prośbie o scalenie, a próg kontrastu nie rozstrzyga (D-415);
+  źródłem tego rodzaju; czy efekt z tą wartością wygląda dobrze, ocenia wykonawca zmiany z liczb
+  i obrazu, które pokazuje prośba o scalenie, scalenie na człowieka nie czeka, a próg kontrastu
+  nie rozstrzyga (D-415);
 - dla skali odstępów, grubości ramek i belek, stosów czcionek, wag czcionek
   i grubości linii siatki — wybór Mariusza z 2026-10-20;
 - dla deskryptorów `@font-face` — wydanie github.com/vercel/geist-font,
@@ -780,7 +789,8 @@ Wartość i jej źródło bierz z tego, co ustalono z człowiekiem — także z 
 który przyjęty tekst zadania zostawia agentowi, w granicach progu — nigdy
 z pamięci ani z makiety; nowa albo zmieniona wartość dostaje wpis swojego źródła w tej
 samej zmianie. Agent bez człowieka wybiera wartość tylko tam, gdzie przyjęty tekst zadania
-zostawia mu tę wartość, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
+zostawia mu tę wartość albo decyzja daje wybór wykonawcy zmiany, jak D-415 kolory światła,
+efektów i szronu sceny, ale nie chłodną warstwę, i nazywa ją w prośbie o scalenie; w każdym innym przypadku nazywa
 brakującą albo zmienianą wartość w prośbie i jej nie wybiera. Test sprawdza, że wpis jest, nie czy jest prawdziwy;
 prawdziwość ocenia przegląd zmiany pliku tokenów.
 
@@ -872,8 +882,8 @@ tekstu i która nie należy do żadnej części z własnym arkuszem — tak jak 
 treści autorów grafiki, które nazywają złożoną sekcję na karcie logowania i okno
 „Autorzy grafiki” na Siedzibie, należą do `src/browser/credits.css`: regułę, której lista selektorów nazywa klasy więcej
 niż jednego ekranu, i regułę zdania, które rysuje kilka ekranów. Dziś to, poza
-wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek obrazków sceny
-i obozu z jej `@keyframes`. Taka reguła stoi
+wymienionymi kolumnami, zdanie `trip-warning` i animacja klatek obrazków pasa obozu
+Siedziby z `@keyframes`, których używa też ekran Postać. Taka reguła stoi
 w całości w `src/browser/styles.css`, nie w pliku własnym, a komentarz przy niej
 mówi, że stoi tam z tego powodu. Reguły jednego ekranu tam nie stoją; wygląd
 wspólnej kontrolki stoi tylko tam (D-265). Strona
@@ -1311,7 +1321,9 @@ fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
 
 Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
 chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
-czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Dzięki temu ekran
+czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Wyjątek: po „Spróbuj
+ponownie” w panelu właściciela kontener dostaje go z `focusVisible: false` zawsze (reguła Visible
+focus). Dzięki temu ekran
 otwarty przez adres po przeładowaniu albo po kliknięciu nie ma obwódki wokół całej
 powierzchni, a reguła Visible focus zostaje jedyną regułą obwódki (D-47).
 
@@ -1534,7 +1546,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
-- **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu albo na wierszu ostrzeżeń pod nim; krok, przez który strona przewija się w bok.
+- **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
 
 Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `src/browser/sim/first-rule.ts` i `src/browser/sim/pick-reading.ts`.
 
@@ -1542,7 +1554,8 @@ Miejsce ramki kroku przy jego elemencie i przewinięcie strony, które krok robi
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Ramka kroku i okno nie leżą na pasku menu ani na wierszu ostrzeżeń pod nim i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem (D-286) i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Zdanie o stracie stoi jasne, a zdanie bez przycisku, takie jak „Adres e-mail potwierdzony.”, zostaje przyciemnione. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
 - Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
@@ -1672,7 +1685,7 @@ Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` �
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
-- Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Powód: pola zostają wspólnymi kontrolkami, a niszczący przycisk potwierdza tylko to, co gracz zaznaczył.
+- Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Okno jest nie wyższe niż ekran bez 8 px z góry i z dołu i po otwarciu oraz po każdym zaznaczeniu stoi na nim całe. Tytuł, czerwone zdania o skutkach i przyciski stoją w miejscu, a pola z objaśnieniami i szare zdanie pod nimi przewijają się między nimi, tak samo w układzie telefonu. Powód: pola zostają wspólnymi kontrolkami, niszczący przycisk potwierdza tylko to, co gracz zaznaczył, a skutki i oba przyciski widać przy każdym wyborze.
 - Pytanie „Przywróć poprzedni zapis” mówi, że obecna gra i poprzedni zapis zamienią się miejscami, i ma główny przycisk potwierdzenia (D-274) oraz zwykłe „Wróć”. Nie ma w nim niszczącego przycisku, bo zamiana nic nie kasuje: drugie przywrócenie cofa pierwsze (D-544, D-507).
 
 Poza tym reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
@@ -1701,12 +1714,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499
+- **Decision:** D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga nad odcieniem, w swoich kolorach.
 - **Bad:** Szron pod odcieniem.
 
-Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ruch sceny, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene.tsx` (`src/browser/view/scene-sheet.tsx`, `src/browser/view/scene-archetype-figure.tsx`), wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
+Plik: `src/browser/view/run-screen.tsx` z `src/browser/run-screen.css` — obszary, jedno drzewo obu układów, zakładki telefonu (`src/browser/view/controls/react-tab-bar.tsx`), ramka sceny z elementami nad płótnem, okno końca; nagłówek z „⋯” `src/browser/view/run-header.tsx` (`src/browser/view/controls/react-more-menu.tsx`), ramka „Teraz / Potem” `src/browser/view/now-rows.tsx`, świat z plakietkami plecaka i wyposażenia `src/browser/view/world-area.tsx` (`src/browser/view/controls/react-item-badge.tsx`), scena `src/browser/view/scene-view.tsx` (płótno, nieruchomy obrazek i elementy strony nad płótnem), gospodarz płótna `src/browser/view/scene-host.ts`, ruch i jego czasy `src/browser/view/scene-timeline.ts`, rysunek `src/browser/view/stage.ts` z plikami `src/browser/view/stage-*.ts`, wiersz ciała `src/browser/view/body-row-cells.tsx`, kronika `src/browser/view/tabs-area.tsx`, okno końca `src/browser/view/end-window.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
@@ -1715,14 +1728,16 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Plakietki „teraz” i „potem” stoją po prawej wiersza reguły, w linii pierwszego warunku, nie w linii czynności. Powód: łamana linia czynności zrzucała je pod czynność, na lewo.
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
-- Warstwy sceny od dołu: las, rekwizyty, ognisko, kurz, wilk, spotkana postać archetypu, mag z poświatą Otuliny (`::before`, za figurą), obłok szamotaniny, lot ikony, odcień, chłodna warstwa po śmierci z zimna, szron, drobinki światła, plakietki odkrycia, plakietka nad głową, ta w osobnym elemencie o polu i chodzie maga. Powód: odcień barwi to, co pod nim, a szron i plakietki zostają na własnych kolorach (D-320, D-322).
-- Odcień miesza się trybem `mix-blend-mode: color`; kolor to mieszanka tokenów `--scene-tint-*` w `oklch` w proporcji `--tint` z TypeScriptu, krycie liniowo z `--tint`; utrata passy daje warstwie nowy element od odcienia, jaki stał, a powrót przerwany wyjściem stoi na docelowym. Powód: żaden kolor nie jest składany w kodzie (D-43), a jasność obrazu zostaje.
-- Spotkana postać archetypu stoi przy odkryciu obok maga w klatkach stania, pod jego warstwą, jak stworzenie, a po „Wznów” odchodzi jak stworzenie, które odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
-- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-tint-warm`, krycia `--scene-otulina-glow*`. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); jej kontrast ocenia człowiek (D-415).
-- Szron buduje CSS z pikseli sceny, maskami na czterech elementach, w tokenach `--scene-frost-*`; grubość i piksel daje TypeScript, obrys to piksel, który cieńsze wypełnienie zostawia przy wewnętrznym brzegu. Zmiana tokenów odcienia, która zmienia śnieg, wymaga nowego pomiaru `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu (D-271).
+- Warstwy sceny od dołu: na płótnie niebo, śnieg i drzewa od najdalszego z cieniami; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, ognisko, kurz, stworzenie, spotkana postać archetypu, poświata Otuliny, mag i obłok szamotaniny; na tym mgła (dopiero za najdalszym rekwizytem i ogniskiem), poświata jasnych miejsc i rozmycie góry, dalej odcień, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Powód: odcień barwi to, co pod nim, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo nie zasłania figury, ognia ani rekwizytu.
+- Odcień to krok wykończenia gotowego obrazu w `src/browser/view/stage-finish.ts`: kolor to mieszanka tokenów `--scene-tint-*` w OKLCH, a krycie idzie liniowo, oba w proporcji siły odcienia; każdy piksel przesuwa się ku niemu i zachowuje luminancję WCAG, a chłodna warstwa leży nad nim wzorem trybu mieszania „color” z CSS. Utrata passy prowadzi odcień równo od tego, jaki stał, a powrót przerwany wyjściem stoi na docelowym. Powód: kolory daje plik tokenów (D-553), a odcień nie zmienia jasności obrazu (D-316).
+- Spotkana postać archetypu stoi przy odkryciu obok maga w pierwszej klatce arkusza stania, rysowana przed nim, jak stworzenie, a po „Wznów” odchodzi jak stworzenie, które odchodzi: biegnie do prawej krawędzi w 300 ms, a pod ograniczeniem ruchu przez ten czas stoi w miejscu i znika; jej arkusze patrzą w prawo, więc odbija się ją, gdy patrzy w lewo. Powód: spotkany nie zostaje w scenie po „Wznów” (D-316, D-317).
+- Poświata Otuliny to dwa pasma elips z pikseli sceny na siatce klatki maga, rdzeń o 60 % półosi obrzeża, kolor `--scene-otulina-glow`, krycia `--scene-otulina-glow-*`; płótno rysuje ją tuż pod magiem, w świetle i odcieniu sceny. Powód: piksel poświaty jest pikselem sceny w obu rozmiarach (D-271, D-349); czy się wyróżnia, ocenia wykonawca zmiany (D-415).
+- Szron płótno rysuje na samym końcu, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia; obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, odcienia, chłodnej warstwy albo wykończenia, która zmienia śnieg albo niebo, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu i nieba (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
+- Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
+- Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
 - Schylenie zbierającego maga stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie. Powód: na niej mag stoi pod ograniczeniem ruchu (D-317).
 - Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
-- Ostatni obraz chwili, gdy czas stoi, to styl bez animacji, a efekt to animacja, póki scena ma `data-moment-playing`; chwilę czyta się ze zdarzeń wywołania (D-04), a koniec z ostatniej albo anulowanej animacji. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
+- Efekt chwili, w której czas stoi, liczy się z czasu tej chwili, a ostatni obraz to ten sam opis bez efektu; chwilę czyta się ze zdarzeń wywołania (D-04), a o końcu efektu gospodarz sceny mówi ekranowi po zegarze, bez rysowania klatek. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
 - Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. U postaci bez energii natury karty są trzy: w komputerze w jednej linii po równo, w telefonie temperatura z sytością w parze, a zdrowie samo pod nimi, na całą szerokość wiersza; każda para bierze tyle szerokości, ile ma kart. Powód: tak rysuje makieta; zdrowie samo w parze połowy wiersza nie bierze (D-178, D-509).
 - Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).
 - Alarm znaczą klasy `alarm`, `note-danger` i na skali `holds-marker`; pasek i kreska zmieniają się płynnie, a przy pierwszym rysowaniu i pod ograniczeniem ruchu od razu. Powód: wiersz nie skacze przy odczytach.

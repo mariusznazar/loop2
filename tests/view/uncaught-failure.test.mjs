@@ -268,7 +268,11 @@ async function startPage(
   { inside = true } = {},
 ) {
   const { startApp } = await import("../../dist/browser/view/app.js");
-  const start = () => startApp(pageDocument().body, held.client, address);
+  const { noScene } = await import("../../dist/browser/view/run-screen.js");
+  // A host of the cases' own, which shows nothing: the page's own asks jsdom for a canvas it has not.
+  const { host } = noScene();
+  const start = () =>
+    startApp(pageDocument().body, held.client, address, "", host);
   if (inside) await inAct(start);
   else start();
   await (inside ? settle() : turns());

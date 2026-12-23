@@ -363,13 +363,18 @@ export function createAccountsScreen(
   element.tabIndex = -1;
   const root = createRoot(element);
   let disposed = false;
+  // „Spróbuj ponownie” leaves the screen when it is pressed, so the screen takes the focus from it, with no ring from
+  // the keyboard either: the ring would stand round the whole screen, and the next Tab leads to its first button.
+  function focusHost(): void {
+    element.focus({ preventScroll: true, focusVisible: false });
+  }
   function draw(props: AccountsScreenProps): void {
     flushSync(() => {
       root.render(
         <AccountsView
           controls={options.controls}
           props={props}
-          focusHost={() => element.focus()}
+          focusHost={focusHost}
         />,
       );
     });

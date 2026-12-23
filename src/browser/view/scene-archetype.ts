@@ -6,8 +6,9 @@
  * and they stand the creature's gap apart. Pure; nothing runs when the module is imported.
  */
 import { SCENE, SCENE_FIGHT } from "../sim/data/scene.js";
-import { creaturePlace } from "./scene-picture.js";
-import type { SceneDrawing, ScenePlacedSprite } from "./scene-picture.js";
+import { creaturePlace } from "./scene-fight.js";
+import type { SceneDrawing } from "./scene-picture.js";
+import type { ScenePlacedSprite } from "./scene-sprite.js";
 
 type Side = "right" | "left";
 
@@ -41,14 +42,13 @@ function beside(
   side: Side,
   mageX: number,
   width: number,
-  sceneWidth: number,
 ): { x: number; fits: boolean } {
   const { mageFigure, gap } = SCENE_FIGHT;
   const mirroredLeft = width - 1 - mageFigure.right;
   const mirroredRight = width - 1 - mageFigure.left;
   if (side === "right") {
     const x = mageX + mageFigure.right + 1 + gap - mirroredLeft;
-    return { x, fits: x + mirroredRight < sceneWidth };
+    return { x, fits: x + mirroredRight < SCENE.width };
   }
   const x = mageX + mirroredLeft - gap - mageFigure.right - 1;
   return { x, fits: x + mageFigure.left >= 0 };
@@ -65,10 +65,9 @@ function withCreature(
   creatureWidth: number,
 ): { x: number; side: Side } {
   const { width } = drawing.mage.idle;
-  const sceneWidth = drawing.background.width;
-  const creature = creaturePlace(mageX, width, creatureWidth, sceneWidth);
+  const creature = creaturePlace(mageX, width, creatureWidth, SCENE.width);
   const other = creature.side === "right" ? "left" : "right";
-  const across = beside(other, mageX, width, sceneWidth);
+  const across = beside(other, mageX, width);
   if (across.fits) return { x: across.x, side: other };
   const { mageFigure, gap } = SCENE_FIGHT;
   const x =
@@ -87,15 +86,14 @@ export function metFigure(
   if (met === null) return null;
   const mageX = mage.from ?? mage.x;
   const { width } = drawing.mage.idle;
-  const sceneWidth = drawing.background.width;
-  const right = beside("right", mageX, width, sceneWidth);
+  const right = beside("right", mageX, width);
   const { x, side } =
     creature !== null
       ? withCreature(drawing, mageX, creature.bite.width)
       : right.fits
         ? { x: right.x, side: "right" as const }
         : {
-            x: beside("left", mageX, width, sceneWidth).x,
+            x: beside("left", mageX, width).x,
             side: "left" as const,
           };
   return {
@@ -120,6 +118,6 @@ export function metFigureLeaves(
   return {
     sprite: { ...drawing.met.run, x, y },
     faces: "right",
-    run: drawing.background.width - x,
+    run: SCENE.width - x,
   };
 }

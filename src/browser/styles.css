@@ -8,9 +8,9 @@
  * of several screens need, that cannot be divided without changing its text and that belongs to no
  * part with a stylesheet of its own: the columns of the screen Programy with their
  * @media; the sentence `trip-warning`, which the screens
- * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the scene and of
- * the picture band of Siedziba, with the keyframes `scene-frames`. The rules of the credits that name the
- * login card and Siedziba belong to the part credits.css.
+ * Przejście and Mapy both draw; and the rule that runs the frames of the sprites of the picture band
+ * of Siedziba, with the keyframes `scene-frames`, which the screen Postać uses too. The rules of the
+ * credits that name the login card and Siedziba belong to the part credits.css.
  * The rules of each other screen and part stand in the stylesheet of that screen or part, which the
  * page links after this one; Programy, Mapy and Wiedza have a stylesheet of their own too, and the
  * columns of Programy that stand here are named above. It reads each value of appearance from the design
@@ -1371,7 +1371,10 @@ a.button {
  * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
  * so that the value in force is still read. The height is that of the variant `pace`, and the phone
  * layout's block below gives each button the touch target. A button holding the focus stands over its
- * neighbours, so that its ring is not covered by the next one. The frame of the line stands in the
+ * neighbours, so that its ring is not covered by the next one, and under the ring lies a strip in `page`, from the
+ * button to as far beyond the ring's line as the line stands off the button: the ring in `focus` would otherwise run
+ * into the light fill of the button in force, its own or a neighbour's (D-42). The strip is a shadow, since the one
+ * rule of the ring stays as it is (D-47). The frame of the line stands in the
  * place's property `--place-control-border` too, falling back to `control-border`, as the frame of
  * the plain button does (its shorthand reads it).
  */
@@ -1409,6 +1412,8 @@ a.button {
 
 .joined-switch > .button.pace:focus-visible {
   position: relative;
+  box-shadow: 0 0 0 calc(2 * var(--focus-offset) + var(--focus-width))
+    var(--page);
 }
 
 .button.square {
@@ -2179,21 +2184,16 @@ a.button {
 }
 
 /*
- * The frames of the sprites of the scene and of the picture band of Siedziba (D-316, D-319, D-317), from CSS at a
- * beat apart from the pace, and only where the system's setting asks for no less motion; under that
- * setting the frames stand on the first. The rule names the classes of two screens, the mage's sheets and
- * the burning fire of Przejście and the characters and the fire of the picture band of Siedziba, so it stands whole here
- * by the exception of D-421, with the keyframes it uses, and the rules of run-screen.css that run other
- * frames name the same keyframes.
+ * The frames of the sprites of the picture band of Siedziba (D-319, D-317, D-389), from CSS, and only where
+ * the system's setting asks for no less motion; under that setting the frames stand on the first. The rule
+ * and the keyframes it uses stand here by the exception of D-421: the screen Postać runs its figure by the
+ * same keyframes.
  *
- * The frames of the mage's sheets and of the burning fire change every 160 ms: the picture of all frames
- * moves its own width in as many steps as it holds frames, one frame a step. An extinguished fire and
- * the props, one frame each, stand still. The fire of the picture band and the idle sheet of each character
- * in it run at this beat too, always, since its fire has no state; its chest is one frame.
+ * The fire of the picture band and the idle sheet of each character in it change frames every 160 ms,
+ * always, since its fire has no state: the picture of all frames moves its own width in as many steps as
+ * it holds frames, one frame a step. Its chest is one frame.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .scene-mage-sprite img,
-  .scene-fire[data-burning="true"] img,
   .camp-member img,
   .camp-fire img {
     animation-name: scene-frames;
@@ -2214,8 +2214,8 @@ a.button {
  * D-275), the React control of `react-tutorial-step.tsx`, which draws its two parts into the body of the page,
  * outside every screen and its layers, so it moves nothing. The layers over the page from the body: the blocks
  * over the screen at z-index 2 (over-screen.css), and over them the step at z-index 3, its hole first and its
- * frame over it; the row of warnings under the menu bar stands over the step while one stands (D-529), and so does
- * the open menu „Konto” (D-528).
+ * frame over it; the row of warnings under the menu bar and a sentence of a loss above the screen stand over the step
+ * while one stands (D-529), and over them the open menu „Konto” (D-528).
  *
  * The hole stands on the rectangle of the element the step lights up, in the coordinates of the window, with
  * the corners of a control, as the mockup lights its element (`samouczek.html`, `.spot`): the element stays
@@ -2325,7 +2325,8 @@ a.button {
  * The window of the tutorial (D-501, D-482, D-529; its block over the screen D-40 and D-499, its picture D-272),
  * the React control of `react-tutorial-window.tsx`: a dimming layer over the whole window page, drawn into the
  * body of the page as the step's hole is, and the window on it, which the control places in the room the header
- * leaves below it, so the frame never lies on the menu bar or the row of warnings. The dimming takes no pointer,
+ * and a sentence of a loss leave below them, so the frame never lies on the menu bar, the row of warnings or that
+ * sentence. The dimming takes no pointer,
  * so the wheel and a finger still reach the page and its strips (D-529).
  *
  * The frame is a block on `panel` framed in `accent`, with the corners and the shadow of the tutorial's window
@@ -2410,12 +2411,22 @@ body:has(> .tutorial-window-dim) header .failure-line {
 }
 
 /*
+ * A sentence of a loss above the screen while a step or a window stands (D-529, D-286): it lies over the dimming with
+ * its „Zamknij”, which stays in reach; a sentence with no button stays dimmed.
+ */
+body:has(> .tutorial-step-hole) .page-loss,
+body:has(> .tutorial-window-dim) .page-loss {
+  position: relative;
+  z-index: 4;
+}
+
+/*
  * The open menu „Konto” while a step stands: a step of a later moment stands while it is open (D-528) and leaves
- * everything in reach (D-482), so the menu lies over the dimming and over the frame, which keeps off it as a zone,
- * and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
+ * everything in reach (D-482), so the menu lies over the dimming, over a sentence of a loss under the bar and over the
+ * frame, which keeps off it as a zone, and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
  */
 body:has(> .tutorial-step-hole) header .account-menu-block {
-  z-index: 4;
+  z-index: 5;
 }
 
 /*

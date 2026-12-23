@@ -4817,6 +4817,35 @@ const PACE_OPTIONS = [
   { value: 16, text: "16×" },
 ];
 
+// Catches a ring that runs into the light fill of the button in force on any side: no strip under it, a strip that ends
+// under the ring, or one a neighbour covers.
+test("under the ring of a button of the switch stands a strip in the role page, 2 px beyond the ring's line at each side", async () => {
+  await withStyledPage(async ({ document }) => {
+    const group = drawnElement(
+      await drawn(
+        document,
+        createElement(ReactJoinedSwitch, {
+          label: "Tempo",
+          options: PACE_OPTIONS,
+          value: 4,
+          onChoose: () => {},
+        }),
+      ),
+    );
+    for (const button of [group.children[2], group.children[3]]) {
+      assert.equal(resolved(document, button, ["box-shadow"]), null);
+      await inAct(() => button.focus());
+      // The ring's line lies from 2 to 4 px off the button, so the strip under it reaches 6 px.
+      assert.equal(
+        resolved(document, button, ["box-shadow"]).replace(/\s+/g, " "),
+        "0 0 0 calc(2 * var(--focus-offset) + var(--focus-width)) var(--page)",
+      );
+      assert.equal(resolved(document, button, ["position"]), "relative");
+      await inAct(() => button.blur());
+    }
+  });
+});
+
 test("the switch of joined buttons is one group named for its reader, of buttons of the variant pace, the one in force selected alone", async () => {
   // decision: D-501 "The screens build from the shared controls as well the switch of a setting, whose track fills with `accent` while it is on, such as „Objaśnienia” (D-486); the switch of joined buttons, whose button in force is selected in its group, such as the switch of the pace (D-130); the button „⋯”, which opens a menu of actions; and the badge of an item, which carries the icon of an item with its name and what the screen says of it, such as its count in the backpack or its place and wear in the gear (D-311)."
   await withPage(async ({ document }) => {

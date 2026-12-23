@@ -8,14 +8,12 @@
 // stylesheet and is read there too.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { createElement } from "react";
-import { createRoot } from "react-dom/client";
 import {
   createCharacter,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { Scene } from "../../dist/browser/view/scene.js";
+import { mounted } from "./scene-view-fixture.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -51,15 +49,9 @@ function doing(action) {
   };
 }
 
-/** Draws the scene of a state at its one size, 672 × 304, and returns its element. */
-async function drawn({ document }, state) {
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  await inAct(() =>
-    root.render(createElement(Scene, { state, width: 672, height: 304 })),
-  );
-  const scene = container.firstElementChild;
+/** Draws the scene of a state where the canvas shows it and returns its element. */
+async function drawn(page, state) {
+  const scene = (await mounted(page, state)).scene();
   assert.ok(scene, "the scene stands in the page");
   return scene;
 }

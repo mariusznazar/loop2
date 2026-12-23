@@ -466,7 +466,7 @@ test("the marker is gone when its animation has ended or the browser has cancell
   // decision: D-450 "At a creature's blow the health cell shakes and shows the fading „−{n} · {stworzenie}”"
   await withPage(async ({ document, window }) => {
     // A browser fires `animationend`; React reads the name it finds the page's style object able to
-    // prefix, which on jsdom is `webkitAnimationEnd`, so the page gets both (as tests/view/scene.test.mjs).
+    // prefix, which on jsdom is `webkitAnimationEnd`, so the page gets both.
     const ways = {
       animationend: ["animationend", "webkitAnimationEnd"],
       animationcancel: ["animationcancel"],

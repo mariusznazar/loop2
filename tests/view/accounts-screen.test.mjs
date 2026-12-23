@@ -280,6 +280,30 @@ test("a failed read stands as one sentence in warning with a retry, which reads 
   });
 });
 
+// Catches „Spróbuj ponownie” pressed from the keyboard drawing the ring round the whole screen. jsdom ignores the option
+// `focusVisible`, so the case holds what the screen asks of the browser; the ring itself is checked there (D-88).
+test("„Spróbuj ponownie” gives the focus to the screen and asks no ring of it, pressed from the keyboard too", async () => {
+  await withPage(async (page) => {
+    const stand = makeClient();
+    stand.answers.listAccounts.push(UNREACHABLE, ok([account(ONE)]));
+    const { instance } = await mount(page, stand.client);
+    await settleAll();
+    const retry = page.root.querySelector(".accounts-retry button");
+    retry.focus();
+    assert.ok(retry.matches(":focus-visible"), "precondition: with its ring");
+    const asked = [];
+    const own = instance.element.focus;
+    instance.element.focus = (options) => {
+      asked.push(options);
+      own.call(instance.element, options);
+    };
+    await press(retry);
+    await settleAll();
+    assert.deepEqual(asked, [{ preventScroll: true, focusVisible: false }]);
+    assert.equal(page.document.activeElement, instance.element);
+  });
+});
+
 test("the refusal owner-forbidden of the list is said as the account having no right to it, with no retry", async () => {
   await withPage(async (page) => {
     const stand = makeClient();

@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { Fragment, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { noScene } from "../../dist/browser/view/run-screen.js";
 import { WorldArea, WorldGoods } from "../../dist/browser/view/world-area.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
@@ -75,7 +76,7 @@ async function draw(document, state) {
           state,
           events: [],
           onShowRule: () => {},
-          onEffectEnd: () => {},
+          scene: noScene(),
         }),
         createElement(WorldGoods, {
           state,

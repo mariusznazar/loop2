@@ -3,8 +3,10 @@
  * opens from its control of the same name. It shows five fields as shared checkboxes, with the
  * shortcut „Wszystko” above them; ticking „Odkrycia” ticks and locks „Postacie”; and before the
  * confirmation it says what will vanish. It gives the scope to its caller and sends nothing: the
- * caller carries the reset out. It takes the focus when it opens, closes by Escape and „Wróć”, and
- * its confirm is a destructive button. Nothing here runs when the module is imported.
+ * caller carries the reset out. It is no higher than the screen: the fields and the line on the lock
+ * scroll inside it, while the title, the sentences of what vanishes and the buttons stay in sight.
+ * It takes the focus when it opens, closes by Escape and „Wróć”, and its confirm is a destructive
+ * button. Nothing here runs when the module is imported.
  */
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
@@ -61,10 +63,19 @@ export function StartAnewWindow({
   const [scope, setScope] = useState<ResetScope>(NOTHING_TICKED);
   const root = useRef<HTMLElement>(null);
   const titleId = useId();
-  // The window takes the focus once, when it opens; a later draw leaves the focus where it is.
+  // The window takes the focus once, when it opens; a later draw leaves the focus where it is. The scroll is
+  // the next effect's.
   useEffect(() => {
-    root.current?.focus();
+    root.current?.focus({ preventScroll: true });
   }, []);
+  // The window stands in the page under the list of programs, so it is brought whole into sight when it opens, and
+  // again after a tick, whose sentences may make it higher.
+  useEffect(() => {
+    const here = root.current;
+    // jsdom has no `scrollIntoView`.
+    if (typeof here?.scrollIntoView === "function")
+      here.scrollIntoView({ block: "nearest" });
+  }, [scope]);
   const shown = effectiveScope(scope);
   const anyTicked = Object.values(shown).some(Boolean);
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -84,34 +95,36 @@ export function StartAnewWindow({
       <h2 id={titleId} className="start-anew-title">
         {START_ANEW_TITLE}
       </h2>
-      <div className="start-anew-fields">
-        <ReactCheckbox
-          label={WHOLE_LABEL}
-          checked={isWholeScope(scope)}
-          explanation={WHOLE_EXPLANATION}
-          onChange={() =>
-            setScope(isWholeScope(scope) ? NOTHING_TICKED : EVERYTHING_TICKED)
-          }
-        />
-        {START_ANEW_FIELDS.map((field) => (
+      <div className="start-anew-body">
+        <div className="start-anew-fields">
           <ReactCheckbox
-            key={field.key}
-            label={field.label}
-            checked={shown[field.key]}
-            locked={field.key === "characters" && scope.discoveries}
-            explanation={field.explanation}
+            label={WHOLE_LABEL}
+            checked={isWholeScope(scope)}
+            explanation={WHOLE_EXPLANATION}
             onChange={() =>
-              setScope((current) => ({
-                ...current,
-                [field.key]: !current[field.key],
-              }))
+              setScope(isWholeScope(scope) ? NOTHING_TICKED : EVERYTHING_TICKED)
             }
           />
-        ))}
+          {START_ANEW_FIELDS.map((field) => (
+            <ReactCheckbox
+              key={field.key}
+              label={field.label}
+              checked={shown[field.key]}
+              locked={field.key === "characters" && scope.discoveries}
+              explanation={field.explanation}
+              onChange={() =>
+                setScope((current) => ({
+                  ...current,
+                  [field.key]: !current[field.key],
+                }))
+              }
+            />
+          ))}
+        </div>
+        {scope.discoveries ? (
+          <p className="start-anew-note">{DISCOVERIES_LOCK_LINE}</p>
+        ) : null}
       </div>
-      {scope.discoveries ? (
-        <p className="start-anew-note">{DISCOVERIES_LOCK_LINE}</p>
-      ) : null}
       <div className="start-anew-consequences">
         {startAnewConsequences(shown, copyUnsaved).map((line) => (
           <p key={line} className="start-anew-consequence">

@@ -47,6 +47,9 @@ if (!checkOnly) {
     platform: "browser",
     target: "es2022",
     minify: true,
+    // A PNG the code imports is written into the bundle as a data address, so it needs no request
+    // of its own (D-552).
+    loader: { ".png": "dataurl" },
     // React's packages choose their production build by this value, which esbuild
     // sets by itself only while all of its minifying stays on.
     define: { "process.env.NODE_ENV": '"production"' },

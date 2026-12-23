@@ -416,8 +416,13 @@ export function fakeAddress(hash = "") {
 
 export async function startPage(held, address = fakeAddress()) {
   const { startApp } = await import("../../dist/browser/view/app.js");
+  const { noScene } = await import("../../dist/browser/view/run-screen.js");
+  // A host of the cases' own, which shows nothing: the page's own asks jsdom for a canvas it has not.
+  const { host } = noScene();
   // A page opened by a reset link places the card as it starts, and a mount goes through act.
-  await inAct(() => startApp(pageDocument().body, held.client, address));
+  await inAct(() =>
+    startApp(pageDocument().body, held.client, address, "", host),
+  );
   await settle();
 }
 

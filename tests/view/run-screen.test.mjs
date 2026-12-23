@@ -8,7 +8,8 @@
 // screen is built here as the game view builds it, with a program panel of its own, a real state of
 // the screen Przejście that the screen and the panel read the question and the window from, and controls
 // that make the real simulation calls. Real events, focus and the look are checked in the browser
-// (D-88). Every comparison is of plain data or of a handful of words (D-268).
+// (D-88). Every comparison is of plain data or of a handful of words (D-268). The screen is given no
+// scene, except where a case gives it a host of its own.
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -30,10 +31,16 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import { characterOf } from "./scene-timeline-fixture.mjs";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
-import { createRunScreen } from "../../dist/browser/view/run-screen.js";
+import {
+  createRunScreen,
+  noScene,
+} from "../../dist/browser/view/run-screen.js";
 import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
+import { createSceneHost } from "../../dist/browser/view/scene-host.js";
+import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000000;
@@ -82,9 +89,10 @@ function buttonLabelled(root, label) {
  * The screen as the game view builds it: a program panel of the screen of a map run and the
  * controls of the header, each a real simulation call whose result the screen is given with the
  * map run it holds, and the state of the screen Przejście over the game of the case, which the
- * screen and the panel read the question and the window from. `acts` records what was asked.
+ * screen and the panel read the question and the window from. `acts` records what was asked. Given no
+ * `scene`, the screen takes the one that shows nothing.
  */
-async function wiredScreen({ root }, start) {
+async function wiredScreen({ root }, start, scene) {
   const game = {
     acts: [],
     state: start,
@@ -133,6 +141,10 @@ async function wiredScreen({ root }, start) {
     openMap(mapId) {
       game.acts.push(`openMap ${mapId}`);
     },
+    effectEnded() {
+      game.acts.push("effectEnded");
+      game.screenState.effectEnded();
+    },
   };
   game.panel = createProgramPanel(
     {
@@ -155,7 +167,14 @@ async function wiredScreen({ root }, start) {
   );
   // Inside act: the screen draws its first render as it is built.
   game.screen = await inAct(() =>
-    createRunScreen(game.panel, controls, game.chronicle, game.screenState),
+    createRunScreen(
+      game.panel,
+      controls,
+      game.chronicle,
+      game.screenState,
+      undefined,
+      scene,
+    ),
   );
   root.append(game.screen.element);
   await inAct(() => game.screen.update(game.state, game.state.run, []));
@@ -1285,10 +1304,115 @@ test("the page scrolls to its top when the window appears, and at no other draw"
   });
 });
 
+// --- the scene of the screen ------------------------------------------------------------------------
+
+/** A host that records the readings the screen hands the scene; `end` is its word that an effect has ended. */
+function recordingHost() {
+  const reads = [];
+  const ends = new Set();
+  const host = {
+    ...noScene().host,
+    read: (state, events) => reads.push({ state, events }),
+    subscribeEffectEnd(ended) {
+      ends.add(ended);
+      return () => ends.delete(ended);
+    },
+  };
+  return {
+    reads,
+    scene: { host, stillPicture: "" },
+    end: () =>
+      inAct(() => {
+        for (const ended of [...ends]) ended();
+      }),
+  };
+}
+
+// The wiring through run-screen.tsx and world-area.tsx (D-04, D-319). Catches a screen that does not
+// hand the events of its update to the scene, so the character walks across the scene at „Restart”.
+test("the screen of a map run hands the events of each update to the scene", async () => {
+  // decision: D-319 "At the start of a map run, after „Restart”, after a load"
+  await withPage(async (page) => {
+    const recording = recordingHost();
+    const game = await wiredScreen(page, pausedRun(), recording.scene);
+    const restarted = restart(game.state);
+    assert.ok(
+      restarted.events.some((event) => event.kind === "mapRunStarted"),
+      "precondition: the events of „Restart” tell of a map run started",
+    );
+    await inAct(() => game.apply(restarted));
+    const { state, events } = recording.reads.at(-1);
+    assert.ok(state === restarted.state, "the state of the update");
+    assert.ok(events === restarted.events, "the events of the update");
+  });
+});
+
+// D-322, D-311. Catches a screen that does not pass the scene's end of an effect on to the game
+// view, which opens the window only then.
+test("the screen of a map run tells the game view when the scene's effect has ended", async () => {
+  await withPage(async (page) => {
+    const recording = recordingHost();
+    const game = await wiredScreen(page, pausedRun(), recording.scene);
+    assert.deepEqual(game.acts, []);
+    await recording.end();
+    assert.deepEqual(game.acts, ["effectEnded"]);
+  });
+});
+
 /**
- * A running map run of Ala whose only rule is „Zawsze → Eksploruj”: the mage stands at the right
- * edge of the scene, 275 of its 336 pixels, and the exploring ends at game minute 20, when no rule
- * is left to pick and the mage walks to the clearing, 144.
+ * The scene's own host over a stage that keeps what it is told to draw, with a clock, frames and
+ * pictures the case drives.
+ */
+function drawingHost(document) {
+  let now = 5000;
+  let asked = 0;
+  const frames = new Map();
+  const requests = [];
+  const draws = [];
+  const host = createSceneHost({
+    createCanvas() {
+      const canvas = document.createElement("canvas");
+      canvas.getContext = () => ({});
+      return canvas;
+    },
+    openStage: () => ({ draw: (shown) => draws.push(shown), release() {} }),
+    loadPicture: (href) =>
+      new Promise((resolve) => requests.push(() => resolve(href))),
+    later() {},
+    ...sceneSurroundings({
+      now: () => now,
+      requestFrame(run) {
+        frames.set((asked += 1), run);
+        return asked;
+      },
+      cancelFrame: (frame) => frames.delete(frame),
+    }),
+  });
+  return {
+    host,
+    scene: { host, stillPicture: "" },
+    arrive: () =>
+      inAct(async () => {
+        for (const answer of requests) answer();
+        await new Promise((resolve) => setImmediate(resolve));
+      }),
+    /** Runs the frames asked for, `ms` later. */
+    frame: (ms) =>
+      inAct(() => {
+        now += ms;
+        const due = [...frames.values()];
+        frames.clear();
+        for (const run of due) run();
+      }),
+    /** The left edge of the character's frame in the last frame drawn, in scene pixels. */
+    characterX: () => characterOf(draws.at(-1)).x,
+  };
+}
+
+/**
+ * A running map run of Ala whose only rule is „Zawsze → Eksploruj”: the character stands at the
+ * right edge of the scene, 275 of its 336 pixels, and the exploring ends at game minute 20, when no
+ * rule is left to pick and the character walks to the clearing, 144.
  */
 function exploringRun() {
   const game = setProgram(
@@ -1298,68 +1422,23 @@ function exploringRun() {
   return send(createCharacter(game, "Ala").state, SENT, REAL_MS).state;
 }
 
-/**
- * Fires `animationcancel` on the mage's element, the sheets in it and the badge's carrier, as a
- * browser does for the animations of a screen that is hidden. jsdom runs no animation and cancels
- * none, so the case fires them.
- */
-function cancelWalk(scene) {
-  const { Event } = scene.ownerDocument.defaultView;
-  const mage = scene.querySelector(".scene-mage");
-  for (const element of [
-    mage,
-    ...mage.querySelectorAll(".scene-sheet"),
-    scene.querySelector(".scene-badge-carrier"),
-  ])
-    element.dispatchEvent(new Event("animationcancel", { bubbles: true }));
-}
-
-/** How the mage and the badge's carrier stand: whether they walk, the left edge and the offset they walk from. */
-const walkOf = (scene) =>
-  [".scene-mage", ".scene-badge-carrier"].map((selector) => {
-    const element = scene.querySelector(selector);
-    return {
-      walking: element.hasAttribute("data-walking"),
-      left: element.style.left,
-      from: element.style.getPropertyValue("--walk-start"),
-    };
-  });
-
-// D-319, D-283. Catches a mage whose walk the player cut by leaving the screen, which a browser
-// cancels the animations of while the screen is hidden, that walks it again from where it set out
-// when the player comes back, because the walk's end was never told.
-test("a walk the player cut by leaving the screen plays no second time on the return: the mage stands at the place of the walk", async () => {
+// D-319, D-283. Catches a screen whose readings do not reach the host that draws, and a character
+// whose walk the player cut by leaving the screen, which walks on when the player comes back.
+test("a walk the player cut by leaving the screen plays no second time on the return: the character stands at the place of the walk", async () => {
   await withPage(async (page) => {
-    const game = await wiredScreen(page, exploringRun());
-    const scene = game.screen.element.querySelector(".scene");
-    assert.equal(walkOf(scene)[0].walking, false, "precondition: it stands");
-    assert.equal(walkOf(scene)[0].left, "81.8452%", "precondition: at 275");
+    const drawing = drawingHost(page.document);
+    // The entry of the screen tells the host of the coming and the leaving; here the case does.
+    drawing.host.enter();
+    const game = await wiredScreen(page, exploringRun(), drawing.scene);
+    await drawing.arrive();
+    assert.equal(drawing.characterX(), 275, "precondition: at the right edge");
     await inAct(() => game.apply(advanceMinutes(game.state, 20)));
-    assert.deepEqual(
-      walkOf(scene),
-      [
-        { walking: true, left: "42.8571%", from: "204.6875%" },
-        { walking: true, left: "42.8571%", from: "204.6875%" },
-      ],
-      "precondition: the mage and its badge walk from 275 to 144",
-    );
+    // Half of the walk's 640 ms: half way from 275 to 144.
+    await drawing.frame(320);
+    assert.equal(drawing.characterX(), 209.5, "precondition: it walks");
 
-    // The walk is cut inside its 640 ms by leaving; the registry hides the screen's element, the
-    // browser cancels every animation in it, and the player comes back.
-    await inAct(() => {
-      game.screen.element.hidden = true;
-      cancelWalk(scene);
-    });
-    await inAct(() => {
-      game.screen.element.hidden = false;
-    });
-    assert.deepEqual(
-      walkOf(scene),
-      [
-        { walking: false, left: "42.8571%", from: "" },
-        { walking: false, left: "42.8571%", from: "" },
-      ],
-      "the mage and its badge stand at the place of the walk, with no walk from where it set out",
-    );
+    await inAct(() => drawing.host.leave());
+    await inAct(() => drawing.host.enter());
+    assert.equal(drawing.characterX(), 144);
   });
 });

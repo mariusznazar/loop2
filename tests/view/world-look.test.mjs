@@ -6,10 +6,12 @@
 // outside any `@media` of a feature, inside the block of the phone layout or of a setting for motion:
 // jsdom lays nothing out and runs no animation, so what the player sees at 1280 px and at 360 px is the
 // walk's (D-87, D-88; styleguide rule "A change is checked in both layouts"). Every comparison is of
-// plain data or of a handful of words (D-268).
+// plain data or of a handful of words (D-268). The scene's host is one of the test's own, which draws, so
+// the badge stands over the mage's head.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { declared } from "./stylesheet-rules.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { STILL, fakeHost } from "./scene-view-fixture.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -57,7 +59,8 @@ const exploring = () =>
   );
 
 /** Draws the world area in a root of its own, under the game's stylesheets; `show(state)` draws it anew. */
-async function draw(document, state, extra = {}) {
+async function draw(document, state) {
+  const scene = { host: fakeHost("drawn").host, stillPicture: STILL };
   const style = document.createElement("style");
   style.textContent = gameStylesheetText();
   document.head.append(style);
@@ -71,8 +74,7 @@ async function draw(document, state, extra = {}) {
           state: next,
           events: [],
           onShowRule: () => {},
-          onEffectEnd: () => {},
-          ...extra,
+          scene,
         }),
       ),
     );
@@ -152,7 +154,7 @@ test("the frame is a grid of three columns with the gaps of the frame between it
 // out over the padding of the card of a dense place by the same step, so that at a page area 360 px
 // wide the scene stands whole at 336 px while the two rows keep the padding.
 test("the place of the scene in the phone layout reaches out over the padding of the card, and the two rows do not", async () => {
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer layout, and in the phone layout the larger of the two that the place of the scene holds, a classic scrollbar counted in the width of the window, so 336 × 152 px at a page area 360 px wide"
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer layout, and in the phone layout the larger of the two that the place of the scene holds, a classic scrollbar counted in the width of the window, so 336 × 152 px at a page area 360 px wide"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, exploring());
     const place = container.querySelector(".scene-place");

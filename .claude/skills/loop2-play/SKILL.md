@@ -253,11 +253,24 @@ and the chronicle"):
 
 The line gives the kind of the error, its code and the place that handled it, never its text, so
 reproduce the error from the steps that led to it. The same line stands once until the page is
-reloaded. An entry the browser makes itself for a failed request is no failure of the game: a
+reloaded.
+
+The scene of a map run has a line of its own too, written each time it can no longer be drawn; the
+screen then shows the still picture of the forest and, under it, „Nie da się teraz pokazać animacji,
+ale gra działa dalej.”:
+
+```text
+[ERROR] scene-not-drawn kind=none code=context-lost place=view/scene-host.createSceneHost @ https://127.0.0.1:53211/main.js:4232
+```
+
+Its code is `webgl-unavailable`, `context-lost`, `pictures-missing` or `scene-error`, the last with
+the kind of the error.
+
+An entry the browser makes itself for a failed request is no failure of the game: a
 `Failed to load resource … 401 (Unauthorized)` for the account request before anyone has signed in
 is the server's answer to a browser with no session, and ordinary; only a line that begins
-`uncaught` or `saved-game-load` is the game's own. The page names an icon of its own, so a 404 for
-`/favicon.ico` is no longer ordinary.
+`uncaught`, `saved-game-load` or `scene-not-drawn` is the game's own. The page names an icon of its
+own, so a 404 for `/favicon.ico` is no longer ordinary.
 
 ## Save the console and the chronicle
 
@@ -446,8 +459,169 @@ playwright-cli --raw run-code --filename .claude/skills/loop2-play/frames.js | n
 
 It prints the path of each frame, a JPEG image, in `.playwright-cli/frames/`, with its milliseconds
 since the first frame. Open the frames you need; each costs tokens. The stream gives a frame when
-the screen changes, so a paused map run gives one frame, and a run at 1× about one a second. To
-watch something else, copy `frames.js` to `.playwright-cli/` and change what it waits for.
+the screen changes. The scene is a canvas that the game draws frame by frame while the map run goes,
+so a going run gives some tens of frames a second, and a paused one a single frame. To watch
+something else, copy `frames.js` to `.playwright-cli/` and change what it waits for.
+
+## Check the look of the scene
+
+Tests hold what the scene is to show; how it looks, an agent checks in a real browser, in a scene
+that the graphics card draws (D-554). The commands below are those of Playwright CLI, run on
+Windows.
+
+**Start a browser that draws with the card.** The arguments of the browser stand in a file of
+settings, made here from the one the CLI reads by itself, so that the local certificate stays
+accepted. For the phone layout, name `.playwright/cli.phone.config.json` in the first command
+instead. `d3d11` is the drawing interface of Windows.
+
+```sh
+mkdir -p .playwright-cli
+node -e 'const fs = require("node:fs");
+const config = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+config.browser.launchOptions = { args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] };
+fs.writeFileSync(".playwright-cli/gpu.config.json", JSON.stringify(config));' .playwright/cli.config.json
+playwright-cli close
+playwright-cli open --config=.playwright-cli/gpu.config.json https://127.0.0.1:53211
+```
+
+**Prove that the card draws.** With the screen of a map run open, read the name of the renderer from
+the canvas of the game itself, and whether the still picture of the forest stands in the place of the
+scene:
+
+```sh
+playwright-cli --raw eval '() => { const gl = document.querySelector(".scene canvas").getContext("webgl2"); const info = gl.getExtension("WEBGL_debug_renderer_info"); return { renderer: gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER), still: document.querySelector(".scene .scene-still") !== null }; }'
+```
+
+It answers `still` false and the name of the card, such as
+`ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)`.
+Both are needed: with `still` true you look at the still picture and not at the scene, and a name
+with `SwiftShader`, `llvmpipe` or `Microsoft Basic Render Driver` is drawing in software, which
+proves nothing. The command fails where the page holds no canvas. Put the name in your report beside
+the screenshots. Where the browser of this computer draws without a card, report the look as
+unchecked and do not merge a change of it.
+
+**Hold the clock.** For the same picture of the same moment, hold the clock of the browser from
+outside, before the game enters the screen of the map run. The scene takes its time from the page
+alone, so the game holds no switch for this and gets none (D-554). With a map run going and its
+tutorial closed, write the script and run it; `2300` is the number of milliseconds the game goes on
+after „Wznów”, to the moment you want:
+
+```sh
+cat > .playwright-cli/held-clock.js <<'EOF'
+async (page) => {
+  await page.getByRole("link", { name: "Siedziba" }).click();
+  await page.clock.install();
+  await page.evaluate(() => console.log("--- reload ---"));
+  await page.reload();
+  const back = page.getByRole("link", { name: "Wróć do przejścia" });
+  await back.waitFor();
+  await page.clock.pauseAt(new Date(Date.now() + 60000));
+  await back.click();
+  await page.locator(".scene canvas").waitFor();
+  await page.getByRole("button", { name: "Wznów" }).click();
+  await page.clock.runFor(2300);
+  await page.waitForTimeout(400);
+  await page.locator(".scene").screenshot({ path: ".playwright-cli/held-a.png" });
+  const first = await page.evaluate(() => performance.now());
+  await page.waitForTimeout(1000);
+  await page.locator(".scene").screenshot({ path: ".playwright-cli/held-b.png" });
+  const second = await page.evaluate(() => performance.now());
+  await page.clock.resume();
+  return { first, second };
+}
+EOF
+playwright-cli --raw run-code --filename .playwright-cli/held-clock.js
+cmp .playwright-cli/held-a.png .playwright-cli/held-b.png && echo equal
+```
+
+The two numbers are the same, since the clock stood, and the two files are equal byte for byte. The
+picture is taken at least 200 ms of real time after the last `runFor`: the bar of the badge over the
+character moves by a CSS transition of that length, which the held clock does not hold. To go further
+on, call `runFor` again and wait again. `resume` stands last, since without it `run-code` does not
+return; where the script fails before it, close the session. Where the two files differ after that
+wait, holding the clock does not hold the scene: stop and report it, and add no switch to the game.
+
+**Take the drawing away.** On a drawn scene, this loses the drawing context of the canvas and gives
+it back. The canvas leaves the page while it is lost, so the handle on the loss is kept in `window`:
+
+```sh
+cat > .playwright-cli/loss.js <<'EOF'
+async (page) => {
+  const read = async () => ({
+    canvas: await page.locator(".scene canvas").count(),
+    still: await page.locator(".scene .scene-still").count(),
+    note: await page.locator(".scene-note").allInnerTexts(),
+  });
+  await page.evaluate(() => {
+    const gl = document.querySelector(".scene canvas").getContext("webgl2");
+    window.loop2Loss = gl.getExtension("WEBGL_lose_context");
+    window.loop2Loss.loseContext();
+  });
+  await page.waitForTimeout(500);
+  const lost = await read();
+  await page.evaluate(() => window.loop2Loss.restoreContext());
+  await page.waitForTimeout(500);
+  return { lost, restored: await read() };
+}
+EOF
+playwright-cli --raw run-code --filename .playwright-cli/loss.js
+```
+
+While lost there is no canvas, the still picture and the sentence stand and the console holds the
+line `code=context-lost`; restored, the canvas is back with neither of the two.
+
+**Block the pictures.** The pictures of the scene come inside the script of the page, so no request can
+block them: make the decoding of a picture fail in the page instead, before the first entry to the
+screen, since pictures once loaded are kept until a reload. The game tries once more after 3 s. Run
+this with a map run open:
+
+```sh
+cat > .playwright-cli/blocked.js <<'EOF'
+async (page) => {
+  const read = async () => ({
+    canvas: await page.locator(".scene canvas").count(),
+    still: await page.locator(".scene .scene-still").count(),
+    note: await page.locator(".scene-note").allInnerTexts(),
+  });
+  const enterBlocked = async () => {
+    await page.getByRole("link", { name: "Siedziba" }).click();
+    await page.evaluate(() => console.log("--- reload ---"));
+    await page.reload();
+    await page.evaluate(() => {
+      window.loop2Decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = () => Promise.reject(new Error("blocked"));
+    });
+    await page.getByRole("link", { name: "Wróć do przejścia" }).click();
+    await page.waitForTimeout(1000);
+    return read();
+  };
+  const unblock = () =>
+    page.evaluate(() => {
+      HTMLImageElement.prototype.decode = window.loop2Decode;
+    });
+
+  const onceBefore = await enterBlocked();
+  await unblock();
+  await page.waitForTimeout(3000);
+  const onceAfter = await read();
+
+  const first = await enterBlocked();
+  await page.waitForTimeout(3000);
+  const throughout = await read();
+  await unblock();
+  await page.getByRole("link", { name: "Siedziba" }).click();
+  await page.getByRole("link", { name: "Wróć do przejścia" }).click();
+  await page.waitForTimeout(1000);
+  return { onceBefore, onceAfter, first, throughout, nextEntry: await read() };
+}
+EOF
+playwright-cli --raw run-code --filename .playwright-cli/blocked.js
+```
+
+Blocked once, the still picture stands without the sentence (`onceBefore`) and then the scene
+(`onceAfter`), with no line in the console. Blocked throughout, `throughout` holds the still picture
+and the sentence and the console the line `code=pictures-missing`; the next entry, unblocked, draws
+the scene.
 
 ## Show a screenshot to the human
 

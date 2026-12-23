@@ -43,6 +43,13 @@ import {
 } from "./page-places.js";
 import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import type { PageSentenceValue } from "./page-sentences.js";
+import type { RunScreenScene } from "./run-screen.js";
+import {
+  createSceneHost,
+  pageSurroundings,
+  type SceneHost,
+} from "./scene-host.js";
+import { openStage } from "./stage.js";
 import { readResetToken, type ResetEnding } from "./password-reset.js";
 
 const EXPIRED = "Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.";
@@ -57,11 +64,13 @@ const CONFIRMING_ADDRESS = "Potwierdzanie adresu…";
 
 /**
  * What the functions of the page share: the places and what they show, the page's memory, the
- * client, the address, the last-resort handling, and the functions the acts on a standing game
- * (`page-game-acts.ts`, `page-swap-acts.ts`) call back here.
+ * client, the address, the scene, the last-resort handling, and the functions the acts on a
+ * standing game (`page-game-acts.ts`, `page-swap-acts.ts`) call back here.
  */
 type Page = GameActsPage & {
   readonly address: PageAddress;
+  /** The one host of the scene and the still picture of the forest, for each game (D-551, D-552). */
+  readonly scene: RunScreenScene;
   readonly lastResort: LastResort;
 };
 
@@ -229,6 +238,7 @@ function showGame(
     unansweredSaves: start.unansweredSaves ?? [],
     address: page.address,
     entry: memory.entry,
+    scene: page.scene,
     onScreen(next) {
       if (building) first = next;
       else onPlace(places, view, next);
@@ -376,6 +386,24 @@ async function checkSession(page: Page): Promise<void> {
   }
 }
 
+/** The host of the scene over the browser the page stands in. */
+function pageSceneHost(): SceneHost {
+  return createSceneHost({
+    ...pageSurroundings(window),
+    createCanvas: () => document.createElement("canvas"),
+    openStage,
+    async loadPicture(href) {
+      const picture = document.createElement("img");
+      picture.src = href;
+      await picture.decode();
+      return picture;
+    },
+    later(run, ms) {
+      setTimeout(run, ms);
+    },
+  });
+}
+
 /**
  * Builds the page in `root`: the header with the menu bar and the place of the screen.
  * The page first asks the server whom this browser is signed in as and shows only that it is
@@ -391,6 +419,8 @@ async function checkSession(page: Page): Promise<void> {
  * outcome in the menu, which stays open (D-97, D-285). The page runs that logout and gives the bar
  * its waiting and its sentence; the bar sends „Wyślij ponownie” itself, starting with the outcome
  * of the registration's message where the sign-in followed one (D-157).
+ * The page makes one host of the scene, `sceneHost`, outside every game view, and gives it with the
+ * still picture to each game it builds, so games built one after another share it (D-407).
  * One transition runs at a time, and an answer that comes after the page moved on is ignored.
  *
  * What the page shows is one value of three kinds — the waiting screen, the card, the game with its
@@ -445,6 +475,8 @@ export function startApp(
   root: HTMLElement,
   client: AccountClient = createAccountClient(),
   address: PageAddress = browserAddress(),
+  stillPicture = "",
+  sceneHost: SceneHost = pageSceneHost(),
 ): void {
   // The places of the page and what they show: the header with the bar and the row of the failure,
   // and `main` with the sentences and the waiting screen (D-262, D-407). The bar's „Wyloguj” and the
@@ -508,6 +540,7 @@ export function startApp(
     memory,
     client,
     address,
+    scene: { host: sceneHost, stillPicture },
     lastResort,
     calls: {
       expire: () => expire(page),
