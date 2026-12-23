@@ -524,6 +524,16 @@ Nothing `npm run build` writes holds the kitchen-sink page of the browser view o
 - **Part:** build-tools · browser-view
 - **Violated:** no
 
+## application-build-drawings
+
+Nothing `npm run build` writes holds the drawings page, code compiled from `src/browser/drawings/` or a file of `assets/sprite-variants/`.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-600 · D-601
+- **Part:** build-tools · browser-view · simulation
+- **Violated:** no
+
 ## account-server-default-address
 
 After startup configuration and required resources validate under D-111, including wholly unconfigured non-production and fully configured valid startup, the account and save server started with neither `LOOP2_LISTEN_HOST` nor `LOOP2_LISTEN_PORT` set either prints its readiness line `Loop: http://127.0.0.1:3000` or exits with a non-zero code and a message naming `127.0.0.1:3000` as an address already in use.
@@ -591,6 +601,16 @@ The interface preview server serves only files from `dist/kitchen-sink/` and onl
 - **Method:** review
 - **Rests on:** none
 - **Derives from:** D-45
+- **Part:** build-tools
+- **Violated:** no
+
+## drawings-server-access
+
+The server of the drawings page listens on 127.0.0.1 alone and serves only files of `dist/drawings/`.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-600
 - **Part:** build-tools
 - **Violated:** no
 
@@ -1216,12 +1236,12 @@ Under `tests/` only `tests/view/page-document.mjs` loads jsdom or happy-dom, a t
 
 ## sprite-file-content
 
-Every file the build copies from `assets/sprites/` is a PNG image.
+`npm run build` and `npm run drawings` each stop, naming the file, at a file of `assets/sprites/` whose name ends in `.png` in any case of letters and that is no PNG image or carries anything but pixels, and `npm run drawings` stops the same way at such a picture under `assets/sprite-variants/`.
 
-- **Method:** review
+- **Method:** test
 - **Rests on:** none
-- **Derives from:** D-271
-- **Part:** browser-view
+- **Derives from:** D-271 · D-273
+- **Part:** browser-view · build-tools
 - **Violated:** no
 
 ## loop2-container-sprites

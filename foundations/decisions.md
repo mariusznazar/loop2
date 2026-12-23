@@ -1026,7 +1026,7 @@ The testing discipline loop2 adopts: the levels, shape and exemplars of tests, t
 
 ### D-73 — Which testing discipline does loop2 adopt?
 
-Loop2 adopts the testing-guideline template of its pinned the-way in full, with only the departures of D-74, D-75, D-76, D-77, D-78, D-79, D-82, D-163, D-235, D-273 and D-422. Its testing rules and the recipes of its levels stand in `guidelines/testing.md`, read before writing or changing a test.
+Loop2 adopts the testing-guideline template of its pinned the-way in full, with only the departures of D-74, D-75, D-76, D-77, D-78, D-79, D-82, D-163, D-235 and D-422. Its testing rules and the recipes of its levels stand in `guidelines/testing.md`, read before writing or changing a test.
 
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
@@ -1081,7 +1081,7 @@ Permanent refusal tests for font files and the local interface preview server ar
   - violates: a change of a boundary's principle merged with no refusal test of that boundary, or with its invariant still checked by review; a new font file whose review does not check it against the release of the Geist font repository; a change that lets the preview server serve outside its own directory or to another machine, passed by its review
 - **Origin:** none
 
-*Rationale:* The departure is temporary and limits the rule that every trust boundary of the part map has a written refusal rule and at least one permanent test checking it directly. Neither boundary has such a test: the fonts are chosen by name and copied byte for byte with no check against the release they come from, and the preview server is a local one over the directory of the built page, while the existing test of that page's build expressly leaves its serving out of its scope; an audit of the tests found no direct refusal test for either. The template allows a departure through a justified decision of the product; this is not its exception for a boundary that is only the configuration of a service owned by another. Keeping the guideline work bounded leaves these boundaries dependent on review until the departure ends, which can miss a defect; the lack of a test stays explicit, and absence of a test proves neither refusal nor a vulnerability. Their refusals are written as invariants checked by review of changes — font files come only from the release of the Geist font repository named in D-46, and the preview server serves only its own directory and only on the developer's machine — so that the rule on trust boundaries names their refusal; the first change of a boundary's principle moves its invariant to a test. A change that leaves the principle of a boundary as it was gives a refusal test nothing new to refuse, at the cost of the server staying without a permanent test. The departure stands beside the rule on trust boundaries, not in the general section of behaviours deliberately left untested, and the departure for the sprite files (D-273) refers to this reading of what ends it.
+*Rationale:* The departure is temporary and limits the rule that every trust boundary of the part map has a written refusal rule and at least one permanent test checking it directly. Neither boundary has such a test: the fonts are chosen by name and copied byte for byte with no check against the release they come from, and the preview server is a local one over the directory of the built page, while the existing test of that page's build expressly leaves its serving out of its scope; an audit of the tests found no direct refusal test for either. The template allows a departure through a justified decision of the product; this is not its exception for a boundary that is only the configuration of a service owned by another. Keeping the guideline work bounded leaves these boundaries dependent on review until the departure ends, which can miss a defect; the lack of a test stays explicit, and absence of a test proves neither refusal nor a vulnerability. Their refusals are written as invariants checked by review of changes — font files come only from the release of the Geist font repository named in D-46, and the preview server serves only its own directory and only on the developer's machine — so that the rule on trust boundaries names their refusal; the first change of a boundary's principle moves its invariant to a test. A change that leaves the principle of a boundary as it was gives a refusal test nothing new to refuse, at the cost of the server staying without a permanent test. The departure stands beside the rule on trust boundaries, not in the general section of behaviours deliberately left untested.
 *Rejected:* Adding both refusal tests with the guidelines — expands the work by two cases and requires a choice of font verification; no invariants for these two boundaries and an exception written into the rule — shorter, but the rule on trust boundaries would not name their refusal; every change of a file of the boundary ending the exception — a refusal test in changes that alter no principle of the boundary; new files of the boundary ending it, and a change of the build not — the same costs.
 
 ### D-77 — How are tests selected and limited as a whole?
@@ -5763,38 +5763,20 @@ middle and the amber layer of 12 %, still on one frame at a fractional scale, as
 picture that does not move stand, with no fire and with a new token for the layer — an empty
 clearing with trees cut off and unequal pixels.
 
-### D-273 — When do the files of `assets/sprites/` gain a refusal test?
+### D-273 — How are the files of `assets/sprites/` checked when a build takes them?
 
-A permanent refusal test for the files the build copies from `assets/sprites/` is deferred until
-the first task changing that boundary, which introduces its refusal test and changes the method of
-sprite-file-content to test; what changes the boundary is read as D-76 reads it, so a further PNG
-file does not. Until then, review checks that the build copies from `assets/sprites/` only PNG
-files holding pixels alone, and only into what `npm run build` writes.
+The build of the game and the build of the drawings page are the two builds that take files of `assets/sprites/`. Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone, and a permanent test holds that refusal. A further build that takes these files makes the same check.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
-- **Relations:** narrows D-73 · derives from D-76
-- **Verification:** an agent compares a change with the decision:
-  - complies: a task adding a further PNG picture to `assets/sprites/` with no refusal test, its
-    review checking that the file holds pixels alone
-  - violates: a change making the build copy SVG files from `assets/sprites/`, or copy the
-    directory into the kitchen-sink page, with no refusal test and sprite-file-content still checked
-    by review
+- **Relations:** derives from D-271
+- **Verification:** invariants: sprite-file-content. An agent compares a change with the part no invariant and no test holds:
+  - complies: a new build that takes the pictures of the sprites checking each of them before it writes anything
+  - violates: a third build copying the pictures of `assets/sprites/` with no such check
 - **Origin:** none
 
-*Rationale:* the boundary of the pictures is kept as the fonts and the preview server are, by review
-until a change of its principle, so a further picture of the scene brings no test file. The
-rule on trust boundaries in the testing guidelines asks a permanent refusal test of each boundary,
-and `assets/sprites/` is a new one, but the invariant sprite-file-content has the method review. The
-deferral ends only with a change of the boundary's principle — another kind of file, another way in,
-another recipient — and a further PNG file is none of these. When this was settled, one function
-copied the static files for the build of the application and for the build of the kitchen-sink page
-alike, so a sprite file added to it would have reached the preview server too, and that new
-recipient is what ends the deferral. Accepted with it: further files are kept by review alone, so
-the deferral may in practice last for good, and absence of a test proves no refusal.
-*Rejected:* a permanent refusal test, as the rule „Trust boundaries” of the testing guidelines asks;
-every change of the files of the boundary ending the deferral — a test with the first picture added;
-new files ending it, and a change of the build not.
+*Rationale:* A picture comes from outside the product, and a file holding pixels alone cannot act in the page that shows it (D-271). What a build takes leaves the repository, the game for its players and a copy of the drawings page for whoever knows its link, so each such build refuses on its own, and a test shows the refusal where a review would only expect it.
+*Rejected:* for when the permanent test comes: every change of the files of the boundary bringing it — a test with the first picture added; new files bringing it, and a change of the build not. For the sentences on the builds and their check: unknown.
 
 ### D-274 — What do the three levels of a button look like, and which button takes which?
 
@@ -6075,6 +6057,42 @@ That script is run by hand before the commit, never by the build, and joins the 
 
 *Rationale:* the build copies every picture directly in the directory of the finished sprites, so the layers lie beside that directory and not in it, and the player gets the finished files alone. The terms of the pack allow its pictures to be altered and used in a project and forbid selling them as a final product, and say nothing of handing them on in their source form in a public repository; the strips stand there by the human's choice, and the history of the public repository keeps them even where a later commit takes them out. With the strips beside the layers the repository holds all the join reads, so the files are joined anew without the pack, and a test compares the committed files with what the join makes. The outfit is the game's own drawing and may lie in the open. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
 *Rejected:* the strips of the body in no commit, cut from the pack by whoever joins the files anew — the join needs the pack and the cut first, and no test can compare the committed files with what the join makes; the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does.
+
+### D-600 — What is the drawings page, and what does it show?
+
+The drawings page is built from `src/browser/drawings/` and opened on the developer's machine, where the game is made, by one command of its own, `npm run drawings`. A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing.
+
+The page shows everything the game's data give the scene to draw, and a change that brings a new kind of drawing of the scene adds it to the page.
+
+The page draws with the scene's own code, so a variant of a drawing looks on it as it looks in the game.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** none
+- **Verification:** invariants: application-build-drawings · drawings-server-access. An agent compares a change with the part no invariant and no test holds:
+  - complies: a change that brings a new kind of drawing of the scene also putting it on the page; the page drawing a creature through the code that draws the scene of a map run; a change of the page that copies nothing to the lab
+  - violates: a new kind of drawing of the scene left off the page; a simpler drawing code written for the page alone; an agent putting a copy of the page on the lab that the human neither asked for nor consented to
+- **Origin:** none
+
+*Rationale:* A drawing of the scene is otherwise seen only while the game happens to show it, and two versions of one figure cannot be seen side by side, so the human chooses a drawing on a page that shows everything in motion. Drawn by the scene's code, a drawing looks there as it will in the game. A copy on the lab is for looking on a phone, and whoever knows its link sees the drafts, so it goes there only with the human's word.
+*Rejected:* for where the page stands: on the developer's machine alone — a drawing is seen on a phone only in the game, after the choice; the least work, and a version for the phone can be added later; in the game, at an address only the human's account sees — variants would reach the game's server before the human chooses, so every batch of drafts would have to be merged first, access would have to be guarded, and it turns around the rule that helper pages do not enter the game (D-45); on the developer's machine with a phone in the same home network — it works only at home and only while the command runs, the firewall of the system may ask for consent, and the page is no longer reached from that machine alone. For what the page shows and what draws it: unknown.
+
+### D-601 — Where do the variants of a drawing wait, and when do they go?
+
+Until the human chooses, the variants of a drawing stand in `assets/sprite-variants/`, outside `assets/sprites/`, and the present drawing stays in the game.
+
+The change that brings the chosen variant into the game removes the variants not chosen from the repository. Where none convinces the human, the present drawing stays, and the variants go once the human says none is wanted.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** derives from D-415
+- **Verification:** invariants: application-build-drawings. An agent compares a change with the part no invariant and no test holds:
+  - complies: the change that brings the mage the human chose also removing the other variants of the mage; all variants of a creature kept while the human asks for further ones
+  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted
+- **Origin:** none
+
+*Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository.
+*Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there.
 
 ## Maps: their content, time and solving
 
