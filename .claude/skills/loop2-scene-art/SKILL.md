@@ -178,7 +178,7 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
 - `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
 - `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
   key of a prop or a character or creature, the key of a landscape. A prop whose key is `campfire` or
-  `dust` stops the build.
+  `dust` stops `npm run drawings`.
 - `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
   digits and hyphens. It never changes, even when more variants come. A removed label is not given
   again while the choice is open. To see the labels of past variants, use the history of git, for
@@ -186,8 +186,11 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
 - Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
   campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
-  file per tree key.
-- The description file variant.json is optional and has at most two keys, `frames` and `sink`:
+  file per tree key: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
+  and `saplingSnow`.
+- The description file variant.json has at most two keys, `frames` and `sink`. A character and a
+  creature need it; for a thing it is optional, and a landscape's trees have one frame each, so its
+  description gives no frames:
 
   ```json
   { "frames": { "idle": 4, "run": 6 }, "sink": 2 }
@@ -198,14 +201,14 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   the width, and the number must not be larger than the width. A character or a creature gives the
   frames of every motion it has. `sink` belongs to a creature only: the number of scene pixel rows from
   the ground line down to the frame's lower edge; left out, it is 0. A `frames` entry for a file that is
-  not in the folder stops the build.
+  not in the folder stops `npm run drawings`.
 
 A file that is missing is a gap, not an error. The page then shows the label in the place of the
 drawing with the words "Brakuje:" and the names of the missing files, and never the present drawing in
 its place. The rest of the page still works. Extinguished is drawn from `full.png` in grey, as in the
 game, so the campfire's extinguished version is a gap exactly when `full.png` is missing. A landscape
 variant is a gap as a whole while one of its trees is missing. A file the script cannot read, a name it
-does not know, or any other file in the folder stops the build and names that file; a stray name is
+does not know, or any other file in the folder stops `npm run drawings` and names that file; a stray name is
 refused, not skipped, so a misspelt motion does not show up as a gap.
 
 To look at the variants, run `npm run drawings`. It builds `dist/drawings/`, serves it on 127.0.0.1
