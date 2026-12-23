@@ -528,6 +528,7 @@ może pokazywać rzeczywiście różne ryzyka.
 - `tests/craftsman-sprites.test.mjs`
 - `tests/forest-scene.test.mjs`
 - `tests/mage-sprites.test.mjs`
+- `tests/node-script-support.mjs`
 - `tests/startup.test.mjs`
 - `tests/account-backup.test.mjs`
 - `tests/account-database-check.test.mjs`

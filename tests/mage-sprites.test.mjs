@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  realpathSync,
   rmSync,
-  cpSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -26,6 +21,12 @@ import {
   makeSprites,
   makeVariants,
 } from "../scripts/mage-sprites.mjs";
+import {
+  assertUsage,
+  copyFromRepository,
+  runScript,
+  scratchDirectory,
+} from "./node-script-support.mjs";
 
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const PARTS = ["farArm", "farLeg", "nearLeg", "torso", "head", "nearArm"];
@@ -292,11 +293,9 @@ function materials() {
   return { layers, split, frames };
 }
 
-// A repository of its own, with no variant, removed after the test.
+// A repository of its own, with no variant.
 function scratch(t) {
-  // The real path: the script runs only when the path it was called by is its own module's.
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "loop2-mage-")));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const root = scratchDirectory(t);
   mkdirSync(join(root, "assets", "sprite-sources"), { recursive: true });
   return root;
 }
@@ -431,27 +430,20 @@ test("with no materials of a mage the script refuses", (t) => {
 });
 
 // Runs the script of a scratch repository that holds its own copy of it.
-function runScript(root, args) {
-  for (const path of [
+function runCopy(root, args) {
+  copyFromRepository(root, [
     "scripts/mage-sprites.mjs",
     "scripts/mage-materials.mjs",
     ".claude/skills/loop2-scene-art",
-  ])
-    cpSync(join(REPOSITORY, path), join(root, path), { recursive: true });
-  const result = spawnSync(
-    process.execPath,
-    [join(root, "scripts", "mage-sprites.mjs"), ...args],
-    { encoding: "utf8", timeout: 60000 },
-  );
-  assert.equal(result.error, undefined, result.error?.message);
-  return result;
+  ]);
+  return runScript(join(root, "scripts", "mage-sprites.mjs"), args);
 }
 
 test("the command writes the plain mage and the mage in the kaftan of every directory", (t) => {
   const root = scratch(t);
   writeMaterials(root, "1");
   writeMaterials(root, "1b");
-  const result = runScript(root, []);
+  const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(readdirSync(variantsOf(root)).sort(), [
     "1",
@@ -474,12 +466,7 @@ test("the command writes the plain mage and the mage in the kaftan of every dire
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
   const root = scratch(t);
   writeMaterials(root, "1");
-  const result = runScript(root, ["surplus"]);
-  assert.equal(result.status, 2, result.stderr);
-  assert.ok(
-    result.stderr.split("\n").some((line) => line.startsWith("usage:")),
-    result.stderr,
-  );
+  assertUsage(runCopy(root, ["surplus"]));
   assert.equal(existsSync(join(root, "assets", "sprite-variants")), false);
 });
 
