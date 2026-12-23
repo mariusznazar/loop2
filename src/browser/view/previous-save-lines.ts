@@ -16,9 +16,13 @@ export const RESET_FAILED =
 export const RESTORE_NOT_ALLOWED =
   "To konto nie ma już uprawnienia do przywrócenia poprzedniego zapisu.";
 
-/** The sentence of a restore whose save of the present game or fetch of the previous one failed. */
-export const RESTORE_FAILED =
-  "Nie udało się przywrócić poprzedniego zapisu. Gra zostaje bez zmian.";
+/** The sentence of a restore whose save of the present game did not succeed. */
+export const PRESENT_GAME_NOT_SAVED =
+  "Nie udało się zapisać obecnej gry, więc poprzedni zapis nie wraca. Gra zostaje bez zmian.";
+
+/** The sentence of a restore whose fetch of the previous save failed. */
+export const PREVIOUS_SAVE_NOT_FETCHED =
+  "Nie udało się pobrać poprzedniego zapisu. Gra zostaje bez zmian.";
 
 /** The sentence of a restore of an account that has no previous save. */
 export const NO_PREVIOUS_SAVE =

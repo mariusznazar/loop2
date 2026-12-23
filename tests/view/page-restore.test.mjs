@@ -31,8 +31,10 @@ const UNREADABLE =
   "Ta wersja gry nie umie wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
 const NOT_LOADED =
   "Nie udało się wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
-const FAILED =
-  "Nie udało się przywrócić poprzedniego zapisu. Gra zostaje bez zmian.";
+const NOT_SAVED =
+  "Nie udało się zapisać obecnej gry, więc poprzedni zapis nie wraca. Gra zostaje bez zmian.";
+const NOT_FETCHED =
+  "Nie udało się pobrać poprzedniego zapisu. Gra zostaje bez zmian.";
 const NOT_ALLOWED =
   "To konto nie ma już uprawnienia do przywrócenia poprzedniego zapisu.";
 
@@ -254,6 +256,7 @@ test("a restored previous save of an older version shows the notice of its carry
 // Catches a restore that goes on where there is nothing to restore or it cannot be read, which would
 // put a new game in the place of the standing one, and a game left standing still or with no sentence.
 test("where the previous save gives no game, nothing changes, the game goes on and one sentence says which", async () => {
+  // decision: D-544 "Where the first save does not succeed, there is no previous save, it cannot be fetched, or it is one that D-206 discards whole, nothing changes, the game goes on and one sentence says which it was, for the last that this version of the game cannot read it."
   const refused = (status, code) => ({
     ok: false,
     failure: { kind: "refused", status, code, message: "Odmowa." },
@@ -267,7 +270,7 @@ test("where the previous save gives no game, nothing changes, the game goes on a
       UNREADABLE,
     ],
     ["taken away", refused(403, "previous-save-forbidden"), NOT_ALLOWED],
-    ["a failed fetch", refused(500, null), FAILED],
+    ["a failed fetch", refused(500, null), NOT_FETCHED],
   ];
   for (const [name, result, sentence] of cases) {
     await onGame(async (page) => {
@@ -286,6 +289,7 @@ test("where the previous save gives no game, nothing changes, the game goes on a
 
 // Catches an error of the code that takes the game off the page, sends a game, or writes no line.
 test("an error of the code in the opening leaves the game standing, writes the line of a load failure and says so", async () => {
+  // decision: D-544 "An error of the code while the previous save is opened leaves the present game standing too, sends nothing, writes the line of a load failure to the console and says that the previous save could not be loaded."
   await onGame(async (page) => {
     const errors = mock.method(console, "error", () => {});
     // A fault of the code inside the real load: a language function fails on the previous save.
@@ -320,7 +324,7 @@ test("a save of the present game that does not succeed fetches nothing", async (
     await page.restore();
     await page.answer("saveGame", { kind: "failed" });
     assert.deepEqual(page.log, ["saveGame"]);
-    assert.deepEqual(lines(), [FAILED]);
+    assert.deepEqual(lines(), [NOT_SAVED]);
     assert.equal(page.shows.length, 0);
   });
 });

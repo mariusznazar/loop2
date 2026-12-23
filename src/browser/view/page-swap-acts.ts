@@ -14,11 +14,12 @@ import {
   GAME_STARTS_ANEW,
   NO_PREVIOUS_SAVE,
   partResetSentence,
+  PRESENT_GAME_NOT_SAVED,
+  PREVIOUS_SAVE_NOT_FETCHED,
   PREVIOUS_SAVE_NOT_LOADED,
   PREVIOUS_SAVE_UNREADABLE,
   RESET_FAILED,
   RESET_NOT_ALLOWED,
-  RESTORE_FAILED,
   RESTORE_NOT_ALLOWED,
 } from "./previous-save-lines.js";
 import type { KeptGame } from "./state-store.js";
@@ -220,7 +221,7 @@ async function restorePrevious(
   if (!result.ok) {
     refused(page, view, result.failure, {
       forbidden: RESTORE_NOT_ALLOWED,
-      failed: RESTORE_FAILED,
+      failed: PREVIOUS_SAVE_NOT_FETCHED,
     });
     return;
   }
@@ -255,7 +256,7 @@ async function restorePrevious(
 /** „Przywróć poprzedni zapis” confirmed: the present game and the previous save change places. */
 export function restoreGame(page: GameActsPage): void {
   void (async () => {
-    const held = await holdPresentGame(page, RESTORE_FAILED);
+    const held = await holdPresentGame(page, PRESENT_GAME_NOT_SAVED);
     if (held !== null) await restorePrevious(page, held);
   })();
 }
