@@ -18,6 +18,7 @@ import {
   goalBars,
   goalSentence,
   holdRow,
+  orderSentence,
   resourceLines,
   solvingSentence,
   stateTag,
@@ -64,12 +65,14 @@ function Part({
 /**
  * „Cel” (D-327, D-133): the short sentence of the map's data, a bar at zero for each requirement of its
  * solving condition in the order and with the names of the header of a map run, the row of the pieces to
- * hold in the backpack where the condition asks them, and under them the sentence of the solving condition.
+ * hold in the backpack where the condition asks them or else, on an order, the sentence of the same minute,
+ * and under them the sentence of the solving condition.
  */
 function Goal({ mapId }: { mapId: MapId }) {
   const map = MAPS[mapId];
   const bars = goalBars(map);
   const hold = holdRow(map);
+  const sentence = orderSentence(map);
   return (
     <Part name="Cel" mark="mapGoal">
       <p className="map-page-goal">{goalSentence(mapId)}</p>
@@ -78,6 +81,7 @@ function Goal({ mapId }: { mapId: MapId }) {
           {bars.map((bar) => (
             <li key={bar.name} className="map-page-bar">
               <span className="map-page-bar-words">
+                {bar.icon === undefined ? null : <Icon name={bar.icon} />}
                 <span className="map-page-bar-name">{bar.name}</span>{" "}
                 <span className="map-page-bar-numbers">{bar.numbers}</span>
               </span>
@@ -94,6 +98,9 @@ function Goal({ mapId }: { mapId: MapId }) {
             <p className="map-page-hold-sentence">{hold.sentence}</p>
           </div>
         </div>
+      )}
+      {sentence === null ? null : (
+        <p className="map-page-order-sentence">{sentence}</p>
       )}
       <p className="map-page-condition">{solvingSentence(mapId)}</p>
     </Part>
@@ -170,7 +177,7 @@ function Here({ mapId, record }: { mapId: MapId; record: number | null }) {
   );
 }
 
-/** „Odbiera” (D-327): the entry cap, the exit cap and each suppressed skill, each line in `warning`; none on a map that takes nothing. */
+/** „Odbiera” (D-327): the entry cap, the exit cap, the list of items that do not go in and each suppressed skill, each line in `warning`; none on a map that takes nothing. */
 function Takes({ mapId }: { mapId: MapId }) {
   const lines = capLines(MAPS[mapId]);
   if (lines.length === 0) return null;

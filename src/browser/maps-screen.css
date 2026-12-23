@@ -380,11 +380,12 @@
  * A part of the page is a card (styles.css, `.card`) whose heading is the heading of a section. „Cel” holds
  * the short sentence of the map's data in `text` at the size of a name, as the mockup draws it (`mapy.html`
  * line 310), a bar for each requirement — its name and „0 / {required}” in `text` at the size of a detail beside
- * a track in `highlight`, which stands empty since the page knows no map run — the row of the pieces to hold,
- * with the item's icon in the colour of its words and the sentence of the same minute in `text-secondary`
- * under it, and the sentence of the solving condition in `text-secondary` at the size of a detail. The bars
- * share the column of their words, so the tracks begin on one line, and each row takes the space the mockup
- * draws over and under a row.
+ * a track in `highlight`, which stands empty since the page knows no map run, a bar of an order with its
+ * item's icon in the colour of its words — the row of the pieces to hold, with the item's icon in the colour of
+ * its words and the sentence of the same minute in `text-secondary` under it, or on an order without that row
+ * the sentence alone, and the sentence of the solving condition in `text-secondary` at the size of a detail.
+ * The bars share the column of their words, so the tracks begin on one line, and each row takes the space the
+ * mockup draws over and under a row.
  */
 .map-page-part p {
   margin: 0;
@@ -419,7 +420,14 @@
   color: var(--text);
 }
 
+/* The icon of an item of an order stands on the line of its name (D-327). */
+.map-page-bar-words > .map-page-icon {
+  margin-right: var(--space-xs);
+  vertical-align: bottom;
+}
+
 .map-page-bar-numbers {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -447,12 +455,14 @@
 }
 
 .map-page-hold-sentence,
+.map-page-order-sentence,
 .map-page-detail,
 .map-page-condition {
   font-size: var(--font-size-detail);
   color: var(--text-secondary);
 }
 
+.map-page-part .map-page-order-sentence,
 .map-page-part .map-page-condition {
   margin-top: var(--space-m);
 }
