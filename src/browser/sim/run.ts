@@ -31,7 +31,7 @@ import {
 } from "./skills.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, tileAt } from "./hex.js";
-import { finishUse, type Landing } from "./landing.js";
+import { brokenTool, finishUse, type Landing } from "./landing.js";
 import { drawLayout } from "./layout.js";
 import {
   campfireTarget,
@@ -167,10 +167,14 @@ function startActivity(
       case "craftCampfire":
       case "lightCampfire":
       case "lightItem":
+      case "flintCampfire":
+      case "flintItem":
       case "feedCampfire":
       case "tend":
       case "equip":
       case "repair":
+      case "sharpen":
+      case "patch":
       case "wrap":
       case "sense":
       case "renew":
@@ -277,6 +281,7 @@ export function newMapRun(
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
     pieceRandom: streamState(seed, "piece"),
+    flintRandom: streamState(seed, "sparing"),
     attackRandom: streamState(seed, "attack"),
     attackCooldownStart: 0,
     activeCombat: null,
@@ -408,6 +413,7 @@ function actionLanded(
       ],
     };
   const used = finishUse(left, action, skills);
+  const broken = brokenTool(left.character, used.character, action);
   return {
     left:
       used === left
@@ -416,7 +422,8 @@ function actionLanded(
             ...used,
             practice: practiced(used.practice, action.kind, targetItem(action)),
           },
-    events: [],
+    events:
+      broken === null ? [] : [{ kind: "pieceBroke", minute, item: broken }],
   };
 }
 
@@ -578,6 +585,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     campfires: world.campfires,
     burningItems: world.burningItems,
     pieceRandom: run.pieceRandom,
+    flintRandom: run.flintRandom,
     tiles: world.tiles,
     gatherRandom: run.gatherRandom,
     practice: run.practice,

@@ -134,6 +134,7 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     weaponCrafting: [3, 8, 15, 25, 40, 60, 85, 115],
     toolCrafting: [5, 12, 22, 35, 55, 80, 110, 145, 185],
     clothingCrafting: [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
+    fireStriking: [2, 6, 14, 30, 60],
     wrapSpell: [5, 15, 35, 80, 140, 220],
     sparkSpell: [10, 30, 70, 130, 220],
     gustSpell: [5, 15, 30, 55, 90],
@@ -839,18 +840,20 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
 });
 
-// Catches the three trees of making standing anywhere but after the trees both archetypes hold and
-// before the spell trees (D-379, D-479), a tree that grows „Wytwórz” with another item than the one
-// the data of the recipes give it, and a craftsman's tree that the mage holds.
-test("the three trees of the craftsman's making stand after the trees both archetypes hold and before the spell trees, and grow „Wytwórz” with their own items", () => {
+// Catches the three trees of making and the tree of fire-striking standing anywhere but after the trees
+// both archetypes hold and before the spell trees (D-379, D-479, D-560), a tree that grows „Wytwórz”
+// with another item than the one the data of the recipes give it, and a craftsman's tree that the mage
+// holds.
+test("the four trees of the craftsman stand after the trees both archetypes hold and before the spell trees, and the three of making grow „Wytwórz” with their own items", () => {
   const keys = Object.keys(SKILLS);
   const at = keys.indexOf("weaponCrafting");
-  assert.deepEqual(keys.slice(at, at + 3), [
+  assert.deepEqual(keys.slice(at, at + 4), [
     "weaponCrafting",
     "toolCrafting",
     "clothingCrafting",
+    "fireStriking",
   ]);
-  assert.equal(keys[at + 3], "flameSpell");
+  assert.equal(keys[at + 4], "flameSpell");
   assert.equal(SKILLS.weaponCrafting.name, "Wytwarzanie broni");
   assert.equal(SKILLS.toolCrafting.name, "Wytwarzanie narzędzi");
   assert.equal(SKILLS.clothingCrafting.name, "Wytwarzanie ubrań");

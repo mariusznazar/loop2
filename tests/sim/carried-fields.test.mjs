@@ -156,6 +156,7 @@ const SKIPPED = [
     "wanderRandom",
     "gatherRandom",
     "pieceRandom",
+    "flintRandom",
     "streak",
     "defeatedAttacks",
     "wrap",

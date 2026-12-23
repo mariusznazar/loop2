@@ -142,13 +142,18 @@ export type ItemDef = {
     uses: number;
   };
   /**
-   * Present for a tool: the verb of the action its `tool` shortens and the item that action takes as
-   * its target, named apart from the two numbers of the tool (D-469).
+   * Present for a tool: the verb or verbs of the actions its `tool` shortens, named apart from the two
+   * numbers of the tool (D-469). `target` is the item those actions take, absent where any target and
+   * an action with none are served. The piece serving is the one in a pocket of the belt, or with
+   * `from` the one that came first to the backpack (D-451).
    */
   serves?: {
-    verb: ActionId;
-    target: ItemId;
+    verb: ActionId | readonly ActionId[];
+    target?: ItemId;
+    from?: "backpack";
   };
+  /** The name after „użycie”, for a tool of the backpack, whose use stands in a price (D-363). */
+  genitive?: string;
   /**
    * Present for an item held together by binding: the blows a weapon so marked withstands rise with
    * the bought ranks of „Mocne wiązanie” (D-562), and no other item's do.
@@ -162,6 +167,24 @@ export type ItemDef = {
     uses: { item: ItemId; count: number };
     blows: number;
   };
+  /**
+   * Present for a tool kept piece by piece that „Naostrz” sharpens (D-561): the piece one sharpening
+   * uses up, and the uses of wear it gives back, which the piece must have borne, at least, for the
+   * sharpening to be carried out.
+   */
+  sharpen?: {
+    uses: { item: ItemId; count: number };
+    wear: number;
+  };
+  /**
+   * Present for a piece of clothing that „Załataj” patches (D-561): the piece one patching uses up, and
+   * the minutes of wear it gives back, which the piece must have borne, at least, for the patching to be
+   * carried out.
+   */
+  patch?: {
+    uses: { item: ItemId; count: number };
+    minutes: number;
+  };
 };
 
 /**
@@ -169,8 +192,10 @@ export type ItemDef = {
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
  * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
- * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and
- * `keeping`, the mark every row carries (D-469), gives „Wyrzuć” every item (D-484).
+ * (D-145), and `sharpen`, the mark of a sharpening, gives „Naostrz” its targets (D-561), and `patch`,
+ * the mark of a patching, gives „Załataj” its targets (D-561). `food`, `fuel`
+ * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
+ * carries (D-469), gives „Wyrzuć” every item (D-484).
  */
 export type TargetProperty =
   | "keeping"
@@ -179,6 +204,8 @@ export type TargetProperty =
   | "fits"
   | "weapon"
   | "repair"
+  | "sharpen"
+  | "patch"
   | "food"
   | "fuel"
   | "lightable";
@@ -214,9 +241,16 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
+type ItemRow = Omit<
+  ItemDef,
+  "revealedBy" | "recipe" | "repair" | "sharpen" | "patch" | "serves"
+> & {
   revealedBy: { kind: string; item?: string; creature?: string };
-  serves?: { verb: string; target: string };
+  serves?: {
+    verb: string | readonly string[];
+    target?: string;
+    from?: "backpack";
+  };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -224,6 +258,14 @@ type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
   repair?: {
     uses: { item: string; count: number };
     blows: number;
+  };
+  sharpen?: {
+    uses: { item: string; count: number };
+    wear: number;
+  };
+  patch?: {
+    uses: { item: string; count: number };
+    minutes: number;
   };
 };
 
@@ -510,6 +552,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 4 }], minutes: 10 },
     fits: "head",
     clothing: { insulation: 8, minutes: 480 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     // The widths and the bonuses of the draw, the same for each piece of clothing (D-472, D-18).
     drawn: {
       insulation: { width: 4, bonus: 1 },
@@ -530,6 +573,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 8 }], minutes: 20 },
     fits: "torso",
     clothing: { insulation: 16, minutes: 600 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -549,6 +593,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "fiber", count: 6 }], minutes: 15 },
     fits: "legs",
     clothing: { insulation: 12, minutes: 600 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -568,6 +613,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "wolfHide", count: 2 }], minutes: 20 },
     fits: "torso",
     clothing: { insulation: 26, minutes: 900 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -587,6 +633,7 @@ const ITEM_ROWS = {
     recipe: { uses: [{ item: "bearFur", count: 1 }], minutes: 25 },
     fits: "torso",
     clothing: { insulation: 40, minutes: 1200 },
+    patch: { uses: { item: "fiber", count: 2 }, minutes: 120 },
     drawn: {
       insulation: { width: 4, bonus: 1 },
       minutes: { width: 120, bonus: 40 },
@@ -649,7 +696,39 @@ const ITEM_ROWS = {
       uses: { width: 6, bonus: 2 },
     },
     // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
-    // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
+    // The mark of sharpening (D-561) gives back uses of wear, and a broken piece is still replaced by
+    // a new one from the recipe, since no mark of repair is given.
+    sharpen: { uses: { item: "stone", count: 1 }, wear: 10 },
+  },
+  // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, and
+  // only a branch raises its minutes (D-562).
+  flint: {
+    name: "krzesiwo",
+    gender: "neuter",
+    accusative: "krzesiwo",
+    instrumental: "krzesiwem",
+    plural: { few: "krzesiwa", many: "krzesiw" },
+    icon: "hatchet",
+    iconTitle: "Hatchet icon",
+    description: "Krzesiwo, którym postać bez energii natury rozpala ogień.",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+      ],
+      minutes: 10,
+    },
+    tool: { shortening: 0, uses: 20 },
+    // The one tool taken from the backpack (D-451), for both lightings whatever they light.
+    serves: { verb: ["flintCampfire", "flintItem"], from: "backpack" },
+    genitive: "krzesiwa",
+    // The uses take the width and the bonus of the club's; the minutes draw nothing (D-472, D-18).
+    drawn: {
+      shortening: { width: 0, bonus: 0 },
+      uses: { width: 6, bonus: 2 },
+    },
   },
   hideCarrier: {
     name: "nosidło ze skóry",

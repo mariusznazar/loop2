@@ -77,7 +77,8 @@ function drawsExactly(
  * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
  * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
  * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
- * draws name other numbers than those of its kind, or a tool with no verb and target (`serves`).
+ * draws name other numbers than those of its kind, or a tool that shortens an action with no verb and
+ * target (`serves`). A tool that shortens nothing in the data names no action it serves yet (D-469).
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
@@ -95,7 +96,9 @@ function rowOfKind(item: ItemId): {
     !keptPieceByPiece(item) ||
     given.length !== 1 ||
     !drawsExactly(drawn, NUMBERED[given[0]].names) ||
-    (given[0] === "tool" && row.serves === undefined)
+    (given[0] === "tool" &&
+      (row.tool?.shortening ?? 0) > 0 &&
+      row.serves === undefined)
   )
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
   return {

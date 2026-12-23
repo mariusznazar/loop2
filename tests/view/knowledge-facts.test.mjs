@@ -52,6 +52,22 @@ test("a recipe changed in the data changes the line of where its item comes from
   }
 });
 
+// Catches a tool that shortens nothing written with „o 0 min szybciej” and the served action's name before
+// it, a card that gives a zero the player does not feel, and a uses count left out with the minutes.
+test("a tool that shortens nothing gives its uses and its making in its base values, with no minutes of shortening", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says."
+  const tool = ITEMS.stoneHatchet.tool;
+  ITEMS.stoneHatchet.tool = { ...tool, shortening: 0 };
+  try {
+    assert.equal(
+      itemBaseValues("stoneHatchet"),
+      joined(`${BASE}wytrzymuje 30_użyć · wytwarzanie 15_min`),
+    );
+  } finally {
+    ITEMS.stoneHatchet.tool = tool;
+  }
+});
+
 // Catches a line that hides the name of an item the player has not discovered: the lines name the
 // data's items whatever the Understanding holds, since they take no Understanding at all (D-487).
 test("the line of where an item comes from names an item the player has not discovered", () => {

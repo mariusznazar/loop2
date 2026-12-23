@@ -5,15 +5,20 @@ import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { healingOf, skillBonus } from "./skills.js";
+import { healingOf, skillBonus, targetItem } from "./skills.js";
 import { sameHex } from "./hex.js";
 import {
   campfireLightCount,
   equipped,
+  flintLightCount,
   natureEnergyCost,
   repaired,
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
+import { nextRandom } from "./random.js";
+import { backpackTool, backpackToolKind } from "./tools.js";
+import { patched, sharpened } from "./mending.js";
+import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
   Action,
@@ -48,6 +53,74 @@ function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
   };
 }
 
+/**
+ * The character after the use its action takes from a tool of the backpack (D-561): the first such
+ * piece worn by one use, gone from the backpack where that reaches its uses; the character as it is
+ * for an action that takes no such use. Null where it takes one and the backpack holds no such tool.
+ */
+function toolUsed(
+  character: RunCharacter,
+  action: Action,
+): RunCharacter | null {
+  const target = targetItem(action);
+  if (backpackToolKind(action.kind, target) === null) return character;
+  const at = backpackTool(character, action.kind, target);
+  if (at === null) return null;
+  const piece = character.backpackPieces[at];
+  const worn = wornOnce(piece);
+  return {
+    ...character,
+    backpack:
+      worn === null
+        ? without(character.backpack, piece.kind, 1)
+        : character.backpack,
+    backpackPieces: character.backpackPieces.flatMap((each, index) => {
+      if (index !== at) return [each];
+      return worn === null ? [] : [worn];
+    }),
+  };
+}
+
+/**
+ * The character and the flint's generator after a lighting takes its use (D-562): where a bought rank
+ * of „Oszczędne krzesanie” spares it, the chance of the ranks is drawn from the flint's generator and,
+ * when the draw falls under the chance, the use is not taken. Only a lighting with the flint draws, and
+ * with no rank nothing is drawn. Null where the use cannot be taken; the inputs are not changed.
+ */
+function flintUsed(
+  character: RunCharacter,
+  action: Action,
+  skills: CharacterSkills,
+  flintRandom: number,
+): { character: RunCharacter; flintRandom: number } | null {
+  const used = toolUsed(character, action);
+  if (used === null) return null;
+  const flintLighting =
+    action.kind === "flintCampfire" || action.kind === "flintItem";
+  const chance = flintLighting ? skillBonus(skills, "flintSpare") : 0;
+  if (chance === 0) return { character: used, flintRandom };
+  const draw = nextRandom(flintRandom);
+  return {
+    character: draw.value < chance ? character : used,
+    flintRandom: draw.state,
+  };
+}
+
+/**
+ * The kind of the tool of the backpack that the end of `action` broke, told from the character before
+ * and after it; null where none broke.
+ */
+export function brokenTool(
+  before: RunCharacter,
+  after: RunCharacter,
+  action: Action,
+): ItemId | null {
+  const kind = backpackToolKind(action.kind, targetItem(action));
+  return kind !== null && after.backpack[kind] < before.backpack[kind]
+    ? kind
+    : null;
+}
+
 /** What the end of an action of the character on the campfire or the backpack changes. */
 export type Landing = Pick<
   MapRun,
@@ -58,6 +131,7 @@ export type Landing = Pick<
   | "campfires"
   | "burningItems"
   | "pieceRandom"
+  | "flintRandom"
 >;
 
 /**
@@ -91,13 +165,25 @@ function landUse<T extends Landing>(
         campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
       };
     }
-    case "lightCampfire": {
+    case "lightCampfire":
+    case "flintCampfire": {
       const { item } = CAMPFIRE.light;
-      const count = campfireLightCount(skills);
+      const count =
+        action.kind === "flintCampfire"
+          ? flintLightCount(skills)
+          : campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
+      const paid = flintUsed(
+        using(item, count),
+        action,
+        skills,
+        state.flintRandom,
+      );
+      if (paid === null) return state;
       return {
         ...state,
-        character: using(item, count),
+        character: paid.character,
+        flintRandom: paid.flintRandom,
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
@@ -105,13 +191,17 @@ function landUse<T extends Landing>(
         ),
       };
     }
-    case "lightItem": {
+    case "lightItem":
+    case "flintItem": {
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
+      const paid = flintUsed(using(item, 1), action, skills, state.flintRandom);
+      if (paid === null) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: paid.character,
+        flintRandom: paid.flintRandom,
         burningItems: [
           ...state.burningItems,
           { item, at: { ...at }, minutesLeft: lightable.burnMinutes },
@@ -187,6 +277,16 @@ function landUse<T extends Landing>(
       const mended = repaired(character, action.item);
       if (mended === null) return state;
       return { ...state, character: { ...character, ...mended } };
+    }
+    case "sharpen": {
+      const sharper = sharpened(character, action.item);
+      if (sharper === null) return state;
+      return { ...state, character: { ...character, ...sharper } };
+    }
+    case "patch": {
+      const patch = patched(character, action.item);
+      if (patch === null) return state;
+      return { ...state, character: { ...character, ...patch } };
     }
     case "tend": {
       const healing = ITEMS[action.item].healing;

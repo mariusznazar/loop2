@@ -600,13 +600,13 @@ const MALLET = {
 
 // Catches an action put in another group, before „Wytwórz” or with another time or icon than the
 // data of the task give.
-test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts 10 game minutes, shows the icon auto-repair and takes the targets of the mark of repair", () => {
+test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, with „Naostrz” and „Załataj” after it, lasts 10 game minutes, shows the icon auto-repair and takes the targets of the mark of repair", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-145 "Outside combat it repairs the item in the main hand, uses up one rope from the backpack, lasts 10 game minutes and gives back 10 blows of wear"
   assert.ok(Object.hasOwn(ACTIONS, "repair"), "the data hold „Napraw”");
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "crafting"),
-    ["craft", "repair"],
+    ["craft", "repair", "sharpen", "patch"],
   );
   const repair = ACTIONS.repair;
   assert.equal(repair.label, "Napraw");
@@ -711,7 +711,7 @@ test("„Napraw” costs the piece its target's row names, one rope for the club
 // Catches an order of the reasons other than the hand, the wear, the lack of the rope, a threshold
 // other than 10 lost blows, the number of lost blows read as that of the other kind, and a refusal of a
 // club worn by exactly 10.
-test("„Napraw — Tłuk” is refused for the hand, then the wear, then the lack of the rope, in the words of D-380", () => {
+test("„Napraw — Tłuk” is refused for the hand, then the wear, then the lack of the rope, in that order", () => {
   // decision: D-380 "„Napraw” names the hand first, then the wear, then the lack of the rope."
   const cases = [
     [
@@ -968,18 +968,19 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   // The first gathered stone brings the club, the stone knife, the spear and the stone hatchet (D-121),
   // and with them the two trees they grow, „Wytwarzanie broni” and „Wytwarzanie narzędzi” (D-195).
   // „Napraw” grows the club, so it enters with the club's minute and the weapon tree (D-121). The flint
-  // of D-121 is in no row of the data yet, so the minute reveals no flint.
+  // is revealed by the first stone as well (its row, D-560), so the minute reveals it too.
   assert.deepEqual(gathering.revealed.items, [
     "club",
     "stoneKnife",
     "spear",
     "stoneHatchet",
+    "flint",
   ]);
   assert.deepEqual(gathering.revealed.trees, [
     "weaponCrafting",
     "toolCrafting",
   ]);
-  assert.deepEqual(gathering.revealed.actions, ["repair"]);
+  assert.deepEqual(gathering.revealed.actions, ["repair", "sharpen"]);
   // Without „Wytwórz” held, the stone, a piece a recipe uses, brings it in that same minute, and „Napraw”
   // with it.
   const first = discover(
@@ -997,7 +998,7 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
       },
     ],
   );
-  assert.deepEqual(first.revealed.actions, ["craft", "repair"]);
+  assert.deepEqual(first.revealed.actions, ["craft", "repair", "sharpen"]);
   const chill = discover(
     { ...nothing, actions: ["craft"] },
     minuteRun(36, {}),

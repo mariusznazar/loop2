@@ -62,6 +62,8 @@ const archetypes = {
       "weaponCrafting",
       "toolCrafting",
       "clothingCrafting",
+      // The mage has no flint and strikes no fire with it (D-560).
+      "fireStriking",
     ],
     revealedBy: { kind: "met", archetype: "craftsman" },
   },

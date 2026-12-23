@@ -108,6 +108,7 @@ test("the mage, with all five skills, has the Understanding as its repertoire", 
   assert.deepEqual(repertoireOf(FULL, ALL_SKILLS), {
     ...FULL,
     predispositions: ALL_SKILLS,
+    heldActions: ALL_ACTIONS,
   });
 });
 
@@ -133,6 +134,7 @@ test("the repertoire of the mage keeps the order of the Understanding", () => {
   assert.deepEqual(repertoireOf(understanding, ALL_SKILLS), {
     ...understanding,
     predispositions: ALL_SKILLS,
+    heldActions: understanding.actions,
   });
 });
 
@@ -342,6 +344,8 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     (skill) =>
       skill !== "tending" && skill !== "campfireCrafting" && skill !== "eating",
   );
+  // The repertoire keeps every action the Understanding holds in `heldActions`, the three that the
+  // lost trees take away included (D-310); only `actions` narrows.
   assert.deepEqual(repertoireOf(understanding, without), {
     ...completeUnderstanding({
       actions: ["explore"],
@@ -349,10 +353,12 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
       items: ["bandage"],
     }),
     predispositions: without,
+    heldActions: ["explore", "craft", "tend"],
   });
   assert.deepEqual(repertoireOf(understanding, predispositions), {
     ...understanding,
     predispositions,
+    heldActions: understanding.actions,
   });
 });
 
@@ -479,7 +485,11 @@ test("the editor shows the repertoire of the mage through the Understanding, out
     ...createCharacter(newGame(), "Ala").state,
     understanding,
   };
-  const mage = { ...understanding, predispositions: MAGE };
+  const mage = {
+    ...understanding,
+    predispositions: MAGE,
+    heldActions: understanding.actions,
+  };
   assert.deepEqual(editorRepertoire(hq), mage);
   assert.deepEqual(editorRepertoire(newGame()).actions, ["explore"]);
   const running = { ...sent(), understanding };
@@ -496,6 +506,7 @@ test("a map run of a character the team does not list falls back to the default 
   assert.deepEqual(editorRepertoire(stray), {
     ...FULL,
     predispositions: MAGE,
+    heldActions: ALL_ACTIONS,
   });
 });
 

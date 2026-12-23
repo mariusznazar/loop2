@@ -94,7 +94,7 @@ const campfireHere = (run, minutesLeft) => ({
 const refusalOf = (run, action) => actionRefusal(run, action);
 
 // What refuses the action, and the words of the reason (D-380). Each case writes the state out.
-test("each refusal of an action gives the reason of its row in D-380", () => {
+test("each refusal of an action gives the reason of its row", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"

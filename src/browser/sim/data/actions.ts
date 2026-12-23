@@ -250,6 +250,31 @@ export const ACTIONS = {
     description:
       "Zapala czarem Płomyk przedmiot, który potem pali się sam i grzeje postać.",
   },
+  // „Skrzesaj” lights with a use of the flint of the backpack in place of nature energy, for a character
+  // that has none (D-560); the rows of the items name the flint as the tool of both.
+  flintCampfire: {
+    label: "Skrzesaj — ognisko",
+    group: "fire",
+    status: "Zapala ognisko",
+    minutes: 5,
+    revealedBy: { kind: "crafted", item: "flint" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+    description: "Zapala ognisko na kafelku postaci krzesiwem.",
+  },
+  flintItem: {
+    label: "Skrzesaj",
+    question: "Co zapalić?",
+    group: "fire",
+    status: "Zapala",
+    minutes: 5,
+    itemTargets: { property: "lightable" },
+    revealedBy: { kind: "crafted", item: "flint" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+    description:
+      "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
+  },
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
     label: "Zasil",
@@ -258,7 +283,7 @@ export const ACTIONS = {
     status: "Zasila",
     minutes: 5,
     itemTargets: { property: "fuel" },
-    revealedBy: { kind: "lit" },
+    revealedBy: { kind: "kindled" },
     icon: "logging",
     iconTitle: "Logging icon",
     description:
@@ -426,6 +451,36 @@ export const ACTIONS = {
     icon: "auto-repair",
     iconTitle: "Auto repair icon",
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
+  },
+  // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
+  // sharpens the piece of one in the first pocket that holds it, giving back the uses the mark names
+  // (D-561). Its icon is that of „Napraw” for now.
+  sharpen: {
+    label: "Naostrz",
+    question: "Co naostrzyć?",
+    group: "crafting",
+    status: "Ostrzy",
+    minutes: 10,
+    itemTargets: { property: "sharpen" },
+    revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
+    icon: "auto-repair",
+    iconTitle: "Auto repair icon",
+    description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
+  },
+  // „Załataj” takes the targets of the clothing that carries the mark of patching, and outside combat
+  // patches the piece of one that the character wears in its place, giving back the minutes the mark
+  // names (D-561). Its icon is that of „Napraw” for now.
+  patch: {
+    label: "Załataj",
+    question: "Co załatać?",
+    group: "crafting",
+    status: "Łata",
+    minutes: 10,
+    itemTargets: { property: "patch" },
+    revealedBy: { kind: "treeDiscovered", skill: "clothingCrafting" },
+    icon: "auto-repair",
+    iconTitle: "Auto repair icon",
+    description: "Łata noszone ubranie, oddając mu część zużycia.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.

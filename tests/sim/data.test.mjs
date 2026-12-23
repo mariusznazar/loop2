@@ -824,6 +824,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
       ["lightItem", "fire"],
+      ["flintCampfire", "fire"],
+      ["flintItem", "fire"],
       ["feedCampfire", "fire"],
       ["eat", "foodAndCombat"],
       ["tend", "foodAndCombat"],
@@ -837,6 +839,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
       ["repair", "crafting"],
+      ["sharpen", "crafting"],
+      ["patch", "crafting"],
       ["wrap", "spells"],
       ["sense", "spells"],
       ["renew", "spells"],
@@ -991,7 +995,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek and the hide carrier, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint and the hide carrier, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1023,6 +1027,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
@@ -1167,9 +1172,11 @@ test("every kind kept piece by piece draws each number of its row from an interv
         Number.isInteger(bonus) && bonus >= 0,
         `${id} ${name} bonus ${bonus}`,
       );
+      // The flint's minutes are 0 with no width and no bonus, as D-469 gives them.
+      const centre = item[given[0]][name];
       assert.ok(
-        item[given[0]][name] - width / 2 >= 1,
-        `${id} ${name}: the interval stays at 1 or above`,
+        centre - width / 2 >= 1 || (centre === 0 && width === 0 && bonus === 0),
+        `${id} ${name}: the interval stays at 1 or above, or is the 0 of a flint`,
       );
     }
   }
@@ -1431,6 +1438,7 @@ test("every item of a resource takes its words from the resource, and every item
         "furTunic",
         "hideShield",
         "stoneHatchet",
+        "flint",
         "hideCarrier",
       ].includes(id)
     )
@@ -1491,6 +1499,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       furTunic: ["masculine", "kaftan z futra", "kaftanem z futra"],
       hideShield: ["feminine", "tarczę ze skóry", "tarczą ze skóry"],
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
+      flint: ["neuter", "krzesiwo", "krzesiwem"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
     },
   );
@@ -1616,6 +1625,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
+          { action: "sharpen", item: "stoneHatchet" },
+          { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
         ],
       ],
@@ -1628,7 +1639,16 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "leatherTunic" },
           { action: "craft", item: "furTunic" },
           { action: "craft", item: "hideShield" },
+          { action: "patch", item: "fiberCap" },
+          { action: "patch", item: "fiberTunic" },
+          { action: "patch", item: "fiberLeggings" },
+          { action: "patch", item: "leatherTunic" },
+          { action: "patch", item: "furTunic" },
         ],
+      ],
+      [
+        "Krzesanie ognia",
+        [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
       [
         "Rzucanie czaru Płomyk",
@@ -1687,7 +1707,7 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
   );
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
-    ["weaponCrafting", "toolCrafting", "clothingCrafting"],
+    ["weaponCrafting", "toolCrafting", "clothingCrafting", "fireStriking"],
   );
 });
 
@@ -1709,7 +1729,7 @@ test("the elemental mage holds the shared trees and the six spell trees", () => 
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 17);
+  assert.equal(Object.keys(SKILLS).length, 18);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -1824,9 +1844,19 @@ const ROWS = [
     items: [],
   },
   {
+    // D-121: the first finished „Zapal” brings the condition on nature energy; a finished lighting of
+    // either kind brings „Zasil” (the row below).
     event: { kind: "lit" },
-    actions: ["feedCampfire"],
+    actions: [],
     conditions: ["natureEnergyBelow"],
+    items: [],
+  },
+  {
+    // D-121: the first finished „Skrzesaj”, of a campfire or of a thing, brings „Zasil” alone; a
+    // finished „Zapal” brings it too, as a fire started in either way.
+    event: { kind: "kindled" },
+    actions: ["feedCampfire"],
+    conditions: [],
     items: [],
   },
   {
@@ -1869,7 +1899,7 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club", "stoneKnife", "spear", "stoneHatchet"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -1930,6 +1960,27 @@ const ROWS = [
     // D-150: „Zawierucha” is discovered with the tree of „Podmuch”, the tree whose branch opens it.
     event: { kind: "treeDiscovered", skill: "gustSpell" },
     actions: ["gale"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-560: the first flint made brings „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”.
+    event: { kind: "crafted", item: "flint" },
+    actions: ["flintCampfire", "flintItem"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Naostrz”, which a branch of the tree of tools opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "toolCrafting" },
+    actions: ["sharpen"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Załataj”, which a branch of the tree of clothing opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "clothingCrafting" },
+    actions: ["patch"],
     conditions: [],
     items: [],
   },
@@ -2061,6 +2112,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ]);
 });

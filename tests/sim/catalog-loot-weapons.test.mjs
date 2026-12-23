@@ -193,9 +193,12 @@ test("the recipes make the stone knife from stone, the spear from a stick, a sto
   ]);
 });
 
-test("the weapons and their repairs grow the tree of weapons, the toporek and the rope the tree of tools, and the garments and the shield the tree of clothing", () => {
+test("the weapons and their repairs grow the tree of weapons, the toporek, its sharpening, the flint and the rope the tree of tools, and the garments and the shield the tree of clothing, the patching of each garment with it", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind"
   // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
+  // decision: D-561 "„Naostrz” grows „Wytwarzanie narzędzi” and „Załataj” grows „Wytwarzanie ubrań”"
+  // decision: D-561 "Outside combat it patches the piece the character wears in the place of that clothing"
+  // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is: its making grows „Wytwarzanie narzędzi”"
   assert.deepEqual(SKILLS.weaponCrafting.grownBy, [
     { action: "craft", item: "club" },
     { action: "repair", item: "club" },
@@ -207,6 +210,8 @@ test("the weapons and their repairs grow the tree of weapons, the toporek and th
   assert.deepEqual(SKILLS.toolCrafting.grownBy, [
     { action: "craft", item: "rope" },
     { action: "craft", item: "stoneHatchet" },
+    { action: "sharpen", item: "stoneHatchet" },
+    { action: "craft", item: "flint" },
     { action: "craft", item: "hideCarrier" },
   ]);
   assert.deepEqual(SKILLS.clothingCrafting.grownBy, [
@@ -216,6 +221,11 @@ test("the weapons and their repairs grow the tree of weapons, the toporek and th
     { action: "craft", item: "leatherTunic" },
     { action: "craft", item: "furTunic" },
     { action: "craft", item: "hideShield" },
+    { action: "patch", item: "fiberCap" },
+    { action: "patch", item: "fiberTunic" },
+    { action: "patch", item: "fiberLeggings" },
+    { action: "patch", item: "leatherTunic" },
+    { action: "patch", item: "furTunic" },
   ]);
 });
 
