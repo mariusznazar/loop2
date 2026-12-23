@@ -1312,6 +1312,24 @@ three.js 0.187.0 is offered under the MIT License, which requires its copyright 
 
 - **Source:** https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/LICENSE § heading — "The MIT License" · § the condition — "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."; read 2026-12-23
 
+## send-file-entity-tag
+
+`send` sets the `ETag` of a file it serves to what the `etag` package makes of the file's stats, unless the option for it is off or the response already holds an `ETag`.
+
+- **Source:** https://raw.githubusercontent.com/pillarjs/send/096a6148bea0b82ca974fe0016e6eac280869249/index.js § SendStream.prototype.setHeader — "if (this._etag && !res.getHeader('ETag')) {" · "var val = etag(stat)" · "res.setHeader('ETag', val)"; read 2026-12-23
+
+## etag-file-entity-tag
+
+The `etag` package makes the entity tag of a file's stats from the file's size and modification time.
+
+- **Source:** https://raw.githubusercontent.com/jshttp/etag/9b1e3e41df31cda4080833c187120b91a7ce8327/index.js § stattag — “var mtime = stat.mtime.getTime().toString(16)” · “var size = stat.size.toString(16)” · “return '"' + size + '-' + mtime + '"'”; read 2026-12-23
+
+## cloudflare-origin-cache-control
+
+With Origin Cache Control enabled, as it is on every Free, Pro and Business plan, Cloudflare preserves an origin's `private` in `Cache-Control` where a Browser Cache TTL is set.
+
+- **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

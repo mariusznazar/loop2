@@ -15208,7 +15208,7 @@ When a step of a first visit or of the first map run stands at its element, the 
 The browser may keep every file of the game but its page, `index.html`, and asks the server at each use whether the file it keeps is current, getting 304 with no body where it is. Such a file goes with `Cache-Control: private, no-cache` and the validator `ETag` that Express makes from the file's size and time. The page, also under `/`, every answer under `/api/` and every other answer with `no-store`, such as a 404 or a redirect, keep `Cache-Control: no-store`.
 
 - **Scope:** account-server, browser-view
-- **Based on:** https://developers.cloudflare.com/cache/concepts/cache-control/ § Conditions — "If origin returns `private` in `Cache-Control` then preserve it."; read 2026-12-23
+- **Based on:** send-file-entity-tag · etag-file-entity-tag · cloudflare-origin-cache-control
 - **Relations:** derives from D-10
 - **Verification:** tests: a file of the game, asked for with and without the metadata of the proxy, sent with `private, no-cache` and a validator, a repeated request with that validator answered 304 with no body, and after the file is written anew answered 200 with the new content; the page under `/` and under `/index.html`, and a missing file, sent with `no-store`.
 - **Origin:** none
