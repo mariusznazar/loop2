@@ -506,6 +506,8 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
         "Iskra",
         "Podmuch",
         "Zawierucha",
+        "Żar",
+        "Szron",
         "Ucisk",
         "Załóż",
       ],
