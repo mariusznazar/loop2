@@ -590,9 +590,9 @@
           "turns": 3
         },
         "nearArm": {
-          "drawing": "straight",
+          "drawing": "slanted",
           "turns": 3,
-          "shift": [2, 2]
+          "shift": [0, 2]
         }
       },
       "order": ["farArm", "farLeg", "nearLeg", "torso", "nearArm", "head"]
