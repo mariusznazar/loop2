@@ -115,20 +115,24 @@ vec3 lightAt( const in vec2 at ) {
     + glowStrength * textureLod( glow, at, 0.0 ).rgb;
 }
 
+// One way out: with an early one Direct3D warns in the console of a value it may not have (X4000).
 vec3 blurred() {
   float line = ( 1.0 - place.y ) * ${SCENE.height.toFixed(1)};
   float up = max( 1.0 - line / ${BLUR_LINE.toFixed(1)}, 0.0 );
-  if ( up == 0.0 ) return lightAt( place );
-  vec2 radius = blurStrength * up * up
-    / vec2( ${SCENE.width.toFixed(1)}, ${SCENE.height.toFixed(1)} );
-  vec3 sum = vec3( 0.0 );
-  for ( int i = 0; i < ${BLUR_SAMPLES}; i ++ ) {
-    // The golden angle spreads the places evenly over a disc.
-    float turn = float( i ) * 2.39996;
-    float away = sqrt( ( float( i ) + 0.5 ) / ${BLUR_SAMPLES.toFixed(1)} );
-    sum += lightAt( place + away * radius * vec2( cos( turn ), sin( turn ) ) );
+  vec3 light = lightAt( place );
+  if ( up > 0.0 ) {
+    vec2 radius = blurStrength * up * up
+      / vec2( ${SCENE.width.toFixed(1)}, ${SCENE.height.toFixed(1)} );
+    vec3 sum = vec3( 0.0 );
+    for ( int i = 0; i < ${BLUR_SAMPLES}; i ++ ) {
+      // The golden angle spreads the places evenly over a disc.
+      float turn = float( i ) * 2.39996;
+      float away = sqrt( ( float( i ) + 0.5 ) / ${BLUR_SAMPLES.toFixed(1)} );
+      sum += lightAt( place + away * radius * vec2( cos( turn ), sin( turn ) ) );
+    }
+    light = sum / ${BLUR_SAMPLES.toFixed(1)};
   }
-  return sum / ${BLUR_SAMPLES.toFixed(1)};
+  return light;
 }
 
 vec3 inRange( const in vec3 colour, const in float level ) {
