@@ -378,7 +378,9 @@ which no rung carries (D-464). To add a rung:
    already opens, and after the line of rungs that grows from that map. The line of rungs is the
    rungs that map opens, each followed by the rungs they open in turn. Where the opener opens no map
    yet, the row goes right after the opener.
-2. The row names the map that opens it (`opensAfter`) and gives only the numbers in which it differs:
+2. The row names the map that opens it (`opensAfter`), gives its own layout of the landscape, time of
+   day and weather (`layout`, `time`, `weather`, all three required; it cannot give the kind of
+   place) and gives only the numbers in which it differs:
    the grid (`width`, `height`), `entrance`, `ambientTemperature`, `stepMinutes`, the caps of what is
    carried in and out (`carryIn`, `carryOut`), the resources and attackers, each matched to the
    opener's by identifier and given only the numbers that change, and the solving condition's numbers
