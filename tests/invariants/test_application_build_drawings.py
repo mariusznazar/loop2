@@ -2,12 +2,17 @@
 writes nothing else; a stopped command leaves no `dist/drawings/`. Each run happens in a fresh
 temporary copy of the working tree; the real tree is never written.
 
-Invariant application-build-drawings: nothing `npm run build` writes holds the drawings page or a
-file of `assets/sprite-variants/`. Covers, by the `invariant:` lines below:
+The command copies the pictures of `src/browser/drawings/` into the page, under `pictures/`.
+
+Invariant application-build-drawings: nothing `npm run build` writes holds the drawings page, a file
+of `src/browser/drawings/` or a file of `assets/sprite-variants/`. Covers, by the `invariant:` lines
+below:
 - made-up game code that imports a module of the page, imports only a type of it, or imports a
-  variant's picture: `npm run build` stops, naming the file, and leaves no file below `dist/`;
-- a variant that nobody imports: `npm run build` succeeds and leaves it out of `dist/`.
-Does NOT cover: a variant reached by a route other than the game's imports, which review keeps out.
+  picture of the page or of a variant: `npm run build` stops, naming the file, and leaves no file
+  below `dist/`;
+- a picture of the page or a variant that nobody imports: `npm run build` succeeds and leaves it out
+  of `dist/`.
+Does NOT cover: such a file reached by a route other than the game's imports, which review keeps out.
 """
 
 import json
@@ -23,6 +28,12 @@ OUTPUT = "dist/drawings"
 SPRITES = "assets/sprites/"
 VARIANT = "assets/sprite-variants/things/dust/proba-1/"
 LICENCE = "node_modules/three/LICENSE"
+OWN_PICTURES = "src/browser/drawings/"
+# A picture of the page in a directory of its own, under an upper-case extension.
+OWN_PROBE = "loop2-probe/picture.PNG"
+LIST_MODULE = "src/browser/drawings/drawings-list.ts"
+# The line of the list that says what a cell of one sheet loads.
+LIST_LOADS = "loads: [{ href: picture.href, address: picture.href }],"
 MARKER = b"loop2-drawings-page"
 # A tree and the tile of snow of the landscape, two pictures the page takes from the game's data.
 DATA_PICTURES = ("forest-tree-snow.png", "forest-ground.png")
@@ -33,6 +44,12 @@ GAME_PAGE = "dist/public/index.html"
 PROBE_MODULE = "src/browser/invariant_check_drawings_module.ts"
 PROBE_TYPE = "src/browser/invariant_check_drawings_type.ts"
 PROBE_PICTURE = "src/browser/invariant_check_drawings_picture.ts"
+PROBE_OWN_PICTURE = "src/browser/invariant_check_drawings_own_picture.ts"
+PROBE_IMPORTS_OWN_PICTURE = (
+    "// Written by the invariant check application-build-drawings.\n"
+    'import picture from "../../src/browser/drawings/loop2-probe.png";\n'
+    "export const invariantCheckDrawingsOwnPicture = picture;\n"
+)
 PROBE_IMPORTS_VALUE = (
     "// Written by the invariant check application-build-drawings.\n"
     'import { GAME_DRAWINGS } from "./drawings/drawings-list.js";\n'
@@ -183,6 +200,32 @@ class DrawingsPageBuild(unittest.TestCase):
             css.write('@font-face /* probe */ {\n  src: url("/fonts/probe.woff2");\n}\n')
         self.assert_stops_naming(copy, "@font-face")
 
+    def name_in_list(self, copy, address):
+        """Makes each cell of one sheet of the list also load the picture at `address`."""
+        with open(copy.file(LIST_MODULE), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text.count(LIST_LOADS), 1, "precondition: the line of the list")
+        added = f'{{ href: "loop2-probe", address: "{address}" }}'
+        named = LIST_LOADS.replace("}],", f"}}, {added}],")
+        write_text(copy, LIST_MODULE, text.replace(LIST_LOADS, named))
+
+    def test_a_picture_of_the_page_is_copied_to_the_address_the_list_can_name(self):
+        # decision: D-600 "The page shows everything the game's data give the scene to draw"
+        copy = self.fresh_copy()
+        write(copy, OWN_PICTURES + OWN_PROBE, PICTURE)
+        self.name_in_list(copy, "pictures/" + OWN_PROBE)
+        code, output = self.build(copy)
+        self.assertEqual(code, 0, output[-2000:])
+        self.assertEqual(read_bytes(copy.file(f"{OUTPUT}/pictures/{OWN_PROBE}")), PICTURE)
+
+    def test_a_picture_of_the_page_the_list_names_with_no_file_stops_the_command(self):
+        # decision: D-600 "The page shows everything the game's data give the scene to draw"
+        copy = self.fresh_copy()
+        write(copy, OWN_PICTURES + OWN_PROBE, PICTURE)
+        # The name differs from the file's in the case of its letters alone.
+        self.name_in_list(copy, "pictures/loop2-probe/picture.png")
+        self.assert_stops_naming(copy, "loop2-probe/picture.png")
+
     def assert_build_refused_naming(self, copy, name):
         # invariant: application-build-drawings
         code, output = copy.npm("run", "build")
@@ -220,6 +263,28 @@ class DrawingsPageBuild(unittest.TestCase):
         with open(copy.file("src/browser/main.ts"), "a", encoding="utf-8", newline="\n") as main:
             main.write('import "./invariant_check_drawings_picture.js";\n')
         self.assert_build_refused_naming(copy, "sprite-variants/things/dust/proba-1/picture.png")
+
+    def test_game_code_importing_a_picture_of_the_page_stops_the_build_by_its_name(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write(copy, OWN_PICTURES + "loop2-probe.png", PICTURE)
+        write_text(copy, PROBE_OWN_PICTURE, PROBE_IMPORTS_OWN_PICTURE)
+        with open(copy.file("src/browser/main.ts"), "a", encoding="utf-8", newline="\n") as main:
+            main.write('import "./invariant_check_drawings_own_picture.js";\n')
+        self.assert_build_refused_naming(copy, "src/browser/drawings/loop2-probe.png")
+
+    def test_a_picture_of_the_page_nobody_imports_stays_out_of_the_build(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write(copy, OWN_PICTURES + OWN_PROBE, PICTURE)
+        code, output = copy.npm("run", "build")
+        self.assertEqual(code, 0, output[-2000:])
+        self.assertTrue(os.path.isfile(copy.file(GAME_PAGE)), "the build wrote no game page")
+        built = support.files_under("dist", copy.path)
+        holding = [p for p in built if "loop2-probe" in p or read_bytes(copy.file(p)) == PICTURE]
+        self.assertEqual(holding, [])
 
     def test_a_variant_nobody_imports_stays_out_of_the_build(self):
         # invariant: application-build-drawings

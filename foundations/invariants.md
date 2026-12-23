@@ -526,7 +526,7 @@ Nothing `npm run build` writes holds the kitchen-sink page of the browser view o
 
 ## application-build-drawings
 
-Nothing `npm run build` writes holds the drawings page, code compiled from `src/browser/drawings/` or a file of `assets/sprite-variants/`.
+Nothing `npm run build` writes holds the drawings page, code compiled from `src/browser/drawings/`, any file of `src/browser/drawings/`, a picture there included, or a file of `assets/sprite-variants/`.
 
 - **Method:** test
 - **Rests on:** none
@@ -1236,7 +1236,7 @@ Under `tests/` only `tests/view/page-document.mjs` loads jsdom or happy-dom, a t
 
 ## sprite-file-content
 
-`npm run build` and `npm run drawings` each stop, naming the file, at a file of `assets/sprites/` whose name ends in `.png` in any case of letters and that is no PNG image or carries anything but pixels, and `npm run drawings` stops the same way at such a picture under `assets/sprite-variants/`.
+`npm run build` and `npm run drawings` each stop, naming the file, at a file of `assets/sprites/` whose name ends in `.png` in any case of letters and that is no PNG image or carries anything but pixels, and `npm run drawings` stops the same way at such a picture under `assets/sprite-variants/` or `src/browser/drawings/`.
 
 - **Method:** test
 - **Rests on:** none

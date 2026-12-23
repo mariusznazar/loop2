@@ -2,8 +2,8 @@
 --build-only` take the files of `assets/sprites/` only when each PNG there holds pixels alone
 (D-271, D-273). A file whose name ends in `.png` in any case of letters and that holds more, or is
 no PNG, stops either build with its name, and the drawings page refuses the same at a picture under
-`assets/sprite-variants/` (D-271). The whole directory is checked, and the probes are written into
-a copy of the working tree, never into it.
+`assets/sprite-variants/` or `src/browser/drawings/` (D-271). The whole directory is checked, and
+the probes are written into a copy of the working tree, never into it.
 """
 
 import os
@@ -45,6 +45,12 @@ PROBES = {
 VARIANT_PROBES = {
     "picture.png": TEXT_PICTURE,
     "loop2-probe-upper.PNG": b"not a picture",
+}
+# Pictures of the drawings page itself, one of them in a directory of its own.
+OWN_PICTURES = "src/browser/drawings/"
+OWN_PROBES = {
+    "loop2-probe-text.png": TEXT_PICTURE,
+    "loop2-probe/upper.PNG": b"not a picture",
 }
 
 
@@ -115,6 +121,23 @@ class SpriteFileContent(unittest.TestCase):
                     code, output = copy.npm("run", "drawings", "--", "--build-only")
                     self.assertNotEqual(code, 0, output[-2000:])
                     self.assertIn(name, output)
+                finally:
+                    copy.remove()
+
+    def test_the_drawings_page_refuses_a_picture_of_its_own_with_more_than_pixels(self):
+        # invariant: sprite-file-content
+        # decision: D-271 "A sprite file holds pixels alone"
+        for name, data in OWN_PROBES.items():
+            with self.subTest(name):
+                copy = support.TreeCopy()
+                try:
+                    os.makedirs(os.path.dirname(copy.file(OWN_PICTURES + name)), exist_ok=True)
+                    with open(copy.file(OWN_PICTURES + name), "wb") as handle:
+                        handle.write(data)
+                    code, output = copy.npm("run", "drawings", "--", "--build-only")
+                    self.assertNotEqual(code, 0, output[-2000:])
+                    self.assertIn(name, output)
+                    self.assertFalse(os.path.exists(copy.file("dist/drawings")))
                 finally:
                     copy.remove()
 

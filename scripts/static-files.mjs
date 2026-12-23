@@ -1,4 +1,6 @@
 import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkPng } from "./png-check.mjs";
 
 // Copies the files both builds take as they stand into the output directory `out` (a URL ending
@@ -42,14 +44,24 @@ export async function copyThreeLicence(root, out) {
   );
 }
 
-// Refuses, naming the file, a PNG of assets/sprites/ that holds anything but pixels (D-273). It
-// looks at every file whose name ends in `.png` in any case of letters, so the picture the game
-// imports is covered too, and it copies nothing; the build calls it before it removes or writes.
+// Refuses, naming it, a file of the directory, a URL ending in "/", whose name ends in `.png` in
+// any case of letters and that holds anything but pixels (D-273). It returns the names of the files
+// it took, each relative to the directory with "/"; with `recursive` it looks below it too.
+export async function checkPictureFiles(directory, { recursive = false } = {}) {
+  const names = await readdir(directory, { recursive });
+  const pictures = names
+    .map((name) => name.replaceAll("\\", "/"))
+    .filter((name) => /\.png$/i.test(name));
+  // The path is joined and not resolved as an address, in which a "#" of a name would cut it off.
+  for (const name of pictures)
+    checkPng(await readFile(join(fileURLToPath(directory), name)), name);
+  return pictures;
+}
+
+// Checks the PNG files of assets/sprites/, so the picture the game imports is covered too. It
+// copies nothing; the build calls it before it removes or writes.
 export async function checkSpriteFiles(root) {
-  for (const name of await readdir(new URL("assets/sprites/", root))) {
-    if (/\.png$/i.test(name))
-      checkPng(await readFile(new URL(`assets/sprites/${name}`, root)), name);
-  }
+  await checkPictureFiles(new URL("assets/sprites/", root));
 }
 
 // Copies the pictures of the game, the PNG files directly in assets/sprites/, into sprites/ of

@@ -102,14 +102,17 @@ if (!checkOnly) {
     // sets by itself only while all of its minifying stays on.
     define: { "process.env.NODE_ENV": '"production"' },
   });
-  // A variant of a drawing stays out of the game until the human chooses it (D-601), so the bundle
-  // must not take one in, whatever the code imports.
-  const variants = Object.keys(metafile.inputs).filter((input) =>
-    input.replaceAll("\\", "/").startsWith("assets/sprite-variants/"),
+  // A variant of a drawing stays out of the game until the human chooses it (D-601), and a file of
+  // the drawings page stays out of it too (D-600), so the bundle must not take one in, whatever the
+  // code imports. The compiled modules of the page are stopped above; a picture is not compiled.
+  const keptOut = Object.keys(metafile.inputs).filter((input) =>
+    /^(assets\/sprite-variants|src\/browser\/drawings)\//.test(
+      input.replaceAll("\\", "/"),
+    ),
   );
-  if (variants.length > 0)
+  if (keptOut.length > 0)
     await stopBuild(
-      `The game's code imports a variant of a drawing, which must stay out of the build (D-600, D-601): ${variants.join(", ")}`,
+      `The game's code imports a variant of a drawing or a file of the drawings page, which must stay out of the build (D-600, D-601): ${keptOut.join(", ")}`,
     );
   await copyFile(
     new URL("src/browser/index.html", root),

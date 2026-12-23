@@ -6,10 +6,11 @@
 //
 // The output holds all the page asks for under addresses relative to it, so a copy of the directory
 // works under any subdirectory: the page and its code, its stylesheets, the pictures of the game,
-// the variants of the drawings with their list, and the licence of three.js. The compiler emits the
-// page's modules into a staging directory; the data of the game and the list of what the page shows
-// are read from there, and esbuild joins the page into one file. A command that stops leaves no
-// dist/drawings/, so no half-made or outdated page is there to copy anywhere.
+// the pictures of the page's own directory under pictures/, the variants of the drawings with their
+// list, and the licence of three.js. The compiler emits the page's modules into a staging directory;
+// the data of the game and the list of what the page shows are read from there, and esbuild joins
+// the page into one file. A command that stops leaves no dist/drawings/, so no half-made or outdated
+// page is there to copy anywhere.
 import { spawn, spawnSync } from "node:child_process";
 import {
   copyFile,
@@ -19,15 +20,22 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readDrawingVariants } from "./drawing-variants.mjs";
 import {
+  checkPictureFiles,
   checkSpriteFiles,
   copySpriteFiles,
   copyThreeLicence,
 } from "./static-files.mjs";
 
 export class UsageError extends Error {}
+
+// The pictures of the page's own directory, and where they stand in the output. A drawing of the
+// list names one by its address: "pictures/" and the file's place below that directory.
+const OWN_DIRECTORY = "src/browser/drawings/";
+const OWN_ADDRESS = "pictures/";
 
 export function parseArguments(argv) {
   const values = {};
@@ -70,16 +78,25 @@ function knownParts({ characters, creatures, props, landscapes }) {
   };
 }
 
-// The list without variants takes pictures from the game's data alone, each under `/sprites/`. The
-// names are compared as they are written, since a server that tells cases apart would not find
-// a file that differs in case.
-async function checkPicturesOfData(root, groups) {
+// The list without variants takes pictures from the game's data alone, each under `/sprites/` or,
+// from the page's own directory, under `pictures/`. The names are compared as they are written,
+// since a server that tells cases apart would not find a file that differs in case.
+async function checkPicturesOfData(root, groups, ownPictures) {
   const names = new Set(await readdir(new URL("assets/sprites/", root)));
+  const own = new Set(ownPictures);
   const loads = groups
     .flatMap((group) => group.rows)
     .flatMap((row) => row.cells)
     .flatMap((cell) => cell.loads ?? []);
   for (const { address } of loads) {
+    if (address.startsWith(OWN_ADDRESS)) {
+      const name = address.slice(OWN_ADDRESS.length);
+      if (!own.has(name))
+        throw new Error(
+          `${OWN_DIRECTORY} holds no ${name}, which the data name`,
+        );
+      continue;
+    }
     const name = address.slice("/sprites/".length);
     if (!names.has(name) || !name.endsWith(".png"))
       throw new Error(`assets/sprites/ holds no ${name}, which the data name`);
@@ -113,6 +130,15 @@ async function bundle(root, staging, out) {
   });
 }
 
+async function copyOwnPictures(root, out, names) {
+  const source = fileURLToPath(new URL(OWN_DIRECTORY, root));
+  const target = fileURLToPath(new URL(OWN_ADDRESS, out));
+  for (const name of names) {
+    await mkdir(dirname(join(target, name)), { recursive: true });
+    await copyFile(join(source, name), join(target, name));
+  }
+}
+
 async function copyPage(root, out, variants) {
   const tokens = await readFile(
     new URL("src/browser/tokens.css", root),
@@ -143,6 +169,9 @@ async function copyPage(root, out, variants) {
 
 async function writeDrawings(root, out) {
   await checkSpriteFiles(root);
+  const ownPictures = await checkPictureFiles(new URL(OWN_DIRECTORY, root), {
+    recursive: true,
+  });
   const staging = new URL("staging/", out);
   compile(root);
   const { drawingsList, GAME_DRAWINGS } = await import(
@@ -152,9 +181,10 @@ async function writeDrawings(root, out) {
     fileURLToPath(new URL("assets/sprite-variants/", root)),
     knownParts(GAME_DRAWINGS),
   );
-  await checkPicturesOfData(root, drawingsList(GAME_DRAWINGS, []));
+  await checkPicturesOfData(root, drawingsList(GAME_DRAWINGS, []), ownPictures);
   await bundle(root, staging, out);
   await copyPage(root, out, variants);
+  await copyOwnPictures(root, out, ownPictures);
   await rm(staging, { recursive: true, force: true });
 }
 
