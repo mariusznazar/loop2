@@ -78,7 +78,6 @@ async function loadPictures(
   return new Map(loaded);
 }
 
-/** The unit that draws the cells, told each choice; null until the pictures are loaded. */
 /**
  * The unit that draws the cells, told each choice; null until the pictures are loaded. `setCannotDraw`
  * gets true while the drawings cannot be shown (no context, a failed stage, a lost context, a picture

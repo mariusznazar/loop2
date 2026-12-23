@@ -843,19 +843,19 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 ### The drawings page
 
 - **Decision:** D-600 · D-601 · D-45
-- **Invariant:** none
-- **Good:** Strona rysunków na górze z wyborem mapy, wierszami i przełącznikiem passy; pod nimi każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło dwa razy tylko w układzie komputera; rysuje go kod sceny.
+- **Invariant:** application-build-drawings
+- **Good:** Strona rysunków na górze z wyborem mapy i przełącznikiem passy, a pod nimi wiersze, za którymi idzie wybór; każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło w dwukrotnej wielkości tylko w układzie komputera; rysuje go kod sceny.
 - **Bad:** Strona rysunków z ikoną lecącą po zbieraniu albo plakietką odkrycia; rysunek rekwizytu, który gra pokazuje, a strona go nie ma; rysunek na stronie narysowany osobnym kodem, który wygląda inaczej niż w grze.
 
 Strona rysunków (`src/browser/drawings/`, D-600) otwiera się na komputerze dewelopera
 osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żadnego
 wariantu rysunku nie zawiera. Pokazuje:
 
-- na górze wybór mapy, wszystkie wiersze poza tłami, które za nim idą, i przełącznik
-  passy: „0” albo wartość, której wymaga mapa (`SCENE_TINT.requiredShare`); wybór mapy
-  stoi na odcieniu 0 na starcie;
-- każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło dwa razy
-  tylko w układzie komputera (od 1280 px, D-396), a poniżej jeden raz, jak w scenie;
+- na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, i przełącznik passy:
+  „0”, na którym strona się otwiera, albo wartość, której wymaga mapa
+  (`SCENE_TINT.requiredShare`);
+- każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
+  wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
 - wiersz tła idzie za passą, nie za mapą;
 - wiersz z jedną komórką może stać obok drugiego;
 - lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
@@ -899,7 +899,7 @@ Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w te
 - **Decision:** D-421 · D-408 · D-28 · D-282 · D-396 · D-600
 - **Invariant:** none
 - **Good:** Nowy ekran z plikiem `.css` leżącym wprost w `src/browser/` i z własnym `<link>` w `src/browser/index.html`; reguły części, której używają dwa ekrany, w pliku tej części, a nie w arkuszu jednego z nich.
-- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/`; strona wszystkich stanów z `<link>` do arkusza ekranu.
+- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/` poza arkuszami stron pomocniczych `src/browser/kitchen-sink/` i `src/browser/drawings/` (D-600); strona wszystkich stanów z `<link>` do arkusza ekranu.
 
 Każdy ekran i każda część, której używa kilka ekranów, ma własny arkusz: plik
 `.css` leżący wprost w `src/browser/`, nie w podkatalogu, i własny znacznik
@@ -916,9 +916,10 @@ Visible focus).
 
 Strona rysunków (D-600) ma własny arkusz `src/browser/drawings/drawings.css`, leżący
 obok swojej strony, tak jak arkusz strony wszystkich stanów
-(`src/browser/kitchen-sink/kitchen-sink.css`), a nie w `src/browser/`. Strona czyta go po `tokens.css` i
-`styles.css`, jej `index.html` linkuje te trzy i nic więcej, a arkusz nie ustawia
-`outline` ani nie powtarza `:focus-visible`.
+(`src/browser/kitchen-sink/kitchen-sink.css`), a nie w `src/browser/`. Strona czyta go
+po `src/browser/tokens.css` i `src/browser/styles.css`; jej `src/browser/drawings/index.html`
+linkuje te trzy i nic więcej, a arkusz nie ustawia `outline` ani nie powtarza
+`:focus-visible`.
 
 `src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
 regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
@@ -1030,7 +1031,7 @@ jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta 
 - **Bad:** Ramka, w której tabelę przeciąga się palcem w bok; napis wychodzący poza ramkę komórki albo przycisku; ekran szerszy od okna, który przewija stronę w bok; ramka z paskiem przewijania w poziomie, dodanym po to, żeby za szeroka treść się zmieściła; pas krainy, który zamiast przewijać się w swojej ramce rozszerza stronę.
 
 W układzie telefonu każdy ekran mieści się w szerokości okna i nic nie przewija się w bok: ani
-strona, ani ramka, w której stoi tabela, lista albo okno (D-396). Wyjątki są dwa: pasek
+strona, ani ramka, w której stoi tabela, lista albo okno (D-396). Wyjątki są trzy, a trzeci, tylko dla strony rysunków, stoi niżej: pasek
 zakładek szerszy od swojej ramki i pas krainy na ekranie Mapy, dłuższy od swojego obszaru:
 każdy przewija się w bok w swojej ramce, a strona zachowuje szerokość
 okna (D-276, D-331, D-396; reguły States of shared controls i The screen Mapy). Żaden napis nie wychodzi poza ramkę,
@@ -1042,7 +1043,7 @@ Tekst, który wpisał gracz, łamie się w swoim wierszu (reguła A name typed b
 its row). Przycięcie obrazka ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o
 ile niczego, z czym gracz działa, nie chowa (D-349, D-389).
 
-Jedyny wyjątek dla strony rysunków (`src/browser/drawings/`, D-600): wiersz komórek, który
+Trzeci wyjątek, tylko dla strony rysunków (`src/browser/drawings/`, D-600): wiersz komórek, który
 jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek dotyczy tylko
 tej strony, nie innego ekranu ani części.
 

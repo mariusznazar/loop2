@@ -200,6 +200,108 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       chunk("IDAT", deflateSync(Buffer.alloc(32))),
       IEND,
     ),
+    "two palettes": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "two transparency chunks": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "pixel data split by a palette": picture(
+      header({ kind: 3 }),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0])).subarray(0, 2)),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0])).subarray(2)),
+      IEND,
+    ),
+    "a transparency chunk before the palette": picture(
+      header({ kind: 3 }),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "an end chunk with data": picture(
+      header(),
+      chunk("IDAT", PIXEL),
+      chunk("IEND", Buffer.from([1])),
+    ),
+    "a header of the wrong length": picture(
+      chunk("IHDR", Buffer.alloc(12)),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a picture of no width": picture(
+      header({ width: 0 }),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a compression method PNG does not have": picture(
+      chunk("IHDR", Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 1, 0, 0])),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "an interlace method PNG does not have": picture(
+      chunk("IHDR", Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 2])),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a palette in a grey picture": picture(
+      header({ kind: 0 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a palette that is no whole number of colours": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a palette of more colours than the bit depth allows": picture(
+      header({ kind: 3, depth: 1 }),
+      chunk("PLTE", Buffer.alloc(9)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "an indexed picture with no palette": picture(
+      header({ kind: 3 }),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a grey transparency of the wrong size": picture(
+      header({ kind: 0 }),
+      chunk("tRNS", Buffer.alloc(4)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a colour transparency of the wrong size": picture(
+      header({ kind: 2 }),
+      chunk("tRNS", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0, 0, 0]))),
+      IEND,
+    ),
+    "a transparency with more entries than the palette": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("tRNS", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a transparency in an RGBA picture": picture(
+      header(),
+      chunk("tRNS", Buffer.alloc(1)),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
   };
   for (const [what, bytes] of Object.entries(cases)) {
     const refusal = refusalOf(bytes);

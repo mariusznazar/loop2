@@ -2,8 +2,9 @@ import { crc32, inflateSync } from "node:zlib";
 
 // Tells whether the bytes of a file are a PNG image of pixels alone (D-271, D-273): the signature,
 // then the chunks IHDR, PLTE, tRNS, IDAT and IEND and no other, each whole and with its right
-// checksum, in the order PNG gives them, a colour kind and bit depth PNG knows, and pixel data that
-// inflates to exactly what the header asks, with nothing after the stream and nothing after IEND.
+// checksum, in the order PNG gives them, a colour kind and bit depth PNG knows, a palette no longer
+// than the bit depth allows, and pixel data that inflates to exactly what the header asks, each row
+// naming one of the five filters PNG has, with nothing after the stream and nothing after IEND.
 // An interlaced picture counts its seven passes. It returns nothing for such bytes and throws an
 // Error naming the file otherwise. It reads no picture: it only tells whether the bytes may be taken.
 
@@ -91,6 +92,8 @@ export function checkPng(bytes, name) {
       refuse(`a palette does not go with the colour kind ${kind}`);
     if (palette % 3 !== 0 || palette === 0 || palette > 768)
       refuse("the palette has no whole number of colours");
+    if (palette / 3 > 2 ** depth)
+      refuse("the palette has more colours than the bit depth allows");
   } else if (kind === 3) refuse("a picture of colour kind 3 has no palette");
   if (trns >= 0) {
     const alpha = chunks[trns].data.length;

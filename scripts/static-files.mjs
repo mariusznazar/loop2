@@ -1,12 +1,12 @@
 import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkPng } from "./png-check.mjs";
 
-// Copies the files both builds take as they stand into the output directory `out` (a URL ending
-// in "/"): the stylesheets directly in src/browser/, the Geist fonts with their licence into
-// fonts/, the icons into icons/ and the licence of three.js to three-LICENSE.txt. `root` is the
-// repository root, a URL ending in "/".
+// Copies the files the game's build and the kitchen-sink page take as they stand into the output
+// directory `out` (a URL ending in "/"): the stylesheets directly in src/browser/, the Geist fonts
+// with their licence into fonts/, the icons into icons/ and the licence of three.js to
+// three-LICENSE.txt. `root` is the repository root, a URL ending in "/".
 export async function copyStaticFiles(root, out) {
   await mkdir(out, { recursive: true });
   for (const name of await readdir(new URL("src/browser/", root))) {
@@ -48,10 +48,24 @@ export async function copyThreeLicence(root, out) {
 // any case of letters and that holds anything but pixels (D-273). It returns the names of the files
 // it took, each relative to the directory with "/"; with `recursive` it looks below it too.
 export async function checkPictureFiles(directory, { recursive = false } = {}) {
-  const names = await readdir(directory, { recursive });
-  const pictures = names
-    .map((name) => name.replaceAll("\\", "/"))
-    .filter((name) => /\.png$/i.test(name));
+  const entries = await readdir(directory, {
+    recursive,
+    withFileTypes: true,
+  });
+  const pictures = [];
+  for (const entry of entries) {
+    if (!/\.png$/i.test(entry.name)) continue;
+    const path = relative(
+      fileURLToPath(directory),
+      join(entry.parentPath, entry.name),
+    ).replaceAll("\\", "/");
+    // A folder with a picture's name is refused by its name, not by the read that fails on it.
+    if (!entry.isFile())
+      throw new Error(
+        `${path} is no PNG image of pixels alone: it is not a file`,
+      );
+    pictures.push(path);
+  }
   // The path is joined and not resolved as an address, in which a "#" of a name would cut it off.
   for (const name of pictures)
     checkPng(await readFile(join(fileURLToPath(directory), name)), name);

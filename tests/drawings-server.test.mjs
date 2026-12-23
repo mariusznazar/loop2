@@ -133,19 +133,47 @@ test("raw and encoded ways out of the directory are refused", async () => {
   }
 });
 
+test("a way out to the sibling directory with the same start is refused", async () => {
+  // invariant: drawings-server-access
+  const paths = [
+    "/rysunki/../drawings-sibling/index.html",
+    "/rysunki/%2e%2e/drawings-sibling/index.html",
+    "/rysunki/..%2fdrawings-sibling%2findex.html",
+  ];
+  for (const path of paths) {
+    const { status, body } = await get(path);
+    assert.ok(REFUSED.includes(status), `${path} answers ${status}`);
+    assert.doesNotMatch(body, /sibling marker/, path);
+  }
+});
+
+// The addresses of the computer other than the loopback, for the test that they refuse the server.
+function otherAddresses() {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((info) => info.family === "IPv4" && !info.internal)
+    .map((info) => info.address);
+}
+
 test("the server listens on 127.0.0.1 alone", async () => {
   // invariant: drawings-server-access
   const port = listeningPort();
   assert.equal(server.address().address, "127.0.0.1");
   assert.equal(await attempt("127.0.0.1", port), "connected");
-  const addresses = Object.values(networkInterfaces())
-    .flat()
-    .filter((info) => info.family === "IPv4" && !info.internal)
-    .map((info) => info.address);
-  assert.ok(
-    addresses.length > 0,
-    "precondition: the computer has an address of its own besides the loopback",
-  );
-  for (const address of addresses)
-    assert.equal(await attempt(address, port), "ECONNREFUSED", address);
 });
+
+// Reported as skipped, not passed, on a computer that has no IPv4 address besides the loopback.
+test(
+  "the server refuses connections on the computer's other addresses",
+  {
+    skip:
+      otherAddresses().length === 0 &&
+      "the computer has no IPv4 address besides the loopback",
+  },
+  async () => {
+    // invariant: drawings-server-access
+    const port = listeningPort();
+    for (const address of otherAddresses())
+      assert.equal(await attempt(address, port), "ECONNREFUSED", address);
+  },
+);

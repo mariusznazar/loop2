@@ -1,12 +1,16 @@
 /**
- * The frame each cell of a row of the drawings page shows at a time. The tempos are the scene timeline's
- * (`FRAME_MS`, `DEATH_REST_MS` and `frameAt`); the page holds only which motion takes which. All cells of
- * a row share one clock and one period, the longest of them, so the same motion starts in all of them
+ * The frame each cell of a row of the drawings page shows at a time. The frame time is the scene
+ * timeline's (`FRAME_MS`); the death's rest and the frame of a sheet at a time are the page's own, since
+ * the game plays its sheets by another formula. The page holds only which motion takes which. All cells
+ * of a row share one clock and one period, the longest of them, so the same motion starts in all of them
  * together at every repetition; a shorter cell waits on its last frame. Nothing runs when the module is
  * imported.
  */
-import { DEATH_REST_MS, FRAME_MS, frameAt } from "../view/scene-timeline.js";
+import { FRAME_MS } from "../view/scene-timeline.js";
 import type { DrawingCell, DrawingRow } from "./drawings-list.js";
+
+/** How long a death rests on its last frame before it starts again, in milliseconds. */
+const DEATH_REST_MS = 1000;
 
 /** How long all frames of a creature's run and death take together, in milliseconds (spec, tempo and repetition). */
 const CREATURE_FAST_MS = 300;
@@ -18,6 +22,14 @@ const CREATURE_FAST_MOTIONS: ReadonlySet<string> = new Set(["run", "death"]);
 function sheetOf(cell: DrawingCell): { frames: number; still: boolean } | null {
   if (!("drawing" in cell) || cell.drawing.kind !== "sprite") return null;
   return { frames: cell.drawing.picture.frames, still: cell.drawing.still };
+}
+
+/**
+ * The frame a sheet of `frames` frames shows after `elapsed` milliseconds, each frame lasting `perFrame`,
+ * stopping on its last frame once the sheet has run through.
+ */
+function frameAt(frames: number, elapsed: number, perFrame: number): number {
+  return Math.min(Math.floor(elapsed / perFrame), frames - 1);
 }
 
 /** How long each frame of a sheet of `frames` frames shows in this row, in milliseconds. */
