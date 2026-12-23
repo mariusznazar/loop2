@@ -188,7 +188,7 @@ class DrawingsPageBuild(unittest.TestCase):
         code, output = copy.npm("run", "build")
         self.assertNotEqual(code, 0, output[-2000:])
         self.assertIn(name, output)
-        # A refused build removes dist/browser/ and dist/public/ (the spec's decision 11); the
+        # A refused build removes dist/browser/ and dist/public/ (D-600); the
         # server's output stays, and holds no page or variant.
         for directory in ("dist/browser", "dist/public"):
             self.assertFalse(os.path.exists(copy.file(directory)), f"{directory} is left behind")

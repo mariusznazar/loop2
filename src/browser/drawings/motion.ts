@@ -12,7 +12,7 @@ import type { DrawingCell, DrawingRow } from "./drawings-list.js";
 /** How long a death rests on its last frame before it starts again, in milliseconds. */
 const DEATH_REST_MS = 1000;
 
-/** How long all frames of a creature's run and death take together, in milliseconds (spec, tempo and repetition). */
+/** How long all frames of a creature's run and death take together, in milliseconds. */
 const CREATURE_FAST_MS = 300;
 
 /** The motions a creature plays through within `CREATURE_FAST_MS`; every other motion ticks at `FRAME_MS`. */

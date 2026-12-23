@@ -60,6 +60,7 @@ class SpriteFileContent(unittest.TestCase):
 
     def test_the_build_refuses_a_sprite_file_with_more_than_pixels_before_it_writes(self):
         # invariant: sprite-file-content
+        # decision: D-273 "Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone"
         # decision: D-271 "A sprite file holds pixels alone"
         for name, data in PROBES.items():
             with self.subTest(name):
@@ -79,6 +80,7 @@ class SpriteFileContent(unittest.TestCase):
 
     def test_the_drawings_page_refuses_a_sprite_file_with_more_than_pixels(self):
         # invariant: sprite-file-content
+        # decision: D-273 "Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone"
         # decision: D-271 "A sprite file holds pixels alone"
         for name, data in PROBES.items():
             with self.subTest(name):
