@@ -386,7 +386,9 @@ Grę usuwa, gdy serwer potwierdzi
 wylogowanie (D-97), gdy zapis dostanie 401 i gdy zapis przegra z zapisem z innej
 przeglądarki; po 401 stan gry zostaje w pamięci strony dla tego samego konta
 (D-211), a po konflikcie strona buduje grę od nowa z zapisu wczytanego z serwera
-(D-209).
+(D-209). Zanim zapisujący zgłosi konflikt po zapisie, którego wyniku gra nie zna, pobiera zapis
+z serwera: gdy jego chwila zapisu jest jedną z wysłanych, to własny zapis, więc gra zostaje
+i wysyła bieżący stan na numerze z serwera (D-209).
 
 To, co strona pokazuje, jest jedną wartością `PageState` (typ z `page-places.ts`) z danymi właściwymi dla
 jej rodzaju: `checking` (ekran oczekiwania i jego stan `Waiting`), `card` (karta

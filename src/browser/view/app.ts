@@ -1,5 +1,6 @@
 import {
   createAccountClient,
+  signedOut,
   type Account,
   type AccountClient,
 } from "../account-api.js";
@@ -30,7 +31,6 @@ import { openedSave, type OpenedSave } from "./opened-save.js";
 import {
   logOut,
   onPlace,
-  signedOut,
   whenNotBusy,
   type GameActsPage,
   type GameStart,
@@ -226,6 +226,7 @@ function showGame(
     // The server tells the first save after a refused load only by this mark (D-206), and a kept state
     // (D-211) built after a refused load carries it, so a save that never reached the server keeps it.
     afterRefusedLoad: start.afterRefusedLoad === true,
+    unansweredSaves: start.unansweredSaves ?? [],
     address: page.address,
     entry: memory.entry,
     onScreen(next) {
@@ -323,7 +324,16 @@ function enter(page: Page, named: Account): void {
     memory.kept = null;
     const afterRefusedLoad =
       start.afterRefusedLoad === true || kept.afterRefusedLoad === true;
-    showGame(page, named, { ...start, afterRefusedLoad }, true);
+    // Only the whole game is still the one that sent those saves: a new or a carried one that took
+    // the server's save for its own would write over it (D-211).
+    const unansweredSaves =
+      opened.kind === "loaded" ? kept.unansweredSaves : [];
+    showGame(
+      page,
+      named,
+      { ...start, afterRefusedLoad, unansweredSaves },
+      true,
+    );
     return;
   }
   memory.kept = null;
@@ -419,8 +429,8 @@ async function checkSession(page: Page): Promise<void> {
  * screen until the player closes them or the game leaves. When the address carries a
  * password-reset token instead, the page places the card on „Ustaw nowe hasło” and stops: it asks
  * nothing, builds no game and saves nothing, whoever is signed in, until the form ends (D-225). A
- * save answered with no session keeps the game state in this page only, for a sign-in to the same
- * account (D-211).
+ * save answered with no session keeps the game state in this page only, with the save times of the
+ * saves whose outcome is unknown, for a sign-in to the same account (D-211).
  *
  * An error that no code of the game handled — an exception, a rejected promise — reaches the
  * window; the page cancels it, writes one line of it in the console (`last-resort.ts`) and says
