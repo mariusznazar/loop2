@@ -373,8 +373,12 @@ nie nowego ekranu (D-265, D-407).
 `src/browser/view/app.ts` buduje grę dopiero wtedy, gdy serwer potwierdzi
 konto, a potem odpowie o zapisanym stanie gry tego konta (D-96). Stan gry daje
 funkcja symulacji `loadSavedGame` z `saved-game.ts`; strona nie składa go sama.
-Gdy zapisu nie ma albo funkcja odmawia, strona buduje nową grę, a w drugim
-przypadku ze zdaniem odmowy nad nią. Wyjątek z tej funkcji to błąd kodu, nie
+Gdy zapisu nie ma, strona buduje nową grę. Gdy funkcja odmawia, dokument idzie do
+czytnika zapisów poprzednich wersji (D-206), który przenosi z niego to, co rozumie;
+nad grą stoi wtedy zdanie z `carried-notice.ts` (D-96): „Gra ma nową wersję. …” dla
+zapisu innej wersji, a „Zapis był uszkodzony. Gra wczytała z niego to, co się dało.”
+dla zapisu bieżącej wersji, który funkcja odmówiła. Dokument, którego D-206 nie
+przenosi wcale, daje nową grę ze zdaniem odmowy nad nią. Wyjątek z tej funkcji to błąd kodu, nie
 odmowa: `startFrom` zapisuje wiersz w konsoli, strona nie buduje gry i pokazuje
 „Nie udało się wczytać gry. Spróbuj ponownie.” z ponowieniem jak po nieudanym
 żądaniu, a stan zachowany w pamięci strony zostaje do ponowienia (D-96, D-213).
@@ -397,8 +401,9 @@ i fokus karty po odrzuconym odnośniku albo „Anuluj” — stoją osobno, w je
 zapisie pamięci strony `PageMemory` (typ z `page-places.ts`). `startApp` tworzy
 miejsca strony oraz ten zapis i podaje je jako parametr funkcjom strony: tym
 z `app.ts`, które sprawdzają sesję, wczytują i budują grę i stawiają kartę,
-i działaniom na stojącej grze z `page-game-acts.ts` — wylogowaniu, resetowi gry,
-wstrzymywaniu wyników zapisującego i miejscu gry; co wołają z powrotem w
+i działaniom na stojącej grze z `page-game-acts.ts` — wylogowaniu, wstrzymywaniu
+wyników zapisującego i miejscu gry, a zamianom gier z `page-swap-acts.ts` — resetowi
+gry, resetowi części i przywróceniu poprzedniego zapisu; co wołają z powrotem w
 `app.ts` wylogowanie i reset gry, dostają przez ten sam parametr (`page.calls`),
 a wstrzymywanie wyników — jako funkcję w osobnym argumencie. Strona buduje
 przez API DOM tylko nagłówek i blok główny (w `createPagePlaces`), host każdego korzenia stawia fabryka
@@ -407,14 +412,17 @@ z `account-card.tsx`; każde miejsce, które pokazuje coś poza ekranami gry, ma
 korzeń Reacta: pasek menu,
 ekran oczekiwania (`waiting-screen.tsx`), zdania nad grą (`page-sentences.tsx`),
 wiersz zapisu i wiersz awarii (`header-rows.tsx`) oraz karta logowania. Zdanie
-potwierdzenia adresu i zdanie o zapisie, który się nie wczytał, rysuje
-`PageSentence` z `page-sentences.tsx`, w korzeniu zdań nad grą albo w karcie
-(D-407, D-286, D-96).
+potwierdzenia adresu, zdanie o zapisie, który się nie wczytał, i zdania o utracie
+przy przeniesieniu gry albo przy resecie części gry rysuje `PageSentence` z `page-sentences.tsx`, w korzeniu
+zdań nad grą albo w karcie; zdania o utracie stoją, aż gracz je zamknie (D-407,
+D-286, D-96).
 
 `createGameView` z `game-view.ts` składa magazyn stanu gry (`state-store.ts`), stan ekranu
 Przejście (`run-screen-state.ts`) i rejestr ekranów (`screen-registry.ts`) i zwraca element gry,
 wiersz zapisu (`saveLine`) do ustawienia w nagłówku pod paskiem menu, metody zapisu (`saveNow`,
-`saveBeforeLogout`, `keep`), `halt()` i `dispose()`. Wiersz zapisu i metody zapisu pochodzą
+`saveBeforeLogout`, `saveAndStandStill`, `goOn`, `keep`), `halt()` i `dispose()`.
+`saveAndStandStill` zapisuje obecną grę przed zamianą i trzyma ją w miejscu, a `goOn`
+puszcza ją dalej (D-207). Wiersz zapisu i metody zapisu pochodzą
 z magazynu, który trzyma zegar i zapisującego; `dispose()` zatrzymuje w magazynie zegar
 (`dispose()` z `clock.ts`) i zapisującego, zdejmuje ekrany w rejestrze, a element gry i wiersz
 zapisu zdejmuje ze strony, razem z ich obsługą zdarzeń; moduł, który tworzy grę, wywołuje

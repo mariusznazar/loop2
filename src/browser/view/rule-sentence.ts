@@ -15,15 +15,25 @@ import type {
   Action,
   Condition,
   GameState,
+  GonePart,
   JoinedCondition,
   ProgramRule,
   RuleGroup,
 } from "../sim/types.js";
 
-import { tenths } from "./body-row.js";
-import { namesItem, targetName } from "./item-target-pick.js";
+import { goneWords, isGonePart } from "../sim/gone-parts.js";
+import { actionName, conditionName, targetName } from "../sim/element-words.js";
+import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
+
+/**
+ * A piece of a rule's sentence as the row draws it: plain text, or the words of an element the game no
+ * longer has (D-547), which stand in the warning role where the element stood.
+ */
+export type SentencePiece = { text: string; gone: boolean };
+
+const plain = (text: string): SentencePiece => ({ text, gone: false });
 
 /**
  * An action that names a resource of the map: „Idź”, „Zbierz” and „Obchód”, and „Wyczuj”, which takes
@@ -58,49 +68,83 @@ export function namesResource(action: Action): action is ResourceAction {
  */
 function closedConditionSentence(condition: Condition): string {
   const def: ConditionDef = CONDITIONS[condition.kind];
-  const unit = def.unit === undefined ? "" : ` ${def.unit}`;
-  const head =
-    "value" in condition
-      ? `${def.label} ${
-          Number.isInteger(condition.value)
-            ? condition.value
-            : tenths(condition.value)
-        }${unit}`
-      : def.label;
+  const value = "value" in condition ? condition.value : undefined;
   if (condition.kind === "hereBelow")
-    return `${head} · ${targetName(RESOURCES[condition.resource].name)}`;
+    return conditionName({
+      label: def.label,
+      value,
+      unit: def.unit,
+      target: {
+        name: targetName(RESOURCES[condition.resource].name),
+        joint: "·",
+      },
+    });
   if (condition.kind === "itemBelow" || condition.kind === "itemAtLeast")
-    return `${head} · ${targetName(ITEMS[condition.item].name)}`;
+    return conditionName({
+      label: def.label,
+      value,
+      unit: def.unit,
+      target: { name: targetName(ITEMS[condition.item].name), joint: "·" },
+    });
   if (condition.kind === "emptyPlace")
-    return `${head} — ${targetName(GEAR_PLACES[condition.place].name)}`;
-  return head;
+    return conditionName({
+      label: def.label,
+      target: {
+        name: targetName(GEAR_PLACES[condition.place].name),
+        joint: "—",
+      },
+    });
+  return conditionName({ label: def.label, value, unit: def.unit });
 }
 
 /**
- * A condition as a part of a row's sentence, in one string: a condition of the closed list in its
- * words, and a list as the sentence of each part with the word of its connective between two parts,
- * a bracket in parentheses — „… i (… lub …)”. Pure.
+ * A condition as a part of a row's sentence, in pieces: a condition of the closed list in its words, a
+ * gone part in its place (D-547), and a list as the pieces of each part with the word of its connective
+ * between two parts, a bracket in parentheses — „… i (… lub …)”. Pure.
  */
-export function conditionSentence(condition: JoinedCondition): string {
-  if ("kind" in condition) return closedConditionSentence(condition);
+export function conditionParts(condition: JoinedCondition): SentencePiece[] {
+  if (isGonePart(condition))
+    return [{ text: goneWords(condition.gone), gone: true }];
+  if ("kind" in condition) return [plain(closedConditionSentence(condition))];
   const word = CONNECTIVES[condition.connective].word;
-  return condition.parts
-    .map((part) =>
-      "kind" in part
-        ? closedConditionSentence(part)
-        : `(${conditionSentence(part)})`,
-    )
-    .join(` ${word} `);
+  const pieces: SentencePiece[] = [];
+  condition.parts.forEach((part, index) => {
+    if (index > 0) pieces.push(plain(` ${word} `));
+    if (isGonePart(part)) {
+      pieces.push({ text: goneWords(part.gone), gone: true });
+    } else if ("kind" in part) {
+      pieces.push(plain(closedConditionSentence(part)));
+    } else {
+      pieces.push(plain("("), ...conditionParts(part), plain(")"));
+    }
+  });
+  return pieces;
+}
+
+/** A condition as a part of a row's sentence, in one string; see `conditionParts`. Pure. */
+export function conditionSentence(condition: JoinedCondition): string {
+  return conditionParts(condition)
+    .map((piece) => piece.text)
+    .join("");
 }
 
 /** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
-export function actionSentence(action: Action): string {
+export function actionSentence(action: Action | GonePart): string {
+  if (isGonePart(action)) return goneWords(action.gone);
   const label = ACTIONS[action.kind].label;
   if (namesResource(action))
-    return `${label} — ${targetName(RESOURCES[action.resource].name)}`;
+    return actionName({
+      label,
+      target: targetName(RESOURCES[action.resource].name),
+    });
   return namesItem(action)
-    ? `${label} — ${targetName(ITEMS[action.item].name)}`
-    : label;
+    ? actionName({ label, target: targetName(ITEMS[action.item].name) })
+    : actionName({ label });
+}
+
+/** An action as a part of a row's sentence in pieces: its words, or a gone part's words in their place. */
+export function actionParts(action: Action | GonePart): SentencePiece[] {
+  return [{ text: actionSentence(action), gone: isGonePart(action) }];
 }
 
 /**

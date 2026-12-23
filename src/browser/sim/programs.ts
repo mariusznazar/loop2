@@ -8,6 +8,7 @@ import type {
   GameState,
   Program,
   ProgramId,
+  ProgramCopy,
   ProgramNameCheck,
   SavedProgram,
 } from "./types.js";
@@ -212,11 +213,11 @@ export function createProgram(state: GameState): GameResult {
 }
 
 /**
- * The name a pulled or a copied program takes on the list: its own name where no program of the list
- * bears it, letter case ignored, else the name, a space and „(n)” for the smallest n from 2 that makes it
- * free (D-169).
+ * The name a program takes when it is copied (D-167) or appended to the list (D-169), on a list whose
+ * names, in lower case, are `taken`: its own name where none of them is it, letter case ignored, else
+ * the name, a space and „(n)” for the smallest n from 2 that makes it free (D-169).
  */
-function freeName(taken: ReadonlySet<string>, name: string): string {
+export function freeName(taken: ReadonlySet<string>, name: string): string {
   if (!taken.has(name.toLowerCase())) return name;
   let n = 2;
   while (taken.has(`${name} (${n})`.toLowerCase())) n += 1;
@@ -224,14 +225,14 @@ function freeName(taken: ReadonlySet<string>, name: string): string {
 }
 
 /**
- * Appends the programs a previous save gave to the end of the list, in order, each with the next
- * program number (`nextProgramId` rises by their count, D-165). Each name is numbered against the
- * list including the programs appended before it (D-169). Nothing else of the game state changes.
+ * Appends programs to the end of the list, in order, each with the next program number
+ * (`nextProgramId` rises by their count, D-165). Each name is numbered against the list including
+ * the programs appended before it (D-169). Nothing else of the state changes. Its caller is
+ * `keepCopy` in `kept-copy.ts`, which appends the one program a closed map run's copy becomes.
  */
-export function appendPrograms(
-  state: GameState,
-  read: readonly { name: string; program: Program }[],
-): GameState {
+export function appendPrograms<
+  State extends Pick<GameState, "programs" | "nextProgramId">,
+>(state: State, read: readonly { name: string; program: Program }[]): State {
   const taken = new Set(
     state.programs.map((saved) => saved.name.toLowerCase()),
   );
@@ -253,7 +254,7 @@ export function appendPrograms(
 /**
  * „Kopiuj” (D-167): appends to the end of the list a new program holding the saved content of the
  * program numbered `programId`, with the next program number (D-165) and the content revision 0
- * (D-442), named as a pulled program is named against the list (D-169), so the program it makes from „Las”
+ * (D-442), named as `freeName` gives it against the list (D-169), so the program it makes from „Las”
  * is „Las (2)” and the one it makes from „Las (2)” is „Las (2) (2)”. The two programs share no record that an
  * act on one changes. The caller finds the new program's number as the previous `nextProgramId`. Throws on
  * a program not on the list.
@@ -443,17 +444,28 @@ export function withCopyProgram(
 }
 
 /**
- * The measure „the copy has unsaved changes”: the map run's copy differs from its base, compared
- * as whole data (trip plan and identity counters included), or its program is gone from
- * the list. False without a map run.
+ * The measure „the copy has unsaved changes” on a list and a copy, with no map run around them: the
+ * copy differs from its base, compared as whole data (trip plan and identity counters included), or
+ * its program is gone from the list.
+ */
+export function copyDiffers(
+  programs: readonly SavedProgram[],
+  copy: ProgramCopy,
+): boolean {
+  return (
+    !sameData(copy.program, copy.base) ||
+    programById(programs, copy.programId) === undefined
+  );
+}
+
+/**
+ * The measure „the copy has unsaved changes”: the map run's copy differs from its base, or its
+ * program is gone from the list (`copyDiffers`). False without a map run.
  */
 export function copyHasUnsavedChanges(state: GameState): boolean {
   const run = state.run;
   if (!run) return false;
-  return (
-    !sameData(run.copy.program, run.copy.base) ||
-    programById(state.programs, run.copy.programId) === undefined
-  );
+  return copyDiffers(state.programs, run.copy);
 }
 
 /**

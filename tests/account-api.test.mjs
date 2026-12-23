@@ -963,7 +963,7 @@ test("a save body over 65 536 bytes is never sent and comes back too large", asy
 
 // invariant: saved-state-http-exchange
 test("saveGame sends the mark of the first save after a refused load beside the three fields, and nothing for an unmarked save", async () => {
-  // decision: D-204 "The body of the first save after a refused load (D-206) holds as well the field `afterRefusedLoad` with the value `true`, and the server takes a body of the three fields alone or of the three and `afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and reads a missing `afterRefusedLoad` as `false`."
+  // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`, and the server takes a body of the three fields alone or of the three and `afterRefusedLoad`, refuses one whose `afterRefusedLoad` is no boolean as an invalid request, and reads a missing `afterRefusedLoad` as `false`."
   respond = (_request, response) => reply(response, 200, '{"revision":8}');
   const marked = { ...submission, afterRefusedLoad: true };
   assert.deepEqual(await within(client().saveGame(marked), "marked"), {
@@ -1069,12 +1069,12 @@ test("an answer is no success when a key it must hold is only inherited, or when
   assert.doesNotMatch(inheritedCode.failure.message, /words/);
 });
 
-// Previous save routes (D-400, D-401, D-402).
+// Previous save routes (D-400, D-544, D-402).
 
 // invariant: account-client-requests
 // invariant: loop2-shared-public-origin
 test("loadPreviousSavedGame sends a bodiless GET to the relative previous-save path, and resetSavedGame a JSON POST of the empty object to the reset path", async () => {
-  // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`"
+  // decision: D-402 "For „Wszystko” the page then sends `POST /api/saved-game-reset`"
   respond = (request, response) =>
     request.url === "/api/saved-game-reset"
       ? response.writeHead(204).end()

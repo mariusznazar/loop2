@@ -247,7 +247,7 @@ test("the buttons ask for what they say: the pause, the restart and the end", as
 // „Zakończ” plain, a button of the header with the wider side padding of another screen, and a pace
 // button at the height of a plain one.
 test("„Pauza” and „Wznów” are the main button, „Zakończ” destructive and the rest plain, each of a dense place, the paces at their own size in their switch", async () => {
-  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons (D-44)."
+  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od nowa” (D-402), in the window it opens too, and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons (D-44)."
   // decision: D-311 "The header holds at its start the link „← {imię postaci}” to the screen Postać of that character (D-280), then the map's name, the clock, the bar of the solving condition with its numbers (D-133), „Pauza” or „Wznów” as the main button of the screen (D-274), the switch of the pace (D-130), and after the end of the map run „Koniec przejścia”, which opens the end-of-run window, then „Restart” as a plain button, the warning of a cut trip plan and „Zakończ” with its text and its frame in `danger`."
   await withPage(async ({ document }) => {
     const running = sent();

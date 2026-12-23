@@ -900,7 +900,7 @@ test("an error on the waiting screen before the first game leaves a sign-in that
   });
 });
 
-/** An account with the previous-save privilege, whose game has the control „Zacznij od zera”. */
+/** An account with the previous-save privilege, whose game has the control „Zacznij od nowa”. */
 const PRIVILEGED_ACCOUNT = {
   ok: true,
   value: { ...ACCOUNT.value, previousSaveAllowed: true },
@@ -919,9 +919,17 @@ test("after an error nothing handled, a reset that succeeds closes the game that
     await startPage(held, fakeAddress("#/programy"));
     await held.answer("currentAccount", PRIVILEGED_ACCOUNT);
     await held.answer("loadSavedGame", saveOf(newGame(), 4));
-    await held.answer("loadPreviousSavedGame", { ok: true, value: null });
-    await press(buttonNamed(root, "Zacznij od zera"));
-    await press(buttonNamed(root, "Tak, zacznij od zera"));
+    // The window opens, „Wszystko” is ticked and its confirm is pressed (D-402).
+    await press(buttonNamed(root, "Zacznij od nowa"));
+    const window = root.querySelector(".start-anew");
+    await inAct(() =>
+      [...window.querySelectorAll("label")]
+        .find((element) => element.textContent === "Wszystko")
+        .querySelector("input")
+        .click(),
+    );
+    await press(buttonNamed(window, "Zacznij od nowa"));
+    await held.answer("saveGame", { kind: "saved", revision: 5 });
     assert.deepEqual(
       waitingCalls(held),
       ["resetSavedGame"],
@@ -963,7 +971,7 @@ const NO_CONNECTION = {
 // standing beside the sentence a failure the game foresees already has, or its line written for it.
 test("a failure the game foresees keeps its own sentence alone: a lost connection, a refused sign-in and a load that meets an error of the code", async () => {
   // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry."
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`"
   // decision: D-213 "An error of its own code is no refusal: it leaves the load as a thrown error, which the browser view writes to the console without its text, and the saved game state on the server and the unsaved game state in the page's memory stay as they stand, while the player gets the sentence of D-96"
   await onPage(async ({ root, lines }) => {
     const held = heldClient();

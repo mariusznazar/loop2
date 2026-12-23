@@ -13,8 +13,9 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
+import { isGonePart, goneWords } from "../sim/gone-parts.js";
 import { actionTarget } from "../sim/skills.js";
-import type { Action, Condition, GameState } from "../sim/types.js";
+import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
 import { IconMask, ReactButton } from "./controls/react-button.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
@@ -250,7 +251,7 @@ function GroupPills({
  */
 function cellDescriptions(
   field: RuleField,
-  condition: Condition | null,
+  condition: Condition | GonePart | null,
 ): (value: string) => string | null {
   switch (field) {
     case "condition":
@@ -258,7 +259,12 @@ function cellDescriptions(
     case "action":
       return (value) => ACTIONS[value as Action["kind"]].description;
     case "conditionTarget":
-      if (condition?.kind === "emptyPlace") return () => null;
+      if (
+        condition !== null &&
+        !isGonePart(condition) &&
+        condition.kind === "emptyPlace"
+      )
+        return () => null;
       return (value) => ITEMS[value as ItemId].description;
     case "actionTarget":
       return (value) => ITEMS[value as ItemId].description;
@@ -272,9 +278,11 @@ function NumberRow({
   condition,
   onCommit,
 }: {
-  condition: Condition;
+  condition: Condition | GonePart;
   onCommit: (value: number) => void;
 }) {
+  // A gone condition has no number, so none is drawn for it (D-547).
+  if (isGonePart(condition)) return null;
   const number = conditionNumber(condition.kind);
   if (number === null || !("value" in condition)) return null;
   // The unit comes from the condition's data, beside the field and not in the field itself.
@@ -328,7 +336,7 @@ export function ConditionPickView({
   onDone,
 }: PickEdits & {
   state: GameState;
-  condition: Condition;
+  condition: Condition | GonePart;
   onCommitNumber: (value: number) => void;
 }) {
   const groups = conditionPickGroups(state, condition);
@@ -375,7 +383,8 @@ export function ConditionPickView({
  * such as „Zbierz — Patyk” and „Wytwórz — Opatrunek (2 mchy)”; a verb with no target reads as its cell
  * of the pick does.
  */
-function actionRowText(state: GameState, action: Action): string {
+function actionRowText(state: GameState, action: Action | GonePart): string {
+  if (isGonePart(action)) return goneWords(action.gone);
   if (!namesResource(action)) return actionFieldValue(state, action);
   const price = actionPriceText(state, action.kind);
   const sentence = actionSentence(action);
@@ -396,17 +405,21 @@ export function ActionRow({
   onToggle,
 }: {
   state: GameState;
-  action: Action;
+  action: Action | GonePart;
   open: boolean;
   described: boolean;
   onToggle: () => void;
 }) {
   const value = actionRowText(state, action);
-  const time = actionTime(state, action.kind, actionTarget(action));
+  // A gone action has no icon, time or description to draw: it has no kind (D-547).
+  const gone = isGonePart(action);
+  const time = gone
+    ? null
+    : actionTime(state, action.kind, actionTarget(action));
   return (
     <div className="rule-panel-action">
       <div className="rule-panel-action-row condition-row-place">
-        <IconMask icon={ACTIONS[action.kind].icon} />
+        {gone ? null : <IconMask icon={ACTIONS[action.kind].icon} />}
         <ReactButton
           text={`${value} ${open ? "zwiń ▴" : "zmień ▾"}`}
           label={`${FIELD_LABELS.action}: ${value}`}
@@ -416,7 +429,7 @@ export function ActionRow({
         />
         {time === null ? null : <span className="rule-panel-time">{time}</span>}
       </div>
-      {described ? (
+      {described && !gone ? (
         <p className="rule-panel-action-description">
           {ACTIONS[action.kind].description}
         </p>
@@ -440,7 +453,7 @@ export function ActionPickView({
   onGroup,
   onChoose,
   onDone,
-}: PickEdits & { state: GameState; action: Action }) {
+}: PickEdits & { state: GameState; action: Action | GonePart }) {
   const groups = actionPickGroups(state, action);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const step = actionTargetStep(state, action);

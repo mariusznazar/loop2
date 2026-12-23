@@ -11,7 +11,8 @@
 import type { ReactNode } from "react";
 import { CONNECTIVES } from "../sim/data/conditions.js";
 import type { HintBracketWindow } from "../sim/data/hints.js";
-import type { ConditionList } from "../sim/types.js";
+import { isGonePart } from "../sim/gone-parts.js";
+import type { Condition, ConditionList } from "../sim/types.js";
 import { CONNECTIVE_LINES, ConditionMark } from "./condition-field.js";
 import { conditionSentence } from "./rule-sentence.js";
 
@@ -41,7 +42,11 @@ function frameOf(
   const { label, word } = CONNECTIVES[list.connective];
   let used = 0;
   const parts: ReactNode[] = [];
-  list.parts.forEach((part, index) => {
+  // A gone part is passed over whole: no row, no mark and no word of the connective beside it (D-547).
+  const live = list.parts.filter(
+    (part): part is Condition | ConditionList => !isGonePart(part),
+  );
+  live.forEach((part, index) => {
     if (index > 0)
       parts.push(
         <span key={`word ${index}`} className="tutorial-bracket-word">

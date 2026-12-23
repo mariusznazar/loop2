@@ -25,6 +25,7 @@ import {
   itemTargets,
   takesItem,
 } from "../sim/action-targets.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import { fittedPlaces } from "../sim/program.js";
 import { branchActionAvailable } from "../sim/skills.js";
 import {
@@ -36,15 +37,15 @@ import {
   suppressedActionOn,
   understoodRepertoire,
 } from "../sim/understanding.js";
-import type { Action, Condition, GameState } from "../sim/types.js";
+import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
 
+import { targetName } from "../sim/element-words.js";
 import {
   archetypeReason,
   itemTargetPick,
   itemTargetTime,
   knownTargets,
   namesItem,
-  targetName,
 } from "./item-target-pick.js";
 import type { PickCell } from "./pick-cells.js";
 import { actionCellLabel, actionTime, offeredItems } from "./program-editor.js";
@@ -143,9 +144,11 @@ function knownResources(
  */
 function conditionCells(
   state: GameState,
-  held: Condition,
+  held: Condition | GonePart,
 ): PickCell<ConditionKind>[] {
   const known = editorRepertoire(state).conditions;
+  // A gone part holds no kind, so no cell is chosen (D-547).
+  const heldKind = isGonePart(held) ? null : held.kind;
   const named: Record<ConditionTarget, boolean> = {
     resource: knownResources(state).some((resource) => resource.onMap),
     item: offeredItems(state).length > 0,
@@ -153,7 +156,7 @@ function conditionCells(
     none: true,
   };
   return (Object.keys(CONDITIONS) as ConditionKind[])
-    .filter((kind) => known.includes(kind) || kind === held.kind)
+    .filter((kind) => known.includes(kind) || kind === heldKind)
     .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
     .map((kind) => {
       const reason = named[conditionTarget(kind)]
@@ -162,7 +165,7 @@ function conditionCells(
       return {
         value: kind,
         label: CONDITIONS[kind].label,
-        chosen: kind === held.kind,
+        chosen: kind === heldKind,
         greyed: reason !== null || !known.includes(kind),
         reason,
       };
@@ -175,7 +178,10 @@ function conditionCells(
  * a branch action not bought, an action with no target to name, or an action of a skill the map of the
  * map run suppresses. The actions of combat stand picked outside combat too. Pure.
  */
-function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
+function actionCells(
+  state: GameState,
+  held: Action | GonePart,
+): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
   // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
   const known = (
@@ -183,11 +189,13 @@ function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
   ).actions;
   const understood = understoodRepertoire(state).actions;
   const named = knownResources(state).some((resource) => resource.onMap);
+  // A gone part holds no kind, so no cell is chosen (D-547).
+  const heldKind = isGonePart(held) ? null : held.kind;
   return (Object.keys(ACTIONS) as ActionKind[])
     .filter(
       (kind) =>
         known.includes(kind) ||
-        kind === held.kind ||
+        kind === heldKind ||
         (state.run !== null &&
           understood.includes(kind) &&
           archetypeCellReason(state, kind) !== null),
@@ -201,7 +209,7 @@ function actionCells(state: GameState, held: Action): PickCell<ActionKind>[] {
       return {
         value: kind,
         label: actionCellLabel(state, kind),
-        chosen: kind === held.kind,
+        chosen: kind === heldKind,
         greyed: reason !== null || !known.includes(kind),
         reason,
       };
@@ -311,8 +319,9 @@ function placePick(held: GearPlace): PickCell<GearPlace>[] {
  */
 export function conditionTargetPick(
   state: GameState,
-  held: Condition,
+  held: Condition | GonePart,
 ): PickCell<ItemId | GearPlace>[] | null {
+  if (isGonePart(held)) return null;
   if (held.kind === "hereBelow")
     return resourcePick(state, null, held.resource);
   if (held.kind === "emptyPlace") return placePick(held.place);
@@ -335,25 +344,29 @@ export function conditionTargetPick(
  */
 function actionTargetPick(
   state: GameState,
-  held: Action,
+  held: Action | GonePart,
 ): PickCell<ItemId>[] | null {
+  if (isGonePart(held)) return null;
   if (namesResource(held)) return resourcePick(state, held.kind, held.resource);
   return namesItem(held) ? itemTargetPick(state, held) : null;
 }
 
 /**
  * The four named groups of the conditions, in the order of the data (D-290), each with its cells in
- * the order of the places; the group of the held condition is the one shown. Pure.
+ * the order of the places; the group of the held condition is the one shown, and the first group
+ * where the held value is a gone part (D-547). Pure.
  */
 export function conditionPickGroups(
   state: GameState,
-  held: Condition,
+  held: Condition | GonePart,
 ): RulePickGroup<ConditionKind, ConditionGroupId>[] {
   const cells = conditionCells(state, held);
-  return (Object.keys(CONDITION_GROUPS) as ConditionGroupId[]).map((id) => ({
+  const ids = Object.keys(CONDITION_GROUPS) as ConditionGroupId[];
+  const shownId = isGonePart(held) ? ids[0] : CONDITIONS[held.kind].group;
+  return ids.map((id) => ({
     id,
     label: CONDITION_GROUPS[id].label,
-    shown: CONDITIONS[held.kind].group === id,
+    shown: shownId === id,
     cells: cells
       .filter((cell) => CONDITIONS[cell.value].group === id)
       .map((cell) => ({ ...cell, time: null, note: null })),
@@ -363,18 +376,22 @@ export function conditionPickGroups(
 /**
  * The six named groups of the actions, in the order of the data (D-290), each with its cells in the
  * order of the actions; a cell carries its time beside it, and the group of the held action is the one
- * shown. A group with no cell in sight stays in the list, so the names always stand in a row. Pure.
+ * shown, the first group where the held value is a gone part (D-547). A group with no cell in sight
+ * stays in the list, so the names always stand in a row. Pure.
  */
 export function actionPickGroups(
   state: GameState,
-  held: Action,
+  held: Action | GonePart,
 ): RulePickGroup<ActionKind, ActionGroupId>[] {
   const cells = actionCells(state, held);
-  const heldGroup = (ACTIONS[held.kind] as ActionDef).group;
-  return (Object.keys(ACTION_GROUPS) as ActionGroupId[]).map((id) => ({
+  const ids = Object.keys(ACTION_GROUPS) as ActionGroupId[];
+  const shownId = isGonePart(held)
+    ? ids[0]
+    : (ACTIONS[held.kind] as ActionDef).group;
+  return ids.map((id) => ({
     id,
     label: ACTION_GROUPS[id].label,
-    shown: heldGroup === id,
+    shown: shownId === id,
     cells: cells
       .filter((cell) => (ACTIONS[cell.value] as ActionDef).group === id)
       .map((cell) => ({
@@ -390,7 +407,13 @@ export function actionPickGroups(
  * Understanding holds, each with its time where the item's action takes one (D-293) and its note; or
  * the sentence of an action that takes no target. Pure.
  */
-export function actionTargetStep(state: GameState, held: Action): TargetStep {
+export function actionTargetStep(
+  state: GameState,
+  held: Action | GonePart,
+): TargetStep {
+  // A gone action has no target to pick: it stands in its place with no second step (D-547).
+  if (isGonePart(held))
+    return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   const def: ActionDef = ACTIONS[held.kind];
   const targets = actionTargetPick(state, held);
   if (targets === null || def.question === undefined)

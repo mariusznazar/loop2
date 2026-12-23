@@ -42,9 +42,9 @@ const result: PreviousSavePrivilegeOutcome = changeAccountDatabase(
 if (result.outcome === "unknown")
   stop(exitNoAccount, `No account has the address ${email}. Nothing changed.`);
 const reports: Record<typeof result.outcome, string> = {
-  granted: `Granted the previous-save privilege to ${email}: it can pull the programs of its previous save and start the game from zero.`,
+  granted: `Granted the previous-save privilege to ${email}: it can restore its previous save and start the game anew.`,
   "already-granted": `${email} already held the previous-save privilege; nothing changed.`,
-  revoked: `Revoked the previous-save privilege of ${email}: it can no longer pull its previous save or start the game from zero; the previous save stays in place.`,
+  revoked: `Revoked the previous-save privilege of ${email}: it can no longer restore its previous save or start the game anew; the previous save stays in place.`,
   "not-granted": `${email} did not hold the previous-save privilege; nothing changed.`,
 };
 if (result.outcome === "granted")

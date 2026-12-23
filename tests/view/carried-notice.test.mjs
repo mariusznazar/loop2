@@ -1,0 +1,161 @@
+// The sentences of the notice above a carried game, made from the plain report the carrying gives
+// (D-96). Each report is written out here by hand, with the sentences it must give written out too, so
+// the expected values do not come from the view. The notice's sentence after the first one is kept only
+// where it is true, in the order of D-96.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { carriedNotice } from "../../dist/browser/view/carried-notice.js";
+
+const NEW_VERSION =
+  "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
+const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.";
+
+/** A report with nothing carried away: nothing lost, no outing ended, no tree emptied. */
+const NOTHING = {
+  rescued: false,
+  outingEnded: false,
+  emptiedTrees: [],
+  lost: [],
+  programsWithGone: [],
+  keptProgram: null,
+};
+
+/** The report with the parts of `change` put over `NOTHING`. */
+const reportWith = (change) => ({ ...NOTHING, ...change });
+
+// decision: D-96 "Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”"
+test("a report with nothing lost gives the first sentence alone", () => {
+  assert.deepEqual(carriedNotice(NOTHING), [NEW_VERSION]);
+});
+
+// decision: D-96 "Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”"
+test("a rescued save of the current version opens with its own sentence, not the new version's", () => {
+  assert.deepEqual(carriedNotice(reportWith({ rescued: true })), [RESCUED]);
+});
+
+// decision: D-96 "After it stand, in this order, only those sentences that are true:"
+test("the outings and loops that ended get their sentence after the first one", () => {
+  assert.deepEqual(carriedNotice(reportWith({ outingEnded: true })), [
+    NEW_VERSION,
+    "Trwające wyprawy i pętle zostały zakończone.",
+  ]);
+});
+
+// decision: D-96 "After it stand, in this order, only those sentences that are true:"
+test("an emptied tree is named with its character, the trees of several characters in one sentence", () => {
+  const emptiedTrees = [
+    {
+      characterId: 1,
+      characterName: "Mag Jan",
+      skill: "gathering",
+      skillName: "Zbieranie małych przedmiotów",
+    },
+    {
+      characterId: 2,
+      characterName: "Rzemieślnik Ola",
+      skill: "crafting",
+      skillName: "Wytwarzanie prostych narzędzi",
+    },
+  ];
+  assert.deepEqual(carriedNotice(reportWith({ emptiedTrees })), [
+    NEW_VERSION,
+    "Drzewa z oddanymi punktami: Zbieranie małych przedmiotów (Mag Jan), Wytwarzanie prostych narzędzi (Rzemieślnik Ola).",
+  ]);
+});
+
+// decision: D-96 "After it stand, in this order, only those sentences that are true:"
+test("the losses are named in the order the report gives them, an item with its count as „× n”", () => {
+  const lost = [
+    { kind: "item", name: "tłuk", count: 2 },
+    {
+      kind: "skill",
+      name: "Wytwarzanie prostych narzędzi",
+      of: "Mag Jan",
+      count: 1,
+    },
+  ];
+  assert.deepEqual(carriedNotice(reportWith({ lost })), [
+    NEW_VERSION,
+    "Przepadło: tłuk × 2, umiejętność Wytwarzanie prostych narzędzi (Mag Jan).",
+  ]);
+});
+
+// decision: D-96 "Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”"
+test("every kind of loss is named under „Przepadło”, a part by the name of its place on the screen", () => {
+  const lost = [
+    { kind: "character", name: "Mag Jan", count: 1 },
+    { kind: "branch", name: "Ogień", of: "Mag Jan", count: 1 },
+    { kind: "map", name: "Las", count: 1 },
+    { kind: "discovery", name: "Kamień", count: 1 },
+    { kind: "program", name: "Las nocą", count: 1 },
+    { kind: "part", name: "Wiedza", count: 1 },
+  ];
+  assert.deepEqual(carriedNotice(reportWith({ lost })), [
+    NEW_VERSION,
+    "Przepadło: postać Mag Jan, gałąź Ogień (Mag Jan), mapa Las, odkrycie Kamień, program Las nocą, część Wiedza, której nie dało się odczytać.",
+  ]);
+});
+
+// decision: D-96 "After it stand, in this order, only those sentences that are true:"
+test("a program that holds a gone part is named after the losses", () => {
+  assert.deepEqual(
+    carriedNotice(
+      reportWith({
+        lost: [{ kind: "item", name: "tłuk", count: 2 }],
+        programsWithGone: ["Las nocą"],
+      }),
+    ),
+    [
+      NEW_VERSION,
+      "Przepadło: tłuk × 2.",
+      "Programy z elementami, które nie działają w tej wersji: Las nocą.",
+    ],
+  );
+});
+
+// The sentence that names the program kept from the copy of a manual map run is no sentence of D-96,
+// so its wording is this notice's own and no decision line holds it.
+test("the program kept from the copy of a run is named last", () => {
+  assert.deepEqual(
+    carriedNotice(reportWith({ keptProgram: "Las nocą (z wyprawy)" })),
+    [
+      NEW_VERSION,
+      "Niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
+    ],
+  );
+});
+
+// decision: D-96 "After it stand, in this order, only those sentences that are true:"
+test("a full notice gives its sentences in the order of D-96", () => {
+  const report = {
+    rescued: true,
+    outingEnded: true,
+    emptiedTrees: [
+      {
+        characterId: 1,
+        characterName: "Mag Jan",
+        skill: "gathering",
+        skillName: "Zbieranie małych przedmiotów",
+      },
+    ],
+    lost: [
+      { kind: "item", name: "tłuk", count: 2 },
+      {
+        kind: "skill",
+        name: "Wytwarzanie prostych narzędzi",
+        of: "Mag Jan",
+        count: 1,
+      },
+    ],
+    programsWithGone: ["Las nocą"],
+    keptProgram: "Las nocą (z wyprawy)",
+  };
+  assert.deepEqual(carriedNotice(report), [
+    RESCUED,
+    "Trwające wyprawy i pętle zostały zakończone.",
+    "Drzewa z oddanymi punktami: Zbieranie małych przedmiotów (Mag Jan).",
+    "Przepadło: tłuk × 2, umiejętność Wytwarzanie prostych narzędzi (Mag Jan).",
+    "Programy z elementami, które nie działają w tej wersji: Las nocą.",
+    "Niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
+  ]);
+});

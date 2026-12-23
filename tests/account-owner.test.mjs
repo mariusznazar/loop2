@@ -877,7 +877,7 @@ test("the block and the previous-save commands act on an account with the owner 
   assert.equal(granted.code, 0, granted.output);
   assert.match(
     granted.stdout,
-    /Granted the previous-save privilege to owner@example\.test/,
+    /Granted the previous-save privilege to owner@example\.test: it can restore its previous save and start the game anew\./,
   );
   assert.equal(stored().previousSaveAllowed, true);
   assert.equal(stored().role, "owner");

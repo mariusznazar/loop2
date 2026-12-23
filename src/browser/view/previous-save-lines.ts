@@ -1,98 +1,69 @@
 /**
- * The texts of the previous save on the screen Programy: those of the pull (D-401), the sentence
- * that stands next to „Wciągnij programy z poprzedniego zapisu” after each pull and the one of a
- * failed check, and those of the reset (D-402), its two sentences of failure and the one above the
- * new game. Pure: each function reads its arguments and draws nothing, and nothing runs when the
- * module is imported. A result is in `text` and a failure in `warning`, never in `positive` or
- * `danger` (D-39, D-40); the names of skipped programs come from the document and are plain text.
+ * The sentences of the reset of the game (D-402) and of the restore of the previous save (D-544) on
+ * the screen Programy: the sentences of failure and those above the game a reset built. Plain text that draws nothing, and nothing runs
+ * when the module is imported. A failure is shown as a warning, never as a positive result (D-39, D-40).
  */
-import type {
-  PreviousItem,
-  PreviousPrograms,
-} from "../sim/previous-programs.js";
-
-/** A line next to the control and the role of its text. */
-export type PullLine = { role: "text" | "warning"; text: string };
-
-/** The sentence of the question that could not be answered when the screen was shown. */
-export const CHECK_FAILED: PullLine = {
-  role: "warning",
-  text: "Nie udało się sprawdzić poprzedniego zapisu.",
-};
-
-/** The sentence of a pull whose fetch failed; the control stays for a retry. */
-export const FETCH_FAILED: PullLine = {
-  role: "warning",
-  text: "Nie udało się pobrać poprzedniego zapisu. Spróbuj ponownie.",
-};
-
-/** The sentence of a pull that finds the previous save gone. */
-export const NO_PREVIOUS_SAVE: PullLine = {
-  role: "text",
-  text: "Nie ma już poprzedniego zapisu.",
-};
-
-/** The sentence of a 403: the server says the account no longer holds the privilege (D-400). */
-export const NOT_ALLOWED: PullLine = {
-  role: "warning",
-  text: "To konto nie ma już uprawnienia do poprzedniego zapisu.",
-};
+import { ITEMS, type ItemId } from "../sim/data/items.js";
+import type { ResetResult } from "../sim/reset-scope.js";
+import { lostSentence } from "./carried-notice.js";
 
 /** The sentence of a 403 of the reset: the account no longer holds the privilege (D-400, D-402). */
 export const RESET_NOT_ALLOWED =
-  "To konto nie ma już uprawnienia do zacznięcia gry od zera.";
+  "To konto nie ma już uprawnienia do zacznięcia gry od nowa.";
 
 /** The sentence of a reset that failed otherwise: the game stays, and the control is at rest (D-402). */
 export const RESET_FAILED =
-  "Nie udało się zacząć gry od zera. Gra zostaje bez zmian.";
+  "Nie udało się zacząć gry od nowa. Gra zostaje bez zmian.";
+
+/** The sentence of a 403 of the restore: the account no longer holds the privilege (D-400). */
+export const RESTORE_NOT_ALLOWED =
+  "To konto nie ma już uprawnienia do przywrócenia poprzedniego zapisu.";
+
+/** The sentence of a restore whose save of the present game did not succeed. */
+export const PRESENT_GAME_NOT_SAVED =
+  "Nie udało się zapisać obecnej gry, więc poprzedni zapis nie wraca. Gra zostaje bez zmian.";
+
+/** The sentence of a restore whose fetch of the previous save failed. */
+export const PREVIOUS_SAVE_NOT_FETCHED =
+  "Nie udało się pobrać poprzedniego zapisu. Gra zostaje bez zmian.";
+
+/** The sentence of a restore of an account that has no previous save. */
+export const NO_PREVIOUS_SAVE =
+  "Nie ma poprzedniego zapisu do przywrócenia. Gra zostaje bez zmian.";
+
+/** The sentence of a previous save of a version that is not carried, or one that cannot be read. */
+export const PREVIOUS_SAVE_UNREADABLE =
+  "Ta wersja gry nie umie wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
+
+/** The sentence of a restore whose opening of the previous save met an error of the code. */
+export const PREVIOUS_SAVE_NOT_LOADED =
+  "Nie udało się wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
 
 /** The one-time sentence above the new game that a reset built; the old game waits as the previous save (D-402). */
 export const GAME_STARTS_ANEW =
   "Gra zaczyna się od nowa, a poprzednia czeka jako poprzedni zapis.";
 
-/** The sentence of a document that is unreadable or gives no program at all. */
-const NOTHING_READABLE: PullLine = {
-  role: "text",
-  text: "Poprzedni zapis nie zawiera programów, które ta wersja gry potrafi wczytać.",
-};
-
-/** „program”, „programy” or „programów” for `count`, as Polish counts them. */
-export function programsWord(count: number): string {
-  if (count === 1) return "program";
-  const last = count % 10;
-  const teen = count % 100 >= 12 && count % 100 <= 14;
-  return last >= 2 && last <= 4 && !teen ? "programy" : "programów";
-}
-
-/** A skipped program by the name the reader gave it, or by its place where it had no name. */
-function skippedName(item: Extract<PreviousItem, { kind: "skipped" }>): string {
-  return "name" in item
-    ? `„${item.name}”`
-    : `bez nazwy (pozycja ${item.place})`;
+/**
+ * The one-time sentence above the game that a reset of a part built (D-402), which names the program
+ * the unsaved changes of a closed map run's copy were kept as (D-546), where there is one.
+ */
+export function partResetSentence(keptName: string | null): string {
+  const waits = "Poprzednia gra czeka jako poprzedni zapis";
+  return keptName === null
+    ? `${waits}.`
+    : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
 }
 
 /**
- * What the player is told after a pull, from what the reader gave: how many programs were appended
- * where any were, one sentence naming every skipped program where any were, and where neither
- * stands — the document unreadable, or no program in it — that the previous save holds no program
- * this version of the game can read.
+ * The sentence of what a reset of a part could not put into the chest (D-546), or null with nothing
+ * lost. It says a loss, so it stands apart from the sentence above, until closed (D-286).
  */
-export function pullResultLine(read: PreviousPrograms): PullLine {
-  if (!read.ok) return NOTHING_READABLE;
-  const appended = read.items.filter((item) => item.kind === "read").length;
-  const skipped = read.items.filter((item) => item.kind === "skipped");
-  const parts: string[] = [];
-  if (appended > 0)
-    parts.push(`Wciągnięto ${appended} ${programsWord(appended)}.`);
-  if (skipped.length > 0) {
-    const names = skipped.map(skippedName).join(", ");
-    parts.push(
-      skipped.length === 1
-        ? `Pominięto program, którego ta wersja gry nie przyjmuje: ${names}.`
-        : `Pominięto programy, których ta wersja gry nie przyjmuje: ${names}.`,
-    );
-  }
-  return parts.length === 0
-    ? NOTHING_READABLE
-    : { role: "text", text: parts.join(" ") };
+export function partResetLoss(lost: ResetResult["lost"]): string | null {
+  return lostSentence(
+    Object.entries(lost).map(([item, count]) => ({
+      kind: "item",
+      name: ITEMS[item as ItemId].name,
+      count,
+    })),
+  );
 }

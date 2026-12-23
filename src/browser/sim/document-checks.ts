@@ -1,6 +1,6 @@
 /**
- * The functions that check a document read from outside the program: a saved game, the programs of a
- * previous save, an answer of the server (D-213, D-401). Each returns a value or a mark of failure,
+ * The functions that check a document read from outside the program: a saved game and an answer of
+ * the server (D-213). Each returns a value or a mark of failure,
  * a type guard or `undefined`, and never throws; the caller answers a failure in its own way. The own
  * keys are read with `Reflect.ownKeys`, so an inherited key never counts and an own `__proto__` does.
  */
@@ -22,6 +22,11 @@ export function ownData(
   return descriptor && "value" in descriptor
     ? { value: descriptor.value as unknown }
     : undefined;
+}
+
+/** The value an own data key of any value holds; undefined where the value is no plain object. */
+export function ownField(value: unknown, key: string): unknown {
+  return isPlainObject(value) ? ownData(value, key)?.value : undefined;
 }
 
 /** Whether the object's own keys are exactly `keys`, no key besides them and none missing. */

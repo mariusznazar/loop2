@@ -1,18 +1,22 @@
 /**
  * The page's sentences (D-286, D-261, D-96): the one sentence of the page that stands in the login
- * card or above the first screen of the game, and the sentence of a saved game state that did not
- * load. `PageSentence` is the one component of such a sentence, which the card draws in its own root
- * and the row of sentences draws in this one.
+ * card or above the first screen of the game, and the sentences of a loss — the notice of a carried
+ * game, that of what a reset of a part lost and the sentence of a discarded saved game state — which
+ * stand until the player closes them.
+ * `PageSentence` is the one component of such a sentence, which the card draws in its own root and
+ * the row of sentences draws in this one.
  *
  * Like the menu bar, the row is a root of React of its own behind one boundary,
  * `createPageSentences` (D-407, D-36): an element for the page to place, a first render that is
  * synchronous, `update(sentences)` that renders synchronously, and `dispose()`. The page calls the
  * factory and `update` from an event handler or the continuation of an answer, never from render or
  * an effect. The page holds which sentences stand and when they leave: the row only draws the list
- * it is given. Nothing runs when the module is imported.
+ * it is given and tells the page which sentence the player closed. Nothing runs when the module is
+ * imported.
  */
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { ReactButton } from "./controls/react-button.js";
 import type { ConfirmationNotice } from "./email-confirmation.js";
 
 /** The sentence of a saved game state that did not load, standing once above the new game (D-96). */
@@ -21,20 +25,57 @@ export type RefusedLoad = {
   readonly role: "refused-load";
 };
 
-/** One sentence of the page: the result of a confirmation in its role, or a refused load. */
-export type PageSentenceValue = ConfirmationNotice | RefusedLoad;
+/**
+ * The notice above a carried game (D-96), or of what a reset of a part lost (D-546): its sentences in
+ * order, one notice with one button.
+ */
+export type CarriedLoad = {
+  readonly sentences: readonly string[];
+  readonly role: "carried";
+};
+
+/** A sentence that says what the player has lost or has to fix, which stands until closed (D-286). */
+export type LossSentence = RefusedLoad | CarriedLoad;
+
+/** One sentence of the page: the result of a confirmation in its role, or a sentence of a loss. */
+export type PageSentenceValue = ConfirmationNotice | LossSentence;
+
+export function standsUntilClosed(
+  sentence: PageSentenceValue,
+): sentence is LossSentence {
+  return sentence.role === "refused-load" || sentence.role === "carried";
+}
 
 /**
  * One sentence of the page. A result in `positive` stands as a status and one in `warning` as an
- * alert, each with the class `confirmation-notice` and its role's class; a refused load stands as an
- * alert in `page-notice` (D-39).
+ * alert, each with the class `confirmation-notice` and its role's class; a sentence of a loss stands
+ * as an alert in `page-notice` (D-39) with its button „Zamknij” under it, where `onClose` is given.
  */
-export function PageSentence({ notice }: { notice: PageSentenceValue }) {
-  if (notice.role === "refused-load")
+export function PageSentence({
+  notice,
+  onClose,
+}: {
+  notice: PageSentenceValue;
+  onClose?: () => void;
+}) {
+  if (standsUntilClosed(notice))
     return (
-      <p className="page-notice" role="alert">
-        {notice.text}
-      </p>
+      <div className="page-loss">
+        {notice.role === "carried" ? (
+          <div className="page-notice" role="alert">
+            {notice.sentences.map((sentence) => (
+              <p key={sentence} className="page-notice-sentence">
+                {sentence}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <p className="page-notice" role="alert">
+            {notice.text}
+          </p>
+        )}
+        {onClose && <ReactButton text="Zamknij" onClick={onClose} />}
+      </div>
     );
   return (
     <p
@@ -49,6 +90,8 @@ export function PageSentence({ notice }: { notice: PageSentenceValue }) {
 export type PageSentencesOptions = {
   /** The sentences that stand now, in the order they stand; none draws nothing. */
   sentences: readonly PageSentenceValue[];
+  /** The „Zamknij” of a sentence of a loss, which the page takes away. */
+  onClose: (sentence: PageSentenceValue) => void;
 };
 
 export type PageSentences = {
@@ -61,15 +104,16 @@ export type PageSentences = {
 };
 
 /** The row: each sentence in the order given. */
-function SentencesView({
-  sentences,
-}: {
-  sentences: readonly PageSentenceValue[];
-}) {
+function SentencesView({ sentences, onClose }: PageSentencesOptions) {
   return (
     <>
-      {sentences.map((notice, index) => (
-        <PageSentence key={index} notice={notice} />
+      {sentences.map((notice) => (
+        // A role stands once, so a sentence keeps its button when an earlier one leaves.
+        <PageSentence
+          key={notice.role}
+          notice={notice}
+          onClose={() => onClose(notice)}
+        />
       ))}
     </>
   );
@@ -88,7 +132,9 @@ export function createPageSentences(
   let disposed = false;
   function draw(sentences: readonly PageSentenceValue[]): void {
     flushSync(() => {
-      root.render(<SentencesView sentences={sentences} />);
+      root.render(
+        <SentencesView sentences={sentences} onClose={options.onClose} />,
+      );
     });
   }
   draw(options.sentences);

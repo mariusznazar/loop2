@@ -14,6 +14,7 @@ import type {
 } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
+import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import { actionTarget } from "../sim/skills.js";
@@ -32,7 +33,13 @@ import {
   type RuleField,
 } from "./program-editor.js";
 import type { RuleDrag } from "./rule-drag.js";
-import { countText, groupSummary, ruleSentence } from "./rule-sentence.js";
+import {
+  actionSentence,
+  conditionParts,
+  countText,
+  groupSummary,
+  type SentencePiece,
+} from "./rule-sentence.js";
 import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
@@ -128,6 +135,22 @@ function RowText({
  */
 function Gap({ onOpen }: { onOpen: () => void }) {
   return <span className="rule-list-gap" aria-hidden="true" onClick={onOpen} />;
+}
+
+/**
+ * A sentence in pieces (`conditionParts`): plain text, and the words of an element the game no longer
+ * has in the warning role, where it stands (D-547, styleguide rule "The marked words").
+ */
+export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
+  return pieces.map((piece, index) =>
+    piece.gone ? (
+      <span className="rule-gone" key={index}>
+        {piece.text}
+      </span>
+    ) : (
+      piece.text
+    ),
+  );
 }
 
 /** The rules the rows „Teraz” and „Potem” name, whose rows carry the plaques; null where none. */
@@ -349,12 +372,16 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
     parts.plaques.now === each.id ? "teraz" : null,
     parts.plaques.next === each.id ? "potem" : null,
   ].filter((word) => word !== null);
-  const sentence = ruleSentence(each);
-  // The time of an action whose target gives it is that of the target, and no price stands in the row.
-  const time = actionTime(state, each.action.kind, actionTarget(each.action));
+  // The time of an action whose target gives it is that of the target, and no price stands in the row;
+  // a gone action has no time (D-547).
+  const time = isGonePart(each.action)
+    ? null
+    : actionTime(state, each.action.kind, actionTarget(each.action));
   const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
   const judged = signs?.judgement.rules[each.id];
+  // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
+  const reason = goneRuleReason(each) === null ? judged?.reason : null;
   const standing =
     signs === null
       ? ""
@@ -393,24 +420,32 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
         <Grip />
         <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
         <span className="rule-sentence">
-          <span className="rule-condition">{sentence.condition}</span>
+          <span className="rule-condition">
+            <SentenceParts pieces={conditionParts(each.condition)} />
+          </span>
           <span className="rule-line">
             <span className="rule-arrow">→</span>
             <span className="rule-line-text rule-line-flow">
-              <span className="rule-action">
-                <span
-                  className="icon-mask"
-                  aria-hidden="true"
-                  style={
-                    {
-                      "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
-                    } as CSSProperties
-                  }
-                />
-                {sentence.action}
-              </span>
-              {judged?.reason == null ? null : (
-                <span className="rule-reason">{judged.reason}</span>
+              {isGonePart(each.action) ? (
+                <span className="rule-action rule-gone">
+                  {actionSentence(each.action)}
+                </span>
+              ) : (
+                <span className="rule-action">
+                  <span
+                    className="icon-mask"
+                    aria-hidden="true"
+                    style={
+                      {
+                        "--icon": `url("/icons/${ACTIONS[each.action.kind].icon}.svg")`,
+                      } as CSSProperties
+                    }
+                  />
+                  {actionSentence(each.action)}
+                </span>
+              )}
+              {reason == null ? null : (
+                <span className="rule-reason">{reason}</span>
               )}
               {pick === null || mark === undefined ? null : (
                 <PickWords key={pick.round} mark={mark} />
@@ -499,7 +534,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
               <PickWords key={pick.round} mark={mark} />
             )}
           </span>
-          <span className="rule-list-condition">{summary.condition}</span>
+          <span className="rule-list-condition">
+            <SentenceParts pieces={conditionParts(group.condition)} />
+          </span>
         </span>
       </RowText>
     </div>

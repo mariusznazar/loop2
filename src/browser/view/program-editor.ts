@@ -2,6 +2,7 @@ import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { itemTargets, takesItem } from "../sim/action-targets.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import { actionPrice, onStep, type ConditionNumber } from "../sim/program.js";
 import { actionMinutes } from "../sim/skills.js";
 import { editorRepertoire, skillsOn } from "../sim/understanding.js";
@@ -210,8 +211,8 @@ export function removeRule(
 /**
  * The rule's action switched to `kind`; an action that names a resource takes the first of
  * `resources`, and one that names an item the first of the action's targets that `items` holds, in
- * the data's order. Null when the kind is already chosen, and where an action that names a target
- * has none offered.
+ * the data's order. A gone action is replaced by the kind (D-547). Null when the kind is already
+ * chosen, and where an action that names a target has none offered.
  */
 export function withActionKind(
   program: Program,
@@ -224,7 +225,8 @@ export function withActionKind(
   const rule = program.groups.find((group) => group.id === groupId)?.rules[
     index
   ];
-  if (!rule || rule.action.kind === kind) return null;
+  if (!rule || (!isGonePart(rule.action) && rule.action.kind === kind))
+    return null;
   if (takesItem(kind)) {
     const item = itemTargets(kind).find((id) => items.includes(id));
     if (item === undefined) return null;
@@ -266,7 +268,12 @@ export function withActionResource(
   const rule = program.groups.find((group) => group.id === groupId)?.rules[
     index
   ];
-  if (!rule || !namesResource(rule.action) || rule.action.resource === resource)
+  if (
+    !rule ||
+    isGonePart(rule.action) ||
+    !namesResource(rule.action) ||
+    rule.action.resource === resource
+  )
     return null;
   return replaceRule(program, groupId, index, {
     ...rule,
@@ -289,6 +296,7 @@ export function withActionItem(
   ];
   if (
     !rule ||
+    isGonePart(rule.action) ||
     !namesItem(rule.action) ||
     rule.action.item === item ||
     !itemTargets(rule.action.kind).includes(item)

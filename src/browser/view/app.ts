@@ -4,7 +4,10 @@ import {
   type AccountClient,
 } from "../account-api.js";
 import { newGame } from "../sim/game.js";
-import { loadSavedGame, type SavedGameRefusal } from "../sim/saved-game.js";
+import {
+  SAVED_GAME_VERSION,
+  type SavedGameRefusal,
+} from "../sim/saved-game.js";
 import { createAccountCard, type AccountCardReset } from "./account-card.js";
 import {
   browserAddress,
@@ -23,34 +26,28 @@ import {
   installLastResort,
   type LastResort,
 } from "./last-resort.js";
+import { openedSave, type OpenedSave } from "./opened-save.js";
 import {
   logOut,
   onPlace,
-  resetGame,
   signedOut,
   whenNotBusy,
   type GameActsPage,
   type GameStart,
 } from "./page-game-acts.js";
+import { resetGame, restoreGame } from "./page-swap-acts.js";
 import {
   createPagePlaces,
   type PageMemory,
   type PagePlaces,
 } from "./page-places.js";
+import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import type { PageSentenceValue } from "./page-sentences.js";
 import { readResetToken, type ResetEnding } from "./password-reset.js";
 
 const EXPIRED = "Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.";
 const PASSWORD_CHANGED = "Hasło zmienione. Zaloguj się nowym hasłem.";
 const LINK_INVALID = "Odnośnik jest nieważny albo wygasł.";
-const OTHER_VERSION =
-  "Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.";
-/** The one-time sentence above a new game that replaces a refused save (D-96). */
-const REFUSED_LOAD: Readonly<Record<SavedGameRefusal, string>> = {
-  version: OTHER_VERSION,
-  archetype: OTHER_VERSION,
-  shape: "Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.",
-};
 /** The sentence of a load that met an error of the code: it refused nothing, so nothing is replaced. */
 const LOAD_FAILED = "Nie udało się wczytać gry. Spróbuj ponownie.";
 /** What the waiting screen says while the page asks the server whom this browser is signed in as. */
@@ -61,7 +58,7 @@ const CONFIRMING_ADDRESS = "Potwierdzanie adresu…";
 /**
  * What the functions of the page share: the places and what they show, the page's memory, the
  * client, the address, the last-resort handling, and the functions the acts on a standing game
- * (`page-game-acts.ts`) call back here.
+ * (`page-game-acts.ts`, `page-swap-acts.ts`) call back here.
  */
 type Page = GameActsPage & {
   readonly address: PageAddress;
@@ -76,24 +73,46 @@ function recordLoadFailure(error: unknown, accountId: string): void {
   );
 }
 
+/** The console line of a rescued save: the fact, its version and why, nothing of it (D-213). */
+function recordRescue(refusal: SavedGameRefusal, accountId: string): void {
+  console.error(
+    `saved-game-rescue version=${SAVED_GAME_VERSION} kind=${refusal} place=view/app.startFrom accountId=${accountId}`,
+  );
+}
+
 /**
- * The game a saved document gives through the load, a new game where the load refuses it, or none
- * where the load meets an error of the code, which refused nothing, so that a new game would be
- * saved over a save that may be whole (D-213).
+ * The game an opened save gives: the loaded one, the carried or a new one under its notice, saved
+ * with the mark of the first save after a refused load (D-206), or none where the opening meets an
+ * error of the code, which refused nothing, so that a new game would be saved over a save that may
+ * be whole (D-213).
  */
-function startFrom(
-  document: unknown,
+export function startFrom(
+  opened: OpenedSave,
   revision: number,
   owner: Account,
 ): GameStart | null {
-  try {
-    const loaded = loadSavedGame(document);
-    return loaded.ok
-      ? { state: loaded.state, revision, refused: null }
-      : { state: newGame(Date.now()), revision, refused: loaded.reason };
-  } catch (error) {
-    recordLoadFailure(error, owner.id);
-    return null;
+  switch (opened.kind) {
+    case "loaded":
+      return { state: opened.state, revision, notice: null };
+    case "carried":
+      if (opened.rescuedFrom !== null)
+        recordRescue(opened.rescuedFrom, owner.id);
+      return {
+        state: opened.state,
+        revision,
+        notice: { role: "carried", sentences: opened.sentences },
+        afterRefusedLoad: true,
+      };
+    case "discarded":
+      return {
+        state: opened.state,
+        revision,
+        notice: { role: "refused-load", text: opened.sentence },
+        afterRefusedLoad: true,
+      };
+    case "failed":
+      recordLoadFailure(opened.error, owner.id);
+      return null;
   }
 }
 
@@ -187,7 +206,8 @@ function showGame(
     return;
   }
   leaveGame(places);
-  const conflict = memory.afterConflict && start.refused === null;
+  const conflict =
+    memory.afterConflict && start.notice?.role !== "refused-load";
   memory.afterConflict = false;
   memory.focusCardOnForms = false;
   const message = memory.pendingMessage;
@@ -195,24 +215,29 @@ function showGame(
   // The game tells its first place while it is built, before the page holds it.
   let building = true;
   let first: ScreenPlace | null = null;
+  const mayStartAnew = mayRestoreAndStartAnew(owner);
   const view: GameView = createGameView({
     client: page.client,
     accountId: owner.id,
-    previousSaveAllowed: owner.previousSaveAllowed,
     role: owner.role,
     state: start.state,
     revision: start.revision,
     afterConflict: conflict,
     // The server tells the first save after a refused load only by this mark (D-206), and a kept state
     // (D-211) built after a refused load carries it, so a save that never reached the server keeps it.
-    afterRefusedLoad: start.refused !== null || start.afterRefusedLoad === true,
+    afterRefusedLoad: start.afterRefusedLoad === true,
     address: page.address,
     entry: memory.entry,
     onScreen(next) {
       if (building) first = next;
       else onPlace(places, view, next);
     },
-    ...(owner.previousSaveAllowed ? { onReset: () => resetGame(page) } : {}),
+    ...(mayStartAnew
+      ? {
+          onReset: (scope) => resetGame(page, scope),
+          onRestore: () => restoreGame(page),
+        }
+      : {}),
     onConflict: () =>
       whenNotBusy(places, view, () => reloadAfterConflict(page)),
     onOutdated: () => {},
@@ -221,11 +246,7 @@ function showGame(
   building = false;
   const notice = takeNotice(memory);
   const notices: PageSentenceValue[] = notice === null ? [] : [notice];
-  if (start.refused !== null)
-    notices.push({
-      text: REFUSED_LOAD[start.refused],
-      role: "refused-load",
-    });
+  if (start.notice !== null) notices.push(start.notice);
   places.change({
     kind: "game",
     view,
@@ -236,9 +257,10 @@ function showGame(
     logout: { kind: "idle", sentence: null },
     reset: { kind: "idle" },
   });
-  // A refused save is replaced at once, so its sentence does not come back (D-96). The save that
-  // replaces it is marked, so the server moves the refused one to the previous save (D-206).
-  if (saveAtOnce || start.refused !== null) view.saveNow();
+  // A save the load refused is replaced at once, by the carried game or by a new one (D-207), so its
+  // notice does not come back at a reload. That save is marked, so the server moves the refused one
+  // to the previous save (D-206).
+  if (saveAtOnce || start.notice !== null) view.saveNow();
 }
 
 /**
@@ -292,18 +314,16 @@ function enter(page: Page, named: Account): void {
   if (memory.kept?.accountId === named.id) {
     memory.latest += 1;
     const kept = memory.kept;
-    const start = startFrom(kept.document, kept.revision, named);
+    const opened = openedSave(kept.document, Date.now());
+    const start = startFrom(opened, kept.revision, named);
     if (start === null) {
       loadFailed(page.places);
       return;
     }
     memory.kept = null;
-    showGame(
-      page,
-      named,
-      { ...start, afterRefusedLoad: kept.afterRefusedLoad },
-      true,
-    );
+    const afterRefusedLoad =
+      start.afterRefusedLoad === true || kept.afterRefusedLoad === true;
+    showGame(page, named, { ...start, afterRefusedLoad }, true);
     return;
   }
   memory.kept = null;
@@ -320,8 +340,8 @@ async function loadGame(page: Page, owner: Account): Promise<void> {
     const save = result.value;
     const start =
       save === null
-        ? { state: newGame(Date.now()), revision: 0, refused: null }
-        : startFrom(save, save.revision, owner);
+        ? { state: newGame(Date.now()), revision: 0, notice: null }
+        : startFrom(openedSave(save, Date.now()), save.revision, owner);
     if (start === null) loadFailed(places);
     else showGame(page, owner, start, false);
   } else if (signedOut(result.failure)) {
@@ -369,25 +389,34 @@ async function checkSession(page: Page): Promise<void> {
  * the header, the place of the screen, the page's sentences above the game and the bar from the value.
  * What outlives a change of kind stands in one record of the page's memory, which this function
  * makes and gives, with the places, the client and the address, to the functions of the page: those
- * of this module and the acts on a standing game of `page-game-acts.ts`.
+ * of this module and the acts on a standing game of `page-game-acts.ts` and `page-swap-acts.ts`.
  *
  * The game shows one screen at a time, the one its address names (D-280, D-281); the page tells it
  * which entry built it — the sign-in form, an emailed link or the address itself — which picks the
  * first screen (D-96, D-225), and the game tells the page its place, which the page gives the bar
  * to mark, with „Wróć do przejścia” where a map run waits.
  *
- * For an account with the previous-save privilege the page gives the game the act of „Zacznij od
- * zera” (D-402): after the player's confirmation it sends the reset, with no save of its own before
- * it, and while it waits holds the old saver's outcomes, which it acts on only if the reset fails, and
- * leaves „Wyloguj” not pressable; on 204 it replaces the game with a new one on revision 0, saved
- * only at the player's first act, under one sentence that the previous game waits as the previous save.
+ * For an account that may start anew (`previous-save-access.ts`) the page gives the game the acts of
+ * the restore of the previous save and of „Zacznij od nowa” (D-402): after the player's confirmation it saves the present game, which stands
+ * still until the act ends, with „Wyloguj” not pressable, and where that save does not succeed it
+ * says so and the game goes on. A reset of the whole game then sends the request for it and on 204
+ * replaces the game with a new one on revision 0, saved only at the player's first act; a reset of
+ * a part makes the next game from the state just saved and saves it at once with the mark. Either
+ * stands under one sentence that the previous game waits as the previous save, and what a reset of a
+ * part could not put into the chest is named in a notice of its own (D-546). A restore (D-544)
+ * saves and holds the present game the same way, fetches the previous save, opens it as a load does,
+ * builds its game at the revision of the save with a new moment of making and saves it at once with
+ * the mark; where there is no previous save or it gives no game, one sentence says why and the
+ * present game goes on.
  *
  * Under the bar, on a line of its own, stands the line of saving (D-208), which shows only at a
  * problem, the sentence of a failed save before a logout (D-97) included. When the page's
  * address carries a confirmation token, the page first sends it — showing „Potwierdzanie adresu…”
  * where it shows the session check — and only then checks the session; the result stands as one
  * sentence on the first screen that check leads to, and leaves at the next change between card and
- * game (D-261) or at the game's first change of screen (D-286). When the address carries a
+ * game (D-261) or at the game's first change of screen (D-286), unlike the notice above a carried
+ * game, that of what a reset lost and the sentence of a discarded save, which stand above every
+ * screen until the player closes them or the game leaves. When the address carries a
  * password-reset token instead, the page places the card on „Ustaw nowe hasło” and stops: it asks
  * nothing, builds no game and saves nothing, whoever is signed in, until the form ends (D-225). A
  * save answered with no session keeps the game state in this page only, for a sign-in to the same
@@ -472,6 +501,7 @@ export function startApp(
     lastResort,
     calls: {
       expire: () => expire(page),
+      startFrom,
       showForms: (sentence) => showForms(page, sentence),
       focusCard: () => focusCard(places),
       reloadAfterConflict: () => reloadAfterConflict(page),

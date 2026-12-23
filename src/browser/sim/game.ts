@@ -1,6 +1,7 @@
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
+import { workingEntries } from "./gone-parts.js";
 import { understandingCounts } from "./knowledge-seen.js";
 import {
   teamAfterDeath,
@@ -217,7 +218,10 @@ function startRun(
       run: {
         ...started.run,
         copy,
-        bringPlan: copy.program.tripPlan.bring.map((entry) => ({ ...entry })),
+        // Frozen without its gone positions, which nothing brings (D-547).
+        bringPlan: workingEntries(copy.program.tripPlan.bring).map((entry) => ({
+          ...entry,
+        })),
         ...startRecord(equipment.backpack),
         deposited: null,
         solvedMapRun,
@@ -575,6 +579,16 @@ export function settleCompletion(state: GameState, nowMs: number): GameResult {
 export function withSaveTime(state: GameState, nowMs: number): GameState {
   requireSafeMoment(nowMs, "withSaveTime");
   return { ...state, team: withUsesAt(state.team, nowMs), saveTimeMs: nowMs };
+}
+
+/**
+ * The game as made at the real moment `madeAtMs`, for a restored game (D-441): it shares that moment
+ * with no other game, so a judging remembered for the game it takes the place of stays apart. An
+ * unsafe moment is a RangeError.
+ */
+export function withMadeMoment(state: GameState, madeAtMs: number): GameState {
+  requireSafeMoment(madeAtMs, "withMadeMoment");
+  return { ...state, madeAtMs };
 }
 
 /**

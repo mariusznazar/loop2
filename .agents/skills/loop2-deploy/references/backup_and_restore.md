@@ -278,13 +278,16 @@ What the undoing does to access:
   password would let the person sign in again.
 
 The schema version of the database is not the only version a backup carries. Each saved game
-state has the version of the saved game, and the game discards one whose version is not the
-`SAVED_GAME_VERSION` of the deployed code (`src/browser/sim/saved-game.ts`): it replaces that
-state with a new game and shows „Zapis pochodził z innej wersji gry i nie dał się wczytać.
-Zaczynasz od nowa.” above it (D-96). A backup of such states passes the schema check and the
-restore trial, which only looks for the marker in the saved game state. Nothing in the restore
-checks it: a backup made before the commit that changed `SAVED_GAME_VERSION` brings back saves of
-the earlier version, and the players of those saves start a new game at the first load.
+state has the version of the saved game. The game carries a save of version 24 or newer
+(`FIRST_CARRIED_VERSION` in `src/browser/sim/carried-save.ts`) to the `SAVED_GAME_VERSION` of the
+deployed code (`src/browser/sim/saved-game.ts`): the characters, the chest and the programs stay,
+and the game shows above them the notice „Gra ma nową wersję. Twoje postacie, skrzynka i programy
+zostały.” (D-206). A save older than version 24 is discarded instead: the game replaces it with a
+new game and shows „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.”
+above it (D-96). A backup of such states passes the schema check and the restore trial, which only
+looks for the marker in the saved game state. Nothing in the restore checks the version either: a
+backup made before the commit that changed `SAVED_GAME_VERSION` brings back saves of the earlier
+version, which the game carries when they are 24 or newer and discards when they are older.
 
 ### Trying a backup on the operator's computer
 
@@ -298,10 +301,12 @@ path: in each PowerShell window of the trial, run `$env:PATH += ';<folder holdin
 once, and `age` then runs by name in step 3 (without it PowerShell says that the term `age` is
 not recognized).
 
-A change of `SAVED_GAME_VERSION` erases the marker from the test account's saved game state: the
-game discards a saved game state of another version and starts a new game (D-96). Before the next
-trial, give a new marker as in step 8 of "Installing and reinstalling", let the game save it, write
-it down with its day and hour, and take the backup for the trial from a night after that.
+A change of `SAVED_GAME_VERSION` keeps the marker in the test account's saved game state when the
+old version is 24 or newer, because the game carries that save (see "Restoring"). It erases the
+marker when the old version is older than 24: the game discards that saved game state and starts a
+new game (D-96). Before the next trial, after such a change, give a new marker as in step 8 of
+"Installing and reinstalling", let the game save it, write it down with its day and hour, and take
+the backup for the trial from a night after that.
 
 1. Make a private folder and enter it, and work in it to the end:
 
@@ -387,7 +392,8 @@ it down with its day and hour, and take the backup for the trial from a night af
 Not proven by this trial: building a new server, restoring over a live volume, backups of later
 schema versions, and the version of the saved game. The launcher only looks for the marker in the
 saved game state, so a backup whose saved game states are of another version than the built
-commit's passes, although the game discards them and starts a new game (see "Restoring").
+commit's passes, although the game discards those older than version 24 and starts a new game,
+and carries the others (see "Restoring").
 
 ### Restoring over the server's database
 
@@ -503,12 +509,16 @@ deploys. If a deployment started anyway, wait for its `deployed` or failure line
    account in step 8 of "Installing and reinstalling" and written down last before the time of the
    backup being restored, not the one written down last: a marker saved after that time is not in
    the backup. If none was written down before that time, log in and check that the test account
-   holds a saved game state the operator recognises from before the backup's time. One case passes
-   with no marker: a backup made before the last change of `SAVED_GAME_VERSION` (see "Restoring")
-   holds saves of the earlier version, which the game discards. The check passes when, after the
-   login, the game starts a new game and shows its own warning „Zapis pochodził z innej wersji gry
-   i nie dał się wczytać. Zaczynasz od nowa.” above it; the missing marker is then no reason to go
-   the way back. Only when the check passes, remove the whole directory:
+   holds the characters, the chest and the programs the operator recognises from before the
+   backup's time. The check passes when, after the login, those are there: the characters, the
+   chest and the programs of the restored save, with the marker among them. Where the backup's save
+   is of an older version than the deployed commit's (see "Restoring"), the game shows above it the
+   notice „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”; that notice is then
+   the expected result, not a reason to go the way back. A new game in place of such a save is a
+   failure. The one case that passes with a new game is a backup whose save is older than version
+   24: the game discards it and shows its own warning „Zapis pochodził z innej wersji gry i nie dał
+   się wczytać. Zaczynasz od nowa.” above the new game, and the missing marker is then no reason to
+   go the way back. Only when the check passes, remove the whole directory:
    `rm -r /root/loop2-restore`, the same day. If the check fails, do not remove it; go the way
    back below.
 8. Write down what was lost: everything after the backup's time. Then undo what the restore
@@ -533,8 +543,8 @@ deploys. If a deployment started anyway, wait for its `deployed` or failure line
      ```
 
      Each line printed begins with its UTC time. If the first line printed is later than the
-     time of the backup (below), the output was cut inside the period: run it again with a larger
-     number after `tail -n`. A `warning:` line later than the time of the backup belongs to a
+     time of the backup (below) and the printout has as many lines as the number after `tail -n`,
+     the output was cut inside the period: run it again with a larger number after `tail -n`. A `warning:` line later than the time of the backup belongs to a
      deployment, step 6's included, that went on after a failed dump and so kept nothing of the log
      of the container it replaced. The period of that container is unknown, and the log names none
      of the accounts changed then. It begins at the start of the previous deployment that replaced
@@ -553,8 +563,9 @@ deploys. If a deployment started anyway, wait for its `deployed` or failure line
      { zgrep -F "${events[@]}" /var/log/loop2-app.log.4.gz /var/log/loop2-app.log.3.gz /var/log/loop2-app.log.2.gz; grep -F "${events[@]}" /var/log/loop2-app.log.1 /var/log/loop2-app.log; } | tail -n 500
      ```
 
-     The same rule holds here: if the first line printed is later than the time of the backup, run
-     it again with a larger number after `tail -n`. A line of the game has Docker's time in front
+     The same rule holds here: if the first line printed is later than the time of the backup and
+     the printout has as many lines as the number after `tail -n`, run it again with a larger
+     number after `tail -n`. A line of the game has Docker's time in front
      of its JSON, and a line the human's `account-block`, `account-previous-save` or
      `account-role` run appended has its UTC time first. Take the lines whose time is later than
      the time of the backup and earlier than step 6 (the application was stopped from step 3, so

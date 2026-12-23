@@ -15,6 +15,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { HintId } from "../sim/data/hints.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import type {
   GroupId,
   JoinedCondition,
@@ -30,7 +31,12 @@ import {
   removeRule,
   ruleNumber,
 } from "./program-editor.js";
-import { ruleSentence } from "./rule-sentence.js";
+import { SentenceParts } from "./rule-row.js";
+import {
+  actionParts,
+  conditionParts,
+  type SentencePiece,
+} from "./rule-sentence.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 
@@ -60,31 +66,43 @@ export function editingCrumb(
     : `${group} › Reguła ${ruleNumber(groupIndex, ruleIndex)}`;
 }
 
-/** `text` with its first letter small, so that a part of a row reads inside a sentence. */
-function inSentence(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
+/** `pieces` with the first letter of the first one small, so that a part of a row reads inside a sentence. */
+function inSentence(pieces: SentencePiece[]): SentencePiece[] {
+  const [first, ...rest] = pieces;
+  if (first === undefined) return pieces;
+  const text = first.text.charAt(0).toLowerCase() + first.text.slice(1);
+  return [{ ...first, text }, ...rest];
 }
 
 /**
  * The rule as one sentence, „Gdy {warunek}, postać robi: {czynność}.” (D-288): its condition in the
  * form of the row of the rule, a condition of several with the word of its connective and a bracket in
- * round brackets, and its action with its target. Pure.
+ * round brackets, and its action with its target; an element the game no longer has stands in its
+ * place in the warning role (D-547). Pure apart from the element it returns.
  */
-export function ruleAsSentence(rule: ProgramRule): string {
-  const { condition, action } = ruleSentence(rule);
-  return `Gdy ${inSentence(condition)}, postać robi: ${inSentence(action)}.`;
+export function ruleAsSentence(rule: ProgramRule): ReactNode {
+  return (
+    <>
+      {"Gdy "}
+      <SentenceParts pieces={inSentence(conditionParts(rule.condition))} />
+      {", postać robi: "}
+      <SentenceParts pieces={inSentence(actionParts(rule.action))} />
+      {"."}
+    </>
+  );
 }
 
 /** The window of the tutorial that stands over an editing in whose condition a bracket stands (D-524). */
 const BRACKET_WINDOW: HintId = "bracketWindow";
 
-/** Whether a list stands among the parts of `condition`, a list in a list being a bracket (D-491). Pure. */
+/**
+ * Whether a list stands among the parts of `condition`, a list in a list being a bracket (D-491); an
+ * element the game no longer has is neither a list nor a bracket (D-547). Pure.
+ */
 export function holdsBracket(condition: JoinedCondition | undefined): boolean {
-  return (
-    condition !== undefined &&
-    !("kind" in condition) &&
-    condition.parts.some((part) => !("kind" in part))
-  );
+  if (condition === undefined || isGonePart(condition) || "kind" in condition)
+    return false;
+  return condition.parts.some((part) => !isGonePart(part) && !("kind" in part));
 }
 
 /**

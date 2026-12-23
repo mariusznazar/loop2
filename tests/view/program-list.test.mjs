@@ -21,14 +21,7 @@ const TWO = [
 ];
 const ONE = [{ id: 1, name: "Program", program: PROGRAM }];
 
-/** The pull of the previous save as the page gives it: no button and no line. */
-const NO_PULL = { control: "away", line: null };
-
-const propsOf = (programs, chosenId = 3, pull = NO_PULL) => ({
-  programs,
-  chosenId,
-  pull,
-});
+const propsOf = (programs, chosenId = 3) => ({ programs, chosenId });
 
 /** Builds the list in the page's body; `calls` counts what the list handed the page. */
 async function mount({ root }, props) {
@@ -36,9 +29,6 @@ async function mount({ root }, props) {
   let list = null;
   await inAct(() => {
     list = createProgramList({
-      onPull: () => {
-        calls.push(["pull"]);
-      },
       onCreate: () => {
         calls.push(["create"]);
       },
@@ -50,15 +40,6 @@ async function mount({ root }, props) {
       },
       onDelete: (programId) => {
         calls.push(["delete", programId]);
-      },
-      onResetAsk: () => {
-        calls.push(["reset-ask"]);
-      },
-      onResetConfirm: () => {
-        calls.push(["reset-confirm"]);
-      },
-      onResetWithdraw: () => {
-        calls.push(["reset-withdraw"]);
       },
       props,
     });
@@ -110,7 +91,7 @@ test("only the chosen program is marked with aria-current, and none is marked wi
 
 test("Usuń is inactive while the list holds one program and active beside two (D-167)", async () => {
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
-  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
+  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od nowa” (D-402), in the window it opens too, and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
   // decision: D-167 "A program left alone on the list stays there, „Usuń” leaving it in place"
   await withPage(async (page) => {
     await mount(page, propsOf(ONE, 1));
@@ -128,7 +109,7 @@ test("Usuń is inactive while the list holds one program and active beside two (
 });
 
 test("Usuń hands the chosen program's number to the page, and Nowy program hands it the act", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   await withPage(async (page) => {
     const { calls } = await mount(page, propsOf(TWO, 3));
     await press(buttonNamed(page.root, "Usuń"));
@@ -165,155 +146,25 @@ test("„Kopiuj” stands between „Nowy program” and „Zmień nazwę” as 
   });
 });
 
-// --- the pull of the previous save (D-401, D-167) ---------------------------------------------
-
-const PULL_TEXT = "Wciągnij programy z poprzedniego zapisu";
-const pullButton = (root) => buttonNamed(root, PULL_TEXT);
-const sentences = (root) => [
-  ...root.querySelectorAll(
-    ".program-actions .form-note, .program-actions .form-warning",
-  ),
-];
-
-// Catches the button standing where the page gives none (an account without the privilege, or with
-// no previous save), and a line standing only with a button.
-test("with the pull away the list has no pull button and no line", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+// Catches a list of a privileged account that still draws the pull's button or its line beside the
+// acts: the list takes no pull any more (D-544), and the saved game's controls stand alone (D-402).
+test("the list of an account with the previous-save privilege has no pull button and no line, and keeps the reset control", async () => {
   await withPage(async (page) => {
-    await mount(page, propsOf(TWO, 3, { control: "away", line: null }));
-    assert.equal(pullButton(page.root), undefined);
-    assert.equal(sentences(page.root).length, 0);
-  });
-});
-
-// Catches the button drawn destructive, main or disabled at rest, and a press that hands the page
-// nothing or a second act.
-test("at rest the pull is a plain enabled button, among the list's acts, and a press hands the page the pull", async () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
-  await withPage(async (page) => {
-    const { calls } = await mount(
-      page,
-      propsOf(TWO, 3, { control: "rest", line: null }),
-    );
-    const button = pullButton(page.root);
-    assert.ok(button, "the pull stands at rest");
-    assert.equal(button.className, "button");
-    assert.equal(button.disabled, false);
-    assert.equal(button.getAttribute("aria-busy"), null);
-    assert.equal(button.parentElement.className, "program-actions");
+    await mount(page, {
+      ...propsOf(TWO, 3),
+      reset: {
+        control: "rest",
+        windowOpen: false,
+        copyUnsaved: false,
+        line: null,
+      },
+    });
     assert.deepEqual(
-      [...button.parentElement.querySelectorAll("button")].map(
-        (each) => each.textContent,
-      ),
-      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", PULL_TEXT],
+      [...page.root.querySelectorAll("button")].map((each) => each.textContent),
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", "Zacznij od nowa"],
     );
-    await press(button);
-    assert.deepEqual(calls, [["pull"]]);
-  });
-});
-
-// Catches a waiting button that stays pressable, keeps its resting text or hands the page a second pull.
-test("while the pull waits the button reads „Wciąganie…”, is disabled and busy, and a press hands nothing", async () => {
-  // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`"
-  // decision: D-514 "The button „Wyślij ponownie” reads „Wysyłanie…” while it waits, and the button „Wciągnij programy z poprzedniego zapisu” reads „Wciąganie…” while its pull waits (D-401)"
-  await withPage(async (page) => {
-    const { calls } = await mount(
-      page,
-      propsOf(TWO, 3, { control: "waiting", line: null }),
-    );
-    const button = [...page.root.querySelectorAll("button")].find(
-      (each) => each.textContent === "Wciąganie…",
-    );
-    assert.ok(button, "the waiting button stands");
-    assert.equal(button.disabled, true);
-    assert.equal(button.getAttribute("aria-busy"), "true");
-    assert.equal(pullButton(page.root), undefined);
-    await press(button);
-    assert.deepEqual(calls, []);
-  });
-});
-
-// Catches a result drawn in `warning`, or a failure drawn as a result (D-39): the roles of the two
-// kinds of line, which the shared sentences carry in their classes.
-test("a result line stands next to the control as a note and a failure as a warning, each with its text", async () => {
-  await withPage(async (page) => {
-    const { list } = await mount(
-      page,
-      propsOf(TWO, 3, {
-        control: "rest",
-        line: { role: "text", text: "Wciągnięto 2 programy." },
-      }),
-    );
-    const [note] = sentences(page.root);
-    assert.equal(note.className, "form-note");
-    assert.equal(note.textContent, "Wciągnięto 2 programy.");
-    assert.equal(note.previousElementSibling, pullButton(page.root));
-    await inAct(() =>
-      list.update(
-        propsOf(TWO, 3, {
-          control: "rest",
-          line: { role: "warning", text: "Nie udało się." },
-        }),
-      ),
-    );
-    const [warning] = sentences(page.root);
-    assert.equal(sentences(page.root).length, 1);
-    assert.equal(warning.className, "form-warning");
-    assert.equal(warning.getAttribute("role"), "alert");
-    assert.equal(warning.textContent, "Nie udało się.");
-  });
-});
-
-// Catches a line that needs the button: a sentence of „no previous save” stands where the button went.
-test("a line stands also where the control is away", async () => {
-  await withPage(async (page) => {
-    await mount(
-      page,
-      propsOf(TWO, 3, {
-        control: "away",
-        line: { role: "text", text: "Nie ma już poprzedniego zapisu." },
-      }),
-    );
-    assert.equal(pullButton(page.root), undefined);
-    assert.equal(sentences(page.root).length, 1);
-  });
-});
-
-// Catches a text of the document drawn as markup: the line is a text node (D-401).
-test("a line's text is shown as text, never as markup", async () => {
-  await withPage(async (page) => {
-    const hostile = '<img src="x"><b>Las</b>';
-    await mount(
-      page,
-      propsOf(TWO, 3, {
-        control: "rest",
-        line: { role: "text", text: hostile },
-      }),
-    );
-    assert.equal(page.root.querySelector(".program-actions img"), null);
-    assert.equal(page.root.querySelector(".program-actions b"), null);
-    assert.equal(sentences(page.root)[0].textContent, hostile);
-  });
-});
-
-// jsdom keeps focus on a disabled button until the page's observer moves it; the list puts it back
-// on the control the player started from once the answer has come (styleguide, States of shared
-// controls). Real focus order is the browser check's (D-88).
-test("after the wait the focus returns to the pull button", async () => {
-  await withPage(async (page) => {
-    const { list } = await mount(
-      page,
-      propsOf(TWO, 3, { control: "rest", line: null }),
-    );
-    await press(pullButton(page.root));
-    pullButton(page.root).focus();
-    await inAct(() =>
-      list.update(propsOf(TWO, 3, { control: "waiting", line: null })),
-    );
-    await inAct(() =>
-      list.update(propsOf(TWO, 3, { control: "rest", line: null })),
-    );
-    assert.equal(page.document.activeElement, pullButton(page.root));
+    assert.equal(page.root.querySelector(".form-note"), null);
+    assert.equal(page.root.querySelector(".form-warning"), null);
   });
 });
 
@@ -349,7 +200,6 @@ test("the list of programs and the program panel stand as cards of a dense place
       acts: {},
       folding: createFolding(),
       client: {},
-      previousSaveAllowed: false,
       onSignedOut: () => {},
     });
     let instance = null;
@@ -547,162 +397,5 @@ test("the name field leaves when another program is chosen, and nothing is hande
     await inAct(() => list.update(propsOf(TWO, 1)));
     assert.equal(nameField(page.root), null);
     assert.deepEqual(calls, []);
-  });
-});
-
-// --- the reset of the game (D-402, D-44) ----------------------------------------------------
-
-const RESET_TEXT = "Zacznij od zera";
-const RESET_CONFIRM_TEXT = "Tak, zacznij od zera";
-const WITHDRAW_TEXT = "Wróć";
-const RESET_AT_REST = { control: "rest", confirming: false, line: null };
-const RESET_FAILED = "Nie udało się zacząć gry od zera. Gra zostaje bez zmian.";
-const confirmation = (root) => root.querySelector(".program-reset-confirm");
-const resetLine = (root) =>
-  root.querySelector(".program-actions .form-warning");
-
-// Catches the control drawn on an account the page gives no reset (no privilege, or no callback):
-// the page then leaves `reset` out or null, and the list must draw nothing of the control.
-test("without a reset state the list has no reset control and no confirmation (D-402)", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing, and an account without the privilege has no such control"
-  for (const reset of [undefined, null]) {
-    await withPage(async (page) => {
-      await mount(page, { ...propsOf(TWO, 3), reset });
-      assert.equal(buttonNamed(page.root, RESET_TEXT), undefined);
-      assert.equal(confirmation(page.root), null);
-    });
-  }
-});
-
-// Catches a control that is not a destructive button (D-44: its text in `danger` at rest), one that
-// sits in another place than beside the pull, and a press that does more than asking for the
-// confirmation.
-test("at rest the reset is an enabled destructive button beside the pull, and a press only asks for the confirmation", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing"
-  // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/` — the button in its kinds (the plain button, the destructive button, the button selected in its group, the secondary action (D-275), the tab (D-276), the main button and the action of a section (D-274) and the button in `positive`), the select list, the number field, the text field and the pick cell"
-  // decision: D-507 "The buttons „Zakończ”, „Usuń”, „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj” and „Zacznij od zera” (D-402), and „Odrzuć” of the question „Zapisać, odrzucić, wrócić?” (D-173), are destructive buttons"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, {
-      ...propsOf(TWO, 3),
-      reset: RESET_AT_REST,
-    });
-    const button = buttonNamed(page.root, RESET_TEXT);
-    assert.ok(button, "the reset control stands");
-    assert.equal(button.className, "button destructive");
-    assert.equal(button.disabled, false);
-    assert.equal(button.parentElement.className, "program-actions");
-    assert.deepEqual(
-      [...button.parentElement.querySelectorAll("button")].map(
-        (each) => each.textContent,
-      ),
-      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", RESET_TEXT],
-    );
-    assert.equal(confirmation(page.root), null);
-    await press(button);
-    assert.deepEqual(calls, [["reset-ask"]]);
-  });
-});
-
-// Catches a confirmation that says nothing of the replacement of an earlier previous save, one whose
-// two buttons are not the confirm (destructive) and the withdraw (plain), and a press of either
-// that hands the page the wrong act or hands it twice.
-test("opened, the confirmation names what the reset does, and its two answers hand the page one act each", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, {
-      ...propsOf(TWO, 3),
-      reset: { control: "rest", confirming: true, line: null },
-    });
-    const block = confirmation(page.root);
-    assert.ok(block, "the confirmation stands");
-    const sentence = block.querySelector(".program-reset-text").textContent;
-    assert.match(sentence, /poprzedniego zapisu/);
-    assert.match(sentence, /zastąp/);
-    assert.match(sentence, /zera/);
-    const confirm = buttonNamed(page.root, RESET_CONFIRM_TEXT);
-    const withdraw = buttonNamed(page.root, WITHDRAW_TEXT);
-    assert.equal(confirm.className, "button destructive");
-    assert.equal(withdraw.className, "button");
-    await press(withdraw);
-    await press(confirm);
-    assert.deepEqual(calls, [["reset-withdraw"], ["reset-confirm"]]);
-  });
-});
-
-// Catches a waiting control that stays pressable or asks again, and a confirmation that stays open
-// while the page waits for the server.
-test("while the reset waits the control is disabled, a press hands nothing, and no confirmation stands", async () => {
-  // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails, with the control disabled"
-  await withPage(async (page) => {
-    const { calls } = await mount(page, {
-      ...propsOf(TWO, 3),
-      reset: { control: "waiting", confirming: false, line: null },
-    });
-    const button = buttonNamed(page.root, RESET_TEXT);
-    assert.ok(button, "the control stands while it waits");
-    assert.equal(button.disabled, true);
-    assert.equal(confirmation(page.root), null);
-    await press(button);
-    assert.deepEqual(calls, []);
-  });
-});
-
-// Catches a failed reset drawn as a result or without its sentence, and a sentence that stands
-// anywhere but beside the control it answers (D-39: a refusal in `warning`).
-test("a failed reset stands beside its control as a warning with its text, and the control is at rest", async () => {
-  await withPage(async (page) => {
-    await mount(page, {
-      ...propsOf(TWO, 3),
-      reset: { control: "rest", confirming: false, line: RESET_FAILED },
-    });
-    const line = resetLine(page.root);
-    assert.ok(line, "the sentence of the failure stands");
-    assert.equal(line.getAttribute("role"), "alert");
-    assert.equal(line.textContent, RESET_FAILED);
-    assert.equal(
-      line.previousElementSibling,
-      buttonNamed(page.root, RESET_TEXT),
-    );
-    assert.equal(buttonNamed(page.root, RESET_TEXT).disabled, false);
-  });
-});
-
-// jsdom keeps focus on a disabled button; the list puts it back on the reset control once the answer
-// has come, and the confirmation takes the focus on withdraw when it opens (styleguide, States of
-// shared controls). Real focus order is the browser check's (D-88).
-test("the focus goes to withdraw when the confirmation opens, and back to the reset control after the wait", async () => {
-  await withPage(async (page) => {
-    const { list } = await mount(page, {
-      ...propsOf(TWO, 3),
-      reset: RESET_AT_REST,
-    });
-    await press(buttonNamed(page.root, RESET_TEXT));
-    await inAct(() =>
-      list.update({
-        ...propsOf(TWO, 3),
-        reset: { control: "rest", confirming: true, line: null },
-      }),
-    );
-    assert.equal(
-      page.document.activeElement,
-      buttonNamed(page.root, WITHDRAW_TEXT),
-    );
-    await press(buttonNamed(page.root, RESET_CONFIRM_TEXT));
-    await inAct(() =>
-      list.update({
-        ...propsOf(TWO, 3),
-        reset: { control: "waiting", confirming: false, line: null },
-      }),
-    );
-    await inAct(() =>
-      list.update({
-        ...propsOf(TWO, 3),
-        reset: { control: "rest", confirming: false, line: RESET_FAILED },
-      }),
-    );
-    assert.equal(
-      page.document.activeElement,
-      buttonNamed(page.root, RESET_TEXT),
-    );
   });
 });

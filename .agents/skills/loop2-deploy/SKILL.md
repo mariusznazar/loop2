@@ -570,8 +570,9 @@ like a JSON line of the command pass into the file with the words the address ca
 
 ## The previous-save privilege
 
-A player account with the previous-save privilege can pull the programs of its previous save and
-start the game from zero; without it the server refuses both. The human grants and revokes the
+A player account with the previous-save privilege can restore its previous save, which swaps it
+with the present game („Przywróć poprzedni zapis”), and can start the game anew, in whole or in
+part („Zacznij od nowa”); without it the server refuses both. The human grants and revokes the
 privilege with one command run in the application container from a shell on the server. Only the
 human runs it; an agent never does (D-400). The address is the account's email address, as the
 player logs in with it; letter case and surrounding spaces do not matter.
@@ -610,8 +611,8 @@ line and the file's lines follow the shape of the block command's run above, wit
 `account-previous-save` in front of each line the file gets. The residual risk of the check is the
 same as in "Blocking a player account".
 
-- **`grant`** gives the privilege: the account can pull the programs of its previous save and start
-  the game from zero. **`revoke`** takes it away: from the next request on, the server refuses both
+- **`grant`** gives the privilege: the account can restore its previous save and start the game
+  anew. **`revoke`** takes it away: from the next request on, the server refuses both
   with the code `previous-save-forbidden`.
 - **What it does not do.** It ends no session and stops no emailed link, unlike the block. A game
   page already open keeps the privilege it was given until it reloads; the server decides at each

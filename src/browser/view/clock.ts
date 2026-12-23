@@ -79,17 +79,21 @@ const TICK_MS = 200;
  * too, since it is measured, not counted in ticks; a date that jumps changes no pace. After each
  * reading's result has gone to the store, `onReading` is called, so the view can draw what the
  * passing of real time changes without a game state changing; a disposed clock calls nothing.
+ * While `stands` says the game stands still (D-207) the clock makes no reading, and the first
+ * reading after it passes the whole time that went by.
  */
 export function startClock(
   store: GameStore,
   onReading: () => void = () => undefined,
+  stands: () => boolean = () => false,
 ): Clock {
   let previous = performance.now();
   let moment = Date.now();
   let loopClock = moment;
   let running = true;
+  const reads = (): boolean => running && !stands();
   const flush = (): void => {
-    if (!running) return;
+    if (!reads()) return;
     const now = performance.now();
     const elapsed = now - previous;
     previous = now;
@@ -114,17 +118,17 @@ export function startClock(
     flush,
     moment: () => moment,
     send(ids) {
-      if (!running) return;
+      if (!reads()) return;
       flush();
       store.apply(sendPlayer(store.get(), ids, moment));
     },
     startLoop(ids) {
-      if (!running) return;
+      if (!reads()) return;
       flush();
       store.apply(startLoop(store.get(), ids, moment));
     },
     catchUp() {
-      if (!running) return;
+      if (!reads()) return;
       moment = Date.now();
       const caught = catchUp(store.get(), moment);
       loopClock = caught.clockMs;

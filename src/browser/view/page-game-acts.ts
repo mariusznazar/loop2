@@ -1,21 +1,17 @@
 import type { Account, AccountClient, AccountFailure } from "../account-api.js";
-import { newGame } from "../sim/game.js";
-import type { SavedGameRefusal } from "../sim/saved-game.js";
 import type { GameState } from "../sim/types.js";
 import type { GameView, ScreenPlace } from "./game-view.js";
+import type { OpenedSave } from "./opened-save.js";
 import type { Logout, PageMemory, PagePlaces } from "./page-places.js";
-import {
-  GAME_STARTS_ANEW,
-  RESET_FAILED,
-  RESET_NOT_ALLOWED,
-} from "./previous-save-lines.js";
+import { standsUntilClosed, type LossSentence } from "./page-sentences.js";
 import { screenAddress } from "./screen-address.js";
 
 /**
- * The acts of the start page on a standing game: the logout of the menu „Konto” (D-97), the reset
- * of the game (D-402), the holding of the saver's outcomes while either waits, and the game's place
- * (D-280, D-286). The functions receive the page as a parameter; what they call back in the page
- * (`app.ts`) comes through it, so this module imports nothing of `app.ts`.
+ * The acts of the start page on a standing game: the logout of the menu „Konto” (D-97), the holding
+ * of the saver's outcomes while it or a swap of games waits, and the game's place (D-280, D-286).
+ * The swaps of games themselves stand in `page-swap-acts.ts`. The functions receive the page as a
+ * parameter; what they call back in the page (`app.ts`) comes through it, so this module imports
+ * nothing of `app.ts`.
  */
 
 const OUTDATED = "Gra została zaktualizowana. Odśwież stronę.";
@@ -26,14 +22,18 @@ export function signedOut(failure: AccountFailure): boolean {
 }
 
 /**
- * What a game is built from: its state, the revision it is based on, and a refused save. A kept
- * state carries the mark of the first save after a refused load while that mark is still pending
- * (D-206, D-211), so a game built from it is marked too.
+ * What a game is built from: its state, the revision it is based on, and what it tells of a save
+ * the load refused. A kept state carries the mark of the first save after a refused load while that
+ * mark is still pending (D-206, D-211), so a game built from it is marked too.
  */
 export type GameStart = {
   readonly state: GameState;
   readonly revision: number;
-  readonly refused: SavedGameRefusal | null;
+  /**
+   * The notice of a carried game or of what a reset of a part lost, or the sentence of a discarded
+   * save; none for any other.
+   */
+  readonly notice: LossSentence | null;
   readonly afterRefusedLoad?: boolean;
 };
 
@@ -47,6 +47,15 @@ export type PageCalls = {
   focusCard(): void;
   /** Another browser saved first: this game goes and the server's save is loaded (D-209). */
   reloadAfterConflict(): void;
+  /**
+   * What the game of `owner` is built from, given an opened save, with the console line a rescue or
+   * an error of the code leaves; null after such an error.
+   */
+  startFrom(
+    opened: OpenedSave,
+    revision: number,
+    owner: Account,
+  ): GameStart | null;
   /** Builds the game of `owner` from `start`, saved at once where `saveAtOnce` says so. */
   showGame(owner: Account, start: GameStart, saveAtOnce: boolean): void;
 };
@@ -67,14 +76,16 @@ export function onPlace(
 ): void {
   const current = places.gameOf(view);
   if (current === null) return;
-  // At a change of screen the sentences above the first screen leave (D-286).
+  // At a change of screen the sentences above the first screen leave, but those of a loss (D-286).
   const changed =
     current.place !== null &&
     screenAddress(current.place.screen) !== screenAddress(next.screen);
   places.change({
     ...current,
     place: next,
-    notices: changed ? [] : current.notices,
+    notices: changed
+      ? current.notices.filter(standsUntilClosed)
+      : current.notices,
   });
 }
 
@@ -161,54 +172,5 @@ export function logOut(page: GameActsPage): void {
     // A save that lost to another browser leaves this game behind the server's save (D-209).
     if (save.kind === "conflict") calls.reloadAfterConflict();
     else later?.();
-  })();
-}
-
-/**
- * „Zacznij od zera” confirmed: the page sends no save of its own, since programs are saved right
- * after each edit (D-207), and asks the server to move the saved game state to the previous save.
- * While it waits the outcomes of the old game's saver are held and „Wyloguj” is not pressable
- * (D-402). On 204 the game is replaced by a new one built as for an account with no save, with no
- * save sent at once and one sentence above it; no session goes as for a save (D-211); a refusal of
- * the privilege and any other failure each have a sentence beside the control, the game stays
- * and a held outcome is acted on (D-402).
- */
-export function resetGame(page: GameActsPage): void {
-  const { places, memory, client, calls } = page;
-  const current = places.shown();
-  if (current.kind !== "game" || current.reset.kind !== "idle") return;
-  const { view, account: owner } = current;
-  places.change({ ...current, reset: { kind: "waiting", held: null } });
-  void (async () => {
-    const result = await client.resetSavedGame();
-    // The game left the page meanwhile (a logout, a sign-in elsewhere): nothing here concerns it.
-    const now = places.gameOf(view);
-    if (now === null) return;
-    if (result.ok) {
-      memory.pendingNotice = { text: GAME_STARTS_ANEW, role: "positive" };
-      memory.entry = "address";
-      calls.showGame(
-        owner,
-        { state: newGame(Date.now()), revision: 0, refused: null },
-        false,
-      );
-      return;
-    }
-    if (signedOut(result.failure)) {
-      calls.expire();
-      return;
-    }
-    const { failure } = result;
-    const forbidden =
-      failure.kind === "refused" &&
-      failure.status === 403 &&
-      failure.code === "previous-save-forbidden";
-    view.setReset({
-      waiting: false,
-      sentence: forbidden ? RESET_NOT_ALLOWED : RESET_FAILED,
-    });
-    const held = now.reset.kind === "waiting" ? now.reset.held : null;
-    places.change({ ...now, reset: { kind: "idle" } });
-    held?.();
   })();
 }

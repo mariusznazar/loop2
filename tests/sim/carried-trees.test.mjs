@@ -1,0 +1,186 @@
+// The skill trees a carried character keeps (D-545): a tree stays bought whole only where the data
+// still let every bought rank be held, and otherwise goes back empty and is named with its character.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { keptTrees } from "../../dist/browser/sim/carried-trees.js";
+
+const EMPTY = {
+  actions: {},
+  conditions: {},
+  connectives: {},
+  gearPlaces: {},
+  items: {},
+  skills: {},
+  branches: {},
+  maps: {},
+  creatures: {},
+  archetypes: {},
+};
+
+/** A former-name source whose today's branches are the made-up ones given, and whose rows are `rows`. */
+const formerSource = (branches, rows = {}) => ({
+  today: { ...EMPTY, branches },
+  former: { ...EMPTY, branches: rows },
+});
+
+// Made-up data: a skill with thresholds 10, 20 and 30 (earned points: the thresholds practice reaches),
+// and two branches of it, one cheap and one dear, plus a tier-3 branch, a branch of another skill.
+const SKILLS_DATA = {
+  fishing: {
+    name: "Łowienie",
+    grownBy: [{ action: "gather" }],
+    thresholds: [10, 20, 30],
+  },
+  hunting: {
+    name: "Polowanie",
+    grownBy: [{ action: "patrol" }],
+    thresholds: [10],
+  },
+};
+const BRANCHES_DATA = {
+  cheap: { skill: "fishing", tier: 1, name: "Tani", costs: [1, 1] },
+  dear: { skill: "fishing", tier: 1, name: "Drogi", costs: [2] },
+  high: { skill: "fishing", tier: 3, name: "Wysoki", costs: [1] },
+  beast: { skill: "hunting", tier: 1, name: "Zwierzyna", costs: [1] },
+};
+const SOURCE = {
+  branches: BRANCHES_DATA,
+  skills: SKILLS_DATA,
+  former: formerSource(BRANCHES_DATA),
+};
+
+/** A character of the made-up data, holding one tree of the skill `fishing` with the given practice. */
+const character = (practice, ranks, skill = "fishing") => ({
+  id: 7,
+  name: "Ada",
+  skills: { [skill]: { practice, ranks } },
+});
+
+test("a tree whose ranks cost no more points than the practice earned is kept whole", () => {
+  // Practice 20 reaches the thresholds 10 and 20: two points earned; `cheap` twice costs 1 + 1 = 2.
+  const kept = keptTrees(character(20, { cheap: 2 }), SOURCE);
+  assert.deepEqual(kept.skills, {
+    fishing: { practice: 20, ranks: { cheap: 2 } },
+  });
+  assert.deepEqual(kept.emptied, []);
+});
+
+test("a tree whose ranks cost more points than the practice earned comes back empty and named", () => {
+  // decision: D-545 "The tree of a skill of a carried character (D-206) comes back empty, its points given back, only where today's data no longer allow every rank the character bought in it: a bought branch is not in the data or belongs to another skill, holds more ranks than the data give it, or belongs to a tier the character's practice does not reach, or all the ranks bought in the tree cost more points than that practice has earned."
+  // Practice 10 earns one point; `cheap` twice costs 2, so the tree goes back empty with its character.
+  const kept = keptTrees(character(10, { cheap: 2 }), SOURCE);
+  assert.deepEqual(kept.skills, { fishing: { practice: 10, ranks: {} } });
+  assert.deepEqual(kept.emptied, [
+    {
+      characterId: 7,
+      characterName: "Ada",
+      skill: "fishing",
+      skillName: "Łowienie",
+    },
+  ]);
+});
+
+test("a tree that costs exactly the points earned is kept, and one point more empties it", () => {
+  // Earned: practice 10 gives one point. `cheap` once costs 1 (kept); `dear` once costs 2 (emptied).
+  assert.deepEqual(keptTrees(character(10, { cheap: 1 }), SOURCE).emptied, []);
+  assert.equal(keptTrees(character(10, { dear: 1 }), SOURCE).emptied.length, 1);
+});
+
+test("the points are compared as earned and spent, across branches of one tree", () => {
+  // Practice 20 earns two points; `cheap` once (1) and `dear` once (2) together spend three.
+  const kept = keptTrees(character(20, { cheap: 1, dear: 1 }), SOURCE);
+  assert.equal(kept.emptied.length, 1);
+  assert.deepEqual(kept.skills.fishing, { practice: 20, ranks: {} });
+});
+
+test("a bought branch that is gone from the data empties the tree", () => {
+  const kept = keptTrees(character(20, { vanished: 1 }), SOURCE);
+  assert.deepEqual(kept.skills.fishing, { practice: 20, ranks: {} });
+  assert.equal(kept.emptied[0].skill, "fishing");
+});
+
+test("a bought branch that belongs to another skill empties the tree", () => {
+  const kept = keptTrees(character(20, { beast: 1 }), SOURCE);
+  assert.equal(kept.emptied.length, 1);
+  assert.deepEqual(kept.skills.fishing.ranks, {});
+});
+
+test("ranks more than the data give a branch empty the tree", () => {
+  // `cheap` has two costs, so three ranks are more than the data give it.
+  const kept = keptTrees(character(30, { cheap: 3 }), SOURCE);
+  assert.equal(kept.emptied.length, 1);
+});
+
+test("a branch whose tier the practice does not reach empties the tree", () => {
+  // `high` needs tier 3; practice 10 reaches level 2 only, while practice 20 reaches level 3.
+  assert.equal(keptTrees(character(10, { high: 1 }), SOURCE).emptied.length, 1);
+  assert.equal(keptTrees(character(20, { high: 1 }), SOURCE).emptied.length, 0);
+});
+
+test("a branch that a former name points at stays bought under its new identifier", () => {
+  const source = {
+    ...SOURCE,
+    former: formerSource(BRANCHES_DATA, { oldCheap: { became: "cheap" } }),
+  };
+  const kept = keptTrees(character(20, { oldCheap: 1 }), source);
+  assert.deepEqual(kept.skills, {
+    fishing: { practice: 20, ranks: { cheap: 1 } },
+  });
+  assert.deepEqual(kept.emptied, []);
+});
+
+test("a branch whose former name says it was removed empties the tree", () => {
+  const source = {
+    ...SOURCE,
+    former: formerSource(BRANCHES_DATA, { gone: { removed: "Dawny" } }),
+  };
+  assert.equal(keptTrees(character(20, { gone: 1 }), source).emptied.length, 1);
+});
+
+test("a tree of a skill the data lack empties with the skill's identifier as its name", () => {
+  const kept = keptTrees(character(20, { cheap: 1 }, "lost"), SOURCE);
+  assert.deepEqual(kept.emptied, [
+    { characterId: 7, characterName: "Ada", skill: "lost", skillName: "lost" },
+  ]);
+});
+
+test("a tree with no bought rank is kept as it is, and the character is not changed", () => {
+  const before = character(20, { cheap: 0 });
+  const snapshot = structuredClone(before);
+  const kept = keptTrees(before, SOURCE);
+  assert.deepEqual(kept.skills, { fishing: { practice: 20, ranks: {} } });
+  assert.deepEqual(kept.emptied, []);
+  assert.deepEqual(before, snapshot);
+});
+
+test("today's data keep a bought branch of today's tree within the points earned", () => {
+  // Today's keenEye: one tier-1 branch of three costs of 1 each; practice 30 reaches the first threshold
+  // of Zbieranie małych przedmiotów (30), so one point is earned and one rank costs one.
+  const kept = keptTrees({
+    id: 1,
+    name: "Ola",
+    skills: { smallItemGathering: { practice: 30, ranks: { keenEye: 1 } } },
+  });
+  assert.deepEqual(kept.skills.smallItemGathering, {
+    practice: 30,
+    ranks: { keenEye: 1 },
+  });
+  assert.deepEqual(kept.emptied, []);
+});
+
+test("today's data empty a tree whose rank costs more points than its practice earned", () => {
+  // Practice 0 earns no point, so one rank of keenEye (cost 1) is more than the points earned.
+  const kept = keptTrees({
+    id: 1,
+    name: "Ola",
+    skills: { smallItemGathering: { practice: 0, ranks: { keenEye: 1 } } },
+  });
+  assert.deepEqual(kept.emptied, [
+    {
+      characterId: 1,
+      characterName: "Ola",
+      skill: "smallItemGathering",
+      skillName: "Zbieranie małych przedmiotów",
+    },
+  ]);
+});

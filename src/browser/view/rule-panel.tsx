@@ -39,11 +39,13 @@ import {
 import type { MoveHint } from "./chronicle-entries.js";
 import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
   Condition,
   GameState,
+  GonePart,
   GroupId,
   JoinedCondition,
   Program,
@@ -135,8 +137,8 @@ type RuleTarget = {
   groupId: GroupId;
   index: number | null;
   row: ConditionPath;
-  condition: Condition | null;
-  action: Action | null;
+  condition: Condition | GonePart | null;
+  action: Action | GonePart | null;
 };
 
 /** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
@@ -159,8 +161,12 @@ function changedProgram(
         offeredItems(state),
         row,
       );
-    case "conditionTarget":
-      if (condition?.kind === "emptyPlace")
+    case "conditionTarget": {
+      // A gone condition has no target to pick (D-547).
+      if (condition !== null && isGonePart(condition)) return null;
+      const kind =
+        condition !== null && "kind" in condition ? condition.kind : null;
+      if (kind === "emptyPlace")
         return withConditionPlace(
           program,
           groupId,
@@ -168,7 +174,7 @@ function changedProgram(
           value as GearPlace,
           row,
         );
-      return condition?.kind === "hereBelow"
+      return kind === "hereBelow"
         ? withConditionResource(
             program,
             groupId,
@@ -177,6 +183,7 @@ function changedProgram(
             row,
           )
         : withConditionItem(program, groupId, index, value as ItemId, row);
+    }
     case "action":
       return index === null
         ? null
@@ -191,7 +198,7 @@ function changedProgram(
     case "actionTarget":
       if (index === null) return null;
       // An item verb takes an item of its own targets, any other verb a resource.
-      return action !== null && namesItem(action)
+      return action !== null && !isGonePart(action) && namesItem(action)
         ? withActionItem(program, groupId, index, value as ItemId)
         : withActionResource(program, groupId, index, value as ResourceId);
     case "number":

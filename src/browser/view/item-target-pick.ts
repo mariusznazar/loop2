@@ -19,13 +19,10 @@ import {
 } from "../sim/understanding.js";
 import type { Action, GameState } from "../sim/types.js";
 
+import { targetName } from "../sim/element-words.js";
+
 import { countedName } from "./counted-name.js";
 import type { PickCell } from "./pick-cells.js";
-
-/** A resource or an item named in the player's words: its name from the data, capitalised. */
-export function targetName(name: string): string {
-  return name.charAt(0).toLocaleUpperCase("pl") + name.slice(1);
-}
 
 /** Whether an action names an item as its target, as the data of its kind say („Wytwórz”, „Opatrz”). */
 export function namesItem(action: Action): action is ItemAction {

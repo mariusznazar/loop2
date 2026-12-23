@@ -39,6 +39,12 @@ import {
   outsideReason,
   type Reach,
 } from "./understanding.js";
+import {
+  goneInCondition,
+  goneRuleReason,
+  holdsActionOfToday,
+  isGonePart,
+} from "./gone-parts.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import type {
   Action,
@@ -331,13 +337,14 @@ export function conditionHolds(
 /**
  * Whether a condition of one or of several holds now (D-491): a list „wszystkie” where every part of
  * it holds, a list „którykolwiek” where some part does, and a condition of the closed list as
- * `conditionHolds` gives.
+ * `conditionHolds` gives. A gone part does not hold (D-547).
  */
 export function joinedConditionHolds(
   run: RunView,
   condition: JoinedCondition,
   context?: ConditionContext,
 ): boolean {
+  if (isGonePart(condition)) return false;
   if ("kind" in condition) return conditionHolds(run, condition, context);
   const holds = (part: JoinedCondition) =>
     joinedConditionHolds(run, part, context);
@@ -360,6 +367,7 @@ export function joinedConditionMark(
   condition: JoinedCondition,
   context?: ConditionContext,
 ): JoinedMark {
+  if (isGonePart(condition)) return false;
   if ("kind" in condition) return conditionHolds(run, condition, context);
   return {
     parts: condition.parts.map((part) =>
@@ -850,7 +858,7 @@ export type ProgramJudgement = {
   groups: Record<GroupId, ConditionBar>;
   rules: Record<RuleId, RuleJudgement>;
   /** The rule the pick takes: the first whose bar is `go`; null where none is. */
-  winner: ProgramRule | null;
+  winner: (ProgramRule & { action: Action }) | null;
   /**
    * The mark beside each condition of each rule group and rule judged, in the shape of its condition
    * (D-300); a rule or group the pick passes over has none.
@@ -882,6 +890,10 @@ function judgeRule(
   options: JudgeOptions,
 ): RuleJudgement {
   const { reach, combat } = options;
+  // A gone part comes before every other reason, with a reach or without one (D-310, D-547).
+  const gone = goneRuleReason(rule);
+  if (gone !== null || !holdsActionOfToday(rule))
+    return { bar: "blocked", reason: gone };
   if (reach) {
     const outside = outsideReason(reach, rule, run.character.skills, run.mapId);
     if (outside !== null) return { bar: "blocked", reason: outside };
@@ -897,7 +909,8 @@ function judgeRule(
 }
 
 /**
- * Judges the rule groups of a program in order, each only while its condition holds, and the rules
+ * Judges the rule groups of a program in order, each only while its condition holds and has no gone
+ * part, and the rules
  * of each in order: the one function the pick, the combat pick and what the program shows beside its
  * rules all come from, and so are the marks beside their conditions (D-300). The winner is the first rule
  * whose bar is `go`. A rule in a group whose condition does not hold is `unmet` with no reason. Inputs
@@ -913,11 +926,13 @@ export function judgeProgram(
   const rules: Record<RuleId, RuleJudgement> = {};
   const groupMarks: Record<GroupId, JoinedMark> = {};
   const ruleMarks: Record<RuleId, JoinedMark> = {};
-  let winner: ProgramRule | null = null;
+  let winner: ProgramJudgement["winner"] = null;
   for (const group of program.groups) {
     if (throughWinner && winner !== null) break;
     groupMarks[group.id] = joinedConditionMark(run, group.condition, combat);
+    // A gone part passes the group over whole, also where „którykolwiek” holds without it (D-547).
     const holds =
+      goneInCondition(group.condition).length === 0 &&
       (!reach ||
         joinedConditionInRepertoire(reach.repertoire, group.condition)) &&
       joinedConditionHolds(run, group.condition, combat);
@@ -935,7 +950,7 @@ export function judgeProgram(
       ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
       const judged = judgeRule(run, rule, options);
       rules[rule.id] = judged;
-      if (judged.bar !== "go") continue;
+      if (judged.bar !== "go" || !holdsActionOfToday(rule)) continue;
       goes = true;
       winner ??= rule;
     }
@@ -963,7 +978,7 @@ export function chooseCombatRule(
   program: Program,
   health: number,
   opponentHealth: number,
-): ProgramRule | null {
+): ProgramJudgement["winner"] {
   const { winner } = judgeProgram(run, program, {
     combat: { health, opponentHealth },
     throughWinner: true,

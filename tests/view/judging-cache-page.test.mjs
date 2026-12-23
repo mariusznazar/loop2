@@ -65,6 +65,22 @@ const buttonNamed = (text) =>
   all(pageDocument().body).find(
     (element) => element.localName === "button" && element.textContent === text,
   );
+/** The whole game's reset as the player makes it: the window opens, „Wszystko” is ticked, and its confirm is pressed (D-402). */
+async function resetWhole() {
+  await press(buttonNamed("Zacznij od nowa"));
+  const window = pageDocument().body.querySelector(".start-anew");
+  const row = [...window.querySelectorAll("label")].find(
+    (element) => element.textContent === "Wszystko",
+  );
+  await inAct(() => row.querySelector("input").click());
+  await press(
+    all(window).find(
+      (element) =>
+        element.localName === "button" &&
+        element.textContent === "Zacznij od nowa",
+    ),
+  );
+}
 /** Whether an element and every ancestor up to the page's body are shown. */
 function shown(element) {
   for (let node = element; node; node = node.parentElement) {
@@ -215,13 +231,12 @@ async function momentOfFirstSave(page) {
 }
 
 const NO_SAVE = { ok: true, value: null };
-const NO_PREVIOUS = { ok: true, value: null };
 
 // Catches a path of the page that makes a new game with no moment, so that the game's key is the same for
 // every game of the account, a load that gives its game another moment than the save holds, and the
 // judgings of an earlier game left in the storage under a game that replaces it.
 test("a new game made by each path of the page carries the clock's moment and takes the account's judgings of earlier games out of the storage, and a loaded game keeps its own moment and its judgings", async () => {
-  // decision: D-04 "The game state stores the moment of the browser's clock at which the page made the game, which the page passes to the function that makes a new game, every save and load keeps, and which tells one game of an account from another (D-441)."
+  // decision: D-04 "The game state stores the moment of the browser's clock at which the page made the game, which the page passes to the function that makes a new game, every save and every strict load of a stored game keep, and which tells one game of an account from another (D-441). A carried game (D-206) takes the moment of its carrying, and a restored game, whether carried or strictly loaded, the moment of its restore (D-544)."
   // decision: D-206 "The judgings the browser remembers (D-441) are no part of the saved game state: a discarded saved game state takes none of them along, and the game started anew shows none of those remembered for the game discarded."
   const documentOf = (state) => saveOf(state, 4).value;
   const refusals = {
@@ -269,14 +284,13 @@ test("a new game made by each path of the page carries the clock's moment and ta
       },
     },
     {
-      name: "the reset of „Zacznij od zera”",
+      name: "the reset of „Zacznij od nowa”",
       load: () => saveOf(gameMadeAt(MADE), 4),
       account: PRIVILEGED,
       made: CLOCK_MS,
       async before(page) {
-        await page.answer("loadPreviousSavedGame", NO_PREVIOUS);
-        await press(buttonNamed("Zacznij od zera"));
-        await press(buttonNamed("Tak, zacznij od zera"));
+        await resetWhole();
+        await page.answer("saveGame", { kind: "saved", revision: 5 });
         await page.answer("resetSavedGame", { ok: true, value: null });
       },
     },
@@ -307,7 +321,7 @@ test("a new game made by each path of the page carries the clock's moment and ta
 // Catches a page that holds no cache or opens it for another account or game than the one it builds, a
 // screen that reads what the cache does not write, and a judging that does not outlast the page.
 test("a judging made on the screen Mapy is remembered under the account and the moment of its game and shows again at a reload of the page, with no judging made", async () => {
-  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made (D-04), the character, the program and the map"
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map"
   // decision: D-532 "Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441)"
   await onPage(async () => {
     const save = saveOf(gameMadeAt(MADE), 4);
@@ -383,9 +397,9 @@ test("a game built after a save the server refused for another browser's shows n
   });
 });
 
-// Catches the judging of the game before „Zacznij od zera” standing in the storage of the game after it,
+// Catches the judging of the game before „Zacznij od nowa” standing in the storage of the game after it,
 // whose characters and programs are numbered from 1 again.
-test("„Zacznij od zera” leaves the account's judgings of the discarded game out of the storage", async () => {
+test("„Zacznij od nowa” leaves the account's judgings of the discarded game out of the storage", async () => {
   // decision: D-206 "The judgings the browser remembers (D-441) are no part of the saved game state: a discarded saved game state takes none of them along, and the game started anew shows none of those remembered for the game discarded."
   await onPage(async () => {
     const page = await startedPage({
@@ -397,9 +411,8 @@ test("„Zacznij od zera” leaves the account's judgings of the discarded game 
     assert.ok(cacheOf(ALA.id, MADE).read(IDS) !== null, "precondition");
 
     await inAct(() => page.address.follow("#/programy"));
-    await page.answer("loadPreviousSavedGame", NO_PREVIOUS);
-    await press(buttonNamed("Zacznij od zera"));
-    await press(buttonNamed("Tak, zacznij od zera"));
+    await resetWhole();
+    await page.answer("saveGame", { kind: "saved", revision: 5 });
     await page.answer("resetSavedGame", { ok: true, value: null });
 
     assert.equal(cacheOf(ALA.id, MADE).read(IDS), null);
