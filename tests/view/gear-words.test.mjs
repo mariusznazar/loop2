@@ -13,6 +13,10 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { combatText } from "../../dist/browser/view/combat-line.js";
 import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
+import {
+  pieceNumbers,
+  pieceWords,
+} from "../../dist/browser/view/gear-lines.js";
 import { eventEntry } from "../../dist/browser/view/chronicle-entries.js";
 import { nowRows } from "../../dist/browser/view/now-lines.js";
 import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
@@ -387,4 +391,17 @@ test("the end of „Załóż” in the same reading as a gathering leaves the sc
     ),
     null,
   );
+});
+
+// Catches the minutes of shortening written after a tool that shortens nothing, a line that reads
+// „0 min szybciej” on the tile of a flint, and a count that is not the uses less the wear.
+test("the words of a tool that shortens nothing give its uses left and no minutes", () => {
+  // decision: D-467 "A flint, which lies in the backpack, gives „Krzesiwo — {n}/{limit} użyć” in the name and the details of its tile in the chest, and „, {m} min szybciej” after it only where its piece shortens something"
+  const noShortening = {
+    kind: "stoneHatchet",
+    numbers: { shortening: 0, uses: 30 },
+    wear: 6,
+  };
+  assert.equal(pieceNumbers(noShortening), "24/30 użyć");
+  assert.equal(pieceWords(noShortening), "Toporek — 24/30 użyć");
 });

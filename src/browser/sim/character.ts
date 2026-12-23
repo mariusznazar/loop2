@@ -21,6 +21,27 @@ export function backpackCount(backpack: Backpack): number {
   return Object.values(backpack).reduce((sum, pieces) => sum + pieces, 0);
 }
 
+/** Whether the backpack holds `count` pieces of `item`. */
+export function holds(
+  backpack: Backpack,
+  need: { item: ItemId; count: number },
+): boolean {
+  return backpack[need.item] >= need.count;
+}
+
+/** The name of an item as the game writes it, in lower case: read from the item's row. */
+export function itemName(item: ItemId): string {
+  return ITEMS[item].name;
+}
+
+/** „brakuje {how many} × {item}”: what the backpack lacks of the pieces `need` names. */
+export function lacking(
+  backpack: Backpack,
+  need: { item: ItemId; count: number },
+): string {
+  return `brakuje ${need.count - backpack[need.item]} × ${itemName(need.item)}`;
+}
+
 /**
  * The backpack's cap, its height: the character's carrying capacity, raised by the pieces the item
  * worn on „Plecy” carries, where one is worn (D-64).

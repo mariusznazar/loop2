@@ -207,6 +207,28 @@ test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () =
   }
 });
 
+test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal — ognisko does", () => {
+  // decision: D-318 "The character walks to the place its current action leads it to"
+  assert.deepEqual(
+    goalOf(doing({ kind: "flintCampfire" })),
+    at(MAGE_AT_FIRE),
+    "flintCampfire",
+  );
+});
+
+test("Skrzesaj — Patyk, Napraw, Naostrz and Załataj leave the mage where it stands, as Zapal — Patyk does", () => {
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
+  const actions = [
+    { kind: "flintItem", item: "stick" },
+    { kind: "repair", item: "club" },
+    { kind: "sharpen", item: "stoneHatchet" },
+    { kind: "patch", item: "fiberTunic" },
+  ];
+  for (const action of actions) {
+    assert.deepEqual(goalOf(doing(action)), STAYS, action.kind);
+  }
+});
+
 test("Wytwórz and Opatrz with an item as the target leave the mage where it stands", () => {
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   assert.deepEqual(goalOf(doing({ kind: "craft", item: "bandage" })), STAYS);
@@ -427,11 +449,13 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   const ordinary = Object.keys(ACTIONS).filter(
     (kind) => !COMBAT_KINDS.includes(kind),
   );
-  // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil” and „Wyrzuć”, the berry for
-  // „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”; the words
-  // of the badge read the target of every action that names one, so each is given the one it names.
+  // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil”, „Wyrzuć” and „Skrzesaj”, the
+  // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
+  // the hatchet for „Naostrz” and the tunic for „Załataj”; the words of the badge read the target of every action
+  // that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
+    flintItem: "stick",
     feedCampfire: "stick",
     drop: "stick",
     eat: "berry",
@@ -441,6 +465,8 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     equip: "club",
     repair: "club",
     renew: "club",
+    sharpen: "stoneHatchet",
+    patch: "fiberTunic",
   };
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)
@@ -893,6 +919,32 @@ test("no effect where an action that takes pieces out of the backpack ended in t
       .kind,
     "flight",
   );
+});
+
+// D-367. Catches the four actions of the flint, the sharpening, the patching and the mending left out of the
+// actions that take pieces out of the backpack: a stone gathered in the same reading that one of them ends
+// in takes a piece out too, so no net change tells a hit.
+test("a gathering of a stone that ends in the same reading as „Naostrz”, „Załataj”, „Napraw” or „Skrzesaj” starts no effect", () => {
+  // decision: D-367 "The scene shows an effect of the end of a gathering"
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
+  const STONE = { kind: "gather", resource: "stone" };
+  assert.equal(
+    effectOf("stone", 2, 3, [finished(STONE)]).kind,
+    "flight",
+    "the control: a stone alone flies",
+  );
+  for (const action of [
+    { kind: "sharpen", item: "stoneHatchet" },
+    { kind: "patch", item: "fiberTunic" },
+    { kind: "repair", item: "club" },
+    { kind: "flintCampfire" },
+    { kind: "flintItem", item: "stick" },
+  ])
+    assert.equal(
+      effectOf("stone", 2, 3, [finished(STONE), finished(action)]),
+      null,
+      action.kind,
+    );
 });
 
 // D-367. Catches „Wytwórz” or „Opatrz” treated as a gathering, which would show a flight or a cloud of

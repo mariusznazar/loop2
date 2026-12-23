@@ -65,6 +65,8 @@ export type CarriedRun = {
 export type CarriedLoop = {
   characterId: CharacterId | null;
   practice: Partial<Record<SkillId, number>>;
+  /** The names of the skills gone from the data whose practice waits here, and is lost (D-563). */
+  goneSkills: string[];
   holding: Holding;
   backpack: Goods;
 };
@@ -203,23 +205,30 @@ export function outingEnd(run: unknown): OutingEnd | null {
   return { kind: "unreadable", settled: true };
 }
 
-/** The practice of a document's record by skill, each count a safe integer; an unreadable count is none. */
+/**
+ * The practice of a document's record by skill, each count a safe integer; an unreadable count is
+ * none. Of a skill gone from the data only the name is given, where the count is not 0.
+ */
 function practiceOf(
   value: unknown,
   source?: FormerSource,
-): Partial<Record<SkillId, number>> {
+): { practice: Partial<Record<SkillId, number>>; goneSkills: string[] } {
   const practice: Partial<Record<SkillId, number>> = {};
-  if (!isPlainObject(value)) return practice;
+  const goneSkills: string[] = [];
+  if (!isPlainObject(value)) return { practice, goneSkills };
   for (const key of Reflect.ownKeys(value)) {
     if (typeof key !== "string") continue;
     const answer = formerIdentifier("skills", key, source);
-    if (answer.kind !== "today") continue;
-    const skill = answer.id as SkillId;
     const amount = orNothing(() => count(ownField(value, key)));
+    if (answer.kind === "gone") {
+      if (amount !== 0) goneSkills.push(answer.name);
+      continue;
+    }
+    const skill = answer.id as SkillId;
     if (amount !== undefined)
       practice[skill] = addedUpTo(practice[skill] ?? 0, amount);
   }
-  return practice;
+  return { practice, goneSkills };
 }
 
 /** Each skill's practice of the records summed, each sum stopped at the largest safe integer. */
@@ -345,14 +354,17 @@ function loopOf(
   const docId = /^(0|[1-9]\d*)$/.test(key) ? numberOf(Number(key)) : null;
   const outing = readOuting(ownField(run, "character"), docId, team, source);
   const going = ownField(run, "death") === null;
-  const practice = summedPractice(
-    practiceOf(ownField(value, "practice"), source),
-    going ? practiceOf(ownField(run, "practice"), source) : {},
+  const waiting = practiceOf(ownField(value, "practice"), source);
+  const ofRun = practiceOf(
+    going ? ownField(run, "practice") : undefined,
+    source,
   );
+  const listed = outing.characterId !== null;
   return {
     loop: {
       characterId: outing.characterId,
-      practice: outing.characterId === null ? {} : practice,
+      practice: listed ? summedPractice(waiting.practice, ofRun.practice) : {},
+      goneSkills: listed ? [...waiting.goneSkills, ...ofRun.goneSkills] : [],
       holding: outing.holding,
       backpack: outing.backpack,
     },

@@ -15,14 +15,19 @@ import { newKnowingGame } from "./understanding-fixture.mjs";
 // The program of Martwa strefa that fights with a club and dresses with bandages, in map runs of the
 // game's own functions: sent with `send` from a game whose Understanding holds everything and stepped
 // with `advanceMinutes`, a game minute at a time. The seed of a case is the last seed of the game it
-// sends from. The chest holds two stones and no other piece: Martwa strefa lays no stone, so a club in
-// the hand was made on the map, and a bandage that is tended was made from the moss the map lays.
+// sends from. The chest holds two clubs and no other piece, so the club in the hand is one the chest
+// gave; a bandage that is tended was made from the moss the map lays.
 
 const CAP_MINUTES = 4000;
 const LAST_SEED = 500;
 const REAL_MS = 1760000000000;
+const CHEST_CLUB = {
+  kind: "club",
+  numbers: { damage: 12, blows: 20 },
+  wear: 0,
+};
 
-/** A game of one new character going with the program, Martwa strefa open and two stones in the chest. */
+/** A game of one new character going with the program, Martwa strefa open and two clubs in the chest. */
 function ready() {
   let state = {
     ...newKnowingGame(),
@@ -32,7 +37,11 @@ function ready() {
   state = createCharacter(state, "Ala").state;
   return {
     ...state,
-    team: { ...state.team, chest: { pieces: { stone: 2 } } },
+    team: {
+      ...state.team,
+      chest: { pieces: { club: 2 } },
+      chestPieces: [CHEST_CLUB, CHEST_CLUB],
+    },
   };
 }
 
@@ -78,10 +87,10 @@ test("on Martwa strefa, with two stones in the chest, the program makes a bandag
   );
 });
 
-test("on Martwa strefa, with two stones in the chest, the program makes a club and strikes with it on some seed of 1 to 500", () => {
+test("on Martwa strefa, with two clubs in the chest, the program takes a club from the chest and strikes with it on some seed of 1 to 500", () => {
   const struck = firstRunWhere(({ run }) => {
     const { mainHand } = run.character.gearPieces;
     return mainHand?.kind === "club" && mainHand.wear > 0;
   });
-  assert.ok(struck, "some seed struck with a club it made");
+  assert.ok(struck, "some seed struck with a club from the chest");
 });

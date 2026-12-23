@@ -129,7 +129,9 @@ const ACTION_KINDS = [
   "drop",
   "craftCampfire",
   "lightCampfire",
+  "flintCampfire",
   "lightItem",
+  "flintItem",
   "feedCampfire",
   "eat",
   "tend",
@@ -140,6 +142,8 @@ const ACTION_KINDS = [
   "equip",
   "craft",
   "repair",
+  "sharpen",
+  "patch",
   "wrap",
   "spark",
   "gust",
@@ -175,7 +179,9 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "walkToCampfire" }),
   rule(ALWAYS, { kind: "craftCampfire" }),
   rule(ALWAYS, { kind: "lightCampfire" }),
+  rule(ALWAYS, { kind: "flintCampfire" }),
   rule(ALWAYS, { kind: "lightItem", item: "stick" }),
+  rule(ALWAYS, { kind: "flintItem", item: "stick" }),
   rule(ALWAYS, { kind: "feedCampfire", item: "stick" }),
   rule(ALWAYS, { kind: "eat", item: "berry" }),
   rule(ALWAYS, { kind: "tend", item: "bandage" }),
@@ -189,6 +195,8 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "equip", item: "bandage" }),
   rule(ALWAYS, { kind: "craft", item: "bandage" }),
   rule(ALWAYS, { kind: "repair", item: "club" }),
+  rule(ALWAYS, { kind: "sharpen", item: "stoneHatchet" }),
+  rule(ALWAYS, { kind: "patch", item: "fiberCap" }),
   rule(ALWAYS, { kind: "wrap" }),
   rule(ALWAYS, { kind: "spark" }),
   rule(ALWAYS, { kind: "gust" }),
@@ -581,6 +589,26 @@ test("a program with an unlisted kind of condition or action is refused, and the
   const found = [];
   for (const [label, program] of offers()) {
     found.push(...refusalFindings(label, offered(program)));
+  }
+  assert.deepEqual(found, []);
+});
+
+test("a listed action with a target the verb does not take is refused, the four new verbs included", () => {
+  // invariant: program-closed-lists
+  const wrongTargets = [
+    rule(ALWAYS, { kind: "sharpen", item: "stick" }),
+    rule(ALWAYS, { kind: "patch", item: "stoneHatchet" }),
+    rule(ALWAYS, { kind: "flintItem", item: "club" }),
+  ];
+  const found = [];
+  for (const wrong of wrongTargets) {
+    const program = programWithRules([wrong]);
+    found.push(
+      ...refusalFindings(
+        `target not taken by the verb ${JSON.stringify(wrong.action)}`,
+        offered(program),
+      ),
+    );
   }
   assert.deepEqual(found, []);
 });

@@ -236,7 +236,7 @@ test("„Załóż — Toporek” puts the hatchet of the backpack into the first
 });
 
 test("an item goes only into the slot of its own place: a bandage leaves the main hand as it was and a stick leaves the pockets", () => {
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
+  // decision: D-456 "The data of each item name the place it fits."
   const hand = runWith({ bandage: 1 }, { mainHand: "stick" });
   const bandaged = after(carrying(hand, EQUIP_BANDAGE), 1);
   assert.deepEqual(bandaged.character.gear, {
@@ -288,7 +288,8 @@ test("a piece put into an empty slot lowers the count of the backpack by one", (
 });
 
 test("the reason of a refusal reads „brakuje 1 × {rzecz}”, „już założone: {rzecz}” or „kieszenie pełne”, the state of the slot before the lack in the backpack", () => {
-  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
+  // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
+  // decision: D-380 "„Załóż” of a second hatchet is refused."
   // decision: D-458 "For an item of a pocket kept piece by piece, such as the hatchet, „Załóż — {rzecz}” puts no piece on while a pocket holds a piece of that item, also with every pocket taken, and is refused „już założone: {rzecz}” (D-380), while an item of a pocket counted in pieces, such as the bandage or the poultice, fills the pockets one by one."
   const cases = [
     ["a stick lacking everywhere", {}, {}, EQUIP_STICK, "brakuje 1 × patyk"],
@@ -408,7 +409,6 @@ test("the reason of a refusal reads „brakuje 1 × {rzecz}”, „już założo
 });
 
 test("a rule with „Załóż” that cannot start is blocked with its reason and passed over for the next rule, and one that can start is chosen", () => {
-  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
   const program = programFromRules(
     rule(ALWAYS, EQUIP_STICK),
     rule(ALWAYS, WANDER),
@@ -428,7 +428,7 @@ test("a rule with „Załóż” that cannot start is blocked with its reason an
 });
 
 test("a rule with „Załóż — Toporek” is blocked with „już założone: toporek” while a pocket holds one, also with every pocket taken, and the program goes on to the next rule", () => {
-  // decision: D-380 "„Załóż — {rzecz}” short of the thing in the backpack reads „brakuje 1 × {rzecz}”, where the one slot it fits, or for a pocket item kept piece by piece (D-458) any pocket, holds the thing „już założone: {rzecz}”, else for a pocket item with every pocket taken „kieszenie pełne”, each reason about the state of things standing before „brakuje …”."
+  // decision: D-380 "„Załóż” of a second hatchet is refused."
   // decision: D-458 "For an item of a pocket kept piece by piece, such as the hatchet, „Załóż — {rzecz}” puts no piece on while a pocket holds a piece of that item, also with every pocket taken, and is refused „już założone: {rzecz}” (D-380), while an item of a pocket counted in pieces, such as the bandage or the poultice, fills the pockets one by one."
   const program = programFromRules(
     rule(ALWAYS, EQUIP_HATCHET),
@@ -535,7 +535,7 @@ test("„Załóż” uses nothing up and costs no nature energy, so it has no pr
 
 test("the targets of „Załóż” are the items whose row names a place of the gear, today the fifteen the data give, and follow the rows", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
   assert.equal(takesItem("equip"), true);
   assert.deepEqual(itemTargets("equip"), [

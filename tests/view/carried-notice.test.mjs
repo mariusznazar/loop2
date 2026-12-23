@@ -17,6 +17,8 @@ const NOTHING = {
   emptiedTrees: [],
   lost: [],
   programsWithGone: [],
+  programsPassedOver: [],
+  passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
   keptProgram: null,
 };
 
@@ -113,9 +115,23 @@ test("a program that holds a gone part is named after the losses", () => {
   );
 });
 
+// decision: D-563 "The last sentence of the notice of such a game, standing only where a program of the player's list holds a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”"
+// The names the sentence gives are the programs' own, in the order of the list.
+test("the programs whose rules the mage passes over are named in the last sentence", () => {
+  assert.deepEqual(
+    carriedNotice(
+      reportWith({ programsPassedOver: ["Tłuk i sznur", "Naprawa"] }),
+    ),
+    [
+      NEW_VERSION,
+      "Broń, narzędzia i ubrania robi i naprawia teraz rzemieślnik. Mag pominie te reguły w programach: Tłuk i sznur, Naprawa.",
+    ],
+  );
+});
+
 // The sentence that names the program kept from the copy of a manual map run is no sentence of D-96,
 // so its wording is this notice's own and no decision line holds it.
-test("the program kept from the copy of a run is named last", () => {
+test("the program kept from the copy of a run is named in its own sentence", () => {
   assert.deepEqual(
     carriedNotice(reportWith({ keptProgram: "Las nocą (z wyprawy)" })),
     [
@@ -148,6 +164,8 @@ test("a full notice gives its sentences in the order of D-96", () => {
       },
     ],
     programsWithGone: ["Las nocą"],
+    programsPassedOver: ["Tłuk i sznur", "Naprawa"],
+    passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Las nocą (z wyprawy)",
   };
   assert.deepEqual(carriedNotice(report), [
@@ -157,5 +175,6 @@ test("a full notice gives its sentences in the order of D-96", () => {
     "Przepadło: tłuk × 2, umiejętność Wytwarzanie prostych narzędzi (Mag Jan).",
     "Programy z elementami, które nie działają w tej wersji: Las nocą.",
     "Niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
+    "Broń, narzędzia i ubrania robi i naprawia teraz rzemieślnik. Mag pominie te reguły w programach: Tłuk i sznur, Naprawa.",
   ]);
 });

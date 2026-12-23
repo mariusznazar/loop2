@@ -24,6 +24,10 @@ export const MINUTES_BY_ACTION = {
   sense: 0,
   renew: 0,
   drop: 3,
+  flintCampfire: 0,
+  flintItem: 0,
+  sharpen: 0,
+  patch: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -52,7 +56,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 26,
+  version: 27,
   game: {
     programs: [
       {
@@ -218,7 +222,9 @@ export const DOCUMENT = {
         "kicking",
         "dodging",
         "tending",
-        "toolmaking",
+        "weaponCrafting",
+        "toolCrafting",
+        "clothingCrafting",
         "wrapSpell",
         "sparkSpell",
         "gustSpell",
@@ -288,7 +294,6 @@ export const DOCUMENT = {
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
-            toolmaking: { practice: 5, ranks: { strongBinding: 1 } },
           },
           generation: 2,
           gear: {
@@ -341,7 +346,6 @@ export const DOCUMENT = {
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 0, ranks: {} },
-            toolmaking: { practice: 0, ranks: {} },
           },
           generation: 1,
           gear: {
@@ -374,19 +378,21 @@ export const DOCUMENT = {
         {
           id: 3,
           name: "Ewa",
-          archetypeId: "elementalMage",
+          archetypeId: "craftsman",
           traits: { carryingCapacity: 15 },
           skills: {
             exploration: { practice: 0, ranks: {} },
             smallItemGathering: { practice: 0, ranks: {} },
             campfireCrafting: { practice: 0, ranks: {} },
             eating: { practice: 0, ranks: {} },
-            flameSpell: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 0, ranks: {} },
-            toolmaking: { practice: 0, ranks: {} },
+            weaponCrafting: { practice: 5, ranks: { strongBinding: 1 } },
+            toolCrafting: { practice: 0, ranks: {} },
+            clothingCrafting: { practice: 0, ranks: {} },
+            fireStriking: { practice: 0, ranks: {} },
           },
           generation: 3,
           gear: {
@@ -428,6 +434,7 @@ export const DOCUMENT = {
           fiberCap: 1,
           hideShield: 1,
           stoneHatchet: 0,
+          flint: 1,
           hideCarrier: 1,
         },
       },
@@ -441,6 +448,7 @@ export const DOCUMENT = {
           wear: 12,
         },
         { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
+        { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
       ],
     },
     nextCharacterId: 4,
@@ -667,7 +675,6 @@ export const DOCUMENT = {
           kicking: { practice: 0, ranks: {} },
           dodging: { practice: 0, ranks: {} },
           tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
-          toolmaking: { practice: 5, ranks: { strongBinding: 1 } },
         },
         id: 1,
         at: { q: 1, r: 1 },
@@ -700,6 +707,7 @@ export const DOCUMENT = {
           rope: 1,
           club: 1,
           stoneHatchet: 1,
+          flint: 0,
           hideCarrier: 0,
         },
         gear: {
@@ -882,6 +890,7 @@ export const DOCUMENT = {
             rope: 1,
             club: 1,
             stoneHatchet: 0,
+            flint: 0,
             hideCarrier: 0,
           },
           wear: { stick: 1 },
@@ -1101,6 +1110,10 @@ export const DOCUMENT = {
         sense: 0,
         renew: 0,
         drop: 3,
+        flintCampfire: 0,
+        flintItem: 0,
+        sharpen: 0,
+        patch: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1108,6 +1121,7 @@ export const DOCUMENT = {
       ],
       completionSettlement: null,
       pieceRandom: 2718281828,
+      flintRandom: 1618033988,
       wrap: { kind: "timed", minutesLeft: 40 },
       characterCompletedMap: false,
       pausedForTutorial: false,
@@ -1358,7 +1372,6 @@ export const DOCUMENT = {
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },
               tending: { practice: 0, ranks: {} },
-              toolmaking: { practice: 0, ranks: {} },
               sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
               gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
               wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
@@ -1394,6 +1407,7 @@ export const DOCUMENT = {
               rope: 0,
               club: 0,
               stoneHatchet: 0,
+              flint: 0,
               hideCarrier: 0,
             },
             gear: {
@@ -1526,6 +1540,7 @@ export const DOCUMENT = {
                 rope: 0,
                 club: 0,
                 stoneHatchet: 0,
+                flint: 0,
                 hideCarrier: 0,
               },
               backpackPieces: [],
@@ -1558,6 +1573,7 @@ export const DOCUMENT = {
           death: null,
           completion: null,
           pieceRandom: 44,
+          flintRandom: 55,
           wrap: { kind: "lasting", blowsLeft: 2 },
         },
         runNumber: 4,
@@ -1610,7 +1626,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 26,
+  version: 27,
   game: {
     programs: [
       {
@@ -1669,7 +1685,6 @@ export const HEADQUARTERS = {
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 0, ranks: {} },
-            toolmaking: { practice: 0, ranks: {} },
           },
           generation: 1,
           gear: {
@@ -1704,7 +1719,7 @@ export const HEADQUARTERS = {
           judgingResets: 2,
         },
       ],
-      chest: { pieces: { stoneHatchet: 0, hideCarrier: 0 } },
+      chest: { pieces: { stoneHatchet: 0, flint: 0, hideCarrier: 0 } },
       chestPieces: [],
       resurrectionUsesSpent: 0,
       resurrectionNextReturnAtMs: null,
@@ -1948,6 +1963,7 @@ export const HEADQUARTERS = {
               rope: 0,
               club: 0,
               stoneHatchet: 0,
+              flint: 0,
               hideCarrier: 0,
             },
             gear: {
@@ -1997,6 +2013,7 @@ export const HEADQUARTERS = {
           death: null,
           completion: null,
           pieceRandom: 3000000000,
+          flintRandom: 4000000000,
           wrap: null,
         },
         runNumber: 4,

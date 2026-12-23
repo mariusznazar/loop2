@@ -107,7 +107,7 @@ function afterOne(run) {
 }
 
 test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the bandage and of „Ucisk” with every target, and holds its thresholds and name", () => {
-  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows"
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”"
   assert.equal(SKILLS.tending.name, "Opatrywanie małych ran");
@@ -128,7 +128,7 @@ test("the tree grows the pairs of „Wytwórz” and „Opatrz” with the banda
 
 test("the elemental mage holds the tree as a predisposition", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
-  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
   assert.ok(ARCHETYPES.elementalMage.predispositions.includes("tending"));
 });
 

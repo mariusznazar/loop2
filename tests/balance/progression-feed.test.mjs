@@ -23,6 +23,7 @@ import {
 import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_MAPS,
+  REFERENCE_PROGRAM_NEEDS,
   always,
   craft,
   eat,
@@ -109,10 +110,7 @@ const FEED_MAPS = {
   feedLoom: {
     ...MADE_UP_MAP,
     name: "Loom",
-    resources: [
-      { id: "fiber", density: 1, stock: 6, renewMinutes: 60 },
-      STICKS,
-    ],
+    resources: [{ id: "moss", density: 1, stock: 6, renewMinutes: 60 }, STICKS],
     solving: { streak: 100 },
   },
   feedForge: {
@@ -120,6 +118,22 @@ const FEED_MAPS = {
     name: "Forge",
     resources: [STONES, STICKS],
     solving: { streak: 100 },
+  },
+  feedMill: {
+    ...MADE_UP_MAP,
+    name: "Mill",
+    resources: [
+      STICKS,
+      BERRIES,
+      STONES,
+      { id: "fiber", density: 1, stock: 6, renewMinutes: 60 },
+    ],
+    solving: { streak: 240 },
+  },
+  feedDen: {
+    ...MADE_UP_MAP,
+    name: "Den",
+    resources: [{ id: "moss", density: 1, stock: 6, renewMinutes: 60 }],
   },
 };
 const PRACTICE = { smallItemGathering: 160 };
@@ -271,19 +285,19 @@ test("an item laid only on a map whose best program cannot live through it from 
   assert.equal(stock.feederMapId, "feedLarder");
 });
 
-// Loom lays fibre and Forge stone and sticks, and both are solved by a streak short enough to need no
-// food. The program of Loom gathers three fibres and brings them out. The program of Forge takes three
-// fibres, makes a rope of them and the club of the rope, a stone and a stick, gathers two stones, and
-// brings the club and the stones out: from an empty chest it brings stone and no club, since no map it
-// runs on lays fibre. No map lays the club.
+// Loom lays moss and Forge stone and sticks, and both are solved by a streak short enough to need no
+// food. The program of Loom gathers two pieces of moss and brings them out. The program of Forge takes
+// them, makes a bandage of them, gathers two stones, and brings the bandage and the stones out: from an
+// empty chest it brings stone and no bandage, since no map it runs on lays moss. No map lays the
+// bandage.
 const LOOM_PROGRAM = program({
-  bring: [["fiber", 3]],
+  bring: [["moss", 2]],
   groups: [
     {
       name: "Program",
       rules: [
-        [itemBelow("fiber", 3), gather("fiber")],
-        [itemBelow("fiber", 3), walkTo("fiber")],
+        [itemBelow("moss", 2), gather("moss")],
+        [itemBelow("moss", 2), walkTo("moss")],
         [always, explore],
         [always, wander],
       ],
@@ -291,21 +305,18 @@ const LOOM_PROGRAM = program({
   ],
 });
 const FORGE_PROGRAM = program({
-  take: [["fiber", 3]],
+  take: [["moss", 2]],
   bring: [
-    ["club", 1],
+    ["bandage", 1],
     ["stone", 2],
   ],
   groups: [
     {
       name: "Program",
       rules: [
-        [itemBelow("club", 1), craft("club")],
-        [itemBelow("rope", 1), craft("rope")],
+        [itemBelow("bandage", 1), craft("bandage")],
         [itemBelow("stone", 2), gather("stone")],
-        [itemBelow("stick", 1), gather("stick")],
         [itemBelow("stone", 2), walkTo("stone")],
-        [itemBelow("stick", 1), walkTo("stick")],
         [always, explore],
         [always, wander],
       ],
@@ -318,24 +329,24 @@ const FORGE_PROGRAM = program({
 // decision: D-477 "An item of the list that no map of the game's data lays, at a density above 0, and that the list „Wynieś” of a candidate's best program names is an own item of that candidate too"
 test("an item no map lays, which a candidate's best program makes and brings out, reaches the stock by a fed attempt, though the candidate's runs from an empty chest bring the item of its map", () => {
   const loom = { mapId: "feedLoom", program: LOOM_PROGRAM, feed: null };
-  const take = { stone: 1, club: 1 };
+  const take = { stone: 1, bandage: 1 };
   const unfed = stockOf(take, [
     loom,
     { mapId: "feedForge", program: FORGE_PROGRAM, feed: null },
   ]);
   assert.ok(unfed.chest.stone >= 1, "precondition: Forge's runs bring stone");
-  assert.equal(unfed.chest.club ?? 0, 0, "precondition: and no club");
+  assert.equal(unfed.chest.bandage ?? 0, 0, "precondition: and no bandage");
   const stock = stockOf(take, [
     loom,
-    fedBy(loom, "feedForge", FORGE_PROGRAM, { fiber: 3 }),
+    fedBy(loom, "feedForge", FORGE_PROGRAM, { moss: 2 }),
   ]);
-  // A run of Loom brings three fibres, and the run of Forge makes the club of them and brings it out
-  // with two stones.
+  // A run of Loom brings two pieces of moss, and the run of Forge makes the bandage of them and brings
+  // it out with two stones.
   assert.equal(stock.complete, true);
   assert.equal(stock.runs, 2);
   assert.equal(stock.mapId, "feedForge");
   assert.equal(stock.feederMapId, "feedLoom");
-  assert.equal(stock.chest.club, 1);
+  assert.equal(stock.chest.bandage, 1);
 });
 
 // Catches a fed attempt whose state opens only the maps that open the candidate, so that the game
@@ -564,6 +575,90 @@ test("the stocks of several lists brought out together are each the stock of its
     together,
     takes.map((take) => stockOf(take, candidates, 4)),
   );
+});
+
+// Catches a fill target that asks for no raw ingredient of a thing of the candidate, so that the
+// thing is never made, and a run of the candidate made without the thing made from the chest.
+// decision: D-477 "A fed attempt runs in one game state with one chest that starts empty: while the chest holds fewer of an own item of the candidate than the list asks, runs of the supplier by its best program fill the chest up to what the candidate's own stock held of each item its best program takes, and a run of the candidate by its best program follows, and after them a closing fill by the supplier brings each other item of the measured list up to the count the list asks."
+test("a candidate's run in a fed attempt goes with the thing its program wears, made of what its supplier brought up to the raw ingredients of the candidate's own stock", async () => {
+  const programs = {
+    // Berries for the candidate, and one stone, stick and fibre a run.
+    feedMillProgram: program({
+      bring: [
+        ["berry", 5],
+        ["stone", 1],
+        ["stick", 1],
+        ["fiber", 1],
+      ],
+      groups: [
+        {
+          name: "Program",
+          rules: [
+            [satietyBelow(50), eat],
+            [itemBelow("stone", 1), gather("stone")],
+            [itemBelow("stick", 1), gather("stick")],
+            [itemBelow("fiber", 1), gather("fiber")],
+            [itemBelow("berry", 7), gather("berry")],
+            [itemBelow("stone", 1), walkTo("stone")],
+            [itemBelow("stick", 1), walkTo("stick")],
+            [itemBelow("fiber", 1), walkTo("fiber")],
+            [itemBelow("berry", 7), walkTo("berry")],
+            [always, explore],
+            [always, wander],
+          ],
+        },
+      ],
+    }),
+    feedDenProgram: program({
+      take: [["berry", 5]],
+      bring: [["moss", 1]],
+      groups: [
+        {
+          name: "Program",
+          rules: [
+            [satietyBelow(50), eat],
+            [itemBelow("moss", 1), gather("moss")],
+            [itemBelow("moss", 1), walkTo("moss")],
+            [always, explore],
+            [always, wander],
+          ],
+        },
+      ],
+    }),
+    feedMossProgram: program({
+      take: [["moss", 1]],
+      groups: [{ name: "Program", rules: [[satietyBelow(50), eat]] }],
+    }),
+  };
+  const restore = applyOverlay({ MAPS: FEED_MAPS });
+  Object.assign(REFERENCE_PROGRAMS, programs);
+  for (const id of Object.keys(programs))
+    REFERENCE_PROGRAM_MAPS[id] = "feedLarder";
+  REFERENCE_PROGRAM_NEEDS.feedDenProgram = { gear: ["club"] };
+  let result;
+  try {
+    result = await measureProgression({
+      mapIds: ["feedWall"],
+      ladder: ["feedMill", "feedDen", "feedWall"],
+      seeds: [1],
+      programIds: Object.keys(programs),
+    });
+  } finally {
+    restore();
+    delete REFERENCE_PROGRAM_NEEDS.feedDenProgram;
+    for (const id of Object.keys(programs)) {
+      delete REFERENCE_PROGRAMS[id];
+      delete REFERENCE_PROGRAM_MAPS[id];
+    }
+  }
+  const { stock } = result.rows.find(
+    (row) => row.programId === "feedMossProgram",
+  );
+  assert.equal(stock.feederMapId, "feedMill");
+  // Three runs of Mill, up to the three fibres of the club's rope, and the run of Den.
+  assert.equal(stock.runs, 4);
+  assert.equal(stock.chest.fiber, 0);
+  assert.equal(stock.chest.moss, 1);
 });
 
 /** One manual map run of the n-th seed by `runProgram`, played with the game's own functions. */

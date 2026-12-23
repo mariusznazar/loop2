@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { actionFacts } from "../../dist/browser/view/knowledge-card-facts.js";
 import {
   campfireBaseValues,
   campfireOrigins,
@@ -52,6 +53,24 @@ test("a recipe changed in the data changes the line of where its item comes from
   }
 });
 
+// Catches a tool that shortens nothing written with „o 0 min szybciej” and the served action's name before
+// it, a card that gives a zero the player does not feel, and a uses count left out with the minutes.
+test("a tool that shortens nothing gives its uses and its making in its base values, with no minutes of shortening", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game; and for a creature the open maps it attacks on, „Skąd”, and what it leaves when beaten, „Łup”; each number with no practice or skill counted in, which the card says."
+  const tool = ITEMS.stoneHatchet.tool;
+  ITEMS.stoneHatchet.tool = { ...tool, shortening: 0 };
+  try {
+    assert.equal(
+      itemBaseValues("stoneHatchet"),
+      joined(
+        `${BASE}wytrzymuje 30_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
+      ),
+    );
+  } finally {
+    ITEMS.stoneHatchet.tool = tool;
+  }
+});
+
 // Catches a line that hides the name of an item the player has not discovered: the lines name the
 // data's items whatever the Understanding holds, since they take no Understanding at all (D-487).
 test("the line of where an item comes from names an item the player has not discovered", () => {
@@ -95,7 +114,7 @@ test("an item and the campfire give their base values from the data, saying they
     [
       "fiberCap",
       joined(
-        `${BASE}−8_% chłodu · wytrzymuje 480_min noszenia · wytwarzanie 10_min`,
+        `${BASE}−8_% chłodu · wytrzymuje 480_min noszenia · Załataj oddaje 120_min · wytwarzanie 10_min`,
       ),
     ],
     [
@@ -107,7 +126,7 @@ test("an item and the campfire give their base values from the data, saying they
     [
       "stoneHatchet",
       joined(
-        `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · wytwarzanie 15_min`,
+        `${BASE}Zbierz — Patyk o 4_min szybciej · wytrzymuje 30_użyć · Naostrz oddaje 10_użyć · wytwarzanie 15_min`,
       ),
     ],
     ["hideCarrier", joined(`${BASE}+5_miejsc w plecaku · wytwarzanie 20_min`)],
@@ -120,4 +139,28 @@ test("an item and the campfire give their base values from the data, saying they
       `${BASE}pali się 60_min · grzeje 0,5_°C na minutę na swoim kafelku · zapalenie zużywa 2_patyki · wytwarzanie 20_min`,
     ),
   );
+});
+
+// Catches a flint whose card gives a shortening it does not have, or drops its uses or its minutes of making.
+test("the flint gives its uses and its minutes of making, with no minutes of shortening", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"
+  assert.equal(
+    itemBaseValues("flint"),
+    joined(`${BASE}wytrzymuje 20_użyć · wytwarzanie 10_min`),
+  );
+});
+
+// Catches the price of „Skrzesaj — ognisko” missing from the card beside that of „Zapal — ognisko”, or written
+// with a different count of its flint than the data give.
+test("the card of each way of lighting the campfire gives its price in Zużywa, „Skrzesaj” beside „Zapal”", () => {
+  // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data"
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”"
+  assert.deepEqual(actionFacts("lightCampfire").facts[1], {
+    name: "Zużywa",
+    value: joined("2_patyki, 10_energii natury"),
+  });
+  assert.deepEqual(actionFacts("flintCampfire").facts[1], {
+    name: "Zużywa",
+    value: joined("2_patyki, 1_użycie krzesiwa"),
+  });
 });

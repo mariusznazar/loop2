@@ -394,6 +394,7 @@ export function checkAction(
     // two fields alone.
     case "drop":
     case "lightItem":
+    case "flintItem":
     case "feedCampfire":
     case "eat":
     case "craft":
@@ -402,6 +403,8 @@ export function checkAction(
     case "equip":
     case "strike":
     case "repair":
+    case "sharpen":
+    case "patch":
     case "renew":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
     // The actions on the campfire alone name nothing: the simulation picks the campfire on the
@@ -412,6 +415,8 @@ export function checkAction(
       return { kind: "craftCampfire" };
     case "lightCampfire":
       return { kind: "lightCampfire" };
+    case "flintCampfire":
+      return { kind: "flintCampfire" };
     case "kick":
       return { kind: "kick" };
     case "dodge":

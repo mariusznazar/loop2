@@ -344,7 +344,7 @@ test("the cell „Zjedz” of the pick of actions shows no time, and each food i
 // Catches a pick of a target of an item verb handed to the function of a resource, which changes
 // nothing for an item, the verb lost with the target, or a pick of the target held committing.
 test("a pick in the second step of „Wytwórz” or „Opatrz” changes the rule's target and keeps its verb, and a pick of the held target changes nothing", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
   await withSplint(async () => {
     for (const [kind, held, other, otherCell] of [
@@ -376,7 +376,7 @@ test("a pick in the second step of „Wytwórz” or „Opatrz” changes the ru
 // target, a target left out of the second step it opens, or a panel and a row that do not follow the
 // program the pick made.
 test("a pick of „Wytwórz” sets its first target and opens the second step with no move to it, the bandage chosen with its price and time, and the row of the rule reads the verb and its target", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition — the groups of conditions, their cells, and the number field and the target where the condition has them — and a click on the row of the action opens under it the pick of the action in two steps, „1 Czynność” and, where the action takes a target, „2” under the question its data give, such as „Co zebrać?”; one pick stands open at a time, and „Gotowe z warunkiem”, „Gotowe z czynnością” or a click on the row it stands under folds it."
   await withPage(async (page) => {
     const editor = await mountEditor(page, programOf({ kind: "explore" }));

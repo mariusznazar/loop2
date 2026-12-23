@@ -158,7 +158,7 @@ const FIBER_MINUTE = {
   ],
 };
 
-test("the tree „Wytwarzanie prostych narzędzi” enters with the rope, its first pair, whether „Wytwórz” is held or comes with the fibre that reveals the rope", () => {
+test("the tree „Wytwarzanie narzędzi” enters with the rope, its first pair, whether „Wytwórz” is held or comes with the fibre that reveals the rope", () => {
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const { before, after, events } = FIBER_MINUTE;
   const knowingVerb = discover(
@@ -174,11 +174,13 @@ test("the tree „Wytwarzanie prostych narzędzi” enters with the rope, its fi
     "fiberTunic",
     "fiberLeggings",
   ]);
-  // The making of the torch grows „Wytwarzanie ogniska” (task point 10), so with „Wytwórz” held the
-  // tree of the campfire enters in the same minute as the tree of the tools.
+  // The making of the torch grows „Wytwarzanie ogniska” (task point 10), the making of the rope the tree
+  // of tools and the making of the garments the tree of clothing (D-479), so with „Wytwórz” held all three
+  // trees enter in the same minute.
   assert.deepEqual(knowingVerb.revealed.trees, [
     "campfireCrafting",
-    "toolmaking",
+    "toolCrafting",
+    "clothingCrafting",
   ]);
   const withoutVerb = discover(
     { ...NOTHING, actions: [], items: [] },
@@ -194,10 +196,13 @@ test("the tree „Wytwarzanie prostych narzędzi” enters with the rope, its fi
     "fiberLeggings",
   ]);
   // The fibre is a piece a recipe uses, so with the rope it brings „Wytwórz”, and the pairs enter at once.
-  assert.deepEqual(withoutVerb.revealed.actions, ["craft", "repair"]);
+  // „Naostrz” and „Załataj” come with the trees of tools and of clothing, which the rope and the garments
+  // open (D-121). „Napraw” does not come with the fibre; it enters with the first stone (D-121).
+  assert.deepEqual(withoutVerb.revealed.actions, ["craft", "sharpen", "patch"]);
   assert.deepEqual(withoutVerb.revealed.trees, [
     "campfireCrafting",
-    "toolmaking",
+    "toolCrafting",
+    "clothingCrafting",
   ]);
   const knowingBoth = discover(
     {

@@ -441,6 +441,30 @@ The page of Lorc's icon `padlock` on game-icons.net names the icon "Padlock icon
 
 - **Source:** https://game-icons.net/1x1/lorc/padlock.html (archived: https://web.archive.org/web/20260530222700/https://game-icons.net/1x1/lorc/padlock.html, 2026-05-30) § heading — "Padlock icon"; read 2026-12-12
 
+## game-icons-flint-spark-title
+
+The page of Delapouite's icon `flint-spark` on game-icons.net names the icon "Flint spark icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/flint-spark.html (archived: https://web.archive.org/web/20251011032036/https://game-icons.net/1x1/delapouite/flint-spark.html, 2025-10-11) § heading — "Flint spark icon"; read 2026-12-23
+
+## game-icons-sparkles-title
+
+The page of Delapouite's icon `sparkles` on game-icons.net names the icon "Sparkles icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/sparkles.html (archived: https://web.archive.org/web/20251113153008/https://game-icons.net/1x1/delapouite/sparkles.html, 2025-11-13) § heading — "Sparkles icon"; read 2026-12-23
+
+## game-icons-stone-wheel-title
+
+The page of Delapouite's icon `stone-wheel` on game-icons.net names the icon "Stone wheel icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/stone-wheel.html (archived: https://web.archive.org/web/20250720000659/https://game-icons.net/1x1/delapouite/stone-wheel.html, 2025-07-20) § heading — "Stone wheel icon"; read 2026-12-23
+
+## game-icons-sewing-needle-title
+
+The page of Lorc's icon `sewing-needle` on game-icons.net names the icon "Sewing needle icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/sewing-needle.html (archived: https://web.archive.org/web/20251202233147/https://game-icons.net/1x1/lorc/sewing-needle.html, 2025-12-02) § heading — "Sewing needle icon"; read 2026-12-23
+
 ## eslint-recommended-rules
 
 The `recommended` set in @eslint/js 10.0.1 contains the following rules, each at `error` with no configured options: `constructor-super`, `for-direction`, `getter-return`, `no-async-promise-executor`, `no-case-declarations`, `no-class-assign`, `no-compare-neg-zero`, `no-cond-assign`, `no-const-assign`, `no-constant-binary-expression`, `no-constant-condition`, `no-control-regex`, `no-debugger`, `no-delete-var`, `no-dupe-args`, `no-dupe-class-members`, `no-dupe-else-if`, `no-dupe-keys`, `no-duplicate-case`, `no-empty`, `no-empty-character-class`, `no-empty-pattern`, `no-empty-static-block`, `no-ex-assign`, `no-extra-boolean-cast`, `no-fallthrough`, `no-func-assign`, `no-global-assign`, `no-import-assign`, `no-invalid-regexp`, `no-irregular-whitespace`, `no-loss-of-precision`, `no-misleading-character-class`, `no-new-native-nonconstructor`, `no-nonoctal-decimal-escape`, `no-obj-calls`, `no-octal`, `no-prototype-builtins`, `no-redeclare`, `no-regex-spaces`, `no-self-assign`, `no-setter-return`, `no-shadow-restricted-names`, `no-sparse-arrays`, `no-this-before-super`, `no-unassigned-vars`, `no-undef`, `no-unexpected-multiline`, `no-unreachable`, `no-unsafe-finally`, `no-unsafe-negation`, `no-unsafe-optional-chaining`, `no-unused-labels`, `no-unused-private-class-members`, `no-unused-vars`, `no-useless-assignment`, `no-useless-backreference`, `no-useless-catch`, `no-useless-escape`, `no-with`, `preserve-caught-error`, `require-yield`, `use-isnan`, `valid-typeof`.
@@ -1328,6 +1352,7 @@ With Origin Cache Control enabled, as it is on every Free, Pro and Business plan
 | playwright-cli-workspace-directory | withdrawn: no decision is based on it and no invariant rests on it | playwright-cli-workspace-lookup |
 | playwright-cli-sessions-per-workspace | withdrawn: no decision is based on it and no invariant rests on it | playwright-cli-session-separation |
 | git-path-patterns | withdrawn: no decision is based on it and no invariant rests on it | none |
+| game-icons-sharp-axe-title | withdrawn: the icon was not picked for Naostrz, as it reads as the hatchet item | game-icons-stone-wheel-title |
 | lpc-wolf-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
 | cc-by-4-credit | withdrawn: no decision is based on it and no invariant rests on it | none |
 | lpc-bears-deer-lions-licence | withdrawn: no decision is based on it and no invariant rests on it | none |

@@ -464,6 +464,13 @@ test("a later revealed tile adds its new items only, and a tile of known items r
 
 // The rows of D-121 after the first two, each as the finish that the row names and exactly what it
 // reveals.
+// A piece of the flint in the backpack, unused (D-560): the one a lighting with the flint takes its use from.
+const FLINT_PIECE = {
+  kind: "flint",
+  numbers: { shortening: 0, uses: 20 },
+  wear: 0,
+};
+
 const ROWS = [
   {
     name: "the first gathered stick",
@@ -498,20 +505,22 @@ const ROWS = [
     archetypes: [],
   },
   {
-    // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it, and „Napraw” with the tree
-    // of simple tools that the rope's pair with „Wytwórz” enters (D-195); the torch's pair brings the tree
-    // of the campfire's making in the same minute.
+    // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it. „Napraw” does not come with
+    // the fibre: it enters with the first stone (the tree of weapons). The rope's pair with „Wytwórz”
+    // enters the tree of tools, the fibre garments' pairs the tree of clothing, and the torch's pair the
+    // tree of the campfire's making, all in the same minute (D-195). „Naostrz” and „Załataj” come with
+    // the tree of tools and the tree of clothing, which the rope and the garments open (D-121).
     name: "the first gathered fibre",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { fiber: 5 } }),
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
-    actions: ["craft", "repair"],
+    actions: ["craft", "sharpen", "patch"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
-    trees: ["campfireCrafting", "toolmaking"],
+    trees: ["campfireCrafting", "toolCrafting", "clothingCrafting"],
     creatures: [],
     archetypes: [],
   },
@@ -538,14 +547,16 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "stone" }),
     }),
-    // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of simple
-    // tools that the club's pair with „Wytwórz” enters (D-195).
-    actions: ["craft", "repair"],
+    // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of weapons
+    // that the club's pair with „Wytwórz” and its pair with „Napraw” enter (D-195). „Naostrz” comes with
+    // the tree of tools, which the hatchet brings (D-121, D-561).
+    actions: ["craft", "repair", "sharpen"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
-    // it brings the hatchet as well.
-    items: ["club", "stoneKnife", "spear", "stoneHatchet"],
-    trees: ["toolmaking"],
+    // it brings the hatchet and the flint as well, in the order of the data. The making of the weapons
+    // grows the tree of weapons, the hatchet's making the tree of tools (D-479).
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
+    trees: ["weaponCrafting", "toolCrafting"],
     creatures: [],
     archetypes: [],
   },
@@ -599,6 +610,42 @@ const ROWS = [
     creatures: [],
     archetypes: [],
   },
+  {
+    name: "the first finished Skrzesaj of a campfire",
+    prepare: (run) => ({
+      character: {
+        ...run.character,
+        backpack: { ...run.character.backpack, stick: 2, flint: 1 },
+        backpackPieces: [FLINT_PIECE],
+      },
+      campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+      current: ending(run, { kind: "flintCampfire" }),
+    }),
+    // D-121: the first finished „Skrzesaj” brings „Zasil” and not the condition on nature energy.
+    actions: ["feedCampfire"],
+    conditions: [],
+    items: [],
+    trees: ["campfireCrafting"],
+    creatures: [],
+    archetypes: [],
+  },
+  {
+    name: "the first finished Skrzesaj of a stick",
+    prepare: (run) => ({
+      character: {
+        ...run.character,
+        backpack: { ...run.character.backpack, stick: 1, flint: 1 },
+        backpackPieces: [FLINT_PIECE],
+      },
+      current: ending(run, { kind: "flintItem", item: "stick" }),
+    }),
+    actions: ["feedCampfire"],
+    conditions: [],
+    items: [],
+    trees: ["campfireCrafting"],
+    creatures: [],
+    archetypes: [],
+  },
 ];
 
 for (const row of ROWS) {
@@ -608,7 +655,7 @@ for (const row of ROWS) {
     // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
     // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
     // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
-    // decision: D-121 "The first gathered stone brings the hatchet as well."
+    // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
     const result = advanceMinutes(prepared(START, row.prepare), 1);
     assert.deepEqual(discoveries(result.events), [
       {
@@ -866,6 +913,62 @@ test("a lighting that takes no hold, for want of sticks, reveals nothing", () =>
   const result = advanceMinutes(state, 1);
   assert.deepEqual(discoveries(result.events), []);
   assert.deepEqual(result.state.understanding, START);
+});
+
+test("a finished Skrzesaj with no flint in the backpack, or with no stick for a thing, reveals neither „Zasil” nor the condition", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  const noFlint = prepared(START, (run) => ({
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 2, flint: 0 },
+      backpackPieces: [],
+    },
+    current: ending(run, { kind: "flintCampfire" }),
+  }));
+  const noStick = prepared(START, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 0, flint: 1 },
+      backpackPieces: [FLINT_PIECE],
+    },
+    current: ending(run, { kind: "flintItem", item: "stick" }),
+  }));
+  for (const state of [noFlint, noStick]) {
+    const result = advanceMinutes(state, 1);
+    assert.deepEqual(discoveries(result.events), []);
+    assert.deepEqual(result.state.understanding, START);
+  }
+});
+
+test("after the first finished Skrzesaj, a finished Zapal brings the condition on nature energy alone, with „Zasil” already known", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  const known = completeUnderstanding({
+    actions: ["explore", "feedCampfire"],
+    conditions: ["always"],
+    trees: ["campfireCrafting"],
+  });
+  const state = prepared(known, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 2 },
+    },
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+    current: ending(run, { kind: "lightCampfire" }),
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.deepEqual(discoveries(result.events), [
+    {
+      kind: "discovered",
+      minute: 1,
+      actions: [],
+      conditions: ["natureEnergyBelow"],
+      items: [],
+      trees: [],
+      creatures: [],
+      archetypes: [],
+    },
+  ]);
 });
 
 test("a crafting that puts no campfire on the tile, for want of sticks, reveals nothing", () => {

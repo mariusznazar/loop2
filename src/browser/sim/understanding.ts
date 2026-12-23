@@ -49,6 +49,11 @@ import type {
 export type Repertoire = Understanding & {
   /** The character skills of the archetype the repertoire was computed through. */
   predispositions: readonly SkillId[];
+  /**
+   * The action kinds the Understanding holds, before the predispositions narrow `actions` to those a
+   * skill among them opens; an action the archetype of a character does not teach is still held (D-310).
+   */
+  heldActions: readonly Action["kind"][];
 };
 
 /**
@@ -192,6 +197,7 @@ export function repertoireOf(
     archetypes: [...understanding.archetypes],
     trees: understanding.trees.filter((id) => open.includes(id)),
     predispositions: open,
+    heldActions: [...understanding.actions],
   };
 }
 
@@ -263,6 +269,26 @@ export function undiscoveredConditionPart(
     if (lacked !== null) return lacked;
   }
   return null;
+}
+
+/**
+ * Whether the Understanding holds an action, with the resource or the item it names, whatever the
+ * predispositions of the repertoire open: an action of an archetype the character does not teach is
+ * held here, and it lies outside the repertoire (D-310).
+ */
+function actionHeld(repertoire: Repertoire, action: Action): boolean {
+  if (!repertoire.heldActions.includes(action.kind)) return false;
+  switch (action.kind) {
+    case "walkTo":
+    case "gather":
+    case "patrol":
+    case "sense":
+      return repertoire.items.includes(action.resource);
+    default: {
+      const item = targetItem(action);
+      return item === undefined || repertoire.items.includes(item);
+    }
+  }
 }
 
 /**
@@ -494,24 +520,21 @@ export const TAUGHT_BY_PREFIX = "robi to ";
 
 /**
  * The archetype whose word stands in „robi to {archetyp}” for an action the character does not learn:
- * the first archetype of the data the Understanding holds that teaches the action, with every branch
- * bought (D-310); null where none does.
+ * the first archetype of the data that teaches the action, with every branch bought (D-310), held by
+ * the Understanding or not, so that the reason names it from the first thing it makes; null where none
+ * does. The action itself is judged as held by the Understanding, so its kind is read from
+ * `heldActions`, not from the predisposition-narrowed `actions`.
  */
 function teachingArchetype(
   known: Repertoire,
   action: Action,
 ): ArchetypeId | null {
-  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find(
-    (id) =>
-      known.archetypes.includes(id) &&
-      actionInRepertoire(
-        repertoireOf(
-          known,
-          ARCHETYPES[id].predispositions,
-          allBranchesBought(),
-        ),
-        action,
-      ),
+  const held: Understanding = { ...known, actions: [...known.heldActions] };
+  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find((id) =>
+    actionInRepertoire(
+      repertoireOf(held, ARCHETYPES[id].predispositions, allBranchesBought()),
+      action,
+    ),
   );
   return teacher ?? null;
 }
@@ -531,7 +554,7 @@ function actionReason(
   mapId: MapId | undefined,
 ): string | null {
   if (actionInRepertoire(reach.repertoire, action)) return null;
-  if (!actionInRepertoire(reach.known, action))
+  if (!actionHeld(reach.known, action))
     return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
   const teacher = teachingArchetype(reach.known, action);
   if (teacher !== null && !actionInRepertoire(reach.taught, action))
@@ -549,9 +572,9 @@ function actionReason(
 /**
  * The reason „robi to {archetyp}” of an action's cell in a map run (D-289), judged by each of the
  * `probes` the cell judges, the action with each target of the data, held or not. Null where the
- * run's archetype teaches the action with one of them, where no archetype the Understanding holds
- * teaches it with one, or where the Understanding does not hold the action at all; otherwise the word
- * of the first archetype of the data the Understanding holds that teaches it.
+ * run's archetype teaches the action with one of them, where no archetype of the data teaches it with
+ * one, or where the Understanding does not hold the action at all; otherwise the word of the first
+ * archetype of the data that teaches it, held or not (D-310).
  */
 export function cellTaughtElsewhere(
   state: GameState,
@@ -578,10 +601,8 @@ export function cellTaughtElsewhere(
     return probes.some((probe) => actionInRepertoire(repertoire, probe));
   };
   if (teaches(ARCHETYPES[runnerArchetype(state)].predispositions)) return null;
-  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find(
-    (id) =>
-      state.understanding.archetypes.includes(id) &&
-      teaches(ARCHETYPES[id].predispositions),
+  const teacher = (Object.keys(ARCHETYPES) as ArchetypeId[]).find((id) =>
+    teaches(ARCHETYPES[id].predispositions),
   );
   return teacher === undefined
     ? null
@@ -689,11 +710,13 @@ function backpackIsFull(run: MapRun): boolean {
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); either of the two
  * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering
  * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
- * „Wytwórz” from the piece of its target that entered the backpack; a lighting from its successful
- * effect; a piece of an item some recipe uses from the pieces that entered the backpack by a gathering
- * or a patrol, or that the loot of a beaten creature took into it, and not from loot lost for want of
- * room (D-121, D-480). The effect of an action takes hold only where the character
- * lives, so in the minute of death only the body's event happens.
+ * „Wytwórz” from the piece of its target that entered the backpack; a lighting by the spell from its
+ * successful effect, which reveals the condition and a fire started, and a lighting by the flint from
+ * its successful effect, which reveals a fire started alone (D-121); a piece of an item some recipe uses
+ * from the pieces that entered the backpack by a gathering or a patrol, or that the loot of a beaten
+ * creature took into it, and not from loot lost for want of room (D-121, D-480). The effect of an
+ * action takes hold only where the character lives, so in the minute of death only the body's event
+ * happens.
  */
 function happened(
   before: MapRun,
@@ -748,8 +771,17 @@ function happened(
       break;
     case "lightCampfire":
     case "lightItem":
+      // The spell's first finished lighting reveals the condition, and a fire started by it „Zasil” (D-121).
       if ((after.practice.flameSpell ?? 0) > (before.practice.flameSpell ?? 0))
-        found.push({ kind: "lit" });
+        found.push({ kind: "lit" }, { kind: "kindled" });
+      break;
+    case "flintCampfire":
+    case "flintItem":
+      // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
+      if (
+        (after.practice.fireStriking ?? 0) > (before.practice.fireStriking ?? 0)
+      )
+        found.push({ kind: "kindled" });
       break;
     case "craft":
       if (

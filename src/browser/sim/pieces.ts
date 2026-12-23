@@ -7,7 +7,12 @@ import {
 } from "./data/items.js";
 import { copyPiece } from "./character.js";
 import { nextRandom } from "./random.js";
-import { bindingBlowsOf, skillProgress, skillsGrowing } from "./skills.js";
+import {
+  bindingBlowsOf,
+  pieceNumberBonusOf,
+  skillProgress,
+  skillsGrowing,
+} from "./skills.js";
 import type {
   Backpack,
   CharacterSkills,
@@ -72,7 +77,8 @@ function drawsExactly(
  * The row of a kind kept piece by piece: the names of its numbers in their order, the name of its
  * limit, the centres of its numbers, which its row gives, and how it draws each. A fault for an item
  * that is counted, or whose row gives the numbers of none of `NUMBERED` or of more than one, or whose
- * draws name other numbers than those of its kind, or a tool with no verb and target (`serves`).
+ * draws name other numbers than those of its kind, or a tool that shortens an action with no verb and
+ * target (`serves`). A tool that shortens nothing in the data needs none for its piece (D-469).
  */
 function rowOfKind(item: ItemId): {
   kind: PieceKind;
@@ -90,7 +96,9 @@ function rowOfKind(item: ItemId): {
     !keptPieceByPiece(item) ||
     given.length !== 1 ||
     !drawsExactly(drawn, NUMBERED[given[0]].names) ||
-    (given[0] === "tool" && row.serves === undefined)
+    (given[0] === "tool" &&
+      (row.tool?.shortening ?? 0) > 0 &&
+      row.serves === undefined)
   )
     throw new Error(`pieces: ${item} is not a kind of piece with its draws`);
   return {
@@ -146,14 +154,22 @@ function makerLevel(kind: PieceKind, maker: CharacterSkills | null): number {
 }
 
 /**
+ * The highest level of a maker whose level moves the interval of a number (D-472): each level above
+ * the first, up to this one, moves it by the row's bonus, and a higher level gives points for
+ * branches and moves nothing.
+ */
+const LAST_LEVEL_WITH_BONUS = 4;
+
+/**
  * The new piece of a kind, its numbers drawn from the generator state given, and the state after
  * the draw (D-470, D-472, D-473). Each number is a whole number of the interval around the number of
  * the kind that the row's width gives, moved up by the row's bonus for each level of the maker above
- * the first; the blows more of the ranks of the maker that raise them (`bindingBlowsOf`) are added at
- * the making of a weapon, and of no other kind (D-379). `maker` holds the skills of the maker at the
- * moment of the making, and is `null` for a piece won, which has chance alone: the numbers of a maker
- * at the first level with no rank. The one function serves both (D-476). The skills and the state
- * passed are not changed.
+ * the first, up to `LAST_LEVEL_WITH_BONUS`; the blows more of the ranks of the maker that raise them
+ * (`bindingBlowsOf`) are added at the making of a weapon, and of no other kind (D-562); each number
+ * more that the ranks of the maker's branches raise at the making (`pieceNumberBonusOf`) is added to
+ * it (D-473). `maker` holds the skills of the maker at the moment of the making, and is `null` for a
+ * piece won, which has chance alone: the numbers of a maker at the first level with no rank. The one
+ * function serves both (D-476). The skills and the state passed are not changed.
  */
 export function drawPiece(
   item: ItemId,
@@ -161,15 +177,19 @@ export function drawPiece(
   state: number,
 ): { piece: Piece; state: number } {
   const { kind, names, centres, drawn } = rowOfKind(item);
-  const level = makerLevel(kind, maker);
+  const steps = Math.min(makerLevel(kind, maker), LAST_LEVEL_WITH_BONUS) - 1;
   let current = state;
   const numbers = numbersOf(names, (name) => {
     const { width, bonus } = drawn[name]!;
     const step = nextRandom(current);
     current = step.state;
-    const low = centres[name]! + (level - 1) * bonus - width / 2;
+    const low = centres[name]! + steps * bonus - width / 2;
     return low + Math.floor(step.value * (width + 1));
   });
+  if (maker !== null) {
+    for (const name of names)
+      numbers[name] = numbers[name]! + pieceNumberBonusOf(maker, kind, name);
+  }
   if (maker !== null && ITEMS[kind].weapon !== undefined)
     numbers.blows = numbers.blows! + bindingBlowsOf(maker, kind);
   return {

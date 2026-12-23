@@ -24,7 +24,7 @@ const character = (practice = 0, ranks = {}) => ({
 // numbers name, a bar that is not full after the last threshold, and points shown at zero.
 test("a tree's row gives its level, its practice against the next threshold with the bar's share, and its points only where they wait; after the last threshold a full bar and „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”, and „{k} pkt” only where it has points to spend"
-  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(character(), "exploration", {}), {
     name: "Eksploracja",
     level: "poziom 1",
@@ -91,7 +91,7 @@ test("„+{n} pkt czeka w pętli” stands where the practice waiting in the ear
 });
 
 test("numeric branch shows its current and next effect and price, while maximum keeps only current effect", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(
@@ -113,7 +113,7 @@ test("numeric branch shows its current and next effect and price, while maximum 
 });
 
 test("the combat branches show their ranks from the data: Mocniejszy cios has four and Cięższy kop two, and a full branch ends at its last effect", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const skilled = (id, practice, ranks) => ({
@@ -245,7 +245,7 @@ test("the practice of a run that pays none says what it is and that it will not 
 // of the decimal comma the sentence of a rule takes, and a branch with no number that shows a
 // before-and-after value it does not have.
 test("the four branches of „Opatrywanie małych ran” read their words, values and prices at each rank", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as do „Ucisk” and „Naprawa”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
   // decision: D-379 "Each rank of a branch of „Opatrywanie małych ran” gives the effect below, and the ranks of a branch cost the points listed, in order"
   const tended = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -308,7 +308,7 @@ test("the four branches of „Opatrywanie małych ran” read their words, value
 // Catches a change to the numerical branches outside „Opatrywanie małych ran” that alters how they
 // read today: their words, their values and their prices as the data give them.
 test("the numerical branches of the other trees read as they do today", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const skilled = (skill, practice, ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
@@ -346,7 +346,7 @@ test("the numerical branches of the other trees read as they do today", () => {
 // Catches a preview of „Szybki posiłek” that reads a bare number of minutes, which the eating of a food
 // of few minutes does not lose in full, and „do” written before the value of no bought rank.
 test("the preview of „Szybki posiłek” reads „do ” before each value above 0 and „0 min skrócenia” with no rank bought", () => {
-  // decision: D-199 "The preview of „Szybki posiłek” writes „do ” before a value above 0, as „do 3 min skrócenia”, and its value with no rank bought as „0 min skrócenia”."
+  // decision: D-199 "The preview of „Szybki posiłek” and of „Wprawne krzesanie” writes „do ” before a value above 0, as „do 3 min skrócenia”, and the value with no rank bought as „0 min skrócenia”."
   const eating = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
     skills: { eating: { practice: 0, ranks } },
@@ -364,14 +364,15 @@ test("the preview of „Szybki posiłek” reads „do ” before each value abo
   );
 });
 
-// Catches the words of the two numerical branches of the tree of simple tools, their numbers at each
-// rank and their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands.
-test("the two numerical branches of „Wytwarzanie prostych narzędzi” read their words, values and prices at each rank", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
+// Catches the words of the two numerical branches of the tree of weapons, their numbers at each rank and
+// their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands of the making of weapons.
+test("the two numerical branches of „Wytwarzanie broni” read their words, values and prices at each rank", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
   const made = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
-    skills: { toolmaking: { practice: 0, ranks } },
+    skills: { weaponCrafting: { practice: 0, ranks } },
   });
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) =>
@@ -386,29 +387,46 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
   );
   assert.deepEqual(
     [0, 1, 2].map((rank) =>
-      branchWords(made({ nimbleHands: rank }), "nimbleHands"),
+      branchWords(made({ weaponNimbleHands: rank }), "weaponNimbleHands"),
     ),
     [
-      "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
-      "Sprawne ręce 1/2 — Krótsze wytwarzanie prostych narzędzi · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
-      "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min skrócenia",
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie broni · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie broni · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie broni · teraz 4 min skrócenia",
     ],
   );
 });
 
 test("„Naprawa” gives its description and price alone, with no before-and-after value", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as do „Ucisk” and „Naprawa”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
   const made = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
-    skills: { toolmaking: { practice: 35, ranks } },
+    skills: { weaponCrafting: { practice: 35, ranks } },
   });
   assert.equal(
     branchWords(made({}), "repair"),
-    "Naprawa 0/1 — Sznur cofa 10 ciosów zużycia tłuka. · cena 3",
+    "Naprawa 0/1 — Sznur cofa 10 ciosów zużycia tłuka albo włóczni. · cena 3",
   );
   assert.equal(
     branchWords(made({ repair: 1 }), "repair"),
-    "Naprawa 1/1 — Sznur cofa 10 ciosów zużycia tłuka.",
+    "Naprawa 1/1 — Sznur cofa 10 ciosów zużycia tłuka albo włóczni.",
+  );
+});
+
+// Catches a value of „Ostra krawędź” read from the number of ranks instead of its effect, a plural
+// of its unit that the value does not take, and a price left off the one rank the tree lets buy.
+test("„Ostra krawędź” gives its two extra damage of the next rank and its price 2", () => {
+  // The expected values are written out from the task's plan for the tree of weapons: „Ostra krawędź”
+  // from the sixth level (40 practice), price 2, its preview 0 → 2 dodatkowe obrażenia.
+  assert.equal(
+    branchWords(
+      {
+        ...createCharacter(newGame(), "Ala").state.team.characters[0],
+        skills: { weaponCrafting: { practice: 40, ranks: {} } },
+      },
+      "keenEdge",
+    ),
+    "Ostra krawędź 0/1 — Wytwarzana broń zadaje większe obrażenia — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych obrażeń → po kupnie 2 dodatkowe obrażenia · cena 2",
   );
 });
 
@@ -564,5 +582,53 @@ test("with „Druga skóra” bought, „Dłuższa otulina” and „Trwała otu
   assert.equal(
     cheaper.value,
     "teraz 25 energii natury → po kupnie 20 energii natury",
+  );
+});
+
+// Catches „Wprawne krzesanie” without „do ” before its values above 0, a before-and-after value on
+// „Oszczędne krzesanie” at a rank that gives none, and a branch with no number given a before-and-after
+// value or a price left out.
+test("the tree of lighting a fire reads „Wprawne krzesanie” with „do ”, „Oszczędne krzesanie” as its chance, and „Ostrzenie”, „Łatanie” and „Sucha hubka” with their prices alone", () => {
+  // decision: D-199 "The preview of „Szybki posiłek” and of „Wprawne krzesanie” writes „do ” before a value above 0, as „do 3 min skrócenia”, and the value with no rank bought as „0 min skrócenia”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
+  // decision: D-562 "Each rank of a branch of „Krzesanie ognia” gives: „Wprawne krzesanie” −1 minute of „Skrzesaj — ognisko” and of every „Skrzesaj — {rzecz}”, never below one game minute, prices 1, 1, 1; „Oszczędne krzesanie” +25 percentage points of the chance that a finished „Skrzesaj” takes no use of the flint (D-561), prices 1, 1; „Sucha hubka”, with which „Skrzesaj — ognisko” uses up no sticks, price 3."
+  assert.deepEqual(
+    [0, 1, 2, 3].map((rank) =>
+      branchWords(
+        skilledIn("fireStriking", 999, { quickFlint: rank }),
+        "quickFlint",
+      ),
+    ),
+    [
+      "Wprawne krzesanie 0/3 — Krótsze krzesanie ognia · teraz 0 min skrócenia → po kupnie do 1 min skrócenia · cena 1",
+      "Wprawne krzesanie 1/3 — Krótsze krzesanie ognia · teraz do 1 min skrócenia → po kupnie do 2 min skrócenia · cena 1",
+      "Wprawne krzesanie 2/3 — Krótsze krzesanie ognia · teraz do 2 min skrócenia → po kupnie do 3 min skrócenia · cena 1",
+      "Wprawne krzesanie 3/3 — Krótsze krzesanie ognia · teraz do 3 min skrócenia",
+    ],
+  );
+  assert.deepEqual(
+    [0, 1, 2].map((rank) =>
+      branchWords(
+        skilledIn("fireStriking", 999, { slowFlint: rank }),
+        "slowFlint",
+      ),
+    ),
+    [
+      "Oszczędne krzesanie 0/2 — Krzesiwo zużywa się wolniej · teraz 0 % szansy → po kupnie 25 % szansy · cena 1",
+      "Oszczędne krzesanie 1/2 — Krzesiwo zużywa się wolniej · teraz 25 % szansy → po kupnie 50 % szansy · cena 1",
+      "Oszczędne krzesanie 2/2 — Krzesiwo zużywa się wolniej · teraz 50 % szansy",
+    ],
+  );
+  assert.equal(
+    branchWords(skilledIn("toolCrafting", 999, {}), "sharpening"),
+    "Ostrzenie 0/1 — Kamień cofa 10 użyć zużycia toporka. · cena 3",
+  );
+  assert.equal(
+    branchWords(skilledIn("clothingCrafting", 999, {}), "patching"),
+    "Łatanie 0/1 — Włókno cofa 120 minut zużycia noszonego ubrania. · cena 3",
+  );
+  assert.equal(
+    branchWords(skilledIn("fireStriking", 999, {}), "dryTinder"),
+    "Sucha hubka 0/1 — Rozpala ognisko krzesiwem bez zużywania patyków · cena 3",
   );
 });

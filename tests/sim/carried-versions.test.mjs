@@ -1,4 +1,4 @@
-// The carried versions: one full document of version 24 and one of version 25 carried into a new game,
+// The carried versions: one full document each of versions 24, 25 and 26 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -20,9 +20,13 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { formerIdentifier } from "../../dist/browser/sim/former-names-lookup.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { DOCUMENT_OF_24, DOCUMENT_OF_25 } from "./carried-documents.mjs";
+import {
+  DOCUMENT_OF_24,
+  DOCUMENT_OF_25,
+  DOCUMENT_OF_26,
+} from "./carried-documents.mjs";
 
-/** The real moment of the carrying, after the save of both documents. */
+/** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
 const MAX = Number.MAX_SAFE_INTEGER;
 
@@ -39,6 +43,16 @@ const TODAY = {
   creatures: CREATURES,
   archetypes: ARCHETYPES,
 };
+
+/** The practice of simple tools that Ala alone had of the three mages of each carried document. */
+const ALA_LOSES = [
+  {
+    kind: "skill",
+    name: "Wytwarzanie prostych narzędzi",
+    of: "Ala",
+    count: 1,
+  },
+];
 
 const NO_FORMER_NAMES = Object.fromEntries(
   Object.keys(TODAY).map((catalogue) => [catalogue, {}]),
@@ -77,9 +91,10 @@ const characterNames = (state) =>
 function assertKeptWhole(answer) {
   assert.equal(answer.report.rescued, false);
   assert.equal(answer.report.outingEnded, true);
-  assert.deepEqual(answer.report.lost, []);
+  assert.deepEqual(answer.report.lost, ALA_LOSES);
   assert.deepEqual(answer.report.emptiedTrees, []);
   assert.deepEqual(answer.report.programsWithGone, []);
+  assert.deepEqual(answer.report.programsPassedOver, []);
   assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
   assert.deepEqual(
     answer.state.team.characters.map((character) => character.id),
@@ -94,12 +109,66 @@ function assertKeptWhole(answer) {
   assert.equal(answer.report.keptProgram, "Program 2 (z wyprawy)");
 }
 
-test("the document of version 24 keeps its characters and its programs, and names nothing lost", () => {
+test("the document of version 24 keeps its characters and its programs, and names the lost skill of Ala alone", () => {
   assertKeptWhole(carried(DOCUMENT_OF_24));
 });
 
-test("the document of version 25 keeps its characters and its programs, and names nothing lost", () => {
+test("the document of version 25 keeps its characters and its programs, and names the lost skill of Ala alone", () => {
   assertKeptWhole(carried(DOCUMENT_OF_25));
+});
+
+test("the document of version 26 keeps its characters and its programs, and names the lost skill of Ala alone", () => {
+  // decision: D-563 "A game carried (D-206) from a version whose data hold „Wytwarzanie prostych narzędzi” loses the practice of that character skill and the branches bought in it, and the notice of D-96 names the skill among the lost things once for each mage that had practice in it"
+  const answer = carried(DOCUMENT_OF_26);
+  assert.equal(answer.report.rescued, false);
+  assert.equal(answer.report.outingEnded, true);
+  assert.deepEqual(answer.report.lost, ALA_LOSES);
+  assert.deepEqual(answer.report.emptiedTrees, []);
+  assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
+  assert.deepEqual(programNames(answer.state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Tłuk i sznur",
+    "Naprawa",
+    "Program 2 (z wyprawy)",
+  ]);
+  assert.equal(answer.report.keptProgram, "Program 2 (z wyprawy)");
+  // The programs that hold a gone part (D-547) are named as such, not as lost: the version 26 document
+  // keeps those parts from the fixture of the test, and the carrying keeps them as they are.
+  assert.deepEqual(answer.report.programsWithGone, [
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  // The programs with a rule of making a craftsman's thing or of repair, which the mage now passes over
+  // (D-563), in the order of the list: „Tłuk i sznur” makes the club and the rope, „Naprawa” mends.
+  // decision: D-563 "The last sentence of the notice of such a game, standing only where a program of the player's list holds a rule „Wytwórz” of a thing the craftsman alone makes or a rule „Napraw”"
+
+  assert.deepEqual(answer.report.programsPassedOver, [
+    "Tłuk i sznur",
+    "Naprawa",
+  ]);
+  // Their rules are carried as the document holds them, the rules the mage passes over among them.
+  for (const name of ["Tłuk i sznur", "Naprawa"]) {
+    const held = DOCUMENT_OF_26.game.programs.find((p) => p.name === name);
+    const carriedProgram = answer.state.programs.find((p) => p.name === name);
+    assert.deepEqual(carriedProgram.program, held.program, name);
+  }
+  const [ala] = answer.state.team.characters;
+  assert.equal(ala.skills.toolmaking, undefined);
+  assert.equal(answer.state.understanding.trees.includes("toolmaking"), false);
+});
+
+test("a second mage with practice in the gone skill is named once beside the first", () => {
+  // decision: D-563 "A game carried (D-206) from a version whose data hold „Wytwarzanie prostych narzędzi” loses the practice of that character skill and the branches bought in it, and the notice of D-96 names the skill among the lost things once for each mage that had practice in it"
+  const document = edited(DOCUMENT_OF_26, (game) => {
+    game.team.characters[1].skills.toolmaking.practice = 1;
+  });
+  assert.deepEqual(carried(document).report.lost, [
+    ...ALA_LOSES,
+    { ...ALA_LOSES[0], of: "Ola" },
+  ]);
 });
 
 /**
@@ -163,7 +232,7 @@ function identifiersOf(document) {
   return found;
 }
 
-test("every identifier the document of version 24 holds is in today's data, so the former names stay empty", () => {
+test("every identifier the document of version 24 holds is in today's data but the gone skill, which its former name answers", () => {
   const found = identifiersOf(DOCUMENT_OF_24);
   const catalogues = {
     actions: "actions",
@@ -176,7 +245,9 @@ test("every identifier the document of version 24 holds is in today's data, so t
     creatures: "creatures",
   };
   for (const [name, catalogue] of Object.entries(catalogues)) {
-    const ids = [...found[name]];
+    const gone = name === "skills" ? ["toolmaking"] : [];
+    if (name === "skills") assert.ok(found.skills.has("toolmaking"));
+    const ids = [...found[name]].filter((id) => !gone.includes(id));
     if (name !== "creatures") {
       assert.ok(ids.length > 0, `${name} of the document are none`);
     }
@@ -188,6 +259,14 @@ test("every identifier the document of version 24 holds is in today's data, so t
       );
     }
   }
+  assert.deepEqual(formerIdentifier("skills", "toolmaking"), {
+    kind: "gone",
+    name: "Wytwarzanie prostych narzędzi",
+  });
+  assert.deepEqual(formerIdentifier("branches", "nimbleHands"), {
+    kind: "gone",
+    name: "Sprawne ręce",
+  });
 });
 
 test("the former names start empty: no catalogue has a row", () => {
@@ -220,7 +299,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
     },
   };
   for (const [label, change] of Object.entries(cases)) {
-    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25]) {
+    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25, DOCUMENT_OF_26]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
       );

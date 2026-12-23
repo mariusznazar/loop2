@@ -176,3 +176,37 @@ test("a toporek of the chest stands on a tile of its own named with the uses it 
     );
   });
 });
+
+// Catches two flints merged into one tile with a count, a flint named with minutes that it does not
+// shorten, and a name or details that drop the uses left of a flint's own pieces.
+test("each flint of the chest stands on a tile of its own named with its uses left, and the minutes of shortening come only where its piece shortens", async () => {
+  // decision: D-467 "A flint, which lies in the backpack, gives „Krzesiwo — {n}/{limit} użyć” in the name and the details of its tile in the chest, and „, {m} min szybciej” after it only where its piece shortens something"
+  // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
+  await withPage(async (page) => {
+    const state = withChest(
+      createCharacter(newGame(), "Ala").state,
+      { flint: 2 },
+      [
+        { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+        { kind: "flint", numbers: { shortening: 1, uses: 20 }, wear: 17 },
+      ],
+    );
+    await mount(page, propsOf(state));
+
+    assert.equal(chestCounter(page.root), "2 / 60");
+    assert.deepEqual(tileNames(page.root), [
+      "Krzesiwo — 12/18 użyć",
+      "Krzesiwo — 3/20 użyć, 1 min szybciej",
+    ]);
+    assert.deepEqual(
+      chestTiles(page.root).map((tile) => tile.getAttribute("title")),
+      ["Krzesiwo — 12/18 użyć", "Krzesiwo — 3/20 użyć, 1 min szybciej"],
+    );
+    assert.deepEqual(tileCounts(page.root), [null, null]);
+    await press(chestTiles(page.root)[1]);
+    assert.equal(
+      page.document.querySelector(".item-details-piece")?.textContent,
+      "3/20 użyć, 1 min szybciej",
+    );
+  });
+});

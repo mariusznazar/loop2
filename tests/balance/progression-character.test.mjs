@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSkills, seedRange, sweep } from "../../balance/engine.mjs";
 import { applyOverlay } from "../../balance/overlay.mjs";
+import { withThings } from "../../balance/character.mjs";
+import { makeState } from "../../balance/engine.mjs";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
   measureProgram,
   measureProgression,
+  programStocksInput,
   skillsFor,
 } from "../../balance/progression.mjs";
 import {
@@ -12,7 +16,6 @@ import {
   REFERENCE_PROGRAM_MAPS,
   REFERENCE_PROGRAM_NEEDS,
   always,
-  craft,
   eat,
   explore,
   forestSettledPatrol,
@@ -27,12 +30,15 @@ import {
 // The character the mode `progression` builds from what a reference program names (D-438): its passive
 // branches, bought from its practice, and its gear, put on from the stock brought out of the maps
 // before (D-477). The maps are made up, laid by an overlay apart from the game's maps, and warm, so a
-// character dies of hunger alone. Workshop holds all that a club is made of and is solved with a club
-// in the backpack: its program makes one in each map run and brings it out. Cellar lays mushrooms
-// alone and asks a streak longer than a character lives through without food: its program takes
-// berries and brings a mushroom out. Field holds berries, and the programs measured there take from
-// the chest. The practice of toolmaking, 5, gives the one point of „Mocne wiązanie”, which adds 5
-// blows to a club at its making (D-379).
+// character dies of hunger alone. Workshop holds sticks, berries, stones and fibre, all that a club is
+// made of, and is solved with a stick
+// in the backpack, so the programs that gather none, the holder among them, solve no run of it.
+// Cellar lays mushrooms alone and asks a streak longer than a character lives through without
+// food: its program takes berries and brings a mushroom out. Field holds berries, and the programs
+// measured there take from the chest. Late is Field opened by Zbocze, the game map on which the
+// craftsman is met. The made-up maps stand after every map of the game, so the craftsman's things stand
+// on them (D-438). A practice of gathering of 160 gives the three points of the three ranks of „Wprawne
+// oko”, which raise the chance of gathering (D-379).
 
 const MADE_UP_MAP = {
   region: "Las",
@@ -52,7 +58,7 @@ const MAPS_LAID = {
     ...MADE_UP_MAP,
     name: "Workshop",
     resources: ["stick", "berry", "stone", "fiber"].map(resource),
-    solving: { streak: 240, backpackItem: { item: "club", count: 1 } },
+    solving: { streak: 240, backpackItem: { item: "stick", count: 1 } },
   },
   gearCellar: {
     ...MADE_UP_MAP,
@@ -61,38 +67,30 @@ const MAPS_LAID = {
     solving: { streak: 320 },
   },
   gearField: { ...MADE_UP_MAP, name: "Field", resources: [resource("berry")] },
+  gearLate: {
+    ...MADE_UP_MAP,
+    name: "Late",
+    resources: [resource("berry")],
+    opensAfter: "slope",
+  },
 };
 
 const PROGRAMS = {
-  gearMaker: program({
+  // Brings out berries and as many sticks as it gathers, so what it brings out turns on its chance.
+  gearForager: program({
     bring: [
-      ["club", 1],
+      ["stick", 40],
       ["berry", 5],
-      ["stick", 4],
     ],
     groups: [
-      { name: "Jedzenie", rules: [[satietyBelow(50), eat]] },
       {
-        name: "Narzędzia",
-        when: itemBelow("club", 1),
+        name: "Program",
         rules: [
-          [always, craft("club")],
-          [itemBelow("rope", 1), craft("rope")],
-          [itemBelow("stone", 1), gather("stone")],
-          [itemBelow("stick", 1), gather("stick")],
-          [itemBelow("fiber", 3), gather("fiber")],
-          [itemBelow("stone", 1), walkTo("stone")],
-          [itemBelow("stick", 1), walkTo("stick")],
-          [itemBelow("fiber", 3), walkTo("fiber")],
-        ],
-      },
-      {
-        name: "Zapasy",
-        rules: [
+          [satietyBelow(50), eat],
           [itemBelow("berry", 7), gather("berry")],
-          [itemBelow("stick", 4), gather("stick")],
+          [itemBelow("stick", 40), gather("stick")],
           [itemBelow("berry", 7), walkTo("berry")],
-          [itemBelow("stick", 4), walkTo("stick")],
+          [itemBelow("stick", 40), walkTo("stick")],
           [always, explore],
           [always, wander],
         ],
@@ -132,16 +130,47 @@ const PROGRAMS = {
       },
     ],
   }),
-  // As `gearHolder`, and it asks for a mushroom beside the club, so no one map completes its list.
+  // Sticks and a mushroom, so no one map completes its list.
   gearCollector: program({
     take: [
-      ["club", 1],
+      ["stick", 4],
       ["mushroom", 1],
     ],
     groups: [{ name: "Program", rules: [[satietyBelow(50), eat]] }],
   }),
+  gearSticks: program({
+    take: [["stick", 8]],
+    groups: [{ name: "Program", rules: [[satietyBelow(50), eat]] }],
+  }),
+  // Brings out the raw ingredients of a club, and berries.
+  gearGatherer: program({
+    bring: [
+      ["stone", 1],
+      ["stick", 2],
+      ["fiber", 3],
+      ["berry", 5],
+    ],
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [satietyBelow(50), eat],
+          [itemBelow("stone", 1), gather("stone")],
+          [itemBelow("stick", 2), gather("stick")],
+          [itemBelow("fiber", 3), gather("fiber")],
+          [itemBelow("berry", 7), gather("berry")],
+          [itemBelow("stone", 1), walkTo("stone")],
+          [itemBelow("stick", 2), walkTo("stick")],
+          [itemBelow("fiber", 3), walkTo("fiber")],
+          [itemBelow("berry", 7), walkTo("berry")],
+          [always, explore],
+          [always, wander],
+        ],
+      },
+    ],
+  }),
 };
-const PRACTICE = { toolmaking: 5 };
+const PRACTICE = { smallItemGathering: 160 };
 const SEEDS = seedRange(1, 2);
 
 /**
@@ -243,35 +272,39 @@ test("a passive branch a program names is bought for its map runs from the pract
   assert.deepEqual(measured.results, measured.two);
 });
 
-const WORN = {
-  ladder: ["gearWorkshop", "gearField"],
-  programIds: ["gearMaker", "gearHolder"],
-  programId: "gearHolder",
-  gear: { mainHand: "stick", torso: "leatherTunic" },
-};
 /** The holder wears a club. */
 const CLUB_WORN = { gearHolder: { gear: ["club"] } };
 
-// Catches a stock brought out without a piece of the gear beside the take list, the gear not put on, a
-// piece other than the first put on or one without its numbers, and the take list served before the
+// The holder's list is served from the raw stock of Workshop, from which the craftsman's club is made.
+const MADE = {
+  ladder: ["gearWorkshop", "gearField"],
+  programIds: ["gearGatherer", "gearHolder"],
+  programId: "gearHolder",
+  gear: { mainHand: "stick", torso: "leatherTunic" },
+};
+
+// Catches a stock brought out without a piece of the gear beside the take list, the things not opened
+// into their raw ingredients, the gear not made or not put on, and the take list served before the
 // gear.
 // decision: D-438 "That character wears the gear the program names, put on from the stock brought out of those maps, with no piece added that the stock lacks."
 // decision: D-477 "Where a reference program names gear (D-438), the list that its stock brings out holds, besides its list „Zabierz”, one piece of each item of that gear."
-test("the gear a program names is brought out with its take list and put on from that stock, and the take list is served from what stays", async () => {
-  const { row, results } = await withMadeUp(CLUB_WORN, () => measuredOn(WORN));
-  // The take list asks one club and the gear another, and a run of Workshop brings out one.
-  assert.equal(row.stock.chest.club, 2);
+test("the gear a program names is brought out with its take list, made from that stock and put on, and the take list is served from what stays", async () => {
+  const { row, results } = await withMadeUp(CLUB_WORN, () => measuredOn(MADE));
+  // Two clubs ask two stones, two sticks and two ropes of three fibres, and the list two sticks more.
+  assert.deepEqual(
+    [row.stock.chest.stone, row.stock.chest.stick, row.stock.chest.fiber],
+    [2, 4, 6],
+  );
   assert.equal(row.stock.runs, 2);
   assert.equal(row.stock.complete, true);
-  const [first, second] = row.stock.chestPieces;
-  assert.notDeepEqual(first.numbers, second.numbers, "precondition");
+  const club = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 0 };
   assert.equal(results.length, SEEDS.length);
   for (const result of results) {
     assert.equal(result.gear.mainHand, "club");
-    assert.deepEqual(result.gearPieces.mainHand, first);
+    assert.deepEqual(result.gearPieces.mainHand, club);
     assert.equal(result.taken.club, 1);
     assert.equal(result.taken.stick, 2);
-    assert.deepEqual(result.takenPieces, [second]);
+    assert.deepEqual(result.takenPieces, [club]);
   }
 });
 
@@ -281,7 +314,7 @@ test("the gear a program names is brought out with its take list and put on from
 test("an item of the gear the stock lacks is left out, and its slot stays as the caller's gear gives it", async () => {
   const { row, results } = await withMadeUp(
     { gearHolder: { gear: ["club", "furTunic", "poultice"] } },
-    () => measuredOn(WORN),
+    () => measuredOn(MADE),
   );
   assert.equal(row.stock.complete, false);
   assert.equal(results.length, SEEDS.length);
@@ -295,22 +328,21 @@ test("an item of the gear the stock lacks is left out, and its slot stays as the
   }
 });
 
+const STICKS_HELD = {
+  ladder: ["gearWorkshop", "gearField"],
+  programIds: ["gearForager", "gearSticks"],
+  programId: "gearSticks",
+};
+const KEEN = { gearForager: { branches: ["keenEye"] } };
+
 // Catches the stock runs of a candidate made without the branches its best program names.
 test("the stock runs of a candidate buy the branches its best program names", async () => {
-  const clubs = async (needs) => {
-    const { row } = await withMadeUp(needs, () => measuredOn(WORN));
-    return row.stock.chestPieces.map((piece) => piece.numbers.blows);
+  const chest = async (needs) => {
+    const { row } = await withMadeUp(needs, () => measuredOn(STICKS_HELD));
+    assert.equal(row.stock.complete, true, "precondition");
+    return row.stock.chest;
   };
-  const plain = await clubs(CLUB_WORN);
-  assert.equal(plain.length, 2, "precondition");
-  const bound = await clubs({
-    ...CLUB_WORN,
-    gearMaker: { branches: ["strongBinding"] },
-  });
-  assert.deepEqual(
-    bound,
-    plain.map((blows) => blows + 5),
-  );
+  assert.notDeepEqual(await chest(KEEN), await chest({}));
 });
 
 // Catches the runs of a supplier in a fed attempt made without the branches its best program names.
@@ -319,7 +351,7 @@ test("the runs of a supplier in a fed attempt buy the branches its best program 
     const { row } = await withMadeUp(needs, () =>
       measuredOn({
         ladder: ["gearWorkshop", "gearCellar", "gearField"],
-        programIds: ["gearMaker", "gearDigger", "gearCollector"],
+        programIds: ["gearForager", "gearDigger", "gearCollector"],
         programId: "gearCollector",
       }),
     );
@@ -327,15 +359,8 @@ test("the runs of a supplier in a fed attempt buy the branches its best program 
   };
   const plain = await stockWith({});
   assert.equal(plain.feederMapId, "gearWorkshop", "precondition");
-  assert.equal(plain.chest.club, 1, "precondition");
   assert.equal(plain.chest.mushroom, 1, "precondition");
-  const bound = await stockWith({
-    gearMaker: { branches: ["strongBinding"] },
-  });
-  assert.equal(
-    bound.chestPieces[0].numbers.blows,
-    plain.chestPieces[0].numbers.blows + 5,
-  );
+  assert.notDeepEqual((await stockWith(KEEN)).chest, plain.chest);
 });
 
 const WORN_CLUB = { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 3 };
@@ -397,6 +422,123 @@ test("an item of a pocket stays in the chest where the caller's gear leaves no p
     [result.gear.pocket1, result.gear.pocket2, result.gear.pocket3],
     ["bandage", "bandage", "bandage"],
   );
+});
+
+/**
+ * The first map run of the holder on `mapId` from a stock written by hand that holds `chest`, brought
+ * out for the list of `listMapId`, where given.
+ */
+function runFromRaw(mapId, chest, listMapId) {
+  return measureProgram({
+    mapId,
+    programId: "gearHolder",
+    practiceIn: {},
+    candidates: [],
+    seeds: [1],
+    labels: { gearHolder: "P99" },
+    listMapId,
+    stock: {
+      runs: 1,
+      complete: true,
+      chest,
+      chestPieces: [],
+      mapId: "gearWorkshop",
+    },
+  }).results[0];
+}
+
+const TUNIC_WORN = { gearHolder: { gear: ["leatherTunic"] } };
+
+// Catches a craftsman's thing not made for a map after the meeting map, made on the meeting map or
+// where an ingredient lacks, and made for a map while the stock was brought out for an earlier one.
+// decision: D-477 "Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance. On the map where the craftsman is met and on those before it such things leave the gear and the list (D-438)."
+test("a leather tunic is made of two wolf hides for a map after the meeting map, and on the meeting map, short of a hide or with the stock of the meeting map its slot stays empty", async () => {
+  await withMadeUp(TUNIC_WORN, () => {
+    const made = runFromRaw("gearField", { wolfHide: 2 });
+    assert.equal(made.gear.torso, "leatherTunic");
+    assert.deepEqual(
+      made.gearPieces.torso.numbers,
+      pieceOfKind("leatherTunic").numbers,
+    );
+    assert.equal(runFromRaw("slope", { wolfHide: 2 }).gear.torso, null);
+    assert.equal(runFromRaw("gearField", { wolfHide: 1 }).gear.torso, null);
+    assert.equal(
+      runFromRaw("gearField", { wolfHide: 2 }, "slope").gear.torso,
+      null,
+    );
+  });
+});
+
+// Catches a stock that aims at a craftsman's thing and not at its raw ingredients, and one that
+// gathers for it on the meeting map.
+test("the list a stock is gathered for holds the raw ingredients of the things, and none of them on the meeting map", async () => {
+  const [after, meeting] = await withMadeUp(TUNIC_WORN, () =>
+    ["gearField", "slope"].map(
+      (mapId) =>
+        programStocksInput({
+          programIds: ["gearHolder"],
+          mapId,
+          practiceIn: {},
+          candidates: [],
+        }).takes[0],
+    ),
+  );
+  // The list asks a club and two sticks, and the gear a leather tunic.
+  assert.deepEqual(after, [
+    { item: "stone", count: 1 },
+    { item: "stick", count: 3 },
+    { item: "fiber", count: 3 },
+    { item: "wolfHide", count: 2 },
+  ]);
+  assert.deepEqual(meeting, [{ item: "stick", count: 2 }]);
+});
+
+// Catches a comparison with the opener made with the things, where the opener is the meeting map and
+// its stock holds their ingredients.
+// decision: D-448 "A map is harder than the map that opens it: measured with one character on both maps — the one the balance instrument's mode `progression` builds for the map that opens it, from what the maps before that one gave — the best reference program solves a smaller share of its map runs than of those of the map that opens it."
+test("a map measured with the character of an opener that is the meeting map goes without the craftsman's things, which its own measurement wears", async () => {
+  const worn = { own: [], opener: [] };
+  await withMadeUp(CLUB_WORN, () =>
+    measureProgression({
+      mapIds: ["gearLate"],
+      ladder: ["gearWorkshop", "slope", "gearLate"],
+      seeds: [1],
+      programIds: ["gearGatherer", "gearHolder", "emptyProgram"],
+      practice: PRACTICE,
+      runProgram: async (measurement) => {
+        const measured = measureProgram(measurement);
+        if (
+          measurement.mapId === "gearLate" &&
+          measurement.programId === "gearHolder"
+        )
+          worn[measurement.withOpener ? "opener" : "own"].push(
+            measured.results[0].gear.mainHand,
+          );
+        return measured;
+      },
+    }),
+  );
+  assert.deepEqual(worn, { own: ["club"], opener: [null] });
+});
+
+// Catches the things of a candidate made where it stands on the meeting map or before it, and its
+// gear left in the chest.
+test("a candidate goes with the things of its gear made from the chest where it stands after the meeting map, and without them on the meeting map", () => {
+  const restore = applyOverlay({ MAPS: MAPS_LAID });
+  try {
+    const goes = (mapId) =>
+      withThings(makeState({ chest: { stone: 1, stick: 1, fiber: 3 } }), {
+        mapId,
+        program: PROGRAMS.gearSticks,
+        gear: ["club"],
+      }).team;
+    assert.equal(goes("gearField").characters[0].gear.mainHand, "club");
+    assert.equal(goes("gearField").chest.pieces.fiber, 0);
+    assert.equal(goes("slope").characters[0].gear.mainHand, null);
+    assert.equal(goes("slope").chest.pieces.fiber, 3);
+  } finally {
+    restore();
+  }
 });
 
 test("needs of no reference program, of a branch or an item the data lack, and of gear its slots cannot hold are refused before any measurement", async () => {

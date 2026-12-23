@@ -328,7 +328,9 @@ test("the badges of the gear change neither the gear, the pieces nor the counts 
 // which carries no mark of binding, keeps its 8 whatever the ranks.
 test("a club's limit is its piece's own blows, whatever ranks of binding the character bought; a stick of the same skills reads „5/8”", () => {
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece"
-  const skills = { toolmaking: { practice: 35, ranks: { strongBinding: 1 } } };
+  const skills = {
+    weaponCrafting: { practice: 35, ranks: { strongBinding: 1 } },
+  };
   assert.deepEqual(
     gearBadges({
       ...holding({ mainHand: "club" }, NEW, {

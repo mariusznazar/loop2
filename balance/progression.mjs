@@ -14,7 +14,10 @@
 // ranks of the branches that open the measured program's actions and of the passive branches it names,
 // bought from that practice as far as it reaches; and the stock of the program's take list with
 // one piece of each item of the gear it names, brought out by manual runs of the solved maps before
-// it (`balance/stock.mjs`, D-477). The gear the program names is then put on from that stock, and its
+// it (`balance/stock.mjs`, D-477). A craftsman's thing the list names is gathered as its raw
+// ingredients and then made from the stock, on the maps after the meeting map; on that map and before
+// it, it is neither gathered for nor made, and its slot and its entry of „Zabierz” stay empty
+// (`balance/craftwork.mjs`, D-438). The gear the program names is then put on from that stock, and its
 // trip plan takes from what stays (`balance/character.mjs`, D-438). The stocks of all the programs of
 // a map are brought out together, each the one its list would get alone. The runs of a stock wear the
 // gear the caller gives and buy the ranks of the program of their map.
@@ -45,10 +48,13 @@ import {
 } from "../tests/sim/reference-programs.mjs";
 import {
   checkNeeds,
+  gearOnMap,
+  namedList,
   needsOf,
   neededBranches,
+  rawNamedList,
   skillsFor,
-  stockList,
+  thingsAmong,
   wornFromStock,
 } from "./character.mjs";
 import {
@@ -137,7 +143,8 @@ export function usesEveryRule(programId, practiceIn) {
  * One reference program measured on one map from its own ranks and its own stock, with the results of
  * the seeds: each map run starts with the stock's counts and, beside them, its pieces. The stock is
  * `measurement.stock` where it is given, the one `programStock` gives for the same program,
- * candidates, practice and gear, and else that one.
+ * candidates, practice and gear, and else that one. `listMapId` names the map whose list that stock was
+ * brought out for, where it is not the measured map.
  */
 export function measureProgram(measurement) {
   const stock = measurement.stock ?? programStock(measurement);
@@ -150,11 +157,19 @@ export function measureProgram(measurement) {
 
 /**
  * The stock of the take list of the program `programId`, with one piece of each item of the gear it
- * names, from `candidates`, with the character's `practiceIn`.
+ * names, for the map `listMapId`, from `candidates`, with the character's `practiceIn`.
  */
-function programStock({ programId, practiceIn, candidates, gear }) {
+function programStock({
+  mapId,
+  listMapId = mapId,
+  programId,
+  practiceIn,
+  candidates,
+  gear,
+}) {
   return programStocks({
     programIds: [programId],
+    mapId: listMapId,
     practiceIn,
     candidates,
     gear,
@@ -163,20 +178,23 @@ function programStock({ programId, practiceIn, candidates, gear }) {
 
 /**
  * What `stocksFor` is given for the stocks of the programs `programIds`, one stock list of each program's
- * take list with one piece of each item of the gear it names, from `candidates`, with the character's
+ * take list with one piece of each item of the gear it names, for the map `mapId`, its craftsman's
+ * things as their raw ingredients or left out (`rawNamedList`), from `candidates`, with the character's
  * `practiceIn`.
  */
 export function programStocksInput({
   programIds,
+  mapId,
   practiceIn,
   candidates,
   gear,
 }) {
   return {
     takes: programIds.map((programId) =>
-      stockList(
+      rawNamedList(
         REFERENCE_PROGRAMS[programId].tripPlan.take,
         needsOf(programId).gear,
+        mapId,
       ),
     ),
     candidates,
@@ -195,16 +213,28 @@ export function programStocks(measurement) {
 
 /**
  * What each map run of a program measured on a map starts from, its seed aside: the ranks it buys, the
- * gear it names put on from its stock over the caller's `gear`, and what of the stock stays.
+ * craftsman's things it names made from its stock, the gear it names put on from that stock over the
+ * caller's `gear`, and what of the stock stays. The things are those of the list for `listMapId`, the
+ * map the stock was brought out for, the measured map by default.
  */
-export function seedRunsOf({ mapId, programId, practiceIn, gear }, stock) {
+export function seedRunsOf(
+  { mapId, listMapId = mapId, programId, practiceIn, gear },
+  stock,
+) {
   const program = REFERENCE_PROGRAMS[programId];
   const needs = needsOf(programId);
   return {
     mapId,
     program,
     skills: skillsFor(program, practiceIn, needs.branches),
-    ...wornFromStock(stock, needs.gear, gear),
+    ...wornFromStock(
+      stock,
+      {
+        list: namedList(program.tripPlan.take, needs.gear, listMapId),
+        gear: gearOnMap(needs.gear, listMapId),
+      },
+      gear,
+    ),
   };
 }
 
@@ -238,8 +268,9 @@ function programOf(programId) {
 /**
  * The feed of the candidate of `map`, a map's summary (D-477): the map its own measurement took the
  * stock of its best program from, with that map's best program, and as the fill target the take list
- * of its best program, each count cut to what that stock held. Null where the stock came from no map,
- * as that of a program that takes nothing. `before` holds the summaries of the maps before it, the
+ * of its best program, with the craftsman's things of its gear, each thing as its raw ingredients, each
+ * count cut to what that stock held.
+ * Null where the stock came from no map, as that of a program that takes nothing. `before` holds the summaries of the maps before it, the
  * supplier's among them.
  */
 function feedOf(map, before) {
@@ -249,7 +280,11 @@ function feedOf(map, before) {
   return {
     mapId: supplier.mapId,
     ...programOf(supplier.bestProgramId),
-    target: take.map(({ item, count }) => ({
+    target: rawNamedList(
+      take,
+      thingsAmong(needsOf(map.bestProgramId).gear),
+      map.mapId,
+    ).map(({ item, count }) => ({
       item,
       count: Math.min(count, map.stockChest[item] ?? 0),
     })),
@@ -263,14 +298,15 @@ function solvedOf(before) {
 
 /**
  * The candidates a map is measured with: each of the maps before it that can be solved (D-438),
- * with its best program, the passive branches it names and its feed (D-477). `before` holds the
- * summaries of all the maps before it.
+ * with its best program, the passive branches and the gear it names and its feed (D-477). `before`
+ * holds the summaries of all the maps before it.
  */
 function candidatesOf(before) {
   const solved = solvedOf(before);
   return solved.map((map) => ({
     mapId: map.mapId,
     ...programOf(map.bestProgramId),
+    gear: needsOf(map.bestProgramId).gear,
     feed: feedOf(map, solved),
   }));
 }
@@ -280,7 +316,8 @@ function candidatesOf(before) {
  * `runProgram`, which gives what `measureProgram` gives: the rows in the order of `programIds`, and
  * the best of those that count on the map with its results. `stocks` holds the stock of each program,
  * brought out from the same candidates with the same practice. A measurement with the character of the map that
- * opens the measured map is marked `withOpener` for `runProgram`, which may count it after the others.
+ * opens the measured map is marked `withOpener` for `runProgram`, which may count it after the others,
+ * and names as `listMapId` the map the stocks were brought out for.
  */
 async function measureFrom({
   mapId,
@@ -293,6 +330,7 @@ async function measureFrom({
   runProgram,
   stocks,
   withOpener = false,
+  listMapId,
 }) {
   const measured = await Promise.all(
     programIds.map((programId) =>
@@ -306,6 +344,7 @@ async function measureFrom({
         gear,
         stock: stocks.get(programId),
         ...(withOpener && { withOpener }),
+        ...(listMapId !== undefined && { listMapId }),
       }),
     ),
   );
@@ -338,6 +377,7 @@ async function measureMap({
   const candidates = candidatesOf(before);
   const stocks = await runStocks({
     programIds,
+    mapId,
     practiceIn,
     candidates,
     gear,
@@ -378,8 +418,9 @@ async function measureMap({
  * share of the map measured with the character built for the opener, and whether the map is harder.
  * `measure` gives a promise of a map's measurement, and `summariesBefore` of the summaries of the maps
  * before a map. Each program takes the stock its row of the opener took, which came from the same
- * candidates with the same practice. A map that no map opens gives no comparison, so its fields are
- * null.
+ * candidates with the same practice, and was brought out for the opener's list, so it goes without the
+ * craftsman's things where the opener is the meeting map or stands before it. A map that no map opens
+ * gives no comparison, so its fields are null.
  */
 async function withOpenerOf({
   mapId,
@@ -411,6 +452,7 @@ async function withOpenerOf({
     runProgram,
     stocks: new Map(openerRows.map((row) => [row.programId, row.stock])),
     withOpener: true,
+    listMapId: opener,
   };
   const [{ best }, openerBestShare] = await Promise.all([
     measureFrom({
@@ -915,7 +957,7 @@ export function renderProgression({
     mapsBeforeSeeds === undefined
       ? ""
       : `, measured on seeds ${seedsText(mapsBeforeSeeds)}`;
-  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it${before}, each by that map's best program, the best of the programs written for that map or for a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps (${parts.join("; ")}).\n`;
+  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it${before}, each by that map's best program, the best of the programs written for that map or for a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (${parts.join("; ")}).\n`;
   const text = `${table}\n${sentence}\n${openerTable(maps, basis)}\n${rulesLine(maps)}`;
   return comparisons.length === 0
     ? text

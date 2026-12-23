@@ -32,7 +32,8 @@ export function namesItem(action: Action): action is ItemAction {
 /**
  * A price as the player reads it, after an action's name (D-363): the pieces it uses up, then the
  * nature energy, each with its name in the form its count takes — „6 patyków”, „2 patyki, 10 energii
- * natury”. Null for a price that takes nothing.
+ * natury” —, or the one use of a tool of the backpack — „2 patyki, 1 użycie krzesiwa”. Null for a price
+ * that takes nothing.
  */
 export function priceText(price: ActionPrice): string | null {
   const parts = price.pieces.map(({ item, count }) => {
@@ -43,6 +44,8 @@ export function priceText(price: ActionPrice): string | null {
     parts.push(
       `${price.natureEnergy} ${countedName(price.natureEnergy, NATURE_ENERGY_NAME)}`,
     );
+  if (price.toolUse !== undefined)
+    parts.push(`1 użycie ${ITEMS[price.toolUse].genitive}`);
   return parts.length === 0 ? null : parts.join(", ");
 }
 
@@ -113,7 +116,7 @@ export function itemTargetPick(
 
 /**
  * The reason „robi to {archetyp}” of an action or of its target in a map run: the archetype of the
- * run's character does not learn it, while another archetype the Understanding holds does (D-289,
+ * run's character does not learn it, while another archetype of the data does, met or not (D-289,
  * D-310). Null where the reason does not hold, and outside a map run, where the picks follow the
  * editor's offer.
  */

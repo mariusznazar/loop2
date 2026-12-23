@@ -1183,7 +1183,7 @@ function runWithNumber() {
 // types. Catches a number typed into the editing of the copy that the redraws of the screen rewrite or
 // take the focus from.
 test("a number typed into the editing on the screen of a map run at 16× keeps its text, its cursor field and the focus over three seconds of redraws", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number"
   await withPage(async (page) => {
     const game = await wiredPanel(page, runWithNumber());
     await game.change(setPace(game.state, 16));
