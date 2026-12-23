@@ -51,6 +51,38 @@ const tabsScrolled = (page, tops) =>
     });
   }, tops);
 
+/**
+ * Scrolls the page to each height of `tops` in turn and gives, for each, how far from the top of the
+ * window the bar of tabs stands and how far it should: where the content carries it, and at the top
+ * once the content would carry it out.
+ */
+const barScrolled = (page, tops) =>
+  page.evaluate((heights) => {
+    const { document, scrollTo } = globalThis;
+    const bar = [...document.querySelectorAll(".tab-bar")].find((each) =>
+      each.checkVisibility(),
+    );
+    const topAt = (height) => {
+      scrollTo({ top: height, behavior: "instant" });
+      return Math.round(bar.getBoundingClientRect().top);
+    };
+    const start = topAt(0);
+    return heights.map((height) => ({
+      stands: topAt(height),
+      expected: Math.max(start - height, 0),
+    }));
+  }, tops);
+
+/** Fails at the first height at which the bar of tabs left its place or shows no tab. */
+async function assertBarInSight(page, where, tops, seen) {
+  const bar = await barScrolled(page, tops);
+  for (const [step, { stands, expected }] of bar.entries()) {
+    const at = `${where}, scrolled by ${tops[step]} px`;
+    assert.equal(stands, expected, `${at}: the top of the bar of tabs, in px`);
+    assert.ok(seen[step].length > 0, `${at}: no tab in sight`);
+  }
+}
+
 /** How far the page scrolls down: 0 where the window holds the whole of it. */
 const pageEnd = (page) =>
   page.evaluate(
@@ -76,6 +108,8 @@ async function scrollUnderTabs(page, kind) {
       Math.min((step + 1) * 40, end),
     );
     const seen = await tabsScrolled(page, tops);
+    const where = `${kind}, the tab ${index + 1}, phone layout`;
+    await assertBarInSight(page, where, tops, seen);
     // The first height at which each tab is covered; the rest of the way would repeat it.
     const covered = new Map();
     for (const [step, all] of seen.entries())
@@ -83,7 +117,7 @@ async function scrollUnderTabs(page, kind) {
         if (over !== undefined && !covered.has(name))
           covered.set(
             name,
-            `${kind}, phone layout, scrolled by ${tops[step]} px: „${over}” lies over the tab „${name}”`,
+            `${where}, scrolled by ${tops[step]} px: „${over}” lies over the tab „${name}”`,
           );
     assert.equal([...covered.values()].join("\n"), "");
     for (const { index: other, name } of seen.at(-1)) {
@@ -111,7 +145,8 @@ async function enter(page, screen) {
   await goTo(page, screen);
 }
 
-// Catches the content of a screen lying over its bar of tabs, where a tap meets the content.
+// Catches a bar of tabs that scrolls away with the content, and the content of a screen lying over
+// its bar of tabs, where a tap meets the content.
 test("every screen longer than the window keeps each tab in sight on top and open to a tap as it scrolls", async () => {
   // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
   await game.onPage({ layout: "phone", player }, async ({ page }) => {

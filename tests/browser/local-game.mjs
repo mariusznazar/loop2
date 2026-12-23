@@ -4,7 +4,7 @@
 // failure. The runner of the tests runs one file at a time, so one browser stands at a time.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { after, before } from "node:test";
@@ -47,8 +47,11 @@ async function startLocalGame() {
   process.once("exit", killed);
   const ended = new Promise((resolve) => child.once("exit", resolve));
   const output = [];
+  // A start that ended early may have made no directory, nor the one all starts share.
   const directory = () =>
-    readdirSync(STARTS).find((name) => name.startsWith(`${child.pid}-`));
+    existsSync(STARTS)
+      ? readdirSync(STARTS).find((name) => name.startsWith(`${child.pid}-`))
+      : undefined;
 
   async function stop() {
     child.kill();
