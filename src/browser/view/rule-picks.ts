@@ -188,7 +188,6 @@ function actionCells(
   const known = (
     state.run ? knownRepertoire(state) : understoodRepertoire(state)
   ).actions;
-  const understood = understoodRepertoire(state).actions;
   const named = knownResources(state).some((resource) => resource.onMap);
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
@@ -198,7 +197,7 @@ function actionCells(
         known.includes(kind) ||
         kind === heldKind ||
         (state.run !== null &&
-          understood.includes(kind) &&
+          state.understanding.actions.includes(kind) &&
           archetypeCellReason(state, kind) !== null),
     )
     .map((kind) => {
