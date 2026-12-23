@@ -1,4 +1,5 @@
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { checkPng } from "./png-check.mjs";
 
 // Copies the files both builds take as they stand into the output directory `out` (a URL ending
 // in "/"): the stylesheets directly in src/browser/, the Geist fonts with their licence into
@@ -34,6 +35,16 @@ export async function copyStaticFiles(root, out) {
     new URL("node_modules/three/LICENSE", root),
     new URL("three-LICENSE.txt", out),
   );
+}
+
+// Refuses, naming the file, a PNG of assets/sprites/ that holds anything but pixels (D-273). It
+// looks at every file whose name ends in `.png` in any case of letters, so the picture the game
+// imports is covered too, and it copies nothing; the build calls it before it removes or writes.
+export async function checkSpriteFiles(root) {
+  for (const name of await readdir(new URL("assets/sprites/", root))) {
+    if (/\.png$/i.test(name))
+      checkPng(await readFile(new URL(`assets/sprites/${name}`, root)), name);
+  }
 }
 
 // Copies the pictures of the game, the PNG files directly in assets/sprites/, into sprites/ of

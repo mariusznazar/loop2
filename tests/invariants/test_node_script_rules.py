@@ -18,7 +18,7 @@ import loop2_invariant_support as support
 import script_rules_support as rules
 
 # The files of the kind that only offer functions; every other one is a command.
-MODULES = {"scripts/static-files.mjs"}
+MODULES = {"scripts/png-check.mjs", "scripts/static-files.mjs"}
 
 
 def node():

@@ -2,13 +2,28 @@ import { spawnSync } from "node:child_process";
 import { copyFile, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { copySpriteFiles, copyStaticFiles } from "./static-files.mjs";
+import {
+  checkSpriteFiles,
+  copySpriteFiles,
+  copyStaticFiles,
+} from "./static-files.mjs";
 
 const root = new URL("../", import.meta.url);
 const compiler = fileURLToPath(
   new URL("node_modules/typescript-compiler/bin/tsc", root),
 );
 const checkOnly = process.argv.includes("--check");
+
+// A sprite file that holds more than pixels stops the build, naming it, before anything is removed
+// or written (D-273); the check of --check stays as it is.
+if (!checkOnly) {
+  try {
+    await checkSpriteFiles(root);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
 
 // A module left by an earlier build would be served or imported silently (D-266).
 if (!checkOnly) {

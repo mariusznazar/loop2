@@ -22,6 +22,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
 | `scripts/forest-scene.mjs`      | copy        | —        | polecenie           |
 | `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
+| `scripts/png-check.mjs`         | copy        | —        | moduł               |
 | `scripts/static-files.mjs`      | copy        | —        | moduł               |
 | `scripts/test-node-file.mjs`    | do not copy | —        | polecenie           |
 
