@@ -1,7 +1,0 @@
-slope own [false,106,"forestClearcut2","forestEdge",{"stick":46,"berry":6,"wolfHide":4,"bandage":1,"fiber":3}]
-slope2 own [false,100,"forestClearcut2",null,{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
-slope3 own [false,100,"forestClearcut2",null,{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
-forestLair [false,106,"slope2","forestClearcut2",{"wolfHide":26,"stick":10,"berry":0,"fiber":12,"bandage":2,"rope":0,"stone":10}]
-lair fed slope target=[5,2,1] [false,100,"slope","forestClearcut2",{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
-lair fed slope2 target=[0,2,2] [false,106,"slope2","forestClearcut2",{"wolfHide":26,"stick":10,"berry":0,"fiber":12,"bandage":2,"rope":0,"stone":10}]
-lair fed slope3 target=[0,2,2] [false,106,"slope3","forestClearcut2",{"wolfHide":26,"stick":10,"berry":0,"fiber":12,"bandage":2,"rope":0,"stone":10}]
