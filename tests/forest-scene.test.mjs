@@ -73,6 +73,21 @@ test("every pixel is opaque and holds the sky's colour or a colour of the snow o
   );
 });
 
+// The build copies the file to the players, so it may carry no text, profile or other chunk (D-273).
+test("the still picture holds pixels alone", () => {
+  const bytes = readFileSync(join(sprites, PICTURE));
+  const chunks = [];
+  // After the signature of 8 bytes each chunk is its length, its type, its data and its checksum.
+  for (let at = 8; at < bytes.length; at += bytes.readUInt32BE(at) + 12)
+    chunks.push(bytes.toString("latin1", at + 4, at + 8));
+  assert.equal(chunks.at(0), "IHDR");
+  assert.equal(chunks.at(-1), "IEND");
+  assert.deepEqual(
+    chunks.filter((type) => !["IHDR", "IDAT", "IEND"].includes(type)),
+    [],
+  );
+});
+
 test("the sky fills the top of the frame and the snow its foot", () => {
   const picture = readPicture(join(sprites, PICTURE));
   // No tree reaches the first line, and none stands as low as the last.

@@ -34,9 +34,9 @@ function contrast(a, b) {
 // of each state, measured on 2026-12-23 in screenshots of the built game at density 1, the clock held, at
 // both sizes of the scene. Measured at 37 °C, where no frost stands, is every pixel of snow and of sky
 // within the outer 16 pixels of the scene; after a death of cold, where the frost always stands, the
-// snow and sky in sight within 24 pixels of the frame's edges. Trees are left out, as are the props and
-// the figures, which are neither. A death of cold ends the streak, so the cold layer meets the cool tint
-// alone.
+// snow and sky in sight within 24 pixels of the frame's edges. Trees are left out, with a margin of one
+// pixel of the screenshot around them, as are the props and the figures, which are neither. A death of
+// cold ends the streak, so the cold layer meets the cool tint alone.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change to a token of the light, the tint or the finish passes unseen, and its author measures
 // the colours again.
