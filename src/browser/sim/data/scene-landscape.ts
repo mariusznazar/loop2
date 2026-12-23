@@ -2,8 +2,10 @@
  * The landscapes of the scene: the types of their two tables, the forest, and the tables that join the
  * kinds of place and the layouts of the maps (D-314, D-622). No element holds a size.
  */
+import { CLEARCUT, CLEARCUT_LAYOUTS } from "./landscape-clearcut.js";
 import { DEEP_FOREST, DEEP_FOREST_LAYOUTS } from "./landscape-deep.js";
 import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
+import { PACK_GROUND, PACK_GROUND_LAYOUTS } from "./landscape-pack.js";
 import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
 import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
@@ -146,6 +148,8 @@ const DRAWN_KINDS = {
     mayLeave: {},
   },
   deepForest: DEEP_FOREST,
+  packGround: PACK_GROUND,
+  clearcut: CLEARCUT,
   ravine: RAVINE,
 } as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
 
@@ -179,5 +183,7 @@ export const SCENE_LAYOUTS: Readonly<
   },
   ...FOREST_EDGE_LAYOUTS,
   ...DEEP_FOREST_LAYOUTS,
+  ...PACK_GROUND_LAYOUTS,
+  ...CLEARCUT_LAYOUTS,
   ...RAVINE_LAYOUTS,
 };
