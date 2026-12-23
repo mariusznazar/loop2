@@ -120,7 +120,8 @@ function doing(action, patch = {}) {
 
 const goalOf = (state) => sceneDrawing(state).mage.goal;
 const doingOf = (state) => sceneDrawing(state).mage.doing;
-// What the one place picks for the mage at the place of its doing; the scene draws no figure yet.
+// What the one place picks for the mage at the place of its doing, were its figure to lack every
+// described movement, so that only a movement of a sheet is picked.
 const picked = (state) =>
   chooseMovement(MOVEMENTS, PLAYS, doingOf(state), "place", () => true);
 const bends = (state) => picked(state).movement === MOVEMENTS.bend;
