@@ -710,7 +710,7 @@ test("„Napraw” costs the piece its target's row names, one rope for the club
 // other than 10 lost blows, the number of lost blows read as that of the other kind, and a refusal of a
 // club worn by exactly 10.
 test("„Napraw — Tłuk” is refused for the hand, then the wear, then the lack of the rope, in the words of D-380", () => {
-  // decision: D-380 "„Napraw — {rzecz}” reads „w ręku: {rzecz}” with another item in the main hand, {rzecz} being that item, „w ręku: nic” with an empty main hand, „za małe zużycie: {n} z 10 ciosów” at an item that has lost fewer than 10 blows, {n} being the blows it has lost, such as „za małe zużycie: 3 z 10 ciosów”, and with no rope in the backpack „brakuje 1 × sznur”, in this order: the hand, the wear, the lack of the rope."
+  // decision: D-380 "„Napraw” names the hand first, then the wear, then the lack of the rope."
   const cases = [
     [
       "a stick in the hand",
@@ -823,7 +823,7 @@ test("the threshold, the piece and the blows of a repair come from the mark of t
 });
 
 test("a rule of „Napraw — Tłuk” that the check refuses is passed over by the pick, with its reason at the rule", () => {
-  // decision: D-380 "„Napraw — {rzecz}” reads „w ręku: {rzecz}” with another item in the main hand, {rzecz} being that item, „w ręku: nic” with an empty main hand, „za małe zużycie: {n} z 10 ciosów” at an item that has lost fewer than 10 blows, {n} being the blows it has lost, such as „za małe zużycie: 3 z 10 ciosów”, and with no rope in the backpack „brakuje 1 × sznur”, in this order: the hand, the wear, the lack of the rope."
+  // decision: D-380 "„Napraw” names the hand first, then the wear, then the lack of the rope."
   const program = programFromRules(
     rule(ALWAYS, REPAIR),
     rule(ALWAYS, { kind: "explore" }),

@@ -406,7 +406,6 @@ test("a strike grows „Walka bronią jednoręczną” with every target, one pr
 
 test("a strike with another weapon in the main hand is not carried out, and its reason names the weapon in the hand", () => {
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-380 "„Uderz — {rzecz}” is short of a thing where the weapon it names lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × {rzecz}”, and with another weapon in the main hand it reads „w ręku: {rzecz}”, {rzecz} being the weapon in the hand."
   // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns, and a program swaps the weapon in the main hand by it, the strike swapping none."
   const pieces = { stick: 1, club: 1 };
   for (const [named, inHand, reason] of [
@@ -445,7 +444,7 @@ test("a strike with another weapon in the main hand is not carried out, and its 
 });
 
 test("a strike names the lack of its weapon only where it lies neither in the main hand nor in the backpack, and takes it from no other slot", () => {
-  // decision: D-380 "„Uderz — {rzecz}” is short of a thing where the weapon it names lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × {rzecz}”, and with another weapon in the main hand it reads „w ręku: {rzecz}”, {rzecz} being the weapon in the hand."
+  // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
   // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   for (const [named, gear, backpack, reason] of [
     [CLUB_STRIKE, {}, { stick: 1 }, "brakuje 1 × tłuk"],

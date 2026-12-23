@@ -101,7 +101,6 @@ test("a strike at an empty main hand takes one stick from the backpack into the 
 });
 
 test("with no stick in the main hand or the backpack the strike is passed over with „brakuje 1 × patyk”, and a stick in the hand alone is enough", () => {
-  // decision: D-380 "„Uderz — {rzecz}” is short of a thing where the weapon it names lies neither in the main hand nor in the backpack (D-457), „brakuje 1 × {rzecz}”"
   // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules(
     { condition: ALWAYS, action: STRIKE },

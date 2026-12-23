@@ -258,7 +258,6 @@ test("in the five minutes of an encounter the Otulina keeps its minutes and the 
 
 // Catches a refusal of „Otul” missing while Otulina lasts, or one read after the lack of energy.
 test("„Otul” is refused with „otulina trwa” while Otulina lasts, before the lack of energy, and for the lack of energy once it has ended", () => {
-  // decision: D-380 "„Otul” while Otulina lasts reads „otulina trwa”; „Wyczuj — {rzecz}” with no unrevealed tile within its radius, „wokół wszystko odkryte”; „Odnów — {rzecz}” with no worn piece in the main hand, „nic do naprawy”; every spell short of nature energy, „brak energii natury: {ma} z {trzeba}”."
   const reason = (wrap, natureEnergy) =>
     actionRefusal(mage({ fields: { wrap, natureEnergy } }), WRAP);
   const timed = { kind: "timed", minutesLeft: 1 };

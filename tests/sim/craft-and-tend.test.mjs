@@ -441,7 +441,6 @@ test("„Wytwórz — Sznur” lasts 10 game minutes and uses 3 fibre, and nothi
 });
 
 test("„Wytwórz — Sznur” with fewer than 3 fibre changes nothing at its end and is refused with the fibre it lacks", () => {
-  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”"
   const short = runWith({ fiber: 2 }, body(100));
   assert.equal(actionRefusal(short, MAKE_ROPE), "brakuje 1 × włókno");
   assert.equal(
@@ -481,7 +480,6 @@ test("„Wytwórz — Tłuk” lasts 15 game minutes and uses 1 stone, 1 stick a
 });
 
 test("„Wytwórz — Tłuk” is refused with the first piece the backpack lacks, in the order stone, stick, rope", () => {
-  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”"
   const refusal = (pieces) =>
     actionRefusal(runWith(pieces, body(100)), MAKE_CLUB);
   assert.equal(refusal({}), "brakuje 1 × kamień");
@@ -670,7 +668,6 @@ test("„Opatrz” heals what a blow of combat took: the bandage is carried out 
 });
 
 test("„Wytwórz” with fewer pieces than the recipe asks for is refused with the first piece the backpack lacks, in the recipe's order", () => {
-  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”"
   const moss = RECIPE_PIECES.moss;
   assert.equal(
     actionRefusal(runWith({}, body(100)), CRAFT),
@@ -702,7 +699,7 @@ test("„Wytwórz” with fewer pieces than the recipe asks for is refused with 
 });
 
 test("„Opatrz” at full health is refused with „zdrowie pełne”, before the lack of a bandage; at 99.95 it is not refused for health", () => {
-  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”; „Opatrz — {rzecz}” at full health, „zdrowie pełne”, which stands before „brakuje …” where both hold."
+  // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
   const refusal = (health, pieces) =>
     actionRefusal(runWith(pieces, body(health)), TEND);
   assert.equal(refusal(100, { bandage: 1 }), "zdrowie pełne");
@@ -713,7 +710,6 @@ test("„Opatrz” at full health is refused with „zdrowie pełne”, before t
 });
 
 test("a rule of „Opatrz” refused at full health is passed over for the next rule of the program", () => {
-  // decision: D-380 "„Wytwórz — {rzecz}” and „Opatrz — {rzecz}” short of a thing in the backpack, „brakuje {ile} × {rzecz}”, such as „brakuje 2 × mech” and „brakuje 1 × opatrunek”; „Opatrz — {rzecz}” at full health, „zdrowie pełne”, which stands before „brakuje …” where both hold."
   const program = programFromRules(rule(ALWAYS, TEND), rule(ALWAYS, WANDER));
   const run = runWith({ bandage: 1 }, body(100));
   assert.equal(chooseActivity(run, program).ruleId, 2);
