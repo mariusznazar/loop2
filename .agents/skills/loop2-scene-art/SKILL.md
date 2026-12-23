@@ -187,7 +187,7 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
 - Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
   campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
   file per tree key.
-- `variant.json` is optional and has at most two keys, `frames` and `sink`:
+- The description file variant.json is optional and has at most two keys, `frames` and `sink`:
 
   ```json
   { "frames": { "idle": 4, "run": 6 }, "sink": 2 }
