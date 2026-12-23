@@ -161,7 +161,7 @@ test("the program takes the hatchet as the target of „Naostrz” and refuses t
 
 test("„Naostrz” refuses for the hatchet in the pockets first, then the wear, then the stone", () => {
   // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
-  // decision: D-561 "it is not carried out until that hatchet has lost at least 10 uses, nor with no hatchet in a pocket."
+  // decision: D-561 "Outside combat it sharpens the hatchet of the pockets of the belt that „Zbierz — Patyk” takes (D-145), uses up one stone from the backpack, lasts 10 game minutes and gives back 10 uses of wear, and it is not carried out until that hatchet has lost at least 10 uses, nor with no hatchet in a pocket."
   assert.equal(
     sharpenRefusal(at({ stones: 0, backpackHatchet: true }).character, HATCHET),
     "w kieszeni: nic",
