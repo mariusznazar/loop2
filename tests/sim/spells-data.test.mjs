@@ -149,8 +149,8 @@ test("the five spell trees stand last in the skills, with their thresholds and p
     "senseSpell",
     "renewSpell",
   ]);
-  // The eighteen of D-495 less the fourth tree of the craftsman, „Krzesanie ognia”, which no slice has added yet.
-  assert.equal(ids.length, 17);
+  // The eighteen character skills of D-495, the fourth tree of the craftsman, „Krzesanie ognia” (D-560), among them.
+  assert.equal(ids.length, 18);
   assert.deepEqual(
     ["wrapSpell", "sparkSpell", "gustSpell", "senseSpell", "renewSpell"].map(
       (id) => [SKILLS[id].name, SKILLS[id].thresholds],

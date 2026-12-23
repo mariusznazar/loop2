@@ -508,14 +508,15 @@ const ROWS = [
     // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it. „Napraw” does not come with
     // the fibre: it enters with the first stone (the tree of weapons). The rope's pair with „Wytwórz”
     // enters the tree of tools, the fibre garments' pairs the tree of clothing, and the torch's pair the
-    // tree of the campfire's making, all in the same minute (D-195).
+    // tree of the campfire's making, all in the same minute (D-195). „Naostrz” and „Załataj” come with
+    // the tree of tools and the tree of clothing, which the rope and the garments open (D-121).
     name: "the first gathered fibre",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { fiber: 5 } }),
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
-    actions: ["craft"],
+    actions: ["craft", "sharpen", "patch"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
@@ -547,8 +548,9 @@ const ROWS = [
       current: ending(run, { kind: "gather", resource: "stone" }),
     }),
     // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of weapons
-    // that the club's pair with „Wytwórz” and its pair with „Napraw” enter (D-195).
-    actions: ["craft", "repair"],
+    // that the club's pair with „Wytwórz” and its pair with „Napraw” enter (D-195). „Naostrz” comes with
+    // the tree of tools, which the hatchet brings (D-121, D-561).
+    actions: ["craft", "repair", "sharpen"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
     // it brings the hatchet and the flint as well, in the order of the data. The making of the weapons
