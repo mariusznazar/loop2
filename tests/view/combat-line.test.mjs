@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { combatText } from "../../dist/browser/view/combat-line.js";
 import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 
@@ -51,7 +52,7 @@ test("a resolved encounter lists both actions and ends with its result", () => {
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 18/24 · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.",
   );
 });
 
@@ -175,11 +176,11 @@ test("a strike that refilled the empty main hand reads „Mag bierze {przedmiot}
     });
   assert.equal(
     text("club"),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza: wilk 12/24 · Wilk odszedł.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza tłukiem: wilk 12/24 · Wilk odszedł.",
   );
   assert.equal(
     text("stick"),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza: wilk 12/24 · Wilk odszedł.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 12/24 · Wilk odszedł.",
   );
 });
 
@@ -214,11 +215,11 @@ test("a strike that broke its weapon reads „{Przedmiot} pękł” right after 
     });
   assert.equal(
     text("stick", "creatureDefeated", 0),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 0/24 · Patyk pękł · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza patykiem: wilk 0/24 · Patyk pękł · Wilk pokonany.",
   );
   assert.equal(
     text("club", "creatureDeparted", 12),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 12/24 · Tłuk pękł · Wilk odszedł.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza tłukiem: wilk 12/24 · Tłuk pękł · Wilk odszedł.",
   );
 });
 
@@ -252,7 +253,7 @@ test("a break in one turn is read before the refill of the next turn, each turn 
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza: wilk 0/24 · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag uderza patykiem: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Mag bierze tłuk z plecaka do ręki · Mag uderza tłukiem: wilk 0/24 · Wilk pokonany.",
   );
 });
 
@@ -361,4 +362,77 @@ test("a craftsman's rows begin with „Rzemieślnik”, and its death ends the p
     ),
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Rzemieślnik odskakuje · Rzemieślnik zginął w walce.",
   );
+});
+
+// Catches a blow that names no weapon, one that names it in another case than the instrumental, a
+// weapon taken from another item than the one the strike names, a kick given a weapon, and a weapon
+// that broke at the blow left unnamed.
+// decision: D-147 "A blow of „Uderz” names its weapon by the instrumental of that item's name that the items' data give (D-444), as „Mag uderza włócznią: wilk 18/24”, and a kick names no weapon."
+test("an ordinary blow names its weapon with the instrumental of the item's name, and a kick names none", () => {
+  const text = (action, broke = false) =>
+    mageText({
+      ...creature,
+      result: {
+        characterHealth: 93,
+        creatureHealth: 18,
+        outcome: "creatureDeparted",
+        ruleStarts: { 1: 1 },
+        exchanges: [
+          {
+            creatureAction: null,
+            characterAction: {
+              ruleId: 1,
+              action,
+              refill: false,
+              damage: 6,
+              creatureHealth: 18,
+              characterHealth: 93,
+              broke,
+            },
+          },
+        ],
+      },
+    });
+  const blows = [
+    [{ kind: "strike", item: "stick" }, "Mag uderza patykiem: wilk 18/24"],
+    [{ kind: "strike", item: "club" }, "Mag uderza tłukiem: wilk 18/24"],
+    [
+      { kind: "strike", item: "stoneKnife" },
+      "Mag uderza kamiennym nożem: wilk 18/24",
+    ],
+    [{ kind: "strike", item: "spear" }, "Mag uderza włócznią: wilk 18/24"],
+    [
+      { kind: "strike", item: "fangKnife" },
+      "Mag uderza nożem z kła: wilk 18/24",
+    ],
+    [{ kind: "kick" }, "Mag kopie: wilk 18/24"],
+  ];
+  for (const [action, words] of blows)
+    assert.ok(
+      text(action).endsWith(`Zawsze → Uderz. ${words} · Wilk odszedł.`),
+      text(action),
+    );
+  assert.match(
+    text({ kind: "strike", item: "spear" }, true),
+    / Mag uderza włócznią: wilk 18\/24 · Włócznia pękła · Wilk odszedł\.$/u,
+  );
+});
+
+// Catches the condition of a creature's rule written without the item it names.
+test("the condition „Mam co najmniej” of a creature's program names its item", () => {
+  const before = CREATURES.wolf.rules;
+  CREATURES.wolf.rules = [
+    {
+      condition: { kind: "itemAtLeast", item: "stick", value: 3 },
+      action: { kind: "strike" },
+    },
+  ];
+  try {
+    assert.equal(
+      mageText(creature),
+      "Napada wilk (24/24). Wilk: Mam co najmniej 3 szt. Patyk → Uderz.",
+    );
+  } finally {
+    CREATURES.wolf.rules = before;
+  }
 });
