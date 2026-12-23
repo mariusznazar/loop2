@@ -1,0 +1,139 @@
+/**
+ * The movements of a character, described apart from any drawing (D-710), the kinds of a doing and
+ * the plays, which give a kind of doing its movement (D-18). A doing is what the character does now
+ * as the scene sees it: an action, or a state that is no action.
+ */
+import { ACTIONS, type ActionId } from "./actions.js";
+import {
+  FIGURE_PARTS,
+  type FigurePart,
+  type PartDrawing,
+  type QuarterTurns,
+} from "./figure-parts.js";
+import type { ItemId } from "./items.js";
+import type { ResourceId } from "./resources.js";
+
+/** The hand of the near arm and the hand of the far one. */
+export type Hand = "near" | "far";
+
+/** A held thing by its identifier in the table of things, which the view is given. */
+export type ThingId = string;
+
+export type PartPose<Part extends FigurePart> = {
+  drawing: PartDrawing<(typeof FIGURE_PARTS)[Part]["kind"]>;
+  /** 0 where not given. */
+  turns?: QuarterTurns;
+};
+
+/** Which of the two drawings of a held thing shows, and its quarter turns, 0 where not given. */
+export type ThingPose = {
+  drawing: "straight" | "slanted";
+  turns?: QuarterTurns;
+};
+
+/** One step of a described movement: one posture and how long it lasts. */
+export type MovementImage = {
+  parts: { [Part in FigurePart]: PartPose<Part> };
+  /** Whole pixels, the way the figure faces and up, by which the whole figure stands off its place. */
+  shift?: { forward: number; up: number };
+  /** The parts from back to front, where the order of `FIGURE_PARTS` does not serve. */
+  order?: readonly FigurePart[];
+  /** Beats of the movement the image lasts; 1 where not given. */
+  beats?: number;
+  /**
+   * The thing of each holding hand; a holding hand not named here has nothing in it in this image,
+   * as after throwing the thing away.
+   */
+  things?: Partial<Record<Hand, ThingPose>>;
+};
+
+/** When a movement plays: on the way, at the place of the doing, or both. */
+export type MovementWhen = "way" | "place" | "both";
+
+export type DescribedMovement = {
+  kind: "described";
+  images: readonly [MovementImage, ...MovementImage[]];
+  /** Milliseconds of one beat. */
+  beatMs: number;
+  /** Whether it starts again after its last image. */
+  repeats: boolean;
+  /** At the place where not given. */
+  when?: MovementWhen;
+  /** The place in `images` of the one it stands on under reduced motion (D-317). */
+  still: number;
+  /**
+   * The hands that hold a thing, each with the thing it holds unless a play gives another, or with
+   * null where only a play fills it.
+   */
+  holds: Partial<Record<Hand, ThingId | null>>;
+};
+
+/**
+ * A movement drawn as a sheet of the character: it has the beat of the scene's frames, repeats and
+ * stands on its first frame.
+ */
+export type SheetMovement = {
+  kind: "sheet";
+  sheet: "idle" | "run" | "bend";
+  /** At the place where not given. */
+  when?: MovementWhen;
+};
+
+export type Movement = DescribedMovement | SheetMovement;
+
+/**
+ * Movements by their identifiers. `stand` and `run` are what the character does at the place and on
+ * the way where no play gives it another movement.
+ */
+export type Movements = Readonly<Record<string, Movement>> & {
+  readonly stand: SheetMovement;
+  readonly run: SheetMovement;
+};
+
+export const MOVEMENTS = {
+  stand: { kind: "sheet", sheet: "idle" },
+  run: { kind: "sheet", sheet: "run", when: "way" },
+  bend: { kind: "sheet", sheet: "bend" },
+} as const satisfies Movements;
+
+/** The states of a doing that are no action. */
+const STATES = {
+  hitTaken: { name: "Przyjęty cios" },
+  hitHeldOff: { name: "Zatrzymany cios" },
+} as const;
+
+export type DoingKind = ActionId | keyof typeof STATES;
+
+/** Every kind of a doing with its name for people: the actions, then the states. */
+export const DOING_KINDS = {
+  ...Object.fromEntries(
+    Object.entries(ACTIONS).map(([id, { label }]) => [id, { name: label }]),
+  ),
+  ...STATES,
+} as Readonly<Record<DoingKind, { name: string }>>;
+
+/** What a doing is done to or with. */
+export type DoingTarget = ResourceId | ItemId;
+
+export type PlayRow<Id extends string = string> = {
+  /** One movement, which plays when it says, or one for the way and one for the place. */
+  movements: Id | { way: Id; place: Id };
+  /** The thing in a hand, where it differs from the movement's own. */
+  things?: Partial<Record<Hand, ThingId>>;
+  /** Whether the character turns to the prop of its target while the movement plays at the place. */
+  turnsToProp?: boolean;
+};
+
+/** The row of a kind of doing for any target, and the rows that change it for single targets. */
+export type Play<Id extends string = string> = PlayRow<Id> & {
+  targets?: Partial<Record<DoingTarget, Partial<PlayRow<Id>>>>;
+};
+
+export type Plays<Id extends string = string> = Partial<
+  Record<DoingKind, Play<Id>>
+>;
+
+export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
+  gather: { movements: "bend", turnsToProp: true },
+  patrol: { movements: "bend", turnsToProp: true },
+};
