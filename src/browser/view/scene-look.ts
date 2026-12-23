@@ -31,6 +31,11 @@ export type TimeLight = {
   daylightAbove: Light;
   daylightSide: Light;
   shadowStrength: number;
+  /**
+   * The warmth of the full streak. Its strength is that of the hour, since a warm light hides the same
+   * warmth and the cold one of the night turns grey under a weak one.
+   */
+  warmth: Layer;
 };
 
 /** What a weather makes of the light of any time of day; every number but `fogStrength` is a share. */
@@ -161,6 +166,7 @@ export function joinedLight(time: TimeLight, weather: WeatherLight) {
     shadowStrength: time.shadowStrength * (1 - weather.shadowWeakening),
     fogStrength: weather.fogStrength,
     haze: weather.haze,
+    warmth: time.warmth,
   };
 }
 
@@ -203,6 +209,10 @@ function readTime(read: TokenReader, time: SceneTime): TimeLight {
     daylightAbove: light("daylight-above"),
     daylightSide: light("daylight-side"),
     shadowStrength: read.share(`${start}-shadow-strength`),
+    warmth: {
+      colour: read.colour("--scene-warmth"),
+      opacity: read.share(`${start}-warmth-opacity`),
+    },
   };
 }
 
@@ -266,15 +276,10 @@ export function readSceneLook(
     },
     glowStrength: number("--scene-glow-strength"),
     blurStrength: number("--scene-blur-strength"),
-    tint: {
-      cool: {
-        colour: colour("--scene-tint-cool"),
-        opacity: number("--scene-tint-cool-opacity"),
-      },
-      warm: {
-        colour: colour("--scene-tint-warm"),
-        opacity: number("--scene-tint-warm-opacity"),
-      },
+    /** The full gold of a completion, the same at every hour (D-620). */
+    gold: {
+      colour: colour("--scene-gold"),
+      opacity: read.share("--scene-gold-opacity"),
     },
     chill: {
       colour: colour("--scene-chill"),
@@ -286,8 +291,8 @@ export function readSceneLook(
       crystal: colour("--scene-frost-crystal"),
     },
     specks: {
-      bright: colour("--scene-speck-bright"),
-      faint: colour("--scene-speck-faint"),
+      light: colour("--scene-speck-light"),
+      dark: colour("--scene-speck-dark"),
     },
     otulinaGlow: {
       colour: colour("--scene-otulina-glow"),

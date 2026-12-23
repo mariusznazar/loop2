@@ -747,19 +747,19 @@ for (const [name, put] of Object.entries(HIDDEN)) {
     assert.equal(xOf(only(bench)), AT_EDGE);
   });
 
-  test(`a scene ${name} ends its short effects and the return of its tint`, async () => {
+  test(`a scene ${name} ends its short effects and the return of its warmth`, async () => {
     // decision: D-367 "Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden"
-    // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+    // decision: D-620 "A loss of the streak takes the warmth back over 2 s"
     const bench = await standing(withRun(withSticks(0), { streak: 480 }));
     bench.host.read(withRun(withSticks(1), { streak: 0 }), [GATHERED]);
     const running = only(bench);
     assert.notEqual(running.elements.flight, null);
-    assert.equal(running.strengths.tint, 0.8);
+    assert.equal(running.strengths.warmth, 1);
     put(bench, true);
     put(bench, false);
     const shown = only(bench);
     assert.equal(shown.elements.flight, null);
-    assert.equal(shown.strengths.tint, 0);
+    assert.equal(shown.strengths.warmth, 0);
   });
 
   test(`a moment of a scene ${name} stands on its last image on the return`, async () => {

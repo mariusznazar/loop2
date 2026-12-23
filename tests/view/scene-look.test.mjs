@@ -43,17 +43,17 @@ const MADE_UP = new Map([
   ["--scene-shadow-strength", "0.9"],
   ["--scene-glow-strength", "0.26"],
   ["--scene-blur-strength", "2.2"],
-  ["--scene-tint-cool", "#050505"],
-  ["--scene-tint-cool-opacity", "0.4"],
-  ["--scene-tint-warm", "#060606"],
-  ["--scene-tint-warm-opacity", "0.6"],
+  ["--scene-warmth", "#050505"],
+  ["--scene-warmth-opacity", "0.4"],
+  ["--scene-gold", "#060606"],
+  ["--scene-gold-opacity", "0.6"],
   ["--scene-chill", "#070707"],
   ["--scene-chill-opacity", "0.7"],
   ["--scene-frost-fill", "#080808"],
   ["--scene-frost-outline", "#090909"],
   ["--scene-frost-crystal", "#0a0a0a"],
-  ["--scene-speck-bright", "#0b0b0b"],
-  ["--scene-speck-faint", "#0c0c0c"],
+  ["--scene-speck-light", "#0b0b0b"],
+  ["--scene-speck-dark", "#0c0c0c"],
   ["--scene-otulina-glow", "#ABCDEF"],
   ["--scene-otulina-glow-core-opacity", ".8"],
   ["--scene-otulina-glow-rim-opacity", " 0.3 "],
@@ -72,13 +72,11 @@ test("with no hour given, each colour and strength of the look comes from its ow
     shadowStrength: 0.9,
     glowStrength: 0.26,
     blurStrength: 2.2,
-    tint: {
-      cool: { colour: 0x050505, opacity: 0.4 },
-      warm: { colour: 0x060606, opacity: 0.6 },
-    },
+    warmth: { colour: 0x050505, opacity: 0.4 },
+    gold: { colour: 0x060606, opacity: 0.6 },
     chill: { colour: 0x070707, opacity: 0.7 },
     frost: { fill: 0x080808, outline: 0x090909, crystal: 0x0a0a0a },
-    specks: { bright: 0x0b0b0b, faint: 0x0c0c0c },
+    specks: { light: 0x0b0b0b, dark: 0x0c0c0c },
     otulinaGlow: { colour: 0xabcdef, coreOpacity: 0.8, rimOpacity: 0.3 },
   });
 });
@@ -92,13 +90,13 @@ test("the token file holds every value of the look of every map in a form the sc
 // Strengths and shares made up so that a join is reckoned by hand: the sky a grey, the light from above and
 // from the side white, and every weather drawing the sky toward a yellow, which takes from its blue alone.
 const MADE_UP_TIMES = {
-  dawn: ["--scene-dawn", "#282828", 1, 10, 0.2],
-  morning: ["--scene-morning", "#505050", 2, 20, 0.4],
-  noon: ["--scene", "#c8c8c8", 3, 30, 1],
-  afternoon: ["--scene-afternoon", "#a0a0a0", 4, 40, 0.8],
-  sunset: ["--scene-sunset", "#787878", 5, 50, 0.6],
-  dusk: ["--scene-dusk", "#646464", 6, 60, 0.5],
-  night: ["--scene-night", "#141414", 7, 70, 0.3],
+  dawn: ["--scene-dawn", "#282828", 1, 10, 0.2, 0.31],
+  morning: ["--scene-morning", "#505050", 2, 20, 0.4, 0.32],
+  noon: ["--scene", "#c8c8c8", 3, 30, 1, 0.33],
+  afternoon: ["--scene-afternoon", "#a0a0a0", 4, 40, 0.8, 0.34],
+  sunset: ["--scene-sunset", "#787878", 5, 50, 0.6, 0.35],
+  dusk: ["--scene-dusk", "#646464", 6, 60, 0.5, 0.36],
+  night: ["--scene-night", "#141414", 7, 70, 0.3, 0.37],
 };
 // Dimming, spreading, how far the sky is drawn, fog, haze, weakening of the shadows.
 const MADE_UP_WEATHERS = {
@@ -118,6 +116,7 @@ const TIME_NAMES = [
   "daylight-side",
   "daylight-side-strength",
   "shadow-strength",
+  "warmth-opacity",
 ];
 const WEATHER_NAMES = [
   "dimming",
@@ -137,8 +136,8 @@ function madeUpHours() {
       tokens.set(`${start}-${name}`, String(values[at])),
     );
   for (const values of Object.values(MADE_UP_TIMES)) {
-    const [start, sky, above, side, shadow] = values;
-    write(start, TIME_NAMES, [sky, "#ffffff", above, "#ffffff", side, shadow]);
+    const [start, sky, above, side, ...rest] = values;
+    write(start, TIME_NAMES, [sky, "#ffffff", above, "#ffffff", side, ...rest]);
   }
   for (const [start, values] of Object.entries(MADE_UP_WEATHERS)) {
     const [dimming, spreading, ...rest] = values;
@@ -212,6 +211,7 @@ const TIME = {
   daylightAbove: { colour: 0x0000ff, strength: 1 },
   daylightSide: { colour: 0xff0000, strength: 2 },
   shadowStrength: 0.9,
+  warmth: { colour: 0xffffff, opacity: 0.5 },
 };
 const NO_CHANGE = {
   dimming: 0,
@@ -221,6 +221,20 @@ const NO_CHANGE = {
   haze: 0,
   shadowWeakening: 0,
 };
+
+test("each time of day gives the warmth a strength of its own, which no weather changes", () => {
+  const styles = madeUpHours();
+  const strength = (time, weather) =>
+    readSceneLook(styles, { time, weather }).warmth.opacity;
+  assert.deepEqual(
+    ["dawn", "morning", "noon", "afternoon", "sunset", "dusk", "night"].map(
+      (time) => strength(time, "clear"),
+    ),
+    [0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37],
+  );
+  assert.equal(strength("night", "blizzard"), 0.37);
+  assert.equal(strength("sunset", "overcast"), 0.35);
+});
 
 test("light spread from the side brings its colour into the light from above", () => {
   const { daylightAbove, daylightSide } = joinedLight(TIME, {
@@ -325,7 +339,13 @@ test("a token of a time or of a weather taken from the token file fails its hour
 });
 
 test("a share of the light over the whole fails with an error that names its token", () => {
-  for (const name of ["shadow-strength", "mist-dimming", "mist-haze"]) {
+  for (const name of [
+    "shadow-strength",
+    "warmth-opacity",
+    "gold-opacity",
+    "mist-dimming",
+    "mist-haze",
+  ]) {
     const tokens = realTokens().set(`--scene-${name}`, "1.01");
     assert.throws(
       () => readSceneLook(stylesOf(tokens), { time: "noon", weather: "fog" }),
