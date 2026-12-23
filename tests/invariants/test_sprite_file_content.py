@@ -2,8 +2,8 @@
 --build-only` take the files of `assets/sprites/` only when each PNG there holds pixels alone
 (D-271, D-273). A file whose name ends in `.png` in any case of letters and that holds more, or is
 no PNG, stops either build with its name, and the drawings page refuses the same at a picture under
-`assets/sprite-variants/` (D-271). The whole directory is checked, and the probes are written into
-a copy of the working tree, never into it.
+`assets/sprite-variants/` or `src/browser/drawings/` (D-271). The whole directory is checked, and
+the probes are written into a copy of the working tree, never into it.
 """
 
 import os
@@ -44,6 +44,24 @@ PROBES = {
 VARIANT_PROBES = {
     "picture.png": TEXT_PICTURE,
     "loop2-probe-upper.PNG": b"not a picture",
+}
+# A good picture whose name holds a "#", beside a file that no check reads and that is named as the
+# part before the "#". A copy that takes the name for an address copies that other file instead.
+PICTURE = SIGNATURE + chunk(b"IHDR", HEADER) + chunk(b"IDAT", PIXEL) + chunk(b"IEND", b"")
+CUT_NAME = "loop2-probe.svg"
+HASH_NAME = CUT_NAME + "#.png"
+UNCHECKED = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+# Each command with the directory of its output that holds the sprites.
+COMMANDS = {
+    ("run", "build"): "dist/public/sprites",
+    ("run", "drawings", "--", "--build-only"): "dist/drawings/sprites",
+}
+
+# Pictures of the drawings page itself, one of them in a directory of its own.
+OWN_PICTURES = "src/browser/drawings/"
+OWN_PROBES = {
+    "loop2-probe-text.png": TEXT_PICTURE,
+    "loop2-probe/upper.PNG": b"not a picture",
 }
 
 
@@ -94,6 +112,25 @@ class SpriteFileContent(unittest.TestCase):
                 finally:
                     copy.remove()
 
+    def test_a_build_copies_the_very_sprite_file_it_checked(self):
+        # invariant: sprite-file-content
+        # decision: D-271 "A sprite file holds pixels alone"
+        for command, output_directory in COMMANDS.items():
+            with self.subTest(command[1]):
+                copy = support.TreeCopy()
+                try:
+                    for name, data in ((CUT_NAME, UNCHECKED), (HASH_NAME, PICTURE)):
+                        with open(copy.file(SPRITES + name), "wb") as handle:
+                            handle.write(data)
+                    code, output = copy.npm(*command)
+                    self.assertEqual(code, 0, output[-2000:])
+                    taken = copy.file(output_directory)
+                    self.assertFalse(os.path.exists(os.path.join(taken, CUT_NAME)))
+                    with open(os.path.join(taken, HASH_NAME), "rb") as handle:
+                        self.assertEqual(handle.read(), PICTURE)
+                finally:
+                    copy.remove()
+
     def test_the_drawings_page_refuses_a_variant_picture_with_more_than_pixels(self):
         # invariant: sprite-file-content
         # decision: D-271 "A sprite file holds pixels alone"
@@ -113,6 +150,23 @@ class SpriteFileContent(unittest.TestCase):
                             "picture.png is no PNG image of pixels alone: it holds the chunk tEXt",
                             output,
                         )
+                finally:
+                    copy.remove()
+
+    def test_the_drawings_page_refuses_a_picture_of_its_own_with_more_than_pixels(self):
+        # invariant: sprite-file-content
+        # decision: D-271 "A sprite file holds pixels alone"
+        for name, data in OWN_PROBES.items():
+            with self.subTest(name):
+                copy = support.TreeCopy()
+                try:
+                    os.makedirs(os.path.dirname(copy.file(OWN_PICTURES + name)), exist_ok=True)
+                    with open(copy.file(OWN_PICTURES + name), "wb") as handle:
+                        handle.write(data)
+                    code, output = copy.npm("run", "drawings", "--", "--build-only")
+                    self.assertNotEqual(code, 0, output[-2000:])
+                    self.assertIn(name, output)
+                    self.assertFalse(os.path.exists(copy.file("dist/drawings")))
                 finally:
                     copy.remove()
 

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createScenePictures } from "../../dist/browser/view/scene-pictures.js";
+import {
+  createScenePictures,
+  picturesOfScene,
+} from "../../dist/browser/view/scene-pictures.js";
 
 // The common set of D-552's pictures, written out: the figures of both archetypes, the creatures, the
 // props, both flames and the dust.
@@ -112,6 +115,75 @@ function setUp() {
     failed,
   };
 }
+
+/** A cell of a figure or a held thing, as far as the set reads either. */
+const drawn = (name) => ({ picture: picture(name) });
+
+// Two archetypes: one draws its arms apart, with cells that share a picture, the other a head.
+const FIGURES = {
+  first: {
+    torso: {
+      upright: [drawn("first-body")],
+      leaning: [drawn("first-body"), drawn("first-leaning")],
+    },
+    parts: {
+      nearArm: { straight: drawn("first-arm"), bent: drawn("first-arm") },
+      farArm: null,
+      head: null,
+    },
+  },
+  second: {
+    torso: { stooped: [drawn("second-body")] },
+    parts: { nearArm: null, head: { level: drawn("second-head") } },
+  },
+};
+
+const THINGS = Object.fromEntries(
+  ["rod", "rag", "cup", "pot", "unheld"].map((id) => [id, drawn(id)]),
+);
+
+// "swing" brings the rod itself; "wave" brings the rag.
+const MOVEMENTS = {
+  stand: { kind: "sheet", sheet: "idle" },
+  run: { kind: "sheet", sheet: "run", when: "way" },
+  swing: { kind: "described", holds: { near: "rod" } },
+  wave: { kind: "described", holds: { near: "rag" } },
+};
+
+const filesOf = (plays) =>
+  picturesOfScene({ movements: MOVEMENTS, plays, things: THINGS }, FIGURES).map(
+    ({ file }) => `/sprites/${file}`,
+  );
+
+test("plays of described movements add every archetype's parts and the things that end up in a hand", () => {
+  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
+  // Every play of "wave" puts another thing where the movement brings the rag.
+  const files = filesOf({
+    gather: { movements: "swing" },
+    patrol: {
+      movements: { way: "run", place: "wave" },
+      things: { near: "cup" },
+      targets: { stick: { things: { near: "pot" } } },
+    },
+  });
+  const added = [
+    "first-body",
+    "first-leaning",
+    "first-arm",
+    "second-body",
+    "second-head",
+    "rod",
+    "cup",
+    "pot",
+  ].map((name) => `/sprites/${name}.png`);
+  assert.deepEqual(files.sort(), [...COMMON, ...added].sort());
+});
+
+test("plays of sheets alone add no part and no thing", () => {
+  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
+  const files = filesOf({ gather: { movements: "stand" } });
+  assert.deepEqual(files.sort(), [...COMMON].sort());
+});
 
 test("the first try of a kind asks once for the common set and that kind's, not for another's or a still picture", () => {
   const { pictures, asked, hrefsFrom } = setUp();

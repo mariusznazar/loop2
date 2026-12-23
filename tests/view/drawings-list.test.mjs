@@ -4,7 +4,10 @@
 // on the lower edge of the frame and grows where a drawing with 8 pixels around it does not fit.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SCENE_PICTURES } from "../../dist/browser/view/scene-pictures.js";
+import {
+  picturesOfScene,
+  SCENE_PICTURES,
+} from "../../dist/browser/view/scene-pictures.js";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 
 const { drawingsList, GAME_DRAWINGS } = await import(
@@ -450,5 +453,202 @@ test("each row carries the kind of its group, so a creature's run and a characte
   assert.equal(
     rowOf(groupOf(list, "characters", MAGE), "run").kind,
     "characters",
+  );
+});
+
+/** One image with the torso upright, the near arm as given and the near thing. */
+const image = (nearArm = "straight") => ({
+  parts: {
+    torso: { drawing: "upright" },
+    head: { drawing: "level" },
+    nearArm: { drawing: nearArm },
+    farArm: { drawing: "straight" },
+    nearLeg: { drawing: "straight" },
+    farLeg: { drawing: "straight" },
+  },
+  things: { near: { drawing: "straight" } },
+});
+
+const movement = (holds = { near: "rod" }, images = [image()]) => ({
+  kind: "described",
+  images,
+  beatMs: 100,
+  repeats: false,
+  still: 0,
+  holds,
+});
+
+const thing = (name) => ({
+  picture: sheet(name, 64, 64, 2),
+  straight: { cell: 0, grip: { x: 1, y: 1 } },
+  slanted: { cell: 1, grip: { x: 1, y: 1 } },
+});
+
+/** The game's data with these movements and plays, and two things a hand can hold. */
+const moving = (movements, plays) => ({
+  ...GAME_DRAWINGS,
+  movements: { ...GAME_DRAWINGS.movements, ...movements },
+  plays,
+  things: { rod: thing("rod.png"), pan: thing("pan.png") },
+});
+
+/** The rows a character has after the four of its sheets. */
+const movementRows = (data, variants = [], identifier = MAGE) =>
+  groupOf(drawingsList(data, variants), "characters", identifier).rows.slice(4);
+
+const labelsOf = (data) => movementRows(data).map((row) => row.label);
+
+const SWING_AT_GATHER = [
+  { swing: movement() },
+  { gather: { movements: "swing" } },
+];
+
+test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
+  const data = moving(...SWING_AT_GATHER);
+  for (const [identifier, parts] of [
+    [MAGE, "mage-parts"],
+    ["craftsman", "craftsman-parts"],
+  ]) {
+    const rows = movementRows(data, [], identifier);
+    assert.deepEqual(
+      rows.map((row) => [row.kind, row.label]),
+      [["characters", "Zbierz"]],
+    );
+    const [cell] = rows[0].cells;
+    assert.equal(cell.label, "obecny");
+    assert.equal(cell.drawing.kind, "movement");
+    // Two frames of 64 side by side about column 176, on the ground line.
+    assert.deepEqual(cell.drawing.stands, [
+      { faces: "right", x: 112, y: 136 },
+      { faces: "left", x: 176, y: 136 },
+    ]);
+    assert.deepEqual(
+      cell.loads.map((load) => load.href).sort(),
+      [parts, "rod"].map((name) => `/sprites/${name}.png`),
+    );
+  }
+  assert.equal(
+    groupOf(drawingsList(data, []), "creatures", "wolf").rows.length,
+    4,
+  );
+});
+
+test("one movement with two things gives two rows with two labels, in the order of the plays", () => {
+  const data = moving(
+    { swing: movement() },
+    {
+      gather: {
+        movements: "swing",
+        targets: { stick: { things: { near: "pan" } } },
+      },
+    },
+  );
+  assert.deepEqual(labelsOf(data), ["Zbierz", "Zbierz · patyk"]);
+  const keys = movementRows(data).map((row) => row.key);
+  assert.equal(new Set(keys).size, 2);
+});
+
+test("two doings that play one movement with the same things share a row", () => {
+  const data = moving(
+    { swing: movement() },
+    { gather: { movements: "swing" }, hitTaken: { movements: "swing" } },
+  );
+  assert.deepEqual(labelsOf(data), ["Zbierz, Przyjęty cios"]);
+});
+
+test("the way and the place of one play are told apart, and named once where one movement plays both", () => {
+  const two = moving(
+    { swing: movement(), lift: movement() },
+    { gather: { movements: { way: "swing", place: "lift" } } },
+  );
+  assert.deepEqual(labelsOf(two), ["Zbierz (w drodze)", "Zbierz (na miejscu)"]);
+  const one = moving(
+    { swing: movement() },
+    { gather: { movements: { way: "swing", place: "swing" } } },
+  );
+  assert.deepEqual(labelsOf(one), ["Zbierz"]);
+});
+
+test("a variant of a character is a gap in a movement's row that names the part pictures", () => {
+  const [row] = movementRows(moving(...SWING_AT_GATHER), [
+    variant("characters", MAGE, "a", MOTIONS),
+  ]);
+  const [, gap] = row.cells;
+  assert.equal(gap.label, "a");
+  assert.equal(gap.drawing, undefined);
+  assert.deepEqual(gap.missing, ["mage-parts.png"]);
+});
+
+test("a figure that lacks a drawing or a thing is a gap that names it", () => {
+  const data = moving(
+    {
+      swing: movement({ near: "rod" }, [image("bent"), image()]),
+      lift: movement({ near: "ladle" }),
+    },
+    { gather: { movements: { way: "swing", place: "lift" } } },
+  );
+  const mage = data.figures[MAGE];
+  const { straight } = mage.parts.nearArm;
+  const figures = {
+    ...data.figures,
+    [MAGE]: { ...mage, parts: { ...mage.parts, nearArm: { straight } } },
+  };
+  const rows = movementRows({ ...data, figures });
+  assert.deepEqual(
+    rows.map((row) => row.cells[0]),
+    [
+      { label: "obecny", missing: ["nearArm bent"] },
+      { label: "obecny", missing: ["rzecz ladle"] },
+    ],
+  );
+});
+
+test("the trial's row stands last at each character, under its own label, with its own thing", () => {
+  const data = {
+    ...moving(...SWING_AT_GATHER),
+    trial: {
+      movement: movement({ near: null }),
+      play: { things: { near: "probe" } },
+      things: { probe: thing("probe.png") },
+      label: "ruch próbny",
+    },
+  };
+  for (const identifier of [MAGE, "craftsman"]) {
+    const rows = movementRows(data, [], identifier);
+    assert.deepEqual(
+      rows.map((row) => row.label),
+      ["Zbierz", "ruch próbny"],
+    );
+    const loads = rows[1].cells[0].loads.map((load) => load.href);
+    assert.ok(loads.includes("/sprites/probe.png"));
+  }
+});
+
+test("every picture the scene loads is on the list, also with a play that names a described movement", () => {
+  const data = moving(
+    { swing: movement() },
+    {
+      gather: {
+        movements: "swing",
+        targets: { stick: { things: { near: "pan" } } },
+      },
+    },
+  );
+  const set = picturesOfScene(data, data.figures).map(
+    (picture) => `/sprites/${picture.file}`,
+  );
+  // Precondition: the play brings the parts and both things into the set.
+  for (const name of ["mage-parts", "craftsman-parts", "rod", "pan"])
+    assert.ok(set.includes(`/sprites/${name}.png`), name);
+  const shown = new Set(
+    drawingsList(data, []).flatMap((group) =>
+      group.rows.flatMap((row) =>
+        row.cells.flatMap((cell) => (cell.loads ?? []).map((l) => l.href)),
+      ),
+    ),
+  );
+  assert.deepEqual(
+    set.filter((href) => !shown.has(href)),
+    [],
   );
 });

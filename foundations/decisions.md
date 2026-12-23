@@ -300,7 +300,8 @@ that cannot be diagnosed.
 
 The game's content — game maps, items, creatures, character skills and their numbers — stands in
 data files. A game map, an item or a creature of a kind the simulation already handles is added by a
-change of data alone.
+change of data alone. A new movement of a character is added by a change of data alone, with no
+exception for one action in the code of the scene.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
@@ -308,10 +309,13 @@ change of data alone.
 - **Verification:** invariants: content-identifiers. tests: the simulation and the view taking a
   game map's step, ambient temperature, solving requirements, entry and exit caps, resources'
   densities and times to renew and an attacker's chance from the row of the map's data they are
-  given. For the numbers of items, creatures and character skills and for what a change of data
-  alone adds, an agent compares a change with the part no invariant and no test holds:
+  given; the view giving an action, and a state that is no action, the movement a play names for it
+  by the data of the play alone. For the numbers of items, creatures and character skills, for what
+  a change of data alone adds besides and for an exception in the code of the scene, an agent
+  compares a change with the part no invariant and no test holds:
   - complies: a new creature added as a row of the creatures' data, which the simulation reads
-  - violates: a wolf's damage written as a number in the combat code
+  - violates: a wolf's damage written as a number in the combat code; a condition in the code
+    of the scene that picks a movement for one action by its name
 - **Origin:** none
 
 *Rationale:* content in data makes a new item, game map or creature cheap, lets the content grow
@@ -319,8 +323,9 @@ by rules rather than by code, and keeps names and look swappable, which a world 
 systems, objects, recipes and lore texts stand in data files, not in code, so swapping the skin or
 the names is cheap, which matters for the author's own intellectual property. A game map is a row of
 data, and a further map differs from the map that opens it by its numbers alone, or asks for
-something new, as D-448 gives.
-*Rejected:* none considered
+something new, as D-448 gives. A condition in the scene for each action would gather in one place that
+every change bringing a movement has to edit.
+*Rejected:* for where the content lives: none considered; for a movement added by data alone: unknown
 
 ### D-229 — How does the account and save server access SQLite?
 
@@ -457,18 +462,18 @@ The scene also draws from where a thing it draws stands and how far its movement
 
 The library three.js draws the scene of a map run, on one canvas in the browser, and no other graphics library stands in the game. The screens around the scene stay in React and no wrapper of three.js for React comes in. Between frames the scene may remember only what D-04 and D-532 name for it, and it holds no other state of the game.
 
-Siedziba, the screen Postać and the scene show a figure from the same picture files.
+Siedziba, the screen Postać and the scene show a standing figure from the same picture files.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
 - **Verification:** tests: one canvas serving every entry to the screen of a map run and every game; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the sets of pictures, the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
-  - complies: one common set of pictures, of the characters, the creatures, the campfire, the props and the dust, and one set for each kind of place (D-314), each set asked for when a map first needs it and kept for every later map run; the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać
-  - violates: the pictures of all twelve kinds of place asked for at the entry to one map; a second canvas for another kind of place; a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a figure of the scene put together in code while Siedziba shows it from a file
+  - complies: one common set of pictures, of the characters, the creatures, the campfire, the props and the dust, and one set for each kind of place (D-314), each set asked for when a map first needs it and kept for every later map run; the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
+  - violates: the pictures of all twelve kinds of place asked for at the entry to one map; a second canvas for another kind of place; a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
 
 *Rationale:* the human played a trial on a phone, where the scene ran at almost always 60 frames a second, and chose its look. The library is free under the licence MIT, needs nothing on the server and has types that the game's compiler accepts. Lacks taken: it needs WebGL 2; it ships no types of its own; its site shows no documentation of older versions; every release from 178 to 188 asks something of callers and may change the picture, so it is updated on purpose, with a look at the scenes; the code the player downloads at every opening of the game grows from about 224 to about 380 kB compressed, as measured on the trial, a measurement of the product's own whose record is not open to a reader of the repository. Risks taken, each a hypothesis: agents check a picture other than the player's; the trial leaned on the earlier scene, so its removal may bring stuck walks and unfinished moments; the look liked in a snowy forest may not carry over to other places, figures and clothes; choosing drawings may take more of the human's time than there is; movements that differ in the data may look alike on a phone in dark weather; two checks of one moment give different pictures, so motion is hard to judge; the scene may grow into one dense file that nobody changes safely.
-*Rejected:* none considered
+*Rejected:* for the library: none considered; for the standing figure as the one the three places share: unknown
 
 ## Code rules, exemplars and static checks
 
@@ -6079,18 +6084,18 @@ The parts, the starting clothes and the kaftans of the figures composed of parts
 
 A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`.
 
-A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`. Both scripts join with the picture code of the skill `loop2-scene-art`.
+A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`. Each of the two also makes one finished file that holds every drawing of its figure's parts in the starting clothes, each in a cell of its own, for the scene to put a described movement together from (D-711). Both scripts join with the picture code of the skill `loop2-scene-art`.
 
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join. An agent compares a change with the part no test holds:
+- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join, the picture of each figure's parts in the starting clothes among them. An agent compares a change with the part no test holds:
   - complies: the parts and the kaftans of the mage and of the craftsman in their directories of `assets/sprite-sources/`, their finished files in `assets/sprites/`; `README.md` saying how each script is run
-  - violates: a part of the mage in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
+  - violates: a layer of the mage or of the craftsman, its body without clothes or its kaftan, in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
 
-*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The parts and the kaftans are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game draws sprite files with no layers in its code. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
-*Rejected:* for the materials of the craftsman of a pack once the own craftsman stands in the game: they stay in the repository — a script to keep up for a drawing nobody sees; for where the materials lie and what joins them: the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does; for the parts of the mage and of the craftsman and their scripts: unknown.
+*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The parts and the kaftans are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game draws sprite files with no layer of clothing in its code. That holds for the picture of a figure's parts too, where each drawing has its clothes on already. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
+*Rejected:* for the materials of the craftsman of a pack once the own craftsman stands in the game: they stay in the repository — a script to keep up for a drawing nobody sees; for where the materials lie and what joins them: the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does; for the parts of the mage and of the craftsman, their scripts and the pictures of the parts: unknown.
 
 ### D-600 — What is the drawings page, and what does it show?
 
@@ -13685,7 +13690,8 @@ The effect that Otulina shows around the mage is no effect of an ordinary event:
 The scene follows the system's setting for reduced motion: the frames stand
 still, every move from place to place and every change of its state shows its end at once, a short
 effect of an ordinary event appears still at its place for at most 300 ms and goes, and the effect of
-a moment shows its last image at once.
+a moment shows its last image at once. The description of each movement (D-710) names the image the
+movement stands on under that setting.
 
 The scene shows no flash of its whole area.
 
@@ -13705,8 +13711,9 @@ Weather is a state of the whole scene and brings no flash, so no lightning light
   once; the glow of Otulina standing while Otulina lasts whatever the reading, in the player's pause
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every move and the return of the light after a loss of the streak at its end at once, a short effect standing still at its place for
-  300 ms and then gone, and a moment on its last image at once. For the state of the whole scene, the weather and a flash of the whole area, an agent compares a change with the part no invariant and no test
-  holds:
+  300 ms and then gone, and a moment on its last image at once; a described movement standing there
+  on the image its description names. For the state of the whole scene, the weather and a flash of the whole
+  area, an agent compares a change with the part no invariant and no test holds:
   - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; snow that falls while the scene goes on and hangs still in it under the setting for reduced motion; the cold layer changing the hue of the scene and leaving its brightness as
     it is; an effect of the scene that changes a part of its area
   - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; snow falling under the setting for reduced motion; a cold
@@ -13743,6 +13750,8 @@ events and have no such limit, since game minutes do not pass in them. The scene
 setting for reduced motion shows the end of every move and of every change of state at once, as the
 walk of the mage does, a short effect of an ordinary event still at its place for as long as it would
 last, so that the player still sees what the event came to, and the effect of a moment its last image.
+On its first image a character often still only stands, so a movement held there would not show what the
+character does, and its description names the image that does.
 The cloud of a scuffle and the frames of the wolf change a part of the scene alone: a frame of the
 wolf is 8,192 pixels at the scene's size and the cloud 1,024, both under the 21,824 pixels of the
 general flash threshold.
@@ -13755,7 +13764,8 @@ about 625 ms and 312 ms; a classification made anew for each kind of effect — 
 another, and the decision would gather the exceptions one by one; under the system's setting for
 reduced motion no effect of an ordinary event at all, the wolf standing at once beside the mage and
 the outcome of a combat not shown by an effect — the fewest stimuli, but a player with the setting
-would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for the weather: none considered.
+would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for the weather: none considered; for
+the image a movement stands on under that setting: unknown.
 
 ### D-318 — Where does the mage go for each action?
 
@@ -14226,6 +14236,44 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
 
 *Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and animals taking the movements described apart from a drawing only in part.
 *Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
+
+### D-710 — How is a character's movement described?
+
+A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
+
+The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317). The data that give an action its movement may put another thing into a hand than the description names.
+
+Given less time than its length, the whole movement goes faster, and given more it goes no slower; one that does not repeat stands on its last image for as long as what the character does goes on. A described movement keeps the rhythm of its description, on the way too, in place of the beat of 160 ms (D-319), and that rhythm follows no pace, except that a described movement that does not repeat fits into a shorter time of what the character does; there this decision prevails over D-316 and D-319.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-271 · derives from D-316 · narrows D-316 · narrows D-319
+- **Verification:** tests: one description moving the mage, the craftsman and a figure of separate parts; a movement that says nothing of when it plays playing at the place alone, and one for the way, for the place or for both playing then; the data that give an action its movement putting another thing into a hand; a movement given less time going faster and given more going no slower, one that does not repeat standing on its last image; a movement that repeats keeping its rhythm at every pace. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a blow of a new action written once in the data of movements, for every archetype
+  - violates: a movement written once for the mage and once for the craftsman
+- **Origin:** none
+
+*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
+*Rejected:* unknown
+
+### D-711 — How does the scene draw a described movement?
+
+The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head. A held thing is a picture of its own, held by its grip at the hand.
+
+An animal takes from a description what its own frames allow. A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
+
+The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710
+- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; an animal taking what its own frames allow; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
+  - violates: a weapon painted into the drawing of an arm
+- **Origin:** none
+
+*Rationale:* one drawing of a part serves every movement that names it, and a thing with a picture of its own serves every movement that holds it. Whole pixels and quarter turns keep the pixels of the figure equal, as D-349 asks of a character. The player sees one character and not a pile of pictures, so its shadow, its glow and its badge treat it as one. A figure with a part missing looks like a fault, while the figure on its usual sheet looks right. One missing picture takes the whole scene away (D-552), so a picture that nothing shows is not asked for.
+*Rejected:* unknown
 
 ### D-720 — How does the scene show what the character does?
 

@@ -205,6 +205,8 @@ export function addLight(
       // compile anew at the moment a fire is lit.
       fire.intensity = 0;
       for (const thing of things) {
+        // A figure of layers is no flame.
+        if ("layers" in thing) continue;
         const share = flameShare(thing, look);
         if (share === 0) continue;
         fire.intensity =

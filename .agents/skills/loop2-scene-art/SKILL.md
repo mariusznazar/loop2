@@ -1,11 +1,11 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture, an effect or a movement of the scene.
 ---
 
 # loop2-scene-art
 
-Scripts and an order of steps for a task that adds or changes a picture or an effect of the scene:
+Scripts and an order of steps for a task that adds or changes a picture, an effect or a movement of the scene:
 the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.
@@ -182,12 +182,118 @@ into a decision, a test or a rule of style.
 
 A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
 `assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
-above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`.
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The same run makes
+`assets/sprites/mage-parts.png` or `assets/sprites/craftsman-parts.png`, the drawings of the character's
+parts for a described movement (section "Movements"). After a change of a part, a drawing or a point,
+bring the character's figure in `src/browser/sim/data/figures.ts` to the same cells, points and boxes;
+`tests/mage-sprites.test.mjs` and `tests/view/scene-figure.test.mjs` fail while they differ.
 
 ```sh
 node scripts/mage-sprites.mjs
 node scripts/craftsman-sprites.mjs
 ```
+
+## Movements
+
+A character's movement is data, apart from any drawing, so one description moves every character
+(D-710); the scene puts the figure together from part drawings (D-711). The names of the parts and of
+their drawings are in `src/browser/sim/data/figure-parts.ts`.
+
+### A movement and its play
+
+Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
+with no line of the view changed (D-18).
+
+1. The movement, in `MOVEMENTS`, of `kind: "described"`:
+   - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
+     a figure facing right) where not 0, and may give `beats` (1), `shift` (`forward` and `up`, whole
+     pixels), `order` (the parts from back to front) and `things` (below);
+   - `beatMs`, `repeats`, and `still`, the index of the image shown under reduced motion (D-317);
+   - `when`: `way`, `place` or `both`, `place` where not given;
+   - `holds`: the hands that hold a thing, each with a thing or with `null` for the play to fill;
+     `{}` for empty hands.
+2. Its play, in `PLAYS`, under the kind of the doing. The kind of an action is its key in `ACTIONS`.
+   The states that are no action are the rows of `STATES` (`hitTaken`, `hitHeldOff`); a new state is
+   one more row there. The scene reads no state yet: the change that adds the turns of a fight reads
+   each into a doing.
+   - `movements`: one identifier, or `{ way, place }` for two movements, each then playing in its
+     phase whatever its `when` says;
+   - `things`: the thing in a hand where it differs from the movement's own;
+   - `turnsToProp`: the character turns to the prop of the target while it plays at the place;
+   - `targets`: rows for single targets (a resource or an item) that change only what they name.
+
+A movement that does not repeat fits into the time left of its doing where that is shorter than its
+length, and otherwise stands on its last image; a repeating one keeps its beat at every pace.
+
+### A thing in a hand
+
+A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, under its identifier: its
+`picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
+between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
+as a figure facing right holds it. Quarter turns give the eight directions; a thing that looks the
+same both ways names one cell twice. The grip falls on the arm's `hand`, and the thing lies just
+behind its arm.
+
+- The movement names the hand in `holds`, with the thing's identifier or `null`.
+- Each image in which the thing is in the hand says which drawing and turns:
+  `things: { near: { drawing: "slanted", turns: 1 } }`. A holding hand not named has nothing in that
+  image.
+- A play gives another thing, or fills a `null`, with `things: { near: "<thing>" }`, in its row or in
+  the row of a target. It does so only for a hand the movement holds.
+
+A new picture in `assets/sprites/` also goes into point 2 on the graphics in `README.md` and into the
+table of packs `PACK_OF_SPRITE` in `tests/view/icons.test.mjs`.
+
+### What a new figure needs
+
+A character's figure is a row of `ARCHETYPE_FIGURES` in `src/browser/sim/data/figures.ts`:
+
+- `drawnFacing`, `frame`, `baseColumn` (the column the base of the torso stands over, facing right)
+  and `sink` (the rows of the frame below the ground line);
+- `torso`: for each torso drawing one or more cells, each with its picture and cell, the points
+  `base`, `neck`, `nearShoulder`, `farShoulder`, `nearHip` and `farHip`, and the `box` of its filled
+  pixels. A cell with `legs`, a posture whose turns are counted from the torso's own, shows for that
+  posture alone; one without them for any other;
+- `parts`: for `head`, `nearArm`, `farArm`, `nearLeg` and `farLeg` a cell for each drawing, with its
+  points (`neck` for a head, `pivot` and `hand` for an arm, `pivot` for a leg, a leg also its `box`),
+  or `null` for a part painted into the body cells. A part that is `null` is not drawn apart, and
+  neither is a thing in the hand of such an arm.
+
+The mage and the craftsman draw all six parts apart, so the head and the legs show as the movement
+names them. The lowest row of the torso and the legs stands on the ground, and nothing holds the head
+above it: of a figure lying down, look on the page whether the head and the brim of the mage's hat stay
+above the ground, and name another drawing of the head where they do not.
+
+To take the movements of the game it needs every drawing that the movements of `PLAYS` ask for;
+`tests/view/scene-figure.test.mjs` fails where an archetype lacks one, and holds every point to a
+filled pixel and every box to the filled pixels of its cell.
+
+An animal is a row of `CREATURE_FIGURES` and takes what its frames allow: the wolf has the torso
+drawings `upright` and `leaning` and no part drawn apart, so of a movement it takes the torso drawings
+and the shift. Its cells may be drawn facing left (`drawnFacing: "left"`). The scene plays no movement
+of a creature yet, and the page gives a creature no row for one; the change that first makes a
+creature play one adds both (D-600).
+
+### A drawing that is missing, and the page
+
+A figure that lacks a drawing of a movement, or a thing with no row in `THINGS`, looks as it does with
+no movement: it runs on the way and stands at the place, never half drawn. On the drawings page
+(`npm run drawings`) its cell is a labelled gap that names what is missing.
+
+The page shows each new movement of the plays by itself, a row for each movement with what its hands
+hold, at each character, with no change of its code. The part pictures and the things join the set the
+scene loads (D-552) by themselves once a play names a described movement.
+
+The trial movement of the page stands only until the game has a real one. Whichever of the tasks that
+add the movements of fighting, of gathering and of the other actions (6, 7 and 8 of the project's
+plan) first gives both characters a real movement removes the trial: its files
+`src/browser/drawings/trial-movement.ts` and `src/browser/drawings/trial-thing.png`, the argument
+that hands `TRIAL` to the page in `src/browser/drawings/drawings-page.tsx`; in
+`src/browser/drawings/movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field `trial`
+and what only they use; in `scripts/drawings.mjs` the copying of its picture and the trial its guard
+reads; the line `src/browser/drawings/*.png` in the *Trust boundary* of `browser-view` in
+`foundations/part_map.md`, since a pattern that matches no file fails the foundation check; and the
+tests of the trial.
 
 ## Variants of a drawing
 

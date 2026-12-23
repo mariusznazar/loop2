@@ -1,5 +1,8 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
+import { BALANCE } from "../sim/data/balance.js";
+import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
+import type { Figure } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { SolvingDef } from "../sim/data/maps.js";
@@ -21,9 +24,9 @@ import { goalOf } from "./scene-actions.js";
 import type { MageGoal } from "./scene-actions.js";
 import { creatureOf, drawnCreature } from "./scene-fight.js";
 import type { SceneCreature } from "./scene-fight.js";
-import { bendFacingOf, bendingOf } from "./scene-gathering.js";
 import { iconHref, momentOf } from "./scene-moments.js";
 import type { SceneMoment } from "./scene-moments.js";
+import type { SceneDoing } from "./scene-movement.js";
 import { placedOf, spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
@@ -46,16 +49,15 @@ export type SceneDrawing = {
     run: SceneSprite;
     bend: SceneSprite;
     death: SceneSprite;
+    /** How the mage draws the parts a described movement names. */
+    figure: Figure;
     /** The boxes of the glow of Otulina round this character. */
     glow: SceneGlowBoxes;
     goal: MageGoal;
-    /** Whether the mage is gathering, so it bends in a loop where it stands at its place. */
-    bending: boolean;
-    /**
-     * The way the bending mage faces, toward its prop as the data gives it; null where it does not
-     * bend.
-     */
-    bendFacing: "right" | "left" | null;
+    /** What the mage does now; null while waiting, in combat and after an end of the map run. */
+    doing: SceneDoing | null;
+    /** The real milliseconds left to the end of the doing at the pace of the state; 0 without one. */
+    leftMs: number;
   };
   /** The props of the resources the map holds, always, each with the resource it shows. */
   props: (ScenePlacedSprite & { resource: ResourceId })[];
@@ -146,10 +148,12 @@ function badgeWords(action: Action): string {
 }
 
 /**
- * The badge of the current action: its icon as the rule's row shows it, its words, and its progress, the
- * game minutes since its start with the fraction of a minute the carry holds, over its length.
+ * The action under way with its minutes, which the badge and the doing both read; null while waiting,
+ * in combat and after an end of the map run.
  */
-function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
+function actionUnderWay(
+  run: GameMapRun,
+): { action: Action; startMinute: number; endMinute: number } | null {
   const { current } = run;
   if (
     current === null ||
@@ -158,11 +162,45 @@ function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
     run.completion !== null
   )
     return null;
-  const length = current.endMinute - current.startMinute;
-  const passed = run.minute - current.startMinute + state.realMsCarry / 1000;
+  const { startMinute, endMinute } = current;
+  return { action: current.activity.action, startMinute, endMinute };
+}
+
+/** The doing of the action under way, its target the resource or the item the action names. */
+function doingOf(run: GameMapRun): SceneDoing | null {
+  const underWay = actionUnderWay(run);
+  if (underWay === null) return null;
+  const { action, endMinute } = underWay;
+  let target: SceneDoing["target"] = null;
+  if (namesResource(action)) target = action.resource;
+  else if (namesItem(action)) target = action.item;
+  return { kind: action.kind, target, endMinute };
+}
+
+/** The real time left to the end of a doing, were the pace to stay as it is in the state. */
+function leftMsOf(
+  state: GameState,
+  run: GameMapRun,
+  doing: SceneDoing | null,
+): number {
+  if (doing === null) return 0;
+  const scaledMs = (doing.endMinute - run.minute) * 1000 - state.realMsCarry;
+  return scaledMs / (BALANCE.gameMinutesPerRealSecond * state.pace);
+}
+
+/**
+ * The badge of the current action: its icon as the rule's row shows it, its words, and its progress, the
+ * game minutes since its start with the fraction of a minute the carry holds, over its length.
+ */
+function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
+  const underWay = actionUnderWay(run);
+  if (underWay === null) return null;
+  const { action, startMinute, endMinute } = underWay;
+  const length = endMinute - startMinute;
+  const passed = run.minute - startMinute + state.realMsCarry / 1000;
   return {
-    href: iconHref(ACTIONS[current.activity.action.kind].icon),
-    words: badgeWords(current.activity.action),
+    href: iconHref(ACTIONS[action.kind].icon),
+    words: badgeWords(action),
     progress: Math.min(1, Math.max(0, passed / length)),
   };
 }
@@ -269,6 +307,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   }));
   const standing = standingOf(state, run);
   const creature = creatureOf(run);
+  const doing = doingOf(run);
   return {
     standing,
     mage: {
@@ -276,10 +315,11 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
       run: spriteOf(sheets.run),
       bend: spriteOf(sheets.bend),
       death: spriteOf(sheets.death),
+      figure: ARCHETYPE_FIGURES[character.archetypeId],
       glow: SCENE_GLOWS[character.archetypeId],
       goal: goalOf(run),
-      bending: bendingOf(run),
-      bendFacing: bendFacingOf(run),
+      doing,
+      leftMs: leftMsOf(state, run, doing),
     },
     props,
     fire: fireOf(run),
