@@ -1,9 +1,9 @@
 // The program editor's offer outside a map run and the reason „robi to {archetyp}” that a rule shows when
 // the archetype of the map run's character does not teach its action (D-196, D-310, D-289). The expected
-// values are written out from the data: the craftsman's predispositions are a part of the mage's, the
-// spells „Iskra” and „Podmuch” (`spark`, `gust`) are the mage's, „Wytwórz — club” (`craft`, `club`) is
-// taught by „Wytwarzanie prostych narzędzi”, which only the mage has, and „Wytwórz — bandage” is taught
-// by „Opatrywanie małych ran”, which the craftsman has.
+// values are written out from the data: the spells „Iskra” and „Podmuch” (`spark`, `gust`) are the mage's,
+// the things of the craftsman's skills, such as „Wytwórz — club” (`craft`, `club`) and „Wytwórz — rope”
+// (`craft`, `rope`), are the craftsman's, and „Wytwórz — bandage” is opened by „Opatrywanie małych ran”,
+// which the craftsman has.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -25,7 +25,9 @@ const SATIETY = { kind: "satietyBelow", value: 50 };
 const GUST = { kind: "gust" };
 const SPARK = { kind: "spark" };
 const CRAFT_CLUB = { kind: "craft", item: "club" };
+const CRAFT_ROPE = { kind: "craft", item: "rope" };
 const CRAFT_BANDAGE = { kind: "craft", item: "bandage" };
+const REPAIR_CLUB = { kind: "repair", item: "club" };
 const GALE = { kind: "gale" };
 
 const rule = (id, condition, action) => ({ id, condition, action });
@@ -104,10 +106,39 @@ test("outside a map run the offer is the predispositions of every archetype the 
 test("a rule whose action the craftsman's archetype does not teach gives the reason „robi to mag”, the data's word of the archetype that teaches it", () => {
   // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const state = sentAs("craftsman", [
-    group(1, ALWAYS, [rule(1, ALWAYS, GUST), rule(2, ALWAYS, CRAFT_CLUB)]),
+    group(1, ALWAYS, [rule(1, ALWAYS, GUST), rule(2, ALWAYS, SPARK)]),
   ]);
   assert.equal(reasonOf(state, 1), "robi to mag");
   assert.equal(reasonOf(state, 2), "robi to mag");
+});
+
+test("a mage's rule whose thing the craftsman makes names „robi to rzemieślnik” from the first thing it makes, before the Understanding holds the craftsman", () => {
+  // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
+  const mageOnly = { ...fullUnderstanding(), archetypes: ["elementalMage"] };
+  const state = sentAs(
+    "elementalMage",
+    [
+      group(1, ALWAYS, [
+        rule(1, ALWAYS, CRAFT_ROPE),
+        rule(2, ALWAYS, REPAIR_CLUB),
+      ]),
+    ],
+    mageOnly,
+  );
+  assert.equal(reasonOf(state, 1), "robi to rzemieślnik");
+  assert.equal(reasonOf(state, 2), "robi to rzemieślnik");
+
+  // The thing itself not yet known, the reason is the thing's, as before.
+  const noRope = {
+    ...mageOnly,
+    items: mageOnly.items.filter((id) => id !== "rope"),
+  };
+  const unknown = sentAs(
+    "elementalMage",
+    [group(1, ALWAYS, [rule(1, ALWAYS, CRAFT_ROPE)])],
+    noRope,
+  );
+  assert.match(reasonOf(unknown, 1), /^jeszcze nieodkryte: /);
 });
 
 test("the reason of an action the mage's map run teaches is not „robi to mag”", () => {
@@ -148,10 +179,11 @@ test("„robi to {archetyp}” stands after „jeszcze nieodkryte: {name}” and
 
 test("the action of a cell names the same reason for an action with a target and for an action with every target", () => {
   const state = sentAs("craftsman", [group(1, ALWAYS, [])]);
-  // With a target the craftsman does not learn.
+  // With a spell the craftsman does not learn.
   assert.equal(actionOutsideReason(state, GUST), "robi to mag");
-  assert.equal(actionOutsideReason(state, CRAFT_CLUB), "robi to mag");
-  // With a target the craftsman learns, and with every target of „Wytwórz”, which it learns with firewood: no reason.
+  assert.equal(actionOutsideReason(state, SPARK), "robi to mag");
+  // With targets the craftsman learns, and with every target of „Wytwórz”, which it learns with firewood: no reason.
+  assert.equal(actionOutsideReason(state, CRAFT_CLUB), null);
   assert.equal(actionOutsideReason(state, CRAFT_BANDAGE), null);
   assert.equal(actionOutsideReason(state, { kind: "craft" }), null);
   // The mage's map run teaches the spell.

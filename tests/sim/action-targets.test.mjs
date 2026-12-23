@@ -522,9 +522,11 @@ for (const { name, lay, other, predispositions } of SECOND_RECIPE) {
         "the rule with the bandage is passed over, the other kept",
       );
       const [bandageRule, otherRule] = programRules(program);
+      // The bandage is held by the Understanding, and the mage teaches it through the tree of tending, so
+      // the reason names the mage, not „jeszcze nieodkryte” (D-310).
       assert.equal(
         outsideReason(sameReach(repertoire), bandageRule),
-        "jeszcze nieodkryte: Wytwórz",
+        "robi to mag",
       );
       assert.equal(outsideReason(sameReach(repertoire), otherRule), null);
     });

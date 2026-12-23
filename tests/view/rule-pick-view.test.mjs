@@ -975,10 +975,11 @@ test("outside a map run no target carries a note, and in a map run the notes sta
 
 // Breaks: a reason that is lost where a cell is greyed in the new pick, a greyed cell with a note, a
 // reason of the run on the screen with no run or the other way round.
-test("a cell that may not be picked stands greyed with its reason: „gałąź niewykupiona” in a map run, „wybierzesz w przejściu postaci, która ją kupiła” outside one", async () => {
+test("a cell that may not be picked stands greyed with its reason: „robi to rzemieślnik” in a map run of a mage, „wybierzesz w przejściu postaci, która ją kupiła” outside one", async () => {
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
+  // „Napraw” is the craftsman's, so the mage's run names the craftsman rather than the branch.
   for (const [state, reason] of [
-    [runningGame(), "gałąź niewykupiona"],
+    [runningGame(), "robi to rzemieślnik"],
     [newKnowingGame(), "wybierzesz w przejściu postaci, która ją kupiła"],
   ]) {
     await withPage(async (page) => {

@@ -1,9 +1,10 @@
-// The picks of the rule panel's editing in a map run of a craftsman: the actions and the targets the
-// Understanding knows and the craftsman does not learn stand greyed with „robi to mag” (D-289), and the
-// first target a verb writes into a rule is one that is not greyed (D-289, D-290). The expected values
-// are written out from the data: the spells „Otul” and „Wyczuj” (`wrap`, `sense`) are the mage's, „Tłuk”
-// (`club`) is a target of „Wytwórz” that only the mage's „Wytwarzanie prostych narzędzi” opens, „Napraw”
-// (`repair`) takes only things of that skill, and „Opatrunek” (`bandage`) is a target the craftsman's
+// The picks of the rule panel's editing in a map run: the actions and the targets the Understanding knows
+// and the run's archetype does not teach stand greyed with „robi to {archetyp}” (D-289), and the first
+// target a verb writes into a rule is one that is not greyed (D-289, D-290). The expected values are
+// written out from the data: the spells „Otul” and „Wyczuj” (`wrap`, `sense`) are the mage's; the things
+// of the craftsman's skills, such as „Tłuk” (`club`), „Napraw” (`repair`) and the craft targets of
+// „Wytwórz” that only the craftsman's skills open, are the craftsman's, so they stand open in its run and
+// greyed with „robi to rzemieślnik” in the mage's; and „Opatrunek” (`bandage`) is a target the craftsman's
 // „Opatrywanie małych ran” opens. Outside a map run the picks follow the editor's offer.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -67,7 +68,7 @@ test("in a map run of a craftsman the spell „Wyczuj” stands greyed with „r
   assert.equal(cell.reason, "robi to mag");
 });
 
-test("in a map run of a craftsman „Wytwórz” stands open, with „Opatrunek” open and „Tłuk” greyed with „robi to mag”", () => {
+test("in a map run of a craftsman „Wytwórz” stands open, with „Opatrunek” and „Tłuk” open, the craftsman's own things", () => {
   // decision: D-289 "The cell of an action that takes an item as its target stands greyed so only where the archetype teaches the action with no target of the game's data; where it teaches the action with any, the cell stays open and the single targets it does not teach stand greyed so."
   const state = inForestAs("craftsman");
   assert.equal(actionCell(state, "craft").greyed, false);
@@ -79,16 +80,17 @@ test("in a map run of a craftsman „Wytwórz” stands open, with „Opatrunek�
   assert.equal(bandage.greyed, false);
   const club = targetCell(state, { kind: "craft", item: "bandage" }, "club");
   assert.ok(club, "„Tłuk” stands among the targets of „Wytwórz”");
-  assert.equal(club.greyed, true);
-  assert.equal(club.reason, "robi to mag");
+  assert.equal(club.greyed, false);
+  assert.equal(club.reason, null);
 });
 
-test("in a map run of a craftsman „Napraw” stands greyed as a whole with „robi to mag”", () => {
-  // The craftsman's „Napraw” is a whole action that only the mage teaches, so the cell is greyed as a whole.
+test("in a map run of a craftsman „Napraw” stands greyed with its branch's reason, not with „robi to mag”, as the craftsman teaches it", () => {
+  // The craftsman teaches „Napraw” through its weapon crafting, which the character has not bought: the
+  // reason is the branch's (D-289), and the archetype of the mage is not the reason.
   // decision: D-289 "The cell of an action that takes an item as its target stands greyed so only where the archetype teaches the action with no target of the game's data; where it teaches the action with any, the cell stays open and the single targets it does not teach stand greyed so."
   const cell = actionCell(inForestAs("craftsman"), "repair");
   assert.equal(cell.greyed, true);
-  assert.equal(cell.reason, "robi to mag");
+  assert.equal(cell.reason, "gałąź niewykupiona");
 });
 
 test("in a map run of a mage no cell of the mage's own actions carries „robi to”", () => {
@@ -112,9 +114,9 @@ test("outside a map run the spell „Otul” stands open, the picks following th
   assert.equal(cell.reason, null);
 });
 
-test("in a map run of a craftsman choosing „Wytwórz” writes „Opatrunek”, the first target not greyed, not „Tłuk”", () => {
+test("in a map run of a mage choosing „Wytwórz” writes „Opatrunek”, the first target not greyed, not „Tłuk”", () => {
   // The switch writes the first target the pick shows open; no decision sentence quotes it.
-  const state = inForestAs("craftsman");
+  const state = inForestAs("elementalMage");
   const items = switchItems(state, "craft");
   assert.ok(
     !items.includes("club"),
@@ -164,12 +166,12 @@ function inForestWith(archetype, understanding) {
   return send(team, { mapId: "forest", characterId: 1 }, 0).state;
 }
 
-test("in a map run of a craftsman „Napraw” known through the mage, with no repairable thing known, stands greyed with „robi to mag”", () => {
+test("in a map run of a craftsman the spell „Otul”, known with no target known, stands greyed with „robi to mag”", () => {
   // Finding 1 of the review: the cell of an action the Understanding holds, which the craftsman does not
   // learn, stays in the pick and is greyed with the mage's word, even with no target of it known (D-289).
   const understanding = { ...fullUnderstanding(), items: [] };
-  const cell = actionCell(inForestWith("craftsman", understanding), "repair");
-  assert.ok(cell, "the cell of „Napraw” stands in the pick");
+  const cell = actionCell(inForestWith("craftsman", understanding), "wrap");
+  assert.ok(cell, "the cell of „Otul” stands in the pick");
   assert.equal(cell.greyed, true);
   assert.equal(cell.reason, "robi to mag");
 });
