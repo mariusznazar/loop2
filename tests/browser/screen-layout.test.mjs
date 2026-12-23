@@ -99,6 +99,7 @@ async function openActionPick(page) {
 
 // Catches a new kind of screen that no measure looks at.
 test("every kind of screen the game knows has a screen measured here", () => {
+  // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
   assert.deepEqual(Object.keys(SCREENS).sort(), [...SCREEN_KINDS].sort());
 });
 
@@ -107,6 +108,8 @@ for (const layout of Object.keys(LAYOUTS)) {
     // Catches a name longer than its place, a row wider than the window and a button drawn small.
     test(`${kind} fits the ${layout} layout under each of its tabs`, async () => {
       // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+      // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
+      // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."
       await game.onPage({ layout, player: owner }, async ({ page }) => {
         await openGame(page, game.origin(), screen);
         const tabs = openTabs(page);
@@ -132,6 +135,7 @@ for (const layout of Object.keys(LAYOUTS)) {
 
   // Catches the names of the actions going over the frames of their cells.
   test(`the open pick of an action fits the ${layout} layout`, async () => {
+    // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
     await game.onPage({ layout, player: owner }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.program);
       await openActionPick(page);
@@ -141,6 +145,7 @@ for (const layout of Object.keys(LAYOUTS)) {
 
   // Catches a form of the card that no signed-in screen shows.
   test(`every form of the login card fits the ${layout} layout`, async () => {
+    // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
     await game.onPage({ layout }, async ({ page }) => {
       const found = [];
       const look = async (heading) =>

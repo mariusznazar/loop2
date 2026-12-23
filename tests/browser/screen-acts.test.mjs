@@ -156,6 +156,8 @@ async function enter(page, screen) {
 // its bar of tabs, where a tap meets the content.
 test("every screen longer than the window keeps each tab in sight on top and open to a tap as it scrolls", async () => {
   // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
+  // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
+  // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."
   await game.onPage({ layout: "phone", player }, async ({ page }) => {
     await openGame(page, game.origin(), SCREENS.knowledge);
     let long = 0;
@@ -192,6 +194,8 @@ const focusNow = (page) =>
 for (const layout of Object.keys(LAYOUTS))
   // Catches the focus left on the page, a ring round a whole screen and the page scrolled to it.
   test(`an address opened in the ${layout} layout gives its screen the focus, with no ring and no scroll`, async () => {
+    // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
+    // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."
     await game.onPage({ layout, player }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.knowledge);
       for (const [kind, screen] of Object.entries(SCREENS)) {
@@ -290,6 +294,9 @@ for (const layout of Object.keys(LAYOUTS))
   // Catches a drag no real pointer starts, a second line, a line that jumps under a pointer that
   // stands, and a rule that lands elsewhere than the line said.
   test(`a rule dragged in the ${layout} layout lands in another group, where its one line stood`, async () => {
+    // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
+    // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."
+    // decision: D-297 "A rule dragged across the edge of its group lands where the line „tu wyląduje” stands"
     await game.onPage({ layout, player }, async ({ page, context }) => {
       await openGame(page, game.origin(), SCREENS.program);
       const first = (await rulesNow(page)).findIndex(

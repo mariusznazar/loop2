@@ -106,6 +106,7 @@ async function expiredAfterLostAnswer(page, player) {
 
 // Catches the kept game of one account saved over the game of the next player at the same page.
 test("after a lost answer and an expired session another account keeps its own game and sees it", async () => {
+  // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
   // decision: D-211 "After a sign-in to the same account the game sends that state and goes on from it, a manual map run in it coming back as D-96 and D-212 give; after a sign-in to another account the state is dropped and the game loads that account's saved game state."
   const first = await game.newPlayer();
   const second = await game.newPlayer();
@@ -159,6 +160,7 @@ let alone;
 for (const [ending, fault] of Object.entries(FAULTS))
   // Catches a new or a carried game that takes the whole save on the server for its own.
   test(`a kept game that ${ending} leaves the server's save standing, with the sentence of another browser`, async () => {
+    // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
     // decision: D-211 "It is dropped as well when the kept state does not load whole, so that the new or the carried game takes no save on the server for its own and the server's saved game state wins."
     alone ??= await game.newPlayer();
     await alone.putState(gameNamed("Gra"));
@@ -190,6 +192,7 @@ for (const [ending, fault] of Object.entries(FAULTS))
 
 // Catches the restored game taken back by its own save, which the page then calls another browser's.
 test("a restored game whose first save lost its answer goes on, with no sentence of another browser", async () => {
+  // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
   // decision: D-209 "Where the game does not know the outcome of a save it sent since the last revision it learned, because no answer came or the answer does not say what became of the save, it first fetches the server's saved game state, and when the save time of that state (D-248) is that of one of those saves, the state is its own save: the game takes over its revision and at once sends the current game state, with no sentence of another browser"
   const player = await game.newPlayer();
   game.operate("account-previous-save", "grant", player.email);
