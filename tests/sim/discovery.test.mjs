@@ -915,6 +915,63 @@ test("a lighting that takes no hold, for want of sticks, reveals nothing", () =>
   assert.deepEqual(result.state.understanding, START);
 });
 
+test("a finished Skrzesaj with no flint in the backpack, or with no stick for a thing, reveals neither „Zasil” nor the condition", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  const noFlint = prepared(START, (run) => ({
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 2, flint: 0 },
+      backpackPieces: [],
+    },
+    current: ending(run, { kind: "flintCampfire" }),
+  }));
+  const noStick = prepared(START, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 0, flint: 1 },
+      backpackPieces: [FLINT_PIECE],
+    },
+    current: ending(run, { kind: "flintItem", item: "stick" }),
+  }));
+  for (const state of [noFlint, noStick]) {
+    const result = advanceMinutes(state, 1);
+    assert.deepEqual(discoveries(result.events), []);
+    assert.deepEqual(result.state.understanding, START);
+  }
+});
+
+test("after the first finished Skrzesaj, a finished Zapal brings the condition on nature energy alone, with „Zasil” already known", () => {
+  // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
+  // decision: D-121 "The first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”"
+  const known = completeUnderstanding({
+    actions: ["explore", "feedCampfire"],
+    conditions: ["always"],
+    trees: ["campfireCrafting"],
+  });
+  const state = prepared(known, (run) => ({
+    character: {
+      ...run.character,
+      backpack: { ...run.character.backpack, stick: 2 },
+    },
+    campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
+    current: ending(run, { kind: "lightCampfire" }),
+  }));
+  const result = advanceMinutes(state, 1);
+  assert.deepEqual(discoveries(result.events), [
+    {
+      kind: "discovered",
+      minute: 1,
+      actions: [],
+      conditions: ["natureEnergyBelow"],
+      items: [],
+      trees: [],
+      creatures: [],
+      archetypes: [],
+    },
+  ]);
+});
+
 test("a crafting that puts no campfire on the tile, for want of sticks, reveals nothing", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
