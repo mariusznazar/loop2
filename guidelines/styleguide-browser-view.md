@@ -840,6 +840,49 @@ importuje tylko moduły, których używa gra; kod potrzebny tylko jej zostaje
 w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 `src/browser/view/`, gdzie trafiłby do wyniku `npm run build`.
 
+### The drawings page
+
+- **Decision:** D-600 · D-601 · D-45
+- **Invariant:** none
+- **Good:** Strona rysunków na górze z wyborem mapy, wierszami i przełącznikiem passy; pod nimi każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło dwa razy tylko w układzie komputera; rysuje go kod sceny.
+- **Bad:** Strona rysunków z ikoną lecącą po zbieraniu albo plakietką odkrycia; rysunek rekwizytu, który gra pokazuje, a strona go nie ma; rysunek na stronie narysowany osobnym kodem, który wygląda inaczej niż w grze.
+
+Strona rysunków (`src/browser/drawings/`, D-600) otwiera się na komputerze dewelopera
+osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żadnego
+wariantu rysunku nie zawiera. Pokazuje:
+
+- na górze wybór mapy, wszystkie wiersze poza tłami, które za nim idą, i przełącznik
+  passy: „0” albo wartość, której wymaga mapa (`SCENE_TINT.requiredShare`); wybór mapy
+  stoi na odcieniu 0 na starcie;
+- każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło dwa razy
+  tylko w układzie komputera (od 1280 px, D-396), a poniżej jeden raz, jak w scenie;
+- wiersz tła idzie za passą, nie za mapą;
+- wiersz z jedną komórką może stać obok drugiego;
+- lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
+  słowem, że brakuje; bez rysunku;
+- na dole podziękowania z `PACK_CREDITS` w formie, jaką daje gra, i odnośnik do tekstu
+  licencji three.js; podpisów ikon nie ma, bo ikon nie ma.
+
+Na stronie nie ma ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
+plakietki odkrycia i plakietki nad głową), szronu, poświaty, drobinek światła ani
+pełnego złota rozwiązanej mapy. Nie ma też nieruchomego obrazka lasu. Powód: strona
+pokazuje rysunki sceny, a ikony interfejsu mają własne wielkości i nie są rysunkami sceny.
+
+Rysunki strony rysuje kod sceny (`openStage` z `src/browser/view/stage.ts`), więc wariant
+wygląda na stronie tak jak w grze. Gdy kontekstu rysowania nie da się uzyskać, stage nie
+może się otworzyć, zawodzi albo traci kontekst, albo obrazek się nie wczytuje, wszystkie
+rysunki znikają, a stoi jedno zdanie po polsku, że rysunków nie da się teraz pokazać;
+po odzyskaniu kontekstu wracają.
+
+Zmiana, która wprowadza nowy rodzaj rysunku sceny, dokłada go na stronę w tej samej
+zmianie (D-600). Warianty rysunku stoją w `assets/sprite-variants/`, poza
+`assets/sprites/`, aż człowiek wybierze (D-601); strona pokazuje to, co stoi w grze,
+i wybory, które jeszcze są otwarte.
+
+Strona jest w Reakcie jak strona wszystkich stanów. Poza `src/browser/drawings/` importuje
+tylko moduły, których używa gra (reguła _Strona wszystkich stanów z Reactem_ w
+`guidelines/coding-browser-module.md`).
+
 ### Sections of screens
 
 - **Decision:** D-38
@@ -853,7 +896,7 @@ Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w te
 
 ### A stylesheet of its own for each screen and each shared part
 
-- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396
+- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396 · D-600
 - **Invariant:** none
 - **Good:** Nowy ekran z plikiem `.css` leżącym wprost w `src/browser/` i z własnym `<link>` w `src/browser/index.html`; reguły części, której używają dwa ekrany, w pliku tej części, a nie w arkuszu jednego z nich.
 - **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/`; strona wszystkich stanów z `<link>` do arkusza ekranu.
@@ -870,6 +913,12 @@ ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, czę�
 wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Arkusz
 ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
 Visible focus).
+
+Strona rysunków (D-600) ma własny arkusz `src/browser/drawings/drawings.css`, leżący
+obok swojej strony, tak jak arkusz strony wszystkich stanów
+(`src/browser/kitchen-sink/kitchen-sink.css`), a nie w `src/browser/`. Strona czyta go po `tokens.css` i
+`styles.css`, jej `index.html` linkuje te trzy i nic więcej, a arkusz nie ustawia
+`outline` ani nie powtarza `:focus-visible`.
 
 `src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
 regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
@@ -975,7 +1024,7 @@ jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta 
 
 ### Nothing scrolls to the side in the phone layout, and no text crosses its frame
 
-- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-331
+- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-331 · D-600
 - **Invariant:** none
 - **Good:** Tabela odkrytych kafelków i lista kont ułożone tak, że mieszczą się w szerokości ramki przy obszarze strony 360 px: tekst zawija się w swojej kolumnie albo kolumny stają jedna pod drugą; napis komórki wyboru czynności łamie się w komórce; polana pasa obozu przycięta po bokach ramką pasa, która niczego nie przewija; pasek zakładek szerszy od swojej ramki, przewijany w niej w bok, gdy strona się nie przewija; pas krainy na ekranie Mapy z większą liczbą kółek, niż mieści jego ramka, przewijany w niej przeciągnięciem, gdy strona się nie przewija.
 - **Bad:** Ramka, w której tabelę przeciąga się palcem w bok; napis wychodzący poza ramkę komórki albo przycisku; ekran szerszy od okna, który przewija stronę w bok; ramka z paskiem przewijania w poziomie, dodanym po to, żeby za szeroka treść się zmieściła; pas krainy, który zamiast przewijać się w swojej ramce rozszerza stronę.
@@ -992,6 +1041,10 @@ się w szerokości swojej ramki — zawija tekst albo przestawia kolumny — nie
 Tekst, który wpisał gracz, łamie się w swoim wierszu (reguła A name typed by the player breaks in
 its row). Przycięcie obrazka ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o
 ile niczego, z czym gracz działa, nie chowa (D-349, D-389).
+
+Jedyny wyjątek dla strony rysunków (`src/browser/drawings/`, D-600): wiersz komórek, który
+jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek dotyczy tylko
+tej strony, nie innego ekranu ani części.
 
 Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px
 `scrollsToTheSide` mówi `false`, a listy `framesThatScrollToTheSide` i `textOverItsFrame` są puste.
@@ -1795,3 +1848,4 @@ wszystkich stanów. To przykład, nie reguła.
 - `src/browser/tokens.css`
 - `src/browser/view/controls/`
 - `src/browser/kitchen-sink/index.html`
+- `src/browser/drawings/index.html`
