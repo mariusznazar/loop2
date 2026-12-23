@@ -1727,7 +1727,7 @@ a.button {
   margin: 0;
 }
 
-/* The warning of a cut trip plan, the sentence `trip-warning` draws on the screens (D-39). */
+/* The warnings of an entry, the clipped plan and the list of items that do not go in, as `trip-warning` draws them (D-39). */
 .more-menu-line.warning {
   color: var(--warning);
 }

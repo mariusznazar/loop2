@@ -230,8 +230,8 @@
  * The header of the screen of a map run (D-311): the character's name and the map's name, in
  * `text-strong` as names are (D-40), then the clock, the bar of the solving condition and the
  * buttons in their order. The clock stays in Geist Mono (D-46) and in `text` also after a death and
- * a completion, since the text of a completion is „Teraz”'s (D-132). The warning of a cut trip plan
- * is the shared `trip-warning`.
+ * a completion, since the text of a completion is „Teraz”'s (D-132). The warnings of an entry, the
+ * clipped plan and the list of items that do not go in, are the shared `trip-warning`.
  */
 .run-header {
   display: flex;
