@@ -37,7 +37,8 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
 /**
  * The character after „Wyrzuć — {rzecz}” (D-484), or null where the backpack holds no piece of `item`.
  * Of a kind kept piece by piece a piece without the mark of a made piece goes first, so that what
- * counts on an order stays (D-474); with no marks that is the order of arrival, so no map is asked.
+ * counts on an order map stays (D-474); with no marks that is the order of arrival, so no map is
+ * asked.
  * Inputs are not changed.
  */
 function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {

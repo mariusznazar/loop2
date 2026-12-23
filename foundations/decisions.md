@@ -9399,8 +9399,8 @@ from stopping the character. A rule group is also the natural place for rules of
 combat. The choice of a particular piece of an item belongs to the simulation, not to the player,
 while the item an action takes as its target is the program's to name (D-443). The piece of an item that the gear holds is
 the one its action uses, since the player chose it when putting it on the gear (D-451). Where the
-simulation chooses among pieces of one kind kept piece by piece, it takes the one that came first,
-which is no pick by a number of the piece, so the player can say which piece goes first without a
+simulation chooses among pieces of one kind kept piece by piece, save at „Wyrzuć” on a map that asks
+for made pieces (D-474), it takes the one that came first, which is no pick by a number of the piece, so the player can say which piece goes first without a
 rule of the program naming a piece or a property (D-474). Among the hatchets of the pockets the order is that of the pockets, which the player sees: the hatchet that works is that of the first tile of a pocket that holds one, and the player can put a hatchet there, with no new state of the game and nothing new on a screen, as „Załóż” fills the pockets and „Ucisk” uses them in that order. Accepted with it: a newer hatchet put before an older, partly used one works first, so two partly used hatchets may stay in the pockets.
 *Rejected:* priorities with threshold sliders — decoration; a separate editor or tab for combat —
 rule groups do the same, so it would be a second mechanism for the same thing; nested rule groups —

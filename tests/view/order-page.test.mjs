@@ -103,6 +103,7 @@ test(
   onLas(
     { solving: { backpackItem: { item: "stone", count: 10 }, ...hatchets(4) } },
     (page) => {
+      // decision: D-327 "For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione tutaj: {przedmiot}” with the item's icon for each item the condition asks for, and once under them, where no row of pieces in the backpack carries it already, „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”."
       const goal = part(page.root, "Cel");
       assert.equal(occurrences(goal.textContent, SENTENCE), 1);
       assert.equal(
