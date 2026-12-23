@@ -21,6 +21,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `scripts/local-start.mjs`       | do not copy | —        | polecenie           |
 | `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
 | `scripts/drawing-variants.mjs`  | copy        | —        | moduł               |
+| `scripts/drawings.mjs`          | copy        | —        | polecenie           |
 | `scripts/forest-scene.mjs`      | copy        | —        | polecenie           |
 | `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
 | `scripts/png-check.mjs`         | copy        | —        | moduł               |
