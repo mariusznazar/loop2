@@ -226,6 +226,7 @@ test("a second cast sets the turns of the fire anew and adds none", (t) => {
 });
 
 test("slowing cast anew takes the next turn again", (t) => {
+  // decision: D-580 "The offensive spells of the mage differ by the effects they leave on the creature or on the character for the number of combat turns the game's data give, not by their damage alone, and such an effect is a mechanism of combat that any combat action may use."
   // „Odskocz” lays it anew in every turn, so each turn of the wolf after the first is its first one.
   // Catches a recast that leaves the count of every other turn where it was.
   const result = fight(t, {

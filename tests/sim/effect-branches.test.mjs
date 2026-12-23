@@ -113,6 +113,7 @@ test("the six branches stand in the trees of „Żar” and „Szron” with the
 });
 
 test("a mage of state S1 casts „Szron” and „Żar” on the bear, whose fire takes 5 a turn, and „Iskra” deals 12", () => {
+  // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”"
   // The first three turns of the task: the frost holds the bear in the second turn, the fire burns before
   // its bite in the third.
   const result = fight(["frost", "ember", "spark"], S1);
@@ -137,6 +138,7 @@ test("a mage of state S1 casts „Szron” and „Żar” on the bear, whose fir
 });
 
 test("two ranks of „Mocniejszy żar” and one of „Dłuższy żar” burn 5 a turn for 5 turns", () => {
+  // decision: D-582 "The mage uses the spells „Żar” and „Szron” in combat as well, each with no target"
   const result = fight(["ember"], S1, 15);
 
   assert.deepEqual(burns(result, 7), [

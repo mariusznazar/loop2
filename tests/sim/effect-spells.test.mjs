@@ -47,6 +47,7 @@ const creatureKinds = (result, turns) =>
     .map((turn) => turn.creatureAction?.kind ?? null);
 
 test("„Żar” burns the bear and is cast again only once the burning has ended", () => {
+  // decision: D-150 "„Żar” grows „Rzucanie czaru Żar” and „Szron” grows „Rzucanie czaru Szron”"
   // decision: D-582 "Neither is carried out while its effect lasts on the creature, while „Zawierucha” cast again during its stunning sets the lost turns anew to two."
   // 15 + 3 × 10 + 15 + 10 = 70 nature energy pays exactly these six casts.
   const result = fight(["ember", "spark"], 70);
