@@ -162,7 +162,7 @@ const LAST_LEVEL_WITH_BONUS = 4;
  * the draw (D-470, D-472, D-473). Each number is a whole number of the interval around the number of
  * the kind that the row's width gives, moved up by the row's bonus for each level of the maker above
  * the first, up to `LAST_LEVEL_WITH_BONUS`; the blows more of the ranks of the maker that raise them
- * (`bindingBlowsOf`) are added at the making of a weapon, and of no other kind (D-379); each number
+ * (`bindingBlowsOf`) are added at the making of a weapon, and of no other kind (D-562); each number
  * more that the ranks of the maker's branches raise at the making (`pieceNumberBonusOf`) is added to
  * it (D-473). `maker` holds the skills of the maker at the moment of the making, and is `null` for a
  * piece won, which has chance alone: the numbers of a maker at the first level with no rank. The one
