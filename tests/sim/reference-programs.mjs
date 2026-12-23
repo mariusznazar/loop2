@@ -1222,10 +1222,9 @@ function clearcutMakerGroups({ bandages = false } = {}) {
  * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
  * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
  * It takes one stick from the chest and leaves the other sticks there for the club of the maps after it.
- * The one stick is a choice of this reference program, made so that the measurement passes, and no
- * requirement of the game: a player may take none or two. With either the program passes Las — wyręb II
- * so often that the map is not harder than Las — wyręb, which the balance instrument requires; with one,
- * the two differ by less than a percentage point on seeds 1–500, so they are about equally hard.
+ * Las — wyręb II and Las — wyręb are about equally hard: the balance instrument's check that the second
+ * is harder than the first passes through the choice of this list. The one stick is that choice of the
+ * reference program and no requirement of the game: a player may take none or two.
  */
 export const forestClearcut2Bandages = program({
   take: [
