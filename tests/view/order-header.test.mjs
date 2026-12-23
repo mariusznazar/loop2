@@ -15,6 +15,7 @@ import {
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { RunHeader } from "../../dist/browser/view/run-header.js";
 import { withLaidMap } from "../sim/laid-map.mjs";
+import { hatchets, KIT } from "./map-page-setup.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -38,19 +39,6 @@ const noControls = {
   openWindow: () => undefined,
 };
 const made = (kind) => ({ ...pieceOfKind(kind), madeHere: true });
-const hatchets = (count) => ({
-  madeHere: { items: [{ item: "stoneHatchet", count }] },
-});
-const KIT = {
-  madeHere: {
-    items: ["fiberCap", "fiberTunic", "fiberLeggings"].map((item) => ({
-      item,
-      count: 1,
-    })),
-    kit: { name: "komplet", many: "ubrań z włókna" },
-  },
-};
-
 /** A game with a map run of „Ala” on Las started under a program that explores. */
 function sent() {
   const program = setProgram(withEdgeSolved(newKnowingGame()), EXPLORE).state;
