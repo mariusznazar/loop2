@@ -1,6 +1,6 @@
 /**
  * The landscape of the scene on the stage: the sky above the horizon, the ground with its repeated tile
- * of snow and the trees of the forest. The places come from the game's data and every size from
+ * of snow and the trees the stage is given. The places come from that landscape and every size from
  * `scene-depth.ts`, the same two the still picture is drawn from, so the forest does not move where the
  * scene takes that picture's place (D-552).
  */
@@ -21,11 +21,6 @@ import {
 import type { Scene } from "three";
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
-import {
-  SCENE_FOREST,
-  SCENE_SNOW,
-  SCENE_TREE_PICTURES,
-} from "../sim/data/scene-landscape.js";
 import type { SceneTree } from "../sim/data/scene-landscape.js";
 import { FAR_SCALE, HORIZON_LINE, snowPoint, treeSize } from "./scene-depth.js";
 import { spriteOf } from "./scene-sprite.js";
@@ -80,7 +75,7 @@ function coverOf(texture: Texture): MeshLambertMaterial {
  * world, which is right where the pattern shrinks with the distance. Where it does not, the net has a
  * column for each pixel of the scene too, so that every pixel of the pattern has a mesh to itself.
  */
-function groundGeometry(): BufferGeometry {
+function groundGeometry(snow: ScenePicture): BufferGeometry {
   const lines = [FARTHEST_LINE];
   for (let line = HORIZON_LINE + 1; line <= SCENE.height; line++)
     lines.push(line);
@@ -97,7 +92,7 @@ function groundGeometry(): BufferGeometry {
       normals.push(0, 1, 0);
       const point = snowPoint(x, line);
       // A texture is counted from its bottom edge up.
-      pattern.push(point.x / SCENE_SNOW.width, -point.y / SCENE_SNOW.height);
+      pattern.push(point.x / snow.width, -point.y / snow.height);
     }
   const corners: number[] = [];
   for (let row = 0; row < lines.length - 1; row++)
@@ -122,19 +117,27 @@ function plant(card: Mesh, { picture, x, y, mirrored }: SceneTree): void {
   card.scale.set((mirrored ? -width : width) * perPixel, height * perPixel, 1);
 }
 
-/** Puts the landscape into the scene; returns the call that gives back what it holds of the graphics card. */
+/** Puts the landscape the stage is given into the scene; returns the call that gives back what it holds of the graphics card. */
 export function addLandscape(
   scene: Scene,
-  { pictures, look }: Pick<StageParts, "pictures" | "look">,
+  {
+    pictures,
+    look,
+    landscape,
+  }: Pick<StageParts, "pictures" | "look" | "landscape">,
 ): () => void {
-  const snow = textureOf(spriteOf(SCENE_SNOW).href, pictures);
+  const snow = textureOf(spriteOf(landscape.snow).href, pictures);
   snow.wrapS = RepeatWrapping;
   snow.wrapT = RepeatWrapping;
-  const ground = new Mesh(groundGeometry(), coverOf(snow));
+  const ground = new Mesh(groundGeometry(landscape.snow), coverOf(snow));
   ground.receiveShadow = true;
 
+  // One cover for each picture of a tree, however many trees stand on it.
+  const treePictures = new Set<ScenePicture>(
+    landscape.trees.map(({ picture }) => picture),
+  );
   const covers = new Map<ScenePicture, MeshLambertMaterial>(
-    Object.values(SCENE_TREE_PICTURES).map((picture) => {
+    [...treePictures].map((picture) => {
       const cover = coverOf(textureOf(spriteOf(picture).href, pictures));
       cover.onBeforeCompile = lightFromGround;
       return [picture, cover];
@@ -142,7 +145,7 @@ export function addLandscape(
   );
   const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   // The sort keeps the order of the data where two stand on one line, as the still picture does.
-  const trees = [...SCENE_FOREST]
+  const trees = [...landscape.trees]
     .sort((a, b) => a.y - b.y)
     .map((tree, place) => {
       const mesh = new Mesh(card, covers.get(tree.picture));

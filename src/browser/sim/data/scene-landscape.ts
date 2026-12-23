@@ -69,3 +69,24 @@ export const SCENE_FOREST: readonly SceneTree[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 26, y: 117, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 309, y: 119, mirrored: true },
 ];
+
+/** A landscape of the scene: its name for the player, its trees and the tile of snow of its ground. */
+export type SceneLandscape = {
+  name: string;
+  treePictures: typeof SCENE_TREE_PICTURES;
+  trees: readonly SceneTree[];
+  snow: ScenePicture;
+};
+
+/**
+ * The landscapes of the scene by key. For now there is one, the forest of D-314; the stage is given
+ * the landscape it draws, so a map's landscape joins this list when the maps get theirs.
+ */
+export const SCENE_LANDSCAPES = {
+  forest: {
+    name: "Las",
+    treePictures: SCENE_TREE_PICTURES,
+    trees: SCENE_FOREST,
+    snow: SCENE_SNOW,
+  },
+} as const satisfies Record<string, SceneLandscape>;
