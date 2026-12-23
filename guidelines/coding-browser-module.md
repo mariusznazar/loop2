@@ -93,6 +93,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-pictures.ts`               | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
 | `src/browser/view/scene-timeline.ts`               | copy        | —        |
+| `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/scene.tsx`                       | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |

@@ -1230,6 +1230,7 @@
  */
 .scene-place {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   overflow-x: clip;
 }
@@ -1391,7 +1392,8 @@
  * The player's pause greys the whole scene with `grayscale(1) brightness(0.5)` (D-322). At a
  * discovery, after a completion and after a death the scene itself keeps its colours.
  */
-.scene[data-standing="paused"] {
+.scene:not(.scene-view)[data-standing="paused"],
+.scene-picture[data-paused] {
   filter: grayscale(1) brightness(0.5);
 }
 
@@ -1486,6 +1488,54 @@
   width: calc(var(--progress) * 100%);
   height: 100%;
   background: var(--positive);
+}
+
+/*
+ * The scene drawn on a canvas (D-349, D-551, D-552): a frame of the size of its picture, which holds
+ * the still picture or, over an empty place the canvas goes into, the page elements. The pause greys
+ * what holds the canvas and the page elements, never the still picture, so the grey of the old scene's
+ * root above leaves this one out. The badge's carrier is as wide as the frame with its middle at the
+ * point the badge stands on, so the badge's lower edge lies on that line. The sentence stands under the
+ * picture, on a line of its own of the scene's place, on the card's `panel`.
+ */
+.scene-view {
+  width: 672px;
+  height: 304px;
+}
+
+.scene-picture,
+.scene-canvas-place {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-canvas-place > canvas,
+.scene-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-still {
+  image-rendering: pixelated;
+}
+
+.scene-view .scene-badge-carrier {
+  width: 100%;
+  height: 0;
+}
+
+.scene-view .scene-badge {
+  bottom: 0;
+}
+
+.scene-note {
+  flex-basis: 100%;
+  margin: var(--space-xs) 0 0;
+  padding-inline: var(--space-m);
+  text-align: center;
+  background: var(--panel);
+  color: var(--text-secondary);
 }
 
 /*
@@ -1956,7 +2006,8 @@
  * and are legible at either size of the scene.
  */
 @media (width < 707px) {
-  .scene-background {
+  .scene-background,
+  .scene-view {
     width: 336px;
     height: 152px;
   }
