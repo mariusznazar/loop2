@@ -1620,8 +1620,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Bad:** Rzemieślnik z czarnym konturem wszędzie tym samym kolorem albo o płaskich plamach w dwóch odcieniach; lis narysowany jak mag, z kilkoma gładkimi płaszczyznami; wilk przyciemniony albo obwiedziony po to, żeby odcinał się od śniegu.
 
 Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
-Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`;
-materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
+Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`,
+a obok nich w grze stoją w tym stylu rzemieślnik
+(`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`)
+i lis (`assets/sprites/fox-*.png`). Postacie różnią się od siebie sylwetką,
+a nie samym kolorem, i tak samo zwierzęta, także na późniejszych rysunkach.
+Materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
 `node scripts/mage-sprites.mjs`. Liczby i kolory niżej odczytano z tych dwóch
 rysunków, liczby w pikselach obrazka z pierwszej klatki stania. Piksel jest
 w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze styl stąd,
@@ -1858,8 +1862,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Szron płótno rysuje na samym końcu, na pikselach sceny, w kolorach tokenów `--scene-frost-*`, bez światła, mgły, poświaty i rozmycia; obrys to piksel, który wypełnienie i kryształki zostawiają przy wewnętrznym brzegu. Zmiana światła, odcienia, chłodnej warstwy albo wykończenia, która zmienia śnieg albo niebo, wymaga nowego pomiaru kolorów w `tests/view/scene-frost-contrast.test.mjs`. Powód: obrys trzyma 3:1 wobec śniegu i nieba (D-271), a test porównuje tokeny z kolorami zmierzonymi raz.
 - Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
 - Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
-- Schylenie zbierającego maga stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie. Powód: na niej mag stoi pod ograniczeniem ruchu (D-317).
-- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; do postawienia na ziemi żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
+- Schylenie zbierającej postaci stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie, u maga i u rzemieślnika. Powód: na niej postać stoi pod ograniczeniem ruchu (D-317).
+- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
 - Efekt chwili, w której czas stoi, liczy się z czasu tej chwili, a ostatni obraz to ten sam opis bez efektu; chwilę czyta się ze zdarzeń wywołania (D-04), a o końcu efektu gospodarz sceny mówi ekranowi po zegarze, bez rysowania klatek. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
 - Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. U postaci bez energii natury karty są trzy: w komputerze w jednej linii po równo, w telefonie temperatura z sytością w parze, a zdrowie samo pod nimi, na całą szerokość wiersza; każda para bierze tyle szerokości, ile ma kart. Powód: tak rysuje makieta; zdrowie samo w parze połowy wiersza nie bierze (D-178, D-509).
 - Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).

@@ -1,9 +1,0 @@
-{
-  "frames": {
-    "idle": 1,
-    "run": 4,
-    "bite": 4,
-    "death": 4
-  },
-  "sink": 16
-}
