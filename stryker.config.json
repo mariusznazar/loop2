@@ -64,6 +64,7 @@
       "tests/sim/drop.test.mjs",
       "tests/sim/eating-time.test.mjs",
       "tests/sim/element-words.test.mjs",
+      "tests/sim/encounter-turns.test.mjs",
       "tests/sim/encounters.test.mjs",
       "tests/sim/exploring-reveal.test.mjs",
       "tests/sim/first-map-balance.test.mjs",
