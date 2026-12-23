@@ -13,23 +13,23 @@ Czytaj również ogólne wytyczne kodowania.
 
 ## Files of this kind
 
-| File                            | Status      | Decision | Polecenie czy moduł |
-| ------------------------------- | ----------- | -------- | ------------------- |
-| `scripts/measure-passwords.mjs` | exemplar    | D-537    | polecenie           |
-| `scripts/build.mjs`             | do not copy | —        | polecenie           |
-| `scripts/kitchen-sink.mjs`      | do not copy | —        | polecenie           |
-| `scripts/local-start.mjs`       | do not copy | —        | polecenie           |
-| `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
+| File                             | Status      | Decision | Polecenie czy moduł |
+| -------------------------------- | ----------- | -------- | ------------------- |
+| `scripts/measure-passwords.mjs`  | exemplar    | D-537    | polecenie           |
+| `scripts/build.mjs`              | do not copy | —        | polecenie           |
+| `scripts/kitchen-sink.mjs`       | do not copy | —        | polecenie           |
+| `scripts/local-start.mjs`        | do not copy | —        | polecenie           |
+| `scripts/craftsman-sprites.mjs`  | copy        | —        | polecenie           |
 | `scripts/craftsman-variants.mjs` | copy        | —        | polecenie           |
-| `scripts/drawing-variants.mjs`  | copy        | —        | moduł               |
-| `scripts/drawings.mjs`          | copy        | —        | polecenie           |
-| `scripts/forest-scene.mjs`      | copy        | —        | polecenie           |
-| `scripts/mage-materials.mjs`    | copy        | —        | moduł               |
-| `scripts/mage-sprites.mjs`      | copy        | —        | polecenie           |
-| `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
-| `scripts/png-check.mjs`         | copy        | —        | moduł               |
-| `scripts/static-files.mjs`      | copy        | —        | moduł               |
-| `scripts/test-node-file.mjs`    | do not copy | —        | polecenie           |
+| `scripts/drawing-variants.mjs`   | copy        | —        | moduł               |
+| `scripts/drawings.mjs`           | copy        | —        | polecenie           |
+| `scripts/forest-scene.mjs`       | copy        | —        | polecenie           |
+| `scripts/mage-materials.mjs`     | copy        | —        | moduł               |
+| `scripts/mage-sprites.mjs`       | copy        | —        | polecenie           |
+| `scripts/restore-trial.mjs`      | copy        | —        | polecenie           |
+| `scripts/png-check.mjs`          | copy        | —        | moduł               |
+| `scripts/static-files.mjs`       | copy        | —        | moduł               |
+| `scripts/test-node-file.mjs`     | do not copy | —        | polecenie           |
 
 Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopisz
 też do listy `MODULES` w `tests/invariants/test_node_script_rules.py`; każdy
