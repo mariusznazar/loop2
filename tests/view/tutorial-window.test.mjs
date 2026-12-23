@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { createPageSentences } from "../../dist/browser/view/page-sentences.js";
 import {
   ReactTutorialWindow,
+  windowScroll,
   windowSpot,
 } from "../../dist/browser/view/controls/react-tutorial-window.js";
 
@@ -410,4 +411,55 @@ test("under a window „Zamknij” of a sentence of a loss answers a click and s
     assert.deepEqual(closed, ["closed"]);
     assert.deepEqual(page.heard, []);
   });
+});
+
+// Catches a button of the window that takes the keyboard's focus below the edge of the page, where a long sentence of a
+// loss leaves the window no room, and a page that scrolls though the button has its room.
+test("a button of the window that takes the focus from the keyboard scrolls the page where the room under a sentence of a loss is too low for it", async () => {
+  await withPage(async ({ window, document }) => {
+    Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() {
+        if (this.classList.contains("tutorial-window")) return 30;
+        return this.matches("button") ? 48 : 0;
+      },
+    });
+    Object.defineProperty(window.HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get: () => 330,
+    });
+    window.innerHeight = 740;
+    const scrolls = [];
+    window.scrollTo = ({ top }) => scrolls.push(top);
+    const page = buildPage(document);
+    const { block } = await drawLoss(page);
+    let lossBottom = 714;
+    block.getBoundingClientRect = () => ({ top: 0, bottom: lossBottom });
+    await drawWindow(document, page);
+    assert.deepEqual(scrolls, [], "the window scrolls nothing as it stands");
+    await inAct(() => key(document.activeElement, "Tab"));
+    assert.equal(document.activeElement.textContent, "Pomiń");
+    // The window of 360 px, its frame's 30 px included, with 8 px at each side: 714 + 360 + 16 - 740.
+    assert.deepEqual(scrolls, [350]);
+    lossBottom = 600;
+    await inAct(() => key(document.activeElement, "Tab"));
+    assert.equal(document.activeElement.textContent, "Dalej");
+    // 740 - 600 - 16 = 124 px of room hold a button of 48 px.
+    assert.deepEqual(scrolls, [350]);
+  });
+});
+
+test("windowScroll scrolls by what the window lacks to stand whole, and no further than what stands above it", () => {
+  assert.equal(
+    windowScroll({ takenBottom: 714, height: 360, viewport: 740 }),
+    350,
+  );
+  assert.equal(
+    windowScroll({ takenBottom: 1743, height: 900, viewport: 740 }),
+    1743,
+  );
+  assert.equal(
+    windowScroll({ takenBottom: 100, height: 360, viewport: 740 }),
+    0,
+  );
 });
