@@ -14,19 +14,19 @@ import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { metFigure, metFigureLeaves } from "./scene-archetype.js";
 import type { MetFigureOut } from "./scene-archetype.js";
+import { sceneEffect } from "./scene-gathering.js";
+import type { SceneEffect } from "./scene-gathering.js";
+import { momentBegins } from "./scene-moments.js";
 import {
   creatureEffect,
   creaturePlace,
-  momentBegins,
   sceneDrawing,
-  sceneEffect,
   tintShown,
 } from "./scene-picture.js";
 import type {
   CreaturePlace,
   SceneCreatureEffect,
   SceneDrawing,
-  SceneEffect,
   TintShown,
 } from "./scene-picture.js";
 

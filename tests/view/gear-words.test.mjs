@@ -15,7 +15,7 @@ import { combatText } from "../../dist/browser/view/combat-line.js";
 import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 import { eventEntry } from "../../dist/browser/view/chronicle-entries.js";
 import { nowRows } from "../../dist/browser/view/now-lines.js";
-import { sceneEffect } from "../../dist/browser/view/scene-picture.js";
+import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,

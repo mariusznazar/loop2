@@ -27,13 +27,15 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   creatureEffect,
   creaturePlace,
-  endEffectBegins,
-  momentBegins,
   sceneDrawing,
-  sceneEffect,
   scuffleCloud,
   tintShown,
 } from "../../dist/browser/view/scene-picture.js";
+import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
+import {
+  endEffectBegins,
+  momentBegins,
+} from "../../dist/browser/view/scene-moments.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
@@ -255,7 +257,6 @@ test("the mage's two sheets come from the data of its archetype, with the frame 
 });
 
 test("the background is the forest picture, a still frame of 336 × 152 pixels", () => {
-  // decision: D-314 "The background of the scene is a still picture of a forest"
   // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px"
   assert.deepEqual(sceneDrawing(sent()).background, {
     href: "/sprites/forest-scene.png",
@@ -1432,7 +1433,7 @@ test("a death or a completion in the game minute of a discovery shows the effect
 // stand out from.
 test("the specks of a completion rise over a part of the frame, on the scene's grid, over the open snow alone", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
-  // decision: D-271 "CSS may draw in the scene layers"
+  // decision: D-271 "The view may draw without a picture file only what has no drawing of its own"
   const { specks } = momentOf(completing());
   assert.ok(specks.length >= 12, "enough of them to be a shower");
   const frame = decodePng(SCENE.background.file);

@@ -1,10 +1,6 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import { ARCHETYPES, type ArchetypeId } from "../sim/data/archetypes.js";
-import { CAMPFIRE } from "../sim/data/campfire.js";
-import {
-  CREATURES as CREATURE_DATA,
-  type CreatureId,
-} from "../sim/data/creatures.js";
+import type { ArchetypeId } from "../sim/data/archetypes.js";
+import type { CreatureId } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { SolvingDef } from "../sim/data/maps.js";
@@ -14,63 +10,29 @@ import {
   SCENE,
   SCENE_CREATURES,
   SCENE_DUST,
-  SCENE_EFFECTS,
   SCENE_FIGHT,
   SCENE_FIRE,
   SCENE_FROST,
   SCENE_MAGES,
-  SCENE_MOMENTS,
-  SCENE_PROPS,
   SCENE_TINT,
 } from "../sim/data/scene.js";
-import type {
-  SceneCreatureSheets,
-  ScenePicture,
-  ScenePropSpot,
-  SceneSpeck,
-  SceneSpot,
-} from "../sim/data/scene.js";
+import type { SceneCreatureSheets, ScenePicture } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import { sameHex } from "../sim/hex.js";
-import type {
-  Action,
-  GameMapRun,
-  GameState,
-  Understanding,
-} from "../sim/types.js";
+import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
+import { goalOf } from "./scene-actions.js";
+import type { MageGoal } from "./scene-actions.js";
+import { bendFacingOf, bendingOf, PROPS } from "./scene-gathering.js";
+import { iconHref, momentOf } from "./scene-moments.js";
+import type { SceneMoment } from "./scene-moments.js";
 import { placedOf, spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
-  ScenePoint,
   SceneSprite,
   SceneStanding,
 } from "./scene-sprite.js";
-
-/** Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. */
-export type MageGoal =
-  { kind: "stays" } | { kind: "at"; place: { x: number; y: number } };
-
-/** An icon of what a discovery revealed on its plaque: where the plaque stands and where it comes out of the forest. */
-export type ScenePlaque = {
-  href: string;
-  x: number;
-  y: number;
-  from: ScenePoint;
-};
-
-/**
- * The moment in which time stands still that the scene shows (D-322), with the key that tells one
- * moment from the next: a discovery, a death or a completion of the map run. A discovery shows the
- * icons of what it revealed, a death the mage's fall and, after a death of cold, the cold layer over
- * the whole scene, a completion the specks of light rising over the clearing. What each moment looks
- * like when it has played is this same drawing, standing still.
- */
-export type SceneMoment =
-  | { kind: "discovery"; key: string; plaques: ScenePlaque[] }
-  | { kind: "death"; key: string; cold: boolean }
-  | { kind: "completion"; key: string; specks: readonly SceneSpeck[] };
 
 /**
  * The creature that attacks, standing in the scene beside the mage: its sheets, the cloud of the
@@ -148,8 +110,6 @@ export type SceneDrawing = {
   moment: SceneMoment | null;
 };
 
-const STAYS: MageGoal = { kind: "stays" };
-const PROPS: Partial<Record<ResourceId, ScenePropSpot>> = SCENE_PROPS;
 const MAGES: Record<
   ArchetypeId,
   {
@@ -160,42 +120,6 @@ const MAGES: Record<
   }
 > = SCENE_MAGES;
 const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
-
-/** The mage's place on the ground line, at the left edge given. */
-function at(x: number): MageGoal {
-  return { kind: "at", place: { x, y: SCENE.groundLine } };
-}
-
-/**
- * Where the mage goes at the current activity; in combat and after an end it stays, and so it does for
- * a kind of action none of the cases names, until the scene gives it a place of its own.
- */
-function goalOf(run: GameMapRun): MageGoal {
-  const { current } = run;
-  if (run.death !== null || run.completion !== null || current === null)
-    return STAYS;
-  const { activity } = current;
-  if (activity.kind === "wait") return at(SCENE.clearingX);
-  const { action } = activity;
-  switch (action.kind) {
-    case "gather":
-    case "patrol": {
-      const prop = PROPS[action.resource];
-      return prop === undefined ? STAYS : at(prop.mageAt);
-    }
-    case "craftCampfire":
-    case "lightCampfire":
-    case "feedCampfire":
-      return at(SCENE_FIRE.mageAt);
-    case "explore":
-    case "wander":
-    case "walkTo":
-    case "walkToCampfire":
-      return at(SCENE.rightEdgeX);
-    default:
-      return STAYS;
-  }
-}
 
 /**
  * How the scene stands; the reasons ordered as the game states them, the death first. The body row reads
@@ -305,11 +229,6 @@ export function scuffleCloud(
 /** What the badge over the mage's head draws: the icon, the words beside it and the progress bar. */
 export type SceneBadge = { href: string; words: string; progress: number };
 
-/** The url of an icon of the game, as the badge over the mage's head takes it. */
-function iconHref(icon: string): string {
-  return `/icons/${icon}.svg`;
-}
-
 /** The met archetype of a stop at a discovery that revealed one; a map run that ended shows none. */
 function metOf(
   state: GameState,
@@ -324,94 +243,6 @@ function metOf(
     idle: spriteOf(sheets.idle),
     run: spriteOf(sheets.run),
   };
-}
-
-/**
- * The plaques of what a discovery revealed: the icon of each action, each item, the campfire's
- * included, each creature and each archetype that the data gives one, each icon once however many
- * things share it.
- * What has no icon in the data, a condition or a skill tree, has no plaque; the band over the program
- * names it (D-122). The plaques stand in rows over the clearing, each row centred (D-322).
- */
-function plaquesOf(discovery: Understanding): ScenePlaque[] {
-  const icons = new Set([
-    ...discovery.actions.map((kind) => iconHref(ACTIONS[kind].icon)),
-    ...discovery.items.map((id) =>
-      iconHref(id === CAMPFIRE.id ? CAMPFIRE.icon : ITEMS[id].icon),
-    ),
-    ...discovery.creatures.map((id) => iconHref(CREATURE_DATA[id].icon)),
-    ...discovery.archetypes.map((id) => iconHref(ARCHETYPES[id].icon)),
-  ]);
-  const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
-  return [...icons].map((href, index) => {
-    const row = Math.floor(index / perRow);
-    const inRow = Math.min(perRow, icons.size - row * perRow);
-    const x = centreX + (index - row * perRow - (inRow - 1) / 2) * step;
-    return {
-      href,
-      x,
-      y: y - row * rowStep,
-      from: x < centreX ? from.left : from.right,
-    };
-  });
-}
-
-/**
- * The moment in which time stands still that the scene shows, from how it stands: the plaques of a
- * discovery, the fall of a dead mage with the cold layer after a death of cold, and the specks of
- * light after a completion (D-322). A death and a completion come before a discovery of the same game
- * minute, so such a minute shows the effect of the end alone.
- */
-function momentOf(
-  state: GameState,
-  run: GameMapRun,
-  standing: SceneStanding,
-): SceneMoment | null {
-  if (standing === "dead" && run.death !== null)
-    return {
-      kind: "death",
-      key: `death:${run.death.minute}`,
-      cold: run.death.cause === "cold",
-    };
-  if (standing === "completed" && run.completion !== null)
-    return {
-      kind: "completion",
-      key: `completion:${run.completion.minute}`,
-      specks: SCENE_MOMENTS.specks,
-    };
-  if (standing === "discovery" && state.discovery !== null)
-    return {
-      kind: "discovery",
-      key: `discovery:${run.minute}`,
-      plaques: plaquesOf(state.discovery),
-    };
-  return null;
-}
-
-/**
- * Whether the events of a simulation call say that the moment of a standing has just begun: the
- * discovery, the death or the completion of that call. A scene drawn again from the same state, after
- * a return to the screen, a reload or a load, has none of them and shows the last image of the moment
- * at once (D-322, D-04).
- */
-export function momentBegins(
-  standing: SceneStanding,
-  events: readonly GameEvent[],
-): boolean {
-  const kind =
-    standing === "discovery"
-      ? "discovered"
-      : standing === "dead"
-        ? "characterDied"
-        : standing === "completed"
-          ? "mapRunCompleted"
-          : null;
-  return kind !== null && events.some((event) => event.kind === kind);
-}
-
-/** Whether the events of a simulation call carry the end of the map run that the scene shows as an effect, a death or a completion. */
-export function endEffectBegins(events: readonly GameEvent[]): boolean {
-  return momentBegins("dead", events) || momentBegins("completed", events);
 }
 
 /**
@@ -503,33 +334,6 @@ function frostOf(run: GameMapRun): number {
 }
 
 /**
- * Whether the mage bends: it gathers, with „Zbierz” or „Obchód”, the whole action through, where the
- * badge stands too, so not while waiting, in combat or after an end of the map run.
- */
-function bendingOf(run: GameMapRun): boolean {
-  const { current } = run;
-  if (
-    current === null ||
-    current.activity.kind === "wait" ||
-    run.death !== null ||
-    run.completion !== null
-  )
-    return false;
-  const kind = current.activity.action.kind;
-  return kind === "gather" || kind === "patrol";
-}
-
-/** The way the mage faces while it bends: toward the prop of the resource it gathers, if it has one. */
-function bendFacingOf(run: GameMapRun): "right" | "left" | null {
-  if (!bendingOf(run)) return null;
-  const activity = run.current?.activity;
-  if (activity === undefined || activity.kind !== "rule") return null;
-  const { action } = activity;
-  if (action.kind !== "gather" && action.kind !== "patrol") return null;
-  return PROPS[action.resource]?.mageFaces ?? null;
-}
-
-/**
  * How the scene shows the tint of its light, kept from reading to reading: the tint shown, from 0 to 1;
  * the tint a return to a cooler one started from, or null while none runs; and the number that tells
  * one return, or one standing at once, from the next.
@@ -604,31 +408,6 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
 }
 
 /**
- * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
- * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484).
- */
-const USES_BACKPACK: ReadonlySet<string> = new Set([
-  "craftCampfire",
-  "lightCampfire",
-  "lightItem",
-  "feedCampfire",
-  "eat",
-  "craft",
-  "tend",
-  "equip",
-  "drop",
-]);
-
-/**
- * The effect of the end of a gathering, an effect of an ordinary event (D-317): the icon of the
- * resource gathered flying from the prop, or from the mage's feet where the resource has none, to the
- * mage's body, or the cloud of dust of a miss, standing at the prop or at the feet.
- */
-export type SceneEffect =
-  | { kind: "flight"; href: string; from: ScenePoint; to: ScenePoint }
-  | { kind: "dust"; sprite: ScenePlacedSprite };
-
-/**
  * The effect of an attack or of the end of a combat, an effect of an ordinary event (D-317): at an
  * attack the creature, already standing where the state puts it, running in from the right edge of the
  * frame; at the end of a combat the creature that was defeated falling and lying where it stood, or the
@@ -650,82 +429,6 @@ export type SceneCreatureEffect =
       faces: "right" | "left";
       run: number;
     };
-
-/**
- * The effect the end of a gathering shows, from the game state of the previous reading, the state of
- * this one and the events the simulation returned with it (D-04), the mage standing with its frame's
- * left edge at `mageX`; null where the reading shows none. The scene has no event of a hit or a
- * miss, so the backpack tells: a gathering that put a piece of its resource into it hit, and „Zbierz”
- * that put none missed (D-66). „Obchód” never shows a miss. A reading of a map run started has no
- * previous reading of it, and a reading that carries more than one end of a gathering, as after a tab
- * left in the background, carries effects that are all overdue, so it shows none (D-317); nor does a
- * reading in which an action that takes pieces out of the backpack also ended, since the backpack's
- * net change then tells nothing of the gathering.
- */
-export function sceneEffect(
-  before: GameState,
-  after: GameState,
-  events: readonly GameEvent[],
-  mageX: number,
-): SceneEffect | null {
-  const run = after.run;
-  const was = before.run;
-  if (run === null || was === null) return null;
-  if (events.some((e) => e.kind === "mapRunStarted")) return null;
-  if (run.character.id !== was.character.id) return null;
-  const ends = events.flatMap((e) => {
-    if (e.kind !== "activityFinished" || e.activity.kind !== "rule") return [];
-    const { action } = e.activity;
-    return action.kind === "gather" || action.kind === "patrol" ? [action] : [];
-  });
-  if (ends.length !== 1) return null;
-  // The end of an action that takes pieces out of the backpack in the same reading leaves only a net
-  // change to read, which no longer tells whether the gathering hit.
-  const spent = events.some(
-    (e) =>
-      e.kind === "activityFinished" &&
-      e.activity.kind === "rule" &&
-      USES_BACKPACK.has(e.activity.action.kind),
-  );
-  if (spent) return null;
-  const { kind, resource } = ends[0];
-  const gained =
-    run.character.backpack[resource] > was.character.backpack[resource];
-  if (!gained && kind === "patrol") return null;
-  const prop: SceneSpot | undefined = PROPS[resource];
-  const feet = {
-    x: mageX + SCENE_EFFECTS.feet.x,
-    y: SCENE.groundLine - SCENE_EFFECTS.feet.up,
-  };
-  if (!gained) {
-    const middle =
-      prop === undefined ? feet.x : prop.place.x + prop.picture.width / 2;
-    const sink = SCENE_EFFECTS.dustSink;
-    return {
-      kind: "dust",
-      sprite: {
-        ...spriteOf(SCENE_DUST),
-        x: middle - SCENE_DUST.width / 2,
-        y: (prop === undefined ? SCENE.groundLine : prop.place.y) + sink,
-      },
-    };
-  }
-  return {
-    kind: "flight",
-    href: `/icons/${RESOURCES[resource].icon}.svg`,
-    from:
-      prop === undefined
-        ? feet
-        : {
-            x: prop.place.x + prop.picture.width / 2,
-            y: prop.place.y - prop.picture.height / 2,
-          },
-    to: {
-      x: mageX + SCENE_EFFECTS.body.x,
-      y: SCENE.groundLine - SCENE_EFFECTS.body.up,
-    },
-  };
-}
 
 /**
  * The creature's effect of an attack or of the end of a combat, from the game state of the previous reading, the

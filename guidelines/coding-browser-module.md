@@ -81,6 +81,9 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/run-screen-reading.ts`           | copy        | —        |
 | `src/browser/view/run-screen-state.ts`             | copy        | —        |
 | `src/browser/view/run-screen.tsx`                  | copy        | —        |
+| `src/browser/view/scene-actions.ts`                | copy        | —        |
+| `src/browser/view/scene-gathering.ts`              | copy        | —        |
+| `src/browser/view/scene-moments.ts`                | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
 | `src/browser/view/scene.tsx`                       | copy        | —        |
