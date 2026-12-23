@@ -15,6 +15,7 @@ import {
   carriedPrograms,
   namesPassedOver,
   namesWithGone,
+  passedOverWords,
   type CarriedPrograms,
 } from "./carried-programs.js";
 import {
@@ -128,6 +129,8 @@ export type CarryingReport = {
   programsWithGone: string[];
   /** The names of the programs with a rule the mage now passes over, from a version before 27 alone (D-96). */
   programsPassedOver: string[];
+  /** The words of the mage and of the maker in that sentence, as the data gives them (D-96). */
+  passedOverWords: { mageWord: string; makerWord: string };
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
 };
@@ -814,6 +817,7 @@ function carriedGame(
       programsWithGone: namesWithGone(kept.programs),
       programsPassedOver:
         version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
+      passedOverWords: passedOverWords(),
       keptProgram: kept.name,
     },
   };

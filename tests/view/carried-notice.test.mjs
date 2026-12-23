@@ -18,6 +18,7 @@ const NOTHING = {
   lost: [],
   programsWithGone: [],
   programsPassedOver: [],
+  passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
   keptProgram: null,
 };
 
@@ -164,6 +165,7 @@ test("a full notice gives its sentences in the order of D-96", () => {
     ],
     programsWithGone: ["Las nocą"],
     programsPassedOver: ["Tłuk i sznur", "Naprawa"],
+    passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Las nocą (z wyprawy)",
   };
   assert.deepEqual(carriedNotice(report), [

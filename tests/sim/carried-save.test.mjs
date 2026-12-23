@@ -178,6 +178,7 @@ test("the full document of the current version, carried, keeps the characters an
     lost: [],
     programsWithGone: ["Las nocą", "Trzy czasowniki", "Program 2 (z wyprawy)"],
     programsPassedOver: [],
+    passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Program 2 (z wyprawy)",
   });
 });

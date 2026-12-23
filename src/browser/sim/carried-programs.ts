@@ -4,7 +4,11 @@
 import { itemTargets } from "./action-targets.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
 import { ACTIONS } from "./data/actions.js";
-import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+  type ArchetypeId,
+} from "./data/archetypes.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -39,13 +43,31 @@ import { givenName, identity, orNothing } from "./saved-game.js";
 import { skillsGrowing } from "./skills.js";
 import type { Action, Program, ProgramId, SavedProgram } from "./types.js";
 
-/** The skills the mage's archetype teaches, and those the other archetypes teach (D-96, D-479). */
-const mageSkills: readonly SkillId[] = ARCHETYPES.elementalMage.predispositions;
-const otherSkills: readonly SkillId[] = (
-  Object.keys(ARCHETYPES) as ArchetypeId[]
-)
-  .filter((id) => id !== "elementalMage")
-  .flatMap((id) => ARCHETYPES[id].predispositions);
+/** The mage is the archetype a character is created with (D-96); the others are the archetypes it is not. */
+const mageSkills: readonly SkillId[] =
+  ARCHETYPES[CREATED_ARCHETYPE].predispositions;
+const otherArchetypes = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
+  (id) => id !== CREATED_ARCHETYPE,
+);
+const otherSkills: readonly SkillId[] = otherArchetypes.flatMap(
+  (id) => ARCHETYPES[id].predispositions,
+);
+
+/**
+ * The words of the mage and of the maker in the notice's sentence, as the data gives them (D-96). The
+ * maker is the other archetype that teaches a skill the mage does not, which is the craftsman.
+ */
+export function passedOverWords(): { mageWord: string; makerWord: string } {
+  const maker = otherArchetypes.find((id) =>
+    ARCHETYPES[id].predispositions.some((skill) => !mageSkills.includes(skill)),
+  );
+  if (maker === undefined)
+    throw new Error("passedOverWords: no archetype besides the mage makes");
+  return {
+    mageWord: ARCHETYPES[CREATED_ARCHETYPE].word,
+    makerWord: ARCHETYPES[maker].word,
+  };
+}
 
 /**
  * Whether the mage passes over a rule with this action: a repair, or the making of a thing that only
