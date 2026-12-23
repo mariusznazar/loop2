@@ -53,6 +53,7 @@ export type GameViewOptions = {
   readonly client: Pick<
     AccountClient,
     | "saveGame"
+    | "loadSavedGame"
     | "listAccounts"
     | "blockAccount"
     | "unblockAccount"
@@ -95,6 +96,8 @@ export type GameViewOptions = {
    * saved; the mark stays pending through a kept state (`keep`).
    */
   readonly afterRefusedLoad?: boolean;
+  /** The save times of the saves of unknown outcome that came with a kept state (D-211). */
+  readonly unansweredSaves?: readonly number[];
   /** The page's address, which the view reads its screen from and writes it to (D-281). */
   readonly address: PageAddress;
   /** How the page came to build the game. */
@@ -216,6 +219,7 @@ export function createGameView(options: GameViewOptions): GameView {
     revision: options.revision,
     afterConflict: options.afterConflict ?? false,
     afterRefusedLoad: options.afterRefusedLoad ?? false,
+    unansweredSaves: options.unansweredSaves ?? [],
     client: options.client,
     onConflict: () => options.onConflict(),
     onOutdated: () => options.onOutdated(),

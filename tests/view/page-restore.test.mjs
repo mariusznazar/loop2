@@ -83,6 +83,7 @@ async function onGame(body) {
         });
     const client = {
       saveGame: hold("saveGame"),
+      loadSavedGame: hold("loadSavedGame"),
       loadPreviousSavedGame: hold("loadPreviousSavedGame"),
     };
     const owner = {
@@ -241,6 +242,43 @@ test("a restore saves the present game, fetches the previous save and saves it m
       true,
       "the keyboard goes on from the screen",
     );
+  });
+});
+
+// Catches a restore that goes on at the revision of the save found instead of that of the save after
+// it, a clock that runs meanwhile, and a mark that outlives the restored game's own save found on the
+// server: the next save would put the restored game over the previous save.
+test("a restore finds its game's own save on the server, before it and after it, and saves on with no mark", async () => {
+  // decision: D-209 "Where the game does not know the outcome of a save it sent since the last revision it learned, because no answer came or the answer does not say what became of the save, it first fetches the server's saved game state, and when the save time of that state (D-248) is that of one of those saves, the state is its own save: the game takes over its revision and at once sends the current game state, with no sentence of another browser, nothing taken back and a map run going on, and the save found counts as accepted, also for the mark of D-204"
+  await onGame(async (page) => {
+    const own = async (sent, revision) => {
+      await page.answer("saveGame", { kind: "conflict" });
+      await page.answer(
+        "loadSavedGame",
+        found({ version: sent.version, revision, game: sent.game }),
+      );
+    };
+    await page.restore();
+    const [present] = page.args("saveGame");
+    await page.answer("saveGame", { kind: "failed" });
+    await page.restore();
+    await own(present, 4);
+    assert.equal(page.shows.length, 0, "the state goes again first");
+    assert.equal(page.args("saveGame")[0].basedOn, 4);
+    await page.answer("saveGame", { kind: "saved", revision: 5 });
+    await page.answer("loadPreviousSavedGame", found(formerSave()));
+
+    const [restored] = page.args("saveGame");
+    assert.equal(restored.basedOn, 5);
+    assert.equal(restored.afterRefusedLoad, true);
+    await page.answer("saveGame", { kind: "failed" });
+    mock.timers.tick(5_000);
+    await settle();
+    await own(restored, 6);
+    const [next] = page.args("saveGame");
+    assert.equal(next.basedOn, 6);
+    assert.equal("afterRefusedLoad" in next, false);
+    assert.deepEqual(page.outcomes, []);
   });
 });
 

@@ -15,10 +15,18 @@ import {
   checkNewPassword,
   checkRegistration,
 } from "../dist/server/account-policy.js";
+import {
+  createCharacter,
+  newGame,
+  send as sendIntoRun,
+} from "../dist/browser/sim/game.js";
+import { loadSavedGame as loadBrowserGame } from "../dist/browser/sim/saved-game.js";
+import { createGameSaver } from "../dist/browser/view/game-saver.js";
 import { createApp } from "../dist/server/app.js";
 import { openAccountRuntime } from "../dist/server/configuration.js";
 import { AccountDatabase } from "../dist/server/database.js";
 import { hashPassword } from "../dist/server/passwords.js";
+import { withEdgeSolved } from "./sim/understanding-fixture.mjs";
 
 let server;
 let port;
@@ -4049,6 +4057,89 @@ test(
       JSON.parse((await getSave(f, two)).body).save.game,
       gameTwo,
     );
+  },
+);
+
+test(
+  "a whole game document read back from the server and its database is known as the game's own by its save time, and one with another save time is not",
+  { timeout: 20000 },
+  async (t) => {
+    // decision: D-209 "Where the game does not know the outcome of a save it sent since the last revision it learned, because no answer came or the answer does not say what became of the save, it first fetches the server's saved game state, and when the save time of that state (D-248) is that of one of those saves, the state is its own save: the game takes over its revision and at once sends the current game state, with no sentence of another browser, nothing taken back and a map run going on, and the save found counts as accepted, also for the mark of D-204"
+    // Faults: a server or a database that rounds, renames or rewrites the save time, or gives the
+    // game back in another shape than the browser looks in.
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-own", f.first);
+    let sentMs = 1_760_000_000_123;
+    const state = sendIntoRun(
+      createCharacter(withEdgeSolved(newGame(sentMs)), "Ala").state,
+      { mapId: "forest", characterId: 1 },
+      0,
+    ).state;
+    const put = async (body) => {
+      const response = await putSave(f, cookie, body);
+      return response.status === 200
+        ? { kind: "saved", revision: JSON.parse(response.body).revision }
+        : { kind: "conflict", response };
+    };
+    // The saver listens to the page's visibility and to nothing else of the document.
+    const page = Object.getOwnPropertyDescriptor(globalThis, "document");
+    globalThis.document = {
+      visibilityState: "visible",
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    let answersLost = true;
+    let conflicts = 0;
+    const fetched = [];
+    const saver = createGameSaver({
+      client: {
+        async saveGame(body) {
+          const outcome = await put(body);
+          return answersLost ? { kind: "failed" } : outcome;
+        },
+        async loadSavedGame() {
+          const response = await getSave(f, cookie);
+          const { save } = JSON.parse(response.body);
+          fetched.push(save);
+          return { ok: true, value: save };
+        },
+      },
+      read: () => state,
+      moment: () => (sentMs += 1),
+      runPasses: () => false,
+      state,
+      revision: 0,
+      onConflict: () => (conflicts += 1),
+      onOutdated() {},
+      onSignedOut() {},
+    });
+    try {
+      assert.deepEqual(await saver.saveBeforeLogout(), { kind: "failed" });
+      assert.equal(storedSave(f, f.first.id).revision, 1, "taken all the same");
+      answersLost = false;
+      assert.deepEqual(await saver.saveBeforeLogout(), { kind: "saved" });
+      assert.equal(fetched.length, 1);
+      assert.equal(fetched[0].game.saveTimeMs, 1_760_000_000_124);
+      assert.equal(loadBrowserGame(fetched[0]).ok, true, "a whole game");
+      assert.equal(saver.revision(), 2);
+
+      // Another browser saves the same game a millisecond apart from every save sent here.
+      answersLost = true;
+      await saver.saveBeforeLogout();
+      const { version, game } = fetched[0];
+      const other = { ...game, saveTimeMs: 1_760_000_000_200 };
+      const theirs = await put({ version, basedOn: 3, game: other });
+      assert.equal(theirs.revision, 4, "precondition");
+      answersLost = false;
+      assert.deepEqual(await saver.saveBeforeLogout(), { kind: "conflict" });
+      assert.equal(fetched.length, 2);
+      assert.equal(storedSave(f, f.first.id).revision, 4, "left as it is");
+      assert.equal(conflicts, 0, "a logout reports it instead");
+    } finally {
+      saver.dispose();
+      if (page === undefined) delete globalThis.document;
+      else Object.defineProperty(globalThis, "document", page);
+    }
   },
 );
 

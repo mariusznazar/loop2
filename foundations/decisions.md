@@ -3163,7 +3163,7 @@ Above a carried game (D-206) stands once a notice that begins „Gra ma nową we
 
 The shared „Wyloguj” button stands in the menu „Konto”, first saves the current game state on the server while it reads „Wylogowywanie…”, and then ends only this browser's server-side session; a tab that stopped saving after the refusal of D-210 ends it without saving. When that save fails for want of a connection or by an error of the server, logout does not happen and the game stays with „Nie udało się zapisać postępu. Spróbuj wylogować się ponownie.” in `warning`; when the server refuses the save as based on an earlier save than another browser's (D-209) or as too large (D-208), logout goes on; when it refuses it as of a lower version (D-210), and when the tab had already stopped saving after that refusal, logout goes on and the account forms show „Gra została zaktualizowana. Odśwież stronę.” in `warning` above them; and when it answers that there is no session, the game ends as D-211 gives. A confirmed logout returns to the account forms and hides the game, while a failed server operation keeps the game with a warning instead of claiming that logout succeeded; logout disposes the mounted game's timers and owned events, and stale account responses cannot remount it.
 
-A save before logout that throws before its request leaves, or whose client's promise is rejected, counts as a save that fails for want of a connection: logout does not happen, the game stays with the sentence above and „Wyloguj” works again, and the error itself goes on to D-323.
+A save before logout that throws before its request leaves, or whose client's promise is rejected, counts as a save that fails for want of a connection: logout does not happen, the game stays with the sentence above and „Wyloguj” works again, and the error itself goes on to D-323. When the server refuses the save for another revision while it holds the game's own save (D-209), the game sends the current game state, and the outcome of that sending decides about the logout as above; a server's saved game state that cannot be fetched to compare, and an error of the code that takes in the answer, count as a save that fails for want of a connection too.
 
 - **Scope:** browser-view, account-server
 - **Based on:** none
@@ -3174,7 +3174,9 @@ A save before logout that throws before its request leaves, or whose client's pr
   staying signed in; a tab stopped by the refusal of D-210 logging out with no save; a save failed
   for want of a connection keeping the game with „Nie udało się zapisać postępu. Spróbuj wylogować
   się ponownie.” and no logout, a save that throws before its request leaves or whose client's
-  promise is rejected doing the same and leaving „Wyloguj” working, a conflict and a too-large refusal letting it go on, a refusal of
+  promise is rejected doing the same and leaving „Wyloguj” working, the game's own save found on the
+  server followed by a save of the current state whose outcome decides, a failed fetch of the
+  server's save to compare and an error in the comparison keeping the game with no logout, a conflict and a too-large refusal letting it go on, a refusal of
   D-210 and a stopped tab letting it go on to the forms with „Gra została zaktualizowana. Odśwież
   stronę.” above them, and an answer of no session ending as D-211 gives; a confirmed logout hiding
   the game, stopping its timers and its listening to the address and bringing back the forms, an
@@ -3184,8 +3186,8 @@ A save before logout that throws before its request leaves, or whose client's pr
   - violates: a button of its own for „Wyloguj”; either sentence in another role than `warning`; a late answer of the account read or of the saved game state, arriving after the logout, building the game again over the forms
 - **Origin:** none
 
-*Rationale:* Independent browser sessions let a player leave one device without interrupting another; a visible failure avoids claiming the server revoked a session when its outcome is uncertain. Saving first keeps the progress made since the last save, at the cost of one more request at logout; where the server refuses the save for good — another browser's later save, a game state too large, a newer game on the server — the progress cannot be saved anyway, so logout goes on, and the progress of the tab since its last successful save is lost. The tab with older code tells the player at the forms to reload, so a sign-in in that tab does not meet its old code's refusal of a saved game state that is whole; accepted with it: one more state of the account forms, and the false alarm stays possible for a player who signs in in the old tab despite the sentence, since the old code then answers „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” though the saved game state on the server is whole. A player who wanted to leave and whose session is gone is asked to sign in again, the unsaved state staying in the tab, unseen, until a reload or a sign-in to another account; for a blocked player „Sesja wygasła…” is untrue, the sign-in then reads „To konto jest zablokowane.” (D-139), and the state goes with the tab.
-*Rejected:* Ending all browser sessions on ordinary logout — interrupts other devices; the unsaved progress kept in the page's memory and saved after signing in again to the same account, as when a session expires — a player who logged out leaves the state in the tab for the next person at that computer; the progress since the last save lost at logout — up to the last 30 real seconds of a map run, 30 game minutes at 1× and up to 480 at 16×; after the refusal for older code, logout going on without a word of the update — the player easily signs in in the same tab and meets the false alarm „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” while the saved game state on the server is whole; after that refusal, no logout until the page is reloaded — „Wyloguj” does not work in the old tab, and a player at a shared computer who does not reload stays signed in; the too-large refusal counted as a failed save — endless retries, a promise „Gra spróbuje ponownie.” that is not kept and a „Wyloguj” that does not work, leaving the player signed in at a shared computer; at a missing session, logout ending with the forms, no sentence and the unsaved state lost — against keeping unsaved progress when a session expires (D-203), and the progress since the last save lost; that ending for a blocked account only — the server would have to tell a session deleted by a block from an expired one, which it cannot since blocking deletes sessions (D-137), so it would keep or mark deleted sessions, which D-137 rejects, and a new state in the database and two behaviours instead of one; the exception of the saving code before its request leaves only lifting the wait of „Wylogowywanie…”, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at the next „Wyloguj” or when the page becomes hidden.
+*Rationale:* Independent browser sessions let a player leave one device without interrupting another; a visible failure avoids claiming the server revoked a session when its outcome is uncertain. Saving first keeps the progress made since the last save, at the cost of one more request at logout; where the server refuses the save for good — another browser's later save, a game state too large, a newer game on the server — the progress cannot be saved anyway, so logout goes on, and the progress of the tab since its last successful save is lost. A refusal for the game's own save, whose answer was lost, is not for good, so the state goes once more before the session ends; accepted with it: the save, the fetch and the second save each wait up to 15 seconds, 45 together, under „Wylogowywanie…”. The tab with older code tells the player at the forms to reload, so a sign-in in that tab does not meet its old code's refusal of a saved game state that is whole; accepted with it: one more state of the account forms, and the false alarm stays possible for a player who signs in in the old tab despite the sentence, since the old code then answers „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” though the saved game state on the server is whole. A player who wanted to leave and whose session is gone is asked to sign in again, the unsaved state staying in the tab, unseen, until a reload or a sign-in to another account; for a blocked player „Sesja wygasła…” is untrue, the sign-in then reads „To konto jest zablokowane.” (D-139), and the state goes with the tab.
+*Rejected:* a logout right after the game finds its own save on the server — the progress since that save is lost without a word; ending all browser sessions on ordinary logout — interrupts other devices; the unsaved progress kept in the page's memory and saved after signing in again to the same account, as when a session expires — a player who logged out leaves the state in the tab for the next person at that computer; the progress since the last save lost at logout — up to the last 30 real seconds of a map run, 30 game minutes at 1× and up to 480 at 16×; after the refusal for older code, logout going on without a word of the update — the player easily signs in in the same tab and meets the false alarm „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” while the saved game state on the server is whole; after that refusal, no logout until the page is reloaded — „Wyloguj” does not work in the old tab, and a player at a shared computer who does not reload stays signed in; the too-large refusal counted as a failed save — endless retries, a promise „Gra spróbuje ponownie.” that is not kept and a „Wyloguj” that does not work, leaving the player signed in at a shared computer; at a missing session, logout ending with the forms, no sentence and the unsaved state lost — against keeping unsaved progress when a session expires (D-203), and the progress since the last save lost; that ending for a blocked account only — the server would have to tell a session deleted by a block from an expired one, which it cannot since blocking deletes sessions (D-137), so it would keep or mark deleted sessions, which D-137 rejects, and a new state in the database and two behaviours instead of one; the exception of the saving code before its request leaves only lifting the wait of „Wylogowywanie…”, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at the next „Wyloguj” or when the page becomes hidden.
 
 ### D-98 — Which player passwords are accepted?
 
@@ -4147,7 +4149,7 @@ most 30 game minutes at every pace; for the saves after a carrying, a restore an
 
 A save of the game state that succeeds shows nothing. When one fails, the header line under the menu bar shows „Nie udało się zapisać postępu. Gra spróbuje ponownie.” in `warning`, or, once the save before a logout has failed, the sentence D-97 gives for that failure, and the game retries the save after 5, 10 and 20 real seconds and then every 30 real seconds, each time with the game state of that moment and at once at a moment of saving of D-207, until a save succeeds and the sentence goes. When the server refuses a save as larger than its limit of D-104, the game does not retry that save but tries again at its next moment of saving, and the same line reads „Nie udało się zapisać postępu: stan gry jest za duży. Zatrzymaj pętle albo usuń niepotrzebne programy.” in `warning` until a save succeeds; the game sets no limit on the number of earning loops, and the limits of a save stay as D-104 and D-207 give them.
 
-A save whose code throws before its request leaves, and a save whose client's promise is rejected, count as a failed save for the line, the sentence and the retries above, and the error itself goes on to D-323.
+A save whose code throws before its request leaves, and a save whose client's promise is rejected, count as a failed save for the line, the sentence and the retries above, and the error itself goes on to D-323. A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session, and so does a save on whose answer the game's own code throws, its error going on to D-323. The game's own save found on the server ends neither the sentence nor the rhythm of the retries, which last until the current game state is saved.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -4161,7 +4163,9 @@ A save whose code throws before its request leaves, and a save whose client's pr
   tried again at the next moment of saving, its sentence on that line until a save succeeds, also before a logout; a save whose code throws before
   its request leaves, or whose client's promise is rejected, showing the sentence of a failed save,
   retried after the first wait of that rhythm, 5 real seconds, sendable again after it, and its
-  error left unhandled for D-323. An agent compares a change with the part no test holds:
+  error left unhandled for D-323; a refusal followed by a failed fetch of the server's save, and an
+  error in the comparison, showing that sentence and retried in that rhythm; the sentence and the
+  rhythm lasting past the game's own save found on the server, until the current state is saved. An agent compares a change with the part no test holds:
   - complies: a successful save that changes nothing elsewhere on the screen; the sentence of a save
     refused as too large in `warning`; any number of earning loops started, the limits of a save
     staying 64 KiB in the browser and on the server; a save after a carrying, a restore or a reset of a part of the game that fails showing the sentence of a failed save and being retried
@@ -4171,8 +4175,8 @@ A save whose code throws before its request leaves, and a save whose client's pr
     of a save for a game state with many earning loops; the game before a restore put back on the screen because the save of the restored game failed
 - **Origin:** none
 
-*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured as the bytes in UTF-8 that the game sends to the server, in a game that already knew everything, so that no discovery was made in it, the headquarters with one character came to 3 202 bytes and a map run of Las at game minute 300 to a median of 9 838 bytes, of „Las — głębiej” to a median of 12 402, each with the copy of the program and its basis, and counted directly, under 64 KiB (65 536 bytes) 12 earning loops fit on Las (13 come to 67 272 bytes) and 9 on „Las — głębiej” (10 come to 66 675 bytes), with one program shared by the earning loops, no manual map run and an empty report of absence; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those two ways reach stays without saving until the limit changes; and the header line has one state more.
-*Rejected:* a lasting line „Zapisano o 12:31” in `text-secondary` — it would change every 30 real seconds while a map run passes, and add text to the header; nothing shown, a failed save included — the player plays on believing the progress saved, and loses it when the tab closes; the too-large refusal counted as a failed save — endless retries, the promise „Gra spróbuje ponownie.” that would not be kept, and a „Wyloguj” that would not work, so that a player at a shared computer stays signed in; a limit of N earning loops at once — the scope lets a team hold any number of characters, so this would be a rule it does not have, and a new number to settle; a slimmer save of earning loops — more work, a more complex load and no guarantee of reaching the threshold; a higher limit — the browser sends no more than 64 KiB when a tab closes, so the last save would be lost; the exception of the saving code before its request leaves only lifting the block of saving, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at „Wyloguj” or when the page becomes hidden.
+*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A refusal the game cannot yet explain leaves the state unsaved like a lost connection, so the player reads the same and plays on. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured as the bytes in UTF-8 that the game sends to the server, in a game that already knew everything, so that no discovery was made in it, the headquarters with one character came to 3 202 bytes and a map run of Las at game minute 300 to a median of 9 838 bytes, of „Las — głębiej” to a median of 12 402, each with the copy of the program and its basis, and counted directly, under 64 KiB (65 536 bytes) 12 earning loops fit on Las (13 come to 67 272 bytes) and 9 on „Las — głębiej” (10 come to 66 675 bytes), with one program shared by the earning loops, no manual map run and an empty report of absence; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those two ways reach stays without saving until the limit changes; and the header line has one state more.
+*Rejected:* the game taken off the screen with „Spróbuj ponownie” when the server's save cannot be fetched to compare — on a connection that keeps breaking the progress is still taken back; a lasting line „Zapisano o 12:31” in `text-secondary` — it would change every 30 real seconds while a map run passes, and add text to the header; nothing shown, a failed save included — the player plays on believing the progress saved, and loses it when the tab closes; the too-large refusal counted as a failed save — endless retries, the promise „Gra spróbuje ponownie.” that would not be kept, and a „Wyloguj” that would not work, so that a player at a shared computer stays signed in; a limit of N earning loops at once — the scope lets a team hold any number of characters, so this would be a rule it does not have, and a new number to settle; a slimmer save of earning loops — more work, a more complex load and no guarantee of reaching the threshold; a higher limit — the browser sends no more than 64 KiB when a tab closes, so the last save would be lost; the exception of the saving code before its request leaves only lifting the block of saving, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at „Wyloguj” or when the page becomes hidden.
 
 ### D-209 — Which browser's save of the game state does the server accept?
 
@@ -4182,17 +4186,32 @@ state the server holds, or 0 where the account has none, refusing every other. T
 save it refuses so drops its unsaved game state, loads the server's saved game state — a manual map
 run that went on coming back paused (D-212) — shows „Gra została zapisana w innej przeglądarce.
 Wczytano ten zapis.” in `warning` on the header line of D-208 until its first successful save, and
-plays on from the loaded state, saving as D-207 gives.
+plays on from the loaded state, saving as D-207 gives, except where the next paragraph lets its game
+go on.
+
+Where the game does not know the outcome of a save it sent since the last revision it learned,
+because no answer came or the answer does not say what became of the save, it first fetches the
+server's saved game state, and when the save time of that state (D-248) is that of one of those
+saves, the state is its own save: the game takes over its revision and at once sends the current game
+state, with no sentence of another browser, nothing taken back and a map run going on, and the save
+found counts as accepted, also for the mark of D-204. The game remembers each such save, however
+many, until it learns a revision from the server. Another browser's save of the same millisecond is
+taken for the game's own and overwritten, which is accepted.
 
 - **Scope:** browser-view, account-server
 - **Based on:** none
-- **Relations:** none
+- **Relations:** derives from D-248
 - **Verification:** tests: revisions counted from 1, a save accepted only on the revision the server
   holds or on 0 where the account has none, also after a reset, and every other basis refused with
   nothing changed; the saver handing such a refusal to the page and sending nothing more, and the
   page dropping its game, loading the server's saved game state with its map run paused, showing
   the sentence on the header line until the first successful save and saving on from the loaded
-  state on its revision. An agent compares a change with the part no test holds:
+  state on its revision; a save accepted with no answer, the only one or an earlier one of several,
+  found on the server after a refused retry, the game keeping its state with no sentence, its map run
+  going on, and sending the current state on the server's revision without the mark; every save of
+  unknown outcome remembered; a save of another browser after one without an answer still winning; a
+  whole game document read back from the server and its database known by its save time, and one with
+  another save time not. An agent compares a change with the part no test holds:
   - complies: the sentence of a save refused for another browser's save standing on the header line
     in `warning`
   - violates: that sentence in `text`, `positive` or `danger`
@@ -4205,10 +4224,23 @@ browser that lost is lost. A loaded map run comes back paused, so with no earnin
 lost sends nothing until the player acts in it: a player who plays by turns in two open tabs loses at each change of
 tab the first act in the tab returned to and sees the sentence, and with a map run passing in the
 other tab also each later act made more than 30 seconds after the load, until one is saved, with one
-click of „Wznów” when the map run came back paused. A counter checked in the transaction that writes
+click of „Wznów” when the map run came back paused. A save the server accepted while its answer was
+lost, the likelier the weaker the connection, makes the retry a refusal for the game's own save, which
+costs the player the progress since then and speaks of a browser that was not there; one more
+request, only after such a refusal, tells the two apart. Each save sent already carries the moment of
+its sending, so a list of numbers is enough, 2880 a day at a retry every 30 seconds; where the clock
+stands, two saves share a moment and hold the same state. Accepted with it: the memory lies in the
+page, so after a reload of the page the server's save wins as any other. A counter checked in the transaction that writes
 the save is as safe as a random tag, reads plainly in tests, and keeps the body the save's only
 input.
-*Rejected:* the last save winning — a tab left open, on a computer say, overwrites at its next save,
+*Rejected:* only saying that the loss happens, the game unchanged — the player still loses the
+progress and looks for a second tab; only silence counted as an unknown outcome — a save accepted
+behind an error page of the tunnel is still taken back, and the code has to tell failures apart; a
+fingerprint of the content in place of the save time — heavier, since it must not depend on the order
+of keys, on `undefined` or on -0; both, the fingerprint after an equal save time — all that work for
+the one case of the same millisecond; the whole documents up to a limit — over the limit the game
+drops a save the server may hold; the whole documents without a limit — the memory of the tab grows
+by up to 180 MB a day; the last save winning — a tab left open, on a computer say, overwrites at its next save,
 without a word, an hour of play from another browser, on a telephone say; one browser at a time,
 loading the game in a new browser turning off saving in the old one — in effect the same as the way
 chosen seen from the new browser, at the same cost; the loaded map run going on if it went on — the
@@ -4267,16 +4299,26 @@ the game sends that state and goes on from it, a manual map run in it coming bac
 give; after a sign-in to another account the state is dropped and the game loads that account's
 saved game state.
 
+The memory of the saves whose outcome the game does not know (D-209) stays and goes with that state:
+after a sign-in to the same account the game still finds its own save on the server, and after a
+sign-in to another account the memory is dropped. It is dropped as well when the kept state does not
+load whole, so that the new or the carried game takes no save on the server for its own and the
+server's saved game state wins. An answer that there is no session to the fetch D-209 makes to
+compare is taken as that answer to the save.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-203
+- **Relations:** derives from D-203 · derives from D-209
 - **Verification:** invariants: expired-session-unsaved-progress. tests: a save answered that there
   is no session taking the game off the screen with its time stopped and bringing back the forms
   with „Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.”, also for the save before a logout
   and for a save made while a logout waits whose outcome then stays uncertain; after a sign-in to
   the same account the game shown again from the kept state, its map run paused; after a sign-in to
   another account the kept state dropped and that account's saved game state loaded, also after an
-  error of the code in the load of the kept state. An agent compares a change with the part no
+  error of the code in the load of the kept state; after a save without an answer and a sign-in to
+  the same account, the game's own save found on the server and the kept state saved, after a sign-in
+  to another account or a kept state that does not load whole, the server's save winning; a fetch to
+  compare answered that there is no session taking the game off the same way. An agent compares a change with the part no
   invariant and no test holds:
   - complies: the sentence „Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.” in `warning`;
     the unsaved game state held in the page's memory alone, so a reload before the sign-in loads the
@@ -4288,11 +4330,16 @@ saved game state.
 *Rationale:* the progress the browser holds waits in the open tab for the same account, and nothing
 of it stays in the browser for the next person at a shared computer; unsaved progress lives only as
 long as the open tab, and its retry may lose to another browser's save (D-209). Under another
-account the state is not saved, since that would cross the boundary of account ownership (D-203). A
+account the state is not saved, since that would cross the boundary of account ownership (D-203). Accepted with the memory dropped
+for a kept state that does not load whole: the player then reads of another browser that was not
+there. A
 game that left the screen spends no time the player cannot save. This is also what a player playing
 in a second browser meets, at the next save, after a password reset has removed every session of the
 account (D-138): the unsaved state waits in that tab for the sign-in.
-*Rejected:* the unsaved state also kept in the browser's lasting storage (`localStorage`) for that
+*Rejected:* the memory of the saves without an answer lost at the end of the session — the player
+still loses the progress in that case, and D-209 has to name it as an exception; that memory kept
+where the kept state does not load whole — the new or the cut-down game takes the whole save on the
+server for its own and writes over it, and the server does not put it away as the previous save; the unsaved state also kept in the browser's lasting storage (`localStorage`) for that
 account, surviving a reload — on a shared computer the state stays for the next person, and a new
 path of code and a new decision about the browser's storage; the game staying on the screen and
 going on, with a sentence in `warning` and a button „Zaloguj się ponownie” that opens the form —
@@ -10696,7 +10743,9 @@ clock, so the game holds one (D-219), the browser's, as the predecessor game kep
 save time apart from the moment of saving of D-207, which means the occasion to send a save. Inside
 the game the moment travels with the document, and the server stays as it is (D-07). Written on the way to the document, it changes at every save and changes
 no game state, so a comparison by identity keeps its meaning, and between saves nothing reads it but
-the catch-up, once, on a loaded state. What passed of a game minute of an earning loop before
+the catch-up, once, on a loaded state, and, after a refused save, the search for the game's own save
+(D-209), which reads it in the document the server holds and keeps the save times of the saves it sent
+beside the game state. What passed of a game minute of an earning loop before
 the save is not counted after a load: at most a game minute per load. Accepted with it: a wrong clock
 on the device computes too many or zero game minutes, and a player can cheat, which D-07 accepts for
 the player's own progress.

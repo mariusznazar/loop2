@@ -93,25 +93,40 @@ async function onPage(body) {
   }
 }
 
-/** A client whose saves the test answers when it chooses, in the order they were sent. */
+/**
+ * A client whose saves the test answers when it chooses, in the order they were sent, and so its
+ * fetches of the server's save, counted in `loads`.
+ */
 function heldClient() {
   const sent = [];
   const waiting = [];
-  return {
+  const fetches = [];
+  const held = {
     client: {
       saveGame(submission) {
         sent.push(submission);
         return new Promise((resolve) => waiting.push(resolve));
       },
+      loadSavedGame() {
+        held.loads += 1;
+        return new Promise((resolve) => fetches.push(resolve));
+      },
     },
     sent,
     waiting,
+    loads: 0,
+    async answerLoad(result) {
+      assert.ok(fetches.length > 0, "no fetch is waiting");
+      fetches.shift()(result);
+      await settle();
+    },
     async answer(outcome) {
       assert.ok(waiting.length > 0, "no save is waiting");
       waiting.shift()(outcome);
       await settle();
     },
   };
+  return held;
 }
 
 /** The real date the page's clock reads, unless a case moves it on. */
@@ -1052,6 +1067,12 @@ test("an exception before the request leaves counts as a failed save: the senten
         await settle();
         assert.equal(sentenceOf(saver), RETRYING, name);
         assert.equal(held.sent.length, 0, name);
+        // The rejection alone came after the call, so the server may hold that save.
+        assert.deepEqual(
+          saver.unansweredSaves(),
+          name === "the client's promise is rejected" ? [CLOCK_MS] : [],
+          name,
+        );
 
         // The retry waits 5 s, as after any failed save, and sends the state of its time.
         flaw.broken = false;
@@ -1099,6 +1120,380 @@ test("an exception before the request of the save before logout leaves reports i
       assert.deepEqual(taken, [BROKEN], name);
     });
   }
+});
+
+// --- the game's own save on the server -------------------------------------------------------
+
+/** The server's save at `revision`: the document of `submission` as JSON gives it back. */
+const heldSave = (submission, revision) => ({
+  ok: true,
+  value: {
+    version: submission.version,
+    revision,
+    game: JSON.parse(JSON.stringify(submission.game)),
+  },
+});
+const CONFLICTED = { kind: "conflict" };
+const NO_ANSWER = { ok: false, failure: FAILED.failure };
+
+/** Sends the current state and loses its answer, the clock a second on. */
+async function lost(held, game, saver) {
+  game.dateMs += 1_000;
+  saver.moment();
+  await held.answer(FAILED);
+}
+
+// Catches the server's own save taken for another browser's, which drops the game; the current state
+// not sent, or sent on the old revision or with the mark, which would put the save found into the
+// place of the previous one; and a sentence of failure ended before the current state is saved.
+test("a refused retry finds the save whose answer was lost, and the current state goes at once on its revision, unmarked", async () => {
+  // decision: D-209 "Where the game does not know the outcome of a save it sent since the last revision it learned, because no answer came or the answer does not say what became of the save, it first fetches the server's saved game state, and when the save time of that state (D-248) is that of one of those saves, the state is its own save: the game takes over its revision and at once sends the current game state, with no sentence of another browser, nothing taken back and a map run going on, and the save found counts as accepted, also for the mark of D-204."
+  // decision: D-208 "The game's own save found on the server ends neither the sentence nor the rhythm of the retries, which last until the current game state is saved."
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game, 3, { afterRefusedLoad: true });
+    await lost(held, game, saver);
+    game.act(setPace(game.state, 4));
+    mock.timers.tick(5_000);
+    assert.equal(held.sent.length, 2, "the retry");
+    await held.answer(CONFLICTED);
+    assert.equal(held.loads, 1);
+    assert.equal(held.sent.length, 2, "nothing goes before the comparison");
+    game.act(setPace(game.state, 8));
+    saver.moment();
+    assert.equal(held.sent.length, 2, "a moment meanwhile waits");
+
+    await held.answerLoad(heldSave(held.sent[0], 4));
+    assert.equal(held.sent.length, 3);
+    assert.equal(held.sent[2].basedOn, 4);
+    assert.equal(held.sent[2].game.pace, 8);
+    assert.equal("afterRefusedLoad" in held.sent[2], false);
+    assert.equal(saver.marked(), false);
+    assert.equal(sentenceOf(saver), RETRYING);
+    await held.answer(FAILED);
+    mock.timers.tick(9_999);
+    assert.equal(held.sent.length, 3, "the second wait of the rhythm");
+    mock.timers.tick(1);
+    assert.equal(held.sent.length, 4);
+    await held.answer(SAVED(5));
+    assert.equal(sentenceOf(saver), null);
+    assert.equal(saver.revision(), 5);
+    assert.deepEqual(saver.unansweredSaves(), []);
+    assert.deepEqual(calls, { conflict: 0, outdated: 0, signedOut: 0 });
+    saver.dispose();
+  });
+});
+
+// Catches a memory of the last save only, or one cut at a number.
+test("each of many saves without an answer is remembered, and an answer that tells nothing of the save counts as none", async () => {
+  // decision: D-209 "The game remembers each such save, however many, until it learns a revision from the server."
+  const unclear = {
+    kind: "failed",
+    failure: { kind: "unexpected", status: 502, message: "Błąd serwera." },
+  };
+  for (const at of [0, 1, 39]) {
+    await onPage(async () => {
+      const held = heldClient();
+      const game = gameOf(withCharacter());
+      const { saver, calls } = saverOf(held, game);
+      for (let round = 0; round < 40; round += 1) {
+        game.dateMs += 1_000;
+        saver.moment();
+        await held.answer(round % 2 === 0 ? unclear : FAILED);
+      }
+      assert.equal(saver.unansweredSaves().length, 40);
+      game.dateMs += 1_000;
+      saver.moment();
+      await held.answer(CONFLICTED);
+      await held.answerLoad(heldSave(held.sent[at], 4));
+      assert.equal(held.sent.length, 42, `the save ${at}`);
+      assert.equal(held.sent[41].basedOn, 4);
+      assert.equal(calls.conflict, 0);
+      saver.dispose();
+    });
+  }
+});
+
+// Catches the game going on over a real save of another browser, and a memory that outlives the
+// revision learned after it.
+test("another browser's save, and none at all, still win after a save without an answer", async () => {
+  // decision: D-209 "The browser whose save it refuses so drops its unsaved game state, loads the server's saved game state"
+  await onPage(async () => {
+    for (const result of ["another", "none"]) {
+      const held = heldClient();
+      const game = gameOf(withCharacter());
+      const { saver, calls } = saverOf(held, game);
+      await lost(held, game, saver);
+      saver.moment();
+      await held.answer(CONFLICTED);
+      const other = heldSave(held.sent[0], 4);
+      other.value.game.saveTimeMs += 1;
+      await held.answerLoad(
+        result === "none" ? { ok: true, value: null } : other,
+      );
+      assert.equal(calls.conflict, 1, result);
+      saver.moment();
+      mock.timers.tick(60_000);
+      assert.equal(held.sent.length, 2, result);
+      saver.dispose();
+    }
+  });
+});
+
+test("a refusal with no save of unknown outcome goes to the page with no fetch, also once a later save was answered", async () => {
+  // decision: D-209 "The game remembers each such save, however many, until it learns a revision from the server."
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game);
+    await lost(held, game, saver);
+    saver.moment();
+    await held.answer(SAVED(4));
+    // Refused as too large, so its outcome is known: the server does not hold it.
+    saver.moment();
+    await held.answer({ kind: "too-large" });
+    saver.moment();
+    await held.answer(CONFLICTED);
+    assert.equal(held.loads, 0);
+    assert.equal(calls.conflict, 1);
+    saver.dispose();
+  });
+});
+
+// Catches a comparison that fails taking the game away, or forgetting what it has to compare.
+test("a fetch to compare that fails counts as a failed save, and a later one still finds the own save", async () => {
+  // decision: D-208 "A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game);
+    await lost(held, game, saver);
+    mock.timers.tick(5_000);
+    await held.answer(CONFLICTED);
+    await held.answerLoad(NO_ANSWER);
+    assert.equal(sentenceOf(saver), RETRYING);
+    assert.equal(calls.conflict, 0);
+    mock.timers.tick(9_999);
+    assert.equal(held.sent.length, 2, "the second failure waits 10 s");
+    mock.timers.tick(1);
+    assert.equal(held.sent.length, 3);
+    await held.answer(CONFLICTED);
+    await held.answerLoad(heldSave(held.sent[0], 4));
+    assert.equal(held.sent[3].basedOn, 4);
+    saver.dispose();
+  });
+});
+
+test("a fetch to compare answered that there is no session goes to the page's callback, the memory kept", async () => {
+  // decision: D-211 "An answer that there is no session to the fetch D-209 makes to compare is taken as that answer to the save."
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game);
+    await lost(held, game, saver);
+    saver.moment();
+    await held.answer(CONFLICTED);
+    await held.answerLoad({
+      ok: false,
+      failure: { kind: "refused", status: 401, code: null, message: "" },
+    });
+    assert.deepEqual(calls, { conflict: 0, outdated: 0, signedOut: 1 });
+    assert.deepEqual(saver.unansweredSaves(), [CLOCK_MS + 1_000]);
+    saver.dispose();
+  });
+});
+
+// Catches a logout that goes on after the comparison alone, losing the progress since the save found.
+test("the save before a logout finds the own save first, and the save of the current state decides", async () => {
+  // decision: D-97 "When the server refuses the save for another revision while it holds the game's own save (D-209), the game sends the current game state, and the outcome of that sending decides about the logout as above; a server's saved game state that cannot be fetched to compare, and an error of the code that takes in the answer, count as a save that fails for want of a connection too."
+  for (const [outcome, sentence] of [
+    [SAVED(5), null],
+    [FAILED, LOGOUT_FAILED],
+    [CONFLICTED, RETRYING],
+  ]) {
+    await onPage(async () => {
+      const held = heldClient();
+      const game = gameOf(withCharacter());
+      const { saver, calls } = saverOf(held, game);
+      await lost(held, game, saver);
+      let report = null;
+      void saver.saveBeforeLogout().then((save) => (report = save.kind));
+      await held.answer(CONFLICTED);
+      game.act(setPace(game.state, 4));
+      await held.answerLoad(heldSave(held.sent[0], 4));
+      assert.equal(report, null, "the comparison alone decides nothing");
+      assert.equal(held.sent[2].basedOn, 4);
+      assert.equal(held.sent[2].game.pace, 4);
+      await held.answer(outcome);
+      assert.equal(report, outcome.kind);
+      assert.equal(sentenceOf(saver), sentence, outcome.kind);
+      assert.equal(held.loads, 1, "one comparison for one lost answer");
+      assert.equal(calls.conflict, 0);
+      saver.dispose();
+    });
+  }
+
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game);
+    await lost(held, game, saver);
+    const report = saver.saveBeforeLogout();
+    await held.answer(CONFLICTED);
+    await held.answerLoad(NO_ANSWER);
+    assert.deepEqual(await report, { kind: "failed" });
+    assert.equal(sentenceOf(saver), LOGOUT_FAILED);
+    saver.dispose();
+  });
+});
+
+test("a logout asked for during the comparison is waited for by the save that follows it", async () => {
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game);
+    await lost(held, game, saver);
+    saver.moment();
+    await held.answer(CONFLICTED);
+    const report = saver.saveBeforeLogout();
+    await held.answerLoad(heldSave(held.sent[0], 4));
+    assert.equal(held.sent.length, 3, "one save, not two");
+    await held.answer(SAVED(5));
+    assert.deepEqual(await report, { kind: "saved" });
+    saver.dispose();
+  });
+});
+
+// Catches a comparison during which the game runs on, and a swap given the revision of the save found.
+test("a swap stands still through the comparison and the save after it, and gets that save's revision", async () => {
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game);
+    await lost(held, game, saver);
+    const report = saver.saveAndStandStill();
+    await held.answer(CONFLICTED);
+    assert.equal(saver.standing(), true);
+    await held.answerLoad(heldSave(held.sent[0], 4));
+    assert.equal(saver.standing(), true);
+    await held.answer(SAVED(5));
+    assert.deepEqual(await report, { kind: "saved" });
+    assert.equal(saver.standing(), true);
+    assert.equal(saver.revision(), 5);
+    saver.dispose();
+  });
+});
+
+// Catches a save that repeats the moment of the one before, which would take another save for it.
+test("the retry and the saves before a logout and a swap each carry the moment of their own sending", async () => {
+  // decision: D-248 "The save time comes from the browser's clock and lies in the game state: a saved document carries the moment it was saved, written on its way to the document, and the game state the browser view holds stays the value it was"
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver } = saverOf(held, game);
+    await lost(held, game, saver);
+    game.dateMs += 5_000;
+    mock.timers.tick(5_000);
+    await held.answer(FAILED);
+    game.dateMs += 100;
+    void saver.saveBeforeLogout();
+    await held.answer(FAILED);
+    game.dateMs += 100;
+    void saver.saveAndStandStill();
+    await held.answer(FAILED);
+    const times = [1_000, 6_000, 6_100, 6_200].map((ms) => CLOCK_MS + ms);
+    assert.deepEqual(
+      held.sent.map((submission) => submission.game.saveTimeMs),
+      times,
+    );
+    assert.deepEqual(saver.unansweredSaves(), times);
+    saver.dispose();
+  });
+});
+
+// Catches a saver that never sends again after an error in the comparison or on an answer, or one
+// that forgets the save the server may hold.
+test("an error on a save's answer counts as a failed save, keeps the memory and is left to the last resort", async () => {
+  // decision: D-208 "A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session, and so does a save on whose answer the game's own code throws, its error going on to D-323"
+  const broken = {
+    get value() {
+      throw BROKEN;
+    },
+    ok: true,
+  };
+  const outcome = {
+    get kind() {
+      throw BROKEN;
+    },
+  };
+  const ways = {
+    "the comparison": async (held) => {
+      await held.answer(CONFLICTED);
+      await held.answerLoad(broken);
+    },
+    "the fetch": async (held) => {
+      held.client.loadSavedGame = () => {
+        throw BROKEN;
+      };
+      await held.answer(CONFLICTED);
+    },
+    "the outcome": (held) => held.answer(outcome),
+  };
+  for (const [name, answer] of Object.entries(ways)) {
+    await onPage(async () => {
+      const taken = await takingRejections(async () => {
+        const held = heldClient();
+        const game = gameOf(withCharacter());
+        const { saver } = saverOf(held, game);
+        await lost(held, game, saver);
+        const report = saver.saveBeforeLogout();
+        await answer(held);
+        assert.deepEqual(await report, { kind: "failed" }, name);
+        assert.equal(sentenceOf(saver), LOGOUT_FAILED, name);
+        assert.equal(saver.unansweredSaves()[0], CLOCK_MS + 1_000, name);
+        mock.timers.tick(10_000);
+        assert.equal(held.sent.length, 3, `${name}: the retry goes`);
+        saver.dispose();
+      });
+      assert.deepEqual(taken, [BROKEN], name);
+    });
+  }
+});
+
+// Catches an error in the drawing of the sentence that leaves a logout waiting for ever.
+test("an error of a listener of the sentence stops nothing of the save and is left to the last resort", async () => {
+  await onPage(async () => {
+    const taken = await takingRejections(async () => {
+      const held = heldClient();
+      const { saver } = saverOf(held, gameOf(withCharacter()));
+      saver.subscribe(() => {
+        throw BROKEN;
+      });
+      const report = saver.saveBeforeLogout();
+      await held.answer(FAILED);
+      assert.deepEqual(await report, { kind: "failed" });
+      mock.timers.tick(5_000);
+      assert.equal(held.sent.length, 2, "the retry goes");
+      saver.dispose();
+    });
+    assert.deepEqual(taken, [BROKEN]);
+  });
+});
+
+test("a saver disposed during the comparison sends nothing more", async () => {
+  await onPage(async () => {
+    const held = heldClient();
+    const game = gameOf(withCharacter());
+    const { saver, calls } = saverOf(held, game);
+    await lost(held, game, saver);
+    saver.moment();
+    await held.answer(CONFLICTED);
+    saver.dispose();
+    await held.answerLoad(heldSave(held.sent[0], 4));
+    assert.equal(held.sent.length, 2);
+    assert.equal(calls.conflict, 0);
+  });
 });
 
 // --- dispose ---------------------------------------------------------------------------------

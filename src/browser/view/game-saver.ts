@@ -1,20 +1,24 @@
 /**
  * The saver of the game state on the server (D-207, D-208, D-209, D-210, D-211, D-97): one save
- * request at a time, every moment of saving during one coalesced into one more save after its
- * answer, except a moment asked for during the save before a logout that goes on, which is
- * dropped (D-207); a check every 30 real seconds, made only while a manual map run passes, and at a
- * hidden page, that sends only a changed state or the state of a save that failed, and then takes
- * the place of the planned retry, so that one request waits at a time (D-207, D-208); each document
- * holding the clock's moment as its save time, which changes no state (D-248). The sentence of what
- * the player sees of saving and the planned retry are kept by `save-failures.ts`. An exception of its own code before the
- * request leaves, and a rejection of the client's promise, count as a failed save, for the
- * sentence, the retries and the save before a logout, and the error is left unhandled for the
- * last resort of the page (D-208, D-97, D-323). For a swap of games it sends the present state as
- * before a logout and then stands still until the game is let go on: it sends nothing, and the
- * store and the clock read `standing()` (D-207). It is created with the game and disposed with it;
- * nothing here runs when the module is imported.
+ * request at a time, every moment of saving during one coalesced into one more save after its answer,
+ * except a moment asked for during the save before a logout that goes on, which is dropped (D-207); a
+ * check every 30 real seconds, made only while a manual map run passes, and at a hidden page, that
+ * sends only a changed state or the state of a save that failed, and then takes the place of the
+ * planned retry, so that one request waits at a time (D-207, D-208); each document holding the
+ * clock's moment as its save time, which changes no state (D-248). The sentence of what the player
+ * sees of saving and the planned retry are kept by `save-failures.ts`. An exception of its own code
+ * before the request leaves, and a rejection of the client's promise, count as a failed save, for the
+ * sentence, the retries and the save before a logout, and the error is left unhandled for the last
+ * resort of the page (D-208, D-97, D-323). It remembers the save time of each save whose outcome it
+ * does not know, and when the server then refuses a save for another revision, it fetches the
+ * server's save first: one of its own there gives the revision to go on from, and the current state
+ * goes at once; any other wins as another browser's (D-209). For a swap of games it sends the present
+ * state as before a logout and then stands still until the game is let go on: it sends nothing, and
+ * the store and the clock read `standing()` (D-207). It is created with the game and disposed with
+ * it; nothing here runs when the module is imported.
  */
 import type { AccountClient, SaveOutcome } from "../account-api.js";
+import { ownField } from "../sim/document-checks.js";
 import { withSaveTime } from "../sim/game.js";
 import { savedGame } from "../sim/saved-game.js";
 import type { GameState } from "../sim/types.js";
@@ -22,12 +26,15 @@ import { createSaveFailures, type SavePurpose } from "./save-failures.js";
 
 /** The rhythm of the check for changes, in real milliseconds (D-207). */
 const CHECK_MS = 30_000;
-/** What `answered` is given: the outcome of a request, or a failure with no request answered. */
-type Answer = SaveOutcome | { readonly kind: "failed" };
+/** How a save ended: the outcome of its request, or an end with no outcome of its own. */
+type Answer = SaveOutcome | { readonly kind: "failed" | "signed-out" };
 
 export type GameSaverOptions = {
-  /** The account client, whose save sends its request with `keepalive`. */
-  readonly client: Pick<AccountClient, "saveGame">;
+  /**
+   * The account client: its save sends its request with `keepalive`, and its load gives the server's
+   * save to look for an own one in.
+   */
+  readonly client: Pick<AccountClient, "saveGame" | "loadSavedGame">;
   /** The current game state; the page passes the clock's real time to the simulation first. */
   readonly read: () => GameState;
   /** The real moment of the clock's latest reading, the one `read` has just made (D-248). */
@@ -52,6 +59,11 @@ export type GameSaverOptions = {
    * until one is answered `saved` (D-204, D-206). The mark does not depend on `afterConflict`.
    */
   readonly afterRefusedLoad?: boolean;
+  /**
+   * The save times of the saves of unknown outcome this game sent before it was kept through an
+   * ended session (D-211); none for any other game.
+   */
+  readonly unansweredSaves?: readonly number[];
   /** Another browser saved first: the page drops this game and loads the server's save. */
   onConflict(): void;
   /** The server holds a newer version: the saver has stopped for good; the game stays. */
@@ -112,9 +124,15 @@ export type GameSaver = {
   revision(): number;
   /**
    * Whether the requests it sends still carry the mark of the first save after a refused load: true
-   * until one is answered `saved`, also after a halt that took no stored save (D-206, D-211).
+   * until one is answered `saved` or found on the server, also after a halt that took no stored save
+   * (D-206, D-209, D-211).
    */
   marked(): boolean;
+  /**
+   * The save times of the saves whose outcome is unknown, sent since the revision the saver last saw:
+   * each may be the save the server holds (D-209).
+   */
+  unansweredSaves(): readonly number[];
   /** Stops the saver for good: its timers and its listener go, and later answers are ignored. */
   dispose(): void;
 };
@@ -127,6 +145,11 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
   let inFlight = false;
   /** The requests sent now carry the mark of the first save after a refused load (D-206). */
   let marked = options.afterRefusedLoad === true;
+  /**
+   * The save times of the saves the server may hold though no answer said so, the save in flight
+   * last (D-209). None is ever dropped for their number: the server may hold any of them.
+   */
+  let unanswered: readonly number[] = options.unansweredSaves ?? [];
   /** A moment came while a request was in flight. */
   let pending = false;
   /** The saver sends nothing any more: outdated, or the game is being dropped. */
@@ -156,7 +179,8 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       const state = read();
       // The state read stays the baseline: only its document holds the save time (D-248).
       baseline = state;
-      const stamped = withSaveTime(state, options.moment());
+      const saveTimeMs = options.moment();
+      const stamped = withSaveTime(state, saveTimeMs);
       // Only now, after the reading that `read` makes: the state sent is the state held.
       if (purpose === "swap") still = true;
       request = client.saveGame({
@@ -164,24 +188,26 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
         basedOn: revision,
         ...(marked ? { afterRefusedLoad: true } : {}),
       });
+      // Only once the request left: a save that never did cannot be on the server.
+      unanswered = [...unanswered, saveTimeMs];
     } catch (error) {
-      notSent(error, purpose);
+      brokenOff(error, purpose);
       return;
     }
-    void request.then(
-      (outcome) => answered(outcome, purpose),
-      (error: unknown) => notSent(error, purpose),
-    );
+    void request
+      .then((outcome) => answered(outcome, purpose))
+      .catch((error: unknown) => brokenOff(error, purpose));
   };
 
   /**
-   * The saving code threw, or the client's promise was rejected, instead of answering: that is a
-   * failed save for the player and for the retries, and for whoever waits for it (D-208, D-97).
+   * The saving code threw, before the request left or on its answer, or the client's promise was
+   * rejected: while the save still waits for its end, that is a failed save for the player and for
+   * the retries, and for whoever waits for it (D-208, D-97).
    * The error itself is not handled here: it is rejected on, with no handler, to reach the last
    * resort of the page (D-323).
    */
-  const notSent = (error: unknown, purpose: SavePurpose | null): void => {
-    answered({ kind: "failed" }, purpose);
+  const brokenOff = (error: unknown, purpose: SavePurpose | null): void => {
+    if (inFlight) settled({ kind: "failed" }, purpose);
     void Promise.resolve().then(() => {
       throw error;
     });
@@ -211,7 +237,59 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     else options.onSignedOut();
   };
 
-  const answered = (outcome: Answer, purpose: SavePurpose | null): void => {
+  /**
+   * What the server said of a save. Every outcome but `failed` tells whether the server holds it, so
+   * its save time leaves the list. A refusal for another revision, while the outcome of an earlier
+   * save is unknown, may be a refusal for that very save (D-209): the save goes on until the
+   * server's save is compared.
+   */
+  const answered = async (
+    outcome: SaveOutcome,
+    purpose: SavePurpose | null,
+  ): Promise<void> => {
+    if (disposed) return;
+    if (outcome.kind !== "failed") unanswered = unanswered.slice(0, -1);
+    if (outcome.kind !== "conflict" || unanswered.length === 0) {
+      settled(outcome, purpose);
+      return;
+    }
+    const load = await client.loadSavedGame();
+    if (disposed) return;
+    if (!load.ok) {
+      const { failure } = load;
+      const noSession = failure.kind === "refused" && failure.status === 401;
+      settled({ kind: noSession ? "signed-out" : "failed" }, purpose);
+      return;
+    }
+    const held = load.value;
+    const heldTime = ownField(held?.game, "saveTimeMs");
+    if (held === null || !unanswered.some((sent) => sent === heldTime)) {
+      settled(outcome, purpose);
+      return;
+    }
+    // The save found is confirmed, so the next names its revision and carries no mark. The sentence
+    // and the retries of a failure stay until the current state is saved (D-208).
+    confirmed(held.revision);
+    if (!sendAwaited()) sendNow(purpose);
+  };
+
+  /** The server holds a save of this game at `held`: nothing sent before is unknown any more. */
+  const confirmed = (held: number): void => {
+    revision = held;
+    marked = false;
+    unanswered = [];
+  };
+
+  /** Sends the save that waited for the request before it; false where none waits. */
+  const sendAwaited = (): boolean => {
+    if (awaited === null || awaited.sent) return false;
+    awaited.sent = true;
+    sendNow(awaited.for);
+    return true;
+  };
+
+  /** The end of a save: what follows from it for the sentence, the retries and who waits for it. */
+  const settled = (outcome: Answer, purpose: SavePurpose | null): void => {
     if (disposed) return;
     inFlight = false;
     if (outcome.kind === "conflict" || outcome.kind === "outdated") {
@@ -223,20 +301,15 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       return;
     }
     if (outcome.kind === "saved") {
-      revision = outcome.revision;
-      marked = false;
+      confirmed(outcome.revision);
       failures.saved();
     } else if (outcome.kind === "too-large") {
       failures.tooLarge();
     } else {
       failures.failed(purpose);
     }
-    if (awaited !== null && !awaited.sent) {
-      // The request that was waited out has its answer: the awaited save goes now.
-      awaited.sent = true;
-      sendNow(awaited.for);
-      return;
-    }
+    // The request that was waited out has its answer: the awaited save goes now.
+    if (sendAwaited()) return;
     if (purpose !== null) {
       if (purpose === "swap" && outcome.kind !== "saved") still = false;
       finish({ kind: outcome.kind });
@@ -302,6 +375,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     standing: () => still,
     revision: () => revision,
     marked: () => marked,
+    unansweredSaves: () => unanswered,
     dispose() {
       disposed = true;
       failures.dispose();

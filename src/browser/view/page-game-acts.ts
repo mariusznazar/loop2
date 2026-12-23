@@ -35,6 +35,8 @@ export type GameStart = {
    */
   readonly notice: LossSentence | null;
   readonly afterRefusedLoad?: boolean;
+  /** The save times of the saves of unknown outcome that came with a kept state loaded whole (D-211). */
+  readonly unansweredSaves?: readonly number[];
 };
 
 /** What the acts on a standing game call back in the page. */

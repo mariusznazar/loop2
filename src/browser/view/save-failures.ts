@@ -61,7 +61,17 @@ export function createSaveFailures(options: SaveFailuresOptions): SaveFailures {
   const setSentence = (next: string | null): void => {
     if (next === sentence) return;
     sentence = next;
-    for (const listener of [...listeners]) listener();
+    for (const listener of [...listeners]) {
+      // An error of a listener goes to the last resort of the page (D-323) and never stops the work
+      // on a save's outcome, which tells of the sentence halfway.
+      try {
+        listener();
+      } catch (error) {
+        void Promise.resolve().then(() => {
+          throw error;
+        });
+      }
+    }
   };
 
   const endRun = (next: string | null): void => {

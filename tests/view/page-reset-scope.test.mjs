@@ -80,6 +80,7 @@ async function onGame(state, body) {
         });
     const client = {
       saveGame: hold("saveGame"),
+      loadSavedGame: hold("loadSavedGame"),
       resetSavedGame: hold("resetSavedGame"),
     };
     const owner = {
@@ -223,6 +224,28 @@ test("a reset of „Skrzynka” saves the present game, then the game without th
       true,
       "the control left with the old game, so the keyboard goes on from the screen",
     );
+  });
+});
+
+// Catches a reset that goes on at the revision of the save found instead of that of the save after it.
+test("a reset of a part whose save finds the game's own save goes on at the revision of the save after it", async () => {
+  // decision: D-402 "A reset of a part then makes the next game from the state just saved, at the revision that save was given"
+  await onGame(stocked(), async (page) => {
+    await page.reset({ ...NONE, chest: true });
+    const [lost] = page.args("saveGame");
+    await page.answer("saveGame", { kind: "failed" });
+    await page.reset({ ...NONE, chest: true });
+    await page.answer("saveGame", { kind: "conflict" });
+    await page.answer("loadSavedGame", {
+      ok: true,
+      value: { version: lost.version, revision: 4, game: lost.game },
+    });
+    assert.equal(page.shows.length, 0, "the state goes again first");
+    await page.answer("saveGame", { kind: "saved", revision: 5 });
+    const [next] = page.args("saveGame");
+    assert.equal(next.basedOn, 5);
+    assert.equal(next.afterRefusedLoad, true);
+    assert.deepEqual(next.game.team.chest, { pieces: {} });
   });
 });
 
