@@ -100,6 +100,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/stage-finish.ts`                 | copy        | —        |
 | `src/browser/view/stage-landscape.ts`              | copy        | —        |
 | `src/browser/view/stage-light.ts`                  | copy        | —        |
+| `src/browser/view/stage-overlay.ts`                | copy        | —        |
 | `src/browser/view/stage-things.ts`                 | copy        | —        |
 | `src/browser/view/stage.ts`                        | copy        | —        |
 | `src/browser/view/state-store.ts`                  | copy        | —        |
