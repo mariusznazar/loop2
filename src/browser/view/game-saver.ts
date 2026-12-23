@@ -61,7 +61,8 @@ export type GameSaverOptions = {
   readonly afterConflict?: boolean;
   /**
    * The game was built after a refused load, so every save request carries `afterRefusedLoad: true`
-   * until one is answered `saved` (D-204, D-206). The mark does not depend on `afterConflict`.
+   * until one is answered `saved` or found on the server (D-204, D-206, D-209). The mark does not
+   * depend on `afterConflict`.
    */
   readonly afterRefusedLoad?: boolean;
   /**

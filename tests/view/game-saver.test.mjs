@@ -1415,7 +1415,7 @@ test("the retry and the saves before a logout and a swap each carry the moment o
 // Catches a saver that never sends again after an error in the comparison or on an answer, or one
 // that forgets the save the server may hold.
 test("an error on a save's answer counts as a failed save, keeps the memory and is left to the last resort", async () => {
-  // decision: D-208 "A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session, and so does a save on whose answer the game's own code throws, its error going on to D-323"
+  // decision: D-208 "A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session, and so does a save on whose answer the saving code throws, its error going on to D-323"
   const broken = {
     get value() {
       throw BROKEN;

@@ -93,7 +93,7 @@ export type GameViewOptions = {
   readonly afterConflict?: boolean;
   /**
    * The game was built after a refused load (D-206), so its saves carry the mark until one is answered
-   * saved; the mark stays pending through a kept state (`keep`).
+   * saved or found on the server (D-209); the mark stays pending through a kept state (`keep`).
    */
   readonly afterRefusedLoad?: boolean;
   /** The save times of the saves of unknown outcome that came with a kept state (D-211). */

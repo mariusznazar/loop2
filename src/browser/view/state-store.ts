@@ -28,7 +28,8 @@ export type KeptGame = {
   readonly revision: number;
   /**
    * Whether the saver's mark of the first save after a refused load is still pending (D-206), so a
-   * game built from this kept state is marked until one of its saves is answered saved.
+   * game built from this kept state is marked until one of its saves is answered saved or
+   * found on the server (D-209).
    */
   readonly afterRefusedLoad: boolean;
   /**
@@ -57,7 +58,10 @@ export type StateStoreOptions = {
   readonly revision: number;
   /** The game was built from the server's save after a conflict (D-209). */
   readonly afterConflict?: boolean;
-  /** The game was built after a refused load, so its saves carry the mark until one is answered saved (D-206). */
+  /**
+   * The game was built after a refused load, so its saves carry the mark until one is answered saved
+   * or found on the server (D-206, D-209).
+   */
   readonly afterRefusedLoad?: boolean;
   /** The save times of the saves of unknown outcome that came with a kept state (D-211). */
   readonly unansweredSaves?: readonly number[];
