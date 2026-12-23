@@ -1,0 +1,40 @@
+diff --git a/src/browser/view/game-saver.ts b/src/browser/view/game-saver.ts
+index d7ea39e5..799a71a9 100644
+--- a/src/browser/view/game-saver.ts
++++ b/src/browser/view/game-saver.ts
+@@ -29,6 +29,11 @@ const CHECK_MS = 30_000;
+ /** How a save ended: the outcome of its request, or an end with no outcome of its own. */
+ type Answer = SaveOutcome | { readonly kind: "failed" | "signed-out" };
+ 
++function probe(at: string): void {
++  if ((globalThis as { probeAt?: string }).probeAt === at)
++    throw new TypeError(`probe ${at}`);
++}
++
+ export type GameSaverOptions = {
+   /**
+    * The account client: its save sends its request with `keepalive`, and its load gives the server's
+@@ -177,6 +182,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
+     let request: Promise<SaveOutcome>;
+     try {
+       const state = read();
++      probe("before");
+       // The state read stays the baseline: only its document holds the save time (D-248).
+       baseline = state;
+       const saveTimeMs = options.moment();
+@@ -247,6 +253,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
+     outcome: SaveOutcome,
+     purpose: SavePurpose | null,
+   ): Promise<void> => {
++    probe("answer");
+     if (disposed) return;
+     if (outcome.kind !== "failed") unanswered = unanswered.slice(0, -1);
+     if (outcome.kind !== "conflict" || unanswered.length === 0) {
+@@ -254,6 +261,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
+       return;
+     }
+     const load = await client.loadSavedGame();
++    probe("compare");
+     if (disposed) return;
+     if (!load.ok) {
+       const { failure } = load;
