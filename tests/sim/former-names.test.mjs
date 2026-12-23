@@ -202,6 +202,12 @@ const REGISTER = {
     "cheaperSense",
     "deeperRenew",
     "quickRenew",
+    "strongerEmber",
+    "longerEmber",
+    "emberFeeding",
+    "cheaperFrost",
+    "longerFrost",
+    "brittleIce",
   ],
   maps: [
     "forestEdge",

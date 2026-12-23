@@ -42,6 +42,18 @@ export type BranchEffect =
       amount: number;
     }
   /**
+   * What the ranks add to the lasting effect a spell leaves on the creature, by `amount` for each rank:
+   * the health a burning takes each turn, its turns, and the turns of a slowing (D-581).
+   */
+  | { kind: "burnDamage" | "burnTurns" | "slowTurns"; amount: number }
+  /**
+   * Adds `amount` turns for each rank to the burning when an action named hits a burning creature and
+   * does not beat it, „Podsycenie” (D-581).
+   */
+  | { kind: "burnFeed"; actions: readonly ActionId[]; amount: number }
+  /** Damage more, `amount` for each rank, of the actions named to a slowed creature, „Kruchy lód” (D-581). */
+  | { kind: "slowedDamage"; actions: readonly ActionId[]; amount: number }
+  /**
    * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
    * number, by `amount` for each rank its maker holds at the making (D-473). A piece won has no maker and
    * gets none, and a piece keeps the raise for good.
@@ -79,6 +91,9 @@ export const DAMAGE_UNIT: UnitForms = {
   few: "obrażenia",
   many: "obrażeń",
 };
+
+/** The unit of turns after a number: 1 tura, 4 tury, 5 tur. */
+export const TURN_UNIT: UnitForms = { one: "tura", few: "tury", many: "tur" };
 
 /** The unit of points of damage more after a number: 1 obrażenie więcej, 5 obrażeń więcej. */
 export const DAMAGE_MORE_UNIT: UnitForms = {

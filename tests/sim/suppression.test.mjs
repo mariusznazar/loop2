@@ -32,7 +32,7 @@ const DEAD_ZONE = "deadZone";
 const RAVINE = "forestRavine";
 /** The maps that open Las — jar and Martwa strefa, and Martwa strefa itself, which an earning loop needs solved. */
 const SOLVED = ["forestPack", RAVINE, DEAD_ZONE];
-/** The actions of the six spell trees of the mage (D-150), „Zawierucha” among them. */
+/** The actions of the eight spell trees of the mage (D-150), „Zawierucha” among them. */
 const SPELL_ACTIONS = [
   "lightCampfire",
   "lightItem",
@@ -42,6 +42,8 @@ const SPELL_ACTIONS = [
   "gale",
   "sense",
   "renew",
+  "ember",
+  "frost",
 ];
 /** The skills with the bought branch „Zawierucha”: 30 practice give the 3 points it costs. */
 const GALE = { gustSpell: { practice: 30, ranks: { galeOpening: 1 } } };
@@ -110,7 +112,9 @@ function characterTurns(state) {
 
 test("precondition: Martwa strefa suppresses every spell tree of the mage, and Las — jar suppresses none", () => {
   assert.deepEqual([...MAPS.deadZone.suppresses].sort(), [
+    "emberSpell",
     "flameSpell",
+    "frostSpell",
     "gustSpell",
     "renewSpell",
     "senseSpell",
@@ -159,6 +163,20 @@ test("on Martwa strefa a character that bought „Zawierucha” passes over its 
 
   assert.ok(!onDeadZone.includes("gale"));
   assert.equal(onRavine[0], "gale");
+});
+
+test("on Martwa strefa a mage passes over its rules „Żar” and „Szron” in a fight, and on Las — jar carries them out", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const state = ready(
+    programFromRules(rule("frost"), rule("ember"), rule("kick")),
+  );
+
+  const onDeadZone = characterTurns(fighting(state, DEAD_ZONE));
+  const onRavine = characterTurns(fighting(state, RAVINE));
+
+  assert.ok(!onDeadZone.includes("frost"));
+  assert.ok(!onDeadZone.includes("ember"));
+  assert.deepEqual(onRavine.slice(0, 2), ["frost", "ember"]);
 });
 
 test("the repertoire in a map run on Martwa strefa holds no action of a spell tree, while on Las — jar it holds them all and outside a map run every one that no branch opens", () => {

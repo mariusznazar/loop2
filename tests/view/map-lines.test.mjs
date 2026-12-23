@@ -543,6 +543,8 @@ test("each skill the map suppresses gives a line „gasi:” in warning after th
     { text: "gasi: Rzucanie czaru Podmuch", warning: true },
     { text: "gasi: Rzucanie czaru Wyczucie", warning: true },
     { text: "gasi: Rzucanie czaru Odnowa", warning: true },
+    { text: "gasi: Rzucanie czaru Żar", warning: true },
+    { text: "gasi: Rzucanie czaru Szron", warning: true },
   ]);
   const capped = {
     ...forest,

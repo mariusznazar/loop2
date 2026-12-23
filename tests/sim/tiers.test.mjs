@@ -138,6 +138,16 @@ const TIERS = {
     ["deeperRenew", 1],
     ["quickRenew", 5],
   ],
+  emberSpell: [
+    ["strongerEmber", 1],
+    ["longerEmber", 2],
+    ["emberFeeding", 5],
+  ],
+  frostSpell: [
+    ["cheaperFrost", 1],
+    ["longerFrost", 2],
+    ["brittleIce", 5],
+  ],
 };
 
 test("each branch of today's trees holds the tier of D-496, and a tree stands by tier in today's order", () => {

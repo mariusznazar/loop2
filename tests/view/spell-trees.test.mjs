@@ -1,4 +1,4 @@
-// The five spell trees of the mage on the screen Postać (D-199) and in the screen Wiedza (D-416): the
+// The spell trees of the mage on the screen Postać (D-199) and in the screen Wiedza (D-416): the
 // rows of the trees, the words, values and prices of their branches, and the line of steps of each
 // numeric branch. Every expected value is written out here from the decisions and the task's text,
 // not computed by the code under test.
@@ -465,5 +465,68 @@ test("the tiles of the spell trees give their dots, their tier heading and reach
       tier: "od poziomu 1",
       tierReached: true,
     },
+  );
+});
+
+// Catches a unit of turns in one form for every number, a number of a branch other than the task's, and
+// a branch with no number that shows a value or a line of steps.
+test("the branches of „Żar” and „Szron” read their values and prices on the screen Postać, the two with no number a price alone", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
+  const ember = skilled("emberSpell");
+  const frost = skilled("frostSpell");
+  assert.deepEqual(
+    [
+      branchWords(ember, "strongerEmber"),
+      branchWords(ember, "longerEmber"),
+      branchWords(ember, "emberFeeding"),
+      branchWords(frost, "cheaperFrost"),
+      branchWords(frost, "longerFrost"),
+      branchWords(frost, "brittleIce"),
+    ],
+    [
+      "Mocniejszy żar 0/2 — Żar parzy mocniej · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+      "Dłuższy żar 0/2 — Żar tli się dłużej · teraz 4 tury → po kupnie 5 tur · cena 1",
+      "Podsycenie 0/1 — Iskra podsyca żar · cena 3",
+      "Tańszy szron 0/2 — Szron kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
+      "Dłuższy szron 0/2 — Szron trzyma dłużej · teraz 4 tury → po kupnie 6 tur · cena 1",
+      "Kruchy lód 0/1 — Iskra mocniej rani spowolnione stworzenie · cena 3",
+    ],
+  );
+});
+
+test("the trees of „Żar” and „Szron” stand in the screen Wiedza with tiles of steps at their numeric branches alone", () => {
+  // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
+  const trees = knownTrees(understanding(["frostSpell", "emberSpell"]));
+  assert.deepEqual(
+    trees.map((tree) => [
+      tree.name,
+      tree.branchList.map((branch) => [
+        branch.name,
+        branch.costs,
+        branch.values?.steps.map((step) => step.value) ?? null,
+      ]),
+    ]),
+    [
+      [
+        "Rzucanie czaru Żar",
+        [
+          ["Mocniejszy żar", "1 · 1 pkt", ["4 obrażenia", "5 obrażeń"]],
+          ["Dłuższy żar", "1 · 2 pkt", ["5 tur", "6 tur"]],
+          ["Podsycenie", "3 pkt", null],
+        ],
+      ],
+      [
+        "Rzucanie czaru Szron",
+        [
+          [
+            "Tańszy szron",
+            "1 · 1 pkt",
+            ["20 energii natury", "15 energii natury"],
+          ],
+          ["Dłuższy szron", "1 · 2 pkt", ["6 tur", "8 tur"]],
+          ["Kruchy lód", "3 pkt", null],
+        ],
+      ],
+    ],
   );
 });

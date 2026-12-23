@@ -339,7 +339,7 @@ function characterTurn(
       throw new Error("combat: selected strike has no weapon to strike with");
     }
   }
-  next = leftOn(next, action.kind);
+  next = leftOn(next, action.kind, skills);
   return {
     fight: next,
     action: {

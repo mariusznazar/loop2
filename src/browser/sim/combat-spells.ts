@@ -62,9 +62,10 @@ export function isCombatSpell(kind: Action["kind"]): boolean {
  * the nature energy of the spell taken in the turn, from what the turns before left (D-141), one
  * practice of the tree the spell grows (D-193, D-150), and what it does at once (D-144): „Iskra” its
  * damage of the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down
- * to 0; „Podmuch” the flight that ends the encounter (D-146); „Zawierucha” nothing at once, its effect
- * being the one `leftOn` leaves. The caller picked the spell, so the energy reaches its price. Inputs
- * stay unchanged.
+ * to 0; „Podmuch” the flight that ends the encounter (D-146); „Zawierucha”, „Żar” and „Szron” nothing
+ * at once, their effect being the one `leftOn` leaves. „Iskra” also deals the damage of „Kruchy lód” to
+ * a slowed creature, and with „Podsycenie” adds a turn to the burning of a creature it does not beat
+ * (D-581). The caller picked the spell, so the energy reaches its price. Inputs stay unchanged.
  */
 export function castInCombat(
   fight: Fight,
@@ -87,26 +88,57 @@ export function castInCombat(
     if (effect?.leaves !== undefined) return { fight: paid, damage: 0 };
     throw new Error(`combat: ${action.kind} is no spell of combat`);
   }
-  const damage = base + skillBonus(skills, "damage", action.kind);
+  const { burn, slow } = fight.lasting;
+  const damage =
+    base +
+    skillBonus(skills, "damage", action.kind) +
+    (slow ? skillBonus(skills, "slowedDamage", action.kind) : 0);
+  const creatureHealth = Math.max(0, fight.creatureHealth - damage);
+  const fed =
+    creatureHealth > 0 ? skillBonus(skills, "burnFeed", action.kind) : 0;
   return {
     fight: {
       ...paid,
-      creatureHealth: Math.max(0, fight.creatureHealth - damage),
+      creatureHealth,
+      lasting: burn
+        ? { ...fight.lasting, burn: { ...burn, turns: burn.turns + fed } }
+        : fight.lasting,
     },
     damage,
   };
 }
 
 /**
- * The fight with the lasting effect an action of `kind` leaves on the creature, its turns set to the
- * number of the data and never added to those still to come (D-140); the very fight for an action
- * that leaves none.
+ * The fight with the lasting effect an action of `kind` leaves on the creature, its numbers those of
+ * the data raised by the bought ranks of `skills` (D-581), its turns set and never added to those still
+ * to come (D-140); the very fight for an action that leaves none.
  */
-export function leftOn(fight: Fight, kind: Action["kind"]): Fight {
+export function leftOn(
+  fight: Fight,
+  kind: Action["kind"],
+  skills: CharacterSkills,
+): Fight {
   const leaves = (ACTIONS[kind] as ActionDef).combat?.leaves;
   if (leaves === undefined) return fight;
-  const left = leaves.kind === "slow" ? { ...leaves, takesNext: true } : leaves;
+  const left = raisedBy(leaves, skills);
   return { ...fight, lasting: { ...fight.lasting, [leaves.kind]: left } };
+}
+
+/** The effect of the data as the character's bought ranks leave it on the creature. */
+function raisedBy(leaves: LastingEffect, skills: CharacterSkills) {
+  if (leaves.kind === "burn")
+    return {
+      ...leaves,
+      damage: leaves.damage + skillBonus(skills, "burnDamage"),
+      turns: leaves.turns + skillBonus(skills, "burnTurns"),
+    };
+  if (leaves.kind === "slow")
+    return {
+      ...leaves,
+      turns: leaves.turns + skillBonus(skills, "slowTurns"),
+      takesNext: true,
+    };
+  return leaves;
 }
 
 /**
