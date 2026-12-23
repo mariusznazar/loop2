@@ -2,10 +2,10 @@
  * The stylesheet of the screen Przejście (D-421): the grid of its areas, the area under the drawing
  * with the tabs and the chronicle, its header with the bar of the solving condition, the band of a
  * discovery, the question „Zapisać, odrzucić, wrócić?”, the end-of-run window, the rows „Teraz” and
- * „Potem”, the row of the body, and the world area with the scene: its layers, effects, frost, motion
- * and keyframes, but for the rule that runs the frames of the sprites of the scene and of the picture band
- * and its keyframes `scene-frames`, which stand in styles.css (D-421). The page links it after styles.css, and it
- * reads each value of appearance from the design tokens of tokens.css by var(--…).
+ * „Potem”, the row of the body, and the world area with the place and the frame of the scene, its badge and
+ * plaques, its still picture and its sentence, and the sheet of pictures that Siedziba and Postać draw their
+ * figures with. The page links it after styles.css, and it reads each value of appearance from the design
+ * tokens of tokens.css by var(--…).
  */
 
 /*
@@ -841,8 +841,8 @@
  * for it, a track in `highlight` two widths of a bar thick with its ends rounded by one width, and
  * its fill in `running` as long as the share the screen gives in `--progress`; the track clips the
  * fill, so its ends are round too. It is thinner than the bar over the mage's head, which is three
- * widths, as the mock-up draws them (D-513). Its growth is the bar over the head's (the motion rules
- * below).
+ * widths, as the mock-up draws them (D-513). Its growth is the bar over the head's (the rules of the two
+ * bars below).
  */
 .now-bar {
   grid-column: 2 / -1;
@@ -1069,9 +1069,8 @@
 }
 
 /*
- * The motion of the body row (D-337, D-450, D-42), after the pattern of the scene's rules of motion,
- * reduced motion and standing below; it is CSS alone, and TypeScript only marks the row and the health
- * cell. The scene's rules stand under `.scene`, so none of them reaches the row.
+ * The motion of the body row (D-337, D-450, D-42), with its rules of motion, reduced motion and standing
+ * below; it is CSS alone, and TypeScript only marks the row and the health cell.
  *
  * - The alarm's pulse: below its threshold the fill of satiety and of health, and on the scale the
  *   marker together with the zone it stands in (`holds-marker`, under `alarm`), go from full opacity to
@@ -1199,37 +1198,25 @@
 }
 
 /*
- * The world area of the screen of a map run (D-311): the scene at the top, a picture drawn
- * pixel-sharp with nothing in it the keyboard or a click reaches and no text on it or over it but the
- * words of the badge over the mage's head (D-272, D-321, D-320); in a card of its own the drawing of
- * the map and the line of a tile under it, in `text` as the numbers of a tile are content to read
- * (D-19). The other parts keep the rules of their DOM modules.
+ * The world area of the screen of a map run (D-311): the scene at the top, a picture with nothing in it
+ * the keyboard or a click reaches and no text on it or over it but the words of the badge over the
+ * character's head (D-272, D-321, D-320); in a card of its own the drawing of the map and the line of a
+ * tile under it, in `text` as the numbers of a tile are content to read (D-19). The other parts keep the
+ * rules of their DOM modules.
  *
- * The scene (D-316, D-320, D-322, D-349): the forest picture sets the frame's size, and every other
- * part lies over it at the place and size TypeScript gives as percentages of the frame, so the
- * stylesheet holds no length of a sprite and every part keeps its place at either size of the scene.
- * A sheet holds all frames of a picture side by side; `--frames` is their number, and the sheet shows
- * one of them, the first where it stands still. The scene's motion stands in the rules after the
- * badge.
- *
- * The scene has two sizes, once and twice its picture of 336 × 152 px, and never a fraction of it
- * (D-349). The picture's width and height attributes give the larger, 672 × 304 px, which the computer
- * layout draws and the phone layout draws where it holds it; the block `@media (width < 707px)` below
- * draws the smaller. The frame keeps the size of its picture and never shrinks; its place, the
- * element around it, centres it and clips what of it the place cannot hold, so where a few pixels of
- * the width are missing the two sides are cropped evenly, a picture cropped and not scrolled.
- *
- * The layers of the scene, from the bottom (D-315, D-316, D-320, D-322, D-372): the forest, the props,
- * the fire, the dust, the creature that attacks, the figure of a met archetype (D-316), the mage, the cloud of the scuffle, the flying icon on
- * its plaque, the tint of the light, the cold layer
- * after a death of cold, the frost, the specks of light after a completion, the plaques of a discovery
- * and the badge over the mage's head. The glow of Otulina (D-316) has no layer of its own in this order:
- * it is drawn behind the mage's figure, in the mage's own layer, where its rules stand below. The scene
- * isolates its layers, so the tint and the cold layer blend with what lies under them in the scene and
- * with nothing else on the page.
+ * The scene (D-349, D-551, D-552) is a frame that holds a canvas or, where the canvas does not show,
+ * the still picture of the forest, and over the canvas the page elements: the flying icon on its plaque,
+ * the plaques of a discovery and the badge. The frame has two sizes, once and twice 336 × 152 px, and
+ * never a fraction of it (D-349): the computer layout draws 672 × 304 px and so does the phone layout
+ * where it holds it; the block `@media (width < 707px)` below draws the smaller. The frame keeps its
+ * size and never shrinks; its place, the element around it, centres it and clips what of it the place
+ * cannot hold, so where a few pixels of the width are missing the two sides are cropped evenly, a
+ * picture cropped and not scrolled. The frame isolates its layers, so what they blend with is what lies
+ * under them in the scene and nothing else on the page.
  */
 .scene-place {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   overflow-x: clip;
 }
@@ -1241,15 +1228,10 @@
   overflow: hidden;
 }
 
-.scene-background {
-  display: block;
-  image-rendering: pixelated;
-}
-
 /*
  * The place of the scene in the phone layout (D-396, D-349) takes the side padding of the card of the
  * scene, so the scene may reach the card's frame before its sides are cropped: at a page area 360 px wide
- * the place is 342 px and holds the whole picture of 336 px.
+ * the place is 342 px and holds the whole frame of 336 px.
  */
 @media (width < 1280px) {
   .scene-place {
@@ -1257,18 +1239,11 @@
   }
 }
 
-.scene-prop,
-.scene-fire,
-.scene-dust,
-.scene-creature,
-.scene-creature-effect,
-.scene-figure,
-.scene-scuffle,
-.scene-mage,
-.scene-badge-carrier {
-  position: absolute;
-}
-
+/*
+ * A sheet of pictures, which the screens Siedziba and Postać draw their figures with: the picture holds
+ * all frames side by side, `--frames` is their number, and the sheet shows one of them, the first where
+ * it stands still.
+ */
 .scene-sheet {
   width: 100%;
   height: 100%;
@@ -1284,176 +1259,38 @@
 }
 
 /*
- * The mage's figure holds its two sheets one over the other: the idle sheet shows while it stands and
- * the run sheet, hidden then, on a walk. Its sheets face right, so a mage facing left is mirrored,
- * the figure alone and not the badge over it.
+ * The player's pause greys what holds the canvas and the page elements with
+ * `grayscale(1) brightness(0.5)` (D-322), never the still picture. At a discovery, after a completion
+ * and after a death the scene keeps its colours.
  */
-.scene-mage-sprite,
-.scene-mage-sprite > .scene-sheet {
-  position: absolute;
-  inset: 0;
-}
-
-.scene-mage-run {
-  visibility: hidden;
-}
-
-.scene-mage[data-facing="left"] .scene-mage-sprite {
-  transform: scaleX(-1);
-}
-
-/*
- * The mage gathering bends in place of standing (D-364, D-316): the bend sheet takes the idle
- * sheet's place for the whole gathering, from the moment the mage stands at its place (the walk's
- * own sheets show first, below), and stands on its first frame, a bend, where the frames are left
- * out.
- */
-.scene-mage-bend {
-  display: none;
-}
-
-.scene-mage[data-bending] .scene-mage-bend {
-  display: block;
-}
-
-.scene-mage[data-bending] .scene-mage-idle {
-  display: none;
-}
-
-/*
- * A mage that bends faces its prop, as the data gives it, whatever way it walked in (`data-bend-facing`,
- * where the resource has a prop; the fibre's has none and bends as the mage faces). The bend sheet's
- * frames reach right and the mage's figure is mirrored when it walked left, so where the two differ
- * the sheet is mirrored once more: turned back for a mage that walked left to a prop on its right, the
- * sticks, and turned over for a mage that walked right to a prop on its left, which the moss would be
- * if the mage came to it from the left.
- */
-.scene-mage[data-facing="left"][data-bend-facing="right"] .scene-mage-bend,
-.scene-mage[data-facing="right"][data-bend-facing="left"] .scene-mage-bend {
-  transform: scaleX(-1);
-}
-
-/*
- * The creature that attacks (D-316, D-271) holds its three sheets one over the other, as the mage
- * does: the bite sheet while it fights, the idle sheet while it only stands, after the mage's death or
- * a map run solved in the combat, and the run sheet, hidden, on its run in. Its sheets face left, so a
- * creature on the left of the mage is mirrored, the figure alone. The cloud of the scuffle lies over the
- * gap between the two. The creature that is defeated or departs is an effect of an ordinary event
- * (D-317): it appears at the place it stood at, still, and is gone after 300 ms, and its motion is in
- * the rules for motion below. A fallen creature shows its last frame, lying, in its style.
- */
-.scene-creature-sprite,
-.scene-creature-sprite > .scene-sheet {
-  position: absolute;
-  inset: 0;
-}
-
-.scene-creature[data-facing="right"] .scene-creature-sprite,
-.scene-creature-effect[data-facing="right"] .scene-creature-sprite {
-  transform: scaleX(-1);
-}
-
-.scene-creature-run {
-  visibility: hidden;
-}
-
-.scene-creature-idle,
-.scene-creature:not([data-scuffling]) .scene-creature-bite {
-  display: none;
-}
-
-.scene-creature:not([data-scuffling]) .scene-creature-idle {
-  display: block;
-}
-
-.scene-creature-effect[data-kind="down"] img {
-  translate: calc(100% * (1 - var(--frames)) / var(--frames));
-}
-
-/*
- * The figure of an archetype met at a discovery (D-316, D-322) stands at the stop beside the mage on its
- * idle sheet, on its first frame, and after „Wznów” runs off to the right edge on its run sheet, an
- * effect of an ordinary event as a creature that departs is: its motion is in the rules for motion below,
- * and under the system's setting for reduced motion it stands still for its 300 ms and goes. Its sheets
- * face right, as the mage's do, so a figure facing left is mirrored.
- */
-.scene-figure-sprite,
-.scene-figure-sprite > .scene-sheet {
-  position: absolute;
-  inset: 0;
-}
-
-.scene-figure[data-facing="left"] .scene-figure-sprite {
-  transform: scaleX(-1);
-}
-
-/*
- * The player's pause greys the whole scene with `grayscale(1) brightness(0.5)` (D-322). At a
- * discovery, after a completion and after a death the scene itself keeps its colours.
- */
-.scene[data-standing="paused"] {
+.scene-picture[data-paused] {
   filter: grayscale(1) brightness(0.5);
 }
 
 /*
- * A dead mage and an extinguished fire share one grey, `grayscale(1) brightness(0.55)` (D-322,
- * D-316). The source of the value: accepted by Mariusz on 2026-11-16, as on the screenshot of the game.
- */
-.scene[data-standing="dead"] .scene-mage-sprite,
-.scene-fire[data-burning="false"] {
-  filter: grayscale(1) brightness(0.55);
-}
-
-/*
- * The moments in which time stands still (D-322): a discovery, a death
- * and a completion each have an effect that plays once, and the scene then stands on its last image
- * until the moment ends. The rules of an element give that last image, with no animation, so it is also
- * what the scene shows when it is drawn again on the same moment and under the system's setting for
- * reduced motion; the effect is an animation added to the element while `data-moment-playing` stands on
- * the scene, in the rules for motion below, and goes out where the setting asks for no motion.
- *
- * After a death the mage shows its death sheet, the frames in which it falls and lies, as many as the
- * sheet of its archetype holds, six of the mage and eight of the craftsman; the sheet's
- * picture is laid so that it shows its last frame, the mage lying down, and the sheet of a mage that
- * does not stand dead is not shown. The other three sheets are hidden after a death.
- */
-.scene-mage-death {
-  display: none;
-}
-
-.scene[data-standing="dead"] .scene-mage-death {
-  display: block;
-}
-
-.scene[data-standing="dead"] .scene-mage-idle,
-.scene[data-standing="dead"] .scene-mage-run,
-.scene[data-standing="dead"] .scene-mage-bend {
-  display: none;
-}
-
-.scene-mage-sprite .scene-mage-death img {
-  translate: calc(100% * (1 - var(--frames)) / var(--frames));
-  animation-name: none;
-}
-
-/*
- * The badge over the mage's head (D-320): a solid `panel` with, side by side, the icon of the action
+ * The badge over the character's head (D-320): a solid `panel` with, side by side, the icon of the action
  * drawn as the mask of `.icon-mask` in `text-strong`, the words of the action and its target in
- * `text-strong`, and the bar of the progress, its fill in `positive` on a track in `highlight`. It is no
- * part of the mage's element, which lies under the tint of the light that the badge must stay clear of:
- * its own element, the badge's carrier, has the mage's box and walks with it (the walk's rules below name
- * both). It sits just above the head, at the middle of the mage's frame; where that would cut it at an
- * edge of the frame TypeScript moves it inward. Its sizes are its own and do not follow the scale of the
- * scene, so it is as legible over the scene at its picture's size as over the scene at twice it (D-349):
- * no rule of a narrower window sets any of them. The words are drawn at `--font-size-scene-badge`, the
- * icon is one line of them high, the bar is a layout dimension of 40 px wide as the mock-up draws it, and
- * the padding and the gap are steps of the spacing scale. The bar is three widths of a bar thick, one
- * more than the bar of „Teraz” under the scene, with its ends rounded by half that (D-513).
+ * `text-strong`, and the bar of the progress, its fill in `positive` on a track in `highlight`. The
+ * badge's carrier is as wide as the frame with its middle at the point the badge stands on, which the
+ * scene gives, so the badge is centred on it and its lower edge lies on that line; where that would cut
+ * it at an edge of the frame TypeScript moves it inward. Its sizes are its own and do not follow the
+ * scale of the scene, so it is as legible over the scene at its smaller size as over the scene at twice
+ * it (D-349): no rule of a narrower window sets any of them. The words are drawn at
+ * `--font-size-scene-badge`, the icon is one line of them high, the bar is a layout dimension of 40 px
+ * wide as the mock-up draws it, and the padding and the gap are steps of the spacing scale. The bar is
+ * three widths of a bar thick, one more than the bar of „Teraz” under the scene, with its ends rounded
+ * by half that (D-513).
  */
+.scene-badge-carrier {
+  position: absolute;
+  width: 100%;
+  height: 0;
+}
+
 .scene-badge {
   position: absolute;
   inset-inline: 0;
-  bottom: 56%;
+  bottom: 0;
   width: fit-content;
   margin-inline: auto;
   display: flex;
@@ -1489,26 +1326,53 @@
 }
 
 /*
- * The effects of the end of a gathering (D-317, D-365, D-366, D-367): the icon of the resource
- * gathered flies to the mage, or the cloud of dust of a miss stands at the prop. Each is an effect
- * of an ordinary event: it lasts 300 ms at most, shows no text and is gone after, also under the
- * system's setting for reduced motion, which leaves only its movement out, so the icon then stands
- * on its plaque where it lands and the cloud on its first frame. The 300 ms is the limit D-317
- * gives. The plaque is a solid `panel` like the badge over the head (D-320), the icon on it of the
- * side of 24 px, a layout dimension chosen by viewing the scene at its larger size and kept at either
- * size, a size of its own that does not follow the scale of the scene (D-349), the icon
- * the mask of `.icon-mask` in `text-strong`, as the icon over the head is, though no text stands
- * beside it (D-365, D-43). The flight is laid over the whole frame in two layers, so that the
- * percentages of `translate` are parts of the frame: the outer one carries the icon across, the
- * inner one up and down.
+ * The scene's frame and what fills it (D-349, D-551, D-552): the frame at its larger size, and in it,
+ * each over the whole frame, the still picture or the place the canvas goes into with the page
+ * elements. The sentence that the scene cannot be drawn stands under the picture, on a line of its own
+ * of the scene's place, on the card's `panel`.
  */
-.scene-flight,
-.scene-flight-across,
-.scene-flight-rise {
+.scene-view {
+  width: 672px;
+  height: 304px;
+}
+
+.scene-picture,
+.scene-canvas-place {
   position: absolute;
   inset: 0;
 }
 
+.scene-canvas-place > canvas,
+.scene-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-still {
+  image-rendering: pixelated;
+}
+
+.scene-note {
+  flex-basis: 100%;
+  margin: var(--space-xs) 0 0;
+  padding-inline: var(--space-m);
+  text-align: center;
+  background: var(--panel);
+  color: var(--text-secondary);
+}
+
+/*
+ * The plaques of the page over the scene (D-365, D-322, D-39, D-320): the icon of the resource gathered,
+ * on its way to the character, and the icon of each thing a discovery revealed that the game's data
+ * gives an icon. Each stands on a solid `panel` like the badge, its middle at the place TypeScript gives
+ * as percentages of the frame, with its opacity, and each icon is the mask of `.icon-mask` in
+ * `text-strong`, though no text stands beside it (D-365, D-43). The icon's side is 24 px, a layout
+ * dimension chosen by viewing the scene at its larger size, and the plaque keeps a size of its own that
+ * does not follow the scale of the scene (D-349). The plaque of a discovery has a frame in `discovery`
+ * of the bar's thickness, which is at least 3:1 against `panel` as the role has 4.5:1 on it. At the
+ * smaller size of the scene it takes a smaller size, in the block of that size below.
+ */
 .scene-flight-plaque,
 .scene-discovery-plaque {
   position: absolute;
@@ -1524,439 +1388,29 @@
   height: 24px;
 }
 
-.scene-effect {
-  animation-name: scene-effect-life;
-  animation-duration: 300ms;
-  animation-timing-function: linear;
-  animation-fill-mode: forwards;
-}
-
-/*
- * The glow of Otulina around the mage (D-316, D-317, D-271, D-372): a warm halo that stands as long as
- * Otulina lasts, a state of the scene and no effect of an ordinary event, so it has no 300 ms and no
- * motion at all: nothing in it moves or changes with time, so the system's setting for reduced motion and
- * the player's pause have nothing to stop, and it never changes the light of the whole scene (D-317).
- * The element `scene-otulina` that the scene draws while Otulina lasts carries no place, since the
- * mage's place is the mage's own, so it is only the mark and draws nothing; the glow is drawn on the
- * mage's own box, as the mage's `::before`, behind its figure, so it stands where the mage stands and
- * walks with it. It lies in the layer of the mage, under the tint of the light, which colours it as it
- * colours the mage, and, as the mage is, under the cloud of the scuffle, the flying icon and the badge.
- *
- * It is a layer of colour and no figure, built as the frost is of squares of one pixel of the scene on
- * the grid of the mage's frame, whose box stands on the scene's grid (D-271, D-372): two bands of one
- * colour, a core and a rim round it, each a stepped ellipse whose edge is a staircase of whole pixels.
- * A pixel lies in a band where its middle lies inside the band's ellipse; the rim's ellipse fills the
- * glow's box and the core's has 60 % of its half-axes. A band is the union of rectangles of whole pixels
- * centred in the box, one for each width its rows take, so each rectangle is a mask layer of the box:
- * the rectangles of the rim, added; over them a layer that keeps the share of the rim's opacity in the
- * core's, by `intersect`; and over that the rectangles of the core, added whole. The box is filled with
- * the colour at the core's opacity, so the core shows at the core's opacity and the rest of the rim at
- * the rim's. The colour and the two opacities are the design tokens `--scene-otulina-glow*`.
- *
- * Its place is in parts of the mage's frame of 64 × 64 pixels of the scene, so a pixel of the glow is a
- * pixel of the scene at both sizes of the scene (D-349). The standing figure is 25 pixels wide and 32
- * high, columns 20 to 44 and rows 32 to 63, so its middle is column 32 and the line between rows 47
- * and 48, and the glow's box is 51 pixels wide and 56 high, columns 7 to 57 and rows 20 to 75, 13 pixels
- * beyond the figure's sides and 12 over its head and under its feet. A mage facing left is mirrored
- * (`data-facing`, as the figure is), its figure columns 19 to 43, so its glow stands one pixel to the left.
- *
- * After a death the mage lies in the last frame of its death sheet, 42 pixels wide and 16 high, columns
- * 22 to 63 and rows 48 to 63 for a mage that falls to the right and, mirrored, columns 0 to 41 for one
- * that falls to the left, so the glow stands round the lying mage: a box of 68 pixels by 40, columns 9
- * to 76 (or -13 to 54) and rows 36 to 75, 13 pixels beyond its sides and 12 over and under it. It
- * stays, as Otulina's state does (D-317), and does not hang in the air where the standing mage was.
- */
-.scene-otulina {
-  display: none;
-}
-
-.scene-mage:has(~ .scene-otulina)::before {
-  --glow-solid: linear-gradient(currentColor, currentColor);
-  --glow-share: color-mix(
-    in srgb,
-    currentColor
-      calc(
-        var(--scene-otulina-glow-rim-opacity) /
-          var(--scene-otulina-glow-core-opacity) * 100%
-      ),
-    transparent
-  );
-  --glow-rim-share: linear-gradient(var(--glow-share), var(--glow-share));
-  content: "";
-  position: absolute;
-  left: 10.9375%;
-  top: 31.25%;
-  width: 79.6875%;
-  height: 87.5%;
-  background: color-mix(
-    in srgb,
-    var(--scene-otulina-glow)
-      calc(var(--scene-otulina-glow-core-opacity) * 100%),
-    transparent
-  );
-  mask:
-    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 6 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 29 / 51) calc(100% * 14 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 18 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 20 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 23 / 51) calc(100% * 24 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 26 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 19 / 51) calc(100% * 28 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 15 / 51) calc(100% * 30 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 11 / 51) calc(100% * 32 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 5 / 51) calc(100% * 34 / 56)
-      no-repeat,
-    var(--glow-rim-share) intersect,
-    var(--glow-solid) center / calc(100% * 51 / 51) calc(100% * 12 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 49 / 51) calc(100% * 18 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 47 / 51) calc(100% * 24 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 45 / 51) calc(100% * 28 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 43 / 51) calc(100% * 32 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 41 / 51) calc(100% * 34 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 39 / 51) calc(100% * 38 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 37 / 51) calc(100% * 40 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 35 / 51) calc(100% * 42 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 33 / 51) calc(100% * 44 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 31 / 51) calc(100% * 46 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 27 / 51) calc(100% * 48 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 25 / 51) calc(100% * 50 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 21 / 51) calc(100% * 52 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 17 / 51) calc(100% * 54 / 56)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 9 / 51) calc(100% * 56 / 56)
-      no-repeat;
-}
-
-.scene-mage[data-facing="left"]:has(~ .scene-otulina)::before {
-  left: 9.375%;
-}
-
-.scene[data-standing="dead"] .scene-mage:has(~ .scene-otulina)::before {
-  left: 14.0625%;
-  top: 56.25%;
-  width: 106.25%;
-  height: 62.5%;
-  mask:
-    var(--glow-solid) center / calc(100% * 40 / 68) calc(100% * 8 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 10 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 36 / 68) calc(100% * 12 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 34 / 68) calc(100% * 14 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 16 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 28 / 68) calc(100% * 18 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 24 / 68) calc(100% * 20 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 20 / 68) calc(100% * 22 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 12 / 68) calc(100% * 24 / 40)
-      no-repeat,
-    var(--glow-rim-share) intersect,
-    var(--glow-solid) center / calc(100% * 68 / 68) calc(100% * 6 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 66 / 68) calc(100% * 12 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 64 / 68) calc(100% * 16 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 62 / 68) calc(100% * 18 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 60 / 68) calc(100% * 20 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 58 / 68) calc(100% * 22 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 56 / 68) calc(100% * 24 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 54 / 68) calc(100% * 26 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 50 / 68) calc(100% * 28 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 46 / 68) calc(100% * 30 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 42 / 68) calc(100% * 32 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 38 / 68) calc(100% * 34 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 32 / 68) calc(100% * 36 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 26 / 68) calc(100% * 38 / 40)
-      no-repeat,
-    var(--glow-solid) center / calc(100% * 16 / 68) calc(100% * 40 / 40)
-      no-repeat;
-}
-
-.scene[data-standing="dead"]
-  .scene-mage[data-facing="left"]:has(~ .scene-otulina)::before {
-  left: -20.3125%;
-}
-
-/*
- * The tint of the scene's light (D-315, D-316): a layer over everything the
- * scene draws, the flying icon on its plaque included, but the frost and the badge, which stay on their
- * own colours. `mix-blend-mode: color` lays the layer's hue and saturation over the picture and leaves the
- * picture's brightness, so the tint never darkens or greys the scene as the pause does (D-322). `--tint`,
- * from 0 to 1, comes from TypeScript as a number: the layer's colour is the mix of the cool tint and the
- * warm one by it, in `oklch`, and its opacity goes the same way from the cool tint's opacity to the warm
- * one's, evenly. The colours and opacities are the design tokens named for the tint; the source of
- * their values, and of the 2 s of the return below, is Mariusz's choice from the preview of the values
- * of appearance, variant A, 2026-11-11. `--tint` is registered as a
- * number so that the return can run it.
- */
-@property --tint {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
-.scene-tint {
-  position: absolute;
-  inset: 0;
-  background-color: color-mix(
-    in oklch,
-    var(--scene-tint-cool),
-    var(--scene-tint-warm) calc(var(--tint) * 100%)
-  );
-  opacity: calc(
-    var(--scene-tint-cool-opacity) +
-      (var(--scene-tint-warm-opacity) - var(--scene-tint-cool-opacity)) *
-      var(--tint)
-  );
-  mix-blend-mode: color;
-}
-
-/*
- * The frost on the edges of the frame (D-372, D-271): built of squares of one pixel of the scene on
- * the scene's grid, from custom properties TypeScript gives, `--frost`, its thickness in the scene's
- * pixels, and `--pixel-x` and `--pixel-y`, one pixel as a part of the frame's width and of its
- * height. Each of its three layers is a
- * mask over a plain box, so no colour stands in the mask (the mask reads only the alpha of
- * `currentColor`) and every colour is a design token. The frost is a ring: along each edge a solid
- * band two pixels thinner than the frost, a row of teeth one pixel above it that stands on 3 of every 5
- * pixels and a row two pixels above it that stands on 2 of every 7, so the inner edge is ragged by one
- * and two pixels; the top and bottom edges run their teeth along the width, the left and right edges
- * along the height, in other periods. The rim, in the colour of the outline, has the whole thickness
- * `--depth`; the body, in the colour of the fill, lies over it one pixel thinner, so the outline is
- * the pixel the body leaves under the inner edge of each column. The crystals are single squares in two
- * lattices of different periods, in the body only. The frost lies over the tint, so its colours do not
- * change with the streak (D-315, D-372), and under the plaque and the badge, as the styleguide's rule
- * on the screen of a map run has it, in its order of the layers of the scene. It changes only with the
- * state and runs no motion, so the system's setting for reduced motion has nothing to take out of it.
- */
-.scene-frost,
-.scene-frost-rim,
-.scene-frost-body,
-.scene-frost-crystals,
-.scene-frost-crystals::before,
-.scene-frost-crystals::after {
-  position: absolute;
-  inset: 0;
-}
-
-.scene-frost-crystals::before,
-.scene-frost-crystals::after {
-  content: "";
-  background: var(--scene-frost-crystal);
-  mask-composite: intersect;
-}
-
-.scene-frost-rim,
-.scene-frost-body {
-  --band-y: max(0%, calc((var(--depth) - 2) * var(--pixel-y)));
-  --teeth-a-y: max(0%, calc((var(--depth) - 1) * var(--pixel-y)));
-  --teeth-b-y: max(0%, calc(var(--depth) * var(--pixel-y)));
-  --band-x: max(0%, calc((var(--depth) - 2) * var(--pixel-x)));
-  --teeth-a-x: max(0%, calc((var(--depth) - 1) * var(--pixel-x)));
-  --teeth-b-x: max(0%, calc(var(--depth) * var(--pixel-x)));
-  --solid: linear-gradient(currentColor, currentColor);
-  mask:
-    var(--solid) 0 0 / 100% var(--band-y) no-repeat,
-    repeating-linear-gradient(
-        to right,
-        currentColor 0 calc(3 * var(--pixel-x)),
-        transparent 0 calc(5 * var(--pixel-x))
-      )
-      0 0 / 100% var(--teeth-a-y) no-repeat,
-    repeating-linear-gradient(
-        to right,
-        transparent 0 calc(1 * var(--pixel-x)),
-        currentColor 0 calc(3 * var(--pixel-x)),
-        transparent 0 calc(7 * var(--pixel-x))
-      )
-      0 0 / 100% var(--teeth-b-y) no-repeat,
-    var(--solid) 0 100% / 100% var(--band-y) no-repeat,
-    repeating-linear-gradient(
-        to right,
-        transparent 0 calc(2 * var(--pixel-x)),
-        currentColor 0 calc(5 * var(--pixel-x)),
-        transparent 0 calc(5 * var(--pixel-x))
-      )
-      0 100% / 100% var(--teeth-a-y) no-repeat,
-    repeating-linear-gradient(
-        to right,
-        transparent 0 calc(4 * var(--pixel-x)),
-        currentColor 0 calc(6 * var(--pixel-x)),
-        transparent 0 calc(7 * var(--pixel-x))
-      )
-      0 100% / 100% var(--teeth-b-y) no-repeat,
-    var(--solid) 0 0 / var(--band-x) 100% no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        currentColor 0 calc(3 * var(--pixel-y)),
-        transparent 0 calc(6 * var(--pixel-y))
-      )
-      0 0 / var(--teeth-a-x) 100% no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        transparent 0 calc(3 * var(--pixel-y)),
-        currentColor 0 calc(5 * var(--pixel-y)),
-        transparent 0 calc(8 * var(--pixel-y))
-      )
-      0 0 / var(--teeth-b-x) 100% no-repeat,
-    var(--solid) 100% 0 / var(--band-x) 100% no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        transparent 0 calc(2 * var(--pixel-y)),
-        currentColor 0 calc(5 * var(--pixel-y)),
-        transparent 0 calc(6 * var(--pixel-y))
-      )
-      100% 0 / var(--teeth-a-x) 100% no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        currentColor 0 calc(2 * var(--pixel-y)),
-        transparent 0 calc(5 * var(--pixel-y)),
-        currentColor 0 calc(6 * var(--pixel-y)),
-        transparent 0 calc(8 * var(--pixel-y))
-      )
-      100% 0 / var(--teeth-b-x) 100% no-repeat;
-}
-
-.scene-frost-rim {
-  --depth: var(--frost);
-  background: var(--scene-frost-outline);
-}
-
-.scene-frost-body {
-  --depth: calc(var(--frost) - 1);
-  background: var(--scene-frost-fill);
-}
-
-.scene-frost-crystals::before {
-  mask-image:
-    repeating-linear-gradient(
-      to right,
-      transparent 0 calc(4 * var(--pixel-x)),
-      currentColor 0 calc(5 * var(--pixel-x)),
-      transparent 0 calc(13 * var(--pixel-x))
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 calc(3 * var(--pixel-y)),
-      currentColor 0 calc(4 * var(--pixel-y)),
-      transparent 0 calc(9 * var(--pixel-y))
-    );
-}
-
-.scene-frost-crystals::after {
-  mask-image:
-    repeating-linear-gradient(
-      to right,
-      transparent 0 calc(8 * var(--pixel-x)),
-      currentColor 0 calc(9 * var(--pixel-x)),
-      transparent 0 calc(11 * var(--pixel-x))
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 calc(5 * var(--pixel-y)),
-      currentColor 0 calc(6 * var(--pixel-y)),
-      transparent 0 calc(7 * var(--pixel-y))
-    );
-}
-
-/*
- * The cold layer after a death of cold (D-322, D-315): a layer over
- * everything the scene draws, the tint of the light included, under the frost and the badge, which
- * stay on their own colours. It blends as the tint does, `mix-blend-mode: color`, so it lays its hue on
- * the picture and leaves the picture's brightness, never lighting or darkening the scene for a moment
- * (D-317), and it is blue where the tint of the light is never blue (D-316), so it tells from the cool
- * grey-green of streak 0. It is a state of the scene that stands until „Restart” or „Zakończ”, not an
- * effect. Its colour and opacity are the design tokens `--scene-chill*`, which Mariusz chose on
- * 2026-11-12, accepting the proposal shown to him on screenshots of the scene.
- */
-.scene-chill {
-  position: absolute;
-  inset: 0;
-  background: var(--scene-chill);
-  opacity: var(--scene-chill-opacity);
-  mix-blend-mode: color;
-}
-
-/*
- * The plaques of a discovery (D-322, D-39, D-320): the icon of each thing
- * the discovery revealed that the game's data gives an icon, each on a solid `panel` like the badge over
- * the mage's head, with a frame in `discovery` of the bar's thickness, a size of its own that does not
- * follow the scale of the scene (D-349), which is at least 3:1 against `panel` as the role has 4.5:1 on
- * it. At the smaller size of the scene the plaque takes a smaller size of its own, in the block of that
- * size below. They lie over the
- * tint of the light, like the badge, so the frame keeps the role's colour. Each item is laid over the
- * whole frame so that its percentages are parts of the frame, as the flight of an icon is; the plaque
- * stands at its place over the clearing, where TypeScript gives it.
- */
-.scene-discovery,
-.scene-discovery-item {
-  position: absolute;
-  inset: 0;
-}
-
 .scene-discovery-plaque {
   border: var(--bar-width) solid var(--discovery);
 }
 
 /*
- * The smaller size of the scene (D-349, D-396): its picture once, 336 × 152 px, in a phone layout too
- * narrow for 672 px. This is the one threshold of width other than 1280 px, the window at which the
- * place of the scene holds 672 px: 672 + 2 × 8 (the page's side padding in the phone layout) + 2 × 1
- * (the frame of the card of the scene) + 17 (the widest classic scrollbar, which a media query counts in the
- * window's width though the page loses it) = 707 px. A browser that draws no classic scrollbar, as a
- * phone does, could hold 672 px from 690 px and draws the smaller size between the two, so that no
- * classic scrollbar crops the larger scene: its creature at the berry bush has 2 px to spare at the
- * right edge.
+ * The smaller size of the scene (D-349, D-396): 336 × 152 px, in a phone layout too narrow for 672 px.
+ * This is the one threshold of width other than 1280 px, the window at which the place of the scene
+ * holds 672 px: 672 + 2 × 8 (the page's side padding in the phone layout) + 2 × 1 (the frame of the card
+ * of the scene) + 17 (the widest classic scrollbar, which a media query counts in the window's width
+ * though the page loses it) = 707 px. A browser that draws no classic scrollbar, as a phone does, could
+ * hold 672 px from 690 px and draws the smaller size between the two, so that no classic scrollbar crops
+ * the larger scene.
  *
  * The plaques of a discovery stand 22 pixels of the scene apart, centre to centre, so at the smaller
  * size they stand 22 px apart and a plaque of the larger size, 36 px, would cover its neighbour: each
  * takes a size of its own here, the icon 16 px with no padding, a plaque of 20 px with its frame,
  * which leaves 2 px between two. The icon's side is a layout dimension that D-43 leaves out, the side
  * of the icons in the head of the table of revealed tiles; it is no fraction of the larger plaque's.
- * The badge over the mage's head and the plaque of the flying icon keep their sizes, which stand alone
- * and are legible at either size of the scene.
+ * The badge over the character's head and the plaque of the flying icon keep their sizes, which stand
+ * alone and are legible at either size of the scene.
  */
 @media (width < 707px) {
-  .scene-background {
+  .scene-view {
     width: 336px;
     height: 152px;
   }
@@ -1971,224 +1425,13 @@
 }
 
 /*
- * The specks of light after a completion (D-322, D-271, D-43): squares of
- * one pixel of the scene, `--pixel-x` by `--pixel-y` as parts of the frame, each at the place TypeScript
- * gives on the scene's grid. They lie over the tint of the light, so the golden light does not change
- * their colour, and have no place of their own once their effect has played: the last image has none, so
- * a speck is hidden where no animation shows it. The colours are tokens, each with the pixel of a picture
- * of the pack Pixel Crawler it was read from, and stand out from the open snow they rise over.
- */
-.scene-specks {
-  position: absolute;
-  inset: 0;
-}
-
-.scene-speck {
-  position: absolute;
-  width: var(--pixel-x);
-  height: var(--pixel-y);
-  visibility: hidden;
-}
-
-.scene-speck[data-shade="bright"] {
-  background: var(--scene-speck-bright);
-}
-
-.scene-speck[data-shade="faint"] {
-  background: var(--scene-speck-faint);
-}
-
-/*
- * The scene's motion (D-316, D-319, D-320), from CSS at a beat apart from the pace, and only where
- * the system's setting asks for no less motion (D-317); under that setting the frames stand on the
- * first, the mage stands at its place at once and the bar jumps at each reading. The animations are
- * written in longhands, so none sets the play state the stop below sets.
- *
- * - The frames of the mage's sheets and of the burning fire change every 160 ms by the rule that styles.css
- *   holds with the keyframes `scene-frames`, because the picture band of Siedziba runs its frames by the same
- *   rule. The rules below that name `scene-frames` give it their own duration.
- * - A walk lasts 640 ms at every pace: the mage's element starts it at the offset it walks from,
- *   `--walk-start`, which TypeScript gives as a percentage of the mage's own frame, and ends it at its
- *   place, linear, at the speed of a run. For the same 640 ms the run sheet shows in place of the idle
- *   sheet. Each walk starts on a new element, so its animations start with it.
- * - The bar's fill follows each reading of the clock over the reading's interval, the 200 ms of
- *   `TICK_MS` in src/browser/view/clock.ts, while the scene goes on; a new action's bar is a new
- *   element and starts empty, so it never runs back from the last action's fill. The bar of „Teraz”
- *   under the scene follows the readings by the same rule, in the world area whose scene goes on, so
- *   the two bars of one action, which stand on the screen together, never part (D-334, D-320); under
- *   the setting for reduced motion both jump at each reading.
- * - A loss of the streak while the map run goes on takes the tint of the light back to the cool one
- *   over 2 s (D-316; the source of the 2 s is named at the tint's rules): the layer's element is a new
- *   one that starts at the tint it showed, `--tint-start`, and ends at its own `--tint`, linear. It is
- *   a change of the scene's state and not an effect of an ordinary event, so the 300 ms of D-317 does
- *   not limit it. A tint that stands at once, at a death, a completion, the start of a map run and a
- *   first draw, has no return, and under the system's setting for reduced motion none has.
- * - The three moments in which time stands still (D-322) play once each
- *   while `data-moment-playing` stands on the scene, and are no effects of an ordinary event, so the
- *   300 ms of D-317 does not limit them; their durations were chosen by viewing the game and let through by
- *   Mariusz on 2026-11-12, and each stands in one rule: the fall of the mage lasts the
- *   frames of its death sheet at the beat of the frames, 160 ms, the number of frames the archetype's,
- *   six of the mage, 960 ms, and eight of the craftsman, 1280 ms, and the cold layer comes
- *   in over the same time with the fall, a rise of its opacity from 0 that lights or darkens nothing,
- *   since the layer keeps the picture's brightness (D-317); a plaque of a discovery comes out of the
- *   forest in 600 ms, each 150 ms after the one before it, and fades in as it does; a speck of light
- *   rises its whole height in 1800 ms and goes out, each starting at its own delay up to 900 ms, which
- *   TypeScript gives from the data. The first animation of each moment has the whole duration of the
- *   moment and animates nothing, so that its end tells the scene the effect is over.
+ * The bars of the badge and of „Teraz” (D-334, D-320), only where the system's setting asks for no less
+ * motion (D-317): the fill follows each reading of the clock over the reading's interval, the 200 ms of
+ * `TICK_MS` in src/browser/view/clock.ts, while the scene goes on; a new action's bar is a new element
+ * and starts empty, so it never runs back from the last action's fill. The two bars of one action stand
+ * on the screen together and never part; under the setting for reduced motion both jump at each reading.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .scene-mage[data-walking],
-  .scene-badge-carrier[data-walking] {
-    animation-name: scene-walk;
-    animation-duration: 640ms;
-    animation-timing-function: linear;
-  }
-
-  .scene-tint[data-returning] {
-    animation-name: scene-tint-return;
-    animation-duration: 2s;
-    animation-timing-function: linear;
-  }
-
-  .scene-mage[data-walking] .scene-mage-run {
-    animation-name: scene-shown;
-    animation-duration: 640ms;
-  }
-
-  .scene-mage[data-walking] .scene-mage-idle,
-  .scene-mage[data-walking] .scene-mage-bend {
-    animation-name: scene-hidden;
-    animation-duration: 640ms;
-  }
-
-  /* The cloud of dust runs its eight frames once through the 300 ms of its life. */
-  .scene-dust img {
-    animation-name: scene-frames;
-    animation-duration: 300ms;
-    animation-timing-function: steps(var(--frames));
-    animation-fill-mode: forwards;
-  }
-
-  /*
-   * The creature's bite frames and the cloud of the scuffle change every 160 ms as long as the fight
-   * lasts. At the reading of its attack the creature runs in from the right edge in 300 ms, facing the
-   * way it runs, its run sheet shown over the bite sheet and its five frames played once through; the
-   * cloud stands when it has arrived. At the end of a combat the defeated creature plays the four frames
-   * of its death sheet through its 300 ms and lies, and the one that departs runs off to the right
-   * edge in the same time on its five run frames, facing right. A met archetype leaves the same way, on
-   * the frames of its own run sheet.
-   */
-  .scene-creature-bite img,
-  .scene-scuffle img {
-    animation-name: scene-frames;
-    animation-duration: calc(var(--frames) * 160ms);
-    animation-timing-function: steps(var(--frames));
-    animation-iteration-count: infinite;
-  }
-
-  .scene-creature[data-entering] {
-    animation-name: scene-creature-in;
-    animation-duration: 300ms;
-    animation-timing-function: linear;
-  }
-
-  .scene-creature[data-entering] .scene-creature-sprite {
-    transform: none;
-  }
-
-  .scene-creature[data-entering] .scene-creature-run {
-    animation-name: scene-shown;
-    animation-duration: 300ms;
-  }
-
-  .scene-creature[data-entering] .scene-creature-bite {
-    animation-name: scene-hidden;
-    animation-duration: 300ms;
-  }
-
-  .scene-creature[data-entering] .scene-creature-run img,
-  .scene-creature-effect[data-kind="out"] img,
-  .scene-figure-out img {
-    animation-name: scene-frames;
-    animation-duration: 300ms;
-    animation-timing-function: steps(var(--frames));
-    animation-iteration-count: 1;
-    animation-fill-mode: forwards;
-  }
-
-  .scene-creature[data-entering] ~ .scene-scuffle {
-    visibility: hidden;
-  }
-
-  .scene-creature-effect[data-kind="down"] img {
-    animation-name: scene-fall;
-    animation-duration: 300ms;
-    animation-timing-function: steps(var(--frames), jump-none);
-    animation-iteration-count: 1;
-  }
-
-  .scene-creature-effect[data-kind="out"] .scene-creature-sprite,
-  .scene-figure-out .scene-figure-sprite {
-    animation-name: scene-creature-out;
-    animation-duration: 300ms;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
-  }
-
-  .scene-flight-across {
-    animation-name: scene-flight-across;
-    animation-duration: 300ms;
-    animation-timing-function: linear;
-  }
-
-  .scene-flight-rise {
-    animation-name: scene-flight-rise;
-    animation-duration: 300ms;
-  }
-
-  .scene[data-moment-playing] .scene-mage-death {
-    animation-name: scene-moment-life;
-    animation-duration: calc(var(--frames) * 160ms);
-  }
-
-  .scene[data-moment-playing] .scene-mage-sprite .scene-mage-death img {
-    animation-name: scene-fall;
-    animation-duration: calc(var(--frames) * 160ms);
-    animation-timing-function: steps(var(--frames), jump-none);
-    animation-iteration-count: 1;
-  }
-
-  .scene[data-moment-playing] .scene-chill {
-    animation-name: scene-chill-in;
-    animation-duration: calc(var(--frames) * 160ms);
-    animation-timing-function: linear;
-  }
-
-  .scene[data-moment-playing] .scene-discovery {
-    animation-name: scene-moment-life;
-    animation-duration: calc(600ms + (var(--count) - 1) * 150ms);
-  }
-
-  .scene[data-moment-playing] .scene-discovery-item {
-    animation-name: scene-discovery-in;
-    animation-duration: 600ms;
-    animation-delay: calc(var(--index) * 150ms);
-    animation-timing-function: ease-out;
-    animation-fill-mode: backwards;
-  }
-
-  .scene[data-moment-playing] .scene-specks {
-    animation-name: scene-moment-life;
-    animation-duration: calc(var(--latest) * 1ms + 1800ms);
-  }
-
-  .scene[data-moment-playing] .scene-speck {
-    animation-name: scene-speck;
-    animation-duration: 1800ms;
-    animation-delay: calc(var(--delay) * 1ms);
-    animation-timing-function: steps(var(--rise));
-  }
-
   .scene[data-standing="going"] .scene-badge-fill,
   .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
     transition: width 200ms linear;
@@ -2199,130 +1442,6 @@
     .world-area:has(.scene[data-standing="going"]) .now-bar-fill {
       width: 0;
     }
-  }
-}
-
-/*
- * Every stop — the player's pause, a discovery, a death and a completion — holds every animation of
- * the scene where it is: the frames, the fire, the mage on its way and a return of the tint (D-322).
- * Going on again goes on from there. The pause's grey comes with no animation, and nothing lights or darkens the whole scene
- * (D-317). Only the effect of the moment itself runs at its stop, its elements and what they hold
- * marked `scene-moment-part`, so that nothing else of the scene moves while it plays (D-322).
- */
-.scene:not([data-standing="going"])
-  *:not(.scene-moment-part, .scene-moment-part *) {
-  animation-play-state: paused;
-}
-
-/* The effect's life: it stands visible to its last moment and is hidden at it, holding the hiding. */
-@keyframes scene-effect-life {
-  to {
-    visibility: hidden;
-  }
-}
-
-/*
- * The first animation of a moment: it animates nothing, and its end tells that the effect is over. */
-@keyframes scene-moment-life {
-  to {
-    visibility: visible;
-  }
-}
-
-/* The mage falls: from its first frame to the last, which its rule gives as its style. */
-@keyframes scene-fall {
-  from {
-    translate: 0;
-  }
-}
-
-/* The cold layer comes in with the fall, to its opacity. */
-@keyframes scene-chill-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* A plaque comes out of the forest, from where TypeScript gives, to its place, fading in. */
-@keyframes scene-discovery-in {
-  from {
-    translate: var(--from-x) var(--from-y);
-    opacity: 0;
-  }
-}
-
-/* A speck rises its whole height in whole pixels, and is hidden again at the end. */
-@keyframes scene-speck {
-  from {
-    visibility: visible;
-    translate: 0 0;
-  }
-
-  to {
-    visibility: visible;
-    translate: 0 calc(var(--rise) * -100%);
-  }
-}
-
-@keyframes scene-flight-across {
-  from {
-    translate: var(--from-x) 0;
-  }
-}
-
-@keyframes scene-flight-rise {
-  0% {
-    translate: 0 var(--from-y);
-    animation-timing-function: ease-out;
-  }
-
-  50% {
-    translate: 0 var(--peak);
-    animation-timing-function: ease-in;
-  }
-
-  100% {
-    translate: 0 0;
-  }
-}
-
-@keyframes scene-tint-return {
-  from {
-    --tint: var(--tint-start);
-  }
-}
-
-@keyframes scene-walk {
-  from {
-    translate: var(--walk-start);
-  }
-}
-
-/* The creature runs in from the right edge of the frame to its place. */
-@keyframes scene-creature-in {
-  from {
-    translate: var(--from-x);
-  }
-}
-
-/* The creature that departs, and a met archetype, run from their place to the right edge of the frame. */
-@keyframes scene-creature-out {
-  to {
-    translate: var(--run);
-  }
-}
-
-@keyframes scene-shown {
-  from,
-  to {
-    visibility: visible;
-  }
-}
-
-@keyframes scene-hidden {
-  from,
-  to {
-    visibility: hidden;
   }
 }
 

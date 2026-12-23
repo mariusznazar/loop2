@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
-import { inflateSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
@@ -17,6 +16,10 @@ import {
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
 import {
+  SCENE_SNOW,
+  SCENE_TREE_PICTURES,
+} from "../../dist/browser/sim/data/scene-landscape.js";
+import {
   createCharacter,
   newGame,
   send,
@@ -27,14 +30,19 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   creatureEffect,
   creaturePlace,
-  endEffectBegins,
-  momentBegins,
-  sceneDrawing,
-  sceneEffect,
   scuffleCloud,
+} from "../../dist/browser/view/scene-fight.js";
+import {
+  sceneDrawing,
   tintShown,
 } from "../../dist/browser/view/scene-picture.js";
+import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
+import {
+  endEffectBegins,
+  momentBegins,
+} from "../../dist/browser/view/scene-moments.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { decodePng } from "./png-pixels.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -50,6 +58,8 @@ const SENT = {
   characterId: 1,
 };
 const ALWAYS = { kind: "always" };
+// The still picture of the forest, which the data of the scene do not name (D-552).
+const STILL_PICTURE = "forest-scene.png";
 
 // The places of the scene (D-318) in the pixels of the 336 × 152 frame, as the data of the scene
 // holds them (src/browser/sim/data/scene.ts). A place is the left edge and the line the picture
@@ -254,15 +264,10 @@ test("the mage's two sheets come from the data of its archetype, with the frame 
   });
 });
 
-test("the background is the forest picture, a still frame of 336 × 152 pixels", () => {
-  // decision: D-314 "The background of the scene is a still picture of a forest"
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px"
-  assert.deepEqual(sceneDrawing(sent()).background, {
-    href: "/sprites/forest-scene.png",
-    width: 336,
-    height: 152,
-    frames: 1,
-  });
+test("the frame of the scene is 336 × 152 pixels", () => {
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px"
+  assert.equal(SCENE.width, 336);
+  assert.equal(SCENE.height, 152);
 });
 
 test("the props stand always, also on a tile holding none of them, each at its place", () => {
@@ -568,7 +573,7 @@ test("a completion stops the scene in colour", () => {
 });
 
 // invariant: loop2-container-sprites
-test("every file the scene's and the picture band's data name stands directly in assets/sprites/ as a .png file", () => {
+test("every file the scene's and the picture band's data name, and the still picture of the forest, stands directly in assets/sprites/ as a .png file", () => {
   // What the picture band's drawing asks for, as it asks: the address of each picture of a team of one at the camp.
   const camp = campDrawing(createCharacter(newGame(), "Ala").state);
   const asked = [
@@ -582,10 +587,12 @@ test("every file the scene's and the picture band's data name stands directly in
     ...asked.map((sprite) => sprite.href.replace(/^\/sprites\//, "")),
     CAMP.background.file,
     CAMP.chest.file,
-    SCENE.background.file,
+    STILL_PICTURE,
     SCENE_FIRE.picture.file,
     SCENE_FIRE.low.picture.file,
     SCENE_DUST.file,
+    SCENE_SNOW.file,
+    ...Object.values(SCENE_TREE_PICTURES).map((tree) => tree.file),
     ...Object.values(SCENE_MAGES).flatMap((sheets) => [
       sheets.idle.file,
       sheets.run.file,
@@ -916,74 +923,6 @@ test("a burning fire draws the smaller flame with 20 minutes of burning left or 
     "the same place, size and frame count as the full flame",
   );
 });
-
-/**
- * Pixels of a PNG file of 8-bit RGBA or RGB, rows of [r, g, b, a] (a is 255 for RGB) by the chunks of
- * its text, no library.
- */
-function decodePng(file) {
-  const bytes = readFileSync(join(SPRITES, file));
-  assert.deepEqual(
-    [...bytes.subarray(0, 8)],
-    [137, 80, 78, 71, 13, 10, 26, 10],
-  );
-  const chunks = [];
-  for (let at = 8; at < bytes.length;) {
-    const length = bytes.readUInt32BE(at);
-    chunks.push({
-      type: bytes.toString("latin1", at + 4, at + 8),
-      data: bytes.subarray(at + 8, at + 8 + length),
-    });
-    at += 12 + length;
-  }
-  const header = chunks[0].data;
-  const width = header.readUInt32BE(0);
-  const height = header.readUInt32BE(4);
-  assert.equal(header[8], 8, "8 bits");
-  assert.ok(header[9] === 6 || header[9] === 2, "RGBA or RGB");
-  const bytesPerPixel = header[9] === 6 ? 4 : 3;
-  const raw = inflateSync(
-    Buffer.concat(chunks.filter((c) => c.type === "IDAT").map((c) => c.data)),
-  );
-  const stride = width * bytesPerPixel;
-  const rows = [];
-  for (let y = 0; y < height; y++) {
-    const filter = raw[y * (stride + 1)];
-    const line = Buffer.from(
-      raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)),
-    );
-    const above = y === 0 ? Buffer.alloc(stride) : rows[y - 1];
-    for (let i = 0; i < stride; i++) {
-      const left = i < bytesPerPixel ? 0 : line[i - bytesPerPixel];
-      const up = above[i];
-      const upLeft = i < bytesPerPixel ? 0 : above[i - bytesPerPixel];
-      const predictor = [
-        0,
-        left,
-        up,
-        (left + up) >> 1,
-        (() => {
-          const p = left + up - upLeft;
-          const [a, b, c] = [
-            Math.abs(p - left),
-            Math.abs(p - up),
-            Math.abs(p - upLeft),
-          ];
-          return a <= b && a <= c ? left : b <= c ? up : upLeft;
-        })(),
-      ][filter];
-      line[i] = (line[i] + predictor) & 255;
-    }
-    rows.push(line);
-  }
-  const pixels = rows.map((line) =>
-    Array.from({ length: width }, (_, x) => [
-      ...line.subarray(x * bytesPerPixel, x * bytesPerPixel + bytesPerPixel),
-      ...(bytesPerPixel === 3 ? [255] : []),
-    ]),
-  );
-  return { types: chunks.map((c) => c.type), width, height, pixels };
-}
 
 // D-373, D-271, D-273. A new file of assets/sprites/ does not change that trust boundary of the part,
 // which review keeps until the boundary changes (sprite-file-content), but its content is checked: it must hold
@@ -1432,10 +1371,10 @@ test("a death or a completion in the game minute of a discovery shows the effect
 // stand out from.
 test("the specks of a completion rise over a part of the frame, on the scene's grid, over the open snow alone", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
-  // decision: D-271 "CSS may draw in the scene layers"
+  // decision: D-271 "The view may draw without a picture file only what has no drawing of its own"
   const { specks } = momentOf(completing());
   assert.ok(specks.length >= 12, "enough of them to be a shower");
-  const frame = decodePng(SCENE.background.file);
+  const frame = decodePng(STILL_PICTURE);
   const luminance = ([r, g, b]) => {
     const linear = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4;
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
@@ -1466,11 +1405,11 @@ test("the places of the moments in the data lie inside the frame", () => {
   const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
   assert.equal(centreX, SCENE.clearingX + SCENE.mageMiddle);
   assert.ok(centreX - (perRow / 2) * step > 0);
-  assert.ok(centreX + (perRow / 2) * step < SCENE.background.width);
+  assert.ok(centreX + (perRow / 2) * step < SCENE.width);
   assert.ok(y - rowStep > 0, "a second row stands in the frame");
   for (const point of Object.values(from)) {
-    assert.ok(point.x > 0 && point.x < SCENE.background.width);
-    assert.ok(point.y > 0 && point.y < SCENE.background.height);
+    assert.ok(point.x > 0 && point.x < SCENE.width);
+    assert.ok(point.y > 0 && point.y < SCENE.height);
   }
 });
 

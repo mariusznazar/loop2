@@ -3,11 +3,12 @@
 // tests/view/page-document.mjs (D-264): the scene, the rows, the body row, and the goods of the world with
 // the backpack, the lines between the backpack and the drawing, the drawing
 // and the line of a tile under it, and the table of revealed tiles that stands in another area
-// and shares the hovered tile with the drawing. Real events and the look are checked in the
+// and shares the hovered tile with the drawing. The scene's host is one of the test's own. Real events and the look are checked in the
 // browser (D-88), so a hover case here holds only what jsdom shows. Every comparison is of plain
 // data or of a handful of words (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { STILL, fakeHost } from "./scene-view-fixture.mjs";
 import { test } from "node:test";
 import { Fragment, createElement, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -168,7 +169,7 @@ const LINE_OF_1_1 = "(1, 1): patyk — · jagoda 0 · mech — · włókno 6";
  * The world area with its goods and the table of revealed tiles side by side holding one hovered key, as
  * the screen holds it for the goods and the area of the table.
  */
-function Screen({ state }) {
+function Screen({ state, scene, onShowRule }) {
   const [hovered, setHovered] = useState(null);
   const shared = { state, hovered, onHover: setHovered };
   return createElement(
@@ -177,7 +178,7 @@ function Screen({ state }) {
     createElement(
       "div",
       { className: "world" },
-      createElement(WorldArea, { state }),
+      createElement(WorldArea, { state, scene, onShowRule }),
       createElement(WorldGoods, { ...shared, hidden: false }),
     ),
     createElement(
@@ -188,13 +189,19 @@ function Screen({ state }) {
   );
 }
 
-/** Draws the world area and the table in a root of its own; `show(state)` draws them anew. */
-async function draw(document, state) {
+/**
+ * Draws the world area and the table in a root of its own, the scene drawn by the host of `fake`;
+ * `show(state)` draws them anew.
+ */
+async function draw(document, state, fake = fakeHost(), onShowRule = () => {}) {
+  const scene = { host: fake.host, stillPicture: STILL };
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   const show = (next) =>
-    inAct(() => root.render(createElement(Screen, { state: next })));
+    inAct(() =>
+      root.render(createElement(Screen, { state: next, scene, onShowRule })),
+    );
   await show(state);
   return { container, show };
 }
@@ -519,73 +526,97 @@ test("a death that used a resurrection shows no line of its settlement and no de
   });
 });
 
-// Catches a scene whose picture is not given 672 × 304 px (D-349) — a size other than that on the
-// background, a frame sized by anything but its picture, a text on the picture or a background other
-// than the file of the forest. The scene is not one `img`: it is a frame that holds the forest as its
-// background image and the props, the campfire, the mage and the badge over it (D-316, D-320), so
-// the case reads the size and the source from the background and the absence of text from the whole
-// frame. 672 × 304 px is twice the picture of 336 × 152 (D-349). The smaller drawing of the phone
-// layout is a rule of the stylesheet in its `@media` block, which jsdom does not apply, so the
-// attributes stay 672 × 304 here.
-test("the scene is the picture of the forest at 672 × 304 px, with no text inside or over it", async () => {
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer layout"
+// Catches a scene of the computer layout at a size other than 672 × 304 px (D-349), a frame that takes
+// its size from an attribute of its own or from its place, a scene read by assistive technology or
+// that answers a click (D-321), a text on the picture other than the badge's words, and a scene that
+// is not drawn and leaves its place without the still picture or the sentence (D-551). 672 × 304 px is
+// twice the frame of 336 × 152 (D-349). The smaller size of the phone layout is a rule of the
+// stylesheet in its `@media` block, which jsdom does not apply.
+test("the scene stands 672 × 304 px, hidden from assistive technology and taking no click, with the still picture and the sentence where it is not drawn", async () => {
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer layout"
+  // decision: D-321 "The scene is a picture, not a control"
   // decision: D-272 "A picture of the game stands behind the login card"
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
   await withPage(async ({ window, document }) => {
-    const { container, show } = await draw(document, sent());
-    // The attributes give 672 × 304 px in a narrow window and in a wide one, and for another state of the game.
-    for (const [width, state] of [
-      [800, completed(sent())],
-      [1920, sent()],
-    ]) {
-      Object.defineProperty(window, "innerWidth", {
-        value: width,
-        configurable: true,
-      });
-      await inAct(() => window.dispatchEvent(new window.Event("resize")));
-      await show(state);
-      const picture = worldOf(container).querySelector(".scene-background");
-      assert.equal(picture.getAttribute("width"), "672", `in ${width} px`);
-      assert.equal(picture.getAttribute("height"), "304", `in ${width} px`);
+    const fake = fakeHost("drawn");
+    const shown = [];
+    const { container, show } = await draw(document, sent(), fake, (rule) =>
+      shown.push(rule),
+    );
+    const place = () => worldOf(container).querySelector(".scene-place");
+    const scene = () => place().firstElementChild;
+    const assertFrame = (name) => {
+      // The scene is the first part of the place, the first part of the card „Teraz / Potem”, which
+      // clips and centres it and gives it no size (D-349).
+      const card = worldOf(container).firstElementChild;
+      assert.equal(card.className, "card now-frame", name);
+      assert.equal(card.firstElementChild, place(), name);
+      assert.equal(place().getAttribute("style"), null, name);
+      assert.ok(scene().classList.contains("scene"), name);
+      assert.equal(scene().getAttribute("style"), null, name);
+      assert.equal(computed(scene(), "width"), "672px", name);
+      assert.equal(computed(scene(), "height"), "304px", name);
+      assert.equal(scene().getAttribute("aria-hidden"), "true", name);
+    };
+    const assertTakesNoClick = async (name) => {
       assert.equal(
-        worldOf(container).querySelector(".scene").getAttribute("style"),
+        scene().querySelector("button, a, input, [tabindex], [role]"),
         null,
-        "the frame is sized by its picture alone",
+        name,
       );
+      const before = container.innerHTML;
+      const calls = fake.calls.length;
+      for (const element of [scene(), ...scene().querySelectorAll("*")])
+        await inAct(() =>
+          element.dispatchEvent(
+            new window.MouseEvent("click", { bubbles: true }),
+          ),
+        );
+      assert.equal(container.innerHTML, before, name);
+      assert.equal(fake.calls.length, calls, name);
+      assert.deepEqual(shown, [], name);
+    };
+
+    // Drawn, for a map run going on and for another state of the game: no still picture, no sentence,
+    // and no text but the badge's words.
+    for (const [name, state, words] of [
+      [
+        "going on",
+        sentUnder({ condition: ALWAYS, action: { kind: "explore" } }),
+        "Eksploruj",
+      ],
+      ["completed", completed(sent()), ""],
+    ]) {
+      await show(state);
+      assertFrame(name);
+      assert.equal(place().children.length, 1, name);
+      assert.equal(scene().querySelector("img"), null, name);
+      assert.equal(scene().textContent, words, name);
+      await assertTakesNoClick(name);
     }
-    // The scene stands alone in its place, the first part of the card „Teraz / Potem”, which clips and
-    // centres it and gives it no size: the frame keeps its picture's (D-349).
-    const card = worldOf(container).firstElementChild;
-    assert.equal(card.className, "card now-frame");
-    const place = card.firstElementChild;
-    assert.equal(place.className, "scene-place");
-    assert.equal(place.children.length, 1);
-    assert.equal(place.getAttribute("style"), null);
-    const scene = place.firstElementChild;
-    assert.equal(scene.className, "scene");
-    const background = scene.querySelector(".scene-background");
-    assert.equal(background.nodeName, "IMG");
-    assert.equal(background.getAttribute("src"), "/sprites/forest-scene.png");
-    assert.equal(background.getAttribute("width"), "672");
-    assert.equal(background.getAttribute("height"), "304");
+
+    await fake.condition("not-drawn");
+    assertFrame("not drawn");
+    const still = scene().querySelector("img");
+    assert.equal(still.getAttribute("src"), STILL);
     assert.equal(
-      background.getAttribute("alt"),
+      still.getAttribute("alt"),
       "",
       "a decoration, read as nothing",
     );
     assert.equal(
-      scene.getAttribute("aria-hidden"),
-      "true",
-      "the whole frame is a decoration",
+      scene().textContent,
+      "",
+      "nothing laid over the still picture",
     );
-    // No text in it or over it (D-272): the frame holds none, and none stands wrapped round it.
-    assert.equal(scene.textContent, "");
-    for (const image of scene.querySelectorAll("img")) {
-      assert.equal(
-        image.getAttribute("alt"),
-        "",
-        "every picture is a decoration",
-      );
-    }
+    assert.equal(place().children.length, 2);
+    const note = place().lastElementChild;
+    assert.equal(
+      note.textContent,
+      "Nie da się teraz pokazać animacji, ale gra działa dalej.",
+    );
+    assert.ok(!note.closest("[aria-hidden]"), "the sentence is read aloud");
+    await assertTakesNoClick("not drawn");
   });
 });
 
@@ -632,7 +663,7 @@ test("without a map run the world area and the table draw nothing", async () => 
 
 /**
  * A property of an element as the game's stylesheets, laid on its page, give it, as `computed` of
- * `scene.test.mjs` does: the page is the test's own jsdom page, whose first import started the
+ * `scene-view.test.mjs` does: the page is the test's own jsdom page, whose first import started the
  * memory limit.
  */
 function computed(element, property) {

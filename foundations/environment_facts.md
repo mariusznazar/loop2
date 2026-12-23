@@ -1300,6 +1300,18 @@ Playwright's browser tools append each console message of a page at their consol
 
 - **Source:** https://raw.githubusercontent.com/microsoft/playwright/e8149b8257d32dcf8f72573ecc43e72439da7080/packages/playwright-core/src/tools/backend/tab.ts § Tab, constructor — "this._consoleLog = new LogFile(this.context, wallTime, 'console', 'Console');" · § Tab._handleConsoleMessage — "if (shouldIncludeMessage(this.context.config.console?.level, message.type))" · "this._consoleLog.appendLine(wallTime, message.toString());" · § shouldIncludeMessage — "return consoleMessageLevels.indexOf(messageLevel) <= consoleMessageLevels.indexOf(thresholdLevel || 'info');"; read 2026-12-10 · https://raw.githubusercontent.com/microsoft/playwright/e8149b8257d32dcf8f72573ecc43e72439da7080/packages/playwright-core/src/tools/backend/context.ts § outputDir — "const baseName = options.config.skillMode ? '.playwright-cli' : '.playwright-mcp';"; read 2026-12-10
 
+## three-js-webgl-requirement
+
+The class `WebGLRenderer` of three.js 0.187.0 draws through WebGL 2, does not support WebGL 1, and throws an error where it makes its own context and the browser gives none.
+
+- **Source:** https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/src/renderers/WebGLRenderer.js § WebGLRenderer — "This renderer uses WebGL 2 to display scenes." · "WebGL 1 is not supported since `r163`." · "const contextName = 'webgl2';" · "throw new Error( 'THREE.WebGLRenderer: Error creating WebGL context.' );"; read 2026-12-23
+
+## three-js-licence
+
+three.js 0.187.0 is offered under the MIT License, which requires its copyright notice and its permission notice to be included in all copies or substantial portions of the software.
+
+- **Source:** https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/LICENSE § heading — "The MIT License" · § the condition — "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."; read 2026-12-23
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

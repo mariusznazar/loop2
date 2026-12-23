@@ -12,7 +12,7 @@ import { mapRunEnded } from "../sim/run-end.js";
 import { readPick, type PickRow } from "../sim/pick-reading.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import type { MapId } from "../sim/data/maps.js";
-import { endEffectBegins } from "./scene-picture.js";
+import { endEffectBegins } from "./scene-moments.js";
 import type { StateStore, Taken } from "./state-store.js";
 
 /**

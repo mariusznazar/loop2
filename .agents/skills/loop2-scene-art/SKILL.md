@@ -12,11 +12,18 @@ below in the repository's root.
 
 The rules stay where they are, and this skill does not repeat them; read them before the steps:
 D-271 (where the pictures come from, and that the colour of an effect stands out from the ground it
-stands on), D-317 (how long effects last, and that the scene shows no flash of its whole area), D-349
-(the scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer
-layout, and in the phone layout the larger of the two that fits the width), D-415 (the human judges the colour of
-an effect against its prop and whether another element covers it, and no threshold decides) and the
-section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
+stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how long effects last, and that the scene shows no flash of its whole area), D-349
+(the scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer
+layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
+judges the colour of an effect against its prop and whether another element covers it, no threshold
+decides, and the merge does not wait for the human; only the human changes the colour of the cold
+layer) and the section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
+
+The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
+the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
+`assets/sprites/forest-scene.png`, 336 × 152 px, is the still picture of its forest (D-551), the sky,
+the snow and the trees in full light: the scripts below take it as the ground, and it is not what the
+running game shows.
 
 The options of a script stand in the comment at its head. A file that is no sound PNG (or, for the
 frames of `loop2-play` that `flashes.mjs` and `contrast.mjs` read, no baseline JPEG) ends a script with `error: <file>: <what is wrong>` and
@@ -83,8 +90,9 @@ A task goes through as many steps as its picture needs; most stop at the second.
 
 ## The three checks
 
-Each check gives numbers and an image for the description of the request, and the human judges them
-(D-415). A check sets no threshold: a threshold binds only where a decision gives one, as D-271
+Each check gives numbers and an image for the description of the request, and the maker of the
+change judges from them; the merge does not wait for the human, who may have any of it changed
+afterwards (D-415). A check sets no threshold: a threshold binds only where a decision gives one, as D-271
 gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
@@ -96,7 +104,7 @@ into a decision, a test or a rule of style.
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
    ```
 
-   The numbers are in pixels of the scene's picture, which the screen shows once or twice as large
+   The numbers are in pixels of the scene, which the screen shows once or twice as large
    (D-349): twice in the computer layout, and once or twice in the phone layout.
    Choose the figure to compare with: the mage for a character, the mage or the wolf for a creature.
 
@@ -109,8 +117,10 @@ into a decision, a test or a rule of style.
    A sample is `<picture>@<x>,<y>`, one pixel of a picture, or `#rrggbb`. Name a sample for each
    colour of the prop that the effect lies over or against, not for one convenient pixel, and as
    many of the ground. Which prop an effect stands at, and where, is in `src/browser/sim/data/scene.ts`.
-   Samples of picture files are before the tint of the scene's light. A frame of the running game
-   (`loop2-play`) shows the tint, and `--ground` and `--prop` read it, but a frame is the screen
+   Samples of picture files are before the light of the scene: the canvas lays its daylight, the
+   light of the fire, shadows, fog, glow, blur and the tint over what it draws. A frame of the running
+   game (`loop2-play`, in a browser that draws with the graphics card, its section "Check the look of
+   the scene") shows them, and `--ground` and `--prop` read it, but a frame is the screen
    scaled down to fit 800 px, lossy (JPEG) and with its colour at half resolution, so a pixel of it
    is an approximation: good for a broad area such as the snow, not for a prop drawn in thin
    strokes. For such a prop take the sample from its sprite file or from a full-size PNG screenshot,
@@ -125,31 +135,48 @@ into a decision, a test or a rule of style.
 
    The screenshot is the page at its full size, a window of 1280 × 720 px at the pixel ratio 1 giving
    a file of 1280 × 720 px, saved where `--filename` says, as `loop2-play` gives it. The scene is
-   672 × 304 px on the screen in the computer layout, twice its picture (D-349), so the pixel `sx,sy`
-   of the scene's picture is the block of 2 × 2 pixels of the screenshot whose top left lies
+   672 × 304 px on the screen in the computer layout, twice its frame (D-349), so the pixel `sx,sy`
+   of the scene is the block of 2 × 2 pixels of the screenshot whose top left lies
    `round(left) + 2*sx` across and `round(top) + 2*sy` down, with `left` and `top` of the rectangle
-   the second command prints; any of the four pixels of the block is the sample. Where the ratio is
+   the second command prints; any of the four pixels of the block is the sample of a prop or a
+   figure, which stand at the size of their pictures, while the light, the blur and the far trees may
+   give the four pixels different colours, so sample the ground at more than one. Where the ratio is
    not 1, multiply every number by it first. This holds for a window whose page area is 1280 px wide
-   or wider; in the phone layout the scene may stand at the size of its picture, 336 × 152 px, where
-   a pixel of the picture is one pixel of the screenshot, so read the width the second command prints
+   or wider; in the phone layout the scene may stand at its smaller size, 336 × 152 px, where
+   a pixel of the scene is one pixel of the screenshot, so read the width the second command prints
    before you count.
 
 3. **Whether the effect is covered by another element of the scene.** Lay the effect and every
    element that may cover it over the forest, in the order of the layers of the scene that the section
-   "The screen of a map run" of the style guide gives, the last `--put` on top, and look at the preview:
+   "The screen of a map run" of the style guide gives, the last `--put` on top, and look at the preview.
+   The still picture holds the sky, the snow and the trees already, and the preview shows no light and
+   none of the elements of the page that stand over the canvas (the badge, the plaques, the flying
+   icon), which cover what lies under them:
 
    ```sh
    node .claude/skills/loop2-scene-art/preview.mjs --crop <x>,<y>,<w>,<h> --out .runs/<name>/layers.png --put <prop.png>@<x>,<y> --put <effect.png>@<x>,<y>#<frame>/<w> --put assets/sprites/mage-idle.png@<x>,<y>#0/64
    ```
 
    A picture is laid by the box of its visible pixels, its top left corner at the place named in the
-   pixels of the scene's picture. The game places a frame by its whole cell (`ScenePicture` and
+   pixels of the scene. The game places a frame by its whole cell (`ScenePicture` and
    `SceneSpot` in `src/browser/sim/data/scene.ts`: the cell's left edge and the line it stands on,
    its bottom edge). Turn the game's place into the preview's with the box `sheet-frames.mjs measure`
    prints for that frame, `x L-R, y T-B` of its cell: the preview's x is the cell's left edge plus L,
    its y the cell's top, which is its bottom edge less the frame's height, plus T. The box differs
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
+
+## The still picture of the forest
+
+`assets/sprites/forest-scene.png` is never edited by hand. After a change of the forest (its data and
+the pictures of its trees and snow), of the far scale (`src/browser/view/scene-depth.ts`) or of the
+colour of the sky (`--scene-sky` in `src/browser/tokens.css`), draw it anew from the built game and
+commit it; `tests/forest-scene.test.mjs` fails while the file differs from the data.
+
+```sh
+npm run build
+node scripts/forest-scene.mjs
+```
 
 ## Flashes
 
@@ -177,8 +204,8 @@ script needs two.
 
 ## Who judges, and the reviewer
 
-The numbers and the preview go into the description of the request, and the human judges them
-(D-415); this skill's checks decide nothing.
+The maker of the change judges from the numbers and the preview, which go into the description of the
+request, and the merge does not wait for the human (D-415); this skill's checks decide nothing.
 
 A reviewer who checks a result with the same script and the same samples as the author has stopped
 checking independently: the script's arithmetic is held by its tests, but the choice of what to

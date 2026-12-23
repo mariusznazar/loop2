@@ -2,7 +2,8 @@ import { copyFile, mkdir, readdir } from "node:fs/promises";
 
 // Copies the files both builds take as they stand into the output directory `out` (a URL ending
 // in "/"): the stylesheets directly in src/browser/, the Geist fonts with their licence into
-// fonts/ and the icons into icons/. `root` is the repository root, a URL ending in "/".
+// fonts/, the icons into icons/ and the licence of three.js to three-LICENSE.txt. `root` is the
+// repository root, a URL ending in "/".
 export async function copyStaticFiles(root, out) {
   await mkdir(out, { recursive: true });
   for (const name of await readdir(new URL("src/browser/", root))) {
@@ -27,6 +28,12 @@ export async function copyStaticFiles(root, out) {
         new URL(name, iconsOut),
       );
   }
+  // The MIT licence asks for its text in every copy, and the comment the bundle keeps does not
+  // hold it. A package without the file stops the build.
+  await copyFile(
+    new URL("node_modules/three/LICENSE", root),
+    new URL("three-LICENSE.txt", out),
+  );
 }
 
 // Copies the pictures of the game, the PNG files directly in assets/sprites/, into sprites/ of

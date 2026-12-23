@@ -46,13 +46,14 @@ Reading of the sentence:
   unit and no `%` that does not follow `/` (after `/` stands the line height, which D-43 does not
   count);
 - in TypeScript (a `.tsx` file included; the colour in a `style` attribute of JSX stands in a
-  string literal, which is what is read): only the text of string literals and the text parts of template literals is
-  read — never comments, identifiers or other code; the code inside `${...}` is code, and its own
-  literals are read in their turn. In that text, a colour as above: a hexadecimal colour, a
-  colour function, or a named, system or deprecated system colour as a whole word, never
-  `transparent` or `currentColor`; the names of the roles in `ROLE_NAMES` (the styleguide's
-  table Roles; D-39, D-40, D-41) are no colour there, so the role `highlight` is not read as the system colour
-  Highlight;
+  string literal, which is what is read): only the text of string literals and the text parts of
+  template literals is read — never comments, identifiers or other code, and never a quoted string
+  that is the element name given to `createElement`, such as `canvas`, which is no value; the code
+  inside `${...}` is code, and its own literals are read in their turn. In that text, a colour as
+  above: a hexadecimal colour, a colour function, or a named, system or deprecated system colour as
+  a whole word, never `transparent` or `currentColor`; the names of the roles in `ROLE_NAMES` (the
+  styleguide's table Roles; D-39, D-40, D-41) are no colour there, so the role `highlight` is not
+  read as the system colour Highlight;
 - in an HTML file, nothing outside `<style>` elements and `style` attributes is read.
 
 Covers: the files of the part; and controls: the population holds the part's HTML and TypeScript
@@ -537,13 +538,16 @@ REGEX_AFTER = "(,=:[!&|?{};+-*%<>~^"
 REGEX_AFTER_WORD = re.compile(
     r"(?<![\w$])(?:return|typeof|case|do|else|in|of|void|yield|await|delete|new|throw)\s*$"
 )
+# What stands right before the name of an element given to `createElement`, which is no value: the
+# name `canvas` reads as the system colour `Canvas`.
+ELEMENT_NAME_PLACE = re.compile(r"(?<![\w$])createElement\(\s*$")
 
 
 def literal_texts(text):
     """(line, text) of each string literal and each text part of a template literal of a
-    TypeScript text, outside comments; the code inside `${...}` is read as code. JSX is not
-    parsed: a `/>` after `}` and a `//` right after `:` are read as JSX, and a `//` elsewhere in
-    JSX text as a comment."""
+    TypeScript text, outside comments, less a quoted element name given to `createElement`; the
+    code inside `${...}` is read as code. JSX is not parsed: a `/>` after `}` and a `//` right
+    after `:` are read as JSX, and a `//` elsewhere in JSX text as a comment."""
     found, holes = [], []
     depth, last, i, n = 0, "", 0, len(text)
     while i < n:
@@ -561,7 +565,8 @@ def literal_texts(text):
             j = i + 1
             while j < n and text[j] not in (c, "\n"):
                 j += 2 if text[j] == "\\" else 1
-            found.append((line_at(text, i), text[i + 1 : j]))
+            if not ELEMENT_NAME_PLACE.search(text, 0, i):
+                found.append((line_at(text, i), text[i + 1 : j]))
             i, last = j + 1, c
         elif c == "`" or (c == "}" and holes and depth == holes[-1]):
             if c == "}":
@@ -703,6 +708,8 @@ FLAGGED = {
         "a colour function in a string": "const c = 'rgb(1, 2, 3)';",
         "a named colour in a template literal": "const s = `color: ${x}; background: red`;",
         "a system colour in a string": 'const c = "Canvas";',
+        "a system colour in lower case given past an element name": 'document.createElement("p").style.color = "canvas";',
+        "a system colour given to another function": 'setColour("Canvas");',
         "a colour in a template inside ${}": 'const s = `a ${`b ${"#000"}`} c`;',
         "a colour after a regex literal": 'const r = /a"b/; const c = "#fff";',
         "a colour after a division": 'const x = a / b; const s = "red"; const y = c / d;',
@@ -775,6 +782,7 @@ CLEAN = {
         'const e = /"#fff"/g;\n'
         "const f = a / b;\n"
         'const g = "var(--page)";\n'
+        'const h = document.createElement("canvas");\n'
     ),
     "a.tsx": (
         "// #fff red rgb(0, 0, 0)\n"

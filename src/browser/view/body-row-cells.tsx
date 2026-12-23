@@ -25,7 +25,7 @@ import type { GameEvent } from "../sim/run.js";
 import type { MapRun, Pace } from "../sim/types.js";
 import { skillsOn } from "../sim/understanding.js";
 import { blowMarker } from "./body-blow.js";
-import type { SceneStanding } from "./scene-picture.js";
+import type { SceneStanding } from "./scene-sprite.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import {
   bodyExplanation,

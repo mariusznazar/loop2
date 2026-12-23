@@ -81,10 +81,30 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/run-screen-reading.ts`           | copy        | —        |
 | `src/browser/view/run-screen-state.ts`             | copy        | —        |
 | `src/browser/view/run-screen.tsx`                  | copy        | —        |
+| `src/browser/view/scene-actions.ts`                | copy        | —        |
+| `src/browser/view/scene-archetype.ts`              | copy        | —        |
+| `src/browser/view/scene-depth.ts`                  | copy        | —        |
+| `src/browser/view/scene-fight.ts`                  | copy        | —        |
+| `src/browser/view/scene-gathering.ts`              | copy        | —        |
+| `src/browser/view/scene-host.ts`                   | copy        | —        |
+| `src/browser/view/scene-look.ts`                   | copy        | —        |
+| `src/browser/view/scene-memory.ts`                 | copy        | —        |
+| `src/browser/view/scene-moments.ts`                | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
-| `src/browser/view/scene.tsx`                       | copy        | —        |
+| `src/browser/view/scene-pictures.ts`               | copy        | —        |
+| `src/browser/view/scene-sheet.tsx`                 | copy        | —        |
+| `src/browser/view/scene-sprite.ts`                 | copy        | —        |
+| `src/browser/view/scene-timeline.ts`               | copy        | —        |
+| `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
+| `src/browser/view/stage-camera.ts`                 | copy        | —        |
+| `src/browser/view/stage-finish.ts`                 | copy        | —        |
+| `src/browser/view/stage-landscape.ts`              | copy        | —        |
+| `src/browser/view/stage-light.ts`                  | copy        | —        |
+| `src/browser/view/stage-overlay.ts`                | copy        | —        |
+| `src/browser/view/stage-things.ts`                 | copy        | —        |
+| `src/browser/view/stage.ts`                        | copy        | —        |
 | `src/browser/view/state-store.ts`                  | copy        | —        |
 | `src/browser/view/status-row.ts`                   | copy        | —        |
 | `src/browser/view/tabs-area.tsx`                   | copy        | —        |
@@ -418,6 +438,15 @@ potwierdzenia adresu, zdanie o zapisie, który się nie wczytał, i zdania o utr
 przy przeniesieniu gry albo przy resecie części gry rysuje `PageSentence` z `page-sentences.tsx`, w korzeniu
 zdań nad grą albo w karcie; zdania o utracie stoją, aż gracz je zamknie (D-407,
 D-286, D-96).
+
+`startApp` tworzy też jednego gospodarza sceny (`createSceneHost` z `scene-host.ts`),
+poza każdym widokiem gry, i podaje go razem z adresem nieruchomego obrazka jako
+`scene` przez `createGameView` i `createRunEntry` do ekranu Przejście, więc gry
+budowane jedna po drugiej dzielą jego płótno i obrazy (D-407). `createGameView`
+woła jego `newGame()`, wpis Przejścia `enter()` i `leave()` tam, gdzie mówi o tym
+stanowi ekranu, oraz `leave()` przy `dispose()`, a ekran `cover()` i oddaje jego
+wiadomość o końcu efektu do `effectEnded`. Kto gospodarza nie podaje, dostaje
+`noScene()` z `run-screen.tsx`, które nic nie pokazuje.
 
 `createGameView` z `game-view.ts` składa magazyn stanu gry (`state-store.ts`), stan ekranu
 Przejście (`run-screen-state.ts`) i rejestr ekranów (`screen-registry.ts`) i zwraca element gry,

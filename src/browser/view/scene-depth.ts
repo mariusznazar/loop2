@@ -1,0 +1,68 @@
+/**
+ * The one place of far scale of the scene (D-349): the camera of the forest, the size of a tree on its
+ * line and the pattern of the snow. Props, the campfire and figures do not pass through it. Pure;
+ * nothing runs when the module is imported.
+ */
+import { SCENE } from "../sim/data/scene.js";
+import type { ScenePicture } from "../sim/data/scene.js";
+
+/** Whether what stands farther away is drawn smaller, or everything at the size of its picture. */
+export type FarScale = "perspective" | "equal";
+
+/** The setting of the scene. */
+export const FAR_SCALE: FarScale = "perspective";
+
+// The camera is the trial's: it looks straight ahead, not tilted, so upright pictures keep their
+// shape. The plane of the ground line, where the characters stand, has the scale 1; the camera stands
+// above the ground as far as that line lies under the horizon.
+
+/** The line of the horizon, in the scene's pixels. */
+export const HORIZON_LINE = 80;
+
+/** How far in front of the plane of the ground line the camera stands. */
+const CAMERA_DISTANCE = 240;
+
+/**
+ * A tree standing in the plane of the characters has this many times the size of its picture: the
+ * trees have to stand behind the berry bush and the clearing, where the plain perspective would give
+ * them less than their picture and no tall wall.
+ */
+const TREE_GROWTH = 2;
+
+/** The scale of what stands on a line of the ground: 1 on the ground line, 0 on the horizon. */
+function scaleOfLine(line: number): number {
+  return (line - HORIZON_LINE) / (SCENE.groundLine - HORIZON_LINE);
+}
+
+/** The distance from the camera of a line of the ground below the horizon. */
+export function depthOfLine(line: number): number {
+  return CAMERA_DISTANCE / scaleOfLine(line);
+}
+
+/** The size a tree of that picture is drawn at when its foot stands on the line. */
+export function treeSize(
+  picture: ScenePicture,
+  line: number,
+  farScale: FarScale = FAR_SCALE,
+): { width: number; height: number } {
+  const scale = farScale === "equal" ? 1 : TREE_GROWTH * scaleOfLine(line);
+  return { width: picture.width * scale, height: picture.height * scale };
+}
+
+/**
+ * The point of the snow's pattern that shows at a place of the frame below the horizon, before the
+ * pattern is repeated. On the ground line it is the place itself; farther away the pattern shrinks
+ * toward the middle column.
+ */
+export function snowPoint(
+  x: number,
+  y: number,
+  farScale: FarScale = FAR_SCALE,
+): { x: number; y: number } {
+  if (farScale === "equal") return { x, y };
+  const middle = SCENE.width / 2;
+  return {
+    x: middle + (x - middle) / scaleOfLine(y),
+    y: SCENE.groundLine - (depthOfLine(y) - CAMERA_DISTANCE),
+  };
+}

@@ -21,7 +21,8 @@ import {
   type ScenePicture,
 } from "../sim/data/scene.js";
 import { Sheet } from "./scene-sheet.js";
-import type { SceneSprite } from "./scene-picture.js";
+import { spriteOf } from "./scene-sprite.js";
+import type { SceneSprite } from "./scene-sprite.js";
 
 const MAGES: Record<ArchetypeId, { idle: ScenePicture }> = SCENE_MAGES;
 
@@ -30,13 +31,7 @@ const FIGURE_PIXEL = PICTURE_PIXEL * CHARACTER_FIGURE_SCALE;
 
 /** The sheet a character of the archetype stands in, as the picture band takes it. Pure. */
 export function figureSprite(archetypeId: ArchetypeId): SceneSprite {
-  const idle = MAGES[archetypeId].idle;
-  return {
-    href: `/sprites/${idle.file}`,
-    width: idle.width,
-    height: idle.height,
-    frames: idle.frames,
-  };
+  return spriteOf(MAGES[archetypeId].idle);
 }
 
 /** The figure of a character of the archetype: its idle sheet centred in its box, its feet on the box's bottom edge. */

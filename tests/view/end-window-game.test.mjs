@@ -1,14 +1,16 @@
 // The end-of-run window in the game view (D-368, D-370, D-371,
-// D-311, D-62, D-132, D-173, D-122, D-212, D-53, D-323, D-324, D-322) on jsdom through
+// D-311, D-62, D-132, D-173, D-122, D-212, D-53, D-323, D-324, D-322, D-551) on jsdom through
 // tests/view/page-document.mjs (D-264): the game view is built as the page builds it, as in
 // tests/view/end-question.test.mjs, and the window is driven through the buttons the player presses
 // and the addresses the page follows. What the cases hold is when the window opens and closes, what
 // each of its buttons does, where the question „Zapisać, odrzucić, wrócić?” leads when a button of
 // the window asked it, and that the window is a memory of the page, in no game state and no saved
 // document. Real events, focus, the keyboard, the look and the menu bar above the window are
-// checked in the browser (D-88), which jsdom cannot show. Every comparison is of plain data or of
-// a handful of words (D-268).
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+// checked in the browser (D-88), which jsdom cannot show. Where the window waits for the scene's
+// effect, the view gets a real host of the scene over a drawing side that records, with the time of
+// the scene moved by the case; one case runs the host over a browser with no WebGL, as jsdom is.
+// Every comparison is of plain data or of a handful of words (D-268).
+import { assert, inAct, press, settle, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
 import {
   advanceMinutes,
@@ -22,12 +24,17 @@ import {
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { createProgram } from "../../dist/browser/sim/programs.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
+import {
+  createSceneHost,
+  pageSurroundings,
+} from "../../dist/browser/view/scene-host.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
   completedByAll,
 } from "../sim/understanding-fixture.mjs";
+import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
 
@@ -146,8 +153,11 @@ function fakeAddress(hash) {
   return address;
 }
 
-/** The game of `state` built in the page as a reload at `hash` builds it; saves are never answered. */
-async function viewOf(state, hash = RUN_ADDRESS, entry = "address") {
+/**
+ * The game of `state` built in the page as a reload at `hash` builds it; saves are never answered.
+ * Left out, `scene` is the game view's own, which shows nothing and keeps no window waiting.
+ */
+async function viewOf(state, hash = RUN_ADDRESS, entry = "address", scene) {
   const { createGameView } =
     await import("../../dist/browser/view/game-view.js");
   const address = fakeAddress(hash);
@@ -158,6 +168,7 @@ async function viewOf(state, hash = RUN_ADDRESS, entry = "address") {
       revision: 1,
       address,
       entry,
+      scene,
       onScreen: () => {},
       onConflict: () => {},
       onOutdated: () => {},
@@ -327,30 +338,84 @@ function freezing(bare = false) {
   return send(ready, SENT, 0).state;
 }
 
+/** Whether the system's setting of the case's window asks for less motion (D-317). */
+const asksForLessMotion = () =>
+  globalThis.window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
+  false;
+
 /**
- * Fires the end of an animation on an element, as a browser does when it has run out; React reads the
- * name its own style object prefixes, which on jsdom is `webkitAnimationEnd`, so the page gets both.
+ * The scene of a game view whose host draws: all it takes from a browser is stood in for, the stage
+ * records what it is given, and the time and the timers of the scene move only as the case says.
  */
-function endAnimation(element) {
-  const { Event } = globalThis.window;
-  for (const name of ["animationend", "webkitAnimationEnd"])
-    element.dispatchEvent(new Event(name, { bubbles: true }));
+function drawingScene() {
+  let now = 0;
+  let parts = null;
+  const timers = [];
+  const draws = [];
+  const host = createSceneHost({
+    createCanvas() {
+      const canvas = pageDocument().createElement("canvas");
+      canvas.getContext = () => ({});
+      return canvas;
+    },
+    openStage(given) {
+      parts = given;
+      return { draw: (shown) => draws.push(shown), release() {} };
+    },
+    loadPicture: (href) => Promise.resolve(href),
+    later: (run, ms) => timers.push({ run, at: now + ms }),
+    ...sceneSurroundings({
+      now: () => now,
+      reducedMotion: {
+        value: asksForLessMotion,
+        watch: () => () => {},
+      },
+    }),
+  });
+  const playing = () => draws.at(-1).momentEnds !== null;
+  /** Moves the time of the scene past every effect and runs the timers that have come due. */
+  function pass() {
+    now += 10_000;
+    return inAct(() => {
+      for (const timer of timers.splice(0)) {
+        if (timer.at <= now) timer.run();
+        else timers.push(timer);
+      }
+    });
+  }
+  return {
+    given: { host, stillPicture: "" },
+    pass,
+    /** Whether an effect of a moment plays in the frame last drawn. */
+    playing,
+    /** The effect of the moment plays to its end, at which the host tells the game view (D-322). */
+    async play() {
+      assert.ok(playing(), "precondition: the scene has an effect that plays");
+      await pass();
+    },
+    /** The browser stops drawing the scene. */
+    lose: () => inAct(() => parts.onLost()),
+  };
 }
 
-/** The element whose animation tells the scene that the effect of its moment has ended. */
-const effectMaster = (root) =>
-  byClass(runScreenOf(root), "scene-moment-master").find((element) =>
-    element.hasAttribute("data-moment-key"),
-  );
+/** Runs `body` with every line of console.error kept in the list it is given. */
+async function keepingLines(body) {
+  const { error } = console;
+  const lines = [];
+  console.error = (line) => lines.push(String(line));
+  try {
+    await body(lines);
+  } finally {
+    console.error = error;
+  }
+}
 
-/**
- * The scene's effect of the end plays out, as a browser plays it: its last animation ends, the scene
- * tells the game view, which opens the window that waited for it (D-322).
- */
-async function playTheEffect(root) {
-  const master = effectMaster(root);
-  assert.ok(master, "precondition: the scene has an effect that plays");
-  await inAct(() => endAnimation(master));
+/** A game view over `start` with a drawing scene, its pictures arrived. */
+async function viewWithScene(start) {
+  const scene = drawingScene();
+  const built = await viewOf(start, RUN_ADDRESS, "address", scene.given);
+  await settle();
+  return { ...built, scene };
 }
 
 /**
@@ -358,7 +423,7 @@ async function playTheEffect(root) {
  * scene's effect of the death is still playing, the window waiting for it.
  */
 async function dieDuringTheEffect({ pass, reading }, start = freezing()) {
-  const built = await viewOf(start);
+  const built = await viewWithScene(start);
   pass(400_000);
   await reading();
   assert.ok((await heldState(built.view)).run.death, "precondition: died");
@@ -368,13 +433,13 @@ async function dieDuringTheEffect({ pass, reading }, start = freezing()) {
 /** A running map run whose character dies by the clock, and whose effect has played: the window stands. */
 async function dieOnTheScreen(page, start = freezing()) {
   const built = await dieDuringTheEffect(page, start);
-  await playTheEffect(page.root);
+  await built.scene.play();
   return built;
 }
 
 /** A map run of `oneShort` completed on the screen by the clock, its effect still playing. */
 async function completeDuringTheEffect({ pass, reading }, start = oneShort()) {
-  const built = await viewOf(start);
+  const built = await viewWithScene(start);
   pass(2_000);
   await reading();
   assert.ok(
@@ -387,7 +452,7 @@ async function completeDuringTheEffect({ pass, reading }, start = oneShort()) {
 /** A map run of `oneShort` completed on the screen by the clock, its effect played: the window stands. */
 async function completeOnTheScreen(page, start = oneShort()) {
   const built = await completeDuringTheEffect(page, start);
-  await playTheEffect(page.root);
+  await built.scene.play();
   return built;
 }
 
@@ -424,7 +489,7 @@ test("the window opens once the scene's effect of the death has ended, while the
   // decision: D-371 "„Koniec przejścia” stands in the header before „Restart”"
   await onPage(async (page) => {
     const { root } = page;
-    const { view } = await viewOf(freezing());
+    const { view, scene } = await viewWithScene(freezing());
     assert.equal(
       windowOf(root),
       undefined,
@@ -435,7 +500,7 @@ test("the window opens once the scene's effect of the death has ended, while the
     await page.reading();
     const state = await heldState(view);
     assert.ok(state.run.death, "precondition: the character died");
-    await playTheEffect(root);
+    await scene.play();
     const opened = windowOf(root);
     assert.ok(opened, "the window stands");
     assert.match(
@@ -483,26 +548,20 @@ test("at a death and at a completion the window waits for the scene's effect and
   // decision: D-311 "It opens of itself at the end of the map run once the scene's effect of the death or the completion has played"
   await onPage(async (page) => {
     const { root } = page;
-    for (const [name, build, moment] of [
-      ["a death", dieDuringTheEffect, "death"],
-      ["a completion", completeDuringTheEffect, "completion"],
+    for (const [name, build] of [
+      ["a death", dieDuringTheEffect],
+      ["a completion", completeDuringTheEffect],
     ]) {
-      const { view } = await build(page);
-      const scene = byClass(runScreenOf(root), "scene")[0];
-      assert.equal(scene.getAttribute("data-moment"), moment, name);
-      assert.ok(
-        scene.hasAttribute("data-moment-playing"),
-        `${name}: the effect plays`,
-      );
+      const { view, scene } = await build(page);
+      assert.ok(scene.playing(), `${name}: the effect plays`);
       assert.equal(windowOf(root), undefined, `${name}: no window yet`);
       assert.ok(uncovered(root), `${name}: the scene stands uncovered`);
-      await playTheEffect(root);
+      await scene.play();
       assert.ok(windowOf(root), `${name}: the window stands after the effect`);
       assert.ok(covered(root));
+      await press(windowButton(root, "✕"));
       assert.ok(
-        !byClass(runScreenOf(root), "scene")[0].hasAttribute(
-          "data-moment-playing",
-        ),
+        !scene.playing(),
         `${name}: the scene stands on its last image`,
       );
       await inAct(() => view.dispose());
@@ -536,13 +595,13 @@ test("„Koniec przejścia” opens the window at once while it waits for the ef
   // decision: D-371 "„Koniec przejścia” stands in the header before „Restart”"
   await onPage(async (page) => {
     const { root } = page;
-    const { view } = await dieDuringTheEffect(page);
+    const { view, scene } = await dieDuringTheEffect(page);
     assert.equal(windowOf(root), undefined, "precondition: the window waits");
     await press(headerButton(root, "Koniec przejścia"));
     assert.ok(windowOf(root), "the player's own opening does not wait");
     await press(windowButton(root, "✕"));
     assert.equal(windowOf(root), undefined);
-    await inAct(() => endAnimation(effectMaster(root)));
+    await scene.pass();
     assert.equal(windowOf(root), undefined, "the late end opens nothing");
     await inAct(() => view.dispose());
   });
@@ -565,20 +624,77 @@ test("a return to the screen while the effect played opens the window at once", 
   });
 });
 
-// D-322. Catches a window that waits for ever when the scene
-// is hidden while its effect runs, a browser then cancelling the animation and firing no end.
-test("a scene hidden while its effect runs tells the game view, and the window stands", async () => {
+// D-322, D-551. Catches a window that waits for ever when the browser stops drawing the scene while
+// its effect runs, so that no end of the effect is ever seen.
+test("a scene the browser stops drawing while its effect runs tells the game view, and the window stands", async () => {
+  // decision: D-311 "It opens of itself at the end of the map run once the scene's effect of the death or the completion has played"
   await onPage(async (page) => {
     const { root } = page;
-    const { view } = await dieDuringTheEffect(page);
-    const { Event } = globalThis.window;
-    await inAct(() =>
-      effectMaster(root).dispatchEvent(
-        new Event("animationcancel", { bubbles: true }),
-      ),
-    );
-    assert.ok(windowOf(root), "the window stands after the cancel");
-    await inAct(() => view.dispose());
+    await keepingLines(async (lines) => {
+      const { view, scene } = await dieDuringTheEffect(page);
+      assert.equal(windowOf(root), undefined, "precondition: the window waits");
+      await scene.lose();
+      assert.ok(windowOf(root), "the window stands once the scene is gone");
+      assert.equal(lines.length, 1, "one line says the scene is not drawn");
+      await inAct(() => view.dispose());
+    });
+  });
+});
+
+// D-551, D-311. The host over the page's own surroundings, in a browser with no WebGL, which jsdom
+// is. Catches a window that waits for the end of an effect no one draws, and a run screen with
+// nothing in the place of the scene.
+test("where the browser cannot draw the scene, the run screen shows the still picture and the sentence, and the window opens at once at a death and at a completion", async () => {
+  // decision: D-311 "It opens of itself at the end of the map run once the scene's effect of the death or the completion has played"
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
+  const stillPicture = "data:image/png;base64,still";
+  await onPage(async ({ root, pass, reading }) => {
+    for (const [name, start, ms] of [
+      ["a death", freezing, 400_000],
+      ["a completion", oneShort, 2_000],
+    ]) {
+      await keepingLines(async (lines) => {
+        const host = createSceneHost({
+          ...pageSurroundings(globalThis.window),
+          createCanvas() {
+            // What a browser with no WebGL answers; jsdom would report a missing method instead.
+            const canvas = pageDocument().createElement("canvas");
+            canvas.getContext = () => null;
+            return canvas;
+          },
+          openStage: () => assert.fail("no stage is opened with no context"),
+          loadPicture: () => new Promise(() => undefined),
+          later: () => {},
+        });
+        const { view } = await viewOf(start(), RUN_ADDRESS, "address", {
+          host,
+          stillPicture,
+        });
+        const shownOne = (part) => byClass(runScreenOf(root), part).find(shown);
+        const standsWithoutScene = (when) => {
+          assert.equal(
+            shownOne("scene-still")?.getAttribute("src"),
+            stillPicture,
+            `${name}, ${when}: the still picture`,
+          );
+          assert.match(
+            shownOne("scene-note")?.textContent,
+            /gra działa dalej/,
+            `${name}, ${when}: the sentence`,
+          );
+        };
+        standsWithoutScene("while the map run goes on");
+        assert.equal(windowOf(root), undefined, `${name}: no window yet`);
+        pass(ms);
+        await reading();
+        assert.ok(windowOf(root), `${name}: the window stands at once`);
+        await press(windowButton(root, "✕"));
+        standsWithoutScene("after the end");
+        assert.equal(lines.length, 1, `${name}: one line says why`);
+        await inAct(() => view.dispose());
+        pageDocument().body.replaceChildren();
+      });
+    }
   });
 });
 
