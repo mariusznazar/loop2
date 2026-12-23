@@ -18,7 +18,7 @@ import {
   SRGBColorSpace,
   Texture,
 } from "three";
-import type { Scene } from "three";
+import type { Scene, WebGLProgramParametersWithUniforms } from "three";
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import type {
@@ -34,9 +34,11 @@ import {
   wallBox,
 } from "./scene-depth.js";
 import type { FarScale, PictureBox } from "./scene-depth.js";
+import type { SceneLook } from "./scene-look.js";
 import { spriteOf } from "./scene-sprite.js";
 import { FARTHEST_LINE, groundPlace } from "./stage-camera.js";
-import { lightFromGround } from "./stage-light.js";
+import { lightFromGround, replacedIn } from "./stage-light.js";
+import type { BendByHeat } from "./stage-weather.js";
 import type { StageParts } from "./stage.js";
 
 /**
@@ -128,8 +130,10 @@ function groundGeometry(
   tile: ScenePicture,
   end: number | null,
   farScale: FarScale,
+  bent: boolean,
 ): BufferGeometry {
-  const columns = farScale === "equal" ? SCENE.width : 1;
+  const inPerspective = bent ? BENT.columns : 1;
+  const columns = farScale === "equal" ? SCENE.width : inPerspective;
   return netGeometry(
     { far: end ?? FARTHEST_LINE, near: SCENE.height, columns },
     (line, column) => {
@@ -156,6 +160,12 @@ function markGeometry(
     };
   });
 }
+
+/**
+ * How finely the landscape is cut where the heat bends it: the rows of a card, no more than two pixels
+ * high on the highest picture, and the columns of the ground, whose outer edges stay in place.
+ */
+const BENT = { rows: 64, columns: 42 };
 
 /** An upright picture: the box it fills in the frame and the line of the ground it stands at. */
 type Upright = {
@@ -199,6 +209,40 @@ function standingOf(
   ].sort((a, b) => a.line - b.line);
 }
 
+/**
+ * How the foot of a far strip goes into the haze: how much of its height does, and how many times the haze
+ * of the whole strip lies at its very foot, up to all of it.
+ */
+const FOOT = { height: 0.6, haze: 4 };
+
+/**
+ * Makes the shader of a far strip lose its foot in the colour of the sky. The fog hides the ground under
+ * the strip, which has no fog of its own, so with a sharp foot it would hang over a band of plain sky.
+ */
+function hazeAtFoot(
+  shader: Pick<
+    WebGLProgramParametersWithUniforms,
+    "fragmentShader" | "uniforms"
+  >,
+  { sky, haze }: SceneLook,
+): void {
+  if (haze === 0) return;
+  shader.uniforms.footSky = { value: new Color(sky) };
+  shader.uniforms.footHaze = { value: Math.min(FOOT.haze * haze, 1) };
+  const declared = replacedIn(
+    shader.fragmentShader,
+    "void main() {",
+    "uniform vec3 footSky;\nuniform float footHaze;\nvoid main() {",
+  );
+  shader.fragmentShader = replacedIn(
+    declared,
+    "#include <opaque_fragment>",
+    `#include <opaque_fragment>
+    float footShare = 1.0 - smoothstep( 0.0, ${FOOT.height.toFixed(1)}, vMapUv.y );
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, footSky, footHaze * footShare );`,
+  );
+}
+
 /** One cover for each picture, however many elements show it. */
 function coversOf(
   elements: readonly { picture: ScenePicture }[],
@@ -215,15 +259,27 @@ export function addLandscape(
     pictures,
     look,
     landscape,
-  }: Pick<StageParts, "pictures" | "look" | "landscape">,
+    bend = null,
+  }: Pick<StageParts, "pictures" | "look" | "landscape"> & {
+    /** Makes a shader tremble in the heat; null or left out where the air is still. */
+    bend?: BendByHeat | null;
+  },
   farScale: FarScale = FAR_SCALE,
 ): () => void {
   const { kind, layout } = landscape;
+  const flatCoverOf = (texture: Texture) => {
+    const cover = coverOf(texture);
+    if (bend !== null) cover.onBeforeCompile = bend;
+    return cover;
+  };
   const flatCover = (picture: ScenePicture) =>
-    coverOf(textureOf(spriteOf(picture).href, pictures));
+    flatCoverOf(textureOf(spriteOf(picture).href, pictures));
   const uprightCover = (picture: ScenePicture) => {
     const cover = flatCover(picture);
-    cover.onBeforeCompile = lightFromGround;
+    cover.onBeforeCompile = (shader) => {
+      lightFromGround(shader);
+      bend?.(shader);
+    };
     return cover;
   };
   const stripCover = (picture: ScenePicture) => {
@@ -233,9 +289,15 @@ export function addLandscape(
     cover.color.setScalar(1 - look.haze);
     cover.emissive.set(look.sky);
     cover.emissiveIntensity = look.haze;
+    cover.onBeforeCompile = (shader) => {
+      lightFromGround(shader);
+      bend?.(shader);
+      hazeAtFoot(shader, look);
+    };
     return cover;
   };
-  const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const rows = bend === null ? 1 : BENT.rows;
+  const card = new PlaneGeometry(1, 1, 1, rows).translate(0, 0.5, 0);
   const planted = (
     uprights: readonly Upright[],
     covers: ReturnType<typeof coversOf>,
@@ -251,9 +313,9 @@ export function addLandscape(
   const tile = textureOf(spriteOf(kind.ground).href, pictures);
   tile.wrapS = RepeatWrapping;
   tile.wrapT = RepeatWrapping;
-  const groundCover = coverOf(tile);
+  const groundCover = flatCoverOf(tile);
   const ground = new Mesh(
-    groundGeometry(kind.ground, layout.groundEnd, farScale),
+    groundGeometry(kind.ground, layout.groundEnd, farScale, bend !== null),
     groundCover,
   );
   const markCovers = coversOf(layout.marks, flatCover);
