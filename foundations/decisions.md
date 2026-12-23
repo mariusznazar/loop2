@@ -4616,9 +4616,9 @@ A carried character holds every skill its archetype teaches today, one its docum
   creature the state holds, bringing the set of combat with its trees, and nothing of it to a state
   that holds no creature. For an archetype with an event of its own, which no test holds yet, an
   agent compares a change with the part no invariant and no test holds:
-  - complies: a carried game getting no archetype that the data add with an event of its own,
-    whatever it holds
-  - violates: an archetype that the data add with an event of its own given to a carried game
+  - complies: a carried game that holds neither an archetype that the data add with an event of its
+    own nor a character of it getting no such archetype
+  - violates: such an archetype given to a carried game that holds neither it nor a character of it
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised.
