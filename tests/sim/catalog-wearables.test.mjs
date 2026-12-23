@@ -63,7 +63,10 @@ function made(item, { pieceRandom = 1, practice = 0, ranks = {} } = {}) {
     pieceRandom,
     character: {
       ...run.character,
-      skills: { ...run.character.skills, toolmaking: { practice, ranks } },
+      skills: {
+        ...run.character.skills,
+        clothingCrafting: { practice, ranks },
+      },
       backpack: { ...empty, ...used },
     },
     current: {
@@ -122,7 +125,7 @@ for (const item of WEARABLES) {
 
 // Catches a draw of a wearable that takes no level from the tree of simple tools, whose making grows it,
 // or moves by another step than the bonus of its row.
-test("a maker at the fourth level of simple tools draws each number of a wearable three bonuses above a maker at the first, from the same chance", () => {
+test("a maker at the fourth level of clothing draws each number of a wearable three bonuses above a maker at the first, from the same chance", () => {
   // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   // The thresholds of the tree are 5, 15 and 35 practice (D-495), so 35 practice is its fourth level.
   for (const item of WEARABLES) {
@@ -154,7 +157,7 @@ test("„Sprawne ręce” shortens the making of each wearable by its 2 minutes 
         ...run.character,
         skills: {
           ...run.character.skills,
-          toolmaking: { practice: 15, ranks: { nimbleHands: 1 } },
+          clothingCrafting: { practice: 15, ranks: { clothingNimbleHands: 1 } },
         },
         backpack: {
           ...run.character.backpack,

@@ -193,25 +193,29 @@ test("the recipes make the stone knife from stone, the spear from a stick, a sto
   ]);
 });
 
-test("making the three weapons and the toporek and repairing the spear grow the tree of making simple tools, as the club does", () => {
+test("the weapons and their repairs grow the tree of weapons, the toporek and the rope the tree of tools, and the garments and the shield the tree of clothing", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind"
   // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
-  assert.deepEqual(SKILLS.toolmaking.grownBy, [
-    { action: "craft", item: "rope" },
+  assert.deepEqual(SKILLS.weaponCrafting.grownBy, [
     { action: "craft", item: "club" },
     { action: "repair", item: "club" },
     { action: "craft", item: "stoneKnife" },
     { action: "craft", item: "spear" },
     { action: "craft", item: "fangKnife" },
     { action: "repair", item: "spear" },
+  ]);
+  assert.deepEqual(SKILLS.toolCrafting.grownBy, [
+    { action: "craft", item: "rope" },
     { action: "craft", item: "stoneHatchet" },
+    { action: "craft", item: "hideCarrier" },
+  ]);
+  assert.deepEqual(SKILLS.clothingCrafting.grownBy, [
     { action: "craft", item: "fiberCap" },
     { action: "craft", item: "fiberTunic" },
     { action: "craft", item: "fiberLeggings" },
     { action: "craft", item: "leatherTunic" },
     { action: "craft", item: "furTunic" },
     { action: "craft", item: "hideShield" },
-    { action: "craft", item: "hideCarrier" },
   ]);
 });
 

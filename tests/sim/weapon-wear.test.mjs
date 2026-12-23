@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   createCharacter,
@@ -138,14 +139,27 @@ function marks(result, field) {
 
 const always = (action) => ({ condition: ALWAYS, action });
 
-/** The skills of a character holding three points of „Wytwarzanie prostych narzędzi” and `ranks` bought. */
-function toolmaking(ranks) {
-  return { toolmaking: { practice: 35, ranks } };
+/** The skills of a craftsman with `ranks` bought: its three trees of making, each at the fourth level. */
+function craftsman(ranks) {
+  // A tree holds the ranks of its own branches only, as a saved game requires (D-213).
+  const own = (skill) =>
+    Object.fromEntries(
+      Object.entries(ranks).filter(([id]) => BRANCHES[id]?.skill === skill),
+    );
+  return {
+    weaponCrafting: { practice: 15, ranks: own("weaponCrafting") },
+    toolCrafting: { practice: 22, ranks: own("toolCrafting") },
+    clothingCrafting: { practice: 15, ranks: own("clothingCrafting") },
+  };
 }
 
 /** Ala, created in a game that knows everything and has solved Skraj lasu, holding `change` beside her own. */
 function withAla(change = {}) {
-  const state = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+  const state = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ala",
+    "craftsman",
+  ).state;
   return {
     ...state,
     team: {
@@ -192,7 +206,7 @@ test("the limit of blows of a weapon counted in pieces is the blows its data giv
   const result = fight([always(STRIKE_STICK)], {
     gear: { mainHand: "stick" },
     wear: { stick: STICK_BLOWS - 1 },
-    skills: toolmaking({ strongBinding: 3 }),
+    skills: craftsman({ strongBinding: 3 }),
   });
   assert.equal(
     result.gear.mainHand,
@@ -307,7 +321,7 @@ test("the strike that reaches the weapon's limit breaks the piece: the main hand
     gear: { mainHand: "club" },
     held: worn,
     wear: { stick: 3 },
-    skills: toolmaking({ strongBinding: 1 }),
+    skills: craftsman({ strongBinding: 1 }),
   });
   assert.deepEqual(acts(bound).slice(0, 2), ["strike club", "kick"]);
   assert.deepEqual(marks(bound, "broke").slice(0, 2), [true, false]);
@@ -403,7 +417,7 @@ const STRIKE_ONCE = programFromRules(
  */
 function documentAtTheEdge() {
   const wear = { stick: STICK_BLOWS - 1 };
-  const state = withAla({ wear, skills: toolmaking({ strongBinding: 1 }) });
+  const state = withAla({ wear, skills: craftsman({ strongBinding: 1 }) });
   const sent = send(
     {
       ...state,

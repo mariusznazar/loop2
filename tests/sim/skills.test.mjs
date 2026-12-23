@@ -1,4 +1,4 @@
-// Expectations: D-191, D-193, D-194, D-197, D-198, D-374, D-379 and D-495 in foundations/decisions.md.
+// Expectations: D-191, D-193, D-194, D-197, D-198, D-374, D-379, D-495 and D-562 in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
@@ -42,6 +42,11 @@ const program = (action) =>
   programFromRules({ condition: { kind: "always" }, action });
 const ranks = (skill, purchased, practice = 1000) => ({
   [skill]: { practice, ranks: purchased },
+});
+// The weapon tree at practice 15 and the tool tree at 22 reach their fourth level, above which a level moves no number.
+const trees = (weapon, tool) => ({
+  weaponCrafting: { practice: 15, ranks: weapon },
+  toolCrafting: { practice: 22, ranks: tool },
 });
 const base = (skills = {}) =>
   newMapRun(MAPS.forest, 1, empty, ids, { skills }).run;
@@ -97,7 +102,8 @@ test("new characters own independent zero practice and empty ranks, with level o
     createCharacter(newGame(), "Ala").state,
     "Ola",
   ).state;
-  for (const id of Object.keys(SKILLS)) {
+  const archetype = ARCHETYPES[state.team.characters[0].archetypeId];
+  for (const id of archetype.predispositions) {
     assert.deepEqual(state.team.characters[0].skills[id], {
       practice: 0,
       ranks: {},
@@ -125,7 +131,9 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     dodging: [4, 15, 35, 65],
     eating: [15, 40, 80, 140, 230],
     tending: [10, 28, 60, 110, 180, 275, 400, 560, 760],
-    toolmaking: [5, 15, 35],
+    weaponCrafting: [3, 8, 15, 25, 40, 60, 85, 115],
+    toolCrafting: [5, 12, 22, 35, 55, 80, 110, 145, 185],
+    clothingCrafting: [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
     wrapSpell: [5, 15, 35, 80, 140, 220],
     sparkSpell: [10, 30, 70, 130, 220],
     gustSpell: [5, 15, 30, 55, 90],
@@ -831,39 +839,74 @@ test("scout discovers neighboring resources and the gathering tree with Obchód 
   assert.deepEqual(result.state.run.practice, { exploration: 1 });
 });
 
-// Catches the tenth tree standing anywhere but before the five spell trees in the data of the skills
-// and in the mage's predispositions (D-379), and a tree that grows „Wytwórz” with another item than
-// the rope and the club, which the data of the recipes give it.
-test("the tree „Wytwarzanie prostych narzędzi” stands before the five spell trees in the skills and in the mage's predispositions and grows „Wytwórz” with the rope and with the club alone", () => {
-  assert.equal(Object.keys(SKILLS).at(-6), "toolmaking");
-  assert.equal(SKILLS.toolmaking.name, "Wytwarzanie prostych narzędzi");
-  assert.equal(ARCHETYPES.elementalMage.predispositions.at(-6), "toolmaking");
-  assert.deepEqual(skillsGrowing("craft", "rope"), ["toolmaking"]);
-  assert.deepEqual(skillsGrowing("craft", "club"), ["toolmaking"]);
+// Catches the three trees of making standing anywhere but after the trees both archetypes hold and
+// before the spell trees (D-379, D-479), a tree that grows „Wytwórz” with another item than the one
+// the data of the recipes give it, and a craftsman's tree that the mage holds.
+test("the three trees of the craftsman's making stand after the trees both archetypes hold and before the spell trees, and grow „Wytwórz” with their own items", () => {
+  const keys = Object.keys(SKILLS);
+  const at = keys.indexOf("weaponCrafting");
+  assert.deepEqual(keys.slice(at, at + 3), [
+    "weaponCrafting",
+    "toolCrafting",
+    "clothingCrafting",
+  ]);
+  assert.equal(keys[at + 3], "flameSpell");
+  assert.equal(SKILLS.weaponCrafting.name, "Wytwarzanie broni");
+  assert.equal(SKILLS.toolCrafting.name, "Wytwarzanie narzędzi");
+  assert.equal(SKILLS.clothingCrafting.name, "Wytwarzanie ubrań");
+  assert.equal(
+    ARCHETYPES.elementalMage.predispositions.includes("toolCrafting"),
+    false,
+  );
+  assert.deepEqual(skillsGrowing("craft", "rope"), ["toolCrafting"]);
+  assert.deepEqual(skillsGrowing("craft", "club"), ["weaponCrafting"]);
   assert.deepEqual(skillsGrowing("craft", "bandage"), ["tending"]);
 });
 
-test("„Mocne wiązanie” costs 1, 1 and 2 and „Sprawne ręce” 1 and 2 of the three points of the tree, and a rank that costs more than the points left is refused", () => {
+test("„Mocne wiązanie” costs 1, 1 and 2 and „Sprawne ręce” 1 and 2 of the points of the weapon tree, every rank of „Mocne wiązanie” can be bought, and a rank that costs more than the points left is refused", () => {
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
   const points = (state) =>
-    skillProgress(state.team.characters[0].skills, "toolmaking").points;
+    skillProgress(state.team.characters[0].skills, "weaponCrafting").points;
   const start = headquarters();
-  assert.equal(points(start), 3, "precondition: 1000 practice is three points");
+  assert.equal(points(start), 8, "precondition: 1000 practice is eight points");
   let bound = buyBranch(start, 1, "strongBinding").state;
-  assert.equal(points(bound), 2, "the first rank costs 1");
+  assert.equal(points(bound), 7, "the first rank costs 1");
   bound = buyBranch(bound, 1, "strongBinding").state;
-  assert.equal(points(bound), 1, "the second rank costs 1");
+  assert.equal(points(bound), 6, "the second rank costs 1");
+  bound = buyBranch(bound, 1, "strongBinding").state;
+  assert.equal(points(bound), 4, "the third rank costs 2");
   assert.equal(
-    buyBranch(bound, 1, "strongBinding").state,
-    bound,
-    "the third rank costs more than the 1 point left",
+    bound.team.characters[0].skills.weaponCrafting.ranks.strongBinding,
+    3,
   );
-  let nimble = buyBranch(start, 1, "nimbleHands").state;
-  assert.equal(points(nimble), 2, "the first rank costs 1");
-  nimble = buyBranch(nimble, 1, "nimbleHands").state;
-  assert.equal(points(nimble), 0, "the second rank costs 2");
-  assert.equal(buyBranch(nimble, 1, "nimbleHands").state, nimble);
+  let nimble = buyBranch(start, 1, "weaponNimbleHands").state;
+  assert.equal(points(nimble), 7, "the first rank costs 1");
+  nimble = buyBranch(nimble, 1, "weaponNimbleHands").state;
+  assert.equal(points(nimble), 5, "the second rank costs 2");
+  const low = (state, practice) => ({
+    ...state,
+    team: {
+      ...state.team,
+      characters: state.team.characters.map((character) => ({
+        ...character,
+        skills: {
+          ...character.skills,
+          weaponCrafting: { practice, ranks: {} },
+        },
+      })),
+    },
+  });
+  // Practice 3 is the first threshold of the tree: one point, which the first rank uses up.
+  const one = low(start, 3);
+  assert.equal(points(one), 1, "precondition: practice 3 is one point");
+  const first = buyBranch(one, 1, "strongBinding").state;
+  assert.equal(points(first), 0, "the first rank costs 1");
+  assert.equal(
+    buyBranch(first, 1, "strongBinding").state,
+    first,
+    "the second rank costs more than the 0 points left",
+  );
 });
 
 /** The game minutes one making of `item` takes from the start of the activity, for a character holding `skills`. */
@@ -896,7 +939,8 @@ function makingMinutes(item, skills) {
 // number of minutes for a rank.
 test("„Sprawne ręce” makes the rope and the club 2 minutes sooner for each rank and leaves the bandage as it was", () => {
   // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
-  const nimble = (rank) => ranks("toolmaking", { nimbleHands: rank }, 35);
+  const nimble = (rank) =>
+    trees({ weaponNimbleHands: rank }, { toolNimbleHands: rank });
   assert.deepEqual(
     [0, 1, 2].map((rank) => [
       makingMinutes("rope", nimble(rank)),
@@ -915,7 +959,7 @@ test("„Sprawne ręce” makes the rope and the club 2 minutes sooner for each 
 // the other branch of the tree, and one for an item whose row carries no mark.
 test("„Mocne wiązanie” gives the club 5 blows more for each rank and the stick, the rope and the bandage none", () => {
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
-  const bound = (rank) => ranks("toolmaking", { strongBinding: rank }, 35);
+  const bound = (rank) => trees({ strongBinding: rank }, {});
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) => bindingBlowsOf(bound(rank), "club")),
     [0, 5, 10, 15],
@@ -923,7 +967,7 @@ test("„Mocne wiązanie” gives the club 5 blows more for each rank and the st
   for (const item of ["stick", "rope", "bandage"])
     assert.equal(bindingBlowsOf(bound(3), item), 0, item);
   assert.equal(
-    bindingBlowsOf(ranks("toolmaking", { nimbleHands: 2 }, 35), "club"),
+    bindingBlowsOf(trees({ weaponNimbleHands: 2 }, {}), "club"),
     0,
     "the other branch of the tree gives no blows",
   );
@@ -951,10 +995,13 @@ test("a weapon laid in the data gets „Mocne wiązanie” by its mark, a marked
   // decision: D-562 "„Mocne wiązanie” and „Sprawne ręce” take their targets from the game's data — the mark of binding of an item and the pairs of an action and a target that grow the tree — and not from names of items in the code, so a later item of these trees gets them by a row of data"
   // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute"
   assert.ok(!Object.hasOwn(ITEMS, "twig"), "precondition: no item twig");
-  const pairs = SKILLS.toolmaking.grownBy;
+  const pairs = SKILLS.weaponCrafting.grownBy;
   const pairCount = pairs.length;
   const both = (rank) =>
-    ranks("toolmaking", { strongBinding: rank, nimbleHands: rank }, 35);
+    trees(
+      { strongBinding: rank, weaponNimbleHands: rank },
+      { toolNimbleHands: rank },
+    );
   ITEMS.twig = TWIG;
   try {
     assert.equal(

@@ -149,7 +149,8 @@ test("the five spell trees stand last in the skills, with their thresholds and p
     "senseSpell",
     "renewSpell",
   ]);
-  assert.equal(ids.length, 15);
+  // The eighteen of D-495 less the fourth tree of the craftsman, „Krzesanie ognia”, which no slice has added yet.
+  assert.equal(ids.length, 17);
   assert.deepEqual(
     ["wrapSpell", "sparkSpell", "gustSpell", "senseSpell", "renewSpell"].map(
       (id) => [SKILLS[id].name, SKILLS[id].thresholds],
@@ -354,7 +355,9 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
     assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
     assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
   }
-  assert.equal(withForms, 10, "the inflecting units of the data");
+  // The ten of the fighting and spell branches, and the three of the making that name a count of their
+  // own: „Ostra krawędź”, „Wytrzymałe narzędzia” and „Mocna tarcza” (D-562).
+  assert.equal(withForms, 13, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

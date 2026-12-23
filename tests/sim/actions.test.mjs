@@ -488,7 +488,7 @@ test("newMapRun and stepMinute do not change their inputs", () => {
   assert.equal(JSON.stringify(mixed), programBefore);
 });
 
-// „Napraw — {rzecz}”, the action that the bought branch „Naprawa” of „Wytwarzanie prostych narzędzi”
+// „Napraw — {rzecz}”, the action that the bought branch „Naprawa” of „Wytwarzanie broni”
 // opens: its row of the data, its targets, its price, its refusals in their order, its effect and its
 // reveal with the tree. The expectations come from D-145 (outside combat it repairs the item in the main
 // hand, uses up one rope, lasts 10 game minutes and gives back 10 blows, and is not carried out before 10
@@ -520,8 +520,8 @@ const EMPTY_GEAR = {
   pocket3: null,
   back: null,
 };
-/** The skills of a mage that bought „Naprawa”: 35 practice of the tree give the 3 points it costs. */
-const REPAIRING = { toolmaking: { practice: 35, ranks: { repair: 1 } } };
+/** The skills of a craftsman that bought „Naprawa”: 15 practice of the tree, its fourth level, give the 3 points it costs. */
+const REPAIRING = { weaponCrafting: { practice: 15, ranks: { repair: 1 } } };
 
 /** The pieces of a gear that holds none. */
 const NO_GEAR_PIECES = Object.fromEntries(
@@ -648,24 +648,26 @@ test("the program check takes „Napraw” with a target of repair and refuses i
 
 // Catches a branch priced other than 3, one that opens the action to a character that did not buy it,
 // and a branch of the same tree that opens it.
-test("the branch „Naprawa” of „Wytwarzanie prostych narzędzi” costs 3 points and opens the action to the character that bought it alone", () => {
+test("the branch „Naprawa” of „Wytwarzanie broni” costs 3 points and opens the action to the character that bought it alone", () => {
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3"
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.ok(Object.hasOwn(BRANCHES, "repair"), "the data hold „Naprawa”");
-  assert.equal(BRANCHES.repair.skill, "toolmaking");
+  assert.equal(BRANCHES.repair.skill, "weaponCrafting");
   assert.equal(BRANCHES.repair.name, "Naprawa");
   assert.deepEqual(BRANCHES.repair.costs, [3]);
   assert.deepEqual(BRANCHES.repair.effect, {
     kind: "action",
     action: "repair",
   });
-  const other = { toolmaking: { practice: 35, ranks: { strongBinding: 2 } } };
+  const other = {
+    weaponCrafting: { practice: 15, ranks: { strongBinding: 2 } },
+  };
   assert.equal(branchActionAvailable({}, "repair"), false);
   assert.equal(branchActionAvailable(other, "repair"), false);
   assert.equal(branchActionAvailable(REPAIRING, "repair"), true);
   const understanding = fullUnderstanding();
   const offered = (skills) =>
-    repertoireOf(understanding, ["toolmaking"], skills).actions.includes(
+    repertoireOf(understanding, ["weaponCrafting"], skills).actions.includes(
       "repair",
     );
   assert.equal(offered({}), false, "a character with no branch");
@@ -683,9 +685,9 @@ test("a character that did not buy „Naprawa” reads „gałąź niewykupiona�
 });
 
 // Catches a pair that grows no tree or another one, and a pair that covers the stick.
-test("„Napraw — Tłuk” grows „Wytwarzanie prostych narzędzi”, and no tree grows „Napraw — Patyk”", () => {
+test("„Napraw — Tłuk” grows „Wytwarzanie broni”, and no tree grows „Napraw — Patyk”", () => {
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3"
-  assert.deepEqual(skillsGrowing("repair", "club"), ["toolmaking"]);
+  assert.deepEqual(skillsGrowing("repair", "club"), ["weaponCrafting"]);
   assert.deepEqual(skillsGrowing("repair", "stick"), []);
 });
 
@@ -883,7 +885,7 @@ test("„Napraw — Tłuk” takes 10 minutes, then uses up one rope and gives b
   assert.deepEqual(done.character.wear, { stick: 3 });
   assert.deepEqual(done.character.backpack, { ...NO_PIECES, rope: 1 });
   assert.deepEqual(done.character.gear, { ...EMPTY_GEAR, mainHand: "club" });
-  assert.deepEqual(done.practice, { toolmaking: 1 });
+  assert.deepEqual(done.practice, { weaponCrafting: 1 });
   assert.equal(
     done.current.activity.kind,
     "wait",
@@ -933,7 +935,7 @@ test("with an empty main hand „Napraw — Tłuk” takes nothing from the back
 });
 
 // Catches an action revealed by an event of its own, or before its tree, or only by the branch.
-test("„Napraw” enters the Understanding with its tree, in the minute the first fibre is gathered, and not in a minute that reveals no tree", () => {
+test("„Napraw” enters the Understanding with its tree, in the minute the first stone is gathered, and not in a minute that reveals no tree", () => {
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
   const minuteRun = (temperature, backpack) => ({
     body: { temperature },
@@ -950,47 +952,47 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
   const nothing = completeUnderstanding();
   const gathering = discover(
     { ...nothing, actions: ["craft"] },
-    minuteRun(36, { fiber: 0 }),
-    minuteRun(36, { fiber: 1 }),
+    minuteRun(36, { stone: 0 }),
+    minuteRun(36, { stone: 1 }),
     [
       {
         kind: "activityFinished",
         minute: 1,
         activity: {
           kind: "rule",
-          action: { kind: "gather", resource: "fiber" },
+          action: { kind: "gather", resource: "stone" },
         },
       },
     ],
   );
-  // The first gathered fibre brings the torch and the three fibre garments as well (D-121); with
-  // „Wytwórz” held, the torch's making grows the campfire's tree, which enters in the same minute
-  // (D-479).
+  // The first gathered stone brings the club, the stone knife, the spear and the stone hatchet (D-121),
+  // and with them the two trees they grow, „Wytwarzanie broni” and „Wytwarzanie narzędzi” (D-195).
+  // „Napraw” grows the club, so it enters with the club's minute and the weapon tree (D-121). The flint
+  // of D-121 is in no row of the data yet, so the minute reveals no flint.
   assert.deepEqual(gathering.revealed.items, [
-    "rope",
-    "torch",
-    "fiberCap",
-    "fiberTunic",
-    "fiberLeggings",
+    "club",
+    "stoneKnife",
+    "spear",
+    "stoneHatchet",
   ]);
   assert.deepEqual(gathering.revealed.trees, [
-    "campfireCrafting",
-    "toolmaking",
+    "weaponCrafting",
+    "toolCrafting",
   ]);
   assert.deepEqual(gathering.revealed.actions, ["repair"]);
-  // Without „Wytwórz” held, the fibre, a piece a recipe uses, brings it in that same minute, and „Napraw”
+  // Without „Wytwórz” held, the stone, a piece a recipe uses, brings it in that same minute, and „Napraw”
   // with it.
   const first = discover(
     { ...nothing, actions: [] },
-    minuteRun(36, { fiber: 0 }),
-    minuteRun(36, { fiber: 1 }),
+    minuteRun(36, { stone: 0 }),
+    minuteRun(36, { stone: 1 }),
     [
       {
         kind: "activityFinished",
         minute: 1,
         activity: {
           kind: "rule",
-          action: { kind: "gather", resource: "fiber" },
+          action: { kind: "gather", resource: "stone" },
         },
       },
     ],
@@ -1029,7 +1031,7 @@ test("through the game a buyer of „Naprawa” puts the club on and repairs it,
   };
   const advanced = (skills) => {
     let state = setProgram(newKnowingGame(), program).state;
-    state = createCharacter(state, "Ala").state;
+    state = createCharacter(state, "Ala", "craftsman").state;
     state = {
       ...state,
       team: {

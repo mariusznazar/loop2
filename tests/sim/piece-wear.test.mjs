@@ -5,8 +5,8 @@
 // wiązanie” bought after the making changes no club made, and the stick, counted in pieces, wears as it
 // did, through the character's count. Expectations come from D-144 (the strike deals the damage of the
 // piece in the hand, with the bought ranks added), D-145 (the wear counts at the piece, which breaks at
-// the blows of its own; the stick keeps the count of the character), D-380 (the number in the refusal of
-// the repair is the wear of the piece in the hand), D-379 and D-473 (the branch acts at the making, from
+// the blows of its own; the stick keeps the count of the character), D-380 (the order of the refusals of
+// the repair: the hand, then the wear, then the lack of the rope), D-562 and D-473 (the branch acts at the making, from
 // the maker's ranks, and changes no piece made before) and D-471 (the numbers and the wear of a piece
 // are the piece's) in foundations/decisions.md; every piece, number and count is written out here.
 import assert from "node:assert/strict";
@@ -61,8 +61,12 @@ const club = (damage, blows, wear = 0) => ({
   wear,
 });
 
-/** The skills of a character with `ranks` bought of the tree that grows the making of the club. */
-const toolmaking = (ranks) => ({ toolmaking: { practice: 35, ranks } });
+/** The skills of a craftsman with `ranks` bought: each of its three trees of making at the fourth level, which the club, the hatchet and the clothing are made at. */
+const craftsman = (ranks) => ({
+  weaponCrafting: { practice: 15, ranks },
+  toolCrafting: { practice: 22, ranks },
+  clothingCrafting: { practice: 15, ranks },
+});
 const strongerStrike = (ranks) => ({
   oneHandedCombat: { practice: 0, ranks: { strongerStrike: ranks } },
 });
@@ -252,7 +256,7 @@ test("a club taken off and put on again keeps its wear, while another club of th
 });
 
 /** Skraj lasu: no creature attacks there, so a repair of ten minutes is never interrupted. */
-const REPAIRING = { toolmaking: { practice: 35, ranks: { repair: 1 } } };
+const REPAIRING = craftsman({ repair: 1 });
 
 /** A map run of Skraj lasu of a buyer of „Naprawa” with the club piece `hand` in its hand. */
 function repairer(options) {
@@ -309,8 +313,8 @@ const DRAW = streamState(5, "piece");
 test("a rank of „Mocne wiązanie” gives the club blows at its making, and a rank the striker buys after it changes no club made", () => {
   // decision: D-562 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)"
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment: the piece keeps it for good, a rank bought later changes no piece already made, and a character that uses a piece another made gets the branch of the maker, not its own."
-  const plain = drawPiece("club", toolmaking({}), DRAW).piece;
-  const bound = drawPiece("club", toolmaking({ strongBinding: 1 }), DRAW).piece;
+  const plain = drawPiece("club", craftsman({}), DRAW).piece;
+  const bound = drawPiece("club", craftsman({ strongBinding: 1 }), DRAW).piece;
   assert.equal(bound.numbers.blows, plain.numbers.blows + 5);
   assert.equal(bound.numbers.damage, plain.numbers.damage);
 
@@ -318,7 +322,7 @@ test("a rank of „Mocne wiązanie” gives the club blows at its making, and a 
   // rank 3: the plain one breaks at the next strike for both, the bound one, 5 blows further, does not.
   for (const [name, skills] of [
     ["no rank", {}],
-    ["three ranks", toolmaking({ strongBinding: 3 })],
+    ["three ranks", craftsman({ strongBinding: 3 })],
   ]) {
     const brokenPlain = fight([always(STRIKE_CLUB)], {
       hand: { ...plain, wear: plain.numbers.blows - 1 },
@@ -349,7 +353,7 @@ test("the stick wears and breaks through the character's count as before, whatev
   const struck = fight([always(STRIKE_STICK)], {
     stickInHand: true,
     wear: { stick: 2, club: 5 },
-    skills: toolmaking({ strongBinding: 3 }),
+    skills: craftsman({ strongBinding: 3 }),
   });
   assert.deepEqual(damages(struck), [6, 6, 6, 6]);
   assert.deepEqual(struck.wear, { stick: 6, club: 5 });
@@ -358,7 +362,7 @@ test("the stick wears and breaks through the character's count as before, whatev
   const broken = fight([always(STRIKE_STICK), always(KICK)], {
     stickInHand: true,
     wear: { stick: STICK_BLOWS - 1, club: 5 },
-    skills: toolmaking({ strongBinding: 3 }),
+    skills: craftsman({ strongBinding: 3 }),
   });
   assert.deepEqual(breaks(broken).slice(0, 2), [true, false]);
   assert.equal(broken.gear.mainHand, null);

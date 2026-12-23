@@ -22,20 +22,18 @@ const STATES = Array.from({ length: 600 }, (_, index) =>
 );
 const NUMBERS = ["damage", "blows"];
 
-/** The skills of a maker of the given level of the tree that grows the making of the club, with the ranks given. */
+/** The craftsman's three trees of making, each at the given level, with the ranks given in each. */
 function maker(level, ranks = {}) {
-  const thresholds = SKILLS.toolmaking.thresholds;
-  const skills = {
-    toolmaking: {
-      practice: level === 1 ? 0 : thresholds[level - 2],
-      ranks,
-    },
-  };
-  assert.equal(
-    skillProgress(skills, "toolmaking").level,
-    level,
-    "precondition: the maker's level",
-  );
+  const skills = {};
+  for (const id of ["weaponCrafting", "toolCrafting", "clothingCrafting"]) {
+    const thresholds = SKILLS[id].thresholds;
+    skills[id] = { practice: level === 1 ? 0 : thresholds[level - 2], ranks };
+    assert.equal(
+      skillProgress(skills, id).level,
+      level,
+      "precondition: the maker's level",
+    );
+  }
   return skills;
 }
 
@@ -199,7 +197,7 @@ test("the ranks of „Mocne wiązanie” of the maker add 5 blows for each rank 
       assert.equal(bound.piece.numbers.damage, none.piece.numbers.damage);
       assert.equal(bound.state, none.state);
     }
-    const nimble = drawPiece("club", maker(3, { nimbleHands: 2 }), state);
+    const nimble = drawPiece("club", maker(3, { weaponNimbleHands: 2 }), state);
     assert.deepEqual(nimble, none, "the other branch of the tree adds none");
   }
 });
@@ -252,7 +250,7 @@ test("a piece takes the same two steps of the generator whatever its maker holds
     const twoSteps = nextRandom(nextRandom(state).state).state;
     for (const skills of [
       maker(1),
-      maker(4, { strongBinding: 3, nimbleHands: 2 }),
+      maker(4, { strongBinding: 3, weaponNimbleHands: 2 }),
       null,
     ])
       assert.equal(drawPiece("club", skills, state).state, twoSteps);
@@ -300,7 +298,7 @@ test("a kind laid in the data with the mark and its numbers is drawn by its row,
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
   assert.ok(!Object.hasOwn(ITEMS, "pike"), "precondition: no item pike");
   assert.ok(!Object.hasOwn(ITEMS, "sling"), "precondition: no item sling");
-  const pairs = SKILLS.toolmaking.grownBy;
+  const pairs = SKILLS.weaponCrafting.grownBy;
   const pairCount = pairs.length;
   ITEMS.pike = PIKE;
   ITEMS.sling = SLING;
@@ -441,18 +439,27 @@ const BLADE = {
  */
 function withLaidRows(body) {
   const rows = { cap: CAP, targe: TARGE, blade: BLADE };
-  const pairs = SKILLS.toolmaking.grownBy;
-  const pairCount = pairs.length;
+  // Each row's pair goes into the tree of its kind: the blade into the weapons, the clothing into the clothing.
+  const trees = {
+    cap: SKILLS.clothingCrafting.grownBy,
+    targe: SKILLS.clothingCrafting.grownBy,
+    blade: SKILLS.weaponCrafting.grownBy,
+  };
+  const pairCounts = Object.fromEntries(
+    Object.keys(rows).map((id) => [id, trees[id].length]),
+  );
   for (const [id, row] of Object.entries(rows)) {
     assert.ok(!Object.hasOwn(ITEMS, id), `precondition: no item ${id}`);
     ITEMS[id] = row;
-    pairs.push({ action: "craft", item: id });
+    trees[id].push({ action: "craft", item: id });
   }
   try {
     return body();
   } finally {
-    pairs.length = pairCount;
-    for (const id of Object.keys(rows)) delete ITEMS[id];
+    for (const id of Object.keys(rows)) {
+      trees[id].length = pairCounts[id];
+      delete ITEMS[id];
+    }
   }
 }
 
@@ -612,21 +619,14 @@ test("a strike aimed at a kind of piece that is no weapon deals no damage, with 
 // the levels above the fourth would move the interval.
 test("a maker above the fourth level draws the numbers a maker at the fourth draws from the same state, whatever its level", () => {
   // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
-  const thresholds = SKILLS.toolmaking.thresholds;
-  const count = thresholds.length;
-  thresholds.push(60, 100, 150);
-  try {
-    for (const state of STATES.slice(0, 40)) {
-      const fourth = drawPiece("club", maker(4), state);
-      for (const level of [5, 6, 7])
-        assert.deepEqual(
-          drawPiece("club", maker(level), state),
-          fourth,
-          `level ${level}`,
-        );
-    }
-  } finally {
-    thresholds.length = count;
+  for (const state of STATES.slice(0, 40)) {
+    const fourth = drawPiece("club", maker(4), state);
+    for (const level of [5, 6, 7])
+      assert.deepEqual(
+        drawPiece("club", maker(level), state),
+        fourth,
+        `level ${level}`,
+      );
   }
 });
 
@@ -643,15 +643,20 @@ test("a branch laid in the data raises its number of a piece at the making by it
     costs: [1, 1, 1],
     effect,
   });
-  const withRanks = (ranks) => ({ toolmaking: { practice: 0, ranks } });
-  for (const id of ["laidDamage", "laidBlows", "laidElsewhere"])
+  const withRanks = (ranks) => ({ weaponCrafting: { practice: 0, ranks } });
+  for (const id of ["laidDamage", "laidBlows", "laidShield", "laidElsewhere"])
     assert.ok(!Object.hasOwn(BRANCHES, id), `precondition: no branch ${id}`);
-  BRANCHES.laidDamage = laid("toolmaking", {
+  BRANCHES.laidDamage = laid("weaponCrafting", {
     kind: "pieceNumber",
     number: "damage",
     amount: 3,
   });
-  BRANCHES.laidBlows = laid("toolmaking", {
+  BRANCHES.laidBlows = laid("weaponCrafting", {
+    kind: "pieceNumber",
+    number: "blows",
+    amount: 4,
+  });
+  BRANCHES.laidShield = laid("clothingCrafting", {
     kind: "pieceNumber",
     number: "blows",
     amount: 4,
@@ -690,9 +695,12 @@ test("a branch laid in the data raises its number of a piece at the making by it
           cap,
           "clothing draws no blows, so the branch reaches none",
         );
+        const shield = {
+          clothingCrafting: { practice: 0, ranks: { laidShield: 1 } },
+        };
         const targe = drawPiece("targe", withRanks({}), state).piece.numbers;
         assert.equal(
-          drawPiece("targe", bound, state).piece.numbers.blows - targe.blows,
+          drawPiece("targe", shield, state).piece.numbers.blows - targe.blows,
           4,
           "the shield draws blows",
         );
@@ -701,6 +709,7 @@ test("a branch laid in the data raises its number of a piece at the making by it
   } finally {
     delete BRANCHES.laidDamage;
     delete BRANCHES.laidBlows;
+    delete BRANCHES.laidShield;
     delete BRANCHES.laidElsewhere;
   }
 });
