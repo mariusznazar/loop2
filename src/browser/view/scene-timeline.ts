@@ -97,6 +97,11 @@ export type SceneShown = {
   moves: boolean;
   /** The moment time at which the effect of the moment ends; null while none plays. */
   momentEnds: number | null;
+  /**
+   * The time the weather is drawn at, in real milliseconds: the scene time, and 0 under reduced motion,
+   * where the weather stands still as a picture (D-317).
+   */
+  weatherTime: number;
 };
 
 /**
@@ -670,5 +675,27 @@ export function sceneAt(
       (drawing.standing === "going" &&
         (!instant.reducedMotion || stillEffectStands(memory, instant))),
     momentEnds: moment.ends,
+    weatherTime: instant.reducedMotion ? 0 : instant.scene,
+  };
+}
+
+/**
+ * What the scene shows with the things given at the share of the streak given, and all else at rest: no
+ * cold, no frost, no glow, no specks, nothing over the canvas and the weather at time 0. For whoever
+ * draws drawings with no map run behind them.
+ */
+export function shownAtRest(
+  things: SceneThing[],
+  streakShare: number,
+): SceneShown {
+  return {
+    things,
+    strengths: { tint: streakShare, cold: 0, frost: 0 },
+    glow: null,
+    specks: [],
+    elements: { badge: null, flight: null, plaques: [] },
+    moves: false,
+    momentEnds: null,
+    weatherTime: 0,
   };
 }

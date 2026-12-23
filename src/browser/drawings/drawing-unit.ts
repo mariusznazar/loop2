@@ -9,7 +9,8 @@
 import { SCENE } from "../sim/data/scene.js";
 import { pageSurroundings } from "../view/scene-host.js";
 import type { SceneSurroundings } from "../view/scene-host.js";
-import type { SceneShown } from "../view/scene-timeline.js";
+import { shownAtRest } from "../view/scene-timeline.js";
+import type { SceneShown, SceneThing } from "../view/scene-timeline.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
 import type {
   Stage,
@@ -124,27 +125,19 @@ const isBackground = ({ cell }: DrawingPlace): boolean =>
 const moves = ({ cell: { drawing } }: DrawingPlace): boolean =>
   drawing.kind === "sprite" && !drawing.still && drawing.picture.frames > 1;
 
-/** The cell as the scene would show it alone: no cold, no frost, no glow and no specks. */
+/** The cell as the scene would show it alone, with all but the tint of the streak at rest. */
 function shownOf(
   { cell: { drawing } }: DrawingPlace,
   { frame, tint }: Instant,
 ): SceneShown {
-  const things: SceneShown["things"] = [];
+  const things: SceneThing[] = [];
   if (drawing.kind === "sprite") {
     const { picture, x, y, grey, mark } = drawing;
     // As its sheet is drawn, so it is never turned over.
     const facing = { faces: "right", mirrored: false } as const;
     things.push({ picture, frame, x, y, ...facing, grey, mark });
   }
-  return {
-    things,
-    strengths: { tint, cold: 0, frost: 0 },
-    glow: null,
-    specks: [],
-    elements: { badge: null, flight: null, plaques: [] },
-    moves: false,
-    momentEnds: null,
-  };
+  return shownAtRest(things, tint);
 }
 
 /**

@@ -285,6 +285,7 @@ test("the stage gets the picture where the cell puts it, the tint and nothing el
     elements: { badge: null, flight: null, plaques: [] },
     moves: false,
     momentEnds: null,
+    weatherTime: 0,
   });
   assert.equal(parts.landscape, MEADOW);
   assert.equal(parts.pictures, "the pictures");
