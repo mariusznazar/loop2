@@ -13,6 +13,7 @@ import {
   renameProgram,
 } from "../sim/programs.js";
 import type { GameResult } from "../sim/game.js";
+import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState, ProgramId } from "../sim/types.js";
 import { createProgramList } from "./program-list.js";
 import {
@@ -34,7 +35,7 @@ export type ProgramsEntryOptions = {
   /** Whether the account holds the previous-save privilege (D-400); where it does not, the reset control is left out. */
   readonly previousSaveAllowed: boolean;
   /** The page's act of a confirmed „Zacznij od zera” (D-402); left out, the game shows no reset control. */
-  readonly onReset?: () => void;
+  readonly onReset?: (scope: ResetScope) => void;
 };
 
 export type ProgramsEntry = ScreenEntry & {

@@ -4,8 +4,18 @@
  * game state or of a save. Each change makes a new state object, so the screen draws the list anew
  * only when it changed. Nothing runs when the module is imported.
  */
+import type { ResetScope } from "../sim/reset-scope.js";
 import type { ResetView } from "./saved-game-controls.js";
 import type { StateStore } from "./state-store.js";
+
+/** The control asks for the reset of everything; it offers no choice of parts. */
+const WHOLE_GAME: ResetScope = {
+  characters: true,
+  chest: true,
+  maps: true,
+  discoveries: true,
+  programs: true,
+};
 
 /** The reset control's state as the entry holds it (D-402): waiting, the sentence of a failure, and the confirmation. */
 export type ResetState = {
@@ -19,7 +29,7 @@ export type ProgramResetOptions = {
   /** Whether the account holds the previous-save privilege (D-400); where it does not, no reset control stands. */
   readonly previousSaveAllowed: boolean;
   /** The page's act of a confirmed „Zacznij od zera” (D-402); left out, the game shows no reset control. */
-  readonly onReset: (() => void) | undefined;
+  readonly onReset: ((scope: ResetScope) => void) | undefined;
   /** Whether the screen was taken down; an act that comes after it changes nothing. */
   readonly disposed: () => boolean;
   /** Called after each change of the state, so that the screen draws the list anew. */
@@ -97,7 +107,7 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
       if (store.halted() || options.disposed() || view() === null) return;
       if (!state.confirming || state.waiting) return;
       setState({ waiting: true, sentence: null, confirming: false });
-      onReset?.();
+      onReset?.(WHOLE_GAME);
     },
     leave() {
       if (state.confirming) setState({ ...state, confirming: false });

@@ -5,6 +5,7 @@
  * clock and the saver of the game, so a moment of saving follows each change an act makes, and the
  * tracker of the hints of the tutorial, which it tells of each result, send and stop (D-482). It draws
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
+ * For a swap of games it saves the present game and holds it still (D-207).
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
@@ -115,6 +116,14 @@ export type StateStore = {
   saveNow(): void;
   /** The save before logout and its outcome (D-97). */
   saveBeforeLogout(): Promise<LogoutSave>;
+  /**
+   * Saves the present game for a swap of games and holds it still from the moment the save leaves:
+   * the clock makes no reading, the store takes no result and the saver sends nothing (D-207). The
+   * game goes on by itself on every outcome but `saved`, and after `saved` only at `goOn`.
+   */
+  saveAndStandStill(): Promise<LogoutSave>;
+  /** Lets a game held still go on; the first reading passes the time that went by. */
+  goOn(): void;
   /** The sentence of the header line of saving (D-208), or null while the line says nothing. */
   saveSentence(): string | null;
   /** Calls `listener` after each change of that sentence; returns the call that stops it. */
@@ -137,10 +146,11 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   /**
    * Takes a result into the game: the one place every result passes, the clock's readings, a send, a
    * catch-up and every act of the player alike. A result after `halt()` and one that holds the very
-   * state the store holds are ignored (D-323). Returns whether the state was replaced.
+   * state the store holds are ignored (D-323), and so is every result while the game stands still
+   * (D-207). Returns whether the state was replaced.
    */
   function take(result: GameResult, copyAct?: CopyAct): boolean {
-    if (halted || result.state === state) return false;
+    if (halted || saver.standing() || result.state === state) return false;
     const before = state;
     const endedRun =
       state.run !== null &&
@@ -169,6 +179,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       },
     },
     () => options.onReading(),
+    () => saver.standing(),
   );
   const saver = createGameSaver({
     client: options.client,
@@ -205,7 +216,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   const hints = createTutorialTracker({
     get: () => state,
     act,
-    halted: () => halted,
+    // A hint due to count stays due while the store takes nothing, and counts once it goes on.
+    halted: () => halted || saver.standing(),
   });
 
   return {
@@ -241,6 +253,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     },
     saveNow: () => saver.moment(),
     saveBeforeLogout: () => saver.saveBeforeLogout(),
+    saveAndStandStill: () => saver.saveAndStandStill(),
+    goOn: () => saver.goOn(),
     saveSentence: () => saver.sentence(),
     subscribeSaveSentence: (listener) => saver.subscribe(listener),
     halt() {

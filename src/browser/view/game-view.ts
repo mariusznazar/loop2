@@ -1,4 +1,5 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
+import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
@@ -27,7 +28,11 @@ import {
   screenAddress,
   type Screen,
 } from "./screen-address.js";
-import { createStateStore, type KeptGame } from "./state-store.js";
+import {
+  createStateStore,
+  type KeptGame,
+  type StateStore,
+} from "./state-store.js";
 import { createTutorialLayer } from "./tutorial-layer.js";
 
 export type { KeptGame, ScreenPlace };
@@ -72,11 +77,11 @@ export type GameViewOptions = {
   readonly role?: AccountRole;
   /**
    * The page's act of a confirmed „Zacznij od zera” (D-402): the game calls it once for each
-   * confirmation and sends no request of its own for the reset. Left out, the game shows no reset
-   * control, so that no page that gives none offers the reset. Only for an account with the
-   * previous-save privilege, as `previousSaveAllowed` says.
+   * confirmation, with the scope of the reset, and sends no request of its own for it. Left out,
+   * the game shows no reset control, so that no page that gives none offers the reset. Only for an
+   * account with the previous-save privilege, as `previousSaveAllowed` says.
    */
-  readonly onReset?: () => void;
+  readonly onReset?: (scope: ResetScope) => void;
   /** The game state the game starts from: a new game, or the state a load returned. */
   readonly state: GameState;
   /** The revision of the saved game state `state` came from; 0 when the server held none. */
@@ -114,6 +119,10 @@ export type GameView = {
   saveNow(): void;
   /** The save before logout and its outcome (D-97). */
   saveBeforeLogout(): Promise<LogoutSave>;
+  /** The save of the present game for a swap of games, which holds it still (D-207). */
+  saveAndStandStill: StateStore["saveAndStandStill"];
+  /** Lets a game held still go on. */
+  goOn: StateStore["goOn"];
   /** The current game state, real time passed first, as a document to keep in the page (D-211). */
   keep(): KeptGame;
   /**
@@ -332,6 +341,8 @@ export function createGameView(options: GameViewOptions): GameView {
     saveLine: saveRow.element,
     saveNow: () => store.saveNow(),
     saveBeforeLogout: () => store.saveBeforeLogout(),
+    saveAndStandStill: () => store.saveAndStandStill(),
+    goOn: () => store.goOn(),
     keep: () => store.keep(),
     restoreHints(): void {
       if (disposed) return;
