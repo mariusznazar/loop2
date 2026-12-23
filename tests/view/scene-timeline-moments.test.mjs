@@ -533,11 +533,13 @@ test("a mage facing left glows from the same column, and a dead one round where 
 
 test("the glow of Otulina around the craftsman has the boxes of its own figure", () => {
   // decision: D-317 "The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts."
+  // The boxes follow the craftsman's own drawing, a smaller figure than the one before it: each reaches
+  // about 18 pixels beyond its sides, standing and lying.
   assert.deepEqual(glowOf(craftsman(wrapped(LASTING))), {
-    x: 275 + 7,
+    x: 275 + 8,
     y: 148,
-    width: 51,
-    height: 56,
+    width: 50,
+    height: 55,
     lying: false,
   });
   const walking = sceneOf(craftsman(wrapped(LASTING)))
@@ -552,11 +554,11 @@ test("the glow of Otulina around the craftsman has the boxes of its own figure",
       craftsman(doing(action, { wrap: LASTING, ...death })),
     );
   assert.deepEqual(diedAt(EXPLORE).at(0).glow, {
-    x: 275 - 13,
+    x: 275,
     y: 148,
-    width: 68,
-    height: 40,
+    width: 67,
+    height: 36,
     lying: true,
   });
-  assert.equal(diedAt(STICKS).at(0).glow.x, 42 + 9);
+  assert.equal(diedAt(STICKS).at(0).glow.x, 42 - 3);
 });
