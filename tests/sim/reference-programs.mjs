@@ -1221,43 +1221,45 @@ function clearcutMakerGroups({ bandages = false } = {}) {
  * brings four wolf hides and up to three bandages out. Its dressing and its making of bandages grow
  * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
  * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
+ * It takes no stick from the chest, so the sticks it gathers stay in the chest for the club of the maps
+ * after it.
  */
 export const forestClearcut2Bandages = program({
-  take: [
-    ["berry", 8],
-    ["stick", 2],
-  ],
+  take: [["berry", 8]],
   bring: [["wolfHide", 4], ["bandage", 3], ...ALL_OUT],
   groups: clearcutMakerGroups({ bandages: true }),
 });
 
 /**
  * For Zbocze, with „nosidło ze skóry” on „Plecy”, which raises the height of the backpack (D-64): the
- * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, and gathers
- * stone up to ten, keeping them to the end. While it holds fewer than ten stones it throws the loot of
- * a wolf out with „Wyrzuć — skóra wilka” and „Wyrzuć — kieł wilka”, so that the loot leaves room for
- * the stones. It makes nothing and brings no club out. It takes five berries and two sticks from the
- * chest, keeps five berries and brings stone out.
+ * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, dresses below 90
+ * health with a bandage, so after each bite of a wolf, and gathers stone up to ten, keeping them to the
+ * end. While it holds fewer than ten stones it throws the loot of a wolf out with „Wyrzuć — skóra wilka”
+ * and „Wyrzuć — kieł wilka”, so that the loot leaves room for the stones. It makes nothing and brings no
+ * club out. It takes five berries, two sticks and three bandages from the chest, the bandages those that
+ * the program of Las — wyręb II brings out, keeps five berries and brings stone out. Its dressing grows
+ * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
+ * after it, which buys „Ucisk” for Las — matecznik, and its stock takes the bandages from the runs of
+ * Las — wyręb II, so that a fed attempt of Zbocze II brings stone and bandages together (D-438, D-477).
  */
 export const slopeStoneCarrier = stoneCarrier();
 
 /**
  * The program of Zbocze that carries stone, written once for `slopeStoneCarrier` and for the program of
- * Zbocze II that also dresses. Where `bandages` is given, it takes that many bandages, and a group of
- * dressing below its group of combat dresses below 90 health with one.
+ * Zbocze II.
  */
-function stoneCarrier({ bandages = 0 } = {}) {
+function stoneCarrier() {
   return program({
     take: [
       ["berry", 5],
       ["stick", 2],
-      ...(bandages > 0 ? [["bandage", bandages]] : []),
+      ["bandage", 3],
     ],
     bring: [["stone", 15]],
     groups: [
       { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
       { name: "Walka", rules: SPARK_FIGHT },
-      ...(bandages > 0 ? [dressingBelow(90)] : []),
+      dressingBelow(90),
       {
         name: "Otul",
         when: temperatureBelow(36.5),
@@ -1288,12 +1290,10 @@ function stoneCarrier({ bandages = 0 } = {}) {
 }
 
 /**
- * For Zbocze II: `slopeStoneCarrier` that takes three bandages, which the bandages that the program of
- * Las — wyręb II brings out supply, and dresses below 90 health with one, so after each bite of a wolf.
- * Its dressing grows „Opatrywanie małych ran”, whose practice the balance instrument pays into the
- * character of the maps after it (D-438).
+ * For Zbocze II: the same rules as `slopeStoneCarrier`, under the identifier the program of Zbocze II
+ * holds in the measurement.
  */
-export const slopeBandages = stoneCarrier({ bandages: 3 });
+export const slopeBandages = stoneCarrier();
 
 /**
  * For Zbocze — grań, a map of deep frost with few sticks: the program that lives with „Otul” and,
