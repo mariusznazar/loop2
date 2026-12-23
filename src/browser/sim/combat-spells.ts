@@ -6,6 +6,7 @@ import { wrapLeft } from "./spells.js";
 import type {
   Action,
   CharacterSkills,
+  CombatCreatureEffects,
   MapRun,
   Practice,
   RunCharacter,
@@ -32,9 +33,14 @@ export type Fight = {
   fled: boolean;
 };
 
-/** The lasting effects on a creature, at most one of a kind; `turns` of each are those still to come. */
+/**
+ * The lasting effects on a creature, at most one of a kind; `turns` of each are those still to come,
+ * and `takesNext` says whether slowing takes the next of them, every other one counted from the cast.
+ */
 export type LastingEffects = {
-  [Kind in LastingEffect["kind"]]?: Extract<LastingEffect, { kind: Kind }>;
+  stun?: Extract<LastingEffect, { kind: "stun" }>;
+  burn?: Extract<LastingEffect, { kind: "burn" }>;
+  slow?: Extract<LastingEffect, { kind: "slow" }> & { takesNext: boolean };
 };
 
 /**
@@ -99,22 +105,54 @@ export function castInCombat(
 export function leftOn(fight: Fight, kind: Action["kind"]): Fight {
   const leaves = (ACTIONS[kind] as ActionDef).combat?.leaves;
   if (leaves === undefined) return fight;
-  return { ...fight, lasting: { ...fight.lasting, [leaves.kind]: leaves } };
+  const left = leaves.kind === "slow" ? { ...leaves, takesNext: true } : leaves;
+  return { ...fight, lasting: { ...fight.lasting, [leaves.kind]: left } };
 }
 
 /**
- * The fight with the creature's action of this turn lost to a stun, one fewer of its turns still to
- * come (D-140); null where no stun lasts and the creature acts. Where the character acts first, the
- * action of the turn in which it cast the spell is the first such action not yet come.
+ * The start of a turn of the creature under its lasting effects (D-140): the fire takes its damage
+ * before the creature does anything, its health never below 0; a stun takes the turn, and slowing its
+ * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect has one
+ * turn fewer to come afterwards. A creature the fire beat does nothing and no other effect counts the
+ * turn. `effects` is what the record holds of burning and slowing, absent where neither acted; no
+ * effect `ends` in a turn the fire ended the fight.
  */
-export function losingTurn(fight: Fight): Fight | null {
-  const { stun, ...others } = fight.lasting;
-  if (stun === undefined) return null;
-  const lasting =
-    stun.turns > 1
-      ? { ...others, stun: { ...stun, turns: stun.turns - 1 } }
-      : others;
-  return { ...fight, lasting };
+export function startedTurn(fight: Fight): {
+  fight: Fight;
+  lost: boolean;
+  effects: CombatCreatureEffects | undefined;
+} {
+  const { stun, burn, slow } = fight.lasting;
+  const effects: CombatCreatureEffects = {};
+  let { creatureHealth } = fight;
+  if (burn !== undefined) {
+    const damage = Math.min(burn.damage, creatureHealth);
+    creatureHealth -= damage;
+    const ends = burn.turns === 1 && creatureHealth > 0;
+    effects.burn = { damage, creatureHealth, ends };
+  }
+  if (creatureHealth === 0)
+    return { fight: { ...fight, creatureHealth }, lost: false, effects };
+  const lasting: LastingEffects = {};
+  if (stun !== undefined && stun.turns > 1)
+    lasting.stun = { ...stun, turns: stun.turns - 1 };
+  if (burn !== undefined && burn.turns > 1)
+    lasting.burn = { ...burn, turns: burn.turns - 1 };
+  if (slow !== undefined) {
+    const takesTurn = slow.takesNext && stun === undefined;
+    effects.slow = { takesTurn, ends: slow.turns === 1 };
+    if (slow.turns > 1)
+      lasting.slow = {
+        ...slow,
+        turns: slow.turns - 1,
+        takesNext: !slow.takesNext,
+      };
+  }
+  return {
+    fight: { ...fight, creatureHealth, lasting },
+    lost: stun !== undefined || slow?.takesNext === true,
+    effects: burn === undefined && slow === undefined ? undefined : effects,
+  };
 }
 
 /**

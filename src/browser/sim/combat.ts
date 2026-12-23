@@ -6,7 +6,7 @@ import {
   type Fight,
   isCombatSpell,
   leftOn,
-  losingTurn,
+  startedTurn,
   struckWrap,
 } from "./combat-spells.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
@@ -34,6 +34,7 @@ import type {
   CharacterSkills,
   CombatCharacterAction,
   CombatCreatureAction,
+  CombatCreatureEffects,
   CombatExchange,
   CombatOutcome,
   CombatResult,
@@ -130,20 +131,18 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 }
 
 /**
- * The creature's part of a turn: its action lost to „Zawierucha” where one waits (D-140); otherwise
- * its rule's action, a strike taking the pending reduction and then the shield's reduction, its damage
- * floored at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
+ * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
+ * pending reduction and then the shield's reduction, its damage floored at zero, one practice of the
+ * dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
  * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
  * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
  * reduction pending (D-144).
  */
-function creatureTurn(
+function creatureAction(
   run: MapRun,
   fight: Fight,
   creatureId: CreatureId,
 ): { fight: Fight; record: CombatCreatureAction } {
-  const lost = losingTurn(fight);
-  if (lost !== null) return { fight: lost, record: { kind: "lost" } };
   const creature = CREATURES[creatureId];
   const action = chooseCreatureAction(
     viewOf(run, fight),
@@ -175,11 +174,50 @@ function creatureTurn(
   };
 }
 
+/** The effects of a turn whose creature's part ended the fight: none of them `ends` there. */
+function unended(effects: CombatCreatureEffects): CombatCreatureEffects {
+  const { burn, slow } = effects;
+  return {
+    ...(burn && { burn: { ...burn, ends: false } }),
+    ...(slow && { slow: { ...slow, ends: false } }),
+  };
+}
+
+/**
+ * The creature's part of a turn: what the lasting effects do at its start (`startedTurn`), then its
+ * action, none where the fire beat it and a lost one where a stun or slowing takes the turn (D-140).
+ * `effects` is what burning and slowing did, for the record.
+ */
+function creatureTurn(
+  run: MapRun,
+  fight: Fight,
+  creatureId: CreatureId,
+): {
+  fight: Fight;
+  record: CombatCreatureAction | null;
+  effects: { creatureEffects?: CombatCreatureEffects };
+} {
+  const started = startedTurn(fight);
+  const acted =
+    started.fight.creatureHealth === 0
+      ? { fight: started.fight, record: null }
+      : started.lost
+        ? { fight: started.fight, record: { kind: "lost" as const } }
+        : creatureAction(run, started.fight, creatureId);
+  const { effects } = started;
+  if (effects === undefined) return { ...acted, effects: {} };
+  const ended = outcomeOf(acted.fight) !== "creatureDeparted";
+  return {
+    ...acted,
+    effects: { creatureEffects: ended ? unended(effects) : effects },
+  };
+}
+
 /**
  * The fight after a blow that a bought rank of its branch weakens (D-144, D-498): „Parowanie” after
  * „Uderz”, „Podcięcie” after „Kopnij”. The weakening replaces the waiting reduction with its source, which
- * is not a dodge and gives no practice of it. With no rank bought the fight is as it was, and the
- * waiting reduction stays.
+ * is not a dodge and gives no practice of it. A weakening weaker than the waiting reduction, as with no
+ * rank bought, leaves the fight as it was, the waiting reduction and its source staying.
  */
 function weakenedAfter(
   fight: Fight,
@@ -187,7 +225,7 @@ function weakenedAfter(
   action: CombatCharacterAction["action"],
 ): Fight {
   const weakening = skillBonus(skills, "weakening", action.kind);
-  if (weakening === 0) return fight;
+  if (weakening === 0 || weakening < fight.pendingReduction) return fight;
   return { ...fight, pendingReduction: weakening, pendingDodge: false };
 }
 
@@ -330,7 +368,8 @@ function outcomeOf(fight: Fight): CombatOutcome {
  * One combat turn (D-146, D-140): the creature that attacked acts first and the character answers,
  * unless the creature's action killed it; or, where `characterFirst`, the character acts first and the
  * creature answers, unless the character's action beat it or fled by „Podmuch”, the turn then holding
- * no action of the creature.
+ * no action of the creature. Where the fire beats the creature at the start of its turn, neither side
+ * acts after it (D-140, D-146).
  */
 function combatTurn(
   run: MapRun,
@@ -352,14 +391,19 @@ function combatTurn(
       exchange: {
         creatureAction: creature.record,
         characterAction: character.action,
+        ...creature.effects,
       },
     };
   }
   const creature = creatureTurn(run, fight, creatureId);
-  if (creature.fight.characterHealth === 0)
+  if (outcomeOf(creature.fight) !== "creatureDeparted")
     return {
       fight: creature.fight,
-      exchange: { creatureAction: creature.record, characterAction: null },
+      exchange: {
+        creatureAction: creature.record,
+        characterAction: null,
+        ...creature.effects,
+      },
     };
   const character = characterTurn(run, creature.fight, program);
   return {
@@ -367,6 +411,7 @@ function combatTurn(
     exchange: {
       creatureAction: creature.record,
       characterAction: character.action,
+      ...creature.effects,
     },
   };
 }
@@ -378,7 +423,7 @@ function combatTurn(
  * by piece the backpack and the gear hold (D-141). In a turn of a strike the empty hand takes its piece
  * before the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break. The
  * encounter ends when a side reaches zero health, when „Podmuch” ends it in flight, or at the limit of
- * turns, each turn whose creature's action „Zawierucha” took counted in it (D-146, D-140). A character
+ * turns, each turn whose creature's action a stun or slowing took counted in it (D-146, D-140). A character
  * with „Rozbłysk” acts first in every turn, and the result says so (D-140). The order and the turns
  * read the character's skills as the map of the map run lets them act (`skillsOn`, D-120).
  */

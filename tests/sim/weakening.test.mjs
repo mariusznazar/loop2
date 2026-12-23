@@ -1,8 +1,9 @@
 // The weakening after a hit (D-144, D-498): „Uderz” with a bought „Parowanie” and „Kopnij” with a bought
 // „Podcięcie” set the pending reduction of the creature's next damaging strike, by 2 for each rank. The
 // encounter holds one pending reduction together with whether „Odskocz” set it: an action that sets one
-// later replaces the waiting one with its source, and only a reduction of „Odskocz” gives practice of
-// „Unik przed ciosem” when the blow takes it (D-193). With no rank of its branch, „Uderz” and „Kopnij”
+// later replaces the waiting one with its source unless the new one is weaker, a weaker one changing
+// nothing, and only a reduction of „Odskocz” gives practice of „Unik przed ciosem” when the blow takes
+// it (D-193). With no rank of its branch, „Uderz” and „Kopnij”
 // set nothing and leave the waiting one. Every expected damage is written out by hand: the wolf strikes
 // 7 and starts with 24 health, a stick deals 6 and a kick 3, and a character starts with 100 health.
 import assert from "node:assert/strict";
@@ -17,9 +18,6 @@ const ids = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
 // Holds only once the character has hit the wolf: the wolf starts at 24 health.
 const WOLF_HURT = { kind: "opponentHealthBelow", value: 24 };
-// Holds once the wolf's blows have taken the character below 92: from the second turn on, when the
-// first turn's blow of 7 leaves 93 and the second turn's blow after a dodge of 5 leaves 91.
-const SELF_HURT = { kind: "healthBelow", value: 92 };
 // Holds once a spell has taken nature energy from the 100 a map run starts with.
 const ENERGY_SPENT = { kind: "natureEnergyBelow", value: 100 };
 const GALE = { kind: "gale" };
@@ -108,24 +106,6 @@ test("„Kopnij” with no rank of „Podcięcie” sets no weakening", () => {
   assert.deepEqual(wolfBlows(result, 3), [7, 7, 7]);
 });
 
-test("„Uderz” with „Parowanie” after „Odskocz” replaces the dodge's reduction and gives no practice of the dodge", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
-  // The first turn: the wolf hits 7, the character dodges (5 pending). The second: the wolf's blow is 2 and
-  // gives one practice of the dodge; the character's „Uderz” replaces nothing but sets 2, so the wolf's
-  // third blow is 5 and gives no practice. Catches a weakening that adds to the dodge's pending reduction,
-  // or one that counts as a dodge.
-  const { run, program } = fighting(
-    [
-      { condition: SELF_HURT, action: STICK_STRIKE },
-      { condition: ALWAYS, action: DODGE },
-    ],
-    skillsWith("oneHandedCombat", { parry: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 2, 5]);
-  assert.equal(result.practice.dodging, 1);
-});
-
 // „Zawierucha” takes the wolf's next two actions, so a reduction „Odskocz” set still waits when the blow
 // of the next turn comes: the wolf strikes in the first turn and the character casts „Zawierucha”; in the
 // second the character dodges, and its „Kontra” takes the wolf from 24 to 22, which the rule of the blow
@@ -163,23 +143,42 @@ for (const [name, blow] of [
   });
 }
 
-test("„Kopnij” with „Podcięcie” after „Odskocz” replaces the dodge's reduction and gives no dodge practice", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
-  // Catches a kick whose weakening counts as a dodge, as the weakening of „Uderz” is checked above.
-  const { run, program } = fighting(
-    [
-      { condition: SELF_HURT, action: KICK },
-      { condition: ALWAYS, action: DODGE },
-    ],
-    skillsWith("kicking", { legSweep: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 2, 5]);
-  assert.equal(result.practice.dodging, 1);
-});
+// The same course with a bought rank: the weakening of 2 comes while the dodge's 5 still waits.
+for (const [name, blow, skill, ranks] of [
+  ["„Uderz” with „Parowanie”", STICK_STRIKE, "oneHandedCombat", { parry: 1 }],
+  ["„Kopnij” with „Podcięcie”", KICK, "kicking", { legSweep: 1 }],
+]) {
+  test(`${name} after „Odskocz” keeps the dodge's stronger reduction and its practice`, () => {
+    // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
+    // Catches a weaker reduction that replaces the waiting one (the wolf's blow of the fourth turn
+    // would be 5 with no practice), adds to it (0), or takes its source (no practice).
+    const { run, program } = fighting(
+      [
+        { condition: WOLF_HURT, action: blow },
+        { condition: ENERGY_SPENT, action: DODGE },
+        { condition: ALWAYS, action: GALE },
+      ],
+      {
+        ...skillsWith("dodging", { counter: 1 }),
+        ...skillsWith("gustSpell", { galeOpening: 1 }),
+        ...skillsWith(skill, ranks),
+      },
+    );
+    const result = resolveCombat(run, "wolf", program);
+    assert.deepEqual(
+      result.exchanges
+        .slice(0, 3)
+        .map((exchange) => exchange.characterAction.action),
+      [GALE, DODGE, blow],
+      "the blow comes after the dodge, its reduction still waiting",
+    );
+    assert.deepEqual(wolfBlows(result, 4), [7, null, null, 2]);
+    assert.equal(result.practice.dodging, 1);
+  });
+}
 
 test("„Odskocz” after „Uderz” with „Parowanie” gives practice of the dodge at the next blow", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
+  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
   // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
   // The first turn: the stick hits the wolf (24 to 18) and sets 2; the second: the wolf's blow is 5 with no
   // practice; the dodge then sets 5, and from the third turn on the program dodges every blow of 2 that the
@@ -198,7 +197,7 @@ test("„Odskocz” after „Uderz” with „Parowanie” gives practice of the
 });
 
 test("the weakening of „Parowanie” gives no dodge practice whatever the blows after it", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
+  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
   // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
   // Catches a strike's weakening that counts as a dodge in the turn of the wolf's blow.
   const { run, program } = fighting(
