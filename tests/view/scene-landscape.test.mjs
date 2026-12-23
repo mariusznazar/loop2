@@ -221,12 +221,15 @@ test("the place each plaque comes out of lies in the upper half of the box of a 
       );
 });
 
-// The sizes the stylesheet gives the plaque and the badge, in CSS pixels, which do not follow the
-// scale of the scene: the plaque is its 24 px icon in a padding of 4 and a frame of 2; the badge is a
-// line of 12 px text, 1.4 high, in a padding of 4, its bottom edge 56 % of the mage's frame above
-// that frame's bottom edge. At the scene's smaller size one CSS pixel is one pixel of the scene, so
-// there both take the most of the frame; at the larger one they take half of that.
-const PLAQUE = 24 + 2 * 4 + 2 * 2;
+// The sizes the stylesheet gives the plaque and the badge, in CSS pixels. At the scene's larger size a
+// pixel of the scene is two CSS pixels and the plaque is its 24 px icon in a padding of 4 and a frame
+// of 2; at the smaller one a pixel is one CSS pixel and the plaque is its 16 px icon in the frame
+// alone. The badge is a line of 12 px text, 1.4 high, in a padding of 4 at both, its bottom edge 56 %
+// of the mage's frame above that frame's bottom edge.
+const SIZES = [
+  { cssPixels: 2, plaque: 24 + 2 * 4 + 2 * 2 },
+  { cssPixels: 1, plaque: 16 + 2 * 2 },
+];
 const BADGE_HEIGHT = 12 * 1.4 + 2 * 4;
 const BADGE_BOTTOM = 0.56 * 64;
 
@@ -259,10 +262,10 @@ test("the plaques of a discovery and the badge do not overlap, at every place th
   assert.equal(one.length, 1);
   assert.ok(most.length > SCENE_MOMENTS.discovery.perRow);
   const bottom = SCENE.groundLine - BADGE_BOTTOM;
-  for (const pixel of [1, 1 / 2])
+  for (const { cssPixels, plaque } of SIZES)
     for (const { x, y } of [...one, ...most])
       assert.ok(
-        y + (PLAQUE * pixel) / 2 <= bottom - BADGE_HEIGHT * pixel,
-        `the plaque at ${x},${y} reaches the badge where a pixel is ${pixel}`,
+        y + plaque / cssPixels / 2 <= bottom - BADGE_HEIGHT / cssPixels,
+        `the plaque at ${x},${y} reaches the badge at ${cssPixels} CSS px a pixel`,
       );
 });
