@@ -64,6 +64,23 @@ export type StageLight = {
   release: () => void;
 };
 
+/** A shader of the library no longer holds the text the scene changes it at. */
+class StageShaderTextError extends Error {
+  constructor(mark: string) {
+    super(`A shader of the library holds no "${mark}".`);
+    this.name = "StageShaderTextError";
+  }
+}
+
+/**
+ * The text of a shader with `by` in the place of `mark`. An update of the library may change that text,
+ * and `String.replace` would then do nothing and say nothing, so a missing mark is a fault of the scene.
+ */
+export function replacedIn(text: string, mark: string, by: string): string {
+  if (!text.includes(mark)) throw new StageShaderTextError(mark);
+  return text.replace(mark, by);
+}
+
 /**
  * Makes the shader of an upright picture light it as the snow it stands on: each column of it takes the
  * light of the ground right under it, whatever its sheet has below its feet. By its own face a flat
@@ -73,7 +90,8 @@ export type StageLight = {
 export function lightFromGround(
   shader: Pick<WebGLProgramParametersWithUniforms, "vertexShader">,
 ): void {
-  shader.vertexShader = shader.vertexShader.replace(
+  shader.vertexShader = replacedIn(
+    shader.vertexShader,
     "#include <fog_vertex>",
     `#include <fog_vertex>
     vec4 litPlace = modelMatrix * vec4( position, 1.0 );

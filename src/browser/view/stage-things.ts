@@ -27,7 +27,7 @@ import { spriteOf } from "./scene-sprite.js";
 import type { SceneGlow, SceneShown, SceneThing } from "./scene-timeline.js";
 import { groundPlace } from "./stage-camera.js";
 import { EDGE_SETTLED, textureOf } from "./stage-landscape.js";
-import { lightFromGround } from "./stage-light.js";
+import { lightFromGround, replacedIn } from "./stage-light.js";
 import type { StageParts } from "./stage.js";
 
 /** The half-axes of the core of the glow of Otulina, as a share of those of its rim. */
@@ -47,7 +47,7 @@ const FIRE_HREFS: ReadonlySet<string> = new Set(
   ),
 );
 
-/** The pictures of what throws no shadow: flames and dust, which let the light through. */
+/** The pictures of what throws no shadow while it is not grey: flames and dust, which let the light through. */
 const SHADOWLESS_HREFS: ReadonlySet<string> = new Set([
   ...FIRE_HREFS,
   spriteOf(SCENE_DUST).href,
@@ -105,21 +105,22 @@ function materialOf(
     lightFromGround(shader);
     shader.uniforms.greyShare = greyShare;
     shader.uniforms.emberLight = emberLight;
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "void main() {",
-        "uniform float greyShare;\nuniform float emberLight;\nvoid main() {",
-      )
-      .replace(
-        "#include <map_fragment>",
-        `#include <map_fragment>
-        float greyWritten = 0.55 * dot(
-          sRGBTransferOETF( diffuseColor ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
-        diffuseColor.rgb = mix( diffuseColor.rgb,
-          sRGBTransferEOTF( vec4( vec3( greyWritten ), 1.0 ) ).rgb, greyShare );
-        float ember = step( 5.0 * max( diffuseColor.g, diffuseColor.b ), diffuseColor.r );
-        diffuseColor.rgb *= 1.0 + emberLight * ember;`,
-      );
+    const declared = replacedIn(
+      shader.fragmentShader,
+      "void main() {",
+      "uniform float greyShare;\nuniform float emberLight;\nvoid main() {",
+    );
+    shader.fragmentShader = replacedIn(
+      declared,
+      "#include <map_fragment>",
+      `#include <map_fragment>
+      float greyWritten = 0.55 * dot(
+        sRGBTransferOETF( diffuseColor ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb,
+        sRGBTransferEOTF( vec4( vec3( greyWritten ), 1.0 ) ).rgb, greyShare );
+      float ember = step( 5.0 * max( diffuseColor.g, diffuseColor.b ), diffuseColor.r );
+      diffuseColor.rgb *= 1.0 + emberLight * ember;`,
+    );
   };
   return Object.assign(material, { map });
 }
@@ -227,7 +228,8 @@ export function addThings(
       materialOf(map, { grey, embers: !grey && FIRE_HREFS.has(href) }),
     );
     const geometry = geometryOf(frame, frames);
-    const throwsShadow = !SHADOWLESS_HREFS.has(href);
+    // A grey fire is out: its stones and wood shade the snow as any prop does.
+    const throwsShadow = grey || !SHADOWLESS_HREFS.has(href);
     return { x, y, width, height, mirrored, geometry, material, throwsShadow };
   }
 

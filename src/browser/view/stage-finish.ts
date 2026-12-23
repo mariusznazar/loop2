@@ -108,9 +108,11 @@ uniform float tintOpacity;
 uniform vec3 chill;
 uniform float chillOpacity;
 
+// The level is named, as the pictures have only one: a read that picks its own inside the loop of the blur
+// makes Direct3D warn in the console (X3595).
 vec3 lightAt( const in vec2 at ) {
-  return sRGBTransferEOTF( texture2D( picture, at ) ).rgb
-    + glowStrength * texture2D( glow, at ).rgb;
+  return sRGBTransferEOTF( textureLod( picture, at, 0.0 ) ).rgb
+    + glowStrength * textureLod( glow, at, 0.0 ).rgb;
 }
 
 vec3 blurred() {
