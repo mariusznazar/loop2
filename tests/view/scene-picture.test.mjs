@@ -1418,8 +1418,9 @@ test("the places of the moments in the data lie inside the frame", () => {
 // in the first the mage stands, taller than wide, in the last it lies, wider than tall, and in every one
 // its lowest pixel is the frame's bottom row, the ground line, so the fall does not float. Catches a file
 // with a chunk of text or a profile, a sheet of another size, a frame whose mage hangs above the ground
-// and a last frame in which the mage still stands. Where the pixels come from is not tested: the sheet is
-// the pack's death sheet of the mage moved into the frames of the scene, which only the source can show.
+// and a last frame in which the mage still stands. Where the pixels come from is not this test's: the
+// sheet is joined from the mage's parts (D-539), and `tests/mage-sprites.test.mjs` compares it with what
+// the script joins.
 test("the death sheet holds pixels alone, six frames of the mage's size, the first standing and the last lying on the ground line", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   // decision: D-271 "A sprite file holds pixels alone"
@@ -1692,7 +1693,7 @@ const afterTheBear = (outcome) =>
 // D-316. Catches a creature that floats above the ground line or sinks into it: the rows a creature is
 // lowered by are the rows between the bottom of its standing figure and the bottom of its frame, which the
 // pixels of its idle sheet give (the wolf's feet are on the bottom row, 32 of 32, the bear's end at row 60
-// of 64, measured with `sheet-frames.mjs measure`), so a new sheet of the pack or a changed number breaks it.
+// of 64, measured with `sheet-frames.mjs measure`), so a new sheet or a changed number breaks it.
 test("each creature is lowered by the rows its standing figure stops short of the bottom of its frame", () => {
   const lowestRow = (picture) => {
     const image = decodePng(picture.file);
@@ -1743,12 +1744,11 @@ test("the bear that falls or runs off stands on the ground line lowered by its r
 });
 
 // D-271, D-273, D-316. The wolf's files hold pixels alone, are the sheets of the data in size, hold only
-// fully opaque or fully clear pixels (the pack's own), and each frame has the wolf's feet on its bottom row,
-// the first frame of the death sheet standing and the last lying, so the bite, the death and the run do not
-// jump when the animation changes. Catches a file with a chunk that carries text or a profile, a sheet of
-// another size, a frame cut off the ground and a death sheet that does not end lying. Where the pixels come
-// from is not tested: they are the pack's own pixels moved unchanged into frames of 64 × 32, which only
-// the source sheet can show.
+// fully opaque or fully clear pixels, and each frame has the wolf's feet on its bottom row, the first frame
+// of the death sheet standing and the last lying, so the bite, the death and the run do not jump when the
+// animation changes. Catches a file with a chunk that carries text or a profile, a sheet of another size, a
+// frame cut off the ground and a death sheet that does not end lying. Where the pixels come from is not
+// tested: the frames are the game's own drawing (D-271, D-640).
 test("the wolf's files hold pixels alone, in frames of 64 × 32 with the feet on the bottom row", () => {
   // decision: D-271 "A sprite file holds pixels alone"
   const frameOf = (image, frame) => {

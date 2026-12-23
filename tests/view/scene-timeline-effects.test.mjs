@@ -289,8 +289,9 @@ test("in the minutes of a combat the wolf stands on the mage's right, facing it,
   // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
   // decision: D-316 "The two scuffle, the creature in the frames of its bite"
   // decision: D-317 "What the character does through an action"
-  // The mage in the clearing, 144; its figure ends at 189, so the wolf's frame of 64 starts at 191 on
-  // the line 136, and the cloud of 16 × 16 stands from 182, its bottom 3 above the line.
+  // The mage in the clearing, 144; the data's envelope of its figure ends at 189, so the wolf's frame of
+  // 64 starts at 191 on the line 136, and the cloud of 16 × 16 stands from 182, its bottom 3 above the
+  // line.
   const shown = sceneOf(inCombat()).at(0);
   const wolf = creatureOf(shown);
   assert.deepEqual(

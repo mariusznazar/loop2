@@ -55,6 +55,19 @@ function refusalOf(bytes) {
   return null;
 }
 
+// Each case is refused, and the refusal names the file.
+function assertRefused(cases) {
+  for (const [what, bytes] of Object.entries(cases)) {
+    const refusal = refusalOf(bytes);
+    assert.ok(refusal, `${what} is accepted`);
+    assert.match(
+      refusal.message,
+      /probe\.png/,
+      `${what} is refused without the file name`,
+    );
+  }
+}
+
 test("a PNG of pixels alone is accepted", () => {
   // decision: D-271 "A sprite file holds pixels alone"
   assert.equal(
@@ -109,7 +122,7 @@ test("an interlaced picture is accepted and counts its seven passes", () => {
   assert.notEqual(refusalOf(flat), null);
 });
 
-test("each thing that is not pixels alone is refused, naming the file", () => {
+test("chunks and pixel data that are more than pixels are refused, naming the file", () => {
   // decision: D-271 "A sprite file holds pixels alone"
   const cases = {
     "a text chunk": picture(
@@ -182,6 +195,13 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       chunk("IDAT", PIXEL),
       IEND,
     ),
+  };
+  assertRefused(cases);
+});
+
+test("a file without its end or pixels, with a bad filter or a second header, is refused, naming the file", () => {
+  // decision: D-271 "A sprite file holds pixels alone"
+  const cases = {
     "no IEND": picture(header(), chunk("IDAT", PIXEL)),
     "no IDAT": picture(header(), IEND),
     "a filter byte PNG does not have": picture(
@@ -200,6 +220,13 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       chunk("IDAT", deflateSync(Buffer.alloc(32))),
       IEND,
     ),
+  };
+  assertRefused(cases);
+});
+
+test("palettes, transparency and header values that PNG does not allow are refused, naming the file", () => {
+  // decision: D-271 "A sprite file holds pixels alone"
+  const cases = {
     "two palettes": picture(
       header({ kind: 3 }),
       chunk("PLTE", Buffer.alloc(3)),
@@ -303,15 +330,7 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       IEND,
     ),
   };
-  for (const [what, bytes] of Object.entries(cases)) {
-    const refusal = refusalOf(bytes);
-    assert.ok(refusal, `${what} is accepted`);
-    assert.match(
-      refusal.message,
-      /probe\.png/,
-      `${what} is refused without the file name`,
-    );
-  }
+  assertRefused(cases);
 });
 
 test("bytes that are no PNG at all are refused, naming the file", () => {
