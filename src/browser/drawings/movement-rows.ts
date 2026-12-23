@@ -16,6 +16,7 @@ import type {
   PlayRow,
   Plays,
 } from "../sim/data/movements.js";
+import type { ScenePicture } from "../sim/data/scene.js";
 import { lackedDrawings } from "../view/scene-figure.js";
 import type { LackedDrawing } from "../view/scene-figure.js";
 import type { Facing } from "../view/scene-memory.js";
@@ -28,7 +29,10 @@ import type {
 } from "../view/scene-movement.js";
 import { spriteOf } from "../view/scene-sprite.js";
 
-/** A movement shown before the data play it, with the things of its own it may hold. */
+/**
+ * A movement shown before the data play it, with the things of its own it may hold. The picture of such
+ * a thing names as its file its address from the page, since it is none of the game's.
+ */
 export type Trial = {
   movement: DescribedMovement;
   play: Omit<PlayRow, "movements">;
@@ -142,16 +146,17 @@ function presentCell(
   figure: Figure,
   { movement, held }: PlayedMovement,
   things: Things,
+  ownThings: Things,
   { middle, line }: Stands,
 ): MovementCell {
   const label = PRESENT_LABEL;
   const lacked = lackedDrawings(figure, movement, held, things);
   if (lacked.length > 0) return { label, missing: lacked.map(lackedName) };
   const y = line + figure.sink;
-  const pictures = [
-    ...partPictures(figure),
-    ...Object.values(held).flatMap((id) => things[id]?.picture ?? []),
-  ];
+  const load = (picture: ScenePicture, address?: string) => {
+    const { href } = spriteOf(picture);
+    return { href, address: address ?? href };
+  };
   return {
     label,
     drawing: {
@@ -165,10 +170,14 @@ function presentCell(
         { faces: "left", x: middle, y },
       ],
     },
-    loads: pictures.map((picture) => {
-      const { href } = spriteOf(picture);
-      return { href, address: href };
-    }),
+    loads: [
+      ...partPictures(figure).map((picture) => load(picture)),
+      ...Object.values(held).flatMap((id) => {
+        const picture = things[id]?.picture;
+        if (picture === undefined) return [];
+        return load(picture, ownThings[id]?.picture.file);
+      }),
+    ],
   };
 }
 
@@ -191,11 +200,12 @@ export function movementRows(
     label: string,
     played: PlayedMovement,
     things: Things,
+    ownThings: Things = {},
   ): MovementRow => ({
     key,
     label,
     cells: [
-      presentCell(figure, played, things, stands),
+      presentCell(figure, played, things, ownThings, stands),
       ...variants.map((variant) => ({ label: variant, missing })),
     ],
   });
@@ -206,5 +216,6 @@ export function movementRows(
   });
   if (data.trial === undefined) return rows;
   const { found, things } = trialOf(data.trial, data);
-  return [...rows, row(TRIAL_ID, data.trial.label, found, things)];
+  const { label, things: own } = data.trial;
+  return [...rows, row(TRIAL_ID, label, found, things, own)];
 }

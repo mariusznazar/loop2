@@ -28,6 +28,7 @@ import type {
   DrawingsData,
   Variant,
 } from "./drawings-list.js";
+import { TRIAL } from "./trial-movement.js";
 
 export type DrawingsPageDeps = Omit<DrawingUnitDeps, "pictures" | "tell"> & {
   /** Loads one picture by its address relative to the page, ready to be drawn; rejects where it cannot. */
@@ -218,7 +219,10 @@ export function createDrawingsPage(
   element.className = "app-main drawings-page";
   const root = createRoot(element);
   // Made once: the unit knows a row and a cell by the object itself.
-  const groups = drawingsList(data, variants);
+  // The trial stands here alone. The change that first gives both characters a real movement, for an
+  // action, a resource or a turn of a fight, removes it: this argument, `trial-movement.ts`,
+  // `trial-thing.png` and the copying of that picture by the page's command.
+  const groups = drawingsList({ ...data, trial: TRIAL }, variants);
   const { landscapes } = data;
   flushSync(() => {
     root.render(<Page {...{ deps, landscapes, groups }} />);
