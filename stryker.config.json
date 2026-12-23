@@ -28,6 +28,7 @@
       "tests/sim/carried-save.test.mjs",
       "tests/sim/carried-team.test.mjs",
       "tests/sim/carried-trees.test.mjs",
+      "tests/sim/carried-versions.test.mjs",
       "tests/sim/catalog-food-fire.test.mjs",
       "tests/sim/catalog-loot-weapons.test.mjs",
       "tests/sim/catalog-maps.test.mjs",
