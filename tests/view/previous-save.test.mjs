@@ -97,11 +97,7 @@ function heldClient({ saveAnswer = { kind: "saved", revision: 2 } } = {}) {
 }
 
 /** The game of `state` built in the page as a reload at `hash` builds it. */
-async function viewOf(
-  state,
-  client,
-  { hash = PROGRAMS, allowed, onReset } = {},
-) {
+async function viewOf(state, client, { hash = PROGRAMS, onReset } = {}) {
   const { createGameView } =
     await import("../../dist/browser/view/game-view.js");
   const address = fakeAddress(hash);
@@ -113,7 +109,6 @@ async function viewOf(
       revision: 1,
       address,
       entry: "address",
-      ...(allowed === undefined ? {} : { previousSaveAllowed: allowed }),
       ...(onReset === undefined ? {} : { onReset }),
       onScreen: () => {},
       onConflict: () => {},
@@ -198,37 +193,22 @@ const windowButton = (view, text) =>
     (element) => element.localName === "button" && element.textContent === text,
   );
 
-// Catches the control on an account the page gives no privilege, or a game given no callback for a
-// confirmed reset: the control then stands in the page of no one who may not reset (D-402).
-test("the reset control stands only for a privileged account whose page gives the game a callback", async () => {
+// Catches the control in a game given no callback for a confirmed reset: the page gives the callback
+// only to an account that may reset, so the control would stand for one that may not (D-402).
+test("the reset control stands only where the page gives the game a callback", async () => {
   // decision: D-402 "The click that opens the window changes nothing, with no field ticked the window cannot be confirmed, and an account without the privilege has no such control."
-  // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed` and nothing of the previous save, so the page shows no control for the privilege"
-  const cases = [
-    [undefined, undefined],
-    [false, () => {}],
-    [true, undefined],
-  ];
-  for (const [allowed, onReset] of cases) {
-    await onPage(async () => {
-      const held = heldClient();
-      const { view } = await viewOf(twoPrograms(), held.client, {
-        allowed,
-        onReset,
-      });
-      assert.equal(resetButton(view), undefined);
-      await inAct(() => view.dispose());
-    });
-  }
+  await onPage(async () => {
+    const held = heldClient();
+    const { view } = await viewOf(twoPrograms(), held.client);
+    assert.equal(resetButton(view), undefined);
+    await inAct(() => view.dispose());
+  });
   await onPage(async () => {
     const held = heldClient();
     const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: () => {},
     });
-    assert.ok(
-      resetButton(view),
-      "the control stands for the privileged account",
-    );
+    assert.ok(resetButton(view), "the control stands");
     await inAct(() => view.dispose());
   });
 });
@@ -241,7 +221,6 @@ test("the click that opens the confirmation sends nothing and changes nothing", 
     const held = heldClient();
     const resets = [];
     const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: () => resets.push("reset"),
     });
     const before = await heldState(view);
@@ -262,7 +241,6 @@ test("the confirmation names the replacement of an earlier previous save, and wi
     const held = heldClient();
     const resets = [];
     const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: () => resets.push("reset"),
     });
     const before = await heldState(view);
@@ -290,7 +268,6 @@ test("a confirmed reset calls the page once, waits for its answer, and a failure
     const held = heldClient();
     const resets = [];
     const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: () => resets.push("reset"),
     });
     await press(resetButton(view));
@@ -320,7 +297,6 @@ test("leaving Programy closes the confirmation, and the game asks the server for
     const held = heldClient();
     const resets = [];
     const { view, address } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: () => resets.push("reset"),
     });
     await press(resetButton(view));
@@ -343,7 +319,6 @@ test("„Mapy” and „Skrzynka” ticked and confirmed call the page once with
     const held = heldClient();
     const resets = [];
     const { view } = await viewOf(twoPrograms(), held.client, {
-      allowed: true,
       onReset: (scope) => resets.push(scope),
     });
     await press(resetButton(view));

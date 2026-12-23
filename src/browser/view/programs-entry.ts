@@ -33,10 +33,10 @@ export type ProgramsEntryOptions = {
   readonly acts: ProgramPanelControls;
   /** The memory of the folding of rule groups, shared with Przejście (D-295). */
   readonly folding: Folding;
-  /** Whether the account holds the previous-save privilege (D-400); where it does not, the reset control is left out. */
-  readonly previousSaveAllowed: boolean;
   /** The page's act of a confirmed „Zacznij od nowa” (D-402); left out, the game shows no reset control. */
   readonly onReset?: (scope: ResetScope) => void;
+  /** The page's act of a confirmed restore of the previous save (D-544); the screen draws no control for it. */
+  readonly onRestore?: () => void;
 };
 
 export type ProgramsEntry = ScreenEntry & {
@@ -129,7 +129,6 @@ export function createProgramsEntry(
       // The reset control holds its own memory (D-402); each change of it draws the list anew.
       const reset = createProgramReset({
         store,
-        previousSaveAllowed: options.previousSaveAllowed,
         onReset: options.onReset,
         disposed: () => disposed,
         onChange: drawPrograms,

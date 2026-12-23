@@ -200,7 +200,6 @@ test("the list of programs and the program panel stand as cards of a dense place
       acts: {},
       folding: createFolding(),
       client: {},
-      previousSaveAllowed: false,
       onSignedOut: () => {},
     });
     let instance = null;

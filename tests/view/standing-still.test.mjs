@@ -227,7 +227,6 @@ test("the reset control gives the page the whole game as its scope", () => {
   const scopes = [];
   const reset = createProgramReset({
     store: { halted: () => false },
-    previousSaveAllowed: true,
     onReset: (scope) => scopes.push(scope),
     disposed: () => false,
     onChange: () => undefined,

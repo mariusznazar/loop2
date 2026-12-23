@@ -1,25 +1,31 @@
-import type { Account } from "../account-api.js";
+import type { Account, AccountFailure } from "../account-api.js";
 import {
   effectiveScope,
   isWholeScope,
   resetByScope,
   type ResetScope,
 } from "../sim/reset-scope.js";
-import { newGame } from "../sim/game.js";
+import { newGame, withMadeMoment } from "../sim/game.js";
 import type { GameView } from "./game-view.js";
+import { openedSave } from "./opened-save.js";
 import { signedOut, type GameActsPage } from "./page-game-acts.js";
 import type { PagePlaces } from "./page-places.js";
 import {
   GAME_STARTS_ANEW,
+  NO_PREVIOUS_SAVE,
   partResetSentence,
+  PREVIOUS_SAVE_NOT_LOADED,
+  PREVIOUS_SAVE_UNREADABLE,
   RESET_FAILED,
   RESET_NOT_ALLOWED,
+  RESTORE_FAILED,
+  RESTORE_NOT_ALLOWED,
 } from "./previous-save-lines.js";
 import type { KeptGame } from "./state-store.js";
 
 /**
  * The acts of the start page that put another game in the place of the standing one: the reset of
- * the game, whole or in part (D-402). Each saves the present game first and holds it still until the
+ * the game, whole or in part (D-402), and the restore of the previous save (D-544). Each saves the present game first and holds it still until the
  * act ends (D-207), so that the previous save the server keeps holds the game as it stood. Like
  * `page-game-acts.ts` the functions receive the page as a parameter and import nothing of `app.ts`.
  */
@@ -68,6 +74,7 @@ async function holdPresentGame(
     return null;
   }
   places.change({ ...current, reset: { kind: "waiting", held: null } });
+  view.setReset({ waiting: true, sentence: null });
   const save = await view.saveAndStandStill();
   // The game left the page meanwhile (a logout, a sign-in elsewhere): nothing here concerns it.
   if (places.gameOf(view) === null) return null;
@@ -79,6 +86,47 @@ async function holdPresentGame(
   return { view, owner, present: view.keep() };
 }
 
+/**
+ * A request of the act that the server did not grant. No session goes as for a save (D-211); a
+ * refusal of the privilege and any other failure each have a sentence, and the game goes on.
+ */
+function refused(
+  page: GameActsPage,
+  view: GameView,
+  failure: AccountFailure,
+  sentences: { readonly forbidden: string; readonly failed: string },
+): void {
+  if (signedOut(failure)) {
+    page.calls.expire();
+    return;
+  }
+  const forbidden =
+    failure.kind === "refused" &&
+    failure.status === 403 &&
+    failure.code === "previous-save-forbidden";
+  keepPresentGame(
+    page.places,
+    view,
+    forbidden ? sentences.forbidden : sentences.failed,
+  );
+}
+
+/**
+ * Puts the next game in the place of the held one. The control that was pressed left with the old
+ * game, so the keyboard goes on from the screen of the new one.
+ */
+function showSwapped(
+  page: GameActsPage,
+  owner: Account,
+  next: Parameters<GameActsPage["calls"]["showGame"]>[1],
+  saveAtOnce: boolean,
+): void {
+  page.memory.entry = "address";
+  page.calls.showGame(owner, next, saveAtOnce);
+  const shown = page.places.shown();
+  if (shown.kind === "game") shown.view.focusIfLost();
+}
+
 /** Puts the next game in the place of the held one, under the sentence of the reset. */
 function showReset(
   page: GameActsPage,
@@ -88,14 +136,12 @@ function showReset(
   saveAtOnce: boolean,
 ): void {
   page.memory.pendingNotice = { text: sentence, role: "positive" };
-  page.memory.entry = "address";
-  page.calls.showGame(owner, next, saveAtOnce);
+  showSwapped(page, owner, next, saveAtOnce);
 }
 
 /**
  * The reset of the whole game: the server moves the saved game state to the previous save, and on
- * 204 the page builds a new game on revision 0, saved only at the player's first act. No session
- * goes as for a save (D-211); a refusal of the privilege and any other failure each have a sentence.
+ * 204 the page builds a new game on revision 0, saved only at the player's first act.
  */
 async function resetWhole(
   page: GameActsPage,
@@ -113,20 +159,10 @@ async function resetWhole(
     );
     return;
   }
-  if (signedOut(result.failure)) {
-    page.calls.expire();
-    return;
-  }
-  const { failure } = result;
-  const forbidden =
-    failure.kind === "refused" &&
-    failure.status === 403 &&
-    failure.code === "previous-save-forbidden";
-  keepPresentGame(
-    page.places,
-    view,
-    forbidden ? RESET_NOT_ALLOWED : RESET_FAILED,
-  );
+  refused(page, view, result.failure, {
+    forbidden: RESET_NOT_ALLOWED,
+    failed: RESET_FAILED,
+  });
 }
 
 /**
@@ -165,5 +201,61 @@ export function resetGame(page: GameActsPage, scope: ResetScope): void {
     if (held === null) return;
     if (isWholeScope(effectiveScope(scope))) await resetWhole(page, held);
     else resetPart(page, held, scope);
+  })();
+}
+
+/**
+ * The restore of the previous save over the game just saved: the game it opens to is saved at once
+ * with the mark at the revision of that save, so that the server puts the former game in the
+ * previous save (D-399). It takes a new moment of making, the moment of the restore (D-441). Where
+ * the previous save gives no game, nothing changes and one sentence says why; no new game ever
+ * stands in its place.
+ */
+async function restorePrevious(
+  page: GameActsPage,
+  { view, owner, present }: HeldGame,
+): Promise<void> {
+  const result = await page.client.loadPreviousSavedGame();
+  if (page.places.gameOf(view) === null) return;
+  if (!result.ok) {
+    refused(page, view, result.failure, {
+      forbidden: RESTORE_NOT_ALLOWED,
+      failed: RESTORE_FAILED,
+    });
+    return;
+  }
+  if (result.value === null) {
+    keepPresentGame(page.places, view, NO_PREVIOUS_SAVE);
+    return;
+  }
+  const nowMs = Date.now();
+  const opened = openedSave(result.value, nowMs);
+  if (opened.kind === "discarded") {
+    keepPresentGame(page.places, view, PREVIOUS_SAVE_UNREADABLE);
+    return;
+  }
+  // Null after an error of the code, whose console line the page has written.
+  const start = page.calls.startFrom(opened, present.revision, owner);
+  if (start === null) {
+    keepPresentGame(page.places, view, PREVIOUS_SAVE_NOT_LOADED);
+    return;
+  }
+  showSwapped(
+    page,
+    owner,
+    {
+      ...start,
+      state: withMadeMoment(start.state, nowMs),
+      afterRefusedLoad: true,
+    },
+    true,
+  );
+}
+
+/** „Przywróć poprzedni zapis” confirmed: the present game and the previous save change places. */
+export function restoreGame(page: GameActsPage): void {
+  void (async () => {
+    const held = await holdPresentGame(page, RESTORE_FAILED);
+    if (held !== null) await restorePrevious(page, held);
   })();
 }

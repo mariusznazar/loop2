@@ -65,12 +65,6 @@ export type GameViewOptions = {
    */
   readonly accountId: string;
   /**
-   * Whether the account holds the previous-save privilege (D-400), from the account the page names;
-   * left out, it counts as false. Where it is false the game asks for nothing of the previous save
-   * and shows no control for it.
-   */
-  readonly previousSaveAllowed?: boolean;
-  /**
    * The role of the account the page names (D-410); left out, it is `player`. Only an account with
    * the role `owner` reaches the screen of the list of accounts at its address (D-281).
    */
@@ -78,10 +72,15 @@ export type GameViewOptions = {
   /**
    * The page's act of a confirmed „Zacznij od zera” (D-402): the game calls it once for each
    * confirmation, with the scope of the reset, and sends no request of its own for it. Left out,
-   * the game shows no reset control, so that no page that gives none offers the reset. Only for an
-   * account with the previous-save privilege, as `previousSaveAllowed` says.
+   * the game shows no reset control, so that no page that gives none offers the reset. The page gives
+   * it only to an account that may start anew (`previous-save-access.ts`, D-400).
    */
   readonly onReset?: (scope: ResetScope) => void;
+  /**
+   * The page's act of a confirmed restore of the previous save (D-544), given to the screens under the
+   * same condition as `onReset`; left out, the game offers no restore.
+   */
+  readonly onRestore?: () => void;
   /** The game state the game starts from: a new game, or the state a load returned. */
   readonly state: GameState;
   /** The revision of the saved game state `state` came from; 0 when the server held none. */
@@ -151,6 +150,11 @@ export type GameView = {
    * is at rest. The view sets `waiting` itself when the player confirms, before it calls `onReset`.
    */
   setReset(next: { waiting: boolean; sentence: string | null }): void;
+  /**
+   * Gives the screen that shows the keyboard focus where it stands nowhere useful, for the page after
+   * it put this game in the place of another, whose control held it.
+   */
+  focusIfLost(): void;
   /**
    * Ends this game in the page: its clock and its saver stop, it stops listening to the address,
    * and its elements leave the page, taking their event handlers with them. It changes no screen
@@ -249,8 +253,8 @@ export function createGameView(options: GameViewOptions): GameView {
     store,
     acts,
     folding,
-    previousSaveAllowed: options.previousSaveAllowed === true,
     onReset: options.onReset,
+    onRestore: options.onRestore,
   });
 
   /** The first screen, by how the page came to build the game (D-96, D-212, D-225, D-281). */
@@ -355,6 +359,10 @@ export function createGameView(options: GameViewOptions): GameView {
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
       programsEntry.setReset(next);
+    },
+    focusIfLost(): void {
+      if (disposed) return;
+      registry.focusIfLost();
     },
     halt: () => store.halt(),
     dispose(): void {

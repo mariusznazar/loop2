@@ -114,7 +114,6 @@ async function onGame(state, body) {
       const view = createGameView({
         client,
         accountId: account.id,
-        previousSaveAllowed: true,
         state: start.state,
         revision: start.revision,
         afterRefusedLoad: start.afterRefusedLoad === true,
@@ -219,6 +218,11 @@ test("a reset of „Skrzynka” saves the present game, then the game without th
     );
     const [notice] = page.places.shown().notices;
     assert.deepEqual(notice, { text: PART_WAITS, role: "positive" });
+    assert.equal(
+      pageDocument().activeElement.classList.contains("programs-screen"),
+      true,
+      "the control left with the old game, so the keyboard goes on from the screen",
+    );
   });
 });
 

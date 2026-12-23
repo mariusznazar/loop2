@@ -18,8 +18,6 @@ export type ResetState = {
 
 export type ProgramResetOptions = {
   readonly store: Pick<StateStore, "halted">;
-  /** Whether the account holds the previous-save privilege (D-400); where it does not, no reset control stands. */
-  readonly previousSaveAllowed: boolean;
   /** The page's act of a confirmed „Zacznij od nowa” (D-402); left out, the game shows no reset control. */
   readonly onReset: ((scope: ResetScope) => void) | undefined;
   /** Whether the screen was taken down; an act that comes after it changes nothing. */
@@ -71,7 +69,7 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
   }
 
   function view(copyUnsaved: boolean): ResetView | null {
-    if (!options.previousSaveAllowed || onReset === undefined) return null;
+    if (onReset === undefined) return null;
     return {
       control: state.waiting ? "waiting" : "rest",
       windowOpen: state.open,
@@ -94,7 +92,7 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
     ask() {
       if (store.halted() || options.disposed()) return;
       if (state.waiting || state.open) return;
-      if (!options.previousSaveAllowed || onReset === undefined) return;
+      if (onReset === undefined) return;
       setState({ ...state, open: true });
     },
     withdraw() {
@@ -103,7 +101,7 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
     },
     confirm(scope) {
       if (store.halted() || options.disposed()) return;
-      if (!options.previousSaveAllowed || onReset === undefined) return;
+      if (onReset === undefined) return;
       if (!state.open || state.waiting) return;
       if (!Object.values(effectiveScope(scope)).some(Boolean)) return;
       setState({ open: false, waiting: true, sentence: null });

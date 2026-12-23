@@ -582,6 +582,16 @@ export function withSaveTime(state: GameState, nowMs: number): GameState {
 }
 
 /**
+ * The game as made at the real moment `madeAtMs`, for a restored game (D-441): it shares that moment
+ * with no other game, so a judging remembered for the game it takes the place of stays apart. An
+ * unsafe moment is a RangeError.
+ */
+export function withMadeMoment(state: GameState, madeAtMs: number): GameState {
+  requireSafeMoment(madeAtMs, "withMadeMoment");
+  return { ...state, madeAtMs };
+}
+
+/**
  * Passes real time to the map run in progress. Ignored without a map run, with one ended, while
  * paused, or when `realMs` is not a finite number above zero. Every whole scaled second becomes a
  * game minute and the rest carries over at the pace it was passed at; where the character dies, the

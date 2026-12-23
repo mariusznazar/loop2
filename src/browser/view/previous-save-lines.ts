@@ -1,6 +1,6 @@
 /**
- * The sentences of the reset of the game on the screen Programy (D-402): the two sentences of
- * failure and those above the game a reset built. Plain text that draws nothing, and nothing runs
+ * The sentences of the reset of the game (D-402) and of the restore of the previous save (D-544) on
+ * the screen Programy: the sentences of failure and those above the game a reset built. Plain text that draws nothing, and nothing runs
  * when the module is imported. A failure is shown as a warning, never as a positive result (D-39, D-40).
  */
 
@@ -11,6 +11,26 @@ export const RESET_NOT_ALLOWED =
 /** The sentence of a reset that failed otherwise: the game stays, and the control is at rest (D-402). */
 export const RESET_FAILED =
   "Nie udało się zacząć gry od zera. Gra zostaje bez zmian.";
+
+/** The sentence of a 403 of the restore: the account no longer holds the privilege (D-400). */
+export const RESTORE_NOT_ALLOWED =
+  "To konto nie ma już uprawnienia do przywrócenia poprzedniego zapisu.";
+
+/** The sentence of a restore whose save of the present game or fetch of the previous one failed. */
+export const RESTORE_FAILED =
+  "Nie udało się przywrócić poprzedniego zapisu. Gra zostaje bez zmian.";
+
+/** The sentence of a restore of an account that has no previous save. */
+export const NO_PREVIOUS_SAVE =
+  "Nie ma poprzedniego zapisu do przywrócenia. Gra zostaje bez zmian.";
+
+/** The sentence of a previous save of a version that is not carried, or one that cannot be read. */
+export const PREVIOUS_SAVE_UNREADABLE =
+  "Ta wersja gry nie umie wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
+
+/** The sentence of a restore whose opening of the previous save met an error of the code. */
+export const PREVIOUS_SAVE_NOT_LOADED =
+  "Nie udało się wczytać poprzedniego zapisu. Gra zostaje bez zmian.";
 
 /** The one-time sentence above the new game that a reset built; the old game waits as the previous save (D-402). */
 export const GAME_STARTS_ANEW =

@@ -26,7 +26,7 @@ import {
   installLastResort,
   type LastResort,
 } from "./last-resort.js";
-import { openedSave } from "./opened-save.js";
+import { openedSave, type OpenedSave } from "./opened-save.js";
 import {
   logOut,
   onPlace,
@@ -35,7 +35,7 @@ import {
   type GameActsPage,
   type GameStart,
 } from "./page-game-acts.js";
-import { resetGame } from "./page-swap-acts.js";
+import { resetGame, restoreGame } from "./page-swap-acts.js";
 import {
   createPagePlaces,
   type PageMemory,
@@ -81,17 +81,16 @@ function recordRescue(refusal: SavedGameRefusal, accountId: string): void {
 }
 
 /**
- * The game a saved document gives: the loaded one, the carried or a new one under its notice, saved
+ * The game an opened save gives: the loaded one, the carried or a new one under its notice, saved
  * with the mark of the first save after a refused load (D-206), or none where the opening meets an
  * error of the code, which refused nothing, so that a new game would be saved over a save that may
  * be whole (D-213).
  */
-function startFrom(
-  document: unknown,
+export function startFrom(
+  opened: OpenedSave,
   revision: number,
   owner: Account,
 ): GameStart | null {
-  const opened = openedSave(document, Date.now());
   switch (opened.kind) {
     case "loaded":
       return { state: opened.state, revision, notice: null };
@@ -220,7 +219,6 @@ function showGame(
   const view: GameView = createGameView({
     client: page.client,
     accountId: owner.id,
-    previousSaveAllowed: mayStartAnew,
     role: owner.role,
     state: start.state,
     revision: start.revision,
@@ -234,7 +232,12 @@ function showGame(
       if (building) first = next;
       else onPlace(places, view, next);
     },
-    ...(mayStartAnew ? { onReset: (scope) => resetGame(page, scope) } : {}),
+    ...(mayStartAnew
+      ? {
+          onReset: (scope) => resetGame(page, scope),
+          onRestore: () => restoreGame(page),
+        }
+      : {}),
     onConflict: () =>
       whenNotBusy(places, view, () => reloadAfterConflict(page)),
     onOutdated: () => {},
@@ -311,7 +314,8 @@ function enter(page: Page, named: Account): void {
   if (memory.kept?.accountId === named.id) {
     memory.latest += 1;
     const kept = memory.kept;
-    const start = startFrom(kept.document, kept.revision, named);
+    const opened = openedSave(kept.document, Date.now());
+    const start = startFrom(opened, kept.revision, named);
     if (start === null) {
       loadFailed(page.places);
       return;
@@ -337,7 +341,7 @@ async function loadGame(page: Page, owner: Account): Promise<void> {
     const start =
       save === null
         ? { state: newGame(Date.now()), revision: 0, notice: null }
-        : startFrom(save, save.revision, owner);
+        : startFrom(openedSave(save, Date.now()), save.revision, owner);
     if (start === null) loadFailed(places);
     else showGame(page, owner, start, false);
   } else if (signedOut(result.failure)) {
@@ -392,13 +396,17 @@ async function checkSession(page: Page): Promise<void> {
  * first screen (D-96, D-225), and the game tells the page its place, which the page gives the bar
  * to mark, with „Wróć do przejścia” where a map run waits.
  *
- * For an account that may start anew (`previous-save-access.ts`) the page gives the game the act of
- * „Zacznij od zera” (D-402): after the player's confirmation it saves the present game, which stands
+ * For an account that may start anew (`previous-save-access.ts`) the page gives the game the acts of
+ * the restore of the previous save and of „Zacznij od zera” (D-402): after the player's confirmation it saves the present game, which stands
  * still until the act ends, with „Wyloguj” not pressable, and where that save does not succeed it
  * says so and the game goes on. A reset of the whole game then sends the request for it and on 204
  * replaces the game with a new one on revision 0, saved only at the player's first act; a reset of
  * a part makes the next game from the state just saved and saves it at once with the mark. Either
- * stands under one sentence that the previous game waits as the previous save.
+ * stands under one sentence that the previous game waits as the previous save. A restore (D-544)
+ * saves and holds the present game the same way, fetches the previous save, opens it as a load does,
+ * builds its game at the revision of the save with a new moment of making and saves it at once with
+ * the mark; where there is no previous save or it gives no game, one sentence says why and the
+ * present game goes on.
  *
  * Under the bar, on a line of its own, stands the line of saving (D-208), which shows only at a
  * problem, the sentence of a failed save before a logout (D-97) included. When the page's
@@ -492,6 +500,7 @@ export function startApp(
     lastResort,
     calls: {
       expire: () => expire(page),
+      startFrom,
       showForms: (sentence) => showForms(page, sentence),
       focusCard: () => focusCard(places),
       reloadAfterConflict: () => reloadAfterConflict(page),

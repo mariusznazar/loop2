@@ -1,6 +1,7 @@
 import type { Account, AccountClient, AccountFailure } from "../account-api.js";
 import type { GameState } from "../sim/types.js";
 import type { GameView, ScreenPlace } from "./game-view.js";
+import type { OpenedSave } from "./opened-save.js";
 import type { Logout, PageMemory, PagePlaces } from "./page-places.js";
 import { standsUntilClosed, type LossSentence } from "./page-sentences.js";
 import { screenAddress } from "./screen-address.js";
@@ -43,6 +44,15 @@ export type PageCalls = {
   focusCard(): void;
   /** Another browser saved first: this game goes and the server's save is loaded (D-209). */
   reloadAfterConflict(): void;
+  /**
+   * What the game of `owner` is built from, given an opened save, with the console line a rescue or
+   * an error of the code leaves; null after such an error.
+   */
+  startFrom(
+    opened: OpenedSave,
+    revision: number,
+    owner: Account,
+  ): GameStart | null;
   /** Builds the game of `owner` from `start`, saved at once where `saveAtOnce` says so. */
   showGame(owner: Account, start: GameStart, saveAtOnce: boolean): void;
 };
