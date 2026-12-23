@@ -54,32 +54,39 @@ const tabsScrolled = (page, tops) =>
 /**
  * Scrolls the page to each height of `tops` in turn and gives, for each, how far from the top of the
  * window the bar of tabs stands and how far it should: where the content carries it, and at the top
- * once the content would carry it out.
+ * once the content would carry it out. `inWindow` says whether that place lies wholly in the window:
+ * a bar may start below its lower edge, which hangs on the fonts of the machine.
  */
 const barScrolled = (page, tops) =>
   page.evaluate((heights) => {
-    const { document, scrollTo } = globalThis;
+    const { document, innerHeight, scrollTo } = globalThis;
     const bar = [...document.querySelectorAll(".tab-bar")].find((each) =>
       each.checkVisibility(),
     );
-    const topAt = (height) => {
+    const boxAt = (height) => {
       scrollTo({ top: height, behavior: "instant" });
-      return Math.round(bar.getBoundingClientRect().top);
+      return bar.getBoundingClientRect();
     };
-    const start = topAt(0);
-    return heights.map((height) => ({
-      stands: topAt(height),
-      expected: Math.max(start - height, 0),
-    }));
+    const start = boxAt(0).top;
+    return heights.map((height) => {
+      const box = boxAt(height);
+      // The page may end a part of a pixel before the height asked for.
+      const place = Math.max(start - globalThis.scrollY, 0);
+      return {
+        stands: Math.round(box.top),
+        expected: Math.round(place),
+        inWindow: place + box.height <= innerHeight,
+      };
+    });
   }, tops);
 
-/** Fails at the first height at which the bar of tabs left its place or shows no tab. */
+/** Fails at the first height at which the bar of tabs left its place, or shows no tab in the window. */
 async function assertBarInSight(page, where, tops, seen) {
   const bar = await barScrolled(page, tops);
-  for (const [step, { stands, expected }] of bar.entries()) {
+  for (const [step, { stands, expected, inWindow }] of bar.entries()) {
     const at = `${where}, scrolled by ${tops[step]} px`;
     assert.equal(stands, expected, `${at}: the top of the bar of tabs, in px`);
-    assert.ok(seen[step].length > 0, `${at}: no tab in sight`);
+    if (inWindow) assert.ok(seen[step].length > 0, `${at}: no tab in sight`);
   }
 }
 
