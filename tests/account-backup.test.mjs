@@ -665,9 +665,13 @@ test("a reader that goes away ends the command with a non-zero code and nothing 
   assert.deepEqual(await readdir(temporary), [], "nothing stays behind");
 });
 
-test("no SQL and no node:sqlite import stand in src/server outside database.ts", async () => {
+// The files of database access: the connection, schema and transactions, and the
+// saved game state's part of them.
+const databaseFiles = ["database.ts", "saved-game-access.ts"];
+
+test("no SQL and no node:sqlite import stand in src/server outside database access", async () => {
   const names = (await readdir(sourceDirectory)).filter(
-    (name) => name.endsWith(".ts") && name !== "database.ts",
+    (name) => name.endsWith(".ts") && !databaseFiles.includes(name),
   );
   assert.ok(names.includes("account-backup.ts"), "precondition: it is scanned");
   for (const name of names) {
