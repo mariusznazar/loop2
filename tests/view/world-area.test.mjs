@@ -536,7 +536,7 @@ test("the scene stands 672 × 304 px, hidden from assistive technology and takin
   // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer layout"
   // decision: D-321 "The scene is a picture, not a control"
   // decision: D-272 "A picture of the game stands behind the login card"
-  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind, with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
   await withPage(async ({ window, document }) => {
     const fake = fakeHost("drawn");
     const shown = [];
