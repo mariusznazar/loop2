@@ -59,21 +59,21 @@ const inCombat = () =>
   });
 
 test("a campfire with more than 20 minutes of burning left is marked full-flame and is lit", () => {
-  // decision: D-373 "The smaller flame in the last minutes of a burning campfire"
+  // decision: D-373 "A burning campfire in the scene shows its full flame while it has more than 20 minutes of burning left"
   const fire = fireOf(sceneOf(withFire(42)).at(0));
   assert.equal(fire.mark, "full-flame");
   assert.equal(fire.grey, false);
 });
 
 test("a campfire with 20 minutes or fewer of burning left is marked small-flame, as the data give its picture", () => {
-  // decision: D-373 "The smaller flame in the last minutes of a burning campfire"
+  // decision: D-373 "and a smaller flame in its last 20 minutes"
   const fire = fireOf(sceneOf(withFire(20)).at(0));
   assert.equal(fire.mark, "small-flame");
   assert.equal(fire.grey, false);
 });
 
 test("an extinguished campfire is marked full-flame and is grey", () => {
-  // decision: D-373 "The smaller flame in the last minutes of a burning campfire"
+  // decision: D-373 "An extinguished campfire stays as D-316 gives it."
   const fire = fireOf(sceneOf(withFire(0)).at(0));
   assert.equal(fire.mark, "full-flame");
   assert.equal(fire.grey, true);
@@ -209,7 +209,7 @@ function uniformsOf(card) {
 }
 
 test("a full and a small flame under a made-up address light the snow, and the grey one does not", () => {
-  // decision: D-373 "The smaller flame in the last minutes of a burning campfire"
+  // decision: D-373 "and a smaller flame in its last 20 minutes"
   assert.ok(lightOf([made(MADE_FULL, "full-flame")]) > 0);
   assert.ok(lightOf([made(MADE_SMALL, "small-flame")]) > 0);
   assert.equal(lightOf([made(MADE_FULL, "full-flame", true)]), 0);
