@@ -41,6 +41,7 @@ import {
   walkTarget,
 } from "./program.js";
 import { lootBeaten, type LootEvent } from "./loot.js";
+import { askedItems } from "./made-here.js";
 import { nextRandom, streamState } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
 import { newWear } from "./wear.js";
@@ -371,6 +372,7 @@ function actionLanded(
   stepTo: Hex | null,
   skills: CharacterSkills,
   minute: number,
+  asked: readonly ItemId[],
 ): Landed {
   if (action.kind === "gather" || action.kind === "patrol") {
     const gathered = finishGathering(
@@ -413,7 +415,7 @@ function actionLanded(
         },
       ],
     };
-  const used = finishUse(left, action, skills);
+  const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
   return {
     left:
@@ -580,6 +582,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   const finished = run.current;
   const before: ActivityLeft = {
     character,
+    madeHereCounts: run.madeHereCounts,
     body,
     natureEnergy,
     wrap,
@@ -599,6 +602,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
           finished.stepTo,
           skills,
           minute,
+          askedItems(map),
         )
       : { left: before, events: [] };
   return {

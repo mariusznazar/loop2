@@ -1,0 +1,75 @@
+// What is made here: the items a map asks to be made on it (D-136), the pieces and the numbers that
+// count as made in a map run, and what making and losing pieces do to them.
+import type { ItemId } from "./data/items.js";
+import type { MapDef } from "./data/maps.js";
+import { keptPieceByPiece, type Piece } from "./pieces.js";
+import type { MapRun, RunCharacter } from "./types.js";
+
+/** The items `map` asks to be made on it; none for a map that is no order. */
+export function askedItems(map: MapDef): readonly ItemId[] {
+  return map.solving.madeHere?.items.map(({ item }) => item) ?? [];
+}
+
+/**
+ * How many pieces of `item` count as made here now: for a kind kept piece by piece the marked ones
+ * in the backpack and the gear, for a counted item the number the map run keeps (D-469).
+ */
+export function countMadeHere(
+  character: Pick<RunCharacter, "backpackPieces" | "gearPieces">,
+  counts: MapRun["madeHereCounts"],
+  item: ItemId,
+): number {
+  if (!keptPieceByPiece(item)) return counts[item] ?? 0;
+  const carried: (Piece | null)[] = [
+    ...character.backpackPieces,
+    ...Object.values(character.gearPieces),
+  ];
+  return carried.filter((piece) => piece?.kind === item && piece.madeHere)
+    .length;
+}
+
+/**
+ * The counts after pieces went from the backpack, so that the pieces that do not count go first
+ * (D-484): each number the smaller of itself and the pieces of its item left there, an item at 0
+ * leaving the record. It runs when the pieces go and not when the count is read, or pieces received
+ * later would count in place of the ones used up. A counted item that combat can take needs the same
+ * rule at the combat's result before an order may ask for it. Inputs are not changed.
+ */
+export function countsAfterPiecesWent(
+  counts: MapRun["madeHereCounts"],
+  backpack: RunCharacter["backpack"],
+): MapRun["madeHereCounts"] {
+  return Object.fromEntries(
+    (Object.keys(counts) as ItemId[]).flatMap((item) => {
+      const left = Math.min(counts[item]!, backpack[item]);
+      return left > 0 ? [[item, left]] : [];
+    }),
+  );
+}
+
+/**
+ * The pieces of the backpack and the counts after „Wytwórz” put one `item` there, its piece the last
+ * of `backpackPieces`: where `asked` holds the item, that piece gets the mark or the number of the
+ * counted item rises by one; otherwise both stay as given. Inputs are not changed.
+ */
+export function madeOnOrder(
+  backpackPieces: Piece[],
+  counts: MapRun["madeHereCounts"],
+  item: ItemId,
+  asked: readonly ItemId[],
+): Pick<RunCharacter, "backpackPieces"> & Pick<MapRun, "madeHereCounts"> {
+  if (!asked.includes(item)) return { backpackPieces, madeHereCounts: counts };
+  if (!keptPieceByPiece(item))
+    return {
+      backpackPieces,
+      madeHereCounts: { ...counts, [item]: (counts[item] ?? 0) + 1 },
+    };
+  return {
+    backpackPieces: backpackPieces.map((piece, index) =>
+      index === backpackPieces.length - 1
+        ? { ...piece, madeHere: true }
+        : piece,
+    ),
+    madeHereCounts: counts,
+  };
+}
