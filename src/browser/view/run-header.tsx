@@ -39,6 +39,7 @@ import {
   type StatusRowControls,
 } from "./status-row.js";
 import { tripWarnings } from "./trip-lines.js";
+import { TripWarningBlock } from "./trip-warnings.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The window of the tutorial that stands over the screen of the first map run, with the header as its home (D-482). */
@@ -259,16 +260,7 @@ export function RunHeader({
             variant="dense"
             onClick={() => controls.restart()}
           />
-          {/* One block, so that each warning takes a line of its own in the row of the header. */}
-          {warnings.length === 0 ? null : (
-            <div>
-              {warnings.map((warning) => (
-                <p key={warning} className="trip-warning">
-                  {warning}
-                </p>
-              ))}
-            </div>
-          )}
+          <TripWarningBlock warnings={warnings} />
           <ReactButton
             text="Zakończ"
             kind="destructive"

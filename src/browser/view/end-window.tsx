@@ -36,6 +36,7 @@ import {
   wayOnButtons,
 } from "./end-window-lines.js";
 import { tripWarnings } from "./trip-lines.js";
+import { TripWarningBlock } from "./trip-warnings.js";
 
 /** What the window's controls ask for; the screen turns each into its act. */
 export type EndWindowControls = {
@@ -92,16 +93,7 @@ function EndWindowButtons({
         variant="dense"
         onClick={() => controls.restart()}
       />
-      {/* One block, so that each warning takes a line of its own in the row of the buttons. */}
-      {warnings.length === 0 ? null : (
-        <div>
-          {warnings.map((warning) => (
-            <p key={warning} className="trip-warning">
-              {warning}
-            </p>
-          ))}
-        </div>
-      )}
+      <TripWarningBlock warnings={warnings} />
       <ReactButton
         text="Zakończ"
         kind="destructive"

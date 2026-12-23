@@ -62,6 +62,7 @@ import {
   mapPracticeLine,
   tripWarnings,
 } from "./trip-lines.js";
+import { TripWarningLines } from "./trip-warnings.js";
 
 /** The button that starts the earning loop (D-243), which reads `LOOP_ANYWAY_TEXT` at its second click. */
 const LOOP_BUTTON_TEXT = "Puść w pętlę";
@@ -225,11 +226,7 @@ function PickedLines({
       <p className="send-card-enters">
         {entersLine(plan, state.team.chest, height, map)}
       </p>
-      {warnings.map((warning) => (
-        <p key={warning} className="trip-warning">
-          {warning}
-        </p>
-      ))}
+      <TripWarningLines warnings={warnings} />
     </>
   );
 }
