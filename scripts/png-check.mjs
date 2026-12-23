@@ -111,10 +111,17 @@ export function checkPng(bytes, name) {
           Math.max(0, Math.ceil((height - y0) / dy)),
         ])
       : [[width, height]];
-  let expected = 0;
-  for (const [passWidth, passHeight] of passes)
-    if (passWidth > 0 && passHeight > 0)
-      expected += passHeight * (1 + Math.ceil((passWidth * bitsPerPixel) / 8));
+  // Each non-empty pass as [bytes of a row without its filter byte, number of rows].
+  const blocks = passes
+    .filter(([passWidth, passHeight]) => passWidth > 0 && passHeight > 0)
+    .map(([passWidth, passHeight]) => [
+      Math.ceil((passWidth * bitsPerPixel) / 8),
+      passHeight,
+    ]);
+  const expected = blocks.reduce(
+    (total, [rowBytes, rows]) => total + rows * (1 + rowBytes),
+    0,
+  );
 
   const stream = Buffer.concat(
     chunks.filter((chunk) => chunk.type === "IDAT").map((chunk) => chunk.data),
@@ -136,4 +143,10 @@ export function checkPng(bytes, name) {
     refuse("the pixel data is longer than the header asks");
   if (inflated.buffer.length < expected)
     refuse("the pixel data is shorter than the header asks");
+  // The first byte of each row names its filter, and PNG has the filters 0 to 4 only.
+  let row = 0;
+  for (const [rowBytes, rows] of blocks)
+    for (let line = 0; line < rows; line++, row += 1 + rowBytes)
+      if (inflated.buffer[row] > 4)
+        refuse("a row names a filter PNG does not have");
 }

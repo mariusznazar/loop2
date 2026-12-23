@@ -33,6 +33,14 @@ function header({
 const PIXEL = deflateSync(Buffer.from([0, 10, 20, 30, 255]));
 const IEND = chunk("IEND", Buffer.alloc(0));
 
+// The 33 bytes of the 3 by 3 interlaced picture, with the filter byte of its second pass row set.
+// That row starts at byte 4, after the first pass's row of 4 bytes.
+function interlacedRows(filter) {
+  const data = Buffer.alloc(33);
+  data[4] = filter;
+  return data;
+}
+
 function picture(...chunks) {
   return Buffer.concat([SIGNATURE, ...chunks]);
 }
@@ -176,6 +184,16 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
     ),
     "no IEND": picture(header(), chunk("IDAT", PIXEL)),
     "no IDAT": picture(header(), IEND),
+    "a filter byte PNG does not have": picture(
+      header(),
+      chunk("IDAT", deflateSync(Buffer.from([200, 10, 20, 30, 255]))),
+      IEND,
+    ),
+    "an interlaced row with filter byte 5": picture(
+      header({ width: 3, height: 3, kind: 2, interlace: 1 }),
+      chunk("IDAT", deflateSync(interlacedRows(5))),
+      IEND,
+    ),
     "a second header": picture(header(), header(), chunk("IDAT", PIXEL), IEND),
     "the interlaced pixel data too short": picture(
       header({ width: 3, height: 3, kind: 2, interlace: 1 }),
