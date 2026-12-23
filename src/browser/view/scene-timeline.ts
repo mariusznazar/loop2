@@ -32,21 +32,6 @@ export const FRAME_MS = 160;
 /** How long a short effect of an ordinary event lasts, in milliseconds, at every pace (D-317). */
 export const EFFECT_MS = 300;
 
-/** How long a death rests on its last frame before it starts again, in milliseconds (the drawings page). */
-export const DEATH_REST_MS = 1000;
-
-/**
- * The frame a sheet of `frames` frames shows after `elapsed` milliseconds, each frame lasting `perFrame`,
- * stopping on its last frame once the sheet has run through.
- */
-export function frameAt(
-  frames: number,
-  elapsed: number,
-  perFrame: number,
-): number {
-  return Math.min(Math.floor(elapsed / perFrame), frames - 1);
-}
-
 /** How long a plaque of a discovery takes to come out of the forest, in milliseconds. */
 const PLAQUE_MS = 600;
 
