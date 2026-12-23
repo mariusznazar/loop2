@@ -12,6 +12,7 @@ import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
+import type { FigureLayer } from "./scene-figure.js";
 import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
@@ -99,13 +100,28 @@ export type SceneThing = {
   mark?: SceneMark;
 };
 
+/**
+ * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
+ * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
+ * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
+ * the front, are placed in the frame and turned and mirrored as they show.
+ */
+export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
+  width: number;
+  height: number;
+  sink: number;
+  layers: readonly FigureLayer[];
+};
+
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
 export type SceneIcon = ScenePoint & { href: string; opacity: number };
 
 /** What the scene shows at an instant. */
 export type SceneShown = {
   /** The things, from the lowest to the topmost. */
-  things: SceneThing[];
+  things: (SceneThing | SceneFigure)[];
+  /** The thing of `things` that is the character; null where the scene shows none. */
+  character: SceneThing | SceneFigure | null;
   /** The tint from 0, cool, to 1, warm; the cold layer from 0 to 1; the frost in the scene's pixels. */
   strengths: { tint: number; cold: number; frost: number };
   /** The glow of Otulina around the character, drawn under it; null while Otulina does not last. */
@@ -534,9 +550,11 @@ function characterThing(
 /** Where the badge stands: over the middle of the character, clear of its head. */
 function badgePlace(
   drawing: SceneDrawing,
-  character: SceneThing,
+  character: SceneThing | SceneFigure,
 ): ScenePoint | null {
-  const { width, height } = character.picture;
+  // The character's frame and never its layers, so the badge does not move with a movement.
+  const { width, height } =
+    "layers" in character ? character : character.picture;
   return drawing.badge === null
     ? null
     : {
@@ -610,7 +628,7 @@ function tintAt(memory: SceneMemory, instant: SceneInstant): number {
  */
 function glowOf(
   memory: SceneMemory,
-  character: SceneThing,
+  character: SceneThing | SceneFigure,
   lying: boolean,
 ): SceneGlow | null {
   const { run } = memory.lastState;
@@ -675,6 +693,7 @@ export function sceneAt(
       character,
       ...fight.cloud,
     ],
+    character,
     strengths: {
       tint: tintAt(memory, instant),
       cold: coldOf(drawing, moment.passed),

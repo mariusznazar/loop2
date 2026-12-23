@@ -138,6 +138,7 @@ function shownOf(
   }
   return {
     things,
+    character: null,
     strengths: { tint, cold: 0, frost: 0 },
     glow: null,
     specks: [],

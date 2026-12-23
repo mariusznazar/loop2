@@ -278,6 +278,7 @@ test("the stage gets the picture where the cell puts it, the tint and nothing el
         mark: "full-flame",
       },
     ],
+    character: null,
     strengths: { tint: 0.6, cold: 0, frost: 0 },
     glow: null,
     specks: [],
