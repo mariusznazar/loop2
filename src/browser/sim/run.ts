@@ -271,6 +271,7 @@ export function newMapRun(
       gearPieces: copyGearPieces(gearPieces),
       wear: { ...wear },
     },
+    madeHereCounts: {},
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
     hasNatureEnergy,

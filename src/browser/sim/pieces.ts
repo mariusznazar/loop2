@@ -31,11 +31,14 @@ export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 /**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
  * the blows, the minutes or the uses it has already borne, which counts at the piece (D-471).
+ * `madeHere` stands only on a piece of a map run that „Wytwórz” finished in that map run, on a map
+ * that asks for its item (D-136).
  */
 export type Piece = {
   kind: PieceKind;
   numbers: PieceNumbers;
   wear: number;
+  madeHere?: true;
 };
 
 /**
@@ -236,7 +239,9 @@ export function madeInBackpack(
 
 /**
  * Whether two pieces, or two empty places, are the same: both none, or the same kind, numbers and wear.
- * A piece and none are never the same.
+ * A piece and none are never the same. The mark `madeHere` is not compared: pieces are compared
+ * outside a map run and between the gear a run leaves and the character's, where the mark is no part
+ * of what a piece is.
  */
 export function samePiece(left: Piece | null, right: Piece | null): boolean {
   if (left === null || right === null) return left === right;

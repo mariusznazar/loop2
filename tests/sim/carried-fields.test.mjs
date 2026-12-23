@@ -16,7 +16,7 @@ const NOW = 1_760_000_100_000;
 
 /** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
 const TABLES =
-  /^game\.(pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear)$/;
+  /^game\.(pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
 
 /** The name of the field that the place `path` of `document` stands for. */
 function fieldOf(document, path) {
@@ -189,6 +189,13 @@ const SKIPPED = [
     "game.run.deposited.*",
     "game.run.deposited.*.item",
     "game.run.deposited.*.count",
+  ),
+  ...inBothRuns(
+    "the mark and the number of made pieces end with the map run",
+    "character.backpackPieces.*.madeHere",
+    "character.gearPieces.*.madeHere",
+    "madeHereCounts",
+    "madeHereCounts.*",
   ),
   ...inBothRuns(
     BY_TEAM,
