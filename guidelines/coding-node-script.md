@@ -20,7 +20,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `scripts/kitchen-sink.mjs`      | do not copy | —        | polecenie           |
 | `scripts/local-start.mjs`       | do not copy | —        | polecenie           |
 | `scripts/craftsman-sprites.mjs` | copy        | —        | polecenie           |
-| `scripts/forest-scene.mjs`      | copy        | —        | polecenie           |
+| `scripts/scene-stills.mjs`      | copy        | —        | polecenie           |
 | `scripts/restore-trial.mjs`     | copy        | —        | polecenie           |
 | `scripts/png-check.mjs`         | copy        | —        | moduł               |
 | `scripts/static-files.mjs`      | copy        | —        | moduł               |

@@ -166,16 +166,29 @@ into a decision, a test or a rule of style.
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
 
-## The still picture of the forest
+## The still pictures of the kinds of place
 
-`assets/sprites/forest-scene.png` is never edited by hand. After a change of the forest (its data and
-the pictures of its trees and snow), of the far scale (`src/browser/view/scene-depth.ts`) or of the
-colour of the sky (`--scene-sky` in `src/browser/tokens.css`), draw it anew from the built game and
-commit it; `tests/forest-scene.test.mjs` fails while the file differs from the data.
+Each kind of place has one still picture in `assets/sprites/`, named by its row in the data (`still`);
+that of the forest is `assets/sprites/forest-scene.png`. It shows the layout of the kind's first map in
+the order of the maps, under the colour of the sky (`--scene-sky` in `src/browser/tokens.css`), and is
+never edited by hand. After a change of a layout, a picture of a kind, the far scale
+(`src/browser/view/scene-depth.ts`) or the colour of the sky, draw the pictures anew from the built
+game and commit them; `tests/scene-stills.test.mjs` fails while a file differs from the data.
 
 ```sh
 npm run build
-node scripts/forest-scene.mjs
+node scripts/scene-stills.mjs
+```
+
+A new kind gets its picture from the same two commands, once its row names the file in `still` and the
+layout of its first map is in the data; the game's entry, `src/browser/main.ts`, imports the file, and
+does not compile without it. While a kind is being made, two options draw into an existing directory
+outside `assets/sprites/`, such as one under `.runs/`: `--layout <key>` draws any layout, and `--equal`
+draws at equal scale, the other value of the far scale.
+
+```sh
+mkdir -p .runs/<name>
+node scripts/scene-stills.mjs --layout <key> --equal .runs/<name>
 ```
 
 ## Flashes
