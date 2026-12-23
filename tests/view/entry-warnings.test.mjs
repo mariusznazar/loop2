@@ -161,7 +161,7 @@ inEachCase("the header beside „Restart”", async ({ document }, take, lines) 
   assert.deepEqual(warningsAmong(row.slice(restart + 1, -1)), lines);
 });
 
-// decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warning of a cut trip plan and „Zakończ”."
+// decision: D-515 "The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warnings of D-188 and „Zakończ”."
 inEachCase("the menu „⋯” of the phone", async ({ document }, take, lines) => {
   const container = await draw(document, header(take, true));
   await press(container.querySelector(".more-menu > button"));
