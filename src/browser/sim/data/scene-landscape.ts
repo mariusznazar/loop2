@@ -3,8 +3,10 @@
  * kinds of place and the layouts of the maps (D-314, D-622). No element holds a size.
  */
 import { CLEARCUT, CLEARCUT_LAYOUTS } from "./landscape-clearcut.js";
+import { DEAD_ZONE, DEAD_ZONE_LAYOUTS } from "./landscape-dead-zone.js";
 import { DEEP_FOREST, DEEP_FOREST_LAYOUTS } from "./landscape-deep.js";
 import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
+import { LAIR, LAIR_LAYOUTS } from "./landscape-lair.js";
 import { PACK_GROUND, PACK_GROUND_LAYOUTS } from "./landscape-pack.js";
 import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
 import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
@@ -150,7 +152,9 @@ const DRAWN_KINDS = {
   deepForest: DEEP_FOREST,
   packGround: PACK_GROUND,
   clearcut: CLEARCUT,
+  lair: LAIR,
   ravine: RAVINE,
+  deadZone: DEAD_ZONE,
 } as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
 
 type DrawnStill = (typeof DRAWN_KINDS)[keyof typeof DRAWN_KINDS]["still"];
@@ -185,5 +189,7 @@ export const SCENE_LAYOUTS: Readonly<
   ...DEEP_FOREST_LAYOUTS,
   ...PACK_GROUND_LAYOUTS,
   ...CLEARCUT_LAYOUTS,
+  ...LAIR_LAYOUTS,
   ...RAVINE_LAYOUTS,
+  ...DEAD_ZONE_LAYOUTS,
 };

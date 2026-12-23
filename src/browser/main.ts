@@ -1,7 +1,9 @@
 import clearcutStill from "../../assets/sprites/clearcut-scene.png";
+import deadZoneStill from "../../assets/sprites/dead-zone-scene.png";
 import deepStill from "../../assets/sprites/deep-scene.png";
 import edgeStill from "../../assets/sprites/edge-scene.png";
 import forestStill from "../../assets/sprites/forest-scene.png";
+import lairStill from "../../assets/sprites/lair-scene.png";
 import packStill from "../../assets/sprites/pack-scene.png";
 import ravineStill from "../../assets/sprites/ravine-scene.png";
 import type { SceneStillFile } from "./sim/data/scene-landscape.js";
@@ -16,6 +18,8 @@ const stillPictures: Readonly<Record<SceneStillFile, string>> = {
   "deep-scene.png": deepStill,
   "pack-scene.png": packStill,
   "clearcut-scene.png": clearcutStill,
+  "lair-scene.png": lairStill,
   "ravine-scene.png": ravineStill,
+  "dead-zone-scene.png": deadZoneStill,
 };
 startApp(document.body, undefined, undefined, stillPictures);
