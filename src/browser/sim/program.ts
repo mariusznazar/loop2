@@ -4,7 +4,7 @@ import {
   fitsSlot,
   gearSlots,
 } from "./character.js";
-import { itemTargets } from "./action-targets.js";
+import { itemTargets, takesItem } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
@@ -33,6 +33,7 @@ import {
   skillBonus,
   targetItem,
 } from "./skills.js";
+import { backpackTool, backpackToolKind } from "./tools.js";
 import {
   BRANCH_NOT_BOUGHT,
   joinedConditionInRepertoire,
@@ -126,6 +127,8 @@ export type ActionPrice = {
   pieces: { item: ItemId; count: number }[];
   /** The nature energy it takes; 0 for an action that costs none. */
   natureEnergy: number;
+  /** The tool of the backpack it takes one use of; absent for an action that takes none. */
+  toolUse?: ItemId;
 };
 
 /**
@@ -134,7 +137,8 @@ export type ActionPrice = {
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
  * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
- * of its target's row names (D-363, D-443, D-145); the bare verb, with no target, uses up no piece,
+ * of its target's row names (D-363, D-443, D-145); „Skrzesaj” as „Zapal” with the same target, and one
+ * use of the flint; the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
  * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
  * price, whatever its target, and nor does any action of walking, gathering or any other of combat.
@@ -157,6 +161,7 @@ export function actionPrice(
       pieces.push(CAMPFIRE.craft);
       break;
     case "lightCampfire":
+    case "flintCampfire":
       pieces.push({
         item: CAMPFIRE.light.item,
         count: campfireLightCount(skills),
@@ -170,6 +175,7 @@ export function actionPrice(
       break;
     case "drop":
     case "lightItem":
+    case "flintItem":
     case "feedCampfire":
     case "eat":
     case "tend":
@@ -184,9 +190,14 @@ export function actionPrice(
     default:
       break;
   }
+  const toolUse =
+    takesItem(kind) && target === undefined
+      ? null
+      : backpackToolKind(kind, target);
   return {
     pieces: pieces.filter((piece) => piece.count > 0),
     natureEnergy,
+    ...(toolUse === null ? {} : { toolUse }),
   };
 }
 
@@ -433,6 +444,22 @@ function shortOfOne(backpack: Backpack, item: ItemId): string | null {
 }
 
 /**
+ * „brakuje 1 × {narzędzie}” for an action that takes a use of a tool of the backpack where the
+ * backpack holds none; null otherwise.
+ */
+function lackingTool(
+  character: Pick<RunCharacter, "backpackPieces">,
+  action: Action,
+): string | null {
+  const target = targetItem(action);
+  const kind = backpackToolKind(action.kind, target);
+  if (kind === null) return null;
+  return backpackTool(character, action.kind, target) === null
+    ? `brakuje 1 × ${itemName(kind)}`
+    : null;
+}
+
+/**
  * The slot „Załóż — {rzecz}” puts `item` into (D-458): the first empty slot of the item's place, so
  * the first empty pocket for an item of a pocket; where none is empty, the one slot of a place that
  * has only one, whatever it holds. Null where the place has several slots and every one is taken, and
@@ -516,7 +543,7 @@ function unrevealedWithin(run: RunView, radius: number): boolean {
 }
 
 /**
- * Why „Odnów — {rzecz}” cannot renew `item` now (D-380): null where it can. The spell has one reason,
+ * Why „Odnów — {rzecz}” cannot renew `item` now: null where it can. The spell has one reason,
  * „nic do naprawy”, for an empty main hand, another item in it and a piece of `item` in it that has lost
  * no blow; it has no threshold of lost blows, as „Napraw” has. `item` is a target of the action, so its
  * row carries the mark of repair.
@@ -636,7 +663,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return holds(backpack, CAMPFIRE.craft)
         ? null
         : lacking(backpack, CAMPFIRE.craft);
-    case "lightCampfire": {
+    case "lightCampfire":
+    case "flintCampfire": {
       const campfire = campfireHere(run);
       if (campfire === undefined) return "tu nie stoi ognisko";
       if (campfire.minutesLeft > 0) return "ognisko już płonie";
@@ -644,12 +672,15 @@ function worldRefusal(run: RunView, action: Action): string | null {
         item: CAMPFIRE.light.item,
         count: campfireLightCount(run.character.skills),
       })
-        ? null
+        ? lackingTool(run.character, action)
         : lacking(backpack, CAMPFIRE.light);
     }
     case "lightItem":
+    case "flintItem":
       if (!revealedHere(run)) return "kafelek nieodkryty";
-      return shortOfOne(backpack, action.item);
+      return (
+        shortOfOne(backpack, action.item) ?? lackingTool(run.character, action)
+      );
     case "feedCampfire":
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";
@@ -798,9 +829,9 @@ function missingInCombat(
 /**
  * Why a rule's action cannot be carried out in a combat turn at `health`, the health of the side that
  * picks in that turn: null where it can. Only an action of combat can, and one the data mark as also
- * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-380, D-458); one that
+ * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-458); one that
  * heals is refused at full health first (D-144, D-380); an action of combat that uses an item needs a
- * piece of it in one of its slots or, where one of them is empty, in the backpack (D-380, D-457), and a
+ * piece of it in one of its slots or, where one of them is empty, in the backpack (D-457), and a
  * strike with another weapon in the hand names that weapon before it names its own lack; a healing one
  * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); a spell of
  * combat needs the nature energy of its price as the turns before left it (D-141, D-177).
@@ -825,10 +856,10 @@ function combatRefusal(
 }
 
 /**
- * Why a strike cannot start for what its slot holds (D-380): „w ręku: {rzecz}”, {rzecz} being the
- * item of that slot where it is not the weapon the strike names, which the strike never swaps (D-144);
- * null for an action that does not strike and for a slot that is empty. A state of the hand comes
- * before the lack of the weapon.
+ * Why a strike cannot start for what its slot holds: „w ręku: {rzecz}”, {rzecz} being the item of
+ * that slot where it is not the weapon the strike names, which the strike never swaps (D-144); null for
+ * an action that does not strike and for a slot that is empty. A state of the hand comes before the
+ * lack of the weapon (D-380).
  */
 function otherInHand(
   character: Pick<RunCharacter, "gear">,

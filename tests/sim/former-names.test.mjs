@@ -46,6 +46,8 @@ const REGISTER = {
     "craftCampfire",
     "lightCampfire",
     "lightItem",
+    "flintCampfire",
+    "flintItem",
     "feedCampfire",
     "eat",
     "tend",

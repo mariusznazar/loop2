@@ -80,6 +80,10 @@ export type Action =
   | { kind: "lightCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
   | { kind: "lightItem"; item: ItemId }
+  /** „Skrzesaj — ognisko”: lights the campfire with a use of the flint of the backpack (D-560). */
+  | { kind: "flintCampfire" }
+  /** „Skrzesaj — {rzecz}”: lights a piece of the item with a use of the flint of the backpack (D-560). */
+  | { kind: "flintItem"; item: ItemId }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
   /** „Zjedz — {rzecz}”: eats a piece of the item. */

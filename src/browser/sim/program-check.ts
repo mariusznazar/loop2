@@ -394,6 +394,7 @@ export function checkAction(
     // two fields alone.
     case "drop":
     case "lightItem":
+    case "flintItem":
     case "feedCampfire":
     case "eat":
     case "craft":
@@ -412,6 +413,8 @@ export function checkAction(
       return { kind: "craftCampfire" };
     case "lightCampfire":
       return { kind: "lightCampfire" };
+    case "flintCampfire":
+      return { kind: "flintCampfire" };
     case "kick":
       return { kind: "kick" };
     case "dodge":

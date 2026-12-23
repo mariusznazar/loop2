@@ -142,13 +142,18 @@ export type ItemDef = {
     uses: number;
   };
   /**
-   * Present for a tool: the verb of the action its `tool` shortens and the item that action takes as
-   * its target, named apart from the two numbers of the tool (D-469).
+   * Present for a tool: the verb or verbs of the actions its `tool` shortens, named apart from the two
+   * numbers of the tool (D-469). `target` is the item those actions take, absent where any target and
+   * an action with none are served. The piece serving is the one in a pocket of the belt, or with
+   * `from` the one that came first to the backpack (D-451).
    */
   serves?: {
-    verb: ActionId;
-    target: ItemId;
+    verb: ActionId | readonly ActionId[];
+    target?: ItemId;
+    from?: "backpack";
   };
+  /** The name after „użycie”, for a tool of the backpack, whose use stands in a price (D-363). */
+  genitive?: string;
   /**
    * Present for an item held together by binding: the blows a weapon so marked withstands rise with
    * the bought ranks of „Mocne wiązanie” (D-562), and no other item's do.
@@ -216,7 +221,11 @@ function wordsOf(resource: ResourceId) {
  */
 type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
   revealedBy: { kind: string; item?: string; creature?: string };
-  serves?: { verb: string; target: string };
+  serves?: {
+    verb: string | readonly string[];
+    target?: string;
+    from?: "backpack";
+  };
   recipe?: {
     uses: readonly { item: string; count: number }[];
     minutes: number;
@@ -651,8 +660,8 @@ const ITEM_ROWS = {
     // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
     // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
   },
-  // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, so it
-  // names no action it serves, and only a branch raises its minutes (D-562).
+  // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, and
+  // only a branch raises its minutes (D-562).
   flint: {
     name: "krzesiwo",
     gender: "neuter",
@@ -672,6 +681,9 @@ const ITEM_ROWS = {
       minutes: 10,
     },
     tool: { shortening: 0, uses: 20 },
+    // The one tool taken from the backpack (D-451), for both lightings whatever they light.
+    serves: { verb: ["flintCampfire", "flintItem"], from: "backpack" },
+    genitive: "krzesiwa",
     // The uses take the width and the bonus of the club's; the minutes draw nothing (D-472, D-18).
     drawn: {
       shortening: { width: 0, bonus: 0 },

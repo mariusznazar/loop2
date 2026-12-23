@@ -5,7 +5,7 @@ import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { healingOf, skillBonus } from "./skills.js";
+import { healingOf, skillBonus, targetItem } from "./skills.js";
 import { sameHex } from "./hex.js";
 import {
   campfireLightCount,
@@ -14,6 +14,8 @@ import {
   repaired,
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
+import { backpackTool, backpackToolKind } from "./tools.js";
+import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
   Action,
@@ -46,6 +48,49 @@ function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
       (_, index) => index !== first,
     ),
   };
+}
+
+/**
+ * The character after the use its action takes from a tool of the backpack (D-561): the first such
+ * piece worn by one use, gone from the backpack where that reaches its uses; the character as it is
+ * for an action that takes no such use. Null where it takes one and the backpack holds no such tool.
+ */
+function toolUsed(
+  character: RunCharacter,
+  action: Action,
+): RunCharacter | null {
+  const target = targetItem(action);
+  if (backpackToolKind(action.kind, target) === null) return character;
+  const at = backpackTool(character, action.kind, target);
+  if (at === null) return null;
+  const piece = character.backpackPieces[at];
+  const worn = wornOnce(piece);
+  return {
+    ...character,
+    backpack:
+      worn === null
+        ? without(character.backpack, piece.kind, 1)
+        : character.backpack,
+    backpackPieces: character.backpackPieces.flatMap((each, index) => {
+      if (index !== at) return [each];
+      return worn === null ? [] : [worn];
+    }),
+  };
+}
+
+/**
+ * The kind of the tool of the backpack that the end of `action` broke, told from the character before
+ * and after it; null where none broke.
+ */
+export function brokenTool(
+  before: RunCharacter,
+  after: RunCharacter,
+  action: Action,
+): ItemId | null {
+  const kind = backpackToolKind(action.kind, targetItem(action));
+  return kind !== null && after.backpack[kind] < before.backpack[kind]
+    ? kind
+    : null;
 }
 
 /** What the end of an action of the character on the campfire or the backpack changes. */
@@ -91,13 +136,16 @@ function landUse<T extends Landing>(
         campfires: [...state.campfires, { at: { ...at }, minutesLeft: 0 }],
       };
     }
-    case "lightCampfire": {
+    case "lightCampfire":
+    case "flintCampfire": {
       const { item } = CAMPFIRE.light;
       const count = campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
+      const paid = toolUsed(using(item, count), action);
+      if (paid === null) return state;
       return {
         ...state,
-        character: using(item, count),
+        character: paid,
         campfires: state.campfires.map((campfire) =>
           campfire === here
             ? { ...campfire, minutesLeft: CAMPFIRE.burnMinutes }
@@ -105,13 +153,16 @@ function landUse<T extends Landing>(
         ),
       };
     }
-    case "lightItem": {
+    case "lightItem":
+    case "flintItem": {
       const { item } = action;
       const lightable = ITEMS[item].lightable;
       if (!lightable || backpack[item] < 1) return state;
+      const paid = toolUsed(using(item, 1), action);
+      if (paid === null) return state;
       return {
         ...state,
-        character: using(item, 1),
+        character: paid,
         burningItems: [
           ...state.burningItems,
           { item, at: { ...at }, minutesLeft: lightable.burnMinutes },

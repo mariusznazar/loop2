@@ -239,6 +239,31 @@ export const ACTIONS = {
     description:
       "Zapala czarem Płomyk przedmiot, który potem pali się sam i grzeje postać.",
   },
+  // „Skrzesaj” lights with a use of the flint of the backpack in place of nature energy, for a character
+  // that has none (D-560); the rows of the items name the flint as the tool of both.
+  flintCampfire: {
+    label: "Skrzesaj — ognisko",
+    group: "fire",
+    status: "Zapala ognisko",
+    minutes: 5,
+    revealedBy: { kind: "crafted", item: "flint" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+    description: "Zapala ognisko na kafelku postaci krzesiwem.",
+  },
+  flintItem: {
+    label: "Skrzesaj",
+    question: "Co zapalić?",
+    group: "fire",
+    status: "Zapala",
+    minutes: 5,
+    itemTargets: { property: "lightable" },
+    revealedBy: { kind: "crafted", item: "flint" },
+    icon: "match-tip",
+    iconTitle: "Match tip icon",
+    description:
+      "Zapala krzesiwem przedmiot, który potem pali się sam i grzeje postać.",
+  },
   // „Zasil” takes the targets of the items that are fuel, and feeds a piece of its target to a fire.
   feedCampfire: {
     label: "Zasil",
