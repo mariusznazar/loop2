@@ -1287,7 +1287,7 @@ Loop2 adopts StrykerJS for simulation, without a type-checking plugin, and the r
 Each range the tool is given is written as `<from>-<to>`, a range of one line too, and where the change moves or weakens tests the ranges take in the code those tests hold as well. The run is left out only where data alone changed, with no logic, or where a human agreed in that request to leave it out.
 
 - **Scope:** simulation, browser-view, build-tools
-- **Based on:** stryker-simulation-execution · typescript-nocheck-support
+- **Based on:** stryker-simulation-execution · typescript-nocheck-support · stryker-mutation-range
 - **Relations:** derives from D-73
 - **Verification:** invariants: mutation-test-selection. An agent compares a change with the decision:
   - complies: the reviewer of the whole change runs StrykerJS on the whole functions of the simulation that hold changed lines, a new file whole, each range written from its first line to its last, without a type-checking plugin; other parts retain the author's mental mutation check
