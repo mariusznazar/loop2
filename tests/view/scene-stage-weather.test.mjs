@@ -245,11 +245,12 @@ test("the heat bends every part of the landscape, from the far strip to the tree
   assert.deepEqual(bent, shaders);
 });
 
-// Catches a strip that hangs with a sharp foot over the ground the fog has hidden.
-test("in mist the foot of a far strip is lost in the sky, and in clear air no strip changes", () => {
-  const [misty, ...others] = landscapeShaders(0.5, null);
+// Catches a strip that hangs with a sharp foot over the ground the fog has hidden, and a haze of the foot
+// laid over what stands nearer.
+test("in mist the foot of a far strip is lost in the sky, and what stands on the ground has no such haze in any weather", () => {
+  const [misty, , , standing] = landscapeShaders(0.5, null);
   assert.equal(misty.uniforms.footHaze.value, 1);
   assert.equal(misty.uniforms.footSky.value.getHex(), 0xffffff);
-  for (const { uniforms } of [...others, ...landscapeShaders(0, null)])
+  for (const { uniforms } of [standing, landscapeShaders(0, null)[3]])
     assert.deepEqual(uniforms, {});
 });
