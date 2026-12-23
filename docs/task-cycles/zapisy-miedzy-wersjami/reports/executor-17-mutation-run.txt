@@ -1,0 +1,55 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/carried-outings.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a run whose map is unknown still gives its backpack (5.1957ms)
+✔ a run going on gives its gear and pieces back on its listed character (1.4695ms)
+✔ a death not settled is named as an end that is not settled (3.391ms)
+✔ a completion not settled is named as an end that is not settled (1.0142ms)
+✔ an outing of a character the team no longer lists gives its gear as a pile and no practice (1.0127ms)
+✔ a loop's practice waiting and its run going on are summed, stopped at the largest safe integer (0.5151ms)
+✔ a loop's run that ended adds none of its practice (0.5164ms)
+✖ a loop key that is no canonical number names no character (1.7316ms)
+✔ a character number beyond the safe integers names no character (0.608ms)
+✔ a negative count of the backpack is named as lost and gives no count (0.6917ms)
+✔ a negative practice count gives no practice (0.4181ms)
+✔ a copy with a readable program takes its number and name from the list (0.5261ms)
+✔ an unreadable copy is named under the name it would have had (0.6473ms)
+✔ an unreadable base is left undefined so that the copy counts as a difference (0.5796ms)
+✔ a copy whose program is gone keeps the name the program had when it was deleted (0.5681ms)
+✔ no value of the document makes the reader throw (7.326ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 203.8307
+
+✖ failing tests:
+
+test at tests\sim\carried-outings.test.mjs:235:1
+✖ a loop key that is no canonical number names no character (1.7316ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== null
+  
+      at TestContext.<anonymous> (tests/sim/carried-outings.test.mjs:243:44)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,41 @@
+guidelines/styleguide-browser-view.md:316: `D-401` is withdrawn; name its successor
+guidelines/styleguide-browser-view.md:1652: `D-401` is withdrawn; name its successor
+guidelines/testing.md:157: `D-401` is withdrawn; name its successor
+guidelines/testing.md:238: `D-401` is withdrawn; name its successor
+guidelines/testing.md:158: `previous-save-programs-reader` is withdrawn; name its successor
+src/server/account-routes.ts:585: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:455: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:477: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:490: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:499: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:537: `D-401` is withdrawn; name its successor
+tests/sim/program-list.test.mjs:455: the quotation stands in no binding sentence of `D-169`
+tests/sim/program-list.test.mjs:477: the quotation stands in no binding sentence of `D-169`
+tests/sim/program-list.test.mjs:490: the quotation stands in no binding sentence of `D-169`
+tests/sim/program-list.test.mjs:499: the quotation stands in no binding sentence of `D-169`
+tests/sim/program-list.test.mjs:537: the quotation stands in no binding sentence of `D-169`
+tests/view/page-saved-game.test.mjs:980: the quotation stands in no binding sentence of `D-96`
+tests/view/page-saved-game.test.mjs:981: the quotation stands in no binding sentence of `D-96`
+tests/view/page-saved-game.test.mjs:982: the quotation stands in no binding sentence of `D-96`
+tests/view/page-saved-game.test.mjs:983: the quotation stands in no binding sentence of `D-206`
+tests/view/page-saved-game.test.mjs:984: the quotation stands in no binding sentence of `D-206`
+tests/view/page-saved-game.test.mjs:1099: the quotation stands in no binding sentence of `D-206`
+tests/view/page-screens-by-address.test.mjs:1016: the quotation stands in no binding sentence of `D-96`
+tests/view/previous-save.test.mjs:195: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:230: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:251: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:278: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:427: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:448: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:520: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:534: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:551: the quotation stands in no binding sentence of `D-402`
+tests/view/previous-save.test.mjs:713: the quotation stands in no binding sentence of `D-402`
+tests/view/saved-game-controls.test.mjs:63: the quotation stands in no binding sentence of `D-402`
+tests/view/saved-game-controls.test.mjs:77: the quotation stands in no binding sentence of `D-402`
+tests/view/saved-game-controls.test.mjs:79: the quotation stands in no binding sentence of `D-507`
+tests/view/saved-game-controls.test.mjs:106: the quotation stands in no binding sentence of `D-402`
+tests/view/saved-game-controls.test.mjs:131: the quotation stands in no binding sentence of `D-402`
+foundations/invariants.md:987: listed: `trip-run-end` reads `test` and its sentence is changed by this change, while no file citing it changed (tests/sim/catch-up.test.mjs, tests/sim/loop.test.mjs, tests/sim/trip.test.mjs): name it in the request, saying what the sentence now says
+foundations/invariants.md:1187: listed: `understanding-order` reads `test` and its sentence is changed by this change, while no file citing it changed (tests/sim/understanding-order.test.mjs): name it in the request, saying what the sentence now says
+38 errors
