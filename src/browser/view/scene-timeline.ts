@@ -3,13 +3,18 @@
  * the scene's memory with the times at which things started, and the times of the instant. Whoever
  * draws it needs to know nothing of the game. A movement goes by its time and never by the number of
  * calls, so an instant asked for twice, or after a pause in the drawing, is the same (D-316, D-319).
+ * The effect of a moment in which time stands still goes by the moment time and everything else by the
+ * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
 import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
+import { wrapLeft } from "../sim/spells.js";
+import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
-import { creatureStands, walkEnded } from "./scene-memory.js";
+import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
+import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import type {
   ScenePlacedSprite,
@@ -25,6 +30,29 @@ export const FRAME_MS = 160;
 
 /** How long a short effect of an ordinary event lasts, in milliseconds, at every pace (D-317). */
 export const EFFECT_MS = 300;
+
+/** How long a plaque of a discovery takes to come out of the forest, in milliseconds. */
+const PLAQUE_MS = 600;
+
+/** How long after the plaque before it the next one comes out, in milliseconds. */
+const PLAQUE_GAP_MS = 150;
+
+/** How long a speck of light of a completion rises after its delay, in milliseconds. */
+const SPECK_MS = 1800;
+
+/** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
+const TINT_RETURN_MS = 2000;
+
+/**
+ * The boxes of the glow of Otulina in the character's frame: how many columns from its left edge the box
+ * begins, for a character facing right and left, how far under the line it stands on it ends, and its
+ * size. The standing box reaches 13 pixels beyond the sides of the standing figure and 12 over and under
+ * it; the lying one the same round the last frame of the death sheet, where the character lies.
+ */
+const GLOW = {
+  standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
+  lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
+} as const;
 
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
@@ -57,6 +85,10 @@ export type SceneShown = {
   things: SceneThing[];
   /** The tint from 0, cool, to 1, warm; the cold layer from 0 to 1; the frost in the scene's pixels. */
   strengths: { tint: number; cold: number; frost: number };
+  /** The glow of Otulina around the character, drawn under it; null while Otulina does not last. */
+  glow: SceneGlow | null;
+  /** The specks of light of a completion that show, over everything but the page's elements. */
+  specks: SceneSpeckShown[];
   /** What the page draws over the scene. */
   elements: {
     /** The point the badge stands on with the middle of its lower edge; null without a badge. */
@@ -69,6 +101,21 @@ export type SceneShown = {
   /** The moment time at which the effect of the moment ends; null while none plays. */
   momentEnds: number | null;
 };
+
+/**
+ * The glow of Otulina: the left edge of its box and the line the box ends on, in the scene's pixels, its
+ * size, and whether it is the box round a character that lies dead.
+ */
+export type SceneGlow = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  lying: boolean;
+};
+
+/** A speck of light, a square of one pixel of the scene at its left edge `x` and its top `y`. */
+export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y" | "shade">;
 
 /** The picture alone of what is drawn with it. */
 function pictureOf({ href, width, height, frames }: SceneSprite): SceneSprite {
@@ -117,19 +164,28 @@ export function reachedAt(memory: SceneMemory, instant: SceneInstant): number {
     : characterX(memory.shown, instant);
 }
 
+/** Whether the return to a cooler tint that started at `start` is still on its way at the instant. */
+function tintOnTheWay(start: number, instant: SceneInstant): boolean {
+  return !instant.reducedMotion && sinceStart(start, instant) < TINT_RETURN_MS;
+}
+
 /**
- * The memory with a walk ended that is over at the instant. It is taken before each advance: the memory
- * knows no length of a movement, and a character it holds to be walking would not turn to a creature
- * that attacks.
+ * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
+ * each advance: the memory knows no length of a movement, and a character it holds to be walking would
+ * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
  */
 export function walkSettled(
   memory: SceneMemory,
   instant: SceneInstant,
 ): SceneMemory {
-  const { shown } = memory;
-  return shown === null || onTheWay(shown, instant)
-    ? memory
-    : walkEnded(memory, shown.walk);
+  const { shown, tint } = memory;
+  const walked =
+    shown === null || onTheWay(shown, instant)
+      ? memory
+      : walkEnded(memory, shown.walk);
+  return tint === null || tintOnTheWay(tint.start, instant)
+    ? walked
+    : tintReturned(walked, tint.serial);
 }
 
 /** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
@@ -359,6 +415,68 @@ function figureThings(
   return { things, mageFaces: standing?.mageFaces ?? null };
 }
 
+/** How long the effect of a moment lasts, in milliseconds of moment time; 0 where nothing of it moves. */
+function momentLength(drawing: SceneDrawing, moment: SceneMoment): number {
+  switch (moment.kind) {
+    case "discovery":
+      return moment.plaques.length === 0
+        ? 0
+        : PLAQUE_MS + (moment.plaques.length - 1) * PLAQUE_GAP_MS;
+    case "death":
+      return drawing.mage.death.frames * FRAME_MS;
+    case "completion":
+      return Math.max(...moment.specks.map((speck) => speck.delay)) + SPECK_MS;
+  }
+}
+
+/**
+ * The moment in which time stands still at the instant: how long its effect has played and the moment
+ * time at which it ends. Both are null where no effect plays: on the last image, which stands after the
+ * effect, on a scene drawn again and under reduced motion (D-317, D-322).
+ */
+function momentPlayed(
+  drawing: SceneDrawing,
+  memory: SceneMemory,
+  instant: SceneInstant,
+): { passed: number | null; ends: number | null } {
+  const { moment } = drawing;
+  const kept = memory.moment;
+  if (moment !== null && kept?.playing && !instant.reducedMotion) {
+    const passed = Math.max(0, instant.moment - kept.start);
+    const length = momentLength(drawing, moment);
+    if (passed < length) return { passed, ends: kept.start + length };
+  }
+  return { passed: null, ends: null };
+}
+
+/**
+ * The character after its death, `passed` milliseconds into its fall or, at null, lying: the frames of
+ * its death sheet, played once, which falls to the right. It falls toward the middle of the frame, so
+ * that the fallen character lies inside the picture whichever way it faced, and it is grey (D-322).
+ */
+function fallenThing(
+  drawing: SceneDrawing,
+  shown: Shown,
+  passed: number | null,
+): SceneThing {
+  const { death } = drawing.mage;
+  const last = death.frames - 1;
+  const faces =
+    shown.x + SCENE.mageMiddle > drawing.background.width / 2
+      ? "left"
+      : "right";
+  return {
+    picture: death,
+    frame:
+      passed === null ? last : Math.min(Math.floor(passed / FRAME_MS), last),
+    x: shown.x,
+    y: SCENE.groundLine,
+    faces,
+    mirrored: faces === "left",
+    grey: true,
+  };
+}
+
 /**
  * The character: walking, bending where it gathers, or standing. Its frames count from the start of its
  * last walk or placing, which stays the same when the walk ends, so they never jump. Its sheets face
@@ -370,7 +488,7 @@ function characterThing(
   instant: SceneInstant,
   turnedTo: Facing | null,
 ): SceneThing {
-  const { mage, standing } = drawing;
+  const { mage } = drawing;
   const walking = onTheWay(shown, instant);
   const bending = mage.bending && !walking;
   const picture = walking ? mage.run : bending ? mage.bend : mage.idle;
@@ -382,7 +500,7 @@ function characterThing(
     y: SCENE.groundLine,
     faces,
     mirrored: faces === "left",
-    grey: standing === "dead",
+    grey: false,
   };
 }
 
@@ -401,6 +519,107 @@ function badgePlace(
 }
 
 /**
+ * The plaques of a discovery `passed` milliseconds into its effect or, at null, at their places. They
+ * come out one after another, each from the forest to its place and fading in, eased out; before its
+ * turn a plaque stands unseen where it comes from (D-322).
+ */
+function plaquesAt(
+  plaques: readonly ScenePlaque[],
+  passed: number | null,
+): SceneIcon[] {
+  return plaques.map(({ href, x, y, from }, index) => {
+    const share =
+      passed === null ? 1 : (passed - index * PLAQUE_GAP_MS) / PLAQUE_MS;
+    const come = share <= 0 ? 0 : share >= 1 ? 1 : 1 - easeIn(1 - share);
+    return {
+      href,
+      x: x - (x - from.x) * (1 - come),
+      y: y - (y - from.y) * (1 - come),
+      opacity: come,
+    };
+  });
+}
+
+/**
+ * The specks of light that show `passed` milliseconds into the effect of a completion: each rises its
+ * whole height after its delay, a pixel at a time, and goes out. The last image, at null, has none.
+ */
+function specksAt(
+  moment: SceneMoment | null,
+  passed: number | null,
+): SceneSpeckShown[] {
+  if (moment?.kind !== "completion" || passed === null) return [];
+  return moment.specks.flatMap(({ x, y, rise, delay, shade }) => {
+    const share = (passed - delay) / SPECK_MS;
+    return share >= 0 && share < 1
+      ? [{ x, y: y - Math.floor(share * rise), shade }]
+      : [];
+  });
+}
+
+/** How far the cold layer has come in: with the fall after a death of cold, and none otherwise. */
+function coldOf(drawing: SceneDrawing, passed: number | null): number {
+  const { moment } = drawing;
+  if (moment?.kind !== "death" || !moment.cold) return 0;
+  return passed === null ? 1 : passed / momentLength(drawing, moment);
+}
+
+/**
+ * The tint at the instant: on a return, on its way from the tint it started at to the one the memory
+ * shows, evenly; otherwise the one the memory shows (D-316).
+ */
+function tintAt(memory: SceneMemory, instant: SceneInstant): number {
+  const { tint } = memory;
+  if (tint === null) return 0;
+  if (tint.from === null || !tintOnTheWay(tint.start, instant))
+    return tint.shown;
+  const share = sinceStart(tint.start, instant) / TINT_RETURN_MS;
+  return tint.from + (tint.shown - tint.from) * share;
+}
+
+/**
+ * The glow of Otulina round the character, while Otulina lasts on the map run of the state last read: a
+ * state of the scene, so it stands at every stop, and no effect that runs out (D-317).
+ */
+function glowOf(
+  memory: SceneMemory,
+  character: SceneThing,
+  lying: boolean,
+): SceneGlow | null {
+  const { run } = memory.lastState;
+  if (run === null || wrapLeft(run) === null) return null;
+  const box = lying ? GLOW.lying : GLOW.standing;
+  return {
+    x: character.x + box[character.faces],
+    y: character.y + box.under,
+    width: box.width,
+    height: box.height,
+    lying,
+  };
+}
+
+/**
+ * Whether a short effect stands under reduced motion, where it does not move and yet goes when its time
+ * is over, so that the scene has to be drawn again then. A creature that attacks stands as it will after
+ * its effect, so its effect is none of these. At a stop the scene time holds them.
+ */
+function stillEffectStands(
+  memory: SceneMemory,
+  instant: SceneInstant,
+): boolean {
+  if (!instant.reducedMotion) return false;
+  const { effects, creatureEffects, figureEffects } = memory;
+  const creature =
+    creatureEffects.shown?.kind === "creatureIn" ? null : creatureEffects;
+  return [effects, creature, figureEffects].some(
+    (kept) =>
+      kept !== null &&
+      kept.shown !== null &&
+      effectShare(kept.start, instant) !== null,
+  );
+}
+
+/**
  * What the scene shows at the instant, from the drawing of the game state the memory has last read;
  * null where no map run stands.
  */
@@ -412,7 +631,11 @@ export function sceneAt(
   const { shown } = memory;
   if (drawing === null || shown === null) return null;
   const figure = figureThings(drawing, memory, shown, instant);
-  const character = characterThing(drawing, shown, instant, figure.mageFaces);
+  const dead = drawing.standing === "dead";
+  const moment = momentPlayed(drawing, memory, instant);
+  const character = dead
+    ? fallenThing(drawing, shown, moment.passed)
+    : characterThing(drawing, shown, instant, figure.mageFaces);
   const fight = creatureThings(drawing, memory, instant);
   return {
     things: [
@@ -425,13 +648,25 @@ export function sceneAt(
       character,
       ...fight.cloud,
     ],
-    strengths: { tint: 0, cold: 0, frost: 0 },
+    strengths: {
+      tint: tintAt(memory, instant),
+      cold: coldOf(drawing, moment.passed),
+      frost: drawing.frost,
+    },
+    glow: glowOf(memory, character, dead),
+    specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),
       flight: flightOf(memory, instant),
-      plaques: [],
+      plaques:
+        drawing.moment?.kind === "discovery"
+          ? plaquesAt(drawing.moment.plaques, moment.passed)
+          : [],
     },
-    moves: drawing.standing === "going" && !instant.reducedMotion,
-    momentEnds: null,
+    moves:
+      moment.ends !== null ||
+      (drawing.standing === "going" &&
+        (!instant.reducedMotion || stillEffectStands(memory, instant))),
+    momentEnds: moment.ends,
   };
 }

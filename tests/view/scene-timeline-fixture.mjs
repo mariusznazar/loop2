@@ -1,5 +1,5 @@
 // What the two tests of the scene's timeline share: a sent game, the action it runs and a scene that is
-// read and asked what it shows, at a scene time in milliseconds.
+// read and asked what it shows, at a scene time and a moment time in milliseconds.
 import {
   createCharacter,
   send,
@@ -8,6 +8,7 @@ import {
 import {
   advanceMemory,
   firstMemory,
+  runsEnded,
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
@@ -64,16 +65,16 @@ export const characterOf = (shown) =>
 export const image = (thing) => [fileOf(thing), thing.frame];
 
 /**
- * A scene that takes readings and is asked what it shows, each at a scene time in milliseconds. It is
- * first drawn at 0, with the events given.
+ * A scene that takes readings and is asked what it shows, each at a scene time and a moment time in
+ * milliseconds, the moment time 0 where none is given. It is first drawn at 0, with the events given.
  */
 export function sceneOf(first, { reducedMotion = false, events = [] } = {}) {
   let state = first;
   let memory = firstMemory(first, events);
-  const instant = (ms) => ({ scene: ms, moment: 0, reducedMotion });
+  const instant = (ms, moment = 0) => ({ scene: ms, moment, reducedMotion });
   const scene = {
-    read(ms, next, came = []) {
-      const now = instant(ms);
+    read(ms, next, came = [], moment = 0) {
+      const now = instant(ms, moment);
       const before = walkSettled(memory, now);
       memory = advanceMemory(
         before,
@@ -86,7 +87,13 @@ export function sceneOf(first, { reducedMotion = false, events = [] } = {}) {
       state = next;
       return scene;
     },
-    at: (ms) => sceneAt(sceneDrawing(state), memory, instant(ms)),
+    at: (ms, moment) =>
+      sceneAt(sceneDrawing(state), memory, instant(ms, moment)),
+    /** Ends everything that runs, as a scene left by the player does. */
+    cut() {
+      memory = runsEnded(memory);
+      return scene;
+    },
     character: (ms) => characterOf(scene.at(ms)),
   };
   return scene.read(0, first, events);
