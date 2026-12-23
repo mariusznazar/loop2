@@ -1,4 +1,6 @@
-// Builds the drawings page (D-600) into dist/drawings/ and writes nothing outside it.
+// Builds the drawings page (D-600) into dist/drawings/ and writes nothing outside it. Without
+// --build-only it then serves that directory on 127.0.0.1 under /rysunki/ and opens it in the
+// default browser.
 //
 //   node scripts/drawings.mjs [--build-only]
 //
@@ -8,7 +10,7 @@
 // page's modules into a staging directory; the data of the game and the list of what the page shows
 // are read from there, and esbuild joins the page into one file. A command that stops leaves no
 // dist/drawings/, so no half-made or outdated page is there to copy anywhere.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   copyFile,
   mkdir,
@@ -168,13 +170,55 @@ export async function buildDrawings(root) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Serves the built page on 127.0.0.1 alone, under /rysunki/, at a port the system picks, and
+// resolves to the listening server. Nothing else is served: a path outside that subdirectory gets
+// no file, and express.static refuses a path that leads out of the directory (drawings-server-access).
+// express is imported here, not at the top, so importing this file needs no node_modules.
+export async function serveDrawings(directory) {
+  const { default: express } = await import("express");
+  const app = express();
+  app.use("/rysunki", express.static(directory));
+  return new Promise((resolve, reject) => {
+    const server = app.listen(0, "127.0.0.1");
+    server.once("listening", () => resolve(server));
+    server.once("error", reject);
+  });
+}
+
+// A launch that fails is no error: the address printed above stays.
+function openInBrowser(url) {
+  const [command, args] =
+    process.platform === "win32"
+      ? ["cmd", ["/c", "start", "", url]]
+      : process.platform === "darwin"
+        ? ["open", [url]]
+        : ["xdg-open", [url]];
   try {
-    parseArguments(process.argv.slice(2));
+    const child = spawn(command, args, { stdio: "ignore", windowsHide: true });
+    child.on("error", () => {});
+    child.unref();
+  } catch {
+    // The address stays printed for the developer to open.
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  let options;
+  try {
+    options = parseArguments(process.argv.slice(2));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     console.error("usage: node scripts/drawings.mjs [--build-only]");
     process.exit(2);
   }
-  await buildDrawings(new URL("../", import.meta.url));
+  const root = new URL("../", import.meta.url);
+  await buildDrawings(root);
+  if (!options.buildOnly) {
+    const server = await serveDrawings(
+      fileURLToPath(new URL("dist/drawings/", root)),
+    );
+    const url = `http://127.0.0.1:${server.address().port}/rysunki/`;
+    console.log(`Drawings page: ${url} (Ctrl+C stops it)`);
+    openInBrowser(url);
+  }
 }
