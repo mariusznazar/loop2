@@ -1,6 +1,6 @@
 # Database backups and restore
 
-The account database (accounts, sessions, saved game states) is backed up every night from the
+The account database (accounts, sessions, saved game states, players' previous saves) is backed up every night from the
 game server to Mikrus Strych, encrypted. Everything here that changes the server, the keys or
 Strych is the human's. An agent only reads what "What an agent may read" lists. Use `SKILL.md`
 for the other read commands.
@@ -78,18 +78,18 @@ Reading a log:
   the database measures far more.
 - **The limit per backup is about 25 MB.** `rsync` writes the new file beside the old one before
   replacing it, so eight files stand on Strych for the length of a transfer. 7 times the size must
-  stay within 200 MB, and with the extra file the real limit is 25 MB per backup (about 385
-  accounts at the full limit of each saved game state, against the 440 expected). The log records
+  stay within 200 MB, and with the extra file the real limit is 25 MB per backup (about 190
+  accounts at the full limit of each current and previous save, 128 KiB together). The log records
   each night's size; a size approaching 25 MB means the backups will stop fitting.
 - **A failed send with a logged size near 25 MB** and a passing hand run of the send means Strych
   has no room for the eighth file.
 - **A failed night keeps the older backup** in its weekday file, so seven backups still stand,
   one of them then 14 days old. "Which is the newest" is answered by the file's time on Strych
   (step 1 of "Restoring over the server's database" reads it), or by the log while one exists.
-- **A cron that did not start writes nothing.** Silence in the log at 03:17 is not a success. The
+- **A cron that did not start writes nothing.** Silence in the log at 03:17 (the log records UTC, so the entry has 02:17 in winter and 01:17 in summer) is not a success. The
   notice comes only from a run that started. The watcher reports a night without a successful send
   after 26 hours, which covers the case where no run started. Whether the host's cron starts the
-  file is shown only by finding a run at 03:17 in the log the next morning.
+  file is shown only by finding a run at 03:17 in the log the next morning (the log records UTC, so the entry has 02:17 in winter and 01:17 in summer).
 - **After a rollback to a commit from before the backup command**, the nightly run fails at the
   stream stage and a notice comes each night. That is a true alarm: no backup is made until a
   commit with the command is deployed again. The deployment's warnings about the installed
@@ -143,7 +143,7 @@ script with `bash -n`, then `install` (see "Installing a script from an exact co
 10. One deliberate failure: move the key file aside, run the script, move the key back. The
     notice arrives (with `ł` and `ę` whole), the log shows stage `key`, and the weekday file on Strych is unchanged.
 11. Install `/etc/cron.d/loop2-backup` from `deploy/loop2-backup.cron`, root 0644. Check with `cmp`.
-12. The next morning read the log for a run at 03:17. It is the only proof that the host's cron
+12. The next morning read the log for a run at 03:17 (the log records UTC, so the entry has 02:17 in winter and 01:17 in summer). It is the only proof that the host's cron
     runs the file. Left out, it is reported as unchecked, never as passed.
 
 If the change is abandoned after step 11, the human removes `/etc/cron.d/loop2-backup`, or a

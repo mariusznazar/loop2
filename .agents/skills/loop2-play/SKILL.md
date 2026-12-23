@@ -63,6 +63,10 @@ then does not sign in.
 
 Playwright CLI is the first way of operating the game (D-417).
 
+The browser `playwright-cli open` starts has no window, and such a browser shows no scrollbars by
+default. So it does not show how the layout narrows for a player in Chrome on Windows, where the
+scrollbar of a page takes its width from the page.
+
 `playwright-cli` is a program installed on the computer, not a dependency of the repository. Where
 `playwright-cli --version` fails, stop and tell the human: installing it is their step.
 

@@ -13,6 +13,7 @@ Czytaj również ogólne wytyczne kodowania.
 | File | Status | Decision |
 |---|---|---|
 | `src/server/database.ts` | exemplar | D-114 |
+| `src/server/saved-game-access.ts` | copy | — |
 
 ## Rules
 
@@ -53,6 +54,13 @@ przy życiu, a zamknięcie usuwa go. Obsługa HTTP nie przejmuje transakcji.
 Polecenie blokady konta otwiera własne `AccountDatabase` obok serwera, wykonuje
 jedną operację i je zamyka; samo nie trzyma żadnego SQL.
 
+### Zapis gry w osobnym pliku
+
+`src/server/saved-game-access.ts` trzyma odczyt i zapis stanu gry i poprzedniego
+zapisu jako klasę bazową `AccountDatabase`. Połączenie, schemat obu tabel
+i transakcja zostają w `src/server/database.ts`, który daje je klasie bazowej,
+więc kto woła bazę, woła dalej `AccountDatabase`.
+
 ### Stan konta w instrukcji zapisu
 
 Zapis sesji czyta stan blokady konta w tej samej instrukcji, która wstawia
@@ -64,4 +72,5 @@ sprawdzenie a zapis (D-435).
 
 - `src/server/`
 - `src/server/database.ts`
+- `src/server/saved-game-access.ts`
 - `tests/account-storage.test.mjs`
