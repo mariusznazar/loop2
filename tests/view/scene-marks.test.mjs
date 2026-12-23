@@ -141,8 +141,14 @@ const LOOK = {
 };
 
 const LANDSCAPE = {
-  trees: [{ picture: MADE_TREE, x: 50, y: 90, mirrored: false }],
-  snow: MADE_SNOW,
+  kind: { ground: MADE_SNOW },
+  layout: {
+    strips: [],
+    marks: [],
+    things: [{ picture: MADE_TREE, x: 50, y: 90, mirrored: false }],
+    walls: [],
+    groundEnd: null,
+  },
 };
 
 /** The set of pictures the stage is given: the made-up ones, each named by its file. */
