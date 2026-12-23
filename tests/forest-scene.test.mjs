@@ -61,6 +61,7 @@ test("the committed still picture is what the script draws from the forest, the 
 // Catches a light, a shadow, a fog or a tint laid over the picture, and a smoothing between pixels:
 // each would bring a colour that no source holds.
 test("every pixel is opaque and holds the sky's colour or a colour of the snow or of a tree, unchanged", async () => {
+  // decision: D-315 "The light and the warmth of the scene fall on everything the scene draws and stand in no picture's file."
   const picture = readPicture(join(sprites, PICTURE));
   const sources = new Set([skyColour()]);
   for (const name of await readdir(sprites))
@@ -75,6 +76,7 @@ test("every pixel is opaque and holds the sky's colour or a colour of the snow o
 
 // The build copies the file to the players, so it may carry no text, profile or other chunk (D-273).
 test("the still picture holds pixels alone", () => {
+  // decision: D-271 "A sprite file holds pixels alone"
   const bytes = readFileSync(join(sprites, PICTURE));
   const chunks = [];
   // After the signature of 8 bytes each chunk is its length, its type, its data and its checksum.

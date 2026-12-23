@@ -265,7 +265,7 @@ test("the mage's two sheets come from the data of its archetype, with the frame 
 });
 
 test("the frame of the scene is 336 × 152 pixels", () => {
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px"
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px"
   assert.equal(SCENE.width, 336);
   assert.equal(SCENE.height, 152);
 });

@@ -58,6 +58,7 @@ const MADE_UP = new Map([
 ]);
 
 test("each colour and strength of the look comes from its own token", () => {
+  // decision: D-553 "The colours and the strengths of the scene's light stand in the file of design tokens of the browser view, and the scene reads them from there."
   assert.deepEqual(readSceneLook(stylesOf(MADE_UP)), {
     sky: 0x010101,
     daylightAbove: { colour: 0x020202, strength: 1.5 },
@@ -83,6 +84,7 @@ test("the token file holds every value of the look in a form the scene reads", (
 });
 
 test("a token taken from the token file fails the reading with an error that names it", () => {
+  // decision: D-553 "The colours and the strengths of the scene's light stand in the file of design tokens of the browser view, and the scene reads them from there."
   for (const name of MADE_UP.keys()) {
     const tokens = realTokens();
     assert.ok(tokens.delete(name), `tokens.css holds no ${name}`);

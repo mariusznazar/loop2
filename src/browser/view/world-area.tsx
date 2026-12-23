@@ -66,9 +66,9 @@ export type WorldAreaProps = {
 /**
  * The world area. The scene is a picture drawn from the game state, with no text on it or over it
  * but the words of its badge and nothing in it to take a click or the keyboard (D-272, D-321). It
- * stands in a place of its own, which keeps the scene's frame at the size of its picture, so every
+ * stands in a place of its own, which keeps the scene's frame at one of its two sizes, so every
  * part placed in it by a percentage stays where it is, centres it and crops its sides evenly where
- * the place is a few pixels narrower than the picture (D-349), and holds under it the sentence of a
+ * the place is a few pixels narrower than the frame (D-349), and holds under it the sentence of a
  * scene that cannot be drawn (D-551). The paragraph of the last encounter
  * stands in the chronicle in the area with the tabs, not here (D-311, D-147); the deposit and the
  * settlement of a death stand in the end-of-run window, not here (D-185, D-216). A value of the body

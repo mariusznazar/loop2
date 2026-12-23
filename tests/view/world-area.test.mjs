@@ -530,10 +530,10 @@ test("a death that used a resurrection shows no line of its settlement and no de
 // its size from an attribute of its own or from its place, a scene read by assistive technology or
 // that answers a click (D-321), a text on the picture other than the badge's words, and a scene that
 // is not drawn and leaves its place without the still picture or the sentence (D-551). 672 × 304 px is
-// twice the picture of 336 × 152 (D-349). The smaller size of the phone layout is a rule of the
+// twice the frame of 336 × 152 (D-349). The smaller size of the phone layout is a rule of the
 // stylesheet in its `@media` block, which jsdom does not apply.
 test("the scene stands 672 × 304 px, hidden from assistive technology and taking no click, with the still picture and the sentence where it is not drawn", async () => {
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer layout"
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer layout"
   // decision: D-321 "The scene is a picture, not a control"
   // decision: D-272 "A picture of the game stands behind the login card"
   // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."

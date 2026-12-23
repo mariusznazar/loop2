@@ -111,6 +111,7 @@ test("the wait starts only when every request of the first try has ended", async
 });
 
 test("after 3 seconds only the missing pictures are asked for again, then the set is loaded", async () => {
+  // decision: D-552 "Where some of the scene's pictures do not load, the game asks once more for the missing ones, and no sentence stands meanwhile."
   const { pictures, asked, waits, loaded, answer, hrefsFrom, failures } =
     setUp();
   pictures.load();

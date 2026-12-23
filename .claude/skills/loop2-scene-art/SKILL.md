@@ -13,7 +13,7 @@ below in the repository's root.
 The rules stay where they are, and this skill does not repeat them; read them before the steps:
 D-271 (where the pictures come from, and that the colour of an effect stands out from the ground it
 stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how long effects last, and that the scene shows no flash of its whole area), D-349
-(the scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer
+(the scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
 judges the colour of an effect against its prop and whether another element covers it, no threshold
 decides, and the merge does not wait for the human; only the human changes the colour of the cold
@@ -104,7 +104,7 @@ into a decision, a test or a rule of style.
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
    ```
 
-   The numbers are in pixels of the scene's picture, which the screen shows once or twice as large
+   The numbers are in pixels of the scene, which the screen shows once or twice as large
    (D-349): twice in the computer layout, and once or twice in the phone layout.
    Choose the figure to compare with: the mage for a character, the mage or the wolf for a creature.
 
@@ -135,15 +135,15 @@ into a decision, a test or a rule of style.
 
    The screenshot is the page at its full size, a window of 1280 × 720 px at the pixel ratio 1 giving
    a file of 1280 × 720 px, saved where `--filename` says, as `loop2-play` gives it. The scene is
-   672 × 304 px on the screen in the computer layout, twice its picture (D-349), so the pixel `sx,sy`
-   of the scene's picture is the block of 2 × 2 pixels of the screenshot whose top left lies
+   672 × 304 px on the screen in the computer layout, twice its frame (D-349), so the pixel `sx,sy`
+   of the scene is the block of 2 × 2 pixels of the screenshot whose top left lies
    `round(left) + 2*sx` across and `round(top) + 2*sy` down, with `left` and `top` of the rectangle
    the second command prints; any of the four pixels of the block is the sample of a prop or a
    figure, which stand at the size of their pictures, while the light, the blur and the far trees may
    give the four pixels different colours, so sample the ground at more than one. Where the ratio is
    not 1, multiply every number by it first. This holds for a window whose page area is 1280 px wide
-   or wider; in the phone layout the scene may stand at the size of its picture, 336 × 152 px, where
-   a pixel of the picture is one pixel of the screenshot, so read the width the second command prints
+   or wider; in the phone layout the scene may stand at its smaller size, 336 × 152 px, where
+   a pixel of the scene is one pixel of the screenshot, so read the width the second command prints
    before you count.
 
 3. **Whether the effect is covered by another element of the scene.** Lay the effect and every
@@ -158,7 +158,7 @@ into a decision, a test or a rule of style.
    ```
 
    A picture is laid by the box of its visible pixels, its top left corner at the place named in the
-   pixels of the scene's picture. The game places a frame by its whole cell (`ScenePicture` and
+   pixels of the scene. The game places a frame by its whole cell (`ScenePicture` and
    `SceneSpot` in `src/browser/sim/data/scene.ts`: the cell's left edge and the line it stands on,
    its bottom edge). Turn the game's place into the preview's with the box `sheet-frames.mjs measure`
    prints for that frame, `x L-R, y T-B` of its cell: the preview's x is the cell's left edge plus L,

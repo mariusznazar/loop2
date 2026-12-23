@@ -97,6 +97,7 @@ test("the frost's outline alone stands out from the snow and the sky at the edge
 });
 
 test("after a death of cold the outline or the fill of the frost stands out from the snow and the sky, 3:1 at least", () => {
+  // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
   const frost = [token("--scene-frost-outline"), token("--scene-frost-fill")];
   for (const [name, colour] of measured(AFTER_A_DEATH_OF_COLD)) {
     const best = Math.max(...frost.map((part) => contrast(part, colour)));

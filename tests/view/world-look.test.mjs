@@ -154,7 +154,7 @@ test("the frame is a grid of three columns with the gaps of the frame between it
 // out over the padding of the card of a dense place by the same step, so that at a page area 360 px
 // wide the scene stands whole at 336 px while the two rows keep the padding.
 test("the place of the scene in the phone layout reaches out over the padding of the card, and the two rows do not", async () => {
-  // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the computer layout, and in the phone layout the larger of the two that the place of the scene holds, a classic scrollbar counted in the width of the window, so 336 × 152 px at a page area 360 px wide"
+  // decision: D-349 "The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer layout, and in the phone layout the larger of the two that the place of the scene holds, a classic scrollbar counted in the width of the window, so 336 × 152 px at a page area 360 px wide"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, exploring());
     const place = container.querySelector(".scene-place");

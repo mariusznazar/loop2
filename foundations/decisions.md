@@ -462,9 +462,9 @@ Siedziba, the screen Postać and the scene show a figure from the same picture f
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** an agent compares a change with the decision:
-  - complies: the canvas of the scene kept and used again at the next entry to the screen of a map run; the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać
-  - violates: a second canvas of three.js living beside the first; a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a figure of the scene put together in code while Siedziba shows it from a file
+- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game. For the library, what the scene remembers and the figures of the screens, an agent compares a change with the part no invariant and no test holds:
+  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać
+  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
 
 *Rationale:* the human played a trial on a phone, where the scene ran at almost always 60 frames a second, and chose its look. The library is free under the licence MIT, needs nothing on the server and has types that the game's compiler accepts. Lacks taken: it needs WebGL 2; it ships no types of its own; its site shows no documentation of older versions; every release from 178 to 188 asks something of callers and may change the picture, so it is updated on purpose, with a look at the scenes; the code the player downloads at every opening of the game grows from about 224 to about 380 kB compressed, as measured on the trial, a measurement of the product's own whose record is not open to a reader of the repository. Risks taken, each a hypothesis: agents check a picture other than the player's; the trial leaned on the earlier scene, so its removal may bring stuck walks and unfinished moments; the look liked in a snowy forest may not carry over to other places, figures and clothes; choosing drawings may take more of the human's time than there is; movements that differ in the data may look alike on a phone in dark weather; two checks of one moment give different pictures, so motion is hard to judge; the scene may grow into one dense file that nobody changes safely.
@@ -5116,13 +5116,13 @@ The steps of „Szybki posiłek” write „do ” before each value above 0, as
 
 `src/browser/styles.css` stays the shared stylesheet of the game, the game's stylesheet of D-47 and D-265 that keeps the one `:focus-visible` rule: it holds the base rules, that rule, the menu bar, the rows of sentences, the card of a section (`.card`, `.card-stack`, `.dense-place`) and the headings of sections and groups (`.section-heading`, `.group-heading`, `.group-heading-count`), which the elements of several screens take, the shared controls — the button with its kinds and variants of size, the collapser, the switch of a setting and the bar of tabs — and the rules of what the kitchen-sink page draws besides the controls — the drawing of the map (`terrain-drawing`), the table of tiles (`tile-list`), the form (`form`) and the block of the account menu (`account-menu-block`).
 
-It holds also the common layout of the screens — the place of the screens (`.app-main`, `.screen`, `.screen-area`) and the columns of Programy with their `@media` — and each rule that the elements of several screens need, that cannot be divided without changing its text and that belongs to no part with a stylesheet of its own, as the rules of the credits that name the login card and Siedziba belong to `credits.css`: a rule whose selector list names classes of more than one screen, or the rule of a sentence that several screens draw, which today are, besides that column, the sentence `trip-warning` and the animation of the frames of the sprites of the scene and of the picture band. Each screen and every other part that several screens use has a stylesheet of its own, a `.css` file directly in `src/browser/`, which a `<link>` of its own in `src/browser/index.html` gives to the player and which the build copies as it copies the other files of that kind, with no change of the build; the kitchen-sink page links the file of design tokens, `src/browser/styles.css` and its own stylesheet alone.
+It holds also the common layout of the screens — the place of the screens (`.app-main`, `.screen`, `.screen-area`) and the columns of Programy with their `@media` — and each rule that the elements of several screens need, that cannot be divided without changing its text and that belongs to no part with a stylesheet of its own, as the rules of the credits that name the login card and Siedziba belong to `credits.css`: a rule whose selector list names classes of more than one screen, the rule of a sentence that several screens draw, or a rule with keyframes that several screens use, which today are, besides that column, the sentence `trip-warning` and the animation of the frames of the sprites of the picture band, whose keyframes the screen Postać uses too. Each screen and every other part that several screens use has a stylesheet of its own, a `.css` file directly in `src/browser/`, which a `<link>` of its own in `src/browser/index.html` gives to the player and which the build copies as it copies the other files of that kind, with no change of the build; the kitchen-sink page links the file of design tokens, `src/browser/styles.css` and its own stylesheet alone.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-28 · derives from D-47 · derives from D-265
 - **Verification:** an agent compares a change with the decision:
-  - complies: the rules of the program panel, which the screens Programy and Przejście use, in a stylesheet of their own directly in `src/browser/` with a `<link>` of its own in `src/browser/index.html`; the rules of a screen in the stylesheet of that screen; the look of a shared control in `src/browser/styles.css`; the kitchen-sink page linking the file of design tokens, `src/browser/styles.css` and its own stylesheet and no stylesheet of a screen; the animation of the frames of the sprites of the scene and of the picture band of Siedziba, one rule whose selector list names classes of Przejście and of Siedziba and which no part with a stylesheet of its own holds, with its keyframes in `src/browser/styles.css`; the rules of the folded credits of the login card and of the window „Autorzy grafiki” over Siedziba in `src/browser/credits.css`, the stylesheet of that part
+  - complies: the rules of the program panel, which the screens Programy and Przejście use, in a stylesheet of their own directly in `src/browser/` with a `<link>` of its own in `src/browser/index.html`; the rules of a screen in the stylesheet of that screen; the look of a shared control in `src/browser/styles.css`; the kitchen-sink page linking the file of design tokens, `src/browser/styles.css` and its own stylesheet and no stylesheet of a screen; the animation of the frames of the sprites of the picture band of Siedziba, with the keyframes that the figure of the screen Postać moves by too and that no part with a stylesheet of its own holds, in `src/browser/styles.css`; the rules of the folded credits of the login card and of the window „Autorzy grafiki” over Siedziba in `src/browser/credits.css`, the stylesheet of that part
   - violates: the rules of a screen written into `src/browser/styles.css` or into the stylesheet of another screen; a rule that the elements of two screens need, written into the stylesheet of one of them, so that the other screen reads a file of the first; a stylesheet of a screen kept in a subdirectory of `src/browser/`, or a step added to the build for it; a stylesheet of a screen that the kitchen-sink page links; a second `:focus-visible` rule, or an `outline` set, in the stylesheet of a screen
 - **Origin:** none
 
@@ -5567,8 +5567,9 @@ at least 3:1 against the ground it lies on.
 - **Based on:** pixel-crawler-terms · lpc-wolf-licence · lpc-bears-deer-lions-licence · smoke-fire-particle-licence · cc-by-3-adaptation-credit · cc-by-4-credit
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
-  the files of the smaller flame, of the mage's death, of the wolf and of the clearing and
-  chest of the picture band holding pixels alone; the chest of the picture band one still picture, the same empty and full;
+  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
+  chest of the picture band holding pixels alone; the outline of the frost, and after a death of cold its outline or its fill, standing out by 3:1 or more
+  from the colours of the snow and of the sky measured where the frost lies; the specks of light rising over the open snow alone; the chest of the picture band one still picture, the same empty and full;
   the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band; the craftsman's idle figure standing where the pictures of a character cut their frames, and each colour of its outfit one that a picture of the packs holds; the
   credit line of the pack LPC Wolf naming its licence CC BY 3.0 and the credit line of the pack
   „[LPC] bears, deer, lions and more” naming its licence CC BY 4.0, its title, its author, its page
@@ -5591,17 +5592,15 @@ at least 3:1 against the ground it lies on.
     sprite file made from the frames of the pack's fire with the flame cut down by hand; the fall of
     the mage a sprite file made from the pack's death sheet of the mage; the light of
     the scene with its shadows, the sky, the specks of light after a completion and the frost on the
-    edges of the frame drawn by the code of the view with no picture file; the outline of the frost
-    or its fill at 3:1 or more against every colour of the snow and of the sky measured where the
-    frost lies; the specks standing out from the open snow they rise over; the picture of each region composed of sprites of Pixel Crawler, every
+    edges of the frame drawn by the code of the view with no picture file; the specks standing out from the open snow they rise over; the picture of each region composed of sprites of Pixel Crawler, every
     pixel of them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
   - violates: a picture of a region made from the forest of the scene recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
     test reads carrying text or metadata chunks; a picture drawn from a
     pack other than the four named, or an outfit drawn over no figure of a pack; the craftsman drawn by the game as a body with a layer of clothing over it; a frame of the craftsman standing above or below the mage's line of feet; an outfit in a colour no picture of a pack holds; the cloud of dust in a colour that does not stand out from the
     ground it stands on; the hooded figure of loop as the mage of the scene; a mage, a
-    creature, a prop, a tree or the flame of the campfire drawn by the code of the view as a shape; a
-    frost measured against the snow alone where it lies on the sky too; a speck in a colour that does
+    creature, a prop, a tree or the flame of the campfire drawn by the code of the view as a shape; a colour
+    of the snow or of the sky changed with no new measure of the frost against it; a speck in a colour that does
     not stand out from the snow it rises over; a chest of the picture band drawn from an icon file as a mask
 - **Origin:** none
 
@@ -7498,16 +7497,15 @@ scene's data. An extinguished campfire stays as D-316 gives it.
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-271 · derives from D-349
 - **Verification:** tests: a burning campfire with more than 20 minutes of burning left drawn with
-  the full flame and with 20 or fewer with the smaller flame, from a file of its own, in the same four
-  frames, place and size, on the same element, so that its frames run on; the smaller flame's file
-  holding pixels alone and being the full flame's sheet with only pixels of its flame cut down to the
-  pit's black and no new colour, every frame keeping part of its flame; an extinguished campfire in
-  the full flame's picture, not burning. For the beat of the smaller flame and where its file and the
-  20 minutes stand, an agent compares a change with the part no invariant and no test holds:
-  - complies: the frames of the smaller flame changing at the beat of the full one; the file of the
-    smaller flame and the 20 minutes named in the scene's data
-  - violates: the smaller flame at another beat than the full one; the file of the smaller flame or
-    the 20 minutes named in the code of the browser view
+  the full flame and with 20 or fewer with the smaller flame, from a file of its own, in the same
+  four frames, place and size and at the same beat, its frames running on where it turns small; the
+  smaller flame's file holding pixels alone and being the full flame's sheet with only pixels of its
+  flame cut down to the pit's black and no new colour, every frame keeping part of its flame; an
+  extinguished campfire in the full flame's picture, not burning. For where the file of the smaller
+  flame and the 20 minutes stand, an agent compares a change with the part no invariant and no test
+  holds:
+  - complies: the file of the smaller flame and the 20 minutes named in the scene's data
+  - violates: the file of the smaller flame or the 20 minutes named in the code of the browser view
 - **Origin:** none
 
 *Rationale:* 20 minutes is what one stick adds to a burning fire without the branch „Oszczędne dorzucanie” (D-379), so a smaller flame says to feed the
@@ -12267,7 +12265,7 @@ The editing of a rule or a rule group belongs to the area of the program: it is 
 After a character's death or a
 completion that window (D-368) stands in place of this screen, its header included (D-370), under the menu bar and
 the row of warnings below it, and holds the lines of the end (D-185, D-216), which the world area
-does not; „✕” in it and Escape pressed in it (D-370) close it and uncover the screen, it opens again at every entry on the screen of an ended map run, and it closes when the question „Zapisać, odrzucić, wrócić?” of D-173 stands. It opens of itself at the end of the map run once the scene's effect of the death or the completion has played, so that the effect is seen, and at once where the scene shows the last image of that effect at once (D-322): at an entry on the screen, after a reload or a load, and under the system's setting for reduced motion.
+does not; „✕” in it and Escape pressed in it (D-370) close it and uncover the screen, it opens again at every entry on the screen of an ended map run, and it closes when the question „Zapisać, odrzucić, wrócić?” of D-173 stands. It opens of itself at the end of the map run once the scene's effect of the death or the completion has played, so that the effect is seen, and at once where the scene shows that effect's last image at once (D-322: at an entry, reload or load, and under reduced motion) or cannot play it through, not drawn (D-551) or its pictures not loaded (D-552).
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -12287,7 +12285,8 @@ does not; „✕” in it and Escape pressed in it (D-370) close it and uncover 
   in the world area, „✕” and Escape closing it and uncovering the screen, the window opening again
   at every entry and closing when the question stands; the window opening once the scene's effect of
   the end has played, the scene uncovered while it plays, and at once at an entry on the screen,
-  after a reload or a load and under reduced motion; the gear naming the main hand before the
+  after a reload or a load, under reduced motion, and where the scene cannot be drawn, stops being
+  drawn during the effect or still waits for its pictures; the gear naming the main hand before the
   pockets, from a stick and two bandages to „nic”, the piece of a club in the main hand giving its
   blows left and its damage as one number beside its wear, and the backpack counting two clubs as
   one kind. For the two columns, the clock while the editing of a rule stands, the place of the window under the menu bar
@@ -12737,11 +12736,10 @@ through the whole map run.
 
 ### D-349 — What size is the scene on the screen of a map run?
 
-The scene has two sizes, one and two times its picture of 336 × 152 px: 672 × 304 px in the
+The scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the
 computer layout, and in the phone layout the larger of the two that the place of the scene holds, a
 classic scrollbar counted in the width of the window, so 336 × 152 px at a page area 360 px wide; the
-game keeps no fractional scale of it. Where a few pixels of the width are missing for the whole
-picture, the sides of the scene are cropped slightly, and the crop hides nothing the player acts
+game keeps no fractional scale of it. Where a few pixels of the width are missing for the whole frame, the sides of the scene are cropped slightly, and the crop hides nothing the player acts
 with, such as a creature or an item.
 
 Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on
@@ -12755,24 +12753,24 @@ screen at all times, while the characters, the creatures, the campfire and the p
 - **Scope:** browser-view
 - **Based on:** media-query-width-and-scrollbar
 - **Relations:** derives from D-311 · derives from D-316
-- **Verification:** tests: the scene's picture given 672 × 304 px, twice its picture of 336 × 152,
-  in another state of the game, the frame sized by its picture alone and standing alone in a place
-  that gives it no size. For the size the style sheet
-  draws the scene at, the crop, what the scene draws and the perspective of its landscape, an agent compares a change with the part no
-  invariant and no test holds:
-  - complies: the scene of a map run drawn 672 × 304 px in a window 1280 px wide and in one 1920 px
-    wide; drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide, its sides
-    cropped slightly only where the place is narrower, the mage standing at the right edge of the
-    forest and a creature at an edge in full sight; the icon on the plaque of a discovery and the badge over the mage's head legible at
-    336 × 152 px, at a size of their own; an effect of the scene made for these two sizes;
-    a pine at the back of the forest drawn smaller than the same pine nearer, its pixels uneven, while
-    the berry bush, which stands farther away than the character, keeps its size and equal pixels
-  - violates: a style rule that draws the scene at a fraction of its picture, such as one and a half
-    times, or at three times it; the scene at 336 × 152 px in the computer layout; a crop that hides
-    the mage at the edge of the forest or a creature; a small element of the scene shrunk with it to a
-    size that is hard to read; an effect of the scene made for a third size of it; a
-    prop, a creature or a campfire drawn smaller because it stands farther away than the character; a
-    forest whose trees all keep one scale however far away they stand
+- **Verification:** tests: the frame of the scene 336 × 152 pixels; the scene drawn 672 × 304 px in
+  the computer layout, in different states of the game and also where the browser cannot draw it,
+  with no size from an attribute of its own or from its place; the place of the scene in the phone
+  layout reaching over the padding of the card that holds it; the badge over the mage's head at one
+  size of its own at both sizes of the scene; a tree drawn smaller the farther away it stands. For
+  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things and
+  the effects of the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the scene drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide,
+    its sides cropped slightly only where the place is narrower, the mage standing at the right edge
+    of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
+    legible at 336 × 152 px, at a size of its own; an effect of the scene made for these two sizes;
+    the berry bush, which stands farther away than the character, keeping its size and equal pixels,
+    while those of the landscape are uneven
+  - violates: a style rule that draws the scene at another multiple of its frame, such as one and a
+    half times or three times; a crop that hides the mage at the edge of the forest or a creature; a
+    small element of the scene shrunk with it to a size that is hard to read; an effect of the scene
+    made for a third size of it; a prop, a creature or a campfire drawn smaller because it stands
+    farther away than the character
 - **Origin:** none
 
 *Rationale:* what counts is the width of the program of the original loop, not the
@@ -12782,11 +12780,9 @@ the two columns of the screen (D-311), not from a smaller scene, so the scene st
 is; the editing of a rule in place has to be done for a narrow window anyway, as loop does it, and
 done in every window it leaves no need to shrink the scene, only to join two columns into one. A
 pixel picture drawn at twice its size keeps all its pixels equal, and one drawn at a
-fraction of that has unequal pixels and shakes in motion. In the phone layout the width holds the
-picture itself and little more, so the scene keeps the largest whole multiple that fits and loses a
+fraction of that has unequal pixels and shakes in motion. In the phone layout the width holds the smaller size and little more, so the scene keeps the largest whole multiple that fits and loses a
 few pixels at the sides rather than its equal pixels or the scene altogether, the main picture of the
-game; two sizes leave the effects of the scene two sizes to be made for, both whole multiples of the
-same picture. A small element drawn at its own size does not follow the scale of the scene, so it is
+game; two sizes leave the effects of the scene two sizes to be made for, both whole multiples of the same frame. A small element drawn at its own size does not follow the scale of the scene, so it is
 as legible at the smaller scene as at the larger one. The perspective is the one of the trial the
 human played, the model of the look of the scene, and it gives the landscape its depth; the figures and
 the things the player acts with keep equal pixels, so nothing that moves shakes. Accepted with it:
@@ -13496,11 +13492,12 @@ of snow.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** an agent compares a change with the decision:
-  - complies: a forest of pines, a tree and a sapling in their snow variants, each a picture of its own
-    that loop cut from Pixel Crawler, on the tile of snow loop cut from it
-  - violates: a green forest; a tree composed from pictures cut anew from the pack's sheets; one picture
-    of the whole forest put behind the characters
+- **Verification:** tests: the forest made of six pictures of trees, each a file of its own that at
+  least one tree of the scene stands in, on one tile of snow. For what the pictures show and where
+  they come from, an agent compares a change with the part no invariant and no test holds:
+  - complies: pines, a tree and a sapling in their snow variants, cut by loop from Pixel Crawler,
+    and the tile of snow loop cut from it
+  - violates: a green forest; a tree composed from pictures cut anew from the pack's sheets
 - **Origin:** none
 
 *Rationale:* the scene shows a forest of the same pictures as the one behind the login card, already
@@ -13523,17 +13520,20 @@ the frost.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-314
-- **Verification:** an agent compares a change with the decision:
+- **Verification:** tests: the still picture of the forest holding no colour but that of the sky and
+  those of the pictures of the snow and of the trees, so no light, shadow, haze or tint. For the
+  pictures of the snow and of the trees themselves, and for what of the drawn scene stands in the
+  light and the tint, an agent compares a change with the part no invariant and no test holds:
   - complies: the pictures of the trees and of the snow as light as the pack's and in their colours,
-    with no tint, no shadow and no haze in them; the still picture of the forest (D-551) in full light;
-    the props, a burning and an extinguished campfire, the character, the creature, the cloud of the
-    scuffle, the dust and the glow of Otulina in the light and in the tint; the badge, the plaques of a
-    discovery and the flying icon on its plaque in the same colours at streak 0 and at a completion, as
-    are the specks and the frost; the cold layer over the light and the tint, and under the frost
-  - violates: a file of the forest darkened, as the picture behind the login card is, or tinted; a tint
-    drawn by putting another file in place of a picture; an extinguished campfire or the glow of Otulina
-    left out of the light; a plaque of a discovery, or the plaque of the flying icon, that takes the hue
-    of the light; a frost whose colour changes with the streak
+    with no tint, no shadow and no haze in them; the props, a burning and an extinguished campfire,
+    the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the
+    light and in the tint; the badge, the plaques of a discovery and the flying icon on its plaque
+    in the same colours at streak 0 and at a completion, as are the specks and the frost; the cold
+    layer over the light and the tint, and under the frost
+  - violates: a file of the forest darkened, as the picture behind the login card is, or tinted; a
+    tint drawn by putting another file in place of a picture; an extinguished campfire or the glow
+    of Otulina left out of the light; a plaque of a discovery, or the plaque of the flying icon,
+    that takes the hue of the light; a frost whose colour changes with the streak
 - **Origin:** none
 
 *Rationale:* one drawing serves every light, since the tint of the scene's light follows the streak and
@@ -13592,37 +13592,28 @@ The figure of an archetype the player meets (D-541) stands at the stop of that d
 - **Verification:** invariants: loop2-container-sprites. tests: the scene drawing from its previous
   reading and from the events of the simulation call — the place the mage keeps, a map run started,
   the attack and the moment; the sticks, the berry bush and the moss always in the scene, also on a
-  tile holding none of them, and the campfire only on the character's tile, burning, or extinguished
-  in the same picture in `grayscale(1) brightness(0.55)`; the wolf through the minutes of the
+  tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
   combat, running in from the right edge at the reading of its attack, standing on the mage's right
   facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
   the mage by a death or a completion within its run; the wolf in the frames of its bite with a
   small cloud of dust between it and the mage; a defeated wolf falling where it stood and gone, a
-  departing one running off to the right edge, and the wolf standing still beside the mage after a
-  death in the combat and after a completion in it; the tint going evenly from 0 at streak 0 to 0.8
+  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; the tint going evenly from 0 at streak 0 to 0.8
   at the streak the map's condition asks for, staying there as the streak grows on and 1 at a
-  completion alone; a loss of the streak while the scene goes on taking the tint back on a return of
-  its own, which in the player's pause and at a discovery begins only where the scene goes on, a
+  completion alone; a loss of the streak while the scene goes on taking the tint back evenly over 2 s, which in the player's pause and at a discovery begins only where the scene goes on, a
   return cut by leaving the screen of the run over, and not played again from its start on the
   return, and the tint standing at once at a death, a completion, a map run started and a first
-  draw; while Otulina lasts the scene holding one layer of it, over the mage and under the tint,
-  also while blows of „Druga skóra” are left, and the layer gone when Otulina ends or its blows are gone; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, its motion, the colours
-  of its tint and where the effect of Otulina is drawn, an agent compares a change with the part no
+  draw; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion, the colours
+  of its tint and the spells of combat, an agent compares a change with the part no
   invariant and no test holds:
   - complies: the place where the mage stands kept by the scene and not in the game state; the file
     and the place of the sticks, the bush, the moss and the wolf read from the files of the game's
-    data; a burning campfire moving and an extinguished one standing still; the
-    frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
+    data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
     its idle sheet while it scuffles; the tint never blue, never greying the scene, leaving its
-    brightness as it is and changing nothing in the game; a loss of the streak taking the tint back
-    over 2 s;
-    the effect of Otulina drawn around the mage, a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
+    brightness as it is and changing nothing in the game; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
     of the wolf named in the code of the browser view; a blow shown by a flash or a mark of its own; a
-    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace; an
-    extinguished campfire whose flame still moves; the place where the mage stands kept in the game
-    state; a tint that darkens or greys the scene or turns it blue; a return of the tint in one frame; the
-    craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
+    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace; the place where the mage stands kept in the game
+    state; a tint that darkens or greys the scene or turns it blue; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
 - **Origin:** none
 
 *Rationale:* a landscape with depth, a light that falls on things and movements put together from parts
@@ -13719,30 +13710,27 @@ The scene shows no flash of its whole area.
 - **Scope:** browser-view
 - **Based on:** wcag-three-flashes · https://www.w3.org/TR/2024/REC-WCAG22-20241212/ § general flash and red flash thresholds — "the combined area of flashes occurring concurrently occupies no more than a total of .006 steradians within any 10 degree visual field on the screen (25% of any 10 degree visual field on the screen) at typical viewing distance" · same glossary entry, Note 1 of the WCAG text — "For general software or web content, using a 341 x 256 pixel rectangle anywhere on the displayed screen area when the content is viewed at 1024 x 768 pixels will provide a good estimate of a 10 degree visual field"; read 2026-11-12
 - **Relations:** none
-- **Verification:** tests: the flight of an icon and the fall of a defeated wolf lasting 300 ms with
-  no text and gone when their time is over; an effect overdue when its turn comes dropped — in a
-  reading that carries several ends of a gathering, at a stop, after a load and at a reading that
-  carries no attack; the flight of an icon, a cloud of dust, the wolf's run in, its fall and its run
-  off cut by leaving the screen of the run over at once, and not
-  played again from their start on the return; the bending through a gathering and the scuffle through a combat lasting as the
-  action does; the effect of a discovery, a death and a completion playing once, the scene then
-  standing on its last image until the moment ends, and a scene drawn again on the same moment
-  showing that image at once; the cold layer blending by colour, so that it leaves the brightness of
-  the whole scene as it is; the layer of Otulina standing while Otulina lasts whatever the reading, in the player's pause and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect of an ordinary event does. For the length of the other effects, the time the glow of Otulina stands, the state of the whole scene, the
-  system's setting for reduced motion and a flash of the whole area, an agent compares a change with
-  the part no invariant and no test holds:
-  - complies: the cloud of dust of a miss gone in 300 ms; the wolf running in from the right edge,
-    and running off to it, in 300 ms at 1× and at 16×; the tint, the cold layer and the frost changing
-    at the rate set for each and never dropped as an effect; the fall of the mage after a death
-    lasting longer than 300 ms; the scene under the system's setting for reduced motion keeping its
-    frames still, standing the mage and the wolf at their places at once, showing the flight or the
-    dust still at its place for 300 ms and the last image of a moment at once; an effect of the scene
-    that changes a part of its area; the glow of Otulina still around the mage after 300 ms while
-    Otulina lasts
-  - violates: the glow of Otulina faded or dropped after 300 ms while Otulina lasts; a cloud of dust, a run in or a run off of a wolf that lasts 500 ms; a wolf that runs in
-    for 640 ms; the effect of a moment cut off at 300 ms; a scene that moves under the system's
-    setting for reduced motion as it does without it; an effect that lights or darkens the whole area
-    of the scene for a moment
+- **Verification:** tests: the flight of an icon, a cloud of dust, the wolf's run in, its fall and
+  its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
+  when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
+  after a load and at a reading that carries no attack; those effects cut by leaving the screen of
+  the run over at once, and not played again from their start on the return; the bending through a
+  gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
+  a death and a completion playing once, longer than 300 ms, the scene then standing on its last
+  image until the moment ends, and a scene drawn again on the same moment showing that image at
+  once; the glow of Otulina standing while Otulina lasts whatever the reading, in the player's pause
+  and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
+  of an ordinary event does; under the system's setting for reduced motion the frames still, every
+  move and the return of the tint at its end at once, a short effect standing still at its place for
+  300 ms and then gone, and a moment on its last image at once. For the state of the whole scene and
+  a flash of the whole area, an agent compares a change with the part no invariant and no test
+  holds:
+  - complies: the tint, the cold layer and the frost changing at the rate set for each and never
+    dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
+    it is; an effect of the scene that changes a part of its area
+  - violates: an effect that lights or darkens the whole area of the scene for a moment; a cold
+    layer that comes in as a flash of the whole frame; an effect of an ordinary event added to the
+    scene that lasts 500 ms
 - **Origin:** none
 
 *Rationale:* pictures scaled up can pass the area below which flashing is allowed — the criterion
@@ -13850,21 +13838,19 @@ place at once, and under that setting the frames stand still.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317
-- **Verification:** tests: the mage standing at its place at once, with no walk, at the scene's first
-  draw, a load included, at the start of a map run and after „Restart”, the screen handing the
-  scene the events that tell it so; a walk the player cut by leaving the screen not played a second
-  time on the return, the mage standing at the place of the walk; a target that changes on the way
-  to an action that leads nowhere stopping the mage where its walk has brought it, the place it was
-  walking to not reached. For the walk itself, a target that changes on the way to another place,
-  which turns the mage from the place it has reached, and the system's setting for reduced motion,
-  an agent compares a change with the part no invariant and no test holds:
-  - complies: the walk from the sticks to the campfire taking 640 ms at 1× and at 16×, the frames of
-    its sprite changing every 160 ms; a target changed half way turning the mage from where it
-    stands; the mage standing at its place at once, its frames still, under the system's setting for
-    reduced motion
-  - violates: a walk shortened to 300 ms or to the time of the action; a walk whose length follows
-    the pace or the distance; a mage that, its target changed on the way, starts its new walk from
-    the place it walked from; a mage that walks under the system's setting for reduced motion
+- **Verification:** tests: the walk lasting 640 ms, even from the place where the mage stands to its
+  place, and the frames of its sprite changing every 160 ms, from the first of its run; a target
+  that changes on the way turning the mage from the place it has reached, for a full walk to the new
+  place; a target that changes to an action that leads nowhere stopping the mage where its walk has
+  brought it; the mage standing at its place at once, with no walk, at the scene's first draw, a
+  load included, at the start of a map run and after „Restart”, the screen handing the scene the
+  events that tell it so; a walk the player cut by leaving the screen not played a second time on
+  the return; under the system's setting for reduced motion the mage at its place at once, its
+  frames still. For the pace, an agent compares a change with the part no invariant and no test
+  holds:
+  - complies: the walk from the sticks to the campfire taking 640 ms at 1× and at 16×
+  - violates: a walk shortened to 300 ms at 16× or to the time of the action; a beat of the frames
+    that follows the pace
 - **Origin:** none
 
 *Rationale:* the walk is a movement of the character, so the beat of the scene, apart from the
@@ -13960,29 +13946,24 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
   tint, an effect that runs, the wolf and its cloud; the effect of a discovery, a death and a
   completion playing once, at the reading whose events carry the moment, and the scene then standing
   on its last image, nothing but the effect moving at its stop; at a discovery the scene in colour
-  and the icon of each thing discovered that the data gives an icon, each icon once, coming out of
-  the forest and standing over the clearing until „Wznów” takes it away; after a death no badge, the
-  mage falling toward the middle of the frame in the frames of its death sheet, six for the mage, and lying grey in
-  `grayscale(1) brightness(0.55)`, and the cold layer over the tint and under the frost after a death
-  of cold alone; after a completion no badge, the mage in colour in the full gold, and specks rising
+  and the icon of each thing discovered that the data gives an icon, each icon once, coming out one after another and standing over the clearing until „Wznów” takes it away; after a death no badge, the
+  mage falling toward the middle of the frame in the frames of its death sheet, six for the mage, and lying grey, and the cold layer coming in after a death of cold alone; after a completion no badge, the mage in colour in the full gold, and specks rising
   over a part of the clearing and gone at the last image; at the stop at a discovery that the first
   attack makes, the wolf beside the mage with no run in and its scuffle held until the scene goes on,
   and the plaque of the wolf's head over the clearing; at the stop at the meeting of the craftsman its icon on a plaque and the craftsman standing beside the mage in the frames of its idle sheet, also in a scene drawn first at that stop, and neither where the map run ends in that minute;
   a death or a completion in the game minute of a discovery showing the effect of the end alone, and
-  a scene drawn again on a moment showing its last image at once. For the colours of the plaques and
-  of the cold layer, the system's setting for reduced motion and the pause in which the first map run
+  a scene drawn again on a moment, or under the system's setting for reduced motion, showing its last image at once. For the colours of the plaques and
+  of the cold layer, its place among the layers, the value of the grey of a dead mage and the pause in which the first map run
   of a game begins or the animation of the pick holds the map run, an agent compares a change with the
   part no invariant and no test holds:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
-    after a death of cold blue; a scene under the system's setting for reduced motion showing the mage
-    lying at once; the first map run of a game, standing at its first game minute until „Wznów”, with
+    after a death of cold blue, over the tint and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
     the scene grey and the fire and the mage still, and the same scene while the animation of the
     pick plays
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
-    of the kind text; a layer after a death of cold in the cool grey-green of the tint; a scene under the system's setting
-    for reduced motion that plays the fall of the mage; the scene in colour with the fire burning in
+    of the kind text; a layer after a death of cold in the cool grey-green of the tint, or over the frost; the scene in colour with the fire burning in
     the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone
 - **Origin:** none
 
@@ -14028,9 +14009,9 @@ While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it b
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending, as a state of the action and no effect, through „Zbierz” and „Obchód”, fibre included, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss to its left, whatever way it walked, and the mage at fibre bending as it faces. For the loop of the bend, its beat and the moment it begins, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage at the sticks bending in a loop from the end of its walk to the end of „Zbierz — Patyk”, at the same beat at 1× and at 4×
-  - violates: a beat of the bend that follows the pace; a mage that bends while it still walks to the sticks; a bend that plays its frames once and stands
+- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, fibre included, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss to its left, whatever way it walked, and the mage at fibre bending as it faces. For the pace, an agent compares a change with the part no invariant and no test holds:
+  - complies: the mage at the sticks bending at the same beat at 1× and at 4×
+  - violates: a beat of the bend that follows the pace
 - **Origin:** none
 
 *Rationale:* the gathering is most of the time of a run, and a mage that stands through it leaves the scene with nothing to show for the longest action. The mage usually reaches the sticks and the moss walking left, so a facing that follows its walk would turn its back to a prop it reaches, and the prop's side in the data is what the player sees. Accepted with it: with „Obchód” the mage bends for forty game minutes though a patrol is a walk about the tile, and at 16× a gathering lasts 625 ms and the walk 640 ms, so the loop shows mostly from 1× to 4×.
@@ -14045,9 +14026,9 @@ The icon on its plaque stands in `text-strong`, a role of the kind text, though 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
-- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; the icon of fibre starting under the mage's feet; „Obchód” sending one icon for its whole result. For the arc and the background of the plaque, an agent compares a change with the part no invariant and no test holds:
-  - complies: the icon of a stick in `text-strong` on a plaque in `panel` flying in an arc from the sticks to the mage
-  - violates: the icon on a plaque with no background of its own, straight on the picture of the forest; an icon that flies in a straight line
+- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; the icon of fibre starting under the mage's feet; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
+  - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
+  - violates: the icon on a plaque with no background of its own, straight on the picture of the forest
 - **Origin:** none
 
 *Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it.
@@ -14091,16 +14072,18 @@ thickness it is the outline alone, the fill coming with the next pixels. The fro
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-271
-- **Verification:** tests: the frost's thickness in whole pixels of the scene, none at 37 °C, growing
-  evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, following the body's
-  temperature and not the streak, and taken back reading by reading as the body warms at a fire; the
-  frost over the layer of the tint. For where the frost lies on the frame and the shape of its inner
-  edge, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the frost's thickness in whole pixels of the scene, none at 37 °C,
+  growing evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, following the
+  body's temperature and not the streak, and taken back reading by reading as the body warms at a
+  fire. For where the frost lies on the frame, the shape of its inner edge and its place over the
+  layer of the tint, an agent compares a change with the part no invariant and no test holds:
   - complies: a frost on the four edges of the frame whose deepest teeth reach 8 pixels of the scene
     from each edge at 36 °C and 16 at 35 °C; its inner edge ragged; at the first pixel of thickness
-    the outline alone, the fill coming with the next pixels
+    the outline alone, the fill coming with the next pixels; the frost in its own colours over the
+    tint, at streak 0 and at a completion alike
   - violates: a frost over the whole area of the scene; a frost whose inner edge is straight, every
-    part of it at the full thickness; a fill with no outline at the first pixel of thickness
+    part of it at the full thickness; a fill with no outline at the first pixel of thickness; a
+    frost drawn before the tint, which then colours it
 - **Origin:** none
 
 *Rationale:* the frost warns before the character starts losing health, which comes below 35 °C, and
@@ -14132,7 +14115,7 @@ A picture of a pack — of a character, a creature, a thing or the forest — gi
   - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose
 - **Origin:** none
 
-*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers an agent gave as the human's stand-in, and the human has not confirmed it. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice. Accepted with it: a player may see, before the human does, a colour the human does not want or an effect that is hardly seen.
+*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice. Accepted with it: a player may see, before the human does, a colour the human does not want or an effect that is hardly seen.
 *Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found.
 
 ### D-540 — Which figure does the scene show?
@@ -14159,9 +14142,9 @@ An error in the scene's own code ends the same way and leaves the rest of the sc
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-550
-- **Verification:** an agent compares a change with the decision:
-  - complies: a browser with no WebGL 2 showing the still forest and the sentence at a pause and after a death too, in full colour, while the program, „Teraz” and the body row go on as with the scene; the scene back at the current minute once the browser can draw again; the still picture showing the same trees in the same places as the scene
-  - violates: a map run that stops, or a screen that goes blank, because the scene cannot be drawn; the badge, the frost or the grey of the pause laid over the still picture; the earlier scene of page elements kept as a spare; a scene that comes back only after the game is opened again; an error in the scene's code tried again at each frame
+- **Verification:** tests: where the browser cannot draw the scene, the map run going on to its end, and the still picture, with nothing laid over it, and the sentence under it standing before and after that end, in full colour in the player's pause too; the scene that can be drawn again coming back by itself at the current moment; an error in the scene's own code leaving the screen standing with the still picture and the sentence, and the scene tried again only at the next entry to the screen. For the look of what stands in the place of the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the sentence on the background of the card; the still picture showing the same trees in the same places as the scene
+  - violates: the still picture dimmed after a death; the sentence straight on the picture; the earlier scene of page elements kept as a spare
 - **Origin:** none
 
 *Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. Accepted with it: such a player loses the animations the earlier scene gave, and on a device that never draws the scene „now” promises an animation that does not come.
@@ -14176,9 +14159,9 @@ Where some of the scene's pictures do not load, the game asks once more for the 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-551
-- **Verification:** an agent compares a change with the decision:
-  - complies: the first entry to the screen of a map run on a slow connection showing the still forest alone and then the scene, no tree moving at the change; one picture lost at the first try asked for once more, the pictures that came not asked for again
-  - violates: an empty place, or the sentence, while the pictures load for the first time; the still picture fetched by a request of its own, which can fail; a scene that starts without the picture of the berry bush; a missing picture asked for again and again while the player stays on the screen
+- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; the still picture standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the first entry to the screen of a map run on a slow connection showing the still forest and then the scene, no tree moving at the change
+  - violates: an empty place between the still picture and the first frame of the scene; a forest that jumps to another place or size at the change
 - **Origin:** none
 
 *Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry, and the code of the game grows by the still picture.
@@ -14191,8 +14174,8 @@ The colours and the strengths of the scene's light stand in the file of design t
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-43
-- **Verification:** an agent compares a change with the decision:
-  - complies: the colour of the daylight, that of the campfire's light and the strength of the shadows each a custom property of the file of design tokens; the direction of the sun, which is geometry, in the code of the scene
+- **Verification:** tests: each colour and each strength of the light the scene reads coming from a custom property of its own in the file of design tokens, and a property that is missing there named by an error. For what no code reads from there, an agent compares a change with the part no invariant and no test holds:
+  - complies: the direction of the sun, which is geometry, in the code of the scene
   - violates: a colour of the light among the scene's data or in the data of a map; the strength of the haze written as a number in the code of the scene
 - **Origin:** none
 
@@ -14206,9 +14189,7 @@ Where time stands and nothing in the scene changes, and where the scene is out o
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-322
-- **Verification:** an agent compares a change with the decision:
-  - complies: in the player's pause one frame drawn when the size of the scene changes and none after it; a scene on a tab in the background drawing nothing; the effect of a death drawn frame by frame while game time stands
-  - violates: a scene that goes on drawing frames in the player's pause with nothing in it changing, or while it is out of sight; a scene that stays empty or stretched in the pause after its size has changed
+- **Verification:** tests: in the player's pause one frame drawn at each change of what is to be seen — a new reading, the size, the setting for reduced motion, the return into sight, an entry to the screen and „Restart” — and none after it, and none where nothing changes; no frame drawn on a tab in the background, scrolled out of sight, on another screen and under the end-of-run window; the effect of a death drawn frame by frame while game time stands, and no frame after it.
 - **Origin:** none
 
 *Rationale:* frames drawn while nothing changes or nobody sees them would use the battery of a phone for nothing. A scene that draws no frames keeps its last image, so what the player is to see has to be drawn once when it changes.

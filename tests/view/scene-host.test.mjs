@@ -226,6 +226,7 @@ test("the stage gets the canvas with its context, the whole set of pictures and 
 });
 
 test("one canvas and one set of pictures serve every entry and every game, with nothing drawn between entries", async () => {
+  // decision: D-550 "The library three.js draws the scene of a map run, on one canvas in the browser"
   const bench = await standing(doing(STICKS));
   const { host, canvases, opened, requests, place } = bench;
   const asked = requests.length;
@@ -504,6 +505,7 @@ for (const [name, put] of Object.entries(OUT_OF_SIGHT))
 
 for (const [name, put] of Object.entries(HIDDEN)) {
   test(`a scene ${name} ends its walk, which is not walked again on the return`, async () => {
+    // decision: D-555 "Where time stands and nothing in the scene changes, and where the scene is out of sight, the scene draws no further frames."
     const bench = await walking();
     put(bench, true);
     assert.equal(bench.asked(), 0);

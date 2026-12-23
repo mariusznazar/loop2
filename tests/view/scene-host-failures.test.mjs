@@ -561,6 +561,7 @@ const UNSEEN = {
 
 for (const [name, make] of Object.entries(UNSEEN))
   test(`where ${name} as a death begins, the screen is told at once`, async (t) => {
+    // decision: D-311 "It opens of itself at the end of the map run once the scene's effect of the death or the completion has played"
     const bench = setUp(t);
     await make(bench);
     bench.host.read(doing(STICKS), []);

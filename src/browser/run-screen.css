@@ -1231,7 +1231,7 @@
 /*
  * The place of the scene in the phone layout (D-396, D-349) takes the side padding of the card of the
  * scene, so the scene may reach the card's frame before its sides are cropped: at a page area 360 px wide
- * the place is 342 px and holds the whole picture of 336 px.
+ * the place is 342 px and holds the whole frame of 336 px.
  */
 @media (width < 1280px) {
   .scene-place {

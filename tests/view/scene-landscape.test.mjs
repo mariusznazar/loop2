@@ -80,6 +80,7 @@ test("the snow's pattern is the frame itself on the ground line, spreads about t
 });
 
 test("the data name the six pictures of the trees and the tile of snow with the sizes of the files, and every picture stands", () => {
+  // decision: D-314 "The background of the scene is a forest in snow, composed from the pictures of the pack Pixel Crawler that the predecessor game, loop, cut out, each tree standing in the scene by itself on a repeated tile of snow."
   assert.equal(Object.keys(SCENE_TREE_PICTURES).length, 6);
   for (const picture of [...Object.values(SCENE_TREE_PICTURES), SCENE_SNOW]) {
     const { width, height } = decodePng(picture.file);

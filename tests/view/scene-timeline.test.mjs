@@ -98,6 +98,7 @@ test("the fire stands between the props and the character, only where a campfire
 });
 
 test("a burning fire changes its frame every 160 ms and begins again after its fourth", () => {
+  // decision: D-316 "The scene is drawn anew frame by frame while time goes on, its movements at a beat of their own that does not follow the pace"
   const scene = sceneOf(withFire(42));
   assert.deepEqual(
     [0, 159, 160, 320, 480, 639, 640].map((ms) => fireOf(scene.at(ms)).frame),
