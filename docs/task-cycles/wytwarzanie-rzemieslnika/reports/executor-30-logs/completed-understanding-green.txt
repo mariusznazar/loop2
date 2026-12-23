@@ -1,0 +1,29 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/completed-understanding.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the held Understanding is joined with a new game's, and the new game's entries come after it (4.1772ms)
+✔ an Understanding without the first action of the new game gets it, and the tree it grows (0.9892ms)
+✔ a tree enters where a held verb and a held target that it grows are held (0.4672ms)
+✔ a tree stays out where its verb is held but the target of its pair is not (0.3292ms)
+✔ a tree enters by the verb alone where its pair names no target (0.3987ms)
+✔ a tree does not enter by its own event, which the data give it (0.2463ms)
+✔ an action revealed by a held tree enters with it, and not without it (0.3433ms)
+✔ an action revealed by a held creature enters, and a creature revealed by a held one too (0.435ms)
+✔ an entry revealed by the meeting of a held archetype enters with it (0.3596ms)
+✔ an item revealed by a tile that holds a held item enters with it (0.5978ms)
+✔ no other event adds anything, even for an item the player probably held (0.3438ms)
+✔ the entries reveal one another until nothing new comes (0.34ms)
+✔ the held Understanding and the data are not changed (0.5801ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.6597

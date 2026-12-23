@@ -1,0 +1,22 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/rules.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ S1: the simulation imports only its own files and names no DOM, Node, timer, clock or other randomness (118.5656ms)
+✔ S1 control: each forbidden form is flagged, and the same names in comments and strings are not (2.403ms)
+✔ S2 scans the simulation outside sim/data, the view and the entry module main.ts (0.4424ms)
+✔ S2: no file of the simulation outside sim/data, of the view or main.ts writes a content id or name (145.6788ms)
+✔ S2 control: literal ids, names and closed unions are flagged; reading them from data is not (1.2565ms)
+✔ a directory that does not exist yet (the view before it is written) gives no files, not an error (0.4849ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 466.4851

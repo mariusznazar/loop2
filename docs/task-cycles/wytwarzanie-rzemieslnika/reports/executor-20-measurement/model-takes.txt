@@ -1,0 +1,11 @@
+--- take1
+slope own [true,8,"forestClearcut2","forestEdge",{"stick":40,"berry":6,"wolfHide":4,"bandage":1,"fiber":3}]
+slope2 own [false,100,"forestClearcut2",null,{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
+slope3 own [true,15,"slope2","forestClearcut2",{"wolfHide":18,"stick":6,"berry":5,"fiber":10,"bandage":1,"rope":0,"stone":20}]
+forestLair [true,16,"slope2","forestClearcut2",{"wolfHide":22,"stick":10,"berry":3,"fiber":12,"bandage":3,"rope":0,"stone":10}]
+lair fed slope target=[5,2,1] [false,100,"slope","forestClearcut2",{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
+lair fed slope2 target=[0,2,1] [true,16,"slope2","forestClearcut2",{"wolfHide":22,"stick":10,"berry":3,"fiber":12,"bandage":3,"rope":0,"stone":10}]
+--- take2
+slope own [false,106,"forestClearcut2","forestEdge",{"stick":46,"berry":6,"wolfHide":4,"bandage":1,"fiber":3}]
+slope2 own [false,100,"forestClearcut2",null,{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]
+slope3 own [false,100,"forestClearcut2",null,{"wolfHide":27,"stick":12,"berry":0,"fiber":18,"bandage":3}]

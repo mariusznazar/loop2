@@ -1,0 +1,51 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/flint.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ „Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal” in the group Ogień, 5 minutes each, with the icon of „Zapal” (2.7587ms)
+✔ the first flint made brings both actions into the Understanding (0.4384ms)
+✔ „Skrzesaj — ognisko” refuses for the campfire, its fire, the sticks and then the flint (4.7089ms)
+✔ „Skrzesaj — {rzecz}” refuses as „Zapal” does, and for the flint where „Zapal” names the energy (0.9152ms)
+✔ both actions are refused in combat (0.6768ms)
+✔ a finished „Skrzesaj” lights the fire and takes its pieces and one use of the flint, and none before it ends (3.2509ms)
+✖ a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a finished „Zapal” of the same campfire also the condition on nature energy (2.5222ms)
+✔ a finished „Skrzesaj” with no flint in the backpack reveals nothing (0.8668ms)
+✔ a lighting that finds no flint at its end takes nothing (0.789ms)
+✔ the use comes from the flint that came first to the backpack (1.2356ms)
+✔ a flint at its last use breaks, leaves the backpack and gives the event of a broken piece in that minute (1.029ms)
+✔ the first flint of the backpack shortens both lightings by its minutes, down to one game minute (1.7554ms)
+✔ the price holds the pieces and then one use of the flint (0.6506ms)
+✔ the check of a program accepts both actions (6.5523ms)
+✔ „Wprawne krzesanie” takes 1 minute off each finished lighting for each rank, and „Zapal” none (0.4436ms)
+✔ „Sucha hubka” lights the campfire with no sticks, and „Zapal — ognisko” keeps its two (1.3676ms)
+✔ the generator of the flint starts from the seed of the map run, as the others do (D-22) (0.2565ms)
+✔ with no bought rank a finished lighting takes its use and draws nothing (0.6311ms)
+✔ at two ranks seed 5 spares the use, at one rank it does not; seed 4 and seed 3 do not spare at two ranks (2.0631ms)
+✔ in a long run at two ranks, of six finished lightings with seed 5 the 1st, 5th and 6th spare the use (1.1655ms)
+✔ a spared lighting keeps the sticks, the campfire and the flint's piece as without the branch (1.2727ms)
+✔ the draws of gathering, attacks, wandering and pieces stay the same with and without the branch (0.6444ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.9141
+
+✖ failing tests:
+
+test at tests\sim\flint.test.mjs:203:1
+✖ a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a finished „Zapal” of the same campfire also the condition on nature energy (2.5222ms)
+  TypeError: Cannot read properties of null (reading 'revealed')
+      at TestContext.<anonymous> (file:///tests/sim/flint.test.mjs:213:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
