@@ -395,12 +395,12 @@ Kontrolki odstępujące od tej listy stanów:
   osobnego wyglądu tego przycisku w układzie telefonu. Są nim „Zakończ”, „Usuń”,
   „Usuń regułę” i „Usuń z regułami” edycji (D-288, D-296), „Usuń warunek” menu
   „⋯” wiersza warunku i „Usuń nawias” (D-288), „Porzuć zmiany”, „Przełącz postać na ten program”, „Zatrzymaj”,
-  „Zacznij od zera” (D-507, D-402) i „Zablokuj” na liście kont (D-411), oraz
+  „Zacznij od nowa” (D-507, D-402), także jej przycisk potwierdzenia w oknie (D-507), i „Zablokuj” na liście kont (D-411), oraz
   „Odrzuć” pytania „Zapisać, odrzucić, wrócić?” (D-173, D-507). „Restart” nim nie
   jest: to zwykły przycisk (D-507, D-311). Przycisk wybrany w grupie ma ramkę
   w `selected` i tekst w `text-strong` (D-40); przyciski tempa go nie mają: stoją
   w przełączniku złączonych przycisków, niżej (D-501). Loading dotyczy zwykłego przycisku, który czeka na odpowiedź
-  serwera, i przycisku niszczącego „Zacznij od zera”, który czeka na odpowiedź na
+  serwera, i przycisku niszczącego „Zacznij od nowa”, który czeka na odpowiedź na
   reset: jest wtedy wyłączony i zachowuje napis (D-44, D-402); przycisk wybrany
   w grupie nie czeka na serwer.
 - `src/browser/view/controls/react-button.tsx`
@@ -1526,6 +1526,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „+ warunek” i „+ nawias” pod każdą listą to małe zwykłe przyciski, nigdy wyłączone: pierwszy dokłada na końcu listy wiersz „Zawsze”, drugi nawias z jednym takim wierszem i łącznikiem innym niż listy, a nowy wiersz otwiera się na wyborze warunku z fokusem; zmiana za głęboka dla sprawdzenia programu niczego nie zmienia. Powód: granicy głębokości pilnuje sprawdzenie programu (D-491), nie wygląd przycisku.
 - „W nawias” wiersza bierze go w nowy nawias z łącznikiem innym niż jego listy, a warunek z jednego wiersza liczy się przy tym jako lista „wszystkie”; „W nawias” listy bierze ją w nową listę z łącznikiem innym niż jej. Przesunięcie zamienia wiersz z całym sąsiednim nawiasem, do nawiasu nie wchodzi i na końcu listy jest wyłączone; nawias nie ma przesunięć. Nawias, z którego znika ostatnia część, znika z nią, lista na górze z jednym wierszem ustępuje temu wierszowi, a „Usuń warunek” jedynego wiersza jest wyłączone. Żadna zmiana nie pyta (D-303), a każda, po której zapisany warunek jest inny, zmienia regułę, także przestawienie wierszy. Powód: warunek ma jedną postać, którą sprawdzenie programu oddaje bez zmiany.
 - Po „W nawias” wiersza i przesunięciu wiersz zostaje otwarty na tym samym polu w nowym miejscu, a fokus idzie na jego „⋯”, po „W nawias” listy — na ten przycisk w nowym miejscu. Po usunięciu fokus dostaje wiersz na miejscu usuniętej części, inaczej wiersz przed nią, inaczej „+ warunek” jej listy, a usunięty otwarty wiersz ustępuje wierszowi z fokusem, inaczej pierwszemu; po zdjęciu samych nawiasów fokus idzie na pierwszy wiersz, który nawias trzymał. Fokus czeka, aż edycja narysuje nowy program. Powód: reguła Focus does not fall to the page.
+- Element, którego gra już nie ma (D-547), stoi na swoim miejscu z napisem „nie działa w tej wersji: {nazwa}”, a jego reguła jest pomijana. W wierszu reguły i w nagłówku grupy napis stoi w `warning` (`rule-gone`), bez ikony i czasu, a powodu nie powtarza się obok, bo sam już mówi, co nie działa. W polu warunku wiersz pokazuje sam napis, bez numeru i ikony, jako zwykły przycisk wspólnego wyglądu. Na liście wyprawy pozycja pokazuje napis w `warning` (`trip-gone`) z liczbą, strzałkami i przyciskiem usunięcia. Powód: element nie działa, więc wygląda jak reguła, która nie może ruszyć, a nie jak zwykła pozycja.
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
 
 ### Hints of the tutorial
@@ -1668,7 +1669,13 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` — lista; panel `src/browser/view/program-panel.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
-Reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
+Reguły, których nie mówi decyzja ani reguła ogólna:
+
+- Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
+- Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Powód: pola zostają wspólnymi kontrolkami, a niszczący przycisk potwierdza tylko to, co gracz zaznaczył.
+- Pytanie „Przywróć poprzedni zapis” mówi, że obecna gra i poprzedni zapis zamienią się miejscami, i ma główny przycisk potwierdzenia (D-274) oraz zwykłe „Wróć”. Nie ma w nim niszczącego przycisku, bo zamiana nic nie kasuje: drugie przywrócenie cofa pierwsze (D-544, D-507).
+
+Poza tym reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
 
 ### The screen Wiedza
 
@@ -1747,7 +1754,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Nad listą stoi „Panel właściciela” w `text-strong`, też przy wczytywaniu i błędzie. Powód: żadna pozycja paska nie znaczy ekranu (D-281).
 - W wierszu adres w `text-strong`, blokada w `warning` przy koncie zablokowanym, inaczej w `text`, uprawnienie i rola w `text`, ich podpisy w `text-label`. Powód: adres czyta się najpierw, a gra zablokowanego konta się nie wykona (D-39, D-40).
-- Potwierdzenie „Zablokuj” stoi jak „Zacznij od zera” (D-402): pod wierszem zdanie o skutkach w `warning`, niszczące „Tak, zablokuj” i zwykłe „Wróć”, w rzędzie, który się zawija, przyciski zaraz po zdaniu, bez marginesu, który spycha je na koniec wiersza; „Zablokuj” nic nie wysyła, „Tak, zablokuj” wysyła, „Wróć” je zamyka bez zmiany. Powód: to nie formularz, więc „Wróć” nie jest akcją poboczną (D-275).
+- Potwierdzenie „Zablokuj” stoi jak „Zacznij od nowa” (D-402): pod wierszem zdanie o skutkach w `warning`, niszczące „Tak, zablokuj” i zwykłe „Wróć”, w rzędzie, który się zawija, przyciski zaraz po zdaniu, bez marginesu, który spycha je na koniec wiersza; „Zablokuj” nic nie wysyła, „Tak, zablokuj” wysyła, „Wróć” je zamyka bez zmiany. Powód: to nie formularz, więc „Wróć” nie jest akcją poboczną (D-275).
 - Pusta lista stoi bez pozycji z jednym zdaniem w `text-secondary`, jak puste listy Map (D-325), a odmowa albo brak połączenia jednym zdaniem w `warning` nad listą (D-44); słowa pisze autor ekranu.
 
 ## Examples
