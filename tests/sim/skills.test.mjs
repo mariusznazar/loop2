@@ -140,6 +140,8 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     gustSpell: [5, 15, 30, 55, 90],
     senseSpell: [10, 30, 70, 130, 220, 340],
     renewSpell: [5, 15, 35, 80, 140],
+    emberSpell: [5, 15, 30, 55, 90],
+    frostSpell: [5, 15, 30, 55, 90],
   };
   for (const [id, thresholds] of Object.entries(expected)) {
     thresholds.forEach((threshold, index) => {

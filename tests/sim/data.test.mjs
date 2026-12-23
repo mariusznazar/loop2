@@ -722,8 +722,9 @@ test("„Wyrzuć” is a gathering action of one game minute, revealed by a full
 });
 
 test("combat actions carry their item requirement, combat effect and attack revelation", () => {
+  // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   assert.deepEqual(withoutPinnedWords(ACTIONS.strike), {
     label: "Uderz",
@@ -732,7 +733,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     status: "Uderza",
     minutes: null,
     itemTargets: { property: "weapon" },
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
@@ -742,7 +743,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     group: "foodAndCombat",
     status: "Kopie",
     minutes: null,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
@@ -752,7 +753,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     group: "foodAndCombat",
     status: "Odskakuje",
     minutes: null,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
     iconTitle: "Dodge icon",
@@ -762,7 +763,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
 test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat rules", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf with the icon `wolf-head` from game-icons.net, as in loop"
   // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   assert.deepEqual(withoutPinnedWords(CREATURES.wolf), {
@@ -809,6 +810,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 // D-290: the group of each action and the group of each condition in the pick of the rule panel,
 // written out in the order the pick shows them.
 test("each action names its group and each condition its group in the pick", () => {
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
   assert.deepEqual(
@@ -835,6 +837,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["spark", "foodAndCombat"],
       ["gust", "foodAndCombat"],
       ["gale", "foodAndCombat"],
+      ["ember", "foodAndCombat"],
+      ["frost", "foodAndCombat"],
       ["pressure", "foodAndCombat"],
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
@@ -914,16 +918,17 @@ test("each condition that takes a number carries its unit, and a condition that 
 });
 
 test("health conditions use the approved thresholds and are revealed by an attack", () => {
+  // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-376 "„Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-151 "The condition „Zdrowie poniżej” compares the acting side’s current health points, and „Przeciwnik ma poniżej” compares its opponent’s current health points, with strict less-than comparison; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
   assert.deepEqual(withoutPinnedWords(CONDITIONS.healthBelow), {
     label: "Zdrowie poniżej",
     group: "body",
     target: "none",
     place: 3,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
     defaultValue: 50,
     min: 0,
@@ -935,7 +940,7 @@ test("health conditions use the approved thresholds and are revealed by an attac
     group: "other",
     target: "none",
     place: 1,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
     defaultValue: 10,
     min: 0,
@@ -1659,6 +1664,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ["Rzucanie czaru Podmuch", [{ action: "gust" }, { action: "gale" }]],
       ["Rzucanie czaru Wyczucie", [{ action: "sense" }]],
       ["Rzucanie czaru Odnowa", [{ action: "renew" }]],
+      ["Rzucanie czaru Żar", [{ action: "ember" }]],
+      ["Rzucanie czaru Szron", [{ action: "frost" }]],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -1711,14 +1718,17 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
   );
 });
 
-test("the elemental mage holds the shared trees and the six spell trees", () => {
+test("the elemental mage holds the shared trees and the eight spell trees", () => {
+  // decision: D-150 "„Żar” grows „Rzucanie czaru Żar” and „Szron” grows „Rzucanie czaru Szron”, both trees standing among the elemental mage’s predispositions."
   // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”, which stands among the elemental mage’s predispositions too."
   assert.deepEqual([...ARCHETYPES.elementalMage.predispositions].sort(), [
     "campfireCrafting",
     "dodging",
     "eating",
+    "emberSpell",
     "exploration",
     "flameSpell",
+    "frostSpell",
     "gustSpell",
     "kicking",
     "oneHandedCombat",
@@ -1729,7 +1739,7 @@ test("the elemental mage holds the shared trees and the six spell trees", () => 
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 18);
+  assert.equal(Object.keys(SKILLS).length, 20);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -1909,11 +1919,18 @@ const ROWS = [
     items: [],
   },
   {
-    // The first creature attack reveals the combat health conditions, the condition on an empty place
-    // and the action that puts a piece on the gear (D-143, D-458, D-459).
-    event: { kind: "attacked", creature: "wolf" },
+    // The first attack of any creature reveals the combat health conditions, the condition on an empty
+    // place and the action that puts a piece on the gear (D-143, D-458, D-459).
+    event: { kind: "attackedByAny" },
     actions: ["strike", "kick", "dodge", "spark", "gust", "equip"],
     conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
+    items: [],
+  },
+  {
+    // D-121: the first attack of the bear brings „Żar” and „Szron”, beside the set of combat.
+    event: { kind: "attacked", creature: "bear" },
+    actions: ["ember", "frost"],
+    conditions: [],
     items: [],
   },
   {
@@ -2008,6 +2025,8 @@ const ROWS = [
 ];
 
 test("each revealing event reveals exactly the actions, conditions and items of its row", () => {
+  // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
+  // decision: D-128 "An attack of any creature, which names no creature, is a kind of revealing event too."
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
@@ -2016,7 +2035,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."

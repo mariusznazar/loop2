@@ -57,6 +57,8 @@ const REGISTER = {
     "spark",
     "gust",
     "gale",
+    "ember",
+    "frost",
     "pressure",
     "equip",
     "craft",
@@ -142,6 +144,8 @@ const REGISTER = {
     "gustSpell",
     "senseSpell",
     "renewSpell",
+    "emberSpell",
+    "frostSpell",
   ],
   branches: [
     "keenEye",
