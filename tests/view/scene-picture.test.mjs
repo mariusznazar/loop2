@@ -37,6 +37,7 @@ import {
   warmthShown,
 } from "../../dist/browser/view/scene-picture.js";
 import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
+import { createOverlay } from "../../dist/browser/view/stage-overlay.js";
 import {
   endEffectBegins,
   momentBegins,
@@ -1053,12 +1054,17 @@ test("the warmth grows evenly in the streak, never down", () => {
 const frostAt = (temperature) =>
   sceneDrawing(run({ body: { ...sent().run.body, temperature } })).frost;
 
-// D-372. Catches a frost at 37 °C, a thickness that does not follow the cold evenly from 37 to 35 °C
-// (half, 8 pixels, at 36 °C), one that is not whole pixels, one that goes on below 35 °C, and one that
-// shrinks as the body cools.
+// D-372. Catches a frost at 37 °C, a first frost of one pixel or one that comes at another
+// temperature, a thickness that does not follow the cold evenly from 37 to 35 °C (half, 8 pixels, at
+// 36 °C), one that is not whole pixels, one that goes on below 35 °C, and one that shrinks as the body
+// cools. A sixteenth of the way to half a pixel is 36.9375 °C.
 test("the frost is none at 37 °C, half of 16 pixels at 36 °C and the whole 16 at 35 °C and below", () => {
   // decision: D-372 "The scene shows frost on the edges of its frame"
   assert.equal(frostAt(37), 0);
+  assert.equal(frostAt(36.94), 0);
+  assert.equal(frostAt(36.93), 2);
+  assert.equal(frostAt(36.85), 2);
+  assert.equal(frostAt(36.65), 3);
   assert.equal(frostAt(36.5), 4);
   assert.equal(frostAt(36), 8);
   assert.equal(frostAt(35.5), 12);
@@ -1070,6 +1076,7 @@ test("the frost is none at 37 °C, half of 16 pixels at 36 °C and the whole 16 
   for (let degrees = 37; degrees >= 34; degrees -= 0.01) {
     const thickness = frostAt(degrees);
     assert.ok(Number.isInteger(thickness), `${degrees}`);
+    assert.notEqual(thickness, 1, `${degrees}`);
     assert.ok(thickness >= last, `${degrees}`);
     last = thickness;
   }
@@ -1083,6 +1090,35 @@ test("the frost follows the body's temperature and nothing else, the streak incl
       run({ streak: 400, body: { ...sent().run.body, temperature: 36 } }),
     ).frost,
     8,
+  );
+});
+
+/** The colours the overlay paints on the frame with a frost of `thickness`, as `0xrrggbb`. */
+function paintedColours(thickness) {
+  const colours = new Set();
+  const renderer = {
+    setRenderTarget() {},
+    render(cover) {
+      const { data } = cover.material.map.image;
+      for (let at = 0; at < data.length; at += 4)
+        if (data[at + 3] === 255)
+          colours.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
+    },
+  };
+  const frost = { fill: 0x010101, outline: 0x020202, crystal: 0x030303 };
+  createOverlay(renderer, { frost }).draw({
+    strengths: { frost: thickness },
+    specks: [],
+  });
+  return colours;
+}
+
+// D-372. Catches a first frost that is the outline alone or the fill alone.
+test("the first frost the overlay paints holds both its outline and its fill", () => {
+  // decision: D-372 "where there is any frost it starts at two pixels of thickness, the outline together with the fill"
+  assert.deepEqual(
+    [...paintedColours(frostAt(36.93))].sort((a, b) => a - b),
+    [0x010101, 0x020202],
   );
 });
 
@@ -1427,11 +1463,10 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
     const linear = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4;
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   };
-  for (const { x, y, rise, delay, shade } of specks) {
+  for (const { x, y, rise, delay } of specks) {
     for (const value of [x, y, rise, delay / 100])
       assert.ok(Number.isInteger(value), `${x},${y}: a whole number`);
     assert.ok(rise >= 1 && delay >= 0 && delay <= 900);
-    assert.ok(["bright", "faint"].includes(shade));
     for (let row = y - rise; row <= y; row++)
       assert.ok(
         luminance(frame.pixels[row][x]) > 0.5,

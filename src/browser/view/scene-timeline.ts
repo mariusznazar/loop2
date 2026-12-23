@@ -117,7 +117,7 @@ export type SceneGlow = {
 };
 
 /** A speck of light, a square of one pixel of the scene at its left edge `x` and its top `y`. */
-export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y" | "shade">;
+export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y">;
 
 /** The picture alone of what is drawn with it. */
 function pictureOf({ href, width, height, frames }: SceneSprite): SceneSprite {
@@ -557,10 +557,10 @@ function specksAt(
   passed: number | null,
 ): SceneSpeckShown[] {
   if (moment?.kind !== "completion" || passed === null) return [];
-  return moment.specks.flatMap(({ x, y, rise, delay, shade }) => {
+  return moment.specks.flatMap(({ x, y, rise, delay }) => {
     const share = (passed - delay) / SPECK_MS;
     return share >= 0 && share < 1
-      ? [{ x, y: y - Math.floor(share * rise), shade }]
+      ? [{ x, y: y - Math.floor(share * rise) }]
       : [];
   });
 }

@@ -204,12 +204,14 @@ function warmthOf(run: GameMapRun): number {
 /**
  * The thickness of the frost on the frame's edges, in the scene's pixels (D-372): none at the
  * temperature the body starts at, growing evenly to its greatest at the chill and staying there below
- * it, a whole number of pixels so that it grows by squares of the scene's grid.
+ * it, a whole number of pixels so that it grows by squares of the scene's grid. Where there is any, it
+ * has at least its first thickness, which holds its outline and its fill together.
  */
 function frostOf(run: GameMapRun): number {
-  const { none, full, thickness } = SCENE_FROST;
+  const { none, full, first, thickness } = SCENE_FROST;
   const cold = (none - run.body.temperature) / (none - full);
-  return Math.round(Math.min(1, Math.max(0, cold)) * thickness);
+  const pixels = Math.round(Math.min(1, Math.max(0, cold)) * thickness);
+  return pixels === 0 ? 0 : Math.max(pixels, first);
 }
 
 /**

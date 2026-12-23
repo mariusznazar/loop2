@@ -267,16 +267,15 @@ export const SCENE_TINT = {
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the
  * temperature the body starts with and the greatest at the chill, below which the body is chilled, and
  * for that long as the body stays chilled. `thickness` is the frost's greatest thickness, in the
- * scene's pixels.
+ * scene's pixels, and `first` the thickness it starts at: one pixel would be its outline alone, which
+ * is not seen on a dark ground (D-372).
  */
 export const SCENE_FROST = {
   none: BALANCE.body.startTemperature,
   full: BALANCE.body.chilledBelow,
+  first: 2,
   thickness: 16,
 } as const;
-
-/** The shade of a speck of light, named by its role in the effect, `bright` or `faint`, which picks its colour token. */
-export type SceneSpeckShade = "bright" | "faint";
 
 /**
  * A speck of light after a completion (D-322): a square of one pixel of the scene that starts at `x`
@@ -288,7 +287,6 @@ export type SceneSpeck = {
   y: number;
   rise: number;
   delay: number;
-  shade: SceneSpeckShade;
 };
 
 /**
@@ -310,30 +308,30 @@ export const SCENE_MOMENTS = {
     rowStep: 22,
   },
   specks: [
-    { x: 104, y: 127, rise: 12, delay: 0, shade: "bright" },
-    { x: 110, y: 131, rise: 17, delay: 700, shade: "faint" },
-    { x: 116, y: 135, rise: 20, delay: 400, shade: "bright" },
-    { x: 122, y: 130, rise: 15, delay: 100, shade: "faint" },
-    { x: 128, y: 134, rise: 13, delay: 800, shade: "bright" },
-    { x: 134, y: 129, rise: 14, delay: 500, shade: "faint" },
-    { x: 140, y: 133, rise: 18, delay: 200, shade: "bright" },
-    { x: 146, y: 128, rise: 13, delay: 900, shade: "faint" },
-    { x: 152, y: 132, rise: 14, delay: 600, shade: "bright" },
-    { x: 158, y: 127, rise: 12, delay: 300, shade: "faint" },
-    { x: 164, y: 135, rise: 22, delay: 0, shade: "bright" },
-    { x: 170, y: 130, rise: 16, delay: 700, shade: "faint" },
-    { x: 176, y: 134, rise: 15, delay: 400, shade: "bright" },
-    { x: 182, y: 129, rise: 14, delay: 100, shade: "faint" },
-    { x: 188, y: 133, rise: 19, delay: 800, shade: "bright" },
-    { x: 194, y: 128, rise: 13, delay: 500, shade: "faint" },
-    { x: 200, y: 132, rise: 16, delay: 200, shade: "bright" },
-    { x: 206, y: 127, rise: 12, delay: 900, shade: "faint" },
-    { x: 212, y: 135, rise: 21, delay: 600, shade: "bright" },
-    { x: 218, y: 130, rise: 12, delay: 300, shade: "faint" },
-    { x: 224, y: 134, rise: 17, delay: 0, shade: "bright" },
-    { x: 230, y: 128, rise: 13, delay: 700, shade: "faint" },
-    { x: 236, y: 133, rise: 18, delay: 400, shade: "bright" },
-    { x: 242, y: 127, rise: 14, delay: 100, shade: "faint" },
+    { x: 104, y: 127, rise: 12, delay: 0 },
+    { x: 110, y: 131, rise: 17, delay: 700 },
+    { x: 116, y: 135, rise: 20, delay: 400 },
+    { x: 122, y: 130, rise: 15, delay: 100 },
+    { x: 128, y: 134, rise: 13, delay: 800 },
+    { x: 134, y: 129, rise: 14, delay: 500 },
+    { x: 140, y: 133, rise: 18, delay: 200 },
+    { x: 146, y: 128, rise: 13, delay: 900 },
+    { x: 152, y: 132, rise: 14, delay: 600 },
+    { x: 158, y: 127, rise: 12, delay: 300 },
+    { x: 164, y: 135, rise: 22, delay: 0 },
+    { x: 170, y: 130, rise: 16, delay: 700 },
+    { x: 176, y: 134, rise: 15, delay: 400 },
+    { x: 182, y: 129, rise: 14, delay: 100 },
+    { x: 188, y: 133, rise: 19, delay: 800 },
+    { x: 194, y: 128, rise: 13, delay: 500 },
+    { x: 200, y: 132, rise: 16, delay: 200 },
+    { x: 206, y: 127, rise: 12, delay: 900 },
+    { x: 212, y: 135, rise: 21, delay: 600 },
+    { x: 218, y: 130, rise: 12, delay: 300 },
+    { x: 224, y: 134, rise: 17, delay: 0 },
+    { x: 230, y: 128, rise: 13, delay: 700 },
+    { x: 236, y: 133, rise: 18, delay: 400 },
+    { x: 242, y: 127, rise: 14, delay: 100 },
   ],
 } as const satisfies {
   discovery: {

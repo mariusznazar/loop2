@@ -218,7 +218,6 @@ test("the specks of a completion rise by whole pixels, each for 1800 ms after it
   assert.deepEqual(speckAt(after(scene, 0), 104), {
     x: 104,
     y: 127,
-    shade: "bright",
   });
   assert.equal(speckAt(after(scene, 149), 104).y, 127);
   assert.equal(speckAt(after(scene, 150), 104).y, 126);
@@ -228,7 +227,6 @@ test("the specks of a completion rise by whole pixels, each for 1800 ms after it
   assert.deepEqual(speckAt(after(scene, 700), 110), {
     x: 110,
     y: 131,
-    shade: "faint",
   });
   assert.equal(after(scene, 900).specks.length, 24);
   assert.equal(after(scene, 2699).momentEnds, 3200);
@@ -475,14 +473,14 @@ test("at a death, a completion, a map run started, a cut and under reduced motio
 const chilled = (temperature) =>
   withRun(going(), { body: { ...sent().run.body, temperature } });
 
-test("the frost is none at 37 °C, 8 pixels at 36 °C and the whole 16 at 35 °C and below, reading by reading", () => {
+test("the frost is none at 37 °C, 2 pixels at its start, 8 at 36 °C and the whole 16 at 35 °C and below, reading by reading", () => {
   // decision: D-372 "The scene shows frost on the edges of its frame"
   const scene = sceneOf(chilled(35));
   const read = (temperature) =>
     scene.read(0, chilled(temperature)).at(0).strengths.frost;
   assert.deepEqual(
-    [34, 35, 35.5, 36, 36.5, 37].map(read),
-    [16, 16, 12, 8, 4, 0],
+    [34, 35, 35.5, 36, 36.5, 36.93, 37].map(read),
+    [16, 16, 12, 8, 4, 2, 0],
   );
 });
 

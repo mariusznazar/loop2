@@ -14,20 +14,22 @@ function token(name) {
   return match[1];
 }
 
-/** The contrast ratio of two colours, as WCAG 2.2 defines it (1.4.11 asks 3:1 of a graphic). */
-function contrast(a, b) {
-  const luminance = (hex) => {
-    const channel = (at) => {
-      const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
-      return value <= 0.04045
-        ? value / 12.92
-        : ((value + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+/** The relative luminance of a colour, from 0 to 1, as WCAG 2.2 defines it. */
+function luminance(hex) {
+  const channel = (at) => {
+    const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   };
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
 }
+
+/** The contrast ratio of two luminances, as WCAG 2.2 defines it (1.4.11 asks 3:1 of a graphic). */
+function ratio(a, b) {
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** The contrast ratio of two colours. */
+const contrast = (a, b) => ratio(luminance(a), luminance(b));
 
 // The condition of D-271 for the frost: it stands out from the ground it lies on, the snow and at the top
 // of the frame the sky, by 3:1. The colours are fixed literals: the darkest and the lightest snow and sky
@@ -42,7 +44,7 @@ function contrast(a, b) {
 // the colours again.
 const colours = (snow, sky) => ({ snow, sky });
 
-/** Where the frost may be one pixel thick, so that its outline stands alone. */
+/** While the body cools, the frost on the edge of the frame. */
 const AT_THE_EDGE = {
   "streak 0": colours(["#869eab", "#bfcecf"], ["#8f938e", "#afb2b0"]),
   "streak 0, full flame": colours(
@@ -69,7 +71,7 @@ const AT_THE_EDGE = {
   ),
 };
 
-/** After a death of cold the frost is at its thickest, so its outline and its fill both stand. */
+/** After a death of cold, the frost at its thickest. */
 const AFTER_A_DEATH_OF_COLD = {
   "death of cold": colours(["#7b9cd5", "#b9cce7"], ["#8199ca", "#a1b2d8"]),
   "death of cold, full flame": colours(
@@ -86,23 +88,29 @@ const measured = (states) =>
     ),
   );
 
-test("the frost's outline alone stands out from the snow and the sky at the edge of the frame, 3:1 at least", () => {
+// The frost is never its outline alone or its fill alone (D-372), so one of the two is enough on any
+// ground. Each test below asks for the better of the two.
+const better = (ground) =>
+  Math.max(
+    ...["--scene-frost-outline", "--scene-frost-fill"].map((name) =>
+      ratio(luminance(token(name)), ground),
+    ),
+  );
+
+test("the outline or the fill of the frost stands out from a ground of any luminance, 3:1 at least", () => {
   // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
-  const outline = token("--scene-frost-outline");
-  for (const [name, colour] of measured(AT_THE_EDGE))
-    assert.ok(
-      contrast(outline, colour) >= 3,
-      `${name}: ${contrast(outline, colour)}`,
-    );
+  for (let step = 0; step <= 1000; step++)
+    assert.ok(better(step / 1000) >= 3, `luminance ${step / 1000}`);
 });
 
-test("after a death of cold the outline or the fill of the frost stands out from the snow and the sky, 3:1 at least", () => {
+test("the outline or the fill of the frost stands out from the measured snow and sky, 3:1 at least", () => {
   // decision: D-271 "The colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by at least 3:1 against the ground it lies on."
-  const frost = [token("--scene-frost-outline"), token("--scene-frost-fill")];
-  for (const [name, colour] of measured(AFTER_A_DEATH_OF_COLD)) {
-    const best = Math.max(...frost.map((part) => contrast(part, colour)));
-    assert.ok(best >= 3, `${name}: ${best}`);
-  }
+  const states = { ...AT_THE_EDGE, ...AFTER_A_DEATH_OF_COLD };
+  for (const [name, colour] of measured(states))
+    assert.ok(
+      better(luminance(colour)) >= 3,
+      `${name}: ${better(luminance(colour))}`,
+    );
 });
 
 // A hand check of the helper on two colours whose ratio was measured outside it: 3.21 on the snow
