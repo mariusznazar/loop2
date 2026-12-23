@@ -103,7 +103,6 @@ function figureBoxes(name, frames) {
 }
 
 test("each colour of the outfit layers is held by a picture of the packs", async () => {
-  // decision: D-271 "Until the human chooses the craftsman's own drawing, the craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs"
   const packColours = new Set();
   for (const name of await readdir(sprites))
     if (name.endsWith(".png") && !/^(craftsman|mage|wolf)-/.test(name))
@@ -130,7 +129,6 @@ test("the standing craftsman lies in columns 16-47 and rows 30-63 of each frame"
 });
 
 test("the craftsman's lowest pixel lies on the last row of every frame, the mage's line of feet", () => {
-  // decision: D-271 "A script joins the body and the outfit into the craftsman's sprite files before the game takes them (D-539), so that the game draws them as it draws the mage's, and each frame stands in the frame of the scene as the mage's does."
   for (const [name, frames] of [
     ["idle", 4],
     ["run", 6],
@@ -289,7 +287,6 @@ function assertCommittedSheets(root) {
 }
 
 test("with no argument the script joins the committed strips and layers into the committed sheets", async (t) => {
-  // decision: D-539 "That script is run by hand before the commit, never by the build, and joins the body and the outfit into the finished files of `assets/sprites/`"
   const root = await scratchRepository(t);
   const result = runScript(join(root, "scripts", "craftsman-sprites.mjs"), []);
   assert.equal(result.status, 0, result.stderr);
