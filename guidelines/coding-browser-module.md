@@ -88,6 +88,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-memory.ts`                 | copy        | —        |
 | `src/browser/view/scene-moments.ts`                | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
+| `src/browser/view/scene-pictures.ts`               | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
 | `src/browser/view/scene-timeline.ts`               | copy        | —        |
 | `src/browser/view/scene.tsx`                       | copy        | —        |
