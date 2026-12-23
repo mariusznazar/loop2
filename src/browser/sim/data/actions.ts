@@ -441,6 +441,21 @@ export const ACTIONS = {
     iconTitle: "Auto repair icon",
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",
   },
+  // „Naostrz” takes the targets of the items that carry the mark of sharpening, and outside combat
+  // sharpens the piece of one in the first pocket that holds it, giving back the uses the mark names
+  // (D-561). Its icon is that of „Napraw” for now.
+  sharpen: {
+    label: "Naostrz",
+    question: "Co naostrzyć?",
+    group: "crafting",
+    status: "Ostrzy",
+    minutes: 10,
+    itemTargets: { property: "sharpen" },
+    revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
+    icon: "auto-repair",
+    iconTitle: "Auto repair icon",
+    description: "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
+  },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // a resource as „Zbierz” does, and „Odnów” the targets of the mark of repair, as „Napraw” does.
   wrap: {

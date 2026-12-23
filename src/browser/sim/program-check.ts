@@ -403,6 +403,7 @@ export function checkAction(
     case "equip":
     case "strike":
     case "repair":
+    case "sharpen":
     case "renew":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
     // The actions on the campfire alone name nothing: the simulation picks the campfire on the

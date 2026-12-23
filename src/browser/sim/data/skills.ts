@@ -108,6 +108,7 @@ const skills = {
     grownBy: [
       { action: "craft", item: "rope" },
       { action: "craft", item: "stoneHatchet" },
+      { action: "sharpen", item: "stoneHatchet" },
       { action: "craft", item: "flint" },
       { action: "craft", item: "hideCarrier" },
     ],
@@ -614,6 +615,14 @@ export const BRANCHES = {
         many: "dodatkowych użyć",
       },
     },
+  },
+  sharpening: {
+    skill: "toolCrafting",
+    tier: 4,
+    name: "Ostrzenie",
+    description: "Kamień cofa 10 użyć zużycia toporka.",
+    costs: [3],
+    effect: { kind: "action", action: "sharpen" },
   },
   sharperTools: {
     skill: "toolCrafting",

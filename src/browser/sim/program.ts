@@ -3,6 +3,9 @@ import {
   backpackCount,
   fitsSlot,
   gearSlots,
+  holds,
+  itemName,
+  lacking,
 } from "./character.js";
 import { itemTargets, takesItem } from "./action-targets.js";
 import { BALANCE } from "./data/balance.js";
@@ -47,6 +50,7 @@ import {
   isGonePart,
 } from "./gone-parts.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
+import { sharpenRefusal } from "./mending.js";
 import type {
   Action,
   Activity,
@@ -137,7 +141,8 @@ export type ActionPrice = {
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
  * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
- * of its target's row names (D-363, D-443, D-145); „Skrzesaj” as „Zapal” with the same target, and one
+ * of its target's row names (D-363, D-443, D-145), „Naostrz” by the piece the mark of sharpening of its
+ * target's row names (D-561); „Skrzesaj” as „Zapal” with the same target, and one
  * use of the flint; the bare verb, with no target, uses up no piece,
  * and the bare „Zapal” takes no nature energy either, since its whole price is read at its target
  * (D-363). An item that is no target of the verb prices it as the bare verb (D-443). A strike has no
@@ -185,6 +190,11 @@ export function actionPrice(
     case "repair": {
       const repair = target === undefined ? undefined : ITEMS[target].repair;
       if (repair !== undefined) pieces.push({ ...repair.uses });
+      break;
+    }
+    case "sharpen": {
+      const sharpen = target === undefined ? undefined : ITEMS[target].sharpen;
+      if (sharpen !== undefined) pieces.push({ ...sharpen.uses });
       break;
     }
     default:
@@ -243,14 +253,6 @@ export function onStep(value: number, number: ConditionNumber): number {
       (number.min + steps * number.step).toFixed(stepPlaces(number.step)),
     ) + 0
   );
-}
-
-/** Whether the backpack holds `count` pieces of `item`. */
-function holds(
-  backpack: Backpack,
-  need: { item: ItemId; count: number },
-): boolean {
-  return backpack[need.item] >= need.count;
 }
 
 /** The campfire on the character's tile, burning or not; a tile holds at most one. */
@@ -422,19 +424,9 @@ function walkingTiles(run: RunView): Tile[] {
   }));
 }
 
-/** The name of an item as the game writes it, in lower case: read from the item's row. */
-function itemName(item: ItemId): string {
-  return ITEMS[item].name;
-}
-
 /** The name of a resource on a map as the game writes it, in lower case: read from its row. */
 function resourceName(resource: ResourceId): string {
   return RESOURCES[resource].name;
-}
-
-/** „brakuje {how many} × {item}”: what the backpack lacks of the pieces `need` names. */
-function lacking(backpack: Backpack, need: { item: ItemId; count: number }) {
-  return `brakuje ${need.count - backpack[need.item]} × ${itemName(need.item)}`;
 }
 
 /** „brakuje 1 × {item}” where the backpack holds no piece of `item`; null where it holds one. */
@@ -701,6 +693,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return equipRefusal(run.character, action.item);
     case "repair":
       return repairRefusal(run.character, action.item);
+    case "sharpen":
+      return sharpenRefusal(run.character, action.item);
     case "strike":
     case "kick":
     case "dodge":

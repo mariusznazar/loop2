@@ -167,6 +167,15 @@ export type ItemDef = {
     uses: { item: ItemId; count: number };
     blows: number;
   };
+  /**
+   * Present for a tool kept piece by piece that „Naostrz” sharpens (D-561): the piece one sharpening
+   * uses up, and the uses of wear it gives back, which the piece must have borne, at least, for the
+   * sharpening to be carried out.
+   */
+  sharpen?: {
+    uses: { item: ItemId; count: number };
+    wear: number;
+  };
 };
 
 /**
@@ -174,8 +183,9 @@ export type ItemDef = {
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
  * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
- * (D-145). `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and
- * `keeping`, the mark every row carries (D-469), gives „Wyrzuć” every item (D-484).
+ * (D-145), and `sharpen`, the mark of a sharpening, gives „Naostrz” its targets (D-561). `food`, `fuel`
+ * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
+ * carries (D-469), gives „Wyrzuć” every item (D-484).
  */
 export type TargetProperty =
   | "keeping"
@@ -184,6 +194,7 @@ export type TargetProperty =
   | "fits"
   | "weapon"
   | "repair"
+  | "sharpen"
   | "food"
   | "fuel"
   | "lightable";
@@ -219,7 +230,10 @@ function wordsOf(resource: ResourceId) {
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
  * from the keys of the rows, and the revelation of `ItemDef` names an `ItemId`.
  */
-type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
+type ItemRow = Omit<
+  ItemDef,
+  "revealedBy" | "recipe" | "repair" | "sharpen" | "serves"
+> & {
   revealedBy: { kind: string; item?: string; creature?: string };
   serves?: {
     verb: string | readonly string[];
@@ -233,6 +247,10 @@ type ItemRow = Omit<ItemDef, "revealedBy" | "recipe" | "repair" | "serves"> & {
   repair?: {
     uses: { item: string; count: number };
     blows: number;
+  };
+  sharpen?: {
+    uses: { item: string; count: number };
+    wear: number;
   };
 };
 
@@ -658,7 +676,9 @@ const ITEM_ROWS = {
       uses: { width: 6, bonus: 2 },
     },
     // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
-    // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
+    // The mark of sharpening (D-561) gives back uses of wear, and a broken piece is still replaced by
+    // a new one from the recipe, since no mark of repair is given.
+    sharpen: { uses: { item: "stone", count: 1 }, wear: 10 },
   },
   // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, and
   // only a branch raises its minutes (D-562).

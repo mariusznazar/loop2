@@ -173,6 +173,7 @@ function startActivity(
       case "tend":
       case "equip":
       case "repair":
+      case "sharpen":
       case "wrap":
       case "sense":
       case "renew":

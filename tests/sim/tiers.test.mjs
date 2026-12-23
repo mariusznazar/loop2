@@ -98,6 +98,7 @@ const TIERS = {
   toolCrafting: [
     ["toolNimbleHands", 1],
     ["sturdyTools", 3],
+    ["sharpening", 4],
     ["sharperTools", 5],
   ],
   clothingCrafting: [

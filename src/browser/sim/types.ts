@@ -100,6 +100,8 @@ export type Action =
   | { kind: "craft"; item: ItemId }
   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
   | { kind: "repair"; item: ItemId }
+  /** „Naostrz — {narzędzie}”: sharpens the tool of the first pocket that holds it, giving back wear (D-561). */
+  | { kind: "sharpen"; item: ItemId }
   /** „Otul”: takes nothing and names nothing; its Otulina lasts after it (D-58, D-290). */
   | { kind: "wrap" }
   /** „Iskra”: a spell of combat that deals damage of its own and names nothing (D-144). */

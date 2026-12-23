@@ -15,6 +15,7 @@ import {
 } from "./program.js";
 import { madeInBackpack } from "./pieces.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
+import { sharpened } from "./mending.js";
 import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
@@ -238,6 +239,11 @@ function landUse<T extends Landing>(
       const mended = repaired(character, action.item);
       if (mended === null) return state;
       return { ...state, character: { ...character, ...mended } };
+    }
+    case "sharpen": {
+      const sharper = sharpened(character, action.item);
+      if (sharper === null) return state;
+      return { ...state, character: { ...character, ...sharper } };
     }
     case "tend": {
       const healing = ITEMS[action.item].healing;
