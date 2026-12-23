@@ -265,11 +265,11 @@ export type SceneSpeck = {
  * At a discovery the icons of what was discovered stand each on a plaque in a row over the clearing,
  * the middle of the first row at `centreX` and the middle of its plaques on the line `y`, `perRow` to a
  * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. A
- * plaque comes out of the forest from the crown of the nearer of the two tall pines, `from`, in whose
- * place the left half of a row and the right half stand. After a completion the specks of light rise
- * over the open snow of the clearing, where the ground is the snow alone and a speck stands out from it,
- * from 104 to 248 across and from 134 up to 100 high, the lowest row the forest's trunks reach; they
- * are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
+ * plaque comes out of the forest from the crown of a tall pine of the forest, `from`: the left half
+ * of a row from the left one, the right half from the right one. After a completion the specks of
+ * light rise over the open snow of the clearing, where the ground is the snow alone and a speck stands
+ * out from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
+ * They are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
  */
 export const SCENE_MOMENTS = {
   discovery: {
@@ -281,30 +281,30 @@ export const SCENE_MOMENTS = {
     from: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
   specks: [
-    { x: 104, y: 112, rise: 12, delay: 0, shade: "bright" },
-    { x: 110, y: 123, rise: 17, delay: 700, shade: "faint" },
-    { x: 116, y: 134, rise: 22, delay: 400, shade: "bright" },
-    { x: 122, y: 122, rise: 22, delay: 100, shade: "faint" },
-    { x: 128, y: 133, rise: 13, delay: 800, shade: "bright" },
-    { x: 134, y: 121, rise: 18, delay: 500, shade: "faint" },
-    { x: 140, y: 132, rise: 23, delay: 200, shade: "bright" },
-    { x: 146, y: 120, rise: 20, delay: 900, shade: "faint" },
-    { x: 152, y: 131, rise: 14, delay: 600, shade: "bright" },
-    { x: 158, y: 119, rise: 19, delay: 300, shade: "faint" },
-    { x: 164, y: 130, rise: 24, delay: 0, shade: "bright" },
-    { x: 170, y: 118, rise: 18, delay: 700, shade: "faint" },
-    { x: 176, y: 129, rise: 15, delay: 400, shade: "bright" },
-    { x: 182, y: 117, rise: 17, delay: 100, shade: "faint" },
-    { x: 188, y: 128, rise: 25, delay: 800, shade: "bright" },
-    { x: 194, y: 116, rise: 16, delay: 500, shade: "faint" },
-    { x: 200, y: 127, rise: 16, delay: 200, shade: "bright" },
-    { x: 206, y: 115, rise: 15, delay: 900, shade: "faint" },
-    { x: 212, y: 126, rise: 26, delay: 600, shade: "bright" },
-    { x: 218, y: 114, rise: 12, delay: 300, shade: "faint" },
-    { x: 224, y: 125, rise: 17, delay: 0, shade: "bright" },
-    { x: 230, y: 113, rise: 13, delay: 700, shade: "faint" },
-    { x: 236, y: 124, rise: 24, delay: 400, shade: "bright" },
-    { x: 242, y: 112, rise: 12, delay: 100, shade: "faint" },
+    { x: 104, y: 127, rise: 12, delay: 0, shade: "bright" },
+    { x: 110, y: 131, rise: 17, delay: 700, shade: "faint" },
+    { x: 116, y: 135, rise: 20, delay: 400, shade: "bright" },
+    { x: 122, y: 130, rise: 15, delay: 100, shade: "faint" },
+    { x: 128, y: 134, rise: 13, delay: 800, shade: "bright" },
+    { x: 134, y: 129, rise: 14, delay: 500, shade: "faint" },
+    { x: 140, y: 133, rise: 18, delay: 200, shade: "bright" },
+    { x: 146, y: 128, rise: 13, delay: 900, shade: "faint" },
+    { x: 152, y: 132, rise: 14, delay: 600, shade: "bright" },
+    { x: 158, y: 127, rise: 12, delay: 300, shade: "faint" },
+    { x: 164, y: 135, rise: 22, delay: 0, shade: "bright" },
+    { x: 170, y: 130, rise: 16, delay: 700, shade: "faint" },
+    { x: 176, y: 134, rise: 15, delay: 400, shade: "bright" },
+    { x: 182, y: 129, rise: 14, delay: 100, shade: "faint" },
+    { x: 188, y: 133, rise: 19, delay: 800, shade: "bright" },
+    { x: 194, y: 128, rise: 13, delay: 500, shade: "faint" },
+    { x: 200, y: 132, rise: 16, delay: 200, shade: "bright" },
+    { x: 206, y: 127, rise: 12, delay: 900, shade: "faint" },
+    { x: 212, y: 135, rise: 21, delay: 600, shade: "bright" },
+    { x: 218, y: 130, rise: 12, delay: 300, shade: "faint" },
+    { x: 224, y: 134, rise: 17, delay: 0, shade: "bright" },
+    { x: 230, y: 128, rise: 13, delay: 700, shade: "faint" },
+    { x: 236, y: 133, rise: 18, delay: 400, shade: "bright" },
+    { x: 242, y: 127, rise: 14, delay: 100, shade: "faint" },
   ],
 } as const satisfies {
   discovery: {
