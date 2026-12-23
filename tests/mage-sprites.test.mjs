@@ -1,0 +1,517 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  rmSync,
+  cpSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
+import {
+  readPicture,
+  writePicture,
+} from "../.claude/skills/loop2-scene-art/image.mjs";
+import {
+  joinFigure,
+  makeSprites,
+  makeVariants,
+} from "../scripts/mage-sprites.mjs";
+
+const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
+const PARTS = ["farArm", "farLeg", "nearLeg", "torso", "head", "nearArm"];
+const POINTS = {
+  farArm: ["pivot", "hand"],
+  farLeg: ["pivot"],
+  nearLeg: ["pivot"],
+  torso: ["base", "neck", "nearShoulder", "farShoulder", "nearHip", "farHip"],
+  head: ["neck"],
+  nearArm: ["pivot", "hand"],
+};
+const COLOURS = {
+  farArm: [200, 0, 0, 255],
+  farLeg: [0, 200, 0, 255],
+  nearLeg: [0, 0, 200, 255],
+  torso: [200, 200, 0, 255],
+  head: [0, 200, 200, 255],
+  nearArm: [200, 0, 200, 255],
+};
+const CLEAR = [0, 0, 0, 0];
+const CELL = 8;
+
+// A picture of one cell with the colour at each of the pixels [x, y].
+function cellPicture(pixels, colour) {
+  const data = new Uint8Array(CELL * CELL * 4);
+  for (const [x, y] of pixels) data.set(colour, (y * CELL + x) * 4);
+  return { width: CELL, height: CELL, data };
+}
+
+// A drawing whose body is the given pixels, with no clothes; every point of the part stands at
+// [3, 3] unless `points` moves it.
+function drawing(part, pixels, points = {}) {
+  return {
+    points: Object.fromEntries(
+      POINTS[part].map((name) => [name, points[name] ?? [3, 3]]),
+    ),
+    layers: {
+      body: cellPicture(pixels, COLOURS[part]),
+      start: cellPicture([], CLEAR),
+      kaftan: cellPicture([], CLEAR),
+    },
+  };
+}
+
+// A figure in memory with a standing sheet. `drawings` gives each part's one drawing named "one",
+// each of `frames` the base of the torso and, by part, turns and shifts.
+function figure(drawings, ...frames) {
+  return {
+    name: "test figure",
+    order: PARTS,
+    gear: {
+      start: {
+        farArm: "torso",
+        farLeg: "legs",
+        nearLeg: "legs",
+        torso: "torso",
+        head: "head",
+        nearArm: "torso",
+      },
+      kaftan: "torso",
+    },
+    drawings: new Map(
+      PARTS.map((part) => [part, new Map([["one", drawings[part]]])]),
+    ),
+    sheets: {
+      idle: (frames.length === 0 ? [{}] : frames).map((frame) => ({
+        base: frame.base ?? [20, 40],
+        order: frame.order ?? PARTS,
+        parts: Object.fromEntries(
+          PARTS.map((part) => [
+            part,
+            { drawing: "one", turns: 0, shift: [0, 0], ...frame[part] },
+          ]),
+        ),
+      })),
+    },
+  };
+}
+
+function pixelAt(picture, x, y) {
+  const at = (y * picture.width + x) * 4;
+  return [...picture.data.subarray(at, at + 4)];
+}
+
+// Each part is a run of pixels to the right of its point, the part furthest back the longest, so the
+// colour at each step of the run names the part that lies on top there.
+const runs = () =>
+  Object.fromEntries(
+    PARTS.map((part, rank) => [
+      part,
+      drawing(
+        part,
+        Array.from({ length: PARTS.length - rank }, (_, step) => [step, 3]),
+        Object.fromEntries(POINTS[part].map((name) => [name, [0, 3]])),
+      ),
+    ]),
+  );
+
+test("the parts lie from back to front in the figure's order", () => {
+  const sheet = joinFigure(figure(runs()), []).sheets.idle;
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((step) => pixelAt(sheet, 20 + step, 40)),
+    [
+      COLOURS.nearArm,
+      COLOURS.head,
+      COLOURS.torso,
+      COLOURS.nearLeg,
+      COLOURS.farLeg,
+      COLOURS.farArm,
+    ],
+  );
+});
+
+test("a frame's own order takes the place of the figure's", () => {
+  const reversed = [...PARTS].reverse();
+  const sheet = joinFigure(figure(runs(), { order: reversed }), []).sheets.idle;
+  assert.deepEqual(pixelAt(sheet, 20, 40), COLOURS.farArm);
+});
+
+// Figures whose parts are one pixel each at their placing point, on a torso whose points differ.
+// The torso's own pixel lies four across and four down from its base.
+function dots(head = [[3, 3]], nearArm = [[3, 3]], hand = [3, 3]) {
+  return {
+    torso: drawing("torso", [[7, 7]], {
+      neck: [3, 1],
+      nearShoulder: [5, 1],
+      farShoulder: [1, 1],
+      nearHip: [4, 3],
+      farHip: [2, 3],
+    }),
+    head: drawing("head", head),
+    nearArm: drawing("nearArm", nearArm, { hand }),
+    farArm: drawing("farArm", [[3, 3]], { hand: [3, 6] }),
+    nearLeg: drawing("nearLeg", [[3, 3]]),
+    farLeg: drawing("farLeg", [[3, 3]]),
+  };
+}
+
+// Every visible pixel of the sheet, by its colour's part.
+function seen(sheet) {
+  const found = [];
+  for (let y = 0; y < sheet.height; y++)
+    for (let x = 0; x < sheet.width; x++) {
+      const colour = pixelAt(sheet, x, y);
+      if (colour[3] === 0) continue;
+      const part = PARTS.find(
+        (name) => String(COLOURS[name]) === String(colour),
+      );
+      found.push(`${part} ${x},${y}`);
+    }
+  return found.sort();
+}
+
+test("each part's point lands on the torso's point for it, frame by frame", () => {
+  const { sheets } = joinFigure(figure(dots(), {}, { base: [30, 50] }), []);
+  assert.deepEqual([sheets.idle.width, sheets.idle.height], [128, 64]);
+  assert.deepEqual(seen(sheets.idle), [
+    "farArm 18,38",
+    "farArm 92,48",
+    "farLeg 19,40",
+    "farLeg 93,50",
+    "head 20,38",
+    "head 94,48",
+    "nearArm 22,38",
+    "nearArm 96,48",
+    "nearLeg 21,40",
+    "nearLeg 95,50",
+    "torso 24,44",
+    "torso 98,54",
+  ]);
+});
+
+test("a shift moves a part from its point by whole pixels", () => {
+  const frame = {
+    head: { shift: [2, -1] },
+    nearArm: { shift: [-2, 2] },
+    farLeg: { shift: [1, 1] },
+  };
+  const joined = joinFigure(figure(dots(), frame), []);
+  assert.deepEqual(seen(joined.sheets.idle), [
+    "farArm 18,38",
+    "farLeg 20,41",
+    "head 22,37",
+    "nearArm 20,40",
+    "nearLeg 21,40",
+    "torso 24,44",
+  ]);
+  assert.deepEqual(joined.hands.idle[0].nearArm, [20, 40]);
+});
+
+test("a quarter turn of the torso carries its points and turns no part on them", () => {
+  // The head has a second pixel above the one on the neck, which stays above it.
+  const parts = dots([
+    [3, 3],
+    [3, 2],
+  ]);
+  const joined = joinFigure(figure(parts, { torso: { turns: 1 } }), []);
+  assert.deepEqual(seen(joined.sheets.idle), [
+    "farArm 18,42",
+    "farLeg 20,41",
+    "head 18,39",
+    "head 18,40",
+    "nearArm 18,38",
+    "nearLeg 20,39",
+    "torso 24,36",
+  ]);
+});
+
+test("the hand points fall where the arms' drawings have them, after their turns", () => {
+  const arm = [
+    [3, 3],
+    [3, 6],
+  ];
+  // Hanging, forward, up and back: the hand below, ahead, above and behind the shoulder at 22,38.
+  const expected = [
+    [22, 41],
+    [25, 38],
+    [22, 35],
+    [19, 38],
+  ];
+  for (const [turns, hand] of expected.entries()) {
+    const parts = dots(undefined, arm, [3, 6]);
+    const joined = joinFigure(figure(parts, { nearArm: { turns } }), []);
+    assert.deepEqual(joined.hands.idle[0], {
+      nearArm: hand,
+      farArm: [18, 41],
+    });
+    assert.deepEqual(
+      pixelAt(joined.sheets.idle, ...hand),
+      COLOURS.nearArm,
+      `turns ${turns}`,
+    );
+  }
+});
+
+// Materials on disk: a cell of 8 x 8 for each part in one row, its drawing "one" a single pixel of
+// the body at 3,3 where all its points stand, and the other layers clear.
+function materials() {
+  const width = PARTS.length * CELL;
+  const layer = () => ({
+    width,
+    height: CELL,
+    data: new Uint8Array(width * CELL * 4),
+  });
+  const layers = { body: layer(), start: layer(), kaftan: layer() };
+  for (const [column, part] of PARTS.entries())
+    layers.body.data.set(COLOURS[part], (3 * width + column * CELL + 3) * 4);
+  const split = {
+    cell: [CELL, CELL],
+    order: [...PARTS],
+    gear: figure(dots()).gear,
+    cells: PARTS.map((part, column) => ({
+      at: [column, 0],
+      part,
+      drawing: "one",
+      points: Object.fromEntries(POINTS[part].map((name) => [name, [3, 3]])),
+    })),
+  };
+  const frame = () => ({
+    base: [20, 40],
+    parts: Object.fromEntries(PARTS.map((part) => [part, { drawing: "one" }])),
+  });
+  const frames = {
+    idle: [frame()],
+    run: [frame(), frame()],
+    bend: [frame()],
+    death: [frame(), frame()],
+  };
+  return { layers, split, frames };
+}
+
+// A repository of its own, with no variant, removed after the test.
+function scratch(t) {
+  // The real path: the script runs only when the path it was called by is its own module's.
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "loop2-mage-")));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "assets", "sprite-sources"), { recursive: true });
+  return root;
+}
+
+function writeMaterials(root, label, change = () => {}) {
+  const directory = join(root, "assets", "sprite-sources", `mage-${label}`);
+  mkdirSync(directory);
+  const given = materials();
+  change(given);
+  for (const [name, picture] of Object.entries(given.layers))
+    writePicture(join(directory, `${name}.png`), picture);
+  writeFileSync(join(directory, "parts.json"), JSON.stringify(given.split));
+  writeFileSync(join(directory, "frames.json"), JSON.stringify(given.frames));
+  return directory;
+}
+
+const variantsOf = (root) =>
+  join(root, "assets", "sprite-variants", "characters", "elementalMage");
+
+// A change of the materials, and what the refusal of the changed ones says.
+const cellOf = (given, part) =>
+  given.split.cells.find((cell) => cell.part === part);
+const REFUSED = {
+  "a part with no drawing": [
+    ({ split }) => split.cells.pop(),
+    /parts\.json: cells: the part nearArm is missing/,
+  ],
+  "a missing part in a frame": [
+    ({ frames }) => delete frames.run[1].parts.head,
+    /frames\.json: run, frame 2, parts: head is missing/,
+  ],
+  "a missing sheet": [
+    ({ frames }) => delete frames.death,
+    /frames\.json: death is missing/,
+  ],
+  "layers of different sizes": [
+    ({ layers }) => {
+      layers.start = { width: 8, height: 8, data: new Uint8Array(256) };
+    },
+    /start\.png: it is 8 x 8, where body\.png is 48 x 8/,
+  ],
+  "a missing point": [
+    (given) => delete cellOf(given, "torso").points.neck,
+    /\(torso one\)\.points: neck is missing/,
+  ],
+  "a point outside its cell": [
+    (given) => (cellOf(given, "head").points.neck = [8, 3]),
+    /\(head one\), point neck: misplaced: 8,3 lies outside the cell/,
+  ],
+  "a point on a transparent pixel of the body": [
+    (given) => (cellOf(given, "farArm").points.hand = [3, 4]),
+    /\(farArm one\), point hand: misplaced: 3,4 is transparent/,
+  ],
+  "a shift over its limit": [
+    ({ frames }) => (frames.run[0].parts.head.shift = [0, -3]),
+    /run, frame 1, head: the shift 0,-3 is over the limit/,
+  ],
+  "a shift in the first standing frame": [
+    ({ frames }) => (frames.idle[0].parts.nearArm.shift = [1, 0]),
+    /idle, frame 1, nearArm: the first standing frame shifts nothing/,
+  ],
+  "a drawing the part does not have": [
+    ({ frames }) => (frames.bend[0].parts.farLeg.drawing = "two"),
+    /bend, frame 1, farLeg: unknown name two/,
+  ],
+  "an unknown part": [
+    ({ split }) => (split.order[0] = "tail"),
+    /parts\.json: order: unknown name tail/,
+  ],
+  "an unknown point": [
+    (given) => (cellOf(given, "nearLeg").points.knee = [3, 3]),
+    /\(nearLeg one\)\.points: unknown name knee/,
+  ],
+  "an unknown gear place": [
+    ({ split }) => (split.gear.kaftan = "cloak"),
+    /parts\.json: gear\.kaftan: unknown name cloak/,
+  ],
+  "a partly transparent pixel": [
+    ({ layers }) => layers.kaftan.data.set([1, 2, 3, 128], 4),
+    /kaftan\.png: the pixel at 1,0 is partly transparent/,
+  ],
+  "a visible pixel that would leave the frame": [
+    ({ frames }) => (frames.death[1].base = [64, 40]),
+    /death, frame 2: the visible pixel at 3,3 of the farArm's one in the body layer would leave the frame/,
+  ],
+};
+
+// The script refuses the materials of the second mage, naming them, and writes no variant, not even
+// those of the first mage, whose materials join.
+function assertRefused(root, directory, message) {
+  assert.throws(
+    () => makeSprites(root),
+    (error) =>
+      error instanceof Refusal &&
+      error.message.includes(directory) &&
+      message.test(error.message),
+  );
+  assert.equal(existsSync(join(root, "assets", "sprite-variants")), false);
+}
+
+for (const [what, [change, message]] of Object.entries(REFUSED))
+  test(`refused with nothing written: ${what}`, (t) => {
+    const root = scratch(t);
+    writeMaterials(root, "1");
+    assertRefused(root, writeMaterials(root, "2", change), message);
+  });
+
+for (const file of [
+  "body.png",
+  "start.png",
+  "kaftan.png",
+  "parts.json",
+  "frames.json",
+])
+  test(`refused with nothing written: no ${file}`, (t) => {
+    const root = scratch(t);
+    writeMaterials(root, "1");
+    const directory = writeMaterials(root, "2");
+    rmSync(join(directory, file));
+    assertRefused(root, directory, /cannot be read \(ENOENT\)/);
+  });
+
+test("refused with nothing written: a label the drawings page does not take", (t) => {
+  const root = scratch(t);
+  writeMaterials(root, "1");
+  assertRefused(root, writeMaterials(root, "2_b"), /unknown name/);
+});
+
+test("with no materials of a mage the script refuses", (t) => {
+  const root = scratch(t);
+  assertRefused(root, "sprite-sources", /holds no directory mage-<label>/);
+});
+
+// Runs the script of a scratch repository that holds its own copy of it.
+function runScript(root, args) {
+  for (const path of [
+    "scripts/mage-sprites.mjs",
+    "scripts/mage-materials.mjs",
+    ".claude/skills/loop2-scene-art",
+  ])
+    cpSync(join(REPOSITORY, path), join(root, path), { recursive: true });
+  const result = spawnSync(
+    process.execPath,
+    [join(root, "scripts", "mage-sprites.mjs"), ...args],
+    { encoding: "utf8", timeout: 60000 },
+  );
+  assert.equal(result.error, undefined, result.error?.message);
+  return result;
+}
+
+test("the command writes the plain mage and the mage in the kaftan of every directory", (t) => {
+  const root = scratch(t);
+  writeMaterials(root, "1");
+  writeMaterials(root, "1b");
+  const result = runScript(root, []);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(readdirSync(variantsOf(root)).sort(), [
+    "1",
+    "1-kaftan",
+    "1b",
+    "1b-kaftan",
+  ]);
+  for (const label of readdirSync(variantsOf(root))) {
+    const directory = join(variantsOf(root), label);
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(directory, "variant.json"), "utf8")),
+      { frames: { idle: 1, run: 2, bend: 1, death: 2 } },
+    );
+    const run = readPicture(join(directory, "run.png"));
+    assert.deepEqual([run.width, run.height], [128, 64]);
+    assert.deepEqual(pixelAt(run, 84, 40), COLOURS.nearArm);
+  }
+});
+
+test("the command with an argument refuses with a usage line and writes nothing", (t) => {
+  const root = scratch(t);
+  writeMaterials(root, "1");
+  const result = runScript(root, ["surplus"]);
+  assert.equal(result.status, 2, result.stderr);
+  assert.ok(
+    result.stderr.split("\n").some((line) => line.startsWith("usage:")),
+    result.stderr,
+  );
+  assert.equal(existsSync(join(root, "assets", "sprite-variants")), false);
+});
+
+test("the committed variants of the mage are what the script makes of the committed materials", () => {
+  const variants = makeVariants(REPOSITORY);
+  assert.deepEqual(
+    readdirSync(variantsOf(REPOSITORY)).sort(),
+    variants.map(({ directory }) => directory.split("/").at(-1)).sort(),
+  );
+  for (const { directory, sheets, description } of variants) {
+    const committed = join(REPOSITORY, directory);
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(committed, "variant.json"), "utf8")),
+      description,
+      directory,
+    );
+    for (const [name, sheet] of Object.entries(sheets)) {
+      const file = `${directory}/${name}.png`;
+      const picture = readPicture(join(REPOSITORY, file));
+      assert.deepEqual(
+        [picture.width, picture.height],
+        [sheet.width, sheet.height],
+        file,
+      );
+      assert.ok(
+        Buffer.from(picture.data).equals(Buffer.from(sheet.data)),
+        file,
+      );
+    }
+  }
+});

@@ -35,6 +35,10 @@ Two commands build and run the server, `npm run build` and `npm start`; `npm run
 
 `npm start` needs a build first. By default the server listens on 127.0.0.1:3000; change the address with the environment variables `LOOP2_LISTEN_HOST` and `LOOP2_LISTEN_PORT`. Stop it with Ctrl+C. Without the account settings the page opens, but the server answers account requests with code 503, so nobody gets into the game; `npm run local` leads to the game.
 
+## The mage made of parts
+
+A mage of our own, drawn for this game by an agent that writes the pixels by code, with no pack, is made of six parts: head, torso, two arms and two legs. The materials of each version lie in a directory `assets/sprite-sources/mage-<label>/`: the parts in the layers `body.png`, `start.png` (the starting clothes) and `kaftan.png`, the split of the figure with its points in `parts.json` and the frames of the four sheets in `frames.json`; `scripts/mage-materials.mjs` says their form. `node scripts/mage-sprites.mjs`, run by hand before the commit, joins them into the sheets of the mage and of the mage in the kaftan in `assets/sprite-variants/characters/elementalMage/<label>/` and `<label>-kaftan/`, which the drawings page shows and which are not edited by hand. It writes nothing unless every directory joins.
+
 ## Code check tools
 
 `npm ci` also installs the developer tools according to the shared `package-lock.json`. The npm that comes with Node.js is enough for the first install; the checks then use the pinned local tools and download nothing while checking, once the environment of Ruff, ShellCheck and shfmt described below stands. When the lock file is updated on purpose, the local `min-release-age` setting may reject a newly accepted version of a tool as too fresh. For such an accepted version, `--min-release-age=0` can be added to the one-off command that updates the lock file, keeping the global settings. An ordinary install still uses `npm ci`.
