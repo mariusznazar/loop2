@@ -1,8 +1,9 @@
 /**
- * The light of the scene on the stage: the daylight, the light of the burning campfire, the shadows on the
- * snow and the fog behind the clearing. Colours and strengths come from the look (D-553); where the light
- * comes from, how far it reaches and the kind of shadow are geometry and stand here. A picture is flat, so
- * the light changes the colours of its pixels and never their places.
+ * The light of the scene on the stage: the light of the hour of its map, by night that of the moon, the
+ * light of the burning campfire, the shadows on the ground and the fog behind the clearing. Colours and
+ * strengths come from the look (D-553); where the light comes from, how far it reaches and the kind of
+ * shadow are geometry and stand here. A picture is flat, so the light changes the colours of its pixels
+ * and never their places.
  */
 import {
   AmbientLight,
@@ -29,8 +30,8 @@ import type { StageLandscape, StageParts } from "./stage.js";
 const STRENGTH_LENGTH = 16;
 
 /**
- * Where the sun stands, seen from the scene: to the right and on the side of the camera, so that shadows
- * fall to the left and away, and low enough for them to come out from behind what throws them.
+ * Where the sun or the moon stands, seen from the scene: to the right and on the side of the camera, so
+ * that shadows fall to the left and away, and low enough for them to come out from behind what throws them.
  */
 const SUN = new Vector3(1.3, 1, 0.9).normalize();
 

@@ -12,10 +12,9 @@ import type { MapId } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { errorWords } from "./last-resort.js";
-import { mapLandscape } from "./map-landscape.js";
+import { mapLandscape, mapLook } from "./map-landscape.js";
 import type { LandscapeTables } from "./map-landscape.js";
-import { readSceneLook } from "./scene-look.js";
-import type { SceneLook } from "./scene-look.js";
+import type { SceneHour, SceneLook } from "./scene-look.js";
 import {
   advanceMemory,
   firstMemory,
@@ -47,7 +46,8 @@ export type PlaceWatcher = {
 
 /** What the host takes from the window. `now` is the clock of both times of the scene, in milliseconds. */
 export type SceneSurroundings = {
-  readLook: () => SceneLook;
+  /** The look in the light of a map; with no map, in that of a clear noon. */
+  readLook: (map?: SceneHour) => SceneLook;
   now: () => number;
   requestFrame: (run: () => void) => number;
   cancelFrame: (frame: number) => void;
@@ -407,12 +407,13 @@ function createDrawing(
       if (!canvas || !context || !map) return;
       const pictures = set.of(map.landscape.kind);
       if (!pictures) return;
-      const parts = { canvas, context, pictures, landscape: map.landscape };
-      stageMap = map.id;
+      const { id, landscape } = map;
+      const parts = { canvas, context, pictures, landscape };
+      stageMap = id;
       const opened = guard.run(() => {
         stage = deps.openStage({
           ...parts,
-          look: deps.readLook(),
+          look: deps.readLook(MAPS[id]),
           onLost: lost,
           onRegained: regained,
           onFailed: guard.report,
@@ -726,7 +727,8 @@ export function pageSurroundings(
 ): SceneSurroundings {
   const page = view.document;
   return {
-    readLook: () => readSceneLook(view.getComputedStyle(page.documentElement)),
+    readLook: (map) =>
+      mapLook(view.getComputedStyle(page.documentElement), map),
     now: () => view.performance.now(),
     requestFrame: (run) => view.requestAnimationFrame(run),
     cancelFrame: (frame) => view.cancelAnimationFrame(frame),

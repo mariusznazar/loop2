@@ -428,6 +428,22 @@ test("back on a map whose pictures have come, the new stage draws at once with n
   assert.equal(bench.hrefs.length, asked);
 });
 
+test("each map's stage is opened with the look of that map's own time of day and weather", async () => {
+  const bench = setUp({
+    readLook: ({ time, weather }) => `${time} ${weather}`,
+  });
+  bench.host.enter();
+  bench.host.attach(emptyPlace());
+  for (const mapId of ["forestDeep2", "forestDeep3"]) {
+    bench.host.read(onMap(mapId), []);
+    await bench.arrive();
+  }
+  assert.deepEqual(
+    bench.opened.map(({ look }) => look),
+    ["morning fog", "sunset lightSnow"],
+  );
+});
+
 test("another map of the same kind takes a new stage with its own layout", async () => {
   const bench = await onForest();
   bench.host.read(onMap("forestDeep"), []);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene, ShaderLib, Vector3 } from "three";
+import { Color, Scene, ShaderLib, Vector3 } from "three";
 import {
   SCENE_SNOW,
   SCENE_TREE_PICTURES,
@@ -51,6 +51,7 @@ const LOOK = {
   shadowStrength: 0.5,
   firelight: { colour: "#ff8800", strength: 1, smallShare: 0.5 },
   fogStrength: 0.5,
+  haze: 0,
 };
 
 /** A picture of the page's set, stood for by an object that names the file it is of. */
@@ -175,7 +176,7 @@ const EVERY_PART = {
 };
 
 /** The scene with a landscape, its meshes in the order they are drawn, and the call that gives all back. */
-function landscapeOf(layout, farScale) {
+function landscapeOf(layout, farScale, look = LOOK) {
   const scene = new Scene();
   const elements = [layout.strips, layout.marks, layout.things, layout.walls];
   const pictures = new Map(
@@ -185,7 +186,7 @@ function landscapeOf(layout, farScale) {
     ]),
   );
   const landscape = { kind: { ground: SNOW }, layout };
-  const parts = { pictures, look: LOOK, landscape };
+  const parts = { pictures, look, landscape };
   const release = addLandscape(scene, parts, farScale);
   scene.updateMatrixWorld(true);
   const meshes = [];
@@ -365,6 +366,26 @@ test("strips stand outside shadows and fog, things and walls throw shadows, the 
     })),
     [strip, strip, flat, flat, flat, standing, standing, standing, standing],
   );
+});
+
+/** The colour a material shows of a picture's colour in white light: its own share and what it adds. */
+const shownBy = ({ color, emissive, emissiveIntensity }, picture) =>
+  new Color(picture)
+    .multiply(color)
+    .add(emissive.clone().multiplyScalar(emissiveIntensity));
+
+// Catches a haze laid over the near things too, and one that dims a strip and gives it no colour of the sky.
+test("the haze of a weather gives a far strip its share of the colour of the sky, and nothing else of the landscape", () => {
+  const look = { ...LOOK, sky: "#ffffff", haze: 0.25 };
+  const { meshes } = landscapeOf(EVERY_PART, undefined, look);
+  meshes.forEach(({ material }, at) => {
+    const [black, white] = ["#000000", "#ffffff"].map((picture) =>
+      shownBy(material, picture),
+    );
+    // A strip black by itself shows a quarter of the white sky, and one as white as the sky stays white.
+    assert.equal(black.r, at < 2 ? 0.25 : 0);
+    assert.equal(white.r, 1);
+  });
 });
 
 test("every upright picture takes the light of the ground under it", () => {

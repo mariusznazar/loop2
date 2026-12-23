@@ -228,8 +228,11 @@ export function addLandscape(
   };
   const stripCover = (picture: ScenePicture) => {
     const cover = uprightCover(picture);
-    // At its distance the fog is whole and would hide it.
+    // At its distance the fog is whole and would hide it, so it takes its share of the sky apart.
     cover.fog = false;
+    cover.color.setScalar(1 - look.haze);
+    cover.emissive.set(look.sky);
+    cover.emissiveIntensity = look.haze;
     return cover;
   };
   const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
