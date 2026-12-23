@@ -240,6 +240,62 @@ test("the backgrounds of a kind have a cell for each of its maps in the order of
   );
 });
 
+// Catches a background that asks the page for the pictures of its standing things alone, and a variant that
+// keeps the present picture of another part.
+test("a background hands over its whole layout and loads the pictures of every part, and a variant redraws them all", () => {
+  const picture = (part) => sheet(`bog-${part}.png`, 8, 8);
+  const layout = {
+    ...bogLayout([10]),
+    strips: [{ picture: picture("mist"), x: 60, y: 80, mirrored: false }],
+    marks: [
+      { picture: picture("pool"), x: 90, near: 130, far: 100, mirrored: true },
+    ],
+    walls: [
+      { picture: picture("bank"), side: "left", y: 110, mirrored: false },
+    ],
+    groundEnd: 90,
+  };
+  const pictures = {
+    reed: REED,
+    mist: picture("mist"),
+    pool: picture("pool"),
+    bank: picture("bank"),
+  };
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: { ...bog(), pictures } },
+      layouts: { bog1: layout },
+      maps: { mire: { name: "Trzęsawisko", kind: "bog", layout: "bog1" } },
+    },
+    [variant("landscapes", "bog", "a", Object.keys(pictures), 4, 4)],
+  );
+  const [present, mine] = groupOf(list, "landscapes", "bog").rows[0].cells;
+  assert.deepEqual(present.drawing.landscape.layout, layout);
+  assert.deepEqual(
+    present.loads.map(({ address }) => address).sort(),
+    ["bank", "ground", "mist", "pool", "reed"].map(
+      (part) => `/sprites/bog-${part}.png`,
+    ),
+  );
+  const at = (part) => `sprite-variants/landscapes/bog/a/${part}.png`;
+  assert.deepEqual(mine.loads.map(({ address }) => address).sort(), [
+    "/sprites/bog-ground.png",
+    ...["bank", "mist", "pool", "reed"].map(at),
+  ]);
+  const redrawn = (element, part) => ({
+    ...element,
+    picture: sheet(at(part), 4, 4),
+  });
+  assert.deepEqual(mine.drawing.landscape.layout, {
+    ...layout,
+    strips: [redrawn(layout.strips[0], "mist")],
+    marks: [redrawn(layout.marks[0], "pool")],
+    things: [redrawn(layout.things[0], "reed")],
+    walls: [redrawn(layout.walls[0], "bank")],
+  });
+});
+
 test("a landscape variant with a tree missing is a gap that names it", () => {
   const trees = ["pineLow", "pineLow2", "pineTall", "pineTall2", "saplingSnow"];
   const list = drawingsList(GAME_DRAWINGS, [
