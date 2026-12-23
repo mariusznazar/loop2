@@ -53,6 +53,9 @@ function revealedByHeld(revelation: Revelation | undefined, lists: Lists) {
       return lists.trees.includes(revelation.skill);
     case "attacked":
       return lists.creatures.includes(revelation.creature);
+    // A held creature proves that some creature has attacked (D-548).
+    case "attackedByAny":
+      return lists.creatures.length > 0;
     case "met":
       return lists.archetypes.includes(revelation.archetype);
     case "tileHolds":

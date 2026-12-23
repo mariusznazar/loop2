@@ -492,7 +492,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const state = prepared();
@@ -517,7 +517,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
 test("the discovered wolf stays known through another attack, restart and end", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-119 "The Understanding belongs to the player"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack, and later attacks of an already known creature leave time running unless the minute discovers something else"
   const initial = prepared();
   initial.understanding.creatures = [];
@@ -556,7 +556,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band"
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared();
@@ -623,7 +623,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band"
   // decision: D-123 "The game writes one such rule, „Zawsze → Eksploruj”, at the first chill"
   // decision: D-140 "Combat verbs can be carried out only in combat, and only they can be carried out in it"
-  // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   const state = prepared(programFromRules());
@@ -870,7 +870,7 @@ const COMBAT_SPLITS = [
 for (const scenario of COMBAT_SPLITS) {
   test(`combat time splitting preserves every state and ordered event: ${scenario.name}`, () => {
     // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-    // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
+    // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
     // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
     // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
     // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"

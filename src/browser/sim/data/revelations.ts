@@ -34,8 +34,10 @@ export type Revelation =
   | { kind: "kindled" }
   /** A skill tree revealed with its first discovered action. */
   | { kind: "treeDiscovered"; skill: SkillId }
-  /** A creature attack, which reveals combat conditions and actions. */
+  /** An attack of the named creature, which reveals the creature and what only it brings (D-121). */
   | { kind: "attacked"; creature: CreatureId }
+  /** An attack of any creature, which reveals the set of combat (D-143). */
+  | { kind: "attackedByAny" }
   /** The first game minute in which the backpack is full (D-121). */
   | { kind: "backpackFull" }
   /**

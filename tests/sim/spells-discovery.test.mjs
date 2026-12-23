@@ -1,6 +1,6 @@
 // The spells that a revealing event brings (D-121, D-143), each with the tree it brings with it
 // (D-195), in the game minute of the event: the first chill brings „Otul”, the first finished
-// exploration „Wyczuj”, the first club crafted „Odnów”, the first attack of the wolf „Iskra” and
+// exploration „Wyczuj”, the first club crafted „Odnów”, the first attack of a creature „Iskra” and
 // „Podmuch”, and „Zawierucha” enters with the tree of „Podmuch”. The minutes are those of
 // tests/sim/discovery.test.mjs: the first chill at minute 84, the first finished exploration at
 // minute 104; the wolf attacks at minute 181, the first minute after the protected start (D-142).
@@ -134,7 +134,7 @@ test("the first club crafted brings Odnów with its tree, in the minute the craf
 });
 
 test("the first wolf attack brings Iskra and Podmuch with their trees, and Zawierucha with the tree of Podmuch, in its minute", () => {
-  // decision: D-143 "The first wolf attack brings the spells „Iskra” and „Podmuch” into the Understanding as well."
+  // decision: D-143 "The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well."
   // decision: D-121 "The first game minute in which a character is chilled brings „Otul” too, the first finished exploration „Wyczuj” and the first club crafted „Odnów”; „Zawierucha” enters the Understanding together with its tree, „Rzucanie czaru Podmuch” (D-195), as „Napraw” and „Ucisk” enter with theirs."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // Breaks: Iskra or Podmuch known before the attack, Zawierucha brought without the tree of
