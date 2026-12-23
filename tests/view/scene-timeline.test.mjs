@@ -390,7 +390,7 @@ test("the gathering character bends in a loop at the beat of the frames, fibre i
 });
 
 test("the character bends only from the end of its walk", () => {
-  // decision: D-364 "it bends in a loop through the whole action, from the moment it stands at the place of the action to its end"
+  // decision: D-364 "While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end"
   const scene = sceneOf(doing(EXPLORE)).read(1000, doing(STICKS));
   assert.equal(fileOf(scene.character(1639)), "mage-run.png");
   assert.equal(fileOf(scene.character(1640)), "mage-bend.png");
