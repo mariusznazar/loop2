@@ -35,7 +35,9 @@ Covers:
   earlier build is gone after `npm run build`, and `npm run typecheck` leaves both alone (D-266);
 - the licence of three.js, whose MIT terms ask for its text in every copy: `npm run build` puts
   the licence file of the installed package, byte for byte, into the served directory as a text
-  file of its own.
+  file of its own;
+- the still picture of the forest: the built `main.js` holds it as a data address whose bytes
+  are those of `assets/sprites/forest-scene.png`, so it comes with the game's code (D-552).
 
 Does NOT cover: what the compiled code does when run; files the build copies rather than compiles
 (the HTML page), but for the licence above; that the bundle is minified or which language level it targets, which are choices
@@ -45,6 +47,7 @@ left out of the browser's source here, and whether the build leaves them out of 
 after it ran.
 """
 
+import base64
 import os
 import re
 import shutil
@@ -122,6 +125,8 @@ SERVED_DIRECTORY = "dist/public"
 BUILT_PAGE = "dist/public/index.html"
 PACKAGE_LICENCE = "node_modules/three/LICENSE"
 SERVED_LICENCE = "dist/public/three-LICENSE.txt"
+STILL_PICTURE = "assets/sprites/forest-scene.png"
+PNG_DATA_ADDRESS = re.compile(r"data:image/png;base64,([A-Za-z0-9+/]+={0,2})")
 # The script the built page loads, root-relative as src/browser/index.html writes it.
 PAGE_SCRIPT = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']/([^"']+)["']""")
 # A module specifier left in JavaScript, minified or not: `from"x"`, `import"x"`, `import("x")`.
@@ -357,6 +362,21 @@ class BuildCompilesBothConfigurations(unittest.TestCase):
             expected = handle.read()
         with open(copy.file(SERVED_LICENCE), "rb") as handle:
             self.assertEqual(handle.read(), expected, f"{SERVED_LICENCE} is not the licence")
+
+    def test_the_still_picture_comes_inside_the_file_the_page_loads(self):
+        # decision: D-552 "It comes with the code of the game itself, so the place of the scene is never empty"
+        copy = self.fresh_copy()
+        code, output = copy.npm("run", "build")
+        self.assertEqual(code, 0, f"`npm run build` fails on the unchanged tree:\n{output}")
+        loaded = f"{SERVED_DIRECTORY}/main.js"
+        addresses = PNG_DATA_ADDRESS.findall(support.read_text(copy.file(loaded)))
+        with open(copy.file(STILL_PICTURE), "rb") as handle:
+            picture = handle.read()
+        # Compared as a flag, so that a failure does not print the bytes.
+        self.assertTrue(
+            picture in [base64.b64decode(address) for address in addresses],
+            f"{loaded} holds no data address with the bytes of {STILL_PICTURE}",
+        )
 
     def test_a_build_leaves_nothing_of_an_earlier_build(self):
         # D-266: a module left by an earlier build would be served or imported silently.

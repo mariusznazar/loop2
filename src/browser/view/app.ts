@@ -60,11 +60,13 @@ const CONFIRMING_ADDRESS = "Potwierdzanie adresu…";
 
 /**
  * What the functions of the page share: the places and what they show, the page's memory, the
- * client, the address, the last-resort handling, and the functions the acts on a standing game
- * (`page-game-acts.ts`) call back here.
+ * client, the address, the still picture, the last-resort handling, and the functions the acts on a
+ * standing game (`page-game-acts.ts`) call back here.
  */
 type Page = GameActsPage & {
   readonly address: PageAddress;
+  /** The address of the still picture of the forest, for the place of the scene (D-551, D-552). */
+  readonly stillPicture: string;
   readonly lastResort: LastResort;
 };
 
@@ -406,6 +408,7 @@ export function startApp(
   root: HTMLElement,
   client: AccountClient = createAccountClient(),
   address: PageAddress = browserAddress(),
+  stillPicture = "",
 ): void {
   // The places of the page and what they show: the header with the bar and the row of the failure,
   // and `main` with the sentences and the waiting screen (D-262, D-407). The bar's „Wyloguj” and the
@@ -469,6 +472,7 @@ export function startApp(
     memory,
     client,
     address,
+    stillPicture,
     lastResort,
     calls: {
       expire: () => expire(page),
