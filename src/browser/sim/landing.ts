@@ -36,20 +36,25 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
 
 /**
  * The character after „Wyrzuć — {rzecz}”: one piece of `item` gone from the backpack, of a kind kept
- * piece by piece the first of its pieces there (D-474). The gear stays and the piece goes nowhere
- * (D-484). Null where the backpack holds no piece of `item`. Inputs are not changed.
+ * piece by piece the first of its pieces there without the mark of a made piece, and where all carry
+ * it the first, so that what counts on an order stays (D-474); with no marks this is the order of
+ * arrival, so no map is asked. The gear stays and the piece goes nowhere (D-484). Null where the backpack holds no piece of `item`. Inputs are not changed.
  */
 function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
   if (character.backpack[item] < 1) return null;
   // A counted kind has no piece in the list, so the index -1 leaves the list whole.
-  const first = character.backpackPieces.findIndex(
-    (piece) => piece.kind === item,
+  const unmarked = character.backpackPieces.findIndex(
+    (piece) => piece.kind === item && !piece.madeHere,
   );
+  const taken =
+    unmarked >= 0
+      ? unmarked
+      : character.backpackPieces.findIndex((piece) => piece.kind === item);
   return {
     ...character,
     backpack: without(character.backpack, item, 1),
     backpackPieces: character.backpackPieces.filter(
-      (_, index) => index !== first,
+      (_, index) => index !== taken,
     ),
   };
 }
