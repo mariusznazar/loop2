@@ -1,9 +1,12 @@
 /**
  * The movements of the character in the scene: the image of a described movement at a time, the
- * movement the data give a doing and the list of the described movements the data play. The
- * movements and the plays are arguments, and no kind of doing is named here (D-18). Pure; nothing
- * runs when the module is imported.
+ * movement the data give a doing, when that movement started, and the list of the described movements
+ * the data play. The movements and the plays are arguments, and no kind of doing is named here
+ * (D-18). Pure; nothing runs when the module is imported.
  */
+import { THINGS } from "../sim/data/figures.js";
+import type { Figure, Things } from "../sim/data/figures.js";
+import { MOVEMENTS, PLAYS } from "../sim/data/movements.js";
 import type {
   DescribedMovement,
   DoingKind,
@@ -16,6 +19,10 @@ import type {
   Plays,
   ThingId,
 } from "../sim/data/movements.js";
+import { lackedDrawings } from "./scene-figure.js";
+
+/** How long a walk lasts, in milliseconds, at every pace and over every distance (D-319). */
+export const WALK_MS = 640;
 
 /** Whether the character is still walking to the place of its doing or is there. */
 export type Phase = "way" | "place";
@@ -28,6 +35,31 @@ export type Doing = { kind: DoingKind; target: DoingTarget | null };
 
 /** A doing as the scene's drawing of a state carries it, with the game minute at which it ends. */
 export type SceneDoing = Doing & { endMinute: number };
+
+/** The data the scene takes the movements of the character from. */
+export type MovementData = {
+  movements: Movements;
+  plays: Plays;
+  things: Things;
+};
+
+export const GAME_MOVEMENTS: MovementData = {
+  movements: MOVEMENTS,
+  plays: PLAYS,
+  things: THINGS,
+};
+
+/**
+ * A doing as the scene's memory keeps it, with the scene times at which it began and ends, the end
+ * counted at the pace of the reading in which it began, and the repeating movement of the doing before
+ * that goes on through this one, with its start; null where none does.
+ */
+export type DoingKept = {
+  doing: SceneDoing;
+  start: number;
+  ends: number;
+  goesOn: { movement: Movement; start: number } | null;
+};
 
 export type Choice = {
   movement: Movement;
@@ -136,6 +168,46 @@ export function chooseMovement(
     movement,
     held,
     turnsToProp: phase === "place" && row.turnsToProp === true,
+  };
+}
+
+/**
+ * The movement of the character in a phase of the doing kept, for a character whose last walk ends, or
+ * ended, at the scene time `arrives`, with the scene time at which the movement started and the time it
+ * is given. A movement that did not play on the way starts on arrival, and any other with the doing. The
+ * two times are of a described movement alone: the frames of a sheet count from the last walk.
+ */
+export function movementNow(
+  figure: Figure,
+  kept: DoingKept | null,
+  phase: Phase,
+  arrives: number,
+  { movements, plays, things }: MovementData,
+): Choice & { start: number; givenMs: number | null } {
+  const choose = (at: Phase) =>
+    chooseMovement(
+      movements,
+      plays,
+      kept?.doing ?? null,
+      at,
+      (movement, held) =>
+        lackedDrawings(figure, movement, held, things).length > 0,
+    );
+  const choice = choose(phase);
+  const { movement } = choice;
+  if (kept === null || movement.kind === "sheet")
+    return { ...choice, start: arrives, givenMs: null };
+  const onArrival =
+    phase === "place" &&
+    arrives > kept.start &&
+    choose("way").movement !== movement;
+  let { start } = kept;
+  if (onArrival) start = arrives;
+  else if (kept.goesOn?.movement === movement) start = kept.goesOn.start;
+  return {
+    ...choice,
+    start,
+    givenMs: movement.repeats ? null : kept.ends - start,
   };
 }
 

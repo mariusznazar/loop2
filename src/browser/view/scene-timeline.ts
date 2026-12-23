@@ -7,19 +7,24 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
-import { MOVEMENTS, PLAYS } from "../sim/data/movements.js";
-import type { SheetMovement } from "../sim/data/movements.js";
 import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
+import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
 import { propSide } from "./scene-gathering.js";
 import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
-import { chooseMovement } from "./scene-movement.js";
+import {
+  GAME_MOVEMENTS,
+  movementImage,
+  movementNow,
+  WALK_MS,
+} from "./scene-movement.js";
+import type { MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { spriteOf } from "./scene-sprite.js";
 import type {
@@ -27,9 +32,6 @@ import type {
   ScenePoint,
   SceneSprite,
 } from "./scene-sprite.js";
-
-/** How long a walk lasts, in milliseconds, at every pace and over every distance (D-319). */
-export const WALK_MS = 640;
 
 /** How long a frame of a sheet shows, in milliseconds, at every pace (D-319). */
 export const FRAME_MS = 160;
@@ -214,7 +216,7 @@ function tintOnTheWay(start: number, instant: SceneInstant): boolean {
 
 /**
  * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
- * each advance: the memory knows no length of a movement, and a character it holds to be walking would
+ * each advance: the memory by itself ends neither, and a character it holds to be walking would
  * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
  */
 export function walkSettled(
@@ -525,39 +527,46 @@ function fallenThing(
 }
 
 /**
- * The character in the movement the data give its doing, on the way or at the place. Its frames count
- * from the start of its last walk or placing, which stays the same when the walk ends, so they never
- * jump. Its sheets face right.
+ * The character in the movement the data give its doing, on the way or at the place. The frames of a
+ * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
+ * they never jump, and the sheets face right. A described movement counts from a start of its own.
  */
 function characterThing(
   drawing: SceneDrawing,
+  memory: SceneMemory,
   shown: Shown,
   instant: SceneInstant,
   turnedTo: Facing | null,
-): SceneThing {
+  data: MovementData,
+): SceneThing | SceneFigure {
   const { mage } = drawing;
-  const walking = onTheWay(shown, instant);
-  // The scene draws no figure yet, so every character lacks the drawings of a described movement
-  // and the choice is always a sheet.
-  const { movement, turnsToProp } = chooseMovement(
-    MOVEMENTS,
-    PLAYS,
-    mage.doing,
-    walking ? "way" : "place",
-    () => true,
+  const { movement, held, turnsToProp, start, givenMs } = movementNow(
+    mage.figure,
+    memory.doing,
+    onTheWay(shown, instant) ? "way" : "place",
+    shown.arrives,
+    data,
   );
-  const picture = mage[(movement as SheetMovement).sheet];
   const toProp = turnsToProp ? propSide(mage.doing?.target ?? null) : null;
   const faces = toProp ?? turnedTo ?? shown.facing;
-  return {
-    picture,
-    frame: loopFrame(picture, shown.start, instant),
-    x: characterX(shown, instant),
-    y: SCENE.groundLine,
-    faces,
-    mirrored: faces === "left",
-    grey: false,
-  };
+  const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
+  if (movement.kind === "sheet") {
+    const picture = mage[movement.sheet];
+    return {
+      picture,
+      frame: loopFrame(picture, shown.start, instant),
+      ...place,
+      mirrored: faces === "left",
+      grey: false,
+    };
+  }
+  const passed = instant.reducedMotion ? null : sinceStart(start, instant);
+  const image = movementImage(movement, passed, givenMs);
+  const layers = figureLayers(mage.figure, image, held, data.things, faces);
+  if (layers === null)
+    throw new Error("a movement was chosen that the figure cannot draw");
+  const { frame, sink } = mage.figure;
+  return { ...place, ...frame, sink, layers };
 }
 
 /** Where the badge stands: over the middle of the character, clear of its head. */
@@ -679,12 +688,14 @@ function stillEffectStands(
 
 /**
  * What the scene shows at the instant, from the drawing of the game state the memory has last read;
- * null where no map run stands.
+ * null where no map run stands. The movements of the character are those of `data`, the same the memory
+ * was advanced with.
  */
 export function sceneAt(
   drawing: SceneDrawing | null,
   memory: SceneMemory,
   instant: SceneInstant,
+  data: MovementData = GAME_MOVEMENTS,
 ): SceneShown | null {
   const { shown } = memory;
   if (drawing === null || shown === null) return null;
@@ -693,7 +704,7 @@ export function sceneAt(
   const moment = momentPlayed(drawing, memory, instant);
   const character = dead
     ? fallenThing(drawing, shown, moment.passed)
-    : characterThing(drawing, shown, instant, figure.mageFaces);
+    : characterThing(drawing, memory, shown, instant, figure.mageFaces, data);
   const fight = creatureThings(drawing, memory, instant);
   return {
     things: [

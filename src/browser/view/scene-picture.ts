@@ -1,5 +1,8 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
+import { BALANCE } from "../sim/data/balance.js";
+import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
+import type { Figure } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { SolvingDef } from "../sim/data/maps.js";
@@ -46,9 +49,13 @@ export type SceneDrawing = {
     run: SceneSprite;
     bend: SceneSprite;
     death: SceneSprite;
+    /** How the mage draws the parts a described movement names. */
+    figure: Figure;
     goal: MageGoal;
     /** What the mage does now; null while waiting, in combat and after an end of the map run. */
     doing: SceneDoing | null;
+    /** The real milliseconds left to the end of the doing at the pace of the state; 0 without one. */
+    leftMs: number;
   };
   /** The props, always, each with the resource it shows. */
   props: (ScenePlacedSprite & { resource: ResourceId })[];
@@ -165,6 +172,17 @@ function doingOf(run: GameMapRun): SceneDoing | null {
   if (namesResource(action)) target = action.resource;
   else if (namesItem(action)) target = action.item;
   return { kind: action.kind, target, endMinute };
+}
+
+/** The real time left to the end of a doing, were the pace to stay as it is in the state. */
+function leftMsOf(
+  state: GameState,
+  run: GameMapRun,
+  doing: SceneDoing | null,
+): number {
+  if (doing === null) return 0;
+  const scaledMs = (doing.endMinute - run.minute) * 1000 - state.realMsCarry;
+  return scaledMs / (BALANCE.gameMinutesPerRealSecond * state.pace);
 }
 
 /**
@@ -287,6 +305,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   });
   const standing = standingOf(state, run);
   const creature = creatureOf(run);
+  const doing = doingOf(run);
   return {
     standing,
     mage: {
@@ -294,8 +313,10 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
       run: spriteOf(sheets.run),
       bend: spriteOf(sheets.bend),
       death: spriteOf(sheets.death),
+      figure: ARCHETYPE_FIGURES[character.archetypeId],
       goal: goalOf(run),
-      doing: doingOf(run),
+      doing,
+      leftMs: leftMsOf(state, run, doing),
     },
     props,
     fire: fireOf(run),
