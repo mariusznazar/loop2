@@ -4078,30 +4078,30 @@ The game also saves the game state right after a hint of the tutorial (D-482) co
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
 - **Relations:** derives from D-482
-- **Verification:** tests: the game state saved at once after each act of the player that changes
-  it — an edit of a program, of the copy and of a trip plan, the acts of the list of programs, creating a character, sending one, „Puść w pętlę”,
-  „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”, „Zakończ”, „Zamknij” of the report, a
-  pause, the one of leaving the screen of a map run included, and a pace — and an act that changes
-  nothing sending nothing; a manual map run that ends at a reading, in a death included, saved at
-  once, and a reading that changes the state without ending one, and brings no hint to count as
-  shown, sending nothing; a hint that comes to count as shown saved at once, with one save request
-  where a reading ends its moment, and carried by the save where an act of the player ends it; one
-  save for a catch-up whose result ended map runs of earning loops; a save every 30 real seconds
-  only while a manual map run passes, and one at the hidden page; the 30-second rhythm and the
-  hidden page sending nothing where nothing changed since the save last sent and that save did not
-  fail, a loaded paused game and a new save time included; one save request in flight, a moment of
-  saving during it sent once after its answer, except during the save before a logout that goes on;
-  each
-  save handed to `fetch` with `keepalive`; a body of 65 536 bytes sent whole, and a larger one never
-  sent and counted as refused as too large; the game state sent once more at the hidden page and at
-  a tick of the 30-second rhythm after a failed save with nothing changed since, the rhythm sending
-  at once and taking the place of the planned retry. An agent compares a change with the part no
-  test holds:
+- **Verification:** tests: the game state saved at once after each act of the player that changes it
+  — an edit of a program, of the copy and of a trip plan, the acts of the list of programs, creating
+  a character, sending one, „Puść w pętlę”, „Zatrzymaj”, „Odbierz”, buying a branch rank, „Restart”,
+  „Zakończ”, „Zamknij” of the report, a pause, the one of leaving the screen of a map run included,
+  and a pace — and an act that changes nothing sending nothing; a manual map run that ends at a
+  reading, in a death included, saved at once, and a reading that changes the state without ending
+  one, and brings no hint to count as shown, sending nothing; a hint that comes to count as shown
+  saved at once, with one save request where a reading ends its moment, and carried by the save
+  where an act of the player ends it; one save for a catch-up whose result ended map runs of earning
+  loops; a save every 30 real seconds only while a manual map run passes, and one at the hidden
+  page; the 30-second rhythm and the hidden page sending nothing where nothing changed since the
+  save last sent and that save did not fail, a loaded paused game and a new save time included; one
+  save request in flight, a moment of saving during it sent once after its answer, except during the
+  save before a logout that goes on; each save handed to `fetch` with `keepalive`; a body of 65 536
+  bytes sent whole, and a larger one never sent and counted as refused as too large; the game state
+  sent once more at the hidden page and at a tick of the 30-second rhythm after a failed save with
+  nothing changed since, the rhythm sending at once and taking the place of the planned retry; a
+  minute, an act and a hidden page sending nothing while the game stands still for a swap of games.
+  An agent compares a change with the part no test holds:
   - complies: a reading of the clock whose result ended map runs of two earning loops followed by
     one save request; a tab closed while its last save is on its way, nothing holding the page open
-    for the answer; a page hidden while a restore waits for the previous save sending nothing
+    for the answer
   - violates: a save request for each map run of an earning loop that one reading ended; the closing
-    of a tab held back, or a question raised, until its last save is answered; a tick of the 30-second rhythm sent between the save of the present game and the save of the game restored
+    of a tab held back, or a question raised, until its last save is answered
 - **Origin:** none
 
 *Rationale:* the player saves nothing by hand, and a closed tab takes at most the last 30 real
