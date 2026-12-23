@@ -1,0 +1,54 @@
+diff --git a/src/browser/sim/data/maps.ts b/src/browser/sim/data/maps.ts
+index f8c1ccee..0067961f 100644
+--- a/src/browser/sim/data/maps.ts
++++ b/src/browser/sim/data/maps.ts
+@@ -386,7 +386,9 @@ const ROWS = {
+       { id: "stick", density: 1, stock: 12, renewMinutes: 30 },
+       { id: "berry", density: 1, stock: 8, renewMinutes: 40 },
+     ],
+-    solving: { streak: 480 },
++    solving: { streak: 480, madeHere: { items: [{ item: "fiberCap", count: 1 }, { item: "fiberTunic", count: 1 }, { item: "fiberLeggings", count: 1 }], kit: { name: "komplet", many: "ubrań z włókna" } } },
++    carryIn: 1,
++    keepsOut: ["rope", "stoneHatchet", "fiberCap", "fiberTunic", "fiberLeggings"],
+     solvingText:
+       "480 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu",
+     goalText: "Osiem godzin bez jednej zmiany programu.",
+diff --git a/tests/browser/known-game.mjs b/tests/browser/known-game.mjs
+index dcbf27ca..6d2ea1cf 100644
+--- a/tests/browser/known-game.mjs
++++ b/tests/browser/known-game.mjs
+@@ -90,7 +90,7 @@ function everyAction(state) {
+   }
+   return {
+     ...state,
+-    programs: withProgramContent(state.programs, PROGRAM_ID, program),
++    programs: withProgramContent(state.programs, PROGRAM_ID, { ...program, tripPlan: { take: [{ item: "stick", count: 5 }, { item: "rope", count: 1 }], bring: [] } }),
+   };
+ }
+ 
+diff --git a/tests/browser/screen-layout.test.mjs b/tests/browser/screen-layout.test.mjs
+index cbfdce2e..d3c63b3c 100644
+--- a/tests/browser/screen-layout.test.mjs
++++ b/tests/browser/screen-layout.test.mjs
+@@ -170,3 +170,21 @@ for (const layout of Object.keys(LAYOUTS)) {
+     });
+   });
+ }
++
++for (const layout of Object.keys(LAYOUTS))
++  test(`probe: an order's words fit the ${layout} layout`, async () => {
++    await game.onPage({ layout, player: owner }, async ({ page }) => {
++      await openGame(page, game.origin(), SCREENS.run);
++      const more = page.locator(".run-header button[aria-expanded]").filter({ visible: true });
++      if (layout === "phone") { await more.first().click(); }
++      const found = await faults(page, layout, "run", "menu");
++      measured(found);
++      
++      await openGame(page, game.origin(), SCREENS.map);
++    }).catch((e) => { console.log(String(e)); throw e; });
++    await game.onPage({ layout, player: owner }, async ({ page }) => {
++      await openGame(page, game.origin(), SCREENS.map);
++      console.log(JSON.stringify(await page.locator(OPEN_SCREEN).first().innerText()));
++      measured(await faults(page, layout, "map", "order"));
++    });
++  });

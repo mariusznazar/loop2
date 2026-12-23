@@ -1,0 +1,33 @@
+import type { MadeHereDef, RungRow } from "./maps.js";
+
+export const kitOfOne: MadeHereDef = {
+  items: [{ item: "stoneHatchet", count: 3 }],
+  kit: { name: "komplet", many: "toporków" },
+};
+export const severalWithoutKit: MadeHereDef = {
+  items: [
+    { item: "fiberCap", count: 1 },
+    { item: "fiberTunic", count: 1 },
+  ],
+};
+export const noItem: MadeHereDef = { items: [] };
+export const countedOther: MadeHereDef = {
+  items: [{ item: "bandage", count: 1 }],
+};
+export const rungList: Pick<RungRow, "keepsOut" | "solving"> = {
+  keepsOut: ["rope"],
+  solving: {
+    madeHere: {
+      items: [{ item: "rope", count: 1 }],
+      kit: { name: "komplet", many: "sznurów" },
+    },
+  },
+};
+
+// Second run: the rows of the data are written `as const satisfies`, as here.
+export const rowWithoutKit = {
+  items: [
+    { item: "fiberCap", count: 1 },
+    { item: "fiberTunic", count: 1 },
+  ],
+} as const satisfies MadeHereDef;
