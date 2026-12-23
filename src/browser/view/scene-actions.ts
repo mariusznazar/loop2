@@ -2,9 +2,8 @@
  * Where an action leads the character in the scene of a map run. Pure; nothing runs when the module
  * is imported.
  */
-import { SCENE, SCENE_FIRE } from "../sim/data/scene.js";
+import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
 import type { GameMapRun } from "../sim/types.js";
-import { PROPS } from "./scene-gathering.js";
 
 /** Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. */
 export type MageGoal =
@@ -30,10 +29,8 @@ export function goalOf(run: GameMapRun): MageGoal {
   const { action } = activity;
   switch (action.kind) {
     case "gather":
-    case "patrol": {
-      const prop = PROPS[action.resource];
-      return prop === undefined ? STAYS : at(prop.mageAt);
-    }
+    case "patrol":
+      return at(SCENE_PROPS[action.resource].mageAt);
     case "craftCampfire":
     case "lightCampfire":
     case "feedCampfire":
