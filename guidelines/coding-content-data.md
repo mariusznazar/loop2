@@ -41,6 +41,12 @@ identyfikator nowego elementu dopisuje się do rejestru w `tests/sim/former-name
 w tej samej zmianie, a usunięty zostaje w rejestrze, bo rejestr trzyma wszystko, co katalog
 miał od wersji 24. Tabele są puste, bo od wersji 24 zapisu nic nie zniknęło z danych.
 
+Krajobrazy sceny stoją w dwóch tabelach z `scene-landscape.ts` (D-622): `SCENE_KINDS`
+z rodzajami miejsc i `SCENE_LAYOUTS` z układami map. Każdy rodzaj miejsca poza lasem
+ma własny plik `landscape-<kind>.ts` z obrazkami, rodzajem i układami, a
+`scene-landscape.ts` trzyma typy, las i obie tabele. Element układu nazywa obrazek
+i miejsce, bez rozmiaru.
+
 ## Rules
 
 ### Izolacja symulacji

@@ -42,6 +42,25 @@ const variant = (kind, identifier, label, parts, width, height, sink) => ({
 
 const MOTIONS = ["idle", "run", "bend", "death"];
 
+/** A made-up kind of place with one picture, and a layout of it with that picture at these columns. */
+const REED = sheet("bog-reed.png", 8, 16);
+const bog = () => ({
+  name: "Bagno",
+  pictures: { reed: REED },
+  ground: sheet("bog-ground.png", 32, 32),
+  still: "bog-scene.png",
+  mayLeave: {},
+});
+const bogLayout = (columns) => ({
+  kind: "bog",
+  strips: [],
+  marks: [],
+  things: columns.map((x) => ({ picture: REED, x, y: 100, mirrored: false })),
+  walls: [],
+  groundEnd: null,
+  plaques: { left: { x: 1, y: 1 }, right: { x: 2, y: 1 } },
+});
+
 const groupOf = (list, kind, identifier) => {
   const group = list.find(
     (each) => each.kind === kind && each.identifier === identifier,
@@ -71,19 +90,20 @@ test("an invented character, thing and background in the data are on the list", 
           place: { x: 100, y: 130 },
         },
       },
-      landscapes: {
-        ...GAME_DRAWINGS.landscapes,
-        bog: {
-          name: "Bagno",
-          treePictures: {},
-          trees: [],
-          snow: sheet("bog-ground.png", 32, 32),
-        },
+      kinds: { ...GAME_DRAWINGS.kinds, bog: bog() },
+      layouts: { ...GAME_DRAWINGS.layouts, bog1: bogLayout([]) },
+      maps: {
+        ...GAME_DRAWINGS.maps,
+        mire: { name: "Trzęsawisko", kind: "bog", layout: "bog1" },
       },
     },
     [],
   );
-  assert.equal(groupOf(list, "landscapes", "bog").label, "Bagno");
+  const background = groupOf(list, "landscapes", "bog");
+  assert.equal(background.label, "Bagno");
+  assert.deepEqual(background.rows[0].cells[0].loads, [
+    { href: "/sprites/bog-ground.png", address: "/sprites/bog-ground.png" },
+  ]);
   const baker = groupOf(list, "characters", "baker");
   assert.equal(baker.label, "baker");
   assert.equal(
@@ -110,7 +130,12 @@ test("the names of the present data label the groups and their motions", () => {
   assert.equal(rowOf(wolf, "bite").label, "gryzienie");
   assert.equal(groupOf(list, "things", "stick").label, "patyk");
   assert.equal(groupOf(list, "things", "dust").label, "pył");
-  assert.equal(groupOf(list, "landscapes", "forest").label, "Las");
+  const forest = groupOf(list, "landscapes", "forest");
+  assert.equal(forest.label, "Las");
+  assert.deepEqual(
+    forest.rows[0].cells.map((cell) => cell.label),
+    ["Las"],
+  );
   const fire = groupOf(list, "things", "campfire");
   assert.equal(fire.label, "ognisko");
   assert.deepEqual(
@@ -176,6 +201,42 @@ test("a missing flame is a gap, and without the full flame the extinguished fire
   assert.equal(
     gone.picture.href,
     "sprite-variants/things/campfire/no-low/full.png",
+  );
+});
+
+// Catches a row that shows one layout for the whole kind, another order of the maps, or a variant in
+// the layout of another map than the first.
+test("the backgrounds of a kind have a cell for each of its maps in the order of the data, and the variants after them in the first one's layout", () => {
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: bog() },
+      layouts: { bog1: bogLayout([10]), bog2: bogLayout([20, 30]) },
+      maps: {
+        far: { name: "Daleko", kind: "bog", layout: "bog2" },
+        other: { name: "Gdzie indziej", kind: "fen", layout: "bog1" },
+        near: { name: "Blisko", kind: "bog", layout: "bog1" },
+        undrawn: { name: "Nigdzie", kind: "bog", layout: "bog3" },
+      },
+    },
+    [variant("landscapes", "bog", "a", ["reed"], 4, 4)],
+  );
+  const [row, ...rest] = groupOf(list, "landscapes", "bog").rows;
+  assert.equal(rest.length, 0);
+  assert.deepEqual(
+    row.cells.map((cell) => [
+      cell.label,
+      cell.drawing.landscape.trees.map((tree) => tree.x),
+    ]),
+    [
+      ["Daleko", [20, 30]],
+      ["Blisko", [10]],
+      ["a", [20, 30]],
+    ],
+  );
+  assert.equal(
+    row.cells[2].drawing.landscape.trees[0].picture.file,
+    "sprite-variants/landscapes/bog/a/reed.png",
   );
 });
 

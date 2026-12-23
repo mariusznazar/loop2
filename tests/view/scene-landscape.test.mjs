@@ -4,6 +4,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   SCENE,
   SCENE_FIRE,
@@ -12,6 +13,8 @@ import {
 } from "../../dist/browser/sim/data/scene.js";
 import {
   SCENE_FOREST,
+  SCENE_KINDS,
+  SCENE_LAYOUTS,
   SCENE_SNOW,
   SCENE_TREE_PICTURES,
 } from "../../dist/browser/sim/data/scene-landscape.js";
@@ -80,7 +83,8 @@ test("the snow's pattern is the frame itself on the ground line, spreads about t
 });
 
 test("the data name the six pictures of the trees and the tile of snow with the sizes of the files, and every picture stands", () => {
-  // decision: D-314 "The background of the scene is a forest in snow, composed from the pictures of the pack Pixel Crawler that the predecessor game, loop, cut out, each tree standing in the scene by itself on a repeated tile of snow."
+  // decision: D-314 "The background of the scene shows the landscape of the kind of place the map is"
+  // decision: D-622 "An element names its picture and its place and holds no size"
   assert.equal(Object.keys(SCENE_TREE_PICTURES).length, 6);
   for (const picture of [...Object.values(SCENE_TREE_PICTURES), SCENE_SNOW]) {
     const { width, height } = decodePng(picture.file);
@@ -101,6 +105,121 @@ test("the data name the six pictures of the trees and the tile of snow with the 
       "x",
       "y",
     ]);
+});
+
+test("the forest stands in the tables of the landscapes: its kind, and a layout with its trees and the two points of the plaques", () => {
+  assert.deepEqual(SCENE_KINDS.forest, {
+    name: "Las",
+    pictures: SCENE_TREE_PICTURES,
+    ground: SCENE_SNOW,
+    still: "forest-scene.png",
+    mayLeave: {},
+  });
+  assert.deepEqual(SCENE_LAYOUTS.forest1, {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: SCENE_FOREST,
+    walls: [],
+    groundEnd: null,
+    // The scene takes the points from SCENE_MOMENTS; the layout holds the same two.
+    plaques: SCENE_MOMENTS.discovery.from,
+  });
+  assert.equal(SCENE_FOREST.length, 22);
+});
+
+/** The maps whose drawn layout belongs to another kind than theirs. */
+const layoutsOfAnotherKind = (maps, layouts) =>
+  Object.entries(maps)
+    .filter(
+      ([, map]) =>
+        Object.hasOwn(layouts, map.layout) &&
+        layouts[map.layout].kind !== map.kind,
+    )
+    .map(([id]) => id);
+
+/** A layout's elements without their order and without the sources of plaques. */
+function elementsOf(layout) {
+  return JSON.stringify(
+    Object.entries(layout)
+      .filter(([part]) => part !== "plaques")
+      .map(([part, value]) => [
+        part,
+        Array.isArray(value)
+          ? value.map((element) => JSON.stringify(element)).sort()
+          : value,
+      ])
+      .sort(([a], [b]) => a.localeCompare(b)),
+  );
+}
+
+/** The maps that repeat the elements of the layout of an earlier map of their kind. */
+function repeatedLayouts(maps, layouts) {
+  const seen = new Set();
+  return Object.entries(maps)
+    .filter(([, map]) => Object.hasOwn(layouts, map.layout))
+    .filter(([, map]) => {
+      const look = `${map.kind} ${elementsOf(layouts[map.layout])}`;
+      const repeated = seen.has(look);
+      seen.add(look);
+      return repeated;
+    })
+    .map(([id]) => id);
+}
+
+/** The drawn layouts that no map uses, or more than one. */
+const layoutsNotOfOneMap = (maps, layouts) =>
+  Object.keys(layouts).filter(
+    (key) =>
+      Object.values(maps).filter((map) => map.layout === key).length !== 1,
+  );
+
+const madeUpLayout = (things, plaque = 1) => ({
+  kind: "bog",
+  strips: [],
+  marks: [],
+  things,
+  walls: [],
+  groundEnd: null,
+  plaques: { left: { x: plaque, y: 1 }, right: { x: 2, y: 1 } },
+});
+const REEDS = [
+  { picture: { file: "reed.png" }, x: 10, y: 100, mirrored: false },
+  { picture: { file: "reed.png" }, x: 20, y: 101, mirrored: false },
+];
+const BOG_MAPS = {
+  first: { kind: "bog", layout: "bog1" },
+  second: { kind: "bog", layout: "bog2" },
+};
+
+test("the layout of a map is of the map's kind", () => {
+  // decision: D-622 "A layout belongs to one kind and to one map"
+  assert.deepEqual(layoutsOfAnotherKind(MAPS, SCENE_LAYOUTS), []);
+  const layouts = { bog1: madeUpLayout(REEDS), bog2: madeUpLayout([]) };
+  assert.deepEqual(layoutsOfAnotherKind(BOG_MAPS, layouts), []);
+  layouts.bog2 = { ...layouts.bog2, kind: "ravine" };
+  assert.deepEqual(layoutsOfAnotherKind(BOG_MAPS, layouts), ["second"]);
+});
+
+test("no two maps of one kind have the same elements in the same places, whatever their order and their plaques", () => {
+  // decision: D-622 "A layout belongs to one kind and to one map, and no two maps of one kind have the same elements in the same places."
+  assert.deepEqual(repeatedLayouts(MAPS, SCENE_LAYOUTS), []);
+  const moved = [{ ...REEDS[0], x: 11 }, REEDS[1]];
+  const layouts = { bog1: madeUpLayout(REEDS), bog2: madeUpLayout(moved) };
+  assert.deepEqual(repeatedLayouts(BOG_MAPS, layouts), []);
+  layouts.bog2 = madeUpLayout([...REEDS].reverse(), 9);
+  assert.deepEqual(repeatedLayouts(BOG_MAPS, layouts), ["second"]);
+});
+
+test("every drawn layout is used by exactly one map", () => {
+  // decision: D-314 "The game's data give each map its kind, and maps of one kind share its landscape in a layout of their own."
+  assert.deepEqual(layoutsNotOfOneMap(MAPS, SCENE_LAYOUTS), []);
+  const layouts = { bog1: madeUpLayout(REEDS), bog2: madeUpLayout([]) };
+  assert.deepEqual(layoutsNotOfOneMap(BOG_MAPS, layouts), []);
+  const shared = { ...BOG_MAPS, third: { kind: "bog", layout: "bog1" } };
+  assert.deepEqual(layoutsNotOfOneMap(shared, layouts), ["bog1"]);
+  const unused = { first: BOG_MAPS.first };
+  assert.deepEqual(layoutsNotOfOneMap(unused, layouts), ["bog2"]);
 });
 
 test("every tree lies whole inside the frame with sky above its crown, at both scales", () => {

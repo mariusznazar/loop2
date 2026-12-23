@@ -1,3 +1,8 @@
+/**
+ * The landscapes of the scene: the types of their two tables, the forest, and the tables that join the
+ * kinds of place and the layouts of the maps (D-314, D-622). No element holds a size.
+ */
+import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
 
 /** The six trees of the forest of D-314, each a still picture of its own. */
@@ -29,9 +34,9 @@ export const SCENE_SNOW = {
 } as const satisfies ScenePicture;
 
 /**
- * A tree of the forest: its picture, the middle of its foot and the line it stands on, in the
- * scene's pixels, and whether it is drawn mirrored. It holds no size and no scale: how large a tree
- * is drawn follows from its line alone, in the view's one place of far scale.
+ * A thing that stands on the ground, such as a tree: its picture, the middle of its foot and the line
+ * it stands on, in the scene's pixels, and whether it is drawn mirrored. It holds no size and no
+ * scale: how large it is drawn follows from its line alone, in the view's one place of far scale.
  */
 export type SceneTree = {
   picture: ScenePicture;
@@ -70,23 +75,83 @@ export const SCENE_FOREST: readonly SceneTree[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 309, y: 119, mirrored: true },
 ];
 
-/** A landscape of the scene: its name for the player, its trees and the tile of snow of its ground. */
-export type SceneLandscape = {
-  name: string;
-  treePictures: typeof SCENE_TREE_PICTURES;
-  trees: readonly SceneTree[];
-  snow: ScenePicture;
+/** A distant strip: its middle and the line of its lower edge. */
+export type SceneStrip = {
+  picture: ScenePicture;
+  x: number;
+  y: number;
+  mirrored: boolean;
 };
 
-/**
- * The landscapes of the scene by key. For now there is one, the forest of D-314; the stage is given
- * the landscape it draws, so a map's landscape joins this list when the maps get theirs.
- */
-export const SCENE_LANDSCAPES = {
-  forest: {
-    name: "Las",
-    treePictures: SCENE_TREE_PICTURES,
-    trees: SCENE_FOREST,
-    snow: SCENE_SNOW,
+/** A mark lying flat on the ground between two lines: its middle at the near one. */
+export type SceneGroundMark = {
+  picture: ScenePicture;
+  x: number;
+  near: number;
+  far: number;
+  mirrored: boolean;
+};
+
+/** A wall at one side of the frame and the line of its lower edge. */
+export type SceneWall = {
+  picture: ScenePicture;
+  side: "left" | "right";
+  y: number;
+  mirrored: boolean;
+};
+
+/** An edge of the frame by which a picture may leave it; the lower edge is none of them. */
+export type FrameEdge = "top" | "left" | "right";
+
+/** A kind of place: what the maps of the kind share. */
+export type SceneKind = {
+  /** The name for the player. */
+  name: string;
+  pictures: Readonly<Record<string, ScenePicture>>;
+  /** The tile the ground repeats. */
+  ground: ScenePicture;
+  /** The file in assets/sprites/ of the still picture of the kind. */
+  still: string;
+  /** By a key of `pictures`, the edges by which that picture may leave the frame; the others stay whole. */
+  mayLeave: Readonly<Record<string, readonly FrameEdge[]>>;
+};
+
+/** The layout of one map: where the elements of its kind stand. */
+export type SceneLayout = {
+  kind: LandscapeKind;
+  strips: readonly SceneStrip[];
+  marks: readonly SceneGroundMark[];
+  things: readonly SceneTree[];
+  walls: readonly SceneWall[];
+  /** The line where the ground stops; null where it runs to the horizon. */
+  groundEnd: number | null;
+  /** The points the plaques of a discovery come out of, one on each side of the clearing. */
+  plaques: Readonly<Record<"left" | "right", { x: number; y: number }>>;
+};
+
+/** The kinds of place drawn so far, by key; the data may lack kinds. */
+export const SCENE_KINDS: Readonly<Partial<Record<LandscapeKind, SceneKind>>> =
+  {
+    forest: {
+      name: "Las",
+      pictures: SCENE_TREE_PICTURES,
+      ground: SCENE_SNOW,
+      still: "forest-scene.png",
+      mayLeave: {},
+    },
+  };
+
+/** The layouts drawn so far, by key; a map names its own. */
+export const SCENE_LAYOUTS: Readonly<
+  Partial<Record<LandscapeLayout, SceneLayout>>
+> = {
+  forest1: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: SCENE_FOREST,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
-} as const satisfies Record<string, SceneLandscape>;
+};
