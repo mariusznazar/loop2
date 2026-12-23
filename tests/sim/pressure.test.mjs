@@ -260,7 +260,7 @@ test("outside combat „Ucisk” is refused with „tylko w walce”, a bandage 
 });
 
 test("in a combat turn „Ucisk” reads the health of the turn: „zdrowie pełne” before „kieszenie pełne” and „brakuje 1 × opatrunek”, and a bandage in the backpack is enough only where a pocket is empty", () => {
-  // decision: D-380 "„Ucisk — {rzecz}” is refused with the words and in the order of „Opatrz — {rzecz}”, the lack counted in the pockets and the backpack together, and reads „kieszenie pełne”, after „zdrowie pełne”, where the thing lies in the backpack and no pocket is empty or holds it."
+  // decision: D-380 "„Ucisk” whose thing lies in the backpack, with full pockets, names „kieszenie pełne” and not „brakuje …”."
   // decision: D-144 "In one combat turn it gives back what „Opatrz” gives back with the same item, the bought ranks of „Mocniejszy zwój” included, never above full health, and at full health it is not carried out."
   const program = programFromRules(rule(ALWAYS, PRESSURE), rule(ALWAYS, KICK));
   const cases = [

@@ -267,7 +267,7 @@ function repairer(options) {
 // Catches a refusal that reads the character's count of the kind, or the wear of another club, or the
 // wear of the club in the backpack.
 test("the refusal of „Napraw — Tłuk” reads the wear of the club in the hand, and no other", () => {
-  // decision: D-380 "The {n} of „za małe zużycie: {n} z 10 ciosów” is the wear of the piece in the main hand."
+  // decision: D-380 "„Napraw” names the hand first, then the wear, then the lack of the rope."
   const run = repairer({
     hand: club(12, 20, 3),
     packed: [club(12, 20, 12)],

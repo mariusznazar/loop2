@@ -1438,7 +1438,7 @@ test("„Wyrzuć” with an item as the target shows no price at its cell, one p
 });
 
 test("a „Wyrzuć — {rzecz}” rule of the copy with none of the thing in the backpack names the lack in its row during a map run", async () => {
-  // decision: D-380 "„Wyrzuć — {rzecz}” with none in the backpack reads „brakuje 1 × {rzecz}”."
+  // decision: D-310 "The reason names the thing refused as the game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”, „brakuje 4 × patyk”"
   const created = createCharacter(
     withEdgeSolved(newKnowingGame()),
     "Ala",
