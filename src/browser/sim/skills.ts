@@ -1,5 +1,10 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import {
+  ITEMS,
+  type ItemId,
+  type PieceKind,
+  type PieceNumberName,
+} from "./data/items.js";
 import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
@@ -148,6 +153,33 @@ export function bindingBlowsOf(skills: CharacterSkills, item: ItemId): number {
   return binding && weapon !== undefined
     ? skillBonus(skills, "bindingBlows")
     : 0;
+}
+
+/**
+ * The number more that the bought ranks of a maker give a piece of `kind` at its making, for the
+ * number `name` (D-473): `amount` for each rank of a branch whose effect names that number and whose
+ * skill grows the making of the kind. The caller asks only for the numbers the kind's row draws, so
+ * a branch naming a number the row does not draw never meets a piece that carries it.
+ */
+export function pieceNumberBonusOf(
+  skills: CharacterSkills,
+  kind: PieceKind,
+  name: PieceNumberName,
+): number {
+  const growing = skillsGrowing("craft", kind);
+  let sum = 0;
+  for (const id in BRANCHES) {
+    const branch: BranchDef = BRANCHES[id as BranchId];
+    const effect: BranchEffect = branch.effect;
+    if (
+      effect.kind !== "pieceNumber" ||
+      effect.number !== name ||
+      !growing.includes(branch.skill)
+    )
+      continue;
+    sum += branchRank(skills, id as BranchId) * effect.amount;
+  }
+  return sum;
 }
 
 /**

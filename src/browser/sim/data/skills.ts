@@ -1,5 +1,5 @@
 import type { ActionId } from "./actions.js";
-import type { ItemId } from "./items.js";
+import type { ItemId, PieceNumberName } from "./items.js";
 import type { Revelation } from "./revelations.js";
 
 /**
@@ -183,6 +183,12 @@ export type BranchEffect =
         | "bindingBlows";
       amount: number;
     }
+  /**
+   * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
+   * number, by `amount` for each rank its maker holds at the making (D-473). A piece won has no maker and
+   * gets none, and a piece keeps the raise for good.
+   */
+  | { kind: "pieceNumber"; number: PieceNumberName; amount: number }
   /**
    * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
    * only while the character holds no shield in the second hand (D-144, D-498).
