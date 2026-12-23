@@ -121,7 +121,7 @@ test("the first attack of the bear, met before any wolf, brings the set of comba
 });
 
 test("after the bear the first attack of the wolf brings the wolf alone", () => {
-  // decision: D-143 "each creature comes into it at its own first attack"
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   const known = attackedBy("bear", START).state.understanding;
   const { state } = attackedBy("wolf", known);
   assert.deepEqual(
@@ -141,14 +141,14 @@ test("the first attack of the fox brings the set of combat and the fox to one wh
 });
 
 test("the first attack of the fox brings the fox alone to one who holds the set", () => {
-  // decision: D-121 "the first attack of the fox brings the fox"
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
   const known = attackedBy("wolf", START).state.understanding;
   const { state } = attackedBy("fox", known);
   assert.deepEqual(state.discovery, completeRevelation({ creatures: ["fox"] }));
 });
 
 test("an attack of a known creature by one who holds the set stops nothing", () => {
-  // decision: D-143 "later attacks of an already known creature leave time running unless the minute discovers something else"
+  // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack, and later attacks of an already known creature leave time running unless the minute discovers something else"
   const known = attackedBy("bear", START).state.understanding;
   const { state, events } = attackedBy("bear", known);
   assert.ok(!events.some((event) => event.kind === "discovered"));
