@@ -505,49 +505,53 @@ test("the committed pictures of the mage are what the script makes of the commit
   }
 });
 
-test("the mage's figure in the game's data has each drawing of the materials, clothed, with its points", () => {
-  // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype"
-  const { torso, parts } = ARCHETYPE_FIGURES.elementalMage;
-  const materials = materialsOf(REPOSITORY);
-  const { cells } = JSON.parse(
-    readFileSync(join(materials, "parts.json"), "utf8"),
-  );
-  const [body, start] = ["body", "start"].map((layer) =>
-    readPicture(join(materials, `${layer}.png`)),
-  );
-  const named = Object.values(parts).reduce(
-    (sum, drawings) => sum + Object.keys(drawings).length,
-    Object.values(torso).flat().length,
-  );
-  assert.equal(named, cells.length);
-  for (const { at, part, drawing, points } of cells) {
-    const drawn = part === "torso" ? torso[drawing][0] : parts[part][drawing];
-    const name = `${part} ${drawing}`;
-    assert.deepEqual(
-      Object.fromEntries(
-        Object.entries(drawn.points).map(([point, { x, y }]) => [
-          point,
-          [x, y],
-        ]),
-      ),
-      points,
-      name,
+for (const [archetype, character] of [
+  ["elementalMage", "mage"],
+  ["craftsman", "craftsman"],
+])
+  test(`the figure ${archetype} in the game's data has each drawing of the materials, clothed, with its points`, () => {
+    // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype"
+    const { torso, parts } = ARCHETYPE_FIGURES[archetype];
+    const materials = join(REPOSITORY, "assets", "sprite-sources", character);
+    const { cells } = JSON.parse(
+      readFileSync(join(materials, "parts.json"), "utf8"),
     );
-    const picture = readPicture(
-      join(spritesOf(REPOSITORY), drawn.picture.file),
+    const [body, start] = ["body", "start"].map((layer) =>
+      readPicture(join(materials, `${layer}.png`)),
     );
-    for (let y = 0; y < 48; y++)
-      for (let x = 0; x < 48; x++) {
-        const from = [at[0] * 48 + x, at[1] * 48 + y];
-        const clothes = pixelAt(start, ...from);
-        assert.deepEqual(
-          pixelAt(picture, drawn.cell * 48 + x, y),
-          clothes[3] === 0 ? pixelAt(body, ...from) : clothes,
-          `${name} at ${x},${y}`,
-        );
-      }
-  }
-});
+    const named = Object.values(parts).reduce(
+      (sum, drawings) => sum + Object.keys(drawings).length,
+      Object.values(torso).flat().length,
+    );
+    assert.equal(named, cells.length);
+    for (const { at, part, drawing, points } of cells) {
+      const drawn = part === "torso" ? torso[drawing][0] : parts[part][drawing];
+      const name = `${part} ${drawing}`;
+      assert.deepEqual(
+        Object.fromEntries(
+          Object.entries(drawn.points).map(([point, { x, y }]) => [
+            point,
+            [x, y],
+          ]),
+        ),
+        points,
+        name,
+      );
+      const picture = readPicture(
+        join(spritesOf(REPOSITORY), drawn.picture.file),
+      );
+      for (let y = 0; y < 48; y++)
+        for (let x = 0; x < 48; x++) {
+          const from = [at[0] * 48 + x, at[1] * 48 + y];
+          const clothes = pixelAt(start, ...from);
+          assert.deepEqual(
+            pixelAt(picture, drawn.cell * 48 + x, y),
+            clothes[3] === 0 ? pixelAt(body, ...from) : clothes,
+            `${name} at ${x},${y}`,
+          );
+        }
+    }
+  });
 
 test("the committed kaftan joins the committed mage in every frame", () => {
   const mage = readFigure(materialsOf(REPOSITORY));

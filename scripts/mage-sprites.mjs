@@ -172,20 +172,29 @@ export function joinParts(figure) {
   return picture;
 }
 
-/** Writes the pictures of the mage, after all of them have joined; returns the files written. */
-export function makeSprites(repository = REPOSITORY) {
-  const materials = join(repository, "assets", "sprite-sources", "mage");
-  const figure = readFigure(materials);
+/**
+ * Writes the pictures of the character whose materials lie in the directory of that name, after all of
+ * them have joined; returns the files written.
+ */
+export function makePictures(repository, character) {
+  const figure = readFigure(
+    join(repository, "assets", "sprite-sources", character),
+  );
   const pictures = {
     ...joinFigure(figure, []).sheets,
     parts: joinParts(figure),
   };
   mkdirSync(join(repository, "assets", "sprites"), { recursive: true });
   return Object.entries(pictures).map(([name, picture]) => {
-    const file = `assets/sprites/mage-${name}.png`;
+    const file = `assets/sprites/${character}-${name}.png`;
     writePicture(join(repository, file), picture);
     return file;
   });
+}
+
+/** Writes the pictures of the mage; returns the files written. */
+export function makeSprites(repository = REPOSITORY) {
+  return makePictures(repository, "mage");
 }
 
 export function readArguments(argv) {

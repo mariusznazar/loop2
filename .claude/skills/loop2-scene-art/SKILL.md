@@ -182,11 +182,11 @@ into a decision, a test or a rule of style.
 
 A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
 `assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
-above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The mage's run also
-makes `assets/sprites/mage-parts.png`, the drawings of the mage's parts for a described movement
-(section "Movements"). After a change of a part, a drawing or a point, bring the mage's figure in
-`src/browser/sim/data/figures.ts` to the same cells, points and boxes; `tests/mage-sprites.test.mjs`
-and `tests/view/scene-figure.test.mjs` fail while they differ.
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The same run makes
+`assets/sprites/mage-parts.png` or `assets/sprites/craftsman-parts.png`, the drawings of the character's
+parts for a described movement (section "Movements"). After a change of a part, a drawing or a point,
+bring the character's figure in `src/browser/sim/data/figures.ts` to the same cells, points and boxes;
+`tests/mage-sprites.test.mjs` and `tests/view/scene-figure.test.mjs` fail while they differ.
 
 ```sh
 node scripts/mage-sprites.mjs
@@ -259,11 +259,10 @@ A character's figure is a row of `ARCHETYPE_FIGURES` in `src/browser/sim/data/fi
   or `null` for a part painted into the body cells. A part that is `null` is not drawn apart, and
   neither is a thing in the hand of such an arm.
 
-The mage draws all six parts apart, so its head and its legs show as the movement names them; the
-craftsman's head and legs are painted into its body cells. The lowest row of the torso and the legs
-stands on the ground, and nothing holds the head above it: of a figure lying down, look on the page
-whether the brim of the mage's hat stays above the ground, and name another drawing of the head where
-it does not.
+The mage and the craftsman draw all six parts apart, so the head and the legs show as the movement
+names them. The lowest row of the torso and the legs stands on the ground, and nothing holds the head
+above it: of a figure lying down, look on the page whether the head and the brim of the mage's hat stay
+above the ground, and name another drawing of the head where they do not.
 
 To take the movements of the game it needs every drawing that the movements of `PLAYS` ask for;
 `tests/view/scene-figure.test.mjs` fails where an archetype lacks one, and holds every point to a

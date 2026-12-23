@@ -385,9 +385,9 @@ const SWING_AT_GATHER = [
 
 test("a movement added to the data is a row at each character, with both facings and all its pictures", () => {
   const data = moving(...SWING_AT_GATHER);
-  for (const [identifier, pictures] of [
-    [MAGE, ["mage-parts"]],
-    ["craftsman", ["craftsman-arms", "craftsman-bodies"]],
+  for (const [identifier, parts] of [
+    [MAGE, "mage-parts"],
+    ["craftsman", "craftsman-parts"],
   ]) {
     const rows = movementRows(data, [], identifier);
     assert.deepEqual(
@@ -404,7 +404,7 @@ test("a movement added to the data is a row at each character, with both facings
     ]);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      [...pictures, "rod"].map((name) => `/sprites/${name}.png`),
+      [parts, "rod"].map((name) => `/sprites/${name}.png`),
     );
   }
   assert.equal(
@@ -518,7 +518,7 @@ test("every picture the scene loads is on the list, also with a play that names 
     (picture) => `/sprites/${picture.file}`,
   );
   // Precondition: the play brings the parts and both things into the set.
-  for (const name of ["mage-parts", "craftsman-bodies", "rod", "pan"])
+  for (const name of ["mage-parts", "craftsman-parts", "rod", "pan"])
     assert.ok(set.includes(`/sprites/${name}.png`), name);
   const shown = new Set(
     drawingsList(data, []).flatMap((group) =>

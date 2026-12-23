@@ -132,26 +132,40 @@ const MAGE_LEGS = {
   },
 } as const;
 
-const CRAFTSMAN_BODIES = {
-  file: "craftsman-bodies.png",
-  width: 64,
-  height: 64,
-  frames: 7,
-} as const satisfies ScenePicture;
-
-const CRAFTSMAN_ARMS = {
-  file: "craftsman-arms.png",
-  width: 64,
-  height: 64,
-  frames: 8,
+/** Every drawing of every part of the craftsman, made as the mage's are and in the same cells. */
+const CRAFTSMAN_PARTS = {
+  file: "craftsman-parts.png",
+  width: 48,
+  height: 48,
+  frames: 22,
 } as const satisfies ScenePicture;
 
 /** Both arms of the craftsman are drawn at the same pixels, the far one in darker tones. */
 const CRAFTSMAN_ARM_POINTS = {
-  straight: { pivot: { x: 30, y: 28 }, hand: { x: 30, y: 35 } },
-  slanted: { pivot: { x: 30, y: 28 }, hand: { x: 35, y: 33 } },
-  bent: { pivot: { x: 30, y: 28 }, hand: { x: 36, y: 32 } },
-  folded: { pivot: { x: 30, y: 28 }, hand: { x: 35, y: 28 } },
+  straight: { pivot: { x: 24, y: 20 }, hand: { x: 24, y: 28 } },
+  slanted: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 26 } },
+  bent: { pivot: { x: 24, y: 20 }, hand: { x: 30, y: 24 } },
+  folded: { pivot: { x: 24, y: 20 }, hand: { x: 29, y: 19 } },
+} as const;
+
+/** So are both legs of the craftsman. */
+const CRAFTSMAN_LEGS = {
+  straight: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 19, right: 27, bottom: 32 },
+  },
+  ahead: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 32, bottom: 31 },
+  },
+  behind: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 16, top: 18, right: 26, bottom: 30 },
+  },
+  bent: {
+    points: { pivot: { x: 24, y: 20 } },
+    box: { left: 22, top: 18, right: 30, bottom: 27 },
+  },
 } as const;
 
 /** The characters, by their archetype. */
@@ -292,151 +306,133 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
     torso: {
       upright: [
         {
-          picture: CRAFTSMAN_BODIES,
-          cell: 0,
+          picture: CRAFTSMAN_PARTS,
+          cell: 12,
           points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 32, y: 47 },
-            nearShoulder: { x: 29, y: 49 },
-            farShoulder: { x: 37, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
+            base: { x: 20, y: 30 },
+            neck: { x: 22, y: 21 },
+            nearShoulder: { x: 18, y: 24 },
+            farShoulder: { x: 25, y: 24 },
+            nearHip: { x: 18, y: 29 },
+            farHip: { x: 23, y: 29 },
           },
-          box: { left: 25, top: 34, right: 37, bottom: 63 },
+          box: { left: 14, top: 19, right: 25, bottom: 32 },
         },
       ],
       leaning: [
         {
-          picture: CRAFTSMAN_BODIES,
-          cell: 1,
+          picture: CRAFTSMAN_PARTS,
+          cell: 13,
           points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 35, y: 47 },
-            nearShoulder: { x: 32, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
+            base: { x: 20, y: 30 },
+            neck: { x: 25, y: 21 },
+            nearShoulder: { x: 20, y: 24 },
+            farShoulder: { x: 27, y: 24 },
+            nearHip: { x: 19, y: 29 },
+            farHip: { x: 21, y: 29 },
           },
-          box: { left: 26, top: 34, right: 40, bottom: 63 },
-        },
-        {
-          picture: CRAFTSMAN_BODIES,
-          cell: 3,
-          legs: { near: { drawing: "ahead" }, far: { drawing: "behind" } },
-          points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 35, y: 47 },
-            nearShoulder: { x: 32, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
-          },
-          box: { left: 27, top: 34, right: 40, bottom: 63 },
-        },
-        {
-          picture: CRAFTSMAN_BODIES,
-          cell: 4,
-          legs: { near: { drawing: "straight" }, far: { drawing: "bent" } },
-          points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 35, y: 47 },
-            nearShoulder: { x: 32, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
-          },
-          box: { left: 28, top: 34, right: 40, bottom: 63 },
-        },
-        {
-          picture: CRAFTSMAN_BODIES,
-          cell: 5,
-          legs: { near: { drawing: "behind" }, far: { drawing: "ahead" } },
-          points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 35, y: 47 },
-            nearShoulder: { x: 32, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
-          },
-          box: { left: 25, top: 34, right: 40, bottom: 63 },
-        },
-        {
-          picture: CRAFTSMAN_BODIES,
-          cell: 6,
-          legs: { near: { drawing: "bent" }, far: { drawing: "straight" } },
-          points: {
-            base: { x: 32, y: 56 },
-            neck: { x: 35, y: 47 },
-            nearShoulder: { x: 32, y: 49 },
-            farShoulder: { x: 39, y: 49 },
-            nearHip: { x: 30, y: 56 },
-            farHip: { x: 34, y: 56 },
-          },
-          box: { left: 28, top: 34, right: 40, bottom: 63 },
+          box: { left: 15, top: 19, right: 28, bottom: 32 },
         },
       ],
       stooped: [
         {
-          picture: CRAFTSMAN_BODIES,
-          cell: 2,
+          picture: CRAFTSMAN_PARTS,
+          cell: 14,
           points: {
-            base: { x: 32, y: 57 },
-            neck: { x: 42, y: 55 },
-            nearShoulder: { x: 36, y: 54 },
-            farShoulder: { x: 39, y: 54 },
-            nearHip: { x: 30, y: 57 },
-            farHip: { x: 34, y: 57 },
+            base: { x: 20, y: 30 },
+            neck: { x: 30, y: 25 },
+            nearShoulder: { x: 26, y: 26 },
+            farShoulder: { x: 29, y: 27 },
+            nearHip: { x: 18, y: 29 },
+            farHip: { x: 22, y: 29 },
           },
-          box: { left: 27, top: 42, right: 47, bottom: 63 },
+          box: { left: 15, top: 21, right: 30, bottom: 32 },
         },
       ],
     },
     parts: {
       farArm: {
         straight: {
-          picture: CRAFTSMAN_ARMS,
-          cell: 4,
-          points: CRAFTSMAN_ARM_POINTS.straight,
-        },
-        slanted: {
-          picture: CRAFTSMAN_ARMS,
-          cell: 5,
-          points: CRAFTSMAN_ARM_POINTS.slanted,
-        },
-        bent: {
-          picture: CRAFTSMAN_ARMS,
-          cell: 6,
-          points: CRAFTSMAN_ARM_POINTS.bent,
-        },
-        folded: {
-          picture: CRAFTSMAN_ARMS,
-          cell: 7,
-          points: CRAFTSMAN_ARM_POINTS.folded,
-        },
-      },
-      farLeg: null,
-      nearLeg: null,
-      head: null,
-      nearArm: {
-        straight: {
-          picture: CRAFTSMAN_ARMS,
+          picture: CRAFTSMAN_PARTS,
           cell: 0,
           points: CRAFTSMAN_ARM_POINTS.straight,
         },
         slanted: {
-          picture: CRAFTSMAN_ARMS,
+          picture: CRAFTSMAN_PARTS,
           cell: 1,
           points: CRAFTSMAN_ARM_POINTS.slanted,
         },
         bent: {
-          picture: CRAFTSMAN_ARMS,
+          picture: CRAFTSMAN_PARTS,
           cell: 2,
           points: CRAFTSMAN_ARM_POINTS.bent,
         },
         folded: {
-          picture: CRAFTSMAN_ARMS,
+          picture: CRAFTSMAN_PARTS,
           cell: 3,
+          points: CRAFTSMAN_ARM_POINTS.folded,
+        },
+      },
+      farLeg: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 4,
+          ...CRAFTSMAN_LEGS.straight,
+        },
+        ahead: { picture: CRAFTSMAN_PARTS, cell: 5, ...CRAFTSMAN_LEGS.ahead },
+        behind: { picture: CRAFTSMAN_PARTS, cell: 6, ...CRAFTSMAN_LEGS.behind },
+        bent: { picture: CRAFTSMAN_PARTS, cell: 7, ...CRAFTSMAN_LEGS.bent },
+      },
+      nearLeg: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 8,
+          ...CRAFTSMAN_LEGS.straight,
+        },
+        ahead: { picture: CRAFTSMAN_PARTS, cell: 9, ...CRAFTSMAN_LEGS.ahead },
+        behind: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 10,
+          ...CRAFTSMAN_LEGS.behind,
+        },
+        bent: { picture: CRAFTSMAN_PARTS, cell: 11, ...CRAFTSMAN_LEGS.bent },
+      },
+      head: {
+        level: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 15,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        bowed: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 16,
+          points: { neck: { x: 24, y: 28 } },
+        },
+        raised: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 17,
+          points: { neck: { x: 24, y: 28 } },
+        },
+      },
+      nearArm: {
+        straight: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 18,
+          points: CRAFTSMAN_ARM_POINTS.straight,
+        },
+        slanted: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 19,
+          points: CRAFTSMAN_ARM_POINTS.slanted,
+        },
+        bent: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 20,
+          points: CRAFTSMAN_ARM_POINTS.bent,
+        },
+        folded: {
+          picture: CRAFTSMAN_PARTS,
+          cell: 21,
           points: CRAFTSMAN_ARM_POINTS.folded,
         },
       },
