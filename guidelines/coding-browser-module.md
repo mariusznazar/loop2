@@ -430,6 +430,15 @@ przy przeniesieniu gry albo przy resecie części gry rysuje `PageSentence` z `p
 zdań nad grą albo w karcie; zdania o utracie stoją, aż gracz je zamknie (D-407,
 D-286, D-96).
 
+`startApp` tworzy też jednego gospodarza sceny (`createSceneHost` z `scene-host.ts`),
+poza każdym widokiem gry, i podaje go razem z adresem nieruchomego obrazka jako
+`scene` przez `createGameView` i `createRunEntry` do ekranu Przejście, więc gry
+budowane jedna po drugiej dzielą jego płótno i obrazy (D-407). `createGameView`
+woła jego `newGame()`, wpis Przejścia `enter()` i `leave()` tam, gdzie mówi o tym
+stanowi ekranu, oraz `leave()` przy `dispose()`, a ekran `cover()` i oddaje jego
+wiadomość o końcu efektu do `effectEnded`. Kto gospodarza nie podaje, dostaje
+`noScene()` z `run-screen.tsx`, które nic nie pokazuje.
+
 `createGameView` z `game-view.ts` składa magazyn stanu gry (`state-store.ts`), stan ekranu
 Przejście (`run-screen-state.ts`) i rejestr ekranów (`screen-registry.ts`) i zwraca element gry,
 wiersz zapisu (`saveLine`) do ustawienia w nagłówku pod paskiem menu, metody zapisu (`saveNow`,

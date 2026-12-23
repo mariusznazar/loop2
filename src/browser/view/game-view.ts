@@ -20,6 +20,7 @@ import { createFolding } from "./program-panel.js";
 import { createProgramPanelActs } from "./program-panel-acts.js";
 import { createProgramsEntry } from "./programs-entry.js";
 import { createRunEntry } from "./run-entry.js";
+import { noScene, type RunScreenScene } from "./run-screen.js";
 import { createRunScreenState } from "./run-screen-state.js";
 import { createScreenRegistry, type ScreenPlace } from "./screen-registry.js";
 import {
@@ -99,6 +100,11 @@ export type GameViewOptions = {
   readonly address: PageAddress;
   /** How the page came to build the game. */
   readonly entry: GameEntry;
+  /**
+   * The scene of the page, whose host game views built one after another share (D-407); left out, one
+   * that shows nothing.
+   */
+  readonly scene?: RunScreenScene;
   /** The screen the view shows and its way back to the map run, at the first screen and each change. */
   onScreen(place: ScreenPlace): void;
   /** Another browser saved first: the page drops this game and loads the server's save. */
@@ -202,6 +208,9 @@ function prefersReducedMotion(): boolean {
 export function createGameView(options: GameViewOptions): GameView {
   const { address } = options;
   const owner = options.role === "owner";
+  const scene = options.scene ?? noScene();
+  // The host may hold the memory of an earlier game's scene.
+  scene.host.newGame();
   let disposed = false;
 
   const element = document.createElement("div");
@@ -303,6 +312,7 @@ export function createGameView(options: GameViewOptions): GameView {
         folding,
         chronicle,
         gameElement: element,
+        scene,
       }),
       createCharacterEntry({ store }),
       createMapsEntry({ store, judgingCache }),

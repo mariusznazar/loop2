@@ -30,7 +30,8 @@
  * tapped one, which the drawing, the line under it and the table share as one marked tile, and takes
  * the tapped tile's mark off at a tap with a finger anywhere but on the drawing (D-19), and hands the events of each update to the world
  * area for its scene (D-04). A click on „Teraz” or „Potem” in the world area asks the program panel
- * to scroll to the rule the row names (D-336).
+ * to scroll to the rule the row names (D-336). The screen tells the host of the scene whether the
+ * end-of-run window covers it and gives the game view the host's word that an effect has ended.
  *
  * The screen reads the layout of the page (page-layout.ts, D-396), which the page gives it; given none,
  * it stands in the computer layout. The same tree stands in both layouts (D-515): every part keeps its
@@ -65,6 +66,8 @@ import { EndWindow, type EndWindowControls } from "./end-window.js";
 import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
 import { RunHeader, type RunHeaderControls } from "./run-header.js";
+import type { SceneHost, SceneSnapshot } from "./scene-host.js";
+import { endEffectBegins } from "./scene-moments.js";
 import type { EndQuestionControls } from "./end-question.js";
 import type { PickControls } from "./program-panel-parts.js";
 import {
@@ -88,6 +91,50 @@ const NO_WINDOW: RunScreenReading = {
     return () => none;
   })(),
 };
+
+/**
+ * The scene as the screen is given it: the host of the page (D-407) and the address of the still
+ * picture of the forest, which the host does not hold (D-552).
+ */
+export type RunScreenScene = {
+  readonly host: SceneHost;
+  readonly stillPicture: string;
+};
+
+/**
+ * The scene of a screen, an entry or a game view given no host. It shows nothing, and to a reading
+ * that begins the effect of a death or a completion it answers at once that the effect has ended, so
+ * that the end-of-run window never waits for a scene that is not there.
+ */
+export function noScene(): RunScreenScene {
+  const ends = new Set<() => void>();
+  const snapshot: SceneSnapshot = { condition: "waiting" };
+  const nothing = () => undefined;
+  const watching = () => nothing;
+  return {
+    stillPicture: "",
+    host: {
+      enter: nothing,
+      leave: nothing,
+      cover: nothing,
+      newGame: nothing,
+      read(_state, events) {
+        if (endEffectBegins(events)) for (const ended of [...ends]) ended();
+      },
+      attach: watching,
+      snapshot: () => snapshot,
+      subscribe: watching,
+      elements: () => null,
+      subscribeElements: watching,
+      subscribeEffectEnd(ended) {
+        ends.add(ended);
+        return () => {
+          ends.delete(ended);
+        };
+      },
+    },
+  };
+}
 
 /**
  * What the screen asks of the game view: the header's buttons, the three answers of the question
@@ -188,6 +235,8 @@ type RunScreenViewProps = {
   onShowRule: (ruleId: RuleId) => void;
   /** The layout of the page, which the screen draws in and tells the chronicle memory (D-396, D-346). */
   pageLayout: PageLayoutStore;
+  /** The host of the scene, which the screen tells whether the end-of-run window covers it. */
+  sceneHost: SceneHost;
 };
 
 /**
@@ -211,6 +260,7 @@ function RunScreenView({
   chronicle,
   onShowRule,
   pageLayout,
+  sceneHost,
 }: RunScreenViewProps) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [tapped, setTapped] = useState<string | null>(null);
@@ -244,6 +294,11 @@ function RunScreenView({
   useLayoutEffect(() => {
     chronicle.setLayout(layout);
   }, [chronicle, layout]);
+
+  // A covered scene is not drawn, and what runs in it ends (D-367).
+  useLayoutEffect(() => {
+    sceneHost.cover(covering);
+  }, [sceneHost, covering]);
 
   // The window takes the focus as it appears, which scrolls the page to its top edge, past the menu
   // bar of the page where the player had scrolled down the screen it covers now; the page goes to
@@ -369,8 +424,9 @@ function RunScreenView({
  * the game view's: the area with the tabs reads it and tells it the tab and the filter picked, and
  * the game view records into it (D-339). `reading` is the state of the screen Przejście, which the
  * screen reads to show the window; given none, the screen shows none. `layout` is the layout of the
- * page; given none, the screen stands in the computer layout whatever the width of the window. The
- * render is synchronous, so the areas stand in the element when this returns.
+ * page; given none, the screen stands in the computer layout whatever the width of the window.
+ * `scene` is the scene of the page, whose host's word that an effect has ended goes to
+ * `effectEnded`; given none, the screen takes `noScene()`. The render is synchronous, so the areas stand in the element when this returns.
  */
 export function createRunScreen(
   panel: RunScreenPanel,
@@ -378,6 +434,7 @@ export function createRunScreen(
   chronicle: Chronicle,
   reading: RunScreenReading = NO_WINDOW,
   layout: PageLayoutStore = COMPUTER_LAYOUT,
+  scene: RunScreenScene = noScene(),
 ): RunScreen {
   const element = document.createElement("section");
   element.className = "screen run-screen";
@@ -433,6 +490,10 @@ export function createRunScreen(
     },
   };
 
+  const stopEffectEnds = scene.host.subscribeEffectEnd(() =>
+    controls.effectEnded(),
+  );
+
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
     flushSync(() => {
       root.render(
@@ -446,6 +507,7 @@ export function createRunScreen(
           chronicle={chronicle}
           onShowRule={onShowRule}
           pageLayout={layout}
+          sceneHost={scene.host}
         />,
       );
     });
@@ -477,6 +539,7 @@ export function createRunScreen(
       document.documentElement.scrollTop = 0;
     },
     dispose(): void {
+      stopEffectEnds();
       root.unmount();
     },
   };
