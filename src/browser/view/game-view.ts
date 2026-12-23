@@ -19,8 +19,8 @@ import { readResetToken } from "./password-reset.js";
 import { createFolding } from "./program-panel.js";
 import { createProgramPanelActs } from "./program-panel-acts.js";
 import { createProgramsEntry } from "./programs-entry.js";
-import { createRunEntry } from "./run-entry.js";
-import { noScene, type RunScreenScene } from "./run-screen.js";
+import { createRunEntry, type PageScene } from "./run-entry.js";
+import { noScene } from "./run-screen.js";
 import { createRunScreenState } from "./run-screen-state.js";
 import { createScreenRegistry, type ScreenPlace } from "./screen-registry.js";
 import {
@@ -107,7 +107,7 @@ export type GameViewOptions = {
    * The scene of the page, whose host game views built one after another share (D-407); left out, one
    * that shows nothing.
    */
-  readonly scene?: RunScreenScene;
+  readonly scene?: PageScene;
   /** The screen the view shows and its way back to the map run, at the first screen and each change. */
   onScreen(place: ScreenPlace): void;
   /** Another browser saved first: the page drops this game and loads the server's save. */

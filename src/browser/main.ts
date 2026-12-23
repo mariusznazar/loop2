@@ -1,6 +1,11 @@
-import stillPicture from "../../assets/sprites/forest-scene.png";
+import forestStill from "../../assets/sprites/forest-scene.png";
+import type { SceneStillFile } from "./sim/data/scene-landscape.js";
 import { startApp } from "./view/app.js";
 
-// The still picture of the forest comes with the game's code, not by a request of its own, so it is
-// there wherever the game is (D-552). Only this module imports it: the tests start from others.
-startApp(document.body, undefined, undefined, stillPicture);
+// The still pictures of the kinds of place come with the game's code, not by requests of their own,
+// so they are there wherever the game is (D-552). Only this module imports them: the tests start
+// from others.
+const stillPictures: Readonly<Record<SceneStillFile, string>> = {
+  "forest-scene.png": forestStill,
+};
+startApp(document.body, undefined, undefined, stillPictures);

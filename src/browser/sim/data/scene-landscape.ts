@@ -129,17 +129,34 @@ export type SceneLayout = {
   plaques: Readonly<Record<"left" | "right", { x: number; y: number }>>;
 };
 
+/**
+ * The rows of `SCENE_KINDS`, which keep the names of their still pictures as literals. A kind defined
+ * in a file of its own keeps its name one too, with `as const satisfies SceneKind`.
+ */
+const DRAWN_KINDS = {
+  forest: {
+    name: "Las",
+    pictures: SCENE_TREE_PICTURES,
+    ground: SCENE_SNOW,
+    still: "forest-scene.png",
+    mayLeave: {},
+  },
+} as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
+
+type DrawnStill = (typeof DRAWN_KINDS)[keyof typeof DRAWN_KINDS]["still"];
+
+/**
+ * The names of the still pictures of the kinds drawn so far, each of which the game's entry has to
+ * import. Where a kind widens its name to any string, this is a name no picture has, so that the
+ * entry stops compiling instead of letting a kind go without its picture.
+ */
+export type SceneStillFile = string extends DrawnStill
+  ? "a kind widens the name of its still picture"
+  : DrawnStill;
+
 /** The kinds of place drawn so far, by key; the data may lack kinds. */
 export const SCENE_KINDS: Readonly<Partial<Record<LandscapeKind, SceneKind>>> =
-  {
-    forest: {
-      name: "Las",
-      pictures: SCENE_TREE_PICTURES,
-      ground: SCENE_SNOW,
-      still: "forest-scene.png",
-      mayLeave: {},
-    },
-  };
+  DRAWN_KINDS;
 
 /** The layouts drawn so far, by key; a map names its own. */
 export const SCENE_LAYOUTS: Readonly<
