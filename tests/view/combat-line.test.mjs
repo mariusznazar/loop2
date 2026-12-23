@@ -147,7 +147,7 @@ test("a turn of „Ucisk” that refilled an empty pocket reads the refill of th
 
 // Catches the words of the refill that stay with the place, with the stick written in, so that the
 // club taken into the empty hand reads as the stick.
-// decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, such as „Bierze tłuk z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
+// decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, {przedmiot} being the name of the item in the accusative, such as „Bierze tłuk z plecaka do ręki” and „Bierze włócznię z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
 test("a strike that refilled the empty main hand reads „Mag bierze {przedmiot} z plecaka do ręki” with the item the strike names, before the strike", () => {
   const text = (item) =>
     mageText({

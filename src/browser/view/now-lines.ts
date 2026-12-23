@@ -92,7 +92,7 @@ function iconOf(action: Action): string {
  */
 export function startWords(action: Action): string {
   if (action.kind === "equip")
-    return `${ACTIONS.equip.status} ${ITEMS[action.item].name}`;
+    return `${ACTIONS.equip.status} ${ITEMS[action.item].accusative}`;
   return actionSentence(action);
 }
 

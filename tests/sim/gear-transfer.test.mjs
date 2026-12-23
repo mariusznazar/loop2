@@ -534,6 +534,71 @@ test("the map run's piece in a changed slot is lost where the chest has no room,
   }
 });
 
+/** `state` with the earning loop of Ala bringing up to `count` berries out of each map run. */
+function bringingBerries(state, count) {
+  const loop = state.loops[ALA];
+  return {
+    ...state,
+    loops: {
+      ...state.loops,
+      [ALA]: {
+        ...loop,
+        program: {
+          ...loop.program,
+          tripPlan: { take: [], bring: [{ item: "berry", count }] },
+        },
+      },
+    },
+  };
+}
+
+test("at a completion in an earning loop the piece of a changed slot goes into the chest before the loot", () => {
+  // decision: D-460 "At the completion of that map run these pieces go into the chest first, and the loot takes only the room they leave."
+  for (const [label, berries, brought] of [
+    ["room for the piece alone", 59, 0],
+    ["room for the piece and two berries", 57, 2],
+  ]) {
+    const taken = takeOffPiece(
+      loopWithStick(game(), { berry: berries }),
+      ALA,
+      "mainHand",
+    );
+    assert.equal(taken.refusal, null, `${label}: precondition`);
+    const after = endedLoopRun(
+      looped(bringingBerries(taken.state, 5), (run) =>
+        completingNext(leaving(run, STICK_IN_HAND, { berry: 5 })),
+      ),
+    );
+    assert.equal(after.loops[ALA].completed, 1, `${label}: a completion`);
+    assert.deepEqual(
+      after.team.chest.pieces,
+      { berry: berries + brought, stick: 1 },
+      label,
+    );
+  }
+});
+
+test("a second piece taken off in an earning loop is refused where the one free place waits for the first, and neither is lost", () => {
+  // decision: D-460 "To take a piece off at such a character needs room in the chest, as outside a loop, also for a piece that goes into no chest until the merge, and the room is counted less the pieces that map run holds in the slots the player has already changed, which wait for its end; to put another piece on needs no room."
+  const started = startLoop(
+    changing(withChest(game(), { berry: 59 }), ALA, { gear: RUN_LEFT }),
+    FOREST,
+    T0,
+  ).state;
+  const first = takeOffPiece(started, ALA, "mainHand");
+  assert.equal(first.refusal, null, "precondition: the first");
+  const second = takeOffPiece(first.state, ALA, "pocket1");
+  const after = endedLoopRun(looped(second.state, completingNext));
+  const chest = after.team.chest.pieces;
+  const owned = (item) =>
+    (chest[item] ?? 0) +
+    Object.values(ala(after).gear).filter((held) => held === item).length;
+  assert.equal(owned("stick"), 1, "the stick");
+  assert.equal(owned("bandage"), 1, "the bandage");
+  assert.equal(second.refusal, "chestPromised");
+  assert.equal(second.state, first.state);
+});
+
 test("a death in an earning loop gives the gear back merged with a use left and takes the map run's gear with none, a changed slot keeping the player's choice", () => {
   // decision: D-190 "The gear of a character, which is no part of what it carried (D-183), is taken by a death when the resurrection has no use left to spend on it, and by no other: a death that uses up the last use takes none of it, and the death of a character with no practice yet, which uses up no use, takes it when no use is left, though it takes nothing else besides what it carried."
   // decision: D-460 "At the end of a map run of an earning loop the character's gear is merged slot by slot: a slot the player changed since that map run started keeps the player's choice, and the piece the map run left in it goes to the chest, or is lost where the chest has no room, as loot beyond the free room of the chest is; any other slot takes what the map run left."

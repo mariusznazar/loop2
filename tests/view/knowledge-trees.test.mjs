@@ -207,10 +207,10 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         costs: "1 · 1 · 1 pkt",
         description: "Krótsza eksploracja",
         steps: [
-          ["bez gałęzi", "20 min"],
-          ["I · 1 pkt", "17 min"],
-          ["II · 1 pkt", "14 min"],
-          ["III · 1 pkt", "11 min"],
+          ["bez gałęzi", "0 min skrócenia"],
+          ["I · 1 pkt", "3 min skrócenia"],
+          ["II · 1 pkt", "6 min skrócenia"],
+          ["III · 1 pkt", "9 min skrócenia"],
         ],
       },
       {
@@ -218,9 +218,9 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         costs: "1 · 2 pkt",
         description: "Krótsze przejście między polami",
         steps: [
-          ["bez gałęzi", "5 min"],
-          ["I · 1 pkt", "3 min"],
-          ["II · 2 pkt", "1 min"],
+          ["bez gałęzi", "0 min skrócenia"],
+          ["I · 1 pkt", "2 min skrócenia"],
+          ["II · 2 pkt", "4 min skrócenia"],
         ],
       },
       {

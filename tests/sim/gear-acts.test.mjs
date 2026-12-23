@@ -14,6 +14,7 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import {
+  GEAR_REFUSAL_WORDS,
   gearPick,
   putOnPiece,
   takeOffPiece,
@@ -226,7 +227,7 @@ test("the gear acts of another character go on beside the manual map run of Anna
 });
 
 test("a put on in an earning loop leaves the chest at once and marks its slot as changed", () => {
-  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest, and needs no room in it, until this merge."
+  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest until this merge."
   const looped = withLoopOfAnna(twoCharacters({ stick: 2 }));
   const result = putOnPiece(looped, BOB, "mainHand", "stick");
   assert.equal(result.refusal, null);
@@ -243,7 +244,7 @@ test("a put on in an earning loop leaves the chest at once and marks its slot as
 });
 
 test("a piece put on and taken off in an earning loop returns to the chest at once, the slot marked once", () => {
-  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest, and needs no room in it, until this merge."
+  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest until this merge."
   const looped = withLoopOfAnna(twoCharacters({ stick: 1 }));
   const put = putOnPiece(looped, ANNA, "mainHand", "stick").state;
   const taken = takeOffPiece(put, ANNA, "mainHand");
@@ -290,32 +291,66 @@ function loopHoldingStick(pieces) {
   return withChest(withLoopOfAnna(worn), pieces);
 }
 
-test("taking off in an earning loop the piece the map run going on holds puts nothing into the chest at once, and needs no room in it", () => {
-  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest, and needs no room in it, until this merge."
+test("taking off in an earning loop the piece the map run going on holds puts nothing into the chest at once, and is refused where the chest is full", () => {
+  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest until this merge."
+  // decision: D-460 "To take a piece off at such a character needs room in the chest, as outside a loop, also for a piece that goes into no chest until the merge, and the room is counted less the pieces that map run holds in the slots the player has already changed, which wait for its end; to put another piece on needs no room."
   // decision: D-461 "Where the slot holds a piece that the map run going on of an earning loop holds, that piece goes into no chest by this choice: the merge at the end of that map run (D-460) settles where it goes."
   // decision: D-453 "At a character in an earning loop the change acts from its next map run, while the map run going on keeps the gear it started with."
-  for (const [label, pieces] of [
-    ["an empty chest", {}],
-    ["a full chest of 60 berries", { berry: 60 }],
-  ]) {
-    const looped = loopHoldingStick(pieces);
-    assert.equal(
-      looped.loops[ANNA].run.character.gear.mainHand,
-      "stick",
-      `${label}: precondition`,
-    );
-    const taken = takeOffPiece(looped, ANNA, "mainHand");
-    assert.equal(taken.refusal, null, label);
-    assert.deepEqual(taken.state.team.chest.pieces, pieces, label);
-    assert.equal(character(taken.state, ANNA).gear.mainHand, null, label);
-    assert.deepEqual(character(taken.state, ANNA).changedSlots, ["mainHand"]);
-    assert.equal(character(taken.state, ANNA).judgingResets, 2, label);
-    assert.equal(gearPick(looped, ANNA, "mainHand").takeOff, null, label);
-  }
+  const looped = loopHoldingStick({ berry: 59 });
+  assert.equal(
+    looped.loops[ANNA].run.character.gear.mainHand,
+    "stick",
+    "precondition",
+  );
+  assert.equal(gearPick(looped, ANNA, "mainHand").takeOff, null);
+  const taken = takeOffPiece(looped, ANNA, "mainHand");
+  assert.equal(taken.refusal, null);
+  assert.deepEqual(taken.state.team.chest.pieces, { berry: 59 });
+  assert.equal(character(taken.state, ANNA).gear.mainHand, null);
+  assert.deepEqual(character(taken.state, ANNA).changedSlots, ["mainHand"]);
+  assert.equal(character(taken.state, ANNA).judgingResets, 2);
+
+  const full = loopHoldingStick({ berry: 60 });
+  const refused = takeOffPiece(full, ANNA, "mainHand");
+  assert.equal(refused.refusal, "chestFull");
+  assert.equal(refused.state, full);
+  assert.equal(gearPick(full, ANNA, "mainHand").takeOff, "chestFull");
+});
+
+test("the free room that pieces already taken off will fill refuses Zdejmij with its own words, and still lets another piece be put on", () => {
+  // decision: D-460 "To take a piece off at such a character needs room in the chest, as outside a loop, also for a piece that goes into no chest until the merge, and the room is counted less the pieces that map run holds in the slots the player has already changed, which wait for its end; to put another piece on needs no room."
+  // The stick the map run holds is taken off and waits; a second stick of the chest goes into the hand.
+  const taken = takeOffPiece(
+    loopHoldingStick({ berry: 58, stick: 1 }),
+    ANNA,
+    "mainHand",
+  ).state;
+  const refilled = putOnPiece(taken, ANNA, "mainHand", "stick");
+  assert.equal(refilled.refusal, null);
+  const state = withChest(refilled.state, { berry: 59 });
+  const refused = takeOffPiece(state, ANNA, "mainHand");
+  assert.equal(refused.refusal, "chestPromised");
+  assert.equal(refused.state, state);
+  assert.equal(gearPick(state, ANNA, "mainHand").takeOff, "chestPromised");
+  assert.equal(
+    GEAR_REFUSAL_WORDS.chestPromised,
+    "wolne miejsce w skrzynce zajmą rzeczy już zdjęte",
+  );
+  // Bob has nothing waiting, and Anna's waiting piece takes none of the room he needs.
+  const bobWears = putOnPiece(
+    withChest(taken, { berry: 58, stick: 1 }),
+    BOB,
+    "mainHand",
+    "stick",
+  ).state;
+  assert.equal(
+    takeOffPiece(withChest(bobWears, { berry: 59 }), BOB, "mainHand").refusal,
+    null,
+  );
 });
 
 test("putting a piece on in an earning loop over the piece the map run going on holds takes one from the chest and puts the held one into none", () => {
-  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest, and needs no room in it, until this merge."
+  // decision: D-460 "While that map run goes on, a piece the player puts on at the character leaves the chest at once and returns to it at once where the player takes it off, and the piece that map run holds in a slot the player has not yet changed goes into no chest until this merge."
   // decision: D-461 "Where the slot holds a piece that the map run going on of an earning loop holds, that piece goes into no chest by this choice: the merge at the end of that map run (D-460) settles where it goes."
   // decision: D-453 "At a character in an earning loop the change acts from its next map run, while the map run going on keeps the gear it started with."
   const looped = loopHoldingStick({ stick: 2 });

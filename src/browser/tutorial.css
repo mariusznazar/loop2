@@ -47,12 +47,12 @@
   content: "↓" / "";
   align-self: center;
   margin: var(--space-2xs) 0;
-  color: var(--accent);
+  color: var(--text-label);
 }
 
 .tutorial-loop-box {
   padding: var(--space-s) var(--space-m);
-  border: var(--frame-width) solid var(--control-border);
+  border: var(--frame-width) solid var(--divider);
   border-radius: var(--radius-block);
   background-color: var(--panel);
   color: var(--text-strong);
@@ -73,7 +73,7 @@
 
 .tutorial-loop-again::before {
   content: "↑ " / "";
-  color: var(--accent);
+  color: var(--text-label);
 }
 
 /*

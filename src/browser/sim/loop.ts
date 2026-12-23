@@ -340,7 +340,6 @@ function takeEnd(
   const events: GameEvent[] = [{ kind: "loopRunEnded", characterId }];
   let kind: EndKind = "completion";
   let team = state.team;
-  let chest = team.chest;
   let practice = loop.practice;
   let completed = loop.completed;
   let inARow = loop.inARow;
@@ -356,7 +355,6 @@ function takeEnd(
       run.character,
     );
     team = settled.team;
-    chest = team.chest;
     if (settled.settlement.kind === "progressLost") {
       return {
         state: withLoop({ ...state, team }, characterId, null),
@@ -368,33 +366,32 @@ function takeEnd(
     // A death that leaves the earning loop going starts the run of map runs with no death anew.
     inARow = 0;
   } else {
+    // The gear's merge first, then the loot into the room it left (D-460).
+    const merged = teamAtRunEnd(team, characterId, run.character, false);
     const brought = depositTrip(
-      chest,
-      team.chestPieces,
+      merged.chest,
+      merged.chestPieces,
       run.character.backpackPieces,
       tripLoot(
         {
           bringPlan: workingEntries(loop.program.tripPlan.bring),
           character: run.character,
         },
-        chest,
+        merged.chest,
         MAPS[run.mapId],
       ),
     );
-    // The loot first, then the gear's merge into the room the loot left (D-460).
-    team = teamAtRunEnd(
-      { ...team, chest: brought.chest, chestPieces: brought.chestPieces },
-      characterId,
-      run.character,
-      false,
-    );
-    chest = team.chest;
+    team = {
+      ...merged,
+      chest: brought.chest,
+      chestPieces: brought.chestPieces,
+    };
     practice = sumPractice(practice, run.practice);
     completed += 1;
     inARow += 1;
     loopRecord = Math.max(loopRecord, inARow);
   }
-  const settledState: GameState = { ...state, team: { ...team, chest } };
+  const settledState: GameState = { ...state, team };
   const next = beginRun(
     settledState,
     loop.program,
@@ -402,7 +399,7 @@ function takeEnd(
     // The character as the end left it: its gear merged (D-460).
     settledState.team.characters.find((listed) => listed.id === characterId)!,
     nextSeed(run.seed),
-    chest,
+    team.chest,
     settledState.team.chestPieces,
   );
   return {
@@ -444,7 +441,7 @@ function takeEnd(
  * none left the character loses its practice and ranks and the earning loop is dropped with what it
  * gathered; where the earning loop goes on, the run of map runs with no death starts anew at 0 and the
  * loop record stays. The carried items go with the run and the chest stays as it stood. At every end
- * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), after
+ * the gear of the map run is merged into the character's slot by slot (`teamAtRunEnd`, D-460), before
  * the loot of a completion, and the character takes the map run's counts of blows (D-145); both are
  * taken, every count set to 0, where the death finds no use left (D-190); the next map run starts with
  * the gear so merged and those counts. One `loopRunEnded` event follows for the end.

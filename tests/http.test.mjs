@@ -717,6 +717,8 @@ const password = "  Correct horse 🙂 battery  ";
 const duplicateMessage = "Konto z tym adresem już istnieje.";
 const loginMessage = "Nieprawidłowy adres e-mail lub hasło.";
 const limitMessage = "Za dużo prób. Spróbuj ponownie za kilka minut.";
+const accountLimitMessage =
+  "Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.";
 const minute = 60 * 1000;
 
 function post(
@@ -783,6 +785,8 @@ function assertMessage(response, status, message, label) {
 
 const assertLimited = (response, label) =>
   assertMessage(response, 429, limitMessage, label);
+const assertAccountLimited = (response, label) =>
+  assertMessage(response, 429, accountLimitMessage, label);
 const assertLoginRefused = (response, label) =>
   assertMessage(response, 401, loginMessage, label);
 
@@ -1237,7 +1241,8 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "A limited player sees „Za dużo prób. Spróbuj ponownie za kilka minut.”; invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure"
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: success not clearing earlier failures; a lock skipped for correct
     // credentials or timed from the first failure; a capacity refusal counted
@@ -1289,7 +1294,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "A limited player sees „Za dużo prób. Spróbuj ponownie za kilka minut.”"
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: a success clearing address failures; in-flight attempts not
     // counted; another client sharing the restriction.
@@ -1358,7 +1363,8 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "A limited player sees „Za dużo prób. Spróbuj ponownie za kilka minut.”; invalid or duplicate registrations do not consume successful-account slots"
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
+    // decision: D-102 "Invalid or duplicate registrations do not consume successful-account slots, and a capacity refusal is not a credential failure."
     // decision: D-110 "In the private Cloudflare Tunnel topology of D-10, account requests require exactly one X-Forwarded-Proto value of https and one syntactically valid CF-Connecting-IP, normalized for equivalent IP representations and used directly for admission limits"
     // decision: D-110 "Duplicate, list or malformed values are refused, and X-Forwarded-For, X-Real-IP, Forwarded and forwarded host values never select account authority, limiter identity or expected origin"
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
@@ -1391,13 +1397,13 @@ test(
       [201, 429],
       "the fifth registration's reservation refuses the sixth",
     );
-    assertLimited(
+    assertAccountLimited(
       await register(f, "slot-6@example.test", { address }),
       "sixth account within the hour",
     );
     // D-110: the limiter keys on the canonical connecting address, whatever
     // spelling it arrives in and whatever forwarding chain the caller adds.
-    assertLimited(
+    assertAccountLimited(
       await register(f, "slot-6@example.test", {
         address: "::ffff:198.51.100.60",
         forwarded: {
@@ -1417,8 +1423,14 @@ test(
       ).status,
       201,
     );
+    await withFullGate(async () => {
+      assertLimited(
+        await register(f, "busy@example.test", { address: "198.51.100.62" }),
+        "a registration while password checking is busy",
+      );
+    });
     f.clock.time = startedAt + 60 * minute - 1;
-    assertLimited(
+    assertAccountLimited(
       await register(f, "slot-7@example.test", { address }),
       "one millisecond before the hour ends",
     );
@@ -1435,7 +1447,7 @@ test(
   { timeout: 30000 },
   async (t) => {
     // invariant: account-attempt-limits
-    // decision: D-102 "A limited player sees „Za dużo prób. Spróbuj ponownie za kilka minut.”"
+    // decision: D-102 "Every refusal by a limit, or by the busy check of passwords, reads „Za dużo prób. Spróbuj ponownie za kilka minut.”, but for a registration that the account limit of its client address refuses, which reads „Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.”."
     // decision: D-116 "Account policy normalizes and checks credentials and reserves, settles and bounds attempt admission against a supplied clock"
     // Faults: releasing the reservation when the client disconnects, and
     // dropping the outcome of work whose client has gone.

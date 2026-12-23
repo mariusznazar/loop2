@@ -2,6 +2,7 @@
 // line of a map run (D-201).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import {
   branchCard,
@@ -95,11 +96,11 @@ test("numeric branch shows its current and next effect and price, while maximum 
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   assert.equal(
     branchWords(character(200, { longStep: 1 }), "longStep"),
-    "Długi krok 1/2 — Krótsze przejście między polami · teraz 3 min → po kupnie 1 min · cena 2",
+    "Długi krok 1/2 — Krótsze przejście między polami · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
   );
   assert.equal(
     branchWords(character(200, { longStep: 2 }), "longStep"),
-    "Długi krok 2/2 — Krótsze przejście między polami · teraz 1 min",
+    "Długi krok 2/2 — Krótsze przejście między polami · teraz 4 min skrócenia",
   );
   assert.equal(
     branchWords(character(), "scout"),
@@ -124,14 +125,14 @@ test("the combat branches show their ranks from the data: Mocniejszy cios has fo
       skilled("oneHandedCombat", 300, { strongerStrike: 3 }),
       "strongerStrike",
     ),
-    "Mocniejszy cios 3/4 — Większe obrażenia bronią · teraz 12 obrażeń → po kupnie 14 obrażeń · cena 1",
+    "Mocniejszy cios 3/4 — Większe obrażenia bronią · teraz 6 obrażeń więcej → po kupnie 8 obrażeń więcej · cena 1",
   );
   assert.equal(
     branchWords(
       skilled("oneHandedCombat", 300, { strongerStrike: 4 }),
       "strongerStrike",
     ),
-    "Mocniejszy cios 4/4 — Większe obrażenia bronią · teraz 14 obrażeń",
+    "Mocniejszy cios 4/4 — Większe obrażenia bronią · teraz 8 obrażeń więcej",
   );
   assert.equal(
     branchWords(skilled("kicking", 30, { heavierKick: 1 }), "heavierKick"),
@@ -431,7 +432,7 @@ test("a tile gives its name, the ranks bought and not bought as dots, its descri
     maxRank: 2,
     dots: "●○",
     description: "Krótsze przejście między polami",
-    value: "teraz 3 min → po kupnie 1 min",
+    value: "teraz 2 min skrócenia → po kupnie 4 min skrócenia",
     price: 2,
     tier: "od poziomu 2",
     tierReached: true,
@@ -443,7 +444,7 @@ test("a tile gives its name, the ranks bought and not bought as dots, its descri
     maxRank: 2,
     dots: "●●",
     description: "Krótsze przejście między polami",
-    value: "teraz 1 min",
+    value: "teraz 4 min skrócenia",
     price: null,
     tier: "od poziomu 2",
     tierReached: true,
@@ -484,7 +485,7 @@ test("a tile gives its name, the ranks bought and not bought as dots, its descri
       maxRank: 4,
       dots: "●●●○",
       description: "Większe obrażenia bronią",
-      value: "teraz 12 obrażeń → po kupnie 14 obrażeń",
+      value: "teraz 6 obrażeń więcej → po kupnie 8 obrażeń więcej",
       price: 1,
       tier: "od poziomu 1",
       tierReached: true,
@@ -498,4 +499,70 @@ test("a tier is reached at the level of its tier and not one below it", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
   assert.equal(branchCard(character(199), "scout").tierReached, false);
   assert.equal(branchCard(character(200), "scout").tierReached, true);
+});
+
+/** A character with `practice` in the tree `tree` and the ranks `ranks` of its branches. */
+const skilledIn = (tree, practice, ranks) => ({
+  ...createCharacter(newGame(), "Ala").state.team.characters[0],
+  skills: { [tree]: { practice, ranks } },
+});
+
+// Catches a preview of a final number that the map, the weapon or another branch changes, where the
+// branch gives only its own change.
+test("„Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina” preview the change alone at their first rank", () => {
+  // decision: D-199 "„Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina” preview the change alone, as „teraz 0 obrażeń więcej → po kupnie 2 obrażenia więcej”, since the final number depends on the map, the weapon or another branch."
+  const first = (tree, id) => branchCard(skilledIn(tree, 0, {}), id).value;
+  assert.equal(
+    first("exploration", "longStep"),
+    "teraz 0 min skrócenia → po kupnie 2 min skrócenia",
+  );
+  assert.equal(
+    first("exploration", "practicedStep"),
+    "teraz 0 min skrócenia → po kupnie 3 min skrócenia",
+  );
+  assert.equal(
+    first("oneHandedCombat", "strongerStrike"),
+    "teraz 0 obrażeń więcej → po kupnie 2 obrażenia więcej",
+  );
+  assert.equal(
+    first("wrapSpell", "longerWrap"),
+    "teraz 0 min dłużej → po kupnie 20 min dłużej",
+  );
+  // The forms of the unit that the ranks of the data do not reach at 1.
+  const { unit } = BRANCHES.strongerStrike.preview;
+  assert.deepEqual(
+    [1, 5].map((value) => rankValue({ base: value, step: 0, unit }, 0)),
+    ["1 obrażenie więcej", "5 obrażeń więcej"],
+  );
+});
+
+// Catches the minutes promised to a character whose „Druga skóra” holds the Otulina by its blows, a
+// sentence shown only while the branch is not full, and one shown to a character without „Druga skóra”.
+test("with „Druga skóra” bought, „Dłuższa otulina” and „Trwała otulina” say at every rank that they add nothing, and keep their price", () => {
+  // decision: D-199 "With „Druga skóra” bought, the tiles of „Dłuższa otulina” and „Trwała otulina” give at every rank „Nic nie dodaje przy „Drugiej skórze”” in place of „teraz → po kupnie”."
+  const note = "Nic nie dodaje przy „Drugiej skórze”";
+  for (const [id, ranks, price] of [
+    ["longerWrap", { longerWrap: 0 }, 1],
+    ["longerWrap", { longerWrap: 1 }, 1],
+    ["longerWrap", { longerWrap: 2 }, null],
+    ["enduringWrap", { enduringWrap: 0 }, 2],
+    ["enduringWrap", { enduringWrap: 1 }, null],
+  ]) {
+    const card = branchCard(
+      skilledIn("wrapSpell", 220, { ...ranks, secondSkin: 1 }),
+      id,
+    );
+    assert.equal(card.value, note, `${id} ${JSON.stringify(ranks)}`);
+    assert.equal(card.price, price, `${id} ${JSON.stringify(ranks)}`);
+  }
+  const plain = branchCard(skilledIn("wrapSpell", 220, {}), "enduringWrap");
+  assert.equal(plain.value, "teraz 0 min dłużej → po kupnie 30 min dłużej");
+  const cheaper = branchCard(
+    skilledIn("wrapSpell", 220, { secondSkin: 1 }),
+    "cheaperWrap",
+  );
+  assert.equal(
+    cheaper.value,
+    "teraz 25 energii natury → po kupnie 20 energii natury",
+  );
 });

@@ -909,7 +909,7 @@ test("a step of a later moment keeps its frame off the open menu „Konto”, wh
     const lifted = Number(window.getComputedStyle(menu).zIndex);
     assert.ok(lifted > hole, "the open menu stands over the dimming");
     await inAct(() => root.unmount());
-    assert.equal(window.getComputedStyle(menu).zIndex, "1");
+    assert.equal(window.getComputedStyle(menu).zIndex, "2");
   });
 });
 

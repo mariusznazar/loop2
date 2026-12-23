@@ -333,10 +333,11 @@ function playThrough(state, name) {
       "Ola's stick taken off during the earning loop",
       (current) => {
         const result = takeOffPiece(current, OLA, "mainHand");
+        // A full chest, or one above its capacity, keeps the stick in the hand (D-460).
         assert.equal(
           result.refusal,
-          null,
-          `precondition: ${name}: the stick came off`,
+          chestRoom(current.team.chest) > 0 ? null : "chestFull",
+          `precondition: ${name}: the stick came off where the chest had room`,
         );
         return result;
       },
