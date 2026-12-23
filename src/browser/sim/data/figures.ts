@@ -108,7 +108,7 @@ const MAGE_ARMS = {
   frames: 8,
 } as const satisfies ScenePicture;
 
-/** Both arms of the mage are drawn at the same pixels, the far one in darker tones. */
+/** Both arms of the mage are drawn alike, the far one in darker tones, so their points are the same. */
 const MAGE_ARM_POINTS = {
   straight: { pivot: { x: 30, y: 28 }, hand: { x: 30, y: 37 } },
   slanted: { pivot: { x: 30, y: 28 }, hand: { x: 37, y: 35 } },
@@ -254,7 +254,8 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
         straight: {
           picture: MAGE_ARMS,
           cell: 4,
-          points: MAGE_ARM_POINTS.straight,
+          // A pixel nearer the back than the near arm's, so that the hand shows past the wide robe.
+          points: { ...MAGE_ARM_POINTS.straight, pivot: { x: 29, y: 28 } },
         },
         slanted: {
           picture: MAGE_ARMS,
