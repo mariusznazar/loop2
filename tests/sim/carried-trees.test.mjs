@@ -66,7 +66,7 @@ test("a tree whose ranks cost no more points than the practice earned is kept wh
 });
 
 test("a tree whose ranks cost more points than the practice earned comes back empty and named", () => {
-  // decision: D-545 "all the ranks bought in the tree cost more points than that practice has earned"
+  // decision: D-545 "The tree of a skill of a carried character (D-206) comes back empty, its points given back, only where today's data no longer allow every rank the character bought in it: a bought branch is not in the data or belongs to another skill, holds more ranks than the data give it, or belongs to a tier the character's practice does not reach, or all the ranks bought in the tree cost more points than that practice has earned."
   // Practice 10 earns one point; `cheap` twice costs 2, so the tree goes back empty with its character.
   const kept = keptTrees(character(10, { cheap: 2 }), SOURCE);
   assert.deepEqual(kept.skills, { fishing: { practice: 10, ranks: {} } });

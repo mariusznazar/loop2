@@ -112,7 +112,7 @@ const labelsIn = (root) =>
   );
 const groupNames = (table) => Object.values(table).map((group) => group.label);
 
-// decision: D-547 "its place always reads „nie działa w tej wersji: {name}”"
+// decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version: it holds its former name alone, in the trip plan with its count, and its place always reads „nie działa w tej wersji: {name}”."
 test("a rule with a gone action shows its marked text on the button, with no time or description", async () => {
   await withPage(async (page) => {
     await mountPanel(page, programWith({ action: GONE_ACTION }));

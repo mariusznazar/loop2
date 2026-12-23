@@ -65,7 +65,7 @@ const choose = (select, value) =>
   });
 
 test("a list whose bring holds only a gone thing shows it marked in the folded line, and the empty loop mark stands", async () => {
-  // decision: D-547 "its place always reads „nie działa w tej wersji: {name}”"
+  // decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version: it holds its former name alone, in the trip plan with its count, and its place always reads „nie działa w tej wersji: {name}”."
   // decision: D-547 "A trip plan whose list of what comes out holds nothing but such elements earns nothing"
   await withPage(async ({ document }) => {
     const plan = { take: [], bring: [{ gone: "tłuk", count: 2 }] };
@@ -94,8 +94,8 @@ test("a list whose bring holds only a gone thing shows it marked in the folded l
 });
 
 test("unfolded, a gone position's select holds its marked text as the present value and offers the items its list does not hold", async () => {
-  // decision: D-181 "which the player can change or delete with the position"
-  // decision: D-547 "its place always reads „nie działa w tej wersji: {name}”"
+  // decision: D-181 "In place of an item a position can hold an element that does not work in this version (D-547), one of each name on a list, with a count of the same bounds, which the player can change or delete with the position."
+  // decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version: it holds its former name alone, in the trip plan with its count, and its place always reads „nie działa w tej wersji: {name}”."
   await withPage(async ({ document }) => {
     const { root } = await drawAgain(
       document,
@@ -129,7 +129,7 @@ test("unfolded, a gone position's select holds its marked text as the present va
 });
 
 test("choosing a thing replaces the gone position in its place and keeps its count", async () => {
-  // decision: D-181 "which the player can change or delete with the position"
+  // decision: D-181 "In place of an item a position can hold an element that does not work in this version (D-547), one of each name on a list, with a count of the same bounds, which the player can change or delete with the position."
   await withPage(async ({ document }) => {
     const { root, commits } = await drawAgain(
       document,
@@ -151,7 +151,7 @@ test("choosing a thing replaces the gone position in its place and keeps its cou
 });
 
 test("a count typed in a gone position commits that position with its gone name kept", async () => {
-  // decision: D-547 "an edit of another place leaves it as it is"
+  // decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version: it holds its former name alone, in the trip plan with its count, and its place always reads „nie działa w tej wersji: {name}”."
   await withPage(async ({ document }) => {
     const { root, commits } = await drawAgain(
       document,
@@ -195,7 +195,6 @@ test("gone positions move and are removed in their order, as any position is", a
 });
 
 test("Dodaj przedmiot adds an item beside a gone position and never offers the marked text", async () => {
-  // decision: D-181 "The item select list of a position offers the items of the Understanding"
   await withPage(async ({ document }) => {
     const { root, commits } = await drawAgain(
       document,

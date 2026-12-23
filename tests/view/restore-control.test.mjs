@@ -99,7 +99,7 @@ test("without a restore state the list has no restore control and no question (D
 // Catches a press that sends anything before the confirmation, a control that is not an ordinary
 // button beside the reset, and a control that is not among the list's acts.
 test("at rest the restore is an enabled button among the list's acts, and a press only asks", async () => {
-  // decision: D-544 "and nothing is sent before the player confirms."
+  // decision: D-544 "It asks first „Obecna gra i poprzedni zapis zamienią się miejscami. Jeśli poprzedni zapis jest ze starszej wersji, jego wyprawy i pętle się zakończą.”, and nothing is sent before the player confirms."
   await withPage(async (page) => {
     const { calls } = await mount(page, {
       ...propsOf(TWO, 3),
@@ -171,7 +171,7 @@ test("while the restore waits both controls are disabled under their own names, 
 // Catches a failed restore whose sentence stands beside the wrong control, and a control that stays
 // disabled after its sentence came back.
 test("a failed restore shows its sentence under its own control, and the control is pressable again", async () => {
-  // decision: D-544 "one sentence says which it was"
+  // decision: D-544 "Where the first save does not succeed, there is no previous save, it cannot be fetched, or it is one that D-206 discards whole, nothing changes, the game goes on and one sentence says which it was, for the last that this version of the game cannot read it."
   await withPage(async (page) => {
     await mount(page, {
       ...propsOf(TWO, 3),
@@ -191,7 +191,7 @@ test("a failed restore shows its sentence under its own control, and the control
 // Catches the memories giving the other control the wrong state: while the restore waits the reset
 // is disabled and the other way round, and a confirmed restore reaches the page once and only once.
 test("the memories of the two controls keep each other waiting (D-514)", async () => {
-  // decision: D-514 "while one of them waits the other cannot be pressed."
+  // decision: D-514 "„Zacznij od nowa” (D-402) and „Przywróć poprzedni zapis” (D-544) keep their names while they wait, disabled, and while one of them waits the other cannot be pressed."
   const store = { halted: () => false };
   const calls = [];
   const restore = createProgramRestore({
@@ -228,7 +228,7 @@ test("the memories of the two controls keep each other waiting (D-514)", async (
 // Catches a question that stays open after the confirm, and a focus that does not return to the
 // control after the withdraw, which leaves with its buttons (D-88 keeps the real order for the browser).
 test("the question leaves on withdraw and the focus goes back to the restore control", async () => {
-  // decision: D-544 "and nothing is sent before the player confirms."
+  // decision: D-544 "It asks first „Obecna gra i poprzedni zapis zamienią się miejscami. Jeśli poprzedni zapis jest ze starszej wersji, jego wyprawy i pętle się zakończą.”, and nothing is sent before the player confirms."
   await withPage(async (page) => {
     const { calls } = await mount(page, {
       ...propsOf(TWO, 3),
