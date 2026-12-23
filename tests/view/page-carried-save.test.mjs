@@ -236,6 +236,7 @@ function fullChestRun() {
 
 // Catches a loss at a reset shown as a result that succeeded, which leaves at the next screen.
 test("what a reset of „Mapy” loses stands as a notice of its own through a change of screen, until „Zamknij”", async () => {
+  // decision: D-286 "The notice of what a reset of a part of the game lost (D-546) stands the same way."
   // decision: D-286 "A sentence that says what the player has lost or has to fix — the notice of a carried game and the sentence of a discarded saved game state (D-96) — stands instead above every screen, through each change of screen, until the player closes it with a button of its own, or until the game it stands above is no longer on the page."
   await onPage(async ({ root }) => {
     const held = heldClient();

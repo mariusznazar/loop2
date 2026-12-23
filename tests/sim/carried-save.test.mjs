@@ -468,6 +468,7 @@ test("a run going on whose backpack cannot be read is named, and its gear still 
 });
 
 test("a run whose end cannot be read names what it held with the counts, none of it in the chest", () => {
+  // decision: D-546 "A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost."
   const { state, report } = fromRun((game) => {
     game.loops = {};
     delete game.run.death;

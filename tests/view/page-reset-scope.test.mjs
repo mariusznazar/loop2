@@ -256,6 +256,7 @@ test("a reset that keeps the copy of the closed map run as a program names that 
 
 // Catches a loss the reset computes and the player never reads.
 test("a reset of „Mapy” names what does not fit in the chest, apart from the sentence about the previous game", async () => {
+  // decision: D-402 "That sentence names as well the program kept from the copy of a map run, and what did not fit in the chest is named in a notice of its own above the game, which stands as D-286 gives (D-546)."
   // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386)."
   const state = orphanedRun();
   const full = {

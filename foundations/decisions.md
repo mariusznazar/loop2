@@ -92,47 +92,47 @@ page passes to the function that makes a new game, every save and every strict l
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. tests: the browser's
-  source, the simulation's included, held in TypeScript files alone; a new game holding the moment
-  it is made with; each path of the page that makes a new game — an account with no saved game
-  state, a saved game state discarded whole, a conflict reload that finds no save and the reset of the whole game — giving it the clock's reading, and
-  a loaded game keeping its own moment through the save and the load; the marker of a creature's blow in the health
-  cell of the body row read from the events of a simulation call, none at a first draw of the row,
-  and the open explanation of the body row kept in the state of its component through a new drawing
-  of the map run; which hints stood on the screen without yet counting as shown and which moments,
-  once begun, still last kept in a memory of the page, none of it in the game state, so that a
-  reload starts it over, a hint that stood standing again after the player leaves the screen of its
-  place and returns, and a hint that comes to count as shown handed to the simulation; an entering of
-  the screen Wiedza handed to a function of the simulation, and the plaques „nowe” and the dots of
-  its tabs through that visit drawn from the counts held before it, kept in the state of the
-  screen's own component. For whether
-  the game runs in the browser, for the shape of the simulation's functions that pass game time and for how the
-  browser view uses the game state, an agent compares the change with the part no invariant and no
-  test holds:
-  - complies: a game screen that the build compiles into the page the browser loads;
-    the simulation's function that passes real time to a map run taking the real time elapsed as an
-    argument, which the browser view measures and passes in; the program editor of the
-    browser view passing the edited program to a function of the simulation; the page building the
-    game from the game state that a function of the simulation returns for the saved game state the
-    browser downloaded, or from the refusal it returns; after a sign-in to the same account, the
-    page building the game from what that function returns for the state it kept; the headquarters
-    line drawn from a stored moment of the next return and the clock's reading; a game state storing
-    the moment of an event, such as the moment the next spent use of a resurrection returns or the
-    moment of a save; the
-    scene comparing the game state it is given with its previous reading to find the place where the
-    mage stands, or to find the start of a map run; the chronicle writing the entry of a change of
-    the copy from the copy before the player's act and the copy after it, and the entry of a loss of
-    the streak from an event the simulation returned; the scene starting the turn of a mage that is
-    walking from the place the browser gives for it; the health cell of the body row reading nothing of its
-    previous health, and the body row keeping its open explanation in the state of its component, out
-    of the game state and the save; a game carried from a saved game state holding the moment of the carrying, and the previous save restored holding the moment of the restore, also where the strict load took it
+- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. tests:
+  the browser's source, the simulation's included, held in TypeScript files alone; a new game
+  holding the moment it is made with; each path of the page that makes a new game — an account with
+  no saved game state, a saved game state discarded whole, a conflict reload that finds no save and
+  the reset of the whole game — giving it the clock's reading, and a loaded game keeping its own
+  moment through the save and the load; the marker of a creature's blow in the health cell of the
+  body row read from the events of a simulation call, none at a first draw of the row, and the open
+  explanation of the body row kept in the state of its component through a new drawing of the map
+  run; which hints stood on the screen without yet counting as shown and which moments, once begun,
+  still last kept in a memory of the page, none of it in the game state, so that a reload starts it
+  over, a hint that stood standing again after the player leaves the screen of its place and
+  returns, and a hint that comes to count as shown handed to the simulation; an entering of the
+  screen Wiedza handed to a function of the simulation, and the plaques „nowe” and the dots of its
+  tabs through that visit drawn from the counts held before it, kept in the state of the screen's
+  own component; a carried game holding the moment of the carrying, and a restored game that of the
+  restore, also where the strict load took it. For whether the game runs in the browser, for the
+  shape of the simulation's functions that pass game time and for how the browser view uses the game
+  state, an agent compares the change with the part no invariant and no test holds:
+  - complies: a game screen that the build compiles into the page the browser loads; the
+    simulation's function that passes real time to a map run taking the real time elapsed as an
+    argument, which the browser view measures and passes in; the program editor of the browser view
+    passing the edited program to a function of the simulation; the page building the game from the
+    game state that a function of the simulation returns for the saved game state the browser
+    downloaded, or from the refusal it returns; after a sign-in to the same account, the page
+    building the game from what that function returns for the state it kept; the headquarters line
+    drawn from a stored moment of the next return and the clock's reading; a game state storing the
+    moment of an event, such as the moment the next spent use of a resurrection returns or the
+    moment of a save; the scene comparing the game state it is given with its previous reading to
+    find the place where the mage stands, or to find the start of a map run; the chronicle writing
+    the entry of a change of the copy from the copy before the player's act and the copy after it,
+    and the entry of a loss of the streak from an event the simulation returned; the scene starting
+    the turn of a mage that is walking from the place the browser gives for it; the health cell of
+    the body row reading nothing of its previous health, and the body row keeping its open
+    explanation in the state of its component, out of the game state and the save
   - violates: a screen of the game written as a Godot scene; a screen of the browser view that
     replaces the game state with a value no function of the simulation returned; a screen of the
     browser view that writes a program rule straight into the game state; the clock's current
     reading written into the game state on each reading; a field added to the game state, and with
     it to the save, for what the scene's motion or the chronicle needs; the health cell finding a
     blow by comparing health with its previous reading of the game state; the open explanation of
-    the body row kept in the game state or in the save; a restored game keeping the moment its saved game state holds
+    the body row kept in the game state or in the save
 - **Origin:** none
 
 *Rationale:* text code and tests give the most leverage in work with AI agents. The simulation does
@@ -705,28 +705,35 @@ A document of the current version that the load refuses goes, unless D-206 disca
 - **Scope:** simulation, browser-view, agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-28 · derives from D-04 · derives from D-206
-- **Verification:** invariants: save-version · saved-game-reader. tests: a game state turned into the saved document of the current version
-  beside a copy of the state, changing nothing of it; a document of the current version, also as
-  the server hands it back, loading into the state it describes; a document refused as of another
-  version, as naming an archetype missing from the data or as of a shape the game does not admit,
-  a crafted document of the current version refused whole, one whose Understanding holds no archetype among them, and one whose Understanding lacks „Zawsze” or „Eksploruj”, holds no action, names „Eksploruj” twice, holds a number in place of an action, or has its list of actions missing or of a wrong type; a well-formed document that today's
-  rules and data would not make — a chest and backpacks above their capacity, ranks the rules of
-  buying would not give, a stick that lost more blows than the data give, an Otulina and turns of
-  a fight beyond what the skills and the actions give, what only a suppressed skill gives, entries
-  of the backpack out of the data's order and condition numbers beyond today's range — loading as exactly the game it holds, nothing cut down, and so a document whose Understanding holds the craftsman alone or names the mage after it; no value a document can hold, at any
-  place of it, throwing out of the load; the load changing nothing passed to it; an error of the
-  code in the load leaving it as that error, and on the page leaving the save on the server and
-  the kept state as they stand, building no game, writing one line to the console without the
-  error's text and showing the sentence of D-96. For the exemplar, its kind guidelines, the load
-  standing inside the simulation, the agreement of fields of one document and a further refusal of
-  a well-formed game state, an agent compares a change with the part no test holds:
+- **Verification:** invariants: save-version · saved-game-reader. tests: a game state turned into
+  the saved document of the current version beside a copy of the state, changing nothing of it; a
+  document of the current version, also as the server hands it back, loading into the state it
+  describes; a document refused as of another version, as naming an archetype missing from the data
+  or as of a shape the game does not admit, a crafted document of the current version refused whole,
+  one whose Understanding holds no archetype among them, and one whose Understanding lacks „Zawsze”
+  or „Eksploruj”, holds no action, names „Eksploruj” twice, holds a number in place of an action, or
+  has its list of actions missing or of a wrong type; a well-formed document that today's rules and
+  data would not make — a chest and backpacks above their capacity, ranks the rules of buying would
+  not give, a stick that lost more blows than the data give, an Otulina and turns of a fight beyond
+  what the skills and the actions give, what only a suppressed skill gives, entries of the backpack
+  out of the data's order and condition numbers beyond today's range — loading as exactly the game
+  it holds, nothing cut down, and so a document whose Understanding holds the craftsman alone or
+  names the mage after it; no value a document can hold, at any place of it, throwing out of the
+  load; the load changing nothing passed to it; an error of the code in the load leaving it as that
+  error, and on the page leaving the save on the server and the kept state as they stand, building
+  no game, writing one line to the console without the error's text and showing the sentence of
+  D-96; a damaged saved game state of the current version opening with all that can be read, with
+  one console line of its version and the kind of the refusal and nothing of the document. For the
+  exemplar, its kind guidelines, the load standing inside the simulation, the agreement of fields of
+  one document and a further refusal of a well-formed game state, an agent compares a change with
+  the part no test holds:
   - complies: saved-game guidelines identify the first implementation as exemplar and draw the
     kind's boundary with simulation modules as the content-data guidelines draw theirs; a document
-    whose minutes of the actions of a map run do not sum to the minute of that map run refused as
-    of a shape the game does not admit; a damaged saved game state of the current version opening with all that can be read, one line in the console naming its version and the kind of the refusal
+    whose minutes of the actions of a map run do not sum to the minute of that map run refused as of
+    a shape the game does not admit
   - violates: the load of a saved game state written in the browser view; a second exemplar for the
     kind; a new refusal of a well-formed game state that the load gains with no change of this
-    decision; the load filling a missing key so that the reader need not; a name of a character written to the console
+    decision; the load filling a missing key so that the reader need not
 - **Origin:** none
 
 *Rationale:* the first file that reads data from outside the simulation into the game state gives
@@ -3139,14 +3146,14 @@ A signed-out visitor sees one card on a picture of the game: the game's name, on
 
 The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards whole (D-206) — of a version it does not carry, or with no version or no game it can read — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for the first and „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.” for the others.
 
-Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”, or, where the saved game state was one of the current version that the load refused (D-213), „Zapis był uszkodzony. Gra wczytała z niego to, co się dało.”. After it stand, in this order, only those sentences that are true: „Trwające wyprawy i pętle zostały zakończone.”; „Drzewa z oddanymi punktami: {drzewo} ({postać}).” (D-545); „Przepadło: {rzecz} × {n}, umiejętność {umiejętność} ({postać}).”, which names every lost thing, a character, a map, a discovery, a program, an unreadable part of the document and what did not fit in the chest included; „Programy z elementami, które nie działają w tej wersji: {program}.” (D-547), which names also a program in which only a thing of the trip plan does not work; and one that names the program kept from the copy of a map run (D-546). This notice and the sentence of a saved game state discarded whole stand until the player closes them, as D-286 gives.
+Above a carried game (D-206) stands once a notice that begins „Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.”, or, where the saved game state was one of the current version that the load refused (D-213), „Zapis był uszkodzony. Gra wczytała z niego to, co się dało.”. After it stand, in this order, only those sentences that are true: „Trwające wyprawy i pętle zostały zakończone.”; „Drzewa z oddanymi punktami: {drzewo} ({postać}).” (D-545); „Przepadło: {rzecz} × {n}, umiejętność {umiejętność} ({postać}).”, which names every lost thing, a character, a map, a discovery, a program, an unreadable part of the document and what did not fit in the chest included; „Programy z elementami, które nie działają w tej wersji: {program}.” (D-547), which names also a program in which only a thing of the trip plan does not work; and one that names the program kept from the copy of a map run (D-546), while the practice and the time that an ended map run or loop loses are not named among the lost things. This notice and the sentence of a saved game state discarded whole stand until the player closes them, as D-286 gives.
 
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-51 · derives from D-53
-- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. tests: the signed-out card with the game's name, its sentence about the game, the switch, the fields of „Zaloguj się” and of „Załóż konto”, „Nie pamiętam hasła” under the first and the folded credits last in every state, with no game; that button putting in the card its form with an empty field „Adres e-mail”, „Wyślij odnośnik” and „Wróć do logowania”, the last bringing back „Zaloguj się”; a page opened by a password-reset link showing „Ustaw nowe hasło” in the card with no request sent, whoever is signed in, and no game built; signing in with the form and a reload with no fragment leading to Siedziba or to the manual map run the saved game state holds, at a reload paused while it goes on and on its screen after a death, a reload at another address staying on that address's screen and an emailed link opening Siedziba; no game built before the server confirms the session and answers about the saved game state; a failed or uncertain answer to either request and an error of the code in the load showing their sentence and „Spróbuj ponownie” with no game built and nothing saved, the retry asking both again; a saved game state discarded whole starting a new game with its sentence above it, the sentence of another version or of a damaged save, which does not come back. An agent compares a change with the part no invariant and no test holds:
-  - complies: the card standing on a picture of the game, its sentence about the game read from the game's data; a created account entering Siedziba; signing in with the form while the saved game state holds a manual map run of Las that goes on opening that map run's screen, paused; „Nie udało się wczytać gry. Spróbuj ponownie.” and the sentence of a discarded saved game state in `warning`; a carried game with nothing lost and no outing ended showing the first sentence of the notice alone; a lost skill named with its character; the notice of a carried game still standing on Programy after the player went there from Siedziba, with its button that closes it
-  - violates: the sentence about the game written in the code of the view; the card on a plain background with no picture of the game; a created account entering the screen Programy; signing in leading to a manual map run that goes on, running; „Nie udało się wczytać gry. Spróbuj ponownie.” or the sentence of a discarded saved game state in `text` or `danger`; a carried game showing „Trwające wyprawy i pętle zostały zakończone.” where no map run and no loop went on; a program with a gone thing of its trip plan left out of the notice; the sentence of a discarded saved game state gone because the player opened Programy
+- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. tests: the signed-out card with the game's name, its sentence about the game, the switch, the fields of „Zaloguj się” and of „Załóż konto”, „Nie pamiętam hasła” under the first and the folded credits last in every state, with no game; that button putting in the card its form with an empty field „Adres e-mail”, „Wyślij odnośnik” and „Wróć do logowania”, the last bringing back „Zaloguj się”; a page opened by a password-reset link showing „Ustaw nowe hasło” in the card with no request sent, whoever is signed in, and no game built; signing in with the form and a reload with no fragment leading to Siedziba or to the manual map run the saved game state holds, at a reload paused while it goes on and on its screen after a death, a reload at another address staying on that address's screen and an emailed link opening Siedziba; no game built before the server confirms the session and answers about the saved game state; a failed or uncertain answer to either request and an error of the code in the load showing their sentence and „Spróbuj ponownie” with no game built and nothing saved, the retry asking both again; a saved game state discarded whole starting a new game with its sentence above it, the sentence of another version or of a damaged save, which does not come back; a carried game with nothing lost and no outing ended showing the first sentence of the notice alone, and the sentence of the outings only where one ended; a lost skill named with its character; the notice of a carried game and the sentence of a discarded saved game state still standing after a change of screen, with the button that closes them. An agent compares a change with the part no invariant and no test holds:
+  - complies: the card standing on a picture of the game, its sentence about the game read from the game's data; a created account entering Siedziba; signing in with the form while the saved game state holds a manual map run of Las that goes on opening that map run's screen, paused; „Nie udało się wczytać gry. Spróbuj ponownie.” and the sentence of a discarded saved game state in `warning`
+  - violates: the sentence about the game written in the code of the view; the card on a plain background with no picture of the game; a created account entering the screen Programy; signing in leading to a manual map run that goes on, running; „Nie udało się wczytać gry. Spróbuj ponownie.” or the sentence of a discarded saved game state in `text` or `danger`; a program with a gone thing of its trip plan left out of the notice
 - **Origin:** none
 
 *Rationale:* An account provides the entry to the game and Siedziba its starting place. The first screen says what the game is in one sentence and shows a picture of it, and one card holds every state, so a visitor sees one form at a time; the third state, the request for a reset link, costs the screen two new buttons. A player who signs in again or opens the game at an address with no fragment comes back to a manual map run as it stood, and a reload keeps the screen its address leads to, since the map run waits safely in its pause and „Wróć do przejścia” leads back to it. The map run returns at the minute of the save, stopped by the pause, at the pace of the save, and the time away does not move it; the player starts it with „Wznów”. Accepted with it: one click after each load that finds a map run in progress, and one click of „Wróć do przejścia” after a reload. A page opened by a password-reset link shows its form even to a player signed in in that browser, in place of the game and the account forms, since the link itself entitles to the change. A game built before the server has answered about the saved game state would save itself over the real one at its first save, and an error of the code in the load says nothing about the saved game state, so it costs the player a retry and never the state. A player whose saved game state is discarded learns that it was and why, and a saved game state of a wrong shape has a sentence of its own, since the version is not the cause; accepted with it: one more message in the code and in the tests. A player whose game was carried reads what stayed, what ended and what was lost, each named, so nobody has to search for what is missing; a rescued save of the current version opens with a sentence of its own, since „Gra ma nową wersję” would be untrue of it. Both stand until the player closes them, since what they say cannot be read anywhere else once they are gone (D-286).
@@ -3931,16 +3938,8 @@ reads a missing `afterRefusedLoad` as `false`.
 - **Scope:** browser-view, account-server
 - **Based on:** HTTP Semantics, request and response model (https://www.rfc-editor.org/rfc/rfc9110.html, read 2026-10-04) · JSON data interchange format (https://www.rfc-editor.org/rfc/rfc8259.html, read 2026-10-04) · Fetch Standard, browser request API (https://fetch.spec.whatwg.org/, read 2026-10-04) · GraphQL September 2025 specification, schema and operations (https://spec.graphql.org/September2025/, read 2026-10-04) · WebSocket Protocol, persistent bidirectional connection (https://www.rfc-editor.org/rfc/rfc6455.html, read 2026-10-04)
 - **Relations:** derives from D-07 · derives from D-108
-- **Verification:** invariants: saved-state-http-exchange. tests: `GET /api/saved-game` answering
-  `null` for an account with none and otherwise the saved game state with its version and revision,
-  and `PUT /api/saved-game` taking the version, the basis and the game, on the server and in the
-  browser's client, which sends the load with no body, an unmarked save with exactly those three
-  fields and a marked save with them and `afterRefusedLoad: true` in the body; the server taking the
-  three fields alone, or with `afterRefusedLoad`, as a save, a missing or `false` mark moving
-  nothing, and refusing as an invalid request, with nothing stored or moved, a mark that is a text,
-  a number, `null`, an object or a list. An agent compares a change with the part no invariant and
-  no test holds, the public HTTPS endpoint:
-  - complies: the browser loads the game and exchanges saved states through an HTTPS address; the save after a restore holding `afterRefusedLoad: true`
+- **Verification:** invariants: saved-state-http-exchange. tests: `GET /api/saved-game` answering `null` for an account with none and otherwise the saved game state with its version and revision, and `PUT /api/saved-game` taking the version, the basis and the game, on the server and in the browser's client, which sends the load with no body, an unmarked save with exactly those three fields and a marked save with them and `afterRefusedLoad: true` in the body; the server taking the three fields alone, or with `afterRefusedLoad`, as a save, a missing or `false` mark moving nothing, and refusing as an invalid request, with nothing stored or moved, a mark that is a text, a number, `null`, an object or a list; the save after a restore holding `afterRefusedLoad: true`. An agent compares a change with the part no invariant and no test holds, the public HTTPS endpoint:
+  - complies: the browser loads the game and exchanges saved states through an HTTPS address
   - violates: a deployed game sends saved states to an HTTP address visible to the browser; a field of its own in the body that tells the server of a restore or of the scope of a reset
 - **Origin:** none
 
@@ -4013,26 +4012,34 @@ knows that save by its mark, not by its version, reading nothing of the game.
 - **Scope:** simulation, browser-view, account-server
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: save-version · saved-game-reader. tests: the saved document the game writes carrying
-  the current version, and a document of the current version, also as the server hands it back,
-  loading whole into the state it describes; a saved game state discarded whole, also one loaded after a conflict, starting a new game that is saved at once; the server moving into the previous
-  slot the save that a save of a higher version replaces; a document whose character names an archetype missing from the data refused whole by the load; the saved document holding no judging, and a document of the current version holding
-  one refused whole; the judgings the browser remembers for a game discarded whole and for the game before a reset of the whole game, gone from the
-  storage once the game started anew opens them where they stand under the current version of the
-  stored form, that game made at the moment of the clock, and the
-  same triple judged in a game made at another moment showing no mark; the save the page sends at
-  once after a load refused as another version, as an archetype the data lack or as shape, after a
-  conflict too, and the save of the kept state after a sign-in, carrying the mark, and the save after
-  a load that succeeded carrying none; the saver of a game built after a refused load marking its
-  first save, its retries after a failure, after a save answered with no session before any stored
-  save and after one refused as too large, and the save before a logout, until a save is answered
-  saved, and no save after it; the server moving the stored saved game state into the previous slot
-  at a marked save of the same version and at none unmarked. For the server reading nothing of the
-  game to tell the first save after a refused load, an agent compares a change with the part no
-  invariant and no test holds:
+- **Verification:** invariants: save-version · saved-game-reader. tests: the saved document the game
+  writes carrying the current version, and a document of the current version, also as the server
+  hands it back, loading whole into the state it describes; a saved game state discarded whole, also
+  one loaded after a conflict, starting a new game that is saved at once; the server moving into the
+  previous slot the save that a save of a higher version replaces; a document whose character names
+  an archetype missing from the data refused whole by the load; the saved document holding no
+  judging, and a document of the current version holding one refused whole; the judgings the browser
+  remembers for a game discarded whole and for the game before a reset of the whole game, gone from
+  the storage once the game started anew opens them where they stand under the current version of
+  the stored form, that game made at the moment of the clock, and the same triple judged in a game
+  made at another moment showing no mark; the save the page sends at once after a load refused as
+  another version, as an archetype the data lack or as shape, after a conflict too, and the save of
+  the kept state after a sign-in, carrying the mark, and the save after a load that succeeded
+  carrying none; the saver of a game built after a refused load marking its first save, its retries
+  after a failure, after a save answered with no session before any stored save and after one
+  refused as too large, and the save before a logout, until a save is answered saved, and no save
+  after it; the server moving the stored saved game state into the previous slot at a marked save of
+  the same version and at none unmarked; a saved game state of version 24 carried with its
+  characters, chest and programs rather than discarded; one unknown item of its chest lost and
+  named, the rest kept; a character with one unreadable skill keeping everything else. For the
+  server reading nothing of the game to tell the first save after a refused load, an agent compares
+  a change with the part no invariant and no test holds:
   - complies: the server telling the first save after a refused load by `afterRefusedLoad` alone,
-    the game passing through as the text it stores; a saved game state of version 24 opening with its characters, chest and programs; one unknown item of its chest lost and named, the rest of the chest kept; the version raised by a change that gives an action a new character skill tree, though no key of the document changes
-  - violates: the server telling the first save after a refused load by reading the game; a saved game state of the version before the current one starting a new game; a character lost for one skill the reader cannot read; the server or the load reading a document of another version in place of the reader; such a change leaving the version as it is, so that a player who discovered the action before never gets the tree
+    the game passing through as the text it stores; the version raised by a change that gives an
+    action a new character skill tree, though no key of the document changes
+  - violates: the server telling the first save after a refused load by reading the game; the server
+    or the load reading a document of another version in place of the reader; such a change leaving
+    the version as it is, so that a player who discovered the action before never gets the tree
 - **Origin:** none
 
 *Rationale:* characters and programs are the work a player builds again after every change of the shape of the save, the programs the longer the dearer, so a new version keeps them and loses only what it does not understand. Loading a saved game state whose shape the game no longer describes as if it were whole gives faults that are hard to diagnose, so the load stays strict and takes the current version alone, and a reader of its own takes known parts out of an older document and puts them into a new game. The author of a later change of the shape so writes no step from version to version: a new field is either carried or named as passed over, and an element that leaves the data leaves its former name (D-549). The first version carried is 24, so that the game the author of the game holds is carried. Accepted with it: a second walk over the document beside the load. The load takes a document of the current version as it stands and adds nothing to it (D-213), so where the event that brings something new, such as the first discovery of an action that brings its tree, already lies behind the player, only a raised version sends the older document through the reader, which adds what follows from the discovered (D-548). Accepted with it: such a raise ends the map runs and the loops of every player. A character carries the
@@ -4383,8 +4390,8 @@ An accepted save so marked — the first after a refused load, a carried game in
 - **Scope:** account-server, simulation
 - **Based on:** none
 - **Relations:** derives from D-07 · derives from D-205 · derives from D-206
-- **Verification:** invariants: previous-save-slot · player-save-isolation. tests: one previous save kept also for an account without the privilege, a later move by a save of a higher version or by a reset replacing it; the previous save holding the version, the revision and the game as stored, at most 65 536 bytes, removed with its account; blocking, unblocking, granting and revoking the privilege writing nothing into it, and the previous save standing while the privilege is off and there again when it is granted; an accepted marked save moving the stored saved game state into the previous save whatever the versions, in the database and through the save route, also in place of a previous save of a higher version than the stored one, while a first marked save, an unmarked save of the same version, a save marked `false` and a marked save the server refuses as blocked, outdated or conflicting move nothing. An agent compares a change with the part no invariant and no test holds:
-  - complies: the load of the game reading the saved game state of `GET /api/saved-game` alone; the server copying the stored text into the previous save without reading the game; a restore leaving in the previous save the game that was the current one before it
+- **Verification:** invariants: previous-save-slot · player-save-isolation. tests: one previous save kept also for an account without the privilege, a later move by a save of a higher version or by a reset replacing it; the previous save holding the version, the revision and the game as stored, at most 65 536 bytes, removed with its account; blocking, unblocking, granting and revoking the privilege writing nothing into it, and the previous save standing while the privilege is off and there again when it is granted; an accepted marked save moving the stored saved game state into the previous save whatever the versions, in the database and through the save route, also in place of a previous save of a higher version than the stored one, while a first marked save, an unmarked save of the same version, a save marked `false` and a marked save the server refuses as blocked, outdated or conflicting move nothing; a restore sending its save with the mark, which moves the game before it into the previous save. An agent compares a change with the part no invariant and no test holds:
+  - complies: the load of the game reading the saved game state of `GET /api/saved-game` alone; the server copying the stored text into the previous save without reading the game
   - violates: the load of the game reading the previous save or falling back to it; a previous save written by a load; the server parsing the game of the previous save; a second place on the server for the game a restore replaces
 - **Origin:** none
 
@@ -4402,9 +4409,9 @@ The carrying of a saved game state (D-206, D-213) needs no privilege and serves 
 - **Scope:** account-server, browser-view, deployment, agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-109 · derives from D-137 · derives from D-399
-- **Verification:** invariants: previous-save-slot · account-client-outcomes · owner-panel-authorization. tests: the flag off for a new account, the command granting and revoking it by the address normalized as at login beside an open connection and reporting each outcome, an unknown address included, and changing nothing on a usage error, an unknown address or an unusable database; both routes answering JSON 403 `previous-save-forbidden` to a signed-in account without the privilege whatever its previous save holds, a revoke stopping the next read and reset; the answers of `GET /api/account`, the login and the registration holding the boolean `previousSaveAllowed` and nothing of the previous save, and the page showing no reset control and asking for no previous save where the flag is false or missing; the two routes of the owner panel granting and revoking the privilege by the address with the answers `granted`, `already-granted`, `revoked` and `not-granted`, for an account with the owner role too, an address written in another case or with spaces read as at login, an unknown address or one written as no address answered 404 `unknown-account`, a revoke stopping the next read and reset and ending no session, and a session without the owner role refused on each route with nothing changed. An agent compares a change with the part no invariant and no test holds:
-  - complies: the operator runs `docker exec loop2 node dist/server/account-previous-save.js grant <email>` on the server by hand; a saved game state of version 24 of an account without the privilege carried into the game
-  - violates: a skill instruction in which an agent runs the command through the `mikrus` MCP server; a control that reads the boolean `previousSaveAllowed` of the account itself beside the one function; a carrying refused to an account without the privilege
+- **Verification:** invariants: previous-save-slot · account-client-outcomes · owner-panel-authorization. tests: the flag off for a new account, the command granting and revoking it by the address normalized as at login beside an open connection and reporting each outcome, an unknown address included, and changing nothing on a usage error, an unknown address or an unusable database; both routes answering JSON 403 `previous-save-forbidden` to a signed-in account without the privilege whatever its previous save holds, a revoke stopping the next read and reset; the answers of `GET /api/account`, the login and the registration holding the boolean `previousSaveAllowed` and nothing of the previous save, and the page showing no reset control and asking for no previous save where the flag is false or missing; the two routes of the owner panel granting and revoking the privilege by the address with the answers `granted`, `already-granted`, `revoked` and `not-granted`, for an account with the owner role too, an address written in another case or with spaces read as at login, an unknown address or one written as no address answered 404 `unknown-account`, a revoke stopping the next read and reset and ending no session, and a session without the owner role refused on each route with nothing changed; a saved game state of version 24 of an account without the privilege carried into the game. An agent compares a change with the part no invariant and no test holds:
+  - complies: the operator runs `docker exec loop2 node dist/server/account-previous-save.js grant <email>` on the server by hand
+  - violates: a skill instruction in which an agent runs the command through the `mikrus` MCP server; a control that reads the boolean `previousSaveAllowed` of the account itself beside the one function
 - **Origin:** none
 
 *Rationale:* the flag stands on the account like the block of D-137 and is set by a command in the container, since the operator already reaches the server through SSH and the command adds no new way into it. The command ends no session and stops no link, unlike the block: a page that is open keeps the flag it was given until it reloads, and the server decides at each request, so a revoked privilege stops the next fetch or reset. The panel gives and takes it with one click and no confirmation, for any account, because a mistaken grant or revoke is undone by the other without a loss, and it carries the risk that D-137 accepts for the block. One flag covers both acts because both act on the previous save and the reset is what puts a document there. The 403 with a code of its own says that the account lacks the privilege and not that a route is missing (D-05, D-204), and it is the same whatever the previous save holds, so it tells an account without the privilege nothing about it. The account's answer carries the flag, so the page shows the control with no failing request, and carries nothing of the previous save, whose existence changes at the first save after a raising of the version in a page that is already open. Price if the contract is wrong: before the first deployment it is cheap to change, and afterwards the page and the server change together in one deployment, an old tab only ignoring the new field. Carrying keeps the work of every player, so it stands behind no privilege, while the reset and the restore stay with the accounts that test the game. The server cannot tell a restore or a reset of a part from another marked save and does not judge games (D-07); such a save touches only the two saved game states of its own account.
@@ -4416,7 +4423,7 @@ An account with the previous-save privilege has on the screen Programy the contr
 
 „Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty program, the map run and the loops going on with their copies. „Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so. „Wszystko” gives a new game, its hints from the start, while every other scope keeps the moment the game was made, the hints shown, the pace and the counters of numbers.
 
-After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so. A reset of a part then makes the next game from the state just saved, at the revision that save was given, and saves it at once with the mark of D-204, one sentence above it saying that the previous game waits as the previous save.
+After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so. A reset of a part then makes the next game from the state just saved, at the revision that save was given, and saves it at once with the mark of D-204, one sentence above it saying that the previous game waits as the previous save. That sentence names as well the program kept from the copy of a map run, and what did not fit in the chest is named in a notice of its own above the game, which stands as D-286 gives (D-546).
 
 For „Wszystko” the page then sends `POST /api/saved-game-reset`, and the server, in one transaction that reads the account's blocked state, its privilege and its saved game state, moves the saved game state to the previous save (D-399) and leaves the account with none, answering 204 also where there was nothing to move. On 204 the page replaces the game with a new one built as for an account with no saved game state, revision 0 and no save sent at once, with one sentence above it that the game starts anew and the previous game waits as the previous save; D-209 is unchanged, so a save of the old game that reaches the server later, based on a revision other than 0, is refused.
 
@@ -4425,9 +4432,7 @@ Where an error that no code of the game handled came first (D-323), a reset that
 - **Scope:** account-server, browser-view
 - **Based on:** none
 - **Relations:** derives from D-399 · derives from D-400 · derives from D-323
-- **Verification:** invariants: previous-save-slot. tests: the control only for an account with the privilege, and the click that opens its window sending and changing nothing; the control disabled and „Wyloguj” not pressable while the reset waits; the server reading the block, the privilege and the saved game state in the transaction of the move, leaving the account with no saved game state and answering 204 also when nothing moved; on 204 a new game on revision 0 with its sentence above it and no save sent at once, and a later save on another revision refused; a reset that succeeds after an error nothing handled leaving the waiting screen with the sentence of the failure alone, with no game, no saving and nothing sent; a conflict and a missing session answered to the saver of the game a reset built, while the logout of the old game still waits, acting at once, the conflict reloading the game and the missing session showing the forms. An agent compares a change with the part no invariant and no test holds:
-  - complies: „Odkrycia” ticked showing „Postacie” ticked and locked with „Postacie znają umiejętności, które trzeba będzie odkryć od nowa.”; „Skrzynka” alone leaving a map run and its backpack as they were; a reset of a part sending two saves, the second marked, and no `POST /api/saved-game-reset`; a reset of the whole game sending that request only after a save that succeeded
-  - violates: a window that names the replacement of the previous save but not that the present game can be restored from there; a reset that goes on after the save of the present game failed; „Mapy” with „Skrzynka” leaving in the chest what the backpacks held
+- **Verification:** invariants: previous-save-slot. tests: the control only for an account with the privilege, and the click that opens its window sending and changing nothing; the control disabled and „Wyloguj” not pressable while the reset waits; the server reading the block, the privilege and the saved game state in the transaction of the move, leaving the account with no saved game state and answering 204 also when nothing moved; on 204 a new game on revision 0 with its sentence above it and no save sent at once, and a later save on another revision refused; a reset that succeeds after an error nothing handled leaving the waiting screen with the sentence of the failure alone, with no game, no saving and nothing sent; a conflict and a missing session answered to the saver of the game a reset built, while the logout of the old game still waits, acting at once, the conflict reloading the game and the missing session showing the forms; „Odkrycia” ticking and locking „Postacie” and the window saying why; the window naming before the confirmation both the way back and the replacement of the previous save; „Skrzynka” alone leaving the map run and its backpack; „Mapy” with „Skrzynka” leaving nothing of the backpacks in the chest; a reset of a part sending two saves, the second marked, and no `POST /api/saved-game-reset`; a reset of the whole game sending that request only after a save that succeeded, and nothing reset after one that failed; the sentence of a reset of a part naming the kept program, and what does not fit in the chest standing in a notice of its own.
 - **Origin:** none
 
 *Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset; a reset whose answer is lost shows its failure sentence and heals itself, the next save being refused as a conflict and the page loading the server's none.
@@ -4444,9 +4449,8 @@ Where the first save does not succeed, there is no previous save, it cannot be f
 - **Scope:** browser-view, simulation, account-server
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-399 · derives from D-400
-- **Verification:** an agent compares a change with the decision:
-  - complies: a reset of „Skrzynka” taken back by a restore, and the restore taken back by a second one; a previous save of version 23 leaving the present game on the screen with the sentence that this version of the game cannot read it; a confirmed restore of an account with no previous save saying that there is none
-  - violates: the programs of the previous save appended to the present list; a previous save that D-206 discards replacing the present game with a new one; a restore that keeps the moment the previous save was made
+- **Verification:** tests: a restore putting the previous save in the place of the present game, with a new moment of making; a previous save of a version that is not carried, or none at all, leaving the present game with its sentence. An agent compares a change with the part no test holds:
+  - complies: a reset of „Skrzynka” taken back by a restore, and the restore taken back by a second one
 - **Origin:** none
 
 *Rationale:* a new version of the game carries the programs with everything else, so what an account needs of its previous save is the whole game back, above all after a reset it regrets. The swap loses neither game, so a second restore takes the first one back. It asks before it acts, since what the present version cannot read of the previous save goes for good once the restored game is put away in its turn. The two saves and the fetch use what the server already does: the first save makes the stored game the present one, so the marked save puts exactly that game away, and a change another device made in between turns the marked save into a conflict (D-209) with nothing lost. The control stands also where there is nothing to restore, so the page asks the server nothing before the player does. Accepted with it: a player may confirm and read that there is no previous save; after a restore the player judges the programs again (D-441).
@@ -4459,9 +4463,9 @@ The tree of a skill of a carried character (D-206) comes back empty, its points 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206
-- **Verification:** an agent compares a change with the decision:
-  - complies: a tree whose branch gives a smaller value than before staying bought; a tree with one branch gone from the data coming back empty whole, all its points free
-  - violates: every tree emptied because its data changed; the one gone branch taken and the rest of its tree left bought; ranks that cost more points than the practice has earned left bought
+- **Verification:** tests: a tree with a branch gone from the data, or whose ranks cost more points than the practice has earned, coming back empty whole. An agent compares a change with the part no test holds:
+  - complies: a tree whose branch gives a smaller value than before staying bought
+  - violates: every tree emptied because its data changed
 - **Origin:** none
 
 *Rationale:* a purchase stays where it still can be held, so that the player does not buy the same branches again without need. A tree goes back whole, since the branches of one tree share its points and the player bought them as one choice. The points follow from the practice and the ranks bought, so an emptied tree gives them back by itself.
@@ -4471,16 +4475,15 @@ The tree of a skill of a carried character (D-206) comes back empty, its points 
 
 The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run, the contents of each backpack go to the chest as far as it has room, whatever the trip plan and the map's exit cap give, and each loop pays the practice waiting in it, that of its map run going on included, while the practice of a manual map run going on and the loops' time since the last save are lost. A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying. „Mapy” of a reset (D-402) closes the map run and the loops in the same way.
 
-The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends.
+The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends. A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost.
 
 Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, no character's pick moves to it, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189
-- **Verification:** invariants: trip-run-end. An agent compares a change with the part no invariant holds:
-  - complies: a carried map run of a backpack with three stones and room for two in the chest putting two there and naming one as lost; a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
-  - violates: a loop of a carried game going on by itself; a carried map run that had completed bringing its loot to the chest a second time; the unsaved changes written into the program the copy came from
+- **Verification:** invariants: trip-run-end. tests: a backpack that does not fit in the chest putting there what fits and naming the rest; the loops of a carried game ended; a completed map run giving nothing back a second time; the source program of a kept copy staying as it was; a run whose end cannot be read giving nothing back and its unworn items named. An agent compares a change with the part no invariant and no test holds:
+  - complies: a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
 - **Origin:** none
 
 *Rationale:* a map run of an older version cannot go on under rules it did not start with, and a loop whose program holds a rule that no longer works could kill its character while nobody looks, so both end. What the player took from the chest or gathered comes back as far as it fits, and waiting practice is paid, because the player did not choose this end. Unsettled ends are settled, so a carrying spares no death its price and takes no first completion its reward. Unsaved changes of a copy are the player's work and are kept beside the program, not over it, since the player may have meant to drop them. Accepted with it: loot of an unfinished map run reaches the chest, against what every other end gives (D-189), and a copy reaches the list of programs with no act of the player (D-164).
@@ -4495,9 +4498,8 @@ A carried character holds every skill its archetype teaches today, one its docum
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · narrows D-118 · narrows D-195
-- **Verification:** invariants: understanding-order. An agent compares a change with the part no invariant holds:
-  - complies: a tree new in the data for an action discovered long ago standing in the Understanding of the carried game; a character of an archetype that gained a skill holding it with practice 0
-  - violates: an item added because a character that completed a map probably gathered it; an archetype that the data add with an event of its own given to a carried game
+- **Verification:** invariants: understanding-order. tests: a tree entering where its verb and target are held; a skill the document lacks coming with practice 0; no other event adding an entry, an item the player probably held among them. An agent compares a change with the part no invariant and no test holds:
+  - violates: an archetype that the data add with an event of its own given to a carried game
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised.
@@ -4512,8 +4514,7 @@ A register in the tests lists every identifier each of those catalogues has held
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-547
-- **Verification:** invariants: former-identifiers. An agent compares a change with the part no invariant holds:
-  - complies: a change that renames an item adding one entry from the former identifier to the new one and one line of the register; a removed map named to the player by its former name
+- **Verification:** invariants: former-identifiers. tests: the register, the data and the former names agreeing, and a removed identifier answered with its former name. An agent compares a change with the part no invariant and no test holds:
   - violates: an item removed from the data but kept there with a flag that hides it; a former name written into the code of the reader
 - **Origin:** none
 
@@ -4904,16 +4905,16 @@ hint stands.
 
 ### D-286 — How long does the page's sentence stand above the game?
 
-A sentence the page puts above the game, such as „Adres e-mail potwierdzony.”, stands above the first screen the game opens on and leaves at the first change of screen. A sentence that says what the player has lost or has to fix — the notice of a carried game and the sentence of a discarded saved game state (D-96) — stands instead above every screen, through each change of screen, until the player closes it with a button of its own, or until the game it stands above is no longer on the page.
+A sentence the page puts above the game, such as „Adres e-mail potwierdzony.”, stands above the first screen the game opens on and leaves at the first change of screen. A sentence that says what the player has lost or has to fix — the notice of a carried game and the sentence of a discarded saved game state (D-96) — stands instead above every screen, through each change of screen, until the player closes it with a button of its own, or until the game it stands above is no longer on the page. The notice of what a reset of a part of the game lost (D-546) stands the same way.
 
 A sentence the player closed does not come back after a reload, and one not closed may be gone after a reload, no field of the saved game state being kept for it. Where no save of a carried or a new game was stored before the reload, the page opens the same document anew, and the sentence of that opening stands.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-96 · derives from D-156 · derives from D-225
-- **Verification:** tests: „Adres e-mail potwierdzony.” above Siedziba, the first screen, standing through an act that changes no screen, gone once the player opens Programy and not back on the return to Siedziba. An agent compares a change with the part no test holds:
-  - complies: the notice of a carried game and „Adres e-mail potwierdzony.” above Siedziba, the second alone gone once the player opens Programy; the sentence of a discarded saved game state closed on Programy and not back on Siedziba; that sentence gone at „Wyloguj”
-  - violates: the notice of a carried game gone at the first change of screen; a button that closes „Adres e-mail potwierdzony.”; one button that closes the notice and every other sentence together; a field of the saved game state that says whether the notice was closed
+- **Relations:** derives from D-96 · derives from D-546 · derives from D-156 · derives from D-225
+- **Verification:** tests: „Adres e-mail potwierdzony.” above Siedziba, the first screen, standing through an act that changes no screen, gone once the player opens Programy and not back on the return to Siedziba; the notice of a carried game, that of what a reset of a part lost and the sentence of a discarded saved game state standing through a change of screen until „Zamknij”, which takes that one alone, or until their game leaves the page. An agent compares a change with the part no test holds:
+  - complies: the sentence of a discarded saved game state closed on Programy and not back on Siedziba
+  - violates: a field of the saved game state that says whether the notice was closed
 - **Origin:** none
 
 *Rationale:* a sentence such as „Adres e-mail potwierdzony.” speaks of the moment the game opened, so it stands with the first screen (D-156 places it above the game for a signed-in player whatever screen the game opens on). Accepted with it: a player who clicks in the menu at once may not read it. A sentence that says what the player has lost or has to fix is one the player acts on, going from screen to screen to look at a tree, the chest or a program, so it stays until the player says it was read, and the kind of the sentence, not a list of texts, decides it. It speaks of one game, so it leaves with that game, at „Wyloguj”, a reset or a restore. Accepted with it: a reload may take away a notice not yet closed, which nothing shows again.
@@ -5956,9 +5957,7 @@ The button that sends a form reads „Logowanie…”, „Zakładanie konta…�
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44
-- **Verification:** tests: the button that sends each of the four forms reading its waiting text and „Wyślij ponownie” reading „Wysyłanie…” while it waits. An agent compares a change with the part no test holds:
-  - complies: „Przywróć poprzedni zapis” disabled under its own name while the swap goes on
-  - violates: „Przywracanie…” on that button; „Zacznij od nowa” pressable while a restore waits
+- **Verification:** tests: the button that sends each of the four forms reading its waiting text and „Wyślij ponownie” reading „Wysyłanie…” while it waits; „Przywróć poprzedni zapis” disabled under its own name while it waits, and „Zacznij od nowa” not pressable meanwhile.
 - **Origin:** none
 
 *Rationale:* A changed label makes a pending account operation visible, and the absence of animation leaves a long wait less conspicuous.
@@ -8139,16 +8138,7 @@ A character skill tree with all its branches enters the Understanding in the gam
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-122
-- **Verification:** tests: the tree of a character skill entering the Understanding in the game
-  minute that discovers the first action it grows, the gathering tree together with „Obchód”, and
-  the tree of Eksploracja, whose first action the Understanding holds from the start, with the first
-  finished exploration, in the simulation and in the data of the trees and actions; a tree whose
-  first action is a pair of verb and item entering with the pair whose verb and item the
-  Understanding holds after the minute, one of them new in it, and by neither the verb nor the item
-  alone; the band of a
-  discovery naming each tree beside the actions and items, followed by the sentence of the
-  conditions. An agent compares a change with the part no test holds:
-  - complies: a tree new in the data standing in a carried game whose Understanding held the action it grows
+- **Verification:** tests: the tree of a character skill entering the Understanding in the game minute that discovers the first action it grows, the gathering tree together with „Obchód”, and the tree of Eksploracja, whose first action the Understanding holds from the start, with the first finished exploration, in the simulation and in the data of the trees and actions; a tree whose first action is a pair of verb and item entering with the pair whose verb and item the Understanding holds after the minute, one of them new in it, and by neither the verb nor the item alone; the band of a discovery naming each tree beside the actions and items, followed by the sentence of the conditions; a tree standing in a carried game whose Understanding held the action it grows. An agent compares a change with the part no test holds:
   - violates: the band of a discovery shown for a tree a carrying added
 - **Origin:** none
 
@@ -8640,13 +8630,7 @@ discovered, game time stops by itself. The one exception is the carrying of a sa
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: player-map-run-pace · minute-span-split. tests: the Understanding of
-  a new game holding the condition „Zawsze”, the action „Eksploruj” and the archetype of the mage alone, in the game state and
-  in the picks of the program editor; nothing else entering it before the event that reveals it, a
-  gathering that misses and a lighting or a crafting that takes no hold revealing nothing; each
-  action, item, condition, branch, creature and archetype entering it with the need, action, item, encounter or revealed tile that reveals it, and every action and condition other than „Zawsze” and „Eksploruj” having such
-  an event in the data. An agent compares a change with the part no test holds:
-  - complies: a carried game whose Understanding holds a tree that follows from an action it already held
+- **Verification:** invariants: player-map-run-pace · minute-span-split. tests: the Understanding of a new game holding the condition „Zawsze”, the action „Eksploruj” and the archetype of the mage alone, in the game state and in the picks of the program editor; nothing else entering it before the event that reveals it, a gathering that misses and a lighting or a crafting that takes no hold revealing nothing; each action, item, condition, branch, creature and archetype entering it with the need, action, item, encounter or revealed tile that reveals it, and every action and condition other than „Zawsze” and „Eksploruj” having such an event in the data; a tree that follows from a held action entering the Understanding of a carried game. An agent compares a change with the part no test holds:
   - violates: a load of a saved game state of the current version adding a discovery to its Understanding
 - **Origin:** none
 
@@ -9640,9 +9624,7 @@ The name is what the player read of the element — its label, its number and it
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-126 · derives from D-206
-- **Verification:** an agent compares a change with the decision:
-  - complies: „nie działa w tej wersji: Wytwórz — tłuk” in the place of the action of a rule, the rule passed over and the next one carried out; a rule moved with such an element in it saved; a trip plan that takes „tłuk” sending the character without it
-  - violates: a rule with a gone part of a „którykolwiek” list acting on its other part; the picker of an action offering such an element; a rule removed from a carried program because its action is gone; the running action of a map run holding such an element
+- **Verification:** tests: a rule with a gone part in its action, in a bracket or as a whole list passed over, and a rule group with one in its condition; a gone position of the trip plan neither taken nor brought; an edit that moves or removes a gone part passing the check; a load refusing a gone part anywhere but in a program; the pick of a gone action offering the actions of today; a carried program keeping the rule of a gone element.
 - **Origin:** none
 
 *Rationale:* a program is the player's long work, so one gone element costs the rule that holds it and not the program, and it stays where it was under the name the player knows, which shows what to mend. The rule is passed over, as one outside the repertoire is, because the program no longer says all the player meant by it. The element holds a name and nothing else, so the game state keeps no unchecked piece of an old document and later versions need nothing to show it. Accepted with it: no revival, the player putting the element back by hand; a rule group whose condition holds such an element stops whole.
@@ -9767,13 +9749,7 @@ A program kept from the copy of a map run that the game closes (D-546) is named 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** tests: Enter in the name field saving the name as „Zapisz” does, for „Zmień nazwę” on Programy and on the screen of a map run and for „Zapisz jako nowy program”, and saving no name the rule refuses; „Program” for the program of a new game, and „Program 2”, „Program 3” and
-  on for a new program by the first free number, letter case ignored; a typed name trimmed, refused
-  when empty or when another program bears it in any letter case, and taken at any length; a program that comes from another saved game state keeping its name where it is free and otherwise taking „(n)” for the smallest free n from 2; a program „Kopiuj” makes taking the name
-  it copies with „(n)” for the smallest free n from 2, letter case ignored, so a program „Kopiuj” makes
-  from „Las (2)” reads „Las (2) (2)”. An agent compares a change with the part no test holds:
-  - complies: the unsaved changes of the copy of „Las nocą” kept as „Las nocą (z wyprawy)”, and as „Las nocą (z wyprawy) (2)” where the list holds that name
-  - violates: the program kept from a copy named „Program 5” while the name of its program can be read
+- **Verification:** tests: Enter in the name field saving the name as „Zapisz” does, for „Zmień nazwę” on Programy and on the screen of a map run and for „Zapisz jako nowy program”, and saving no name the rule refuses; „Program” for the program of a new game, and „Program 2”, „Program 3” and on for a new program by the first free number, letter case ignored; a typed name trimmed, refused when empty or when another program bears it in any letter case, and taken at any length; a program that comes from another saved game state keeping its name where it is free and otherwise taking „(n)” for the smallest free n from 2; a program „Kopiuj” makes taking the name it copies with „(n)” for the smallest free n from 2, letter case ignored, so a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”; the unsaved changes of a copy kept as „{name} (z wyprawy)”, numbered where the list holds that name, and named by its program where that name can be read.
 - **Origin:** none
 
 *Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the page of a map, and two names that differ in letter case alone read there as one. A carried program is not lost for a taken name, so the names stay unique and no program goes. The name „{name} (z wyprawy)” says where the unsaved changes of a closed map run went. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: the first program „Program” holds the rule group „Program”, so the panel shows the same word twice; a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
@@ -9940,21 +9916,22 @@ The copy of a map run and the program of an earning loop hold content alone and 
 - **Relations:** derives from D-441
 - **Verification:** tests: the content revision 0 of the first program of a new game, of a program
   created, of a program appended, of a program „Kopiuj” appends from a program of another content
-  revision, and of a copy saved as a new program, the programs of an account of the balance instrument's
-  campaign included; one higher after a save by the program editor, by the program set for a send
-  and by a save of the copy into its program, each of a rule's action changed, a rule added or
-  removed, two rules or two rule groups swapped, a group's condition changed or the take or bring
-  list changed, and after the rule the game writes at the first chill and the rule the step of the
-  first rule of the tutorial writes, each in that program alone; raised
-  twice by a change to another content and back; left as it is by a rename, by a save of the
-  content the program holds or with the counters that number new rules and groups alone changed, by
-  a save of a copy whose content differs only in the order of its keys or in those counters, and by
-  a pick, a send and the deletion of another program; a content revision on the copy of a map run
-  or on the program of an earning loop refused by the load. For what the server does with the
-  content revision, an agent compares a change with the part no test holds:
+  revision, and of a copy saved as a new program, the programs of an account of the balance
+  instrument's campaign included; one higher after a save by the program editor, by the program set
+  for a send and by a save of the copy into its program, each of a rule's action changed, a rule
+  added or removed, two rules or two rule groups swapped, a group's condition changed or the take or
+  bring list changed, and after the rule the game writes at the first chill and the rule the step of
+  the first rule of the tutorial writes, each in that program alone; raised twice by a change to
+  another content and back; left as it is by a rename, by a save of the content the program holds or
+  with the counters that number new rules and groups alone changed, by a save of a copy whose
+  content differs only in the order of its keys or in those counters, and by a pick, a send and the
+  deletion of another program; a content revision on the copy of a map run or on the program of an
+  earning loop refused by the load; a carried program starting at content revision 0 whatever its
+  document held. For what the server does with the content revision, an agent compares a change with
+  the part no test holds:
   - complies: a save the server accepts leaving the content revision of each program as the browser
-    wrote it; a carried program starting at 0 whatever its document held
-  - violates: the server raising it at an accepted save; a carried program keeping the content revision of its document
+    wrote it
+  - violates: the server raising it at an accepted save
 - **Origin:** none
 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
@@ -11521,16 +11498,20 @@ A rule with an element that does not work in this version (D-547) in its action 
 - **Verification:** invariants: rule-state-from-pick. tests: one reason for a rule that cannot
   start, the world and the backpack coming before the nature energy, „Zapal” with a thing laid in a
   test reading with no piece of it and no nature energy the lack of the thing; the reason naming the
-  thing refused in the words of the game, in lower case and with no dot before the name, „tu nie leży
-  mech”, „brakuje 4 × patyk”, „brakuje 1 × jagoda” and „brak energii natury: {ma} z {trzeba}” among
-  them, and „gałąź niewykupiona” and „jeszcze nieodkryte: {name}” for a rule outside the repertoire;
-  „wygaszone na tej mapie” for a rule whose action belongs to a skill the map of the map run
-  suppresses, and, for a rule outside the repertoire for several causes, the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, on a map that suppresses and on one that does not; „robi to mag” for a rule with a spell of the mage in the map run of a craftsman. For the place of combat in the order of the reasons, an agent compares a
-  change with the part no invariant and no test holds:
+  thing refused in the words of the game, in lower case and with no dot before the name, „tu nie
+  leży mech”, „brakuje 4 × patyk”, „brakuje 1 × jagoda” and „brak energii natury: {ma} z {trzeba}”
+  among them, and „gałąź niewykupiona” and „jeszcze nieodkryte: {name}” for a rule outside the
+  repertoire; „wygaszone na tej mapie” for a rule whose action belongs to a skill the map of the map
+  run suppresses, and, for a rule outside the repertoire for several causes, the first of „jeszcze
+  nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, on a
+  map that suppresses and on one that does not; „robi to mag” for a rule with a spell of the mage in
+  the map run of a craftsman; a rule with a gone action and an undiscovered item in its condition
+  reading the reason of the gone element alone. For the place of combat in the order of the reasons,
+  an agent compares a change with the part no invariant and no test holds:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; a rule with a gone action and an undiscovered item in its condition reading „nie działa w tej wersji: Wytwórz — tłuk”
+    on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; „jeszcze nieodkryte: {name}” beside a rule that holds such an element
+    „Zbierz — Mech” in the minutes of an attack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the

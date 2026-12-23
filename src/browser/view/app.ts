@@ -402,7 +402,8 @@ async function checkSession(page: Page): Promise<void> {
  * says so and the game goes on. A reset of the whole game then sends the request for it and on 204
  * replaces the game with a new one on revision 0, saved only at the player's first act; a reset of
  * a part makes the next game from the state just saved and saves it at once with the mark. Either
- * stands under one sentence that the previous game waits as the previous save. A restore (D-544)
+ * stands under one sentence that the previous game waits as the previous save, and what a reset of a
+ * part could not put into the chest is named in a notice of its own (D-546). A restore (D-544)
  * saves and holds the present game the same way, fetches the previous save, opens it as a load does,
  * builds its game at the revision of the save with a new moment of making and saves it at once with
  * the mark; where there is no previous save or it gives no game, one sentence says why and the
@@ -414,8 +415,8 @@ async function checkSession(page: Page): Promise<void> {
  * where it shows the session check — and only then checks the session; the result stands as one
  * sentence on the first screen that check leads to, and leaves at the next change between card and
  * game (D-261) or at the game's first change of screen (D-286), unlike the notice above a carried
- * game and the sentence of a discarded save, which stand above every screen until the player closes
- * them or the game leaves. When the address carries a
+ * game, that of what a reset lost and the sentence of a discarded save, which stand above every
+ * screen until the player closes them or the game leaves. When the address carries a
  * password-reset token instead, the page places the card on „Ustaw nowe hasło” and stops: it asks
  * nothing, builds no game and saves nothing, whoever is signed in, until the form ends (D-225). A
  * save answered with no session keeps the game state in this page only, for a sign-in to the same
