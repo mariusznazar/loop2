@@ -6091,9 +6091,9 @@ The page draws with the scene's own code, so a variant of a drawing looks on it 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: application-build-drawings · drawings-server-access. tests: the page's own command building the page and writing nothing else of the repository; every picture the scene loads, and whatever the data add, standing on the page's list; each cell of the page drawn through the stage the page is given. An agent compares a change with the part no invariant and no test holds:
-  - complies: the command handing the page the stage that draws the scene of a map run; a change of the page that copies nothing to the lab
-  - violates: a simpler stage written for the page alone and handed to it in place of the scene's; an agent putting a copy of the page on the lab that the human neither asked for nor consented to
+- **Verification:** invariants: application-build-drawings · drawings-server-access. tests: the page's own command building the page and writing nothing else of the repository; every picture file the scene loads, and an entry added to a table of the data the page reads, standing on the page's list; each cell of the page drawn through the stage the page is given. An agent compares a change with the part no invariant and no test holds:
+  - complies: a new landscape or a new state of a thing, drawn from pictures the page already shows, also put on the page; the command handing the page the stage that draws the scene of a map run; a change of the page that copies nothing to the lab
+  - violates: a new landscape or a new state of a thing, drawn from pictures the page already shows, left off the page; a simpler stage written for the page alone and handed to it in place of the scene's; an agent putting a copy of the page on the lab that the human neither asked for nor consented to
 - **Origin:** none
 
 *Rationale:* A drawing of the scene is otherwise seen only while the game happens to show it, and two versions of one figure cannot be seen side by side, so the human chooses a drawing on a page that shows everything in motion. Drawn by the scene's code, a drawing looks there as it will in the game. A copy on the lab is for looking on a phone, and whoever knows its link sees the drafts, so it goes there only with the human's word.
