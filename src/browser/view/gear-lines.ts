@@ -61,15 +61,20 @@ function usesWords(piece: Piece): string {
  * The numbers of a piece kept piece by piece in the words of its kind, without its name (D-467, D-471): of a
  * weapon „16/22 ciosów, 14 obrażeń”, {d} its damage; of a piece of clothing „{n}/{limit} min, −{p} % chłodu”,
  * {p} its insulation; of a shield „{n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a
- * blow; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens. {limit} is the piece's
- * own blows, minutes or uses (`wearLimit`) and {n} that limit less its wear. The details of an item write
- * these alone, under its name. Pure.
+ * blow; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens, and of a tool that
+ * shortens nothing „24/30 użyć”, with no minutes (D-467). {limit} is the piece's own blows, minutes or
+ * uses (`wearLimit`) and {n} that limit less its wear. The details of an item write these alone, under
+ * its name. Pure.
  */
 export function pieceNumbers(piece: Piece): string {
   const row = ITEMS[piece.kind];
   const left = `${leftOf(piece)}/${wearLimit(piece)}`;
-  if (row.tool !== undefined)
-    return `${left} użyć, ${piece.numbers.shortening!} min szybciej`;
+  if (row.tool !== undefined) {
+    const shortening = piece.numbers.shortening!;
+    return shortening > 0
+      ? `${left} użyć, ${shortening} min szybciej`
+      : `${left} użyć`;
+  }
   if (row.clothing !== undefined)
     return `${left} min, −${piece.numbers.insulation!} % chłodu`;
   if (row.shield !== undefined)
