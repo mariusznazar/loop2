@@ -472,7 +472,7 @@ const BLADE = {
 
 /**
  * Runs `body` with the rows above laid on the data as the items cap, targe and blade, the making of
- * each grown by the tree of simple tools, and with the data as they were after it.
+ * each grown by the tree of its kind, clothing or weapons, and with the data as they were after it.
  */
 function withLaidRows(body) {
   const rows = { cap: CAP, targe: TARGE, blade: BLADE };
