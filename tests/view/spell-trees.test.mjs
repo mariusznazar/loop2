@@ -29,9 +29,9 @@ const understanding = (trees) => ({
 
 // Catches a spell tree missing from the screen Postać, a first threshold read from anywhere but the
 // data, and a row that shows points or a waiting mark at practice 0.
-test("each of the five spell trees stands on the screen Postać as a row at level 1 with its first threshold", () => {
+test("each of the five spell trees from „Otulina” to „Odnowa” stands on the screen Postać as a row at level 1 with its first threshold", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(skilled("wrapSpell"), "wrapSpell", {}), {
     name: "Rzucanie czaru Otulina",
     level: "poziom 1",
@@ -78,7 +78,7 @@ test("each of the five spell trees stands on the screen Postać as a row at leve
 // name, and a bar that is not full, or still shows a next threshold, after the last one.
 test("a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   // 15 practice of Podmuch reaches the thresholds 5 and 15: level 3 and two points, and 15 of the 30 the next asks.
   assert.deepEqual(treeRow(skilled("gustSpell", 15), "gustSpell", {}), {
     name: "Rzucanie czaru Podmuch",
@@ -239,7 +239,7 @@ test("the branches with no number of the spell trees give their description and 
 // Catches the five trees listed out of the order of the data, a branch of another tree in a row, a
 // line of steps given to a branch with no number, and a line of steps missing from a numeric branch
 // or its values or prices written wrongly.
-test("the five spell trees stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
+test("the five spell trees from „Otulina” to „Odnowa” stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn"
   // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives"

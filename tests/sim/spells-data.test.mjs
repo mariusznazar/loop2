@@ -173,7 +173,7 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
 });
 
 test("the seven spell trees after „Płomyk” stand last in the skills, with their thresholds and pairs", () => {
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   const ids = Object.keys(SKILLS);
   const spellTrees = [
     "wrapSpell",

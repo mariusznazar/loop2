@@ -1,8 +1,9 @@
 // The branches of a suppressed skill on its map (D-120): on Martwa strefa, which suppresses every spell
 // tree of the mage, no bought branch of those trees changes anything, while on Las — jar, which
 // suppresses nothing, the same character gets what each branch gives; the bought ranks stay as they are.
-// A case of its own for each passive effect of a branch of the six spell trees; „Zawierucha”, the one
-// branch that opens an action, leaves the repertoire with its tree (`suppression.test.mjs`). The run of a
+// A case of its own for each passive effect of a branch of the six spell trees before those of „Żar” and
+// „Szron”; „Zawierucha”, the one branch that opens an action, leaves the repertoire with its tree
+// (`suppression.test.mjs`). The run of a
 // map takes the program as it is given, so a case gives it a rule of a spell, which the game itself would
 // pass over there, and what shows is what the run reads of the character's skills. Every number below is
 // written out by hand from the data of the actions, the branches and the maps.

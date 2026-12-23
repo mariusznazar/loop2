@@ -47,7 +47,7 @@ const SOLVED = [
   WASTELAND,
   DEAD_ZONE,
 ];
-/** The six spell trees of the mage, all of which Martwa strefa suppresses. */
+/** The eight spell trees of the mage, all of which Martwa strefa suppresses. */
 const SPELL_TREES = [
   "flameSpell",
   "wrapSpell",
@@ -55,6 +55,8 @@ const SPELL_TREES = [
   "gustSpell",
   "senseSpell",
   "renewSpell",
+  "emberSpell",
+  "frostSpell",
 ];
 
 const always = (action) => ({ condition: { kind: "always" }, action });
@@ -355,6 +357,8 @@ const SPELL_LEAVES = {
   "a turn of „Iskra”": (run) => cast(run, { kind: "spark" }, 6),
   "a turn of „Podmuch”": (run) => cast(run, { kind: "gust" }, 0),
   "a turn of „Zawierucha”": (run) => cast(run, { kind: "gale" }, 0),
+  "a turn of „Żar”": (run) => cast(run, { kind: "ember" }, 0),
+  "a turn of „Szron”": (run) => cast(run, { kind: "frost" }, 0),
   "a flight by „Podmuch”": (run) =>
     (run.lastCombat.result.outcome = "characterFled"),
   "the character first": (run) => (run.lastCombat.result.characterFirst = true),

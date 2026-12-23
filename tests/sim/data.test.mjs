@@ -1743,7 +1743,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(
     [
       SKILLS.weaponCrafting.thresholds,
