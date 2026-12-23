@@ -248,7 +248,7 @@ bo takie funkcje niczego nie rysują.
 
 ### Strona wszystkich stanów z Reactem
 
-- **Decision:** D-269
+- **Decision:** D-269 · D-600
 - **Invariant:** none
 - **Good:** Kontrolka dodana do strony wszystkich stanów jako próbka swojej postaci Reacta, a strona zbudowana krokiem budowania skryptu, z liniami, które podają pliki, bez zmian.
 - **Bad:** Próbka narysowana z drzewa elementów kontrolki zbudowanego ręcznie; strona składana zmianą linii skryptu, które podają pliki albo otwierają przeglądarkę; paczka albo wyjście kompilatora poza `dist/kitchen-sink/`.
@@ -260,6 +260,11 @@ importowany przez stronę, bezpośrednio albo przez inne moduły, może więc si
 do plików `.tsx` i do Reacta. Strona rysuje każdą wspólną kontrolkę w jej
 postaci Reacta. Zmianę sposobu budowania strony robisz w kroku budowania
 skryptu, a nie w jego liniach, które podają pliki.
+
+Strona rysunków stoi w `src/browser/drawings/` (D-600) i buduje ją osobna komenda,
+`npm run drawings`, a nie `npm run build`. Poza tym katalogiem importuje tylko moduły,
+których używa gra, a rysuje rysunki kodem sceny, nie własną wersją. Kod potrzebny
+tylko jej zostaje w `src/browser/drawings/`.
 
 ## Examples
 
@@ -497,4 +502,5 @@ o ponowieniu.
 - `src/browser/view/controls/`
 - `src/browser/view/headquarters.tsx`
 - `src/browser/kitchen-sink/`
+- `src/browser/drawings/`
 - `tests/view/shared-controls.test.mjs`

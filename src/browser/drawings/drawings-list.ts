@@ -1,0 +1,492 @@
+/**
+ * What the drawings page shows (D-600): a pure function of the data the scene draws from and of the
+ * variants found, which returns the groups of the page, each with its rows, their cells and the crop
+ * of the group. It knows no character, creature or prop by name, so whatever the data give appears by
+ * itself. Nothing runs when the module is imported.
+ */
+import { ARCHETYPES } from "../sim/data/archetypes.js";
+import { CAMPFIRE } from "../sim/data/campfire.js";
+import { CREATURES } from "../sim/data/creatures.js";
+import { RESOURCES } from "../sim/data/resources.js";
+import {
+  SCENE,
+  SCENE_CREATURES,
+  SCENE_DUST,
+  SCENE_FIGHT,
+  SCENE_FIRE,
+  SCENE_MAGES,
+  SCENE_PROPS,
+} from "../sim/data/scene.js";
+import type {
+  SceneLowFlame,
+  ScenePicture,
+  SceneSpot,
+} from "../sim/data/scene.js";
+import { SCENE_LANDSCAPES } from "../sim/data/scene-landscape.js";
+import type { SceneLandscape } from "../sim/data/scene-landscape.js";
+import { spriteOf } from "../view/scene-sprite.js";
+import type { SceneSprite } from "../view/scene-sprite.js";
+import type { SceneMark } from "../view/scene-timeline.js";
+import type { StageLandscape } from "../view/stage.js";
+
+export type DrawingKind = "characters" | "creatures" | "things" | "landscapes";
+
+/** One PNG of a variant: its name without `.png`, its address from the page and the size of a frame. */
+export type VariantFile = {
+  part: string;
+  address: string;
+  width: number;
+  height: number;
+  frames: number;
+};
+
+export type Variant = {
+  kind: DrawingKind;
+  identifier: string;
+  label: string;
+  /** Of a creature alone: rows of the scene from the ground line down to its frame's lower edge. */
+  sink?: number;
+  files: readonly VariantFile[];
+};
+
+type Sheets = Readonly<Record<string, ScenePicture>>;
+type Named = Readonly<Record<string, { name: string }>>;
+
+/** The data the scene draws from and the names it gives what it draws. */
+export type DrawingsData = {
+  characters: Readonly<Record<string, Sheets>>;
+  creatures: Readonly<Record<string, Sheets>>;
+  sinks: Readonly<Record<string, number>>;
+  props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
+  fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
+  dust: ScenePicture;
+  landscapes: Readonly<Record<string, SceneLandscape>>;
+  names: {
+    characters: Named;
+    creatures: Named;
+    resources: Named;
+    campfire: { name: string; extinguished: { name: string } };
+  };
+};
+
+export const GAME_DRAWINGS: DrawingsData = {
+  characters: SCENE_MAGES,
+  creatures: SCENE_CREATURES,
+  sinks: SCENE_FIGHT.sink,
+  props: SCENE_PROPS,
+  fire: SCENE_FIRE,
+  dust: SCENE_DUST,
+  landscapes: SCENE_LANDSCAPES,
+  names: {
+    characters: ARCHETYPES,
+    creatures: CREATURES,
+    resources: RESOURCES,
+    campfire: CAMPFIRE,
+  },
+};
+
+/** A sheet placed in the scene: its left edge and the line it ends on, in the scene's pixels. */
+export type SpriteDrawing = {
+  kind: "sprite";
+  picture: SceneSprite;
+  x: number;
+  y: number;
+  grey: boolean;
+  /** Stands on its first frame although its sheet holds more, as the extinguished fire does. */
+  still: boolean;
+  mark?: SceneMark;
+};
+
+export type LandscapeDrawing = {
+  kind: "landscape";
+  landscape: StageLandscape;
+};
+
+/** A picture of a drawing: the `href` the scene's code asks for and the address the page loads. */
+export type PictureLoad = { href: string; address: string };
+
+/** A drawing under its label, or the gap a variant leaves, naming the files that are missing. */
+export type DrawingCell = { label: string } & (
+  | {
+      drawing: SpriteDrawing | LandscapeDrawing;
+      loads: readonly PictureLoad[];
+    }
+  | { missing: readonly string[] }
+);
+
+/**
+ * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
+ * the kind of the group it belongs to, since a creature and a character share their motions' names and
+ * not their tempos (D-600).
+ */
+export type DrawingRow = {
+  kind: DrawingKind;
+  key: string;
+  label: string;
+  cells: DrawingCell[];
+};
+
+/** The part of the frame a group is shown in, in the scene's pixels. */
+export type Crop = { x: number; y: number; width: number; height: number };
+
+/** One character, creature, thing or background with its variants. */
+export type DrawingGroup = {
+  kind: DrawingKind;
+  identifier: string;
+  label: string;
+  crop: Crop;
+  rows: DrawingRow[];
+};
+
+const PRESENT_LABEL = "obecny";
+const DUST_LABEL = "pył";
+const MOTION_LABELS: Readonly<Record<string, string>> = {
+  idle: "postój",
+  run: "bieg",
+  bend: "schylanie",
+  bite: "gryzienie",
+  death: "śmierć",
+};
+const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
+
+/** The column of the middle of the waiting mage's frame, where a figure and the dust stand. */
+const MIDDLE = SCENE.clearingX + SCENE.mageMiddle;
+const CROP = { width: 160, height: 104, margin: 8 };
+const FRAME_CROP: Crop = {
+  x: 0,
+  y: 0,
+  width: SCENE.width,
+  height: SCENE.height,
+};
+
+const own = <Value>(
+  record: Readonly<Record<string, Value>>,
+  key: string,
+): Value | undefined => (Object.hasOwn(record, key) ? record[key] : undefined);
+
+/**
+ * The crop of a group around the middle of its drawing: 160 × 104 down to the frame's lower edge,
+ * grown where a drawing with its margin does not fit, and moved only as far as the frame's edge asks.
+ */
+function cropOf(middle: number, rows: readonly DrawingRow[]): Crop {
+  let half = CROP.width / 2;
+  let top = SCENE.height - CROP.height;
+  for (const cell of rows.flatMap((row) => row.cells)) {
+    if (!("drawing" in cell) || cell.drawing.kind !== "sprite") continue;
+    const { x, y, picture } = cell.drawing;
+    half = Math.max(
+      half,
+      Math.ceil(middle - (x - CROP.margin)),
+      Math.ceil(x + picture.width + CROP.margin - middle),
+    );
+    top = Math.max(0, Math.min(top, y - picture.height - CROP.margin));
+  }
+  const width = Math.min(SCENE.width, 2 * half);
+  const x = Math.min(
+    SCENE.width - width,
+    Math.max(0, Math.floor(middle - half)),
+  );
+  return { x, y: top, width, height: SCENE.height - top };
+}
+
+/** The variants of one thing of the game, in the order of their labels. */
+function variantsOf(
+  variants: readonly Variant[],
+  kind: DrawingKind,
+  identifier: string,
+): Variant[] {
+  return variants
+    .filter((each) => each.kind === kind && each.identifier === identifier)
+    .sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }));
+}
+
+const fileOf = (variant: Variant, part: string): VariantFile | undefined =>
+  variant.files.find((file) => file.part === part);
+
+const gap = (variant: Variant, parts: readonly string[]): DrawingCell => ({
+  label: variant.label,
+  missing: parts.map((part) => `${part}.png`),
+});
+
+/** How one sheet is placed: the column of its middle, the line it ends on and how it is drawn. */
+type Stands = {
+  middle: number;
+  line: number;
+  grey?: boolean;
+  still?: boolean;
+  mark?: SceneMark;
+};
+
+function spriteCell(
+  label: string,
+  picture: SceneSprite,
+  { middle, line, grey = false, still = false, mark }: Stands,
+): DrawingCell {
+  return {
+    label,
+    drawing: {
+      kind: "sprite",
+      picture,
+      x: Math.floor(middle - picture.width / 2),
+      y: line,
+      grey,
+      still,
+      mark,
+    },
+    loads: [{ href: picture.href, address: picture.href }],
+  };
+}
+
+/** The present sheet and, in the same place, that part of every variant or the gap it leaves. */
+function cellsOf(
+  present: ScenePicture,
+  variants: readonly Variant[],
+  part: string,
+  stands: (variant: Variant | null) => Stands,
+): DrawingCell[] {
+  return [
+    spriteCell(PRESENT_LABEL, spriteOf(present), stands(null)),
+    ...variants.map((variant) => {
+      const file = fileOf(variant, part);
+      if (file === undefined) return gap(variant, [part]);
+      const { address: href, width, height, frames } = file;
+      return spriteCell(
+        variant.label,
+        { href, width, height, frames },
+        stands(variant),
+      );
+    }),
+  ];
+}
+
+/** A character or a creature: a row for each motion of its present sheets. */
+function figureGroup(
+  kind: "characters" | "creatures",
+  identifier: string,
+  sheets: Sheets,
+  data: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup {
+  const found = variantsOf(variants, kind, identifier);
+  const sink = (variant: Variant | null) =>
+    kind === "characters"
+      ? 0
+      : variant === null
+        ? (own(data.sinks, identifier) ?? 0)
+        : (variant.sink ?? 0);
+  const rows = Object.entries(sheets).map(([motion, picture]) => ({
+    kind,
+    key: motion,
+    label: own(MOTION_LABELS, motion) ?? motion,
+    cells: cellsOf(picture, found, motion, (variant) => ({
+      middle: MIDDLE,
+      line: SCENE.groundLine + sink(variant),
+      // The death of a character is grey; the fallen creature is not, as in the scene.
+      grey: kind === "characters" && motion === "death",
+    })),
+  }));
+  return {
+    kind,
+    identifier,
+    label: own(data.names[kind], identifier)?.name ?? identifier,
+    crop: cropOf(MIDDLE, rows),
+    rows,
+  };
+}
+
+function thingGroup(
+  identifier: string,
+  label: string,
+  middle: number,
+  rows: DrawingRow[],
+): DrawingGroup {
+  return {
+    kind: "things",
+    identifier,
+    label,
+    crop: cropOf(middle, rows),
+    rows,
+  };
+}
+
+/** A prop has one state, which stands where the data put the present picture. */
+function propGroup(
+  identifier: string,
+  { picture, place }: DrawingsData["props"][string],
+  data: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup {
+  const label = own(data.names.resources, identifier)?.name ?? identifier;
+  const middle = place.x + picture.width / 2;
+  const cells = cellsOf(
+    picture,
+    variantsOf(variants, "things", identifier),
+    "picture",
+    () => ({ middle, line: place.y }),
+  );
+  return thingGroup(identifier, label, middle, [
+    { kind: "things", key: "picture", label, cells },
+  ]);
+}
+
+/** The campfire: its full flame, its small one and, grey from the full sheet, the extinguished fire. */
+function fireGroup(
+  { fire, names }: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup {
+  const found = variantsOf(variants, "things", "campfire");
+  const middle = fire.place.x + fire.picture.width / 2;
+  const row = (
+    key: string,
+    label: string,
+    part: "full" | "low",
+    picture: ScenePicture,
+    look: Omit<Stands, "middle" | "line">,
+  ): DrawingRow => ({
+    kind: "things",
+    key,
+    label,
+    cells: cellsOf(picture, found, part, () => ({
+      middle: fire.place.x + picture.width / 2,
+      line: fire.place.y,
+      ...look,
+    })),
+  });
+  return thingGroup("campfire", names.campfire.name, middle, [
+    row("full", FLAME_LABELS.full, "full", fire.picture, {
+      mark: "full-flame",
+    }),
+    row("low", FLAME_LABELS.low, "low", fire.low.picture, {
+      mark: "small-flame",
+    }),
+    row(
+      "extinguished",
+      names.campfire.extinguished.name,
+      "full",
+      fire.picture,
+      {
+        grey: true,
+        still: true,
+        mark: "full-flame",
+      },
+    ),
+  ]);
+}
+
+/** The dust stands where the cloud of a scuffle stands above the ground line. */
+function dustGroup(
+  { dust }: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup {
+  const cells = cellsOf(
+    dust,
+    variantsOf(variants, "things", "dust"),
+    "picture",
+    () => ({
+      middle: MIDDLE,
+      line: SCENE.groundLine - SCENE_FIGHT.cloudUp,
+      mark: "dust",
+    }),
+  );
+  return thingGroup("dust", DUST_LABEL, MIDDLE, [
+    { kind: "things", key: "picture", label: DUST_LABEL, cells },
+  ]);
+}
+
+function landscapeCell(
+  label: string,
+  landscape: LandscapeDrawing["landscape"],
+  addressOf: (picture: ScenePicture) => string,
+): DrawingCell {
+  const pictures = new Set([
+    landscape.snow,
+    ...landscape.trees.map((tree) => tree.picture),
+  ]);
+  return {
+    label,
+    drawing: { kind: "landscape", landscape },
+    loads: [...pictures].map((picture) => ({
+      href: spriteOf(picture).href,
+      address: addressOf(picture),
+    })),
+  };
+}
+
+/**
+ * A variant of a landscape: its trees at the places, the mirroring and the snow of the present one.
+ * A tree's picture names the variant's address as its file, so the scene's code asks for it under
+ * `/sprites/`, and the cell's loads say where it is.
+ */
+function variantLandscapeCell(
+  present: SceneLandscape,
+  variant: Variant,
+): DrawingCell {
+  const swapped = new Map<string, ScenePicture>();
+  const missing: string[] = [];
+  for (const [key, { file }] of Object.entries<ScenePicture>(
+    present.treePictures,
+  )) {
+    const found = fileOf(variant, key);
+    if (found === undefined) {
+      missing.push(key);
+      continue;
+    }
+    const { address, width, height, frames } = found;
+    swapped.set(file, { file: address, width, height, frames });
+  }
+  if (missing.length > 0) return gap(variant, missing);
+  const trees = present.trees.map((tree) => ({
+    ...tree,
+    picture: swapped.get(tree.picture.file) ?? tree.picture,
+  }));
+  return landscapeCell(
+    variant.label,
+    { trees, snow: present.snow },
+    (picture) =>
+      picture === present.snow ? spriteOf(picture).href : picture.file,
+  );
+}
+
+/** A background is shown in the whole frame: its trees and snow reach from edge to edge. */
+function landscapeGroup(
+  identifier: string,
+  present: SceneLandscape,
+  variants: readonly Variant[],
+): DrawingGroup {
+  const cells = [
+    landscapeCell(PRESENT_LABEL, present, (picture) => spriteOf(picture).href),
+    ...variantsOf(variants, "landscapes", identifier).map((variant) =>
+      variantLandscapeCell(present, variant),
+    ),
+  ];
+  return {
+    kind: "landscapes",
+    identifier,
+    label: present.name,
+    crop: FRAME_CROP,
+    rows: [{ kind: "landscapes", key: identifier, label: present.name, cells }],
+  };
+}
+
+/** The groups of the page: the characters, the creatures, the things and the backgrounds. */
+export function drawingsList(
+  data: DrawingsData,
+  variants: readonly Variant[],
+): DrawingGroup[] {
+  return [
+    ...Object.entries(data.characters).map(([identifier, sheets]) =>
+      figureGroup("characters", identifier, sheets, data, variants),
+    ),
+    ...Object.entries(data.creatures).map(([identifier, sheets]) =>
+      figureGroup("creatures", identifier, sheets, data, variants),
+    ),
+    ...Object.entries(data.props).map(([identifier, prop]) =>
+      propGroup(identifier, prop, data, variants),
+    ),
+    fireGroup(data, variants),
+    dustGroup(data, variants),
+    ...Object.entries(data.landscapes).map(([identifier, landscape]) =>
+      landscapeGroup(identifier, landscape, variants),
+    ),
+  ];
+}

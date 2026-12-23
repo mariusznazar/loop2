@@ -7,7 +7,7 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
-import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
+import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
@@ -16,6 +16,7 @@ import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import type { SceneDrawing } from "./scene-picture.js";
+import { spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
   ScenePoint,
@@ -61,9 +62,15 @@ const BADGE_LIFT = 0.56;
 export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
+ * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
+ * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ */
+export type SceneMark = "full-flame" | "small-flame" | "dust";
+
+/**
  * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
- * whether its picture has to be turned over for that.
+ * whether its picture has to be turned over for that. `mark` is set on a flame and on dust only.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -74,6 +81,7 @@ export type SceneThing = {
   faces: Facing;
   mirrored: boolean;
   grey: boolean;
+  mark?: SceneMark;
 };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
@@ -263,10 +271,12 @@ function fireThings(
 ): SceneThing[] {
   const { fire } = drawing;
   if (fire === null) return [];
+  const small = fire.href === spriteOf(SCENE_FIRE.low.picture).href;
   return [
     thingOf(fire, {
       frame: fire.burning ? loopFrame(fire, 0, instant) : 0,
       grey: !fire.burning,
+      mark: small ? "small-flame" : "full-flame",
     }),
   ];
 }
@@ -277,7 +287,7 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
   const share = effectShare(start, instant);
   if (shown?.kind !== "dust" || share === null) return [];
   const frame = onceFrame(shown.sprite, share, instant);
-  return [thingOf(shown.sprite, { frame })];
+  return [thingOf(shown.sprite, { frame, mark: "dust" })];
 }
 
 /**
@@ -355,7 +365,12 @@ function creatureThings(
   return {
     creature: [standingThing],
     cloud: creature.scuffling
-      ? [thingOf(cloud, { frame: loopFrame(cloud, since, instant) })]
+      ? [
+          thingOf(cloud, {
+            frame: loopFrame(cloud, since, instant),
+            mark: "dust",
+          }),
+        ]
       : [],
   };
 }

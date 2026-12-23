@@ -15,12 +15,7 @@ import {
   SRGBColorSpace,
 } from "three";
 import type { Scene, Texture } from "three";
-import {
-  SCENE,
-  SCENE_DUST,
-  SCENE_FIRE,
-  SCENE_MAGES,
-} from "../sim/data/scene.js";
+import { SCENE, SCENE_MAGES } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
 import { spriteOf } from "./scene-sprite.js";
@@ -39,19 +34,6 @@ const CHARACTER_HREFS: ReadonlySet<string> = new Set(
     .flatMap((sheets) => Object.values<ScenePicture>(sheets))
     .map((sheet) => spriteOf(sheet).href),
 );
-
-/** The pictures of the campfire, which have embers in them. */
-const FIRE_HREFS: ReadonlySet<string> = new Set(
-  [SCENE_FIRE.picture, SCENE_FIRE.low.picture].map(
-    (picture) => spriteOf(picture).href,
-  ),
-);
-
-/** The pictures of what throws no shadow while it is not grey: flames and dust, which let the light through. */
-const SHADOWLESS_HREFS: ReadonlySet<string> = new Set([
-  ...FIRE_HREFS,
-  spriteOf(SCENE_DUST).href,
-]);
 
 /**
  * How many times the light that falls on them the embers of a burning fire give of their own. Without it a
@@ -221,15 +203,19 @@ export function addThings(
     y,
     mirrored,
     grey,
+    mark,
   }: SceneThing): Card {
     const { href, width, height, frames } = picture;
     const map = kept(textures, href, () => textureOf(href, pictures));
-    const material = kept(materials, `${href} ${grey}`, () =>
-      materialOf(map, { grey, embers: !grey && FIRE_HREFS.has(href) }),
+    // Only a burning flame has embers; dust and a grey fire have none.
+    const embers = !grey && (mark === "full-flame" || mark === "small-flame");
+    const material = kept(materials, `${href} ${grey} ${embers}`, () =>
+      materialOf(map, { grey, embers }),
     );
     const geometry = geometryOf(frame, frames);
-    // A grey fire is out: its stones and wood shade the snow as any prop does.
-    const throwsShadow = grey || !SHADOWLESS_HREFS.has(href);
+    // Flames and dust let the light through, so they throw no shadow. A grey fire is out: its stones and
+    // wood shade the snow as any prop does.
+    const throwsShadow = grey || mark === undefined;
     return { x, y, width, height, mirrored, geometry, material, throwsShadow };
   }
 

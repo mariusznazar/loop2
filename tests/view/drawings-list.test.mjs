@@ -1,0 +1,334 @@
+// The list of what the drawings page shows: a pure function of the game's data and the variants found
+// (D-600). Every place and crop is written out here in the scene's pixels: the frame is 336 × 152, the
+// ground line 136, the middle of the waiting mage's frame column 176, and a crop 160 × 104 that ends
+// on the lower edge of the frame and grows where a drawing with 8 pixels around it does not fit.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { SCENE_PICTURES } from "../../dist/browser/view/scene-pictures.js";
+import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
+
+const { drawingsList, GAME_DRAWINGS } = await import(
+  new URL("drawings/drawings-list.js", DRAWINGS_MODULES)
+);
+
+const MAGE = "elementalMage";
+
+const sheet = (file, width = 64, height = 64, frames = 1) => ({
+  file,
+  width,
+  height,
+  frames,
+});
+
+/** A file of a variant, at the address the build serves it at. */
+const file = (kind, identifier, label, part, width = 64, height = 64) => ({
+  part,
+  address: `sprite-variants/${kind}/${identifier}/${label}/${part}.png`,
+  width,
+  height,
+  frames: 1,
+});
+
+/** A variant with these parts, all of one size. */
+const variant = (kind, identifier, label, parts, width, height, sink) => ({
+  kind,
+  identifier,
+  label,
+  sink,
+  files: parts.map((part) =>
+    file(kind, identifier, label, part, width, height),
+  ),
+});
+
+const MOTIONS = ["idle", "run", "bend", "death"];
+
+const groupOf = (list, kind, identifier) => {
+  const group = list.find(
+    (each) => each.kind === kind && each.identifier === identifier,
+  );
+  assert.ok(group, `no group ${kind}/${identifier}`);
+  return group;
+};
+
+const rowOf = (group, key) => {
+  const row = group.rows.find((each) => each.key === key);
+  assert.ok(row, `no row ${key} of ${group.identifier}`);
+  return row;
+};
+
+test("an invented character, thing and background in the data are on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      characters: {
+        ...GAME_DRAWINGS.characters,
+        baker: { idle: sheet("baker-idle.png") },
+      },
+      props: {
+        ...GAME_DRAWINGS.props,
+        anvil: {
+          picture: sheet("anvil.png", 20, 10),
+          place: { x: 100, y: 130 },
+        },
+      },
+      landscapes: {
+        ...GAME_DRAWINGS.landscapes,
+        bog: {
+          name: "Bagno",
+          treePictures: {},
+          trees: [],
+          snow: sheet("bog-ground.png", 32, 32),
+        },
+      },
+    },
+    [],
+  );
+  assert.equal(groupOf(list, "landscapes", "bog").label, "Bagno");
+  const baker = groupOf(list, "characters", "baker");
+  assert.equal(baker.label, "baker");
+  assert.equal(
+    baker.rows[0].cells[0].drawing.picture.href,
+    "/sprites/baker-idle.png",
+  );
+  const anvil = groupOf(list, "things", "anvil");
+  assert.equal(anvil.label, "anvil");
+  assert.deepEqual(anvil.rows[0].cells[0].loads, [
+    { href: "/sprites/anvil.png", address: "/sprites/anvil.png" },
+  ]);
+});
+
+test("the names of the present data label the groups and their motions", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  const mage = groupOf(list, "characters", MAGE);
+  assert.equal(mage.label, "Mag żywiołów");
+  assert.deepEqual(
+    mage.rows.map((row) => row.label),
+    ["postój", "bieg", "schylanie", "śmierć"],
+  );
+  const wolf = groupOf(list, "creatures", "wolf");
+  assert.equal(wolf.label, "wilk");
+  assert.equal(rowOf(wolf, "bite").label, "gryzienie");
+  assert.equal(groupOf(list, "things", "stick").label, "patyk");
+  assert.equal(groupOf(list, "things", "dust").label, "pył");
+  assert.equal(groupOf(list, "landscapes", "forest").label, "Las");
+  const fire = groupOf(list, "things", "campfire");
+  assert.equal(fire.label, "ognisko");
+  assert.deepEqual(
+    fire.rows.map((row) => row.label),
+    ["pełny płomień", "mały płomień", "ognisko wygasłe"],
+  );
+});
+
+test("a motion the page has no word for stands under its identifier", () => {
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      characters: { baker: { knead: sheet("baker-knead.png") } },
+    },
+    [],
+  );
+  assert.equal(groupOf(list, "characters", "baker").rows[0].label, "knead");
+});
+
+test("two variants of a character stand in one row with the present drawing first", () => {
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("characters", MAGE, "b-10", MOTIONS),
+    variant("characters", MAGE, "b-2", MOTIONS),
+  ]);
+  const { cells } = rowOf(groupOf(list, "characters", MAGE), "run");
+  assert.deepEqual(
+    cells.map((cell) => cell.label),
+    ["obecny", "b-2", "b-10"],
+  );
+  assert.equal(cells[0].drawing.picture.href, "/sprites/mage-run.png");
+  assert.equal(
+    cells[1].drawing.picture.href,
+    `sprite-variants/characters/${MAGE}/b-2/run.png`,
+  );
+});
+
+test("a motion a variant lacks is a gap that names the file, never the present drawing", () => {
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("characters", MAGE, "a", ["idle", "bend", "death"]),
+  ]);
+  const mage = groupOf(list, "characters", MAGE);
+  assert.deepEqual(rowOf(mage, "run").cells[1], {
+    label: "a",
+    missing: ["run.png"],
+  });
+  assert.ok(rowOf(mage, "idle").cells[1].drawing);
+});
+
+test("a missing flame is a gap, and without the full flame the extinguished fire is one too", () => {
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("things", "campfire", "no-low", ["full"], 32, 32),
+    variant("things", "campfire", "no-full", ["low"], 32, 32),
+  ]);
+  const fire = groupOf(list, "things", "campfire");
+  const [full, low, out] = fire.rows;
+  // The order of the labels: "no-full", then "no-low".
+  assert.deepEqual(full.cells[1], { label: "no-full", missing: ["full.png"] });
+  assert.deepEqual(out.cells[1], { label: "no-full", missing: ["full.png"] });
+  assert.deepEqual(low.cells[2], { label: "no-low", missing: ["low.png"] });
+  const gone = out.cells[2].drawing;
+  assert.equal(gone.grey, true);
+  assert.equal(gone.still, true);
+  assert.equal(
+    gone.picture.href,
+    "sprite-variants/things/campfire/no-low/full.png",
+  );
+});
+
+test("a landscape variant with a tree missing is a gap that names it", () => {
+  const trees = ["pineLow", "pineLow2", "pineTall", "pineTall2", "saplingSnow"];
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("landscapes", "forest", "a", trees, 30, 60),
+  ]);
+  const [row] = groupOf(list, "landscapes", "forest").rows;
+  assert.deepEqual(row.cells[1], { label: "a", missing: ["treeSnow.png"] });
+});
+
+test("a landscape variant plants its trees at the places of the present one, on its snow", () => {
+  const trees = [
+    "pineLow",
+    "pineLow2",
+    "pineTall",
+    "pineTall2",
+    "saplingSnow",
+    "treeSnow",
+  ];
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("landscapes", "forest", "a", trees, 30, 60),
+  ]);
+  const group = groupOf(list, "landscapes", "forest");
+  assert.deepEqual(group.crop, { x: 0, y: 0, width: 336, height: 152 });
+  const [present, mine] = group.rows[0].cells;
+  assert.equal(mine.drawing.landscape.snow, present.drawing.landscape.snow);
+  const first = mine.drawing.landscape.trees[0];
+  assert.deepEqual(
+    { x: first.x, y: first.y, mirrored: first.mirrored },
+    { x: 194, y: 102, mirrored: false },
+  );
+  assert.deepEqual(first.picture, {
+    file: "sprite-variants/landscapes/forest/a/pineTall2.png",
+    width: 30,
+    height: 60,
+    frames: 1,
+  });
+  // The stage asks for the picture of a tree under `/sprites/`; the page loads it from its address.
+  assert.ok(
+    mine.loads.some(
+      ({ href, address }) =>
+        href === "/sprites/sprite-variants/landscapes/forest/a/pineTall2.png" &&
+        address === "sprite-variants/landscapes/forest/a/pineTall2.png",
+    ),
+  );
+});
+
+test("a figure stands on column 176, a character on the ground line and a creature its sink below", () => {
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("characters", MAGE, "wide", MOTIONS, 80, 48),
+    variant("creatures", "bear", "a", ["idle", "run", "bite", "death"], 64, 64),
+  ]);
+  const mage = rowOf(groupOf(list, "characters", MAGE), "idle").cells;
+  assert.deepEqual([mage[0].drawing.x, mage[0].drawing.y], [144, 136]);
+  assert.deepEqual([mage[1].drawing.x, mage[1].drawing.y], [136, 136]);
+  const bear = rowOf(groupOf(list, "creatures", "bear"), "idle").cells;
+  assert.equal(bear[0].drawing.y, 140);
+  // A variant with no sink has 0, never the present creature's.
+  assert.equal(bear[1].drawing.y, 136);
+});
+
+test("a creature the data give no sink stands on the ground line", () => {
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      creatures: { newt: { idle: sheet("newt-idle.png", 64, 32) } },
+    },
+    [],
+  );
+  const newt = groupOf(list, "creatures", "newt");
+  assert.equal(newt.rows[0].cells[0].drawing.y, 136);
+});
+
+test("the death of a character is grey and the fallen creature is not", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  const death = (kind, identifier) =>
+    rowOf(groupOf(list, kind, identifier), "death").cells[0].drawing.grey;
+  assert.equal(death("characters", MAGE), true);
+  assert.equal(death("creatures", "wolf"), false);
+});
+
+test("the dust stands 3 pixels above the ground line, a prop and the fire at their places", () => {
+  const list = drawingsList(GAME_DRAWINGS, [
+    variant("things", "stick", "a", ["picture"], 31, 20),
+  ]);
+  const only = (identifier) => groupOf(list, "things", identifier);
+  const place = (cell) => [cell.drawing.x, cell.drawing.y];
+  assert.deepEqual(place(only("dust").rows[0].cells[0]), [168, 133]);
+  assert.deepEqual(place(only("campfire").rows[0].cells[0]), [124, 132]);
+  const [present, mine] = only("stick").rows[0].cells;
+  assert.deepEqual(place(present), [80, 132]);
+  // The same middle, column 91, and the same line.
+  assert.deepEqual(place(mine), [75, 132]);
+  assert.deepEqual(only("dust").crop, {
+    x: 96,
+    y: 48,
+    width: 160,
+    height: 104,
+  });
+  assert.deepEqual(only("stick").crop, {
+    x: 11,
+    y: 48,
+    width: 160,
+    height: 104,
+  });
+  // Moved only as far as the frame's edge asks: the moss has its middle at column 46.
+  assert.deepEqual(only("moss").crop, { x: 0, y: 48, width: 160, height: 104 });
+});
+
+test("the crop of a group grows for a drawing that does not fit with 8 pixels around it", () => {
+  const cropOf = (width, height) =>
+    groupOf(
+      drawingsList(GAME_DRAWINGS, [
+        variant("characters", MAGE, "a", MOTIONS, width, height),
+      ]),
+      "characters",
+      MAGE,
+    ).crop;
+  assert.deepEqual(cropOf(144, 80), { x: 96, y: 48, width: 160, height: 104 });
+  assert.deepEqual(cropOf(200, 64), { x: 68, y: 48, width: 216, height: 104 });
+  assert.deepEqual(cropOf(64, 120), { x: 96, y: 8, width: 160, height: 144 });
+  assert.deepEqual(cropOf(400, 200), { x: 0, y: 0, width: 336, height: 152 });
+});
+
+test("every picture the scene loads is on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
+  const shown = new Set(
+    drawingsList(GAME_DRAWINGS, []).flatMap((group) =>
+      group.rows.flatMap((row) =>
+        row.cells.flatMap((cell) => cell.loads.map((load) => load.href)),
+      ),
+    ),
+  );
+  const missing = SCENE_PICTURES.map(
+    (picture) => `/sprites/${picture.file}`,
+  ).filter((href) => !shown.has(href));
+  assert.deepEqual(missing, []);
+});
+
+test("each row carries the kind of its group, so a creature's run and a character's run stay apart", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  for (const group of list) {
+    for (const row of group.rows) assert.equal(row.kind, group.kind);
+  }
+  assert.equal(
+    rowOf(groupOf(list, "creatures", "wolf"), "run").kind,
+    "creatures",
+  );
+  assert.equal(
+    rowOf(groupOf(list, "characters", MAGE), "run").kind,
+    "characters",
+  );
+});
