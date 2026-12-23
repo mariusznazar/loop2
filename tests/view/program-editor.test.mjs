@@ -1582,26 +1582,43 @@ test("the time of one making comes from the recipe of its target, the minutes of
   assert.equal(actionPriceText(outside, "eat", "berry"), "1 jagoda");
 });
 
-// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
-// the recipe, while the simulation makes the rope and the club sooner.
-test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
-  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
-  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
-  const during = runningGame();
-  const nimble = {
+/** A map run of a new craftsman, with the given ranks of its trees of making, `{ tree: { branch: rank } }`. */
+function craftingRun(ranksByTree) {
+  const during = send(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala", "craftsman").state,
+    SENT,
+    1760000000000,
+  ).state;
+  return {
     ...during,
     run: {
       ...during.run,
       character: {
         ...during.run.character,
-        skills: { toolmaking: { practice: 35, ranks: { nimbleHands: 2 } } },
+        skills: Object.fromEntries(
+          Object.entries(ranksByTree).map(([tree, ranks]) => [
+            tree,
+            { practice: 35, ranks },
+          ]),
+        ),
       },
     },
   };
+}
+
+// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
+// the recipe, while the simulation makes the rope and the club sooner.
+test("during a map run the time of a making follows „Sprawne ręce” of the tree the item belongs to: the club by the weapons' tree, the rope by the tools' tree, the bandage by none", () => {
+  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  const both = craftingRun({
+    weaponCrafting: { weaponNimbleHands: 2 },
+    toolCrafting: { toolNimbleHands: 2 },
+  });
   assert.deepEqual(
     ["rope", "club", "bandage"].map((item) => [
-      itemTargetTime(nimble, "craft", item),
-      actionTime(nimble, "craft", item),
+      itemTargetTime(both, "craft", item),
+      actionTime(both, "craft", item),
     ]),
     [
       ["6 min", "6 min"],
@@ -1609,6 +1626,12 @@ test("during a map run the time of a making follows „Sprawne ręce” of the c
       ["10 min", "10 min"],
     ],
   );
+  // The branch of the weapons' tree alone takes nothing off the rope, which the tools' tree makes.
+  const weaponsOnly = craftingRun({
+    weaponCrafting: { weaponNimbleHands: 2 },
+  });
+  assert.equal(itemTargetTime(weaponsOnly, "craft", "rope"), "10 min");
+  assert.equal(itemTargetTime(weaponsOnly, "craft", "club"), "11 min");
 });
 
 test("the sentence of a rule's row names the verb and its target, with no price and no time", () => {

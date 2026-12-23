@@ -44,16 +44,20 @@ function targetCells(state, held) {
   return step.takesTarget ? step.cells : null;
 }
 
-/** A map run of the new character, which holds the Understanding of everything the data lists. */
+/**
+ * A map run of a new craftsman, which holds the Understanding of everything the data lists. „Napraw”
+ * is open to the craftsman alone among the archetypes (D-120): the tree of its branch is one of its
+ * predispositions.
+ */
 function runningGame() {
   return send(
-    createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala", "craftsman").state,
     SENT,
     T0,
   ).state;
 }
 
-/** The map run's character with the branch „Naprawa” of „Wytwarzanie prostych narzędzi” bought: 3 points of 35 practice. */
+/** The map run's character with the branch „Naprawa” of „Wytwarzanie broni” bought: 3 points of 35 practice. */
 function withRepairBought(state) {
   return {
     ...state,
@@ -61,7 +65,7 @@ function withRepairBought(state) {
       ...state.run,
       character: {
         ...state.run.character,
-        skills: { toolmaking: { practice: 35, ranks: { repair: 1 } } },
+        skills: { weaponCrafting: { practice: 35, ranks: { repair: 1 } } },
       },
     },
   };
