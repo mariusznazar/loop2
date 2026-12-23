@@ -103,10 +103,10 @@ function figureBoxes(name, frames) {
 }
 
 test("each colour of the outfit layers is held by a picture of the packs", async () => {
-  // decision: D-271 "The craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs."
+  // decision: D-271 "Until the human chooses the craftsman's own drawing, the craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs"
   const packColours = new Set();
   for (const name of await readdir(sprites))
-    if (name.endsWith(".png") && !name.startsWith("craftsman-"))
+    if (name.endsWith(".png") && !/^(craftsman|mage|wolf)-/.test(name))
       for (const colour of coloursOf(readPicture(join(sprites, name))).keys())
         packColours.add(colour);
   for (const name of ["idle", "run", "bend", "death"]) {

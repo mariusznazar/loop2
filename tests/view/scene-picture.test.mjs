@@ -869,8 +869,8 @@ test("the bending mage faces its prop: the sticks and the bush lie to its right,
   assert.equal(facing({ kind: "explore" }), null);
 });
 
-// Derived from the places of the data, not from its `mageFaces`: the mage's figure is columns 20 to 44
-// of its 64-pixel frame, so its middle is `SCENE.mageMiddle` right of the frame's edge, and a prop
+// Derived from the places of the data, not from its `mageFaces`: the envelope of a standing character is
+// columns 20 to 44 of its 64-pixel frame, so its middle is `SCENE.mageMiddle` right of the frame's edge, and a prop
 // whose middle is to the right of it lies on the mage's right.
 test("each prop's facing is the side its middle lies on, from the places of the data", () => {
   // decision: D-364 "It faces the prop of what it gathers"
@@ -1541,9 +1541,9 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
 
 // D-316. Catches a wolf on the wrong side, one that overlaps the figure of the mage, leaves a different
 // gap from the data's or leaves the picture, at each place the mage stands at as the data of the scene
-// holds them: the props' places, the fire's, the clearing and the right edge. The mage's figure is the
-// columns of the data from its frame's left edge, and when it faces left, the mirror of them about the
-// frame's middle, so the figure of the mage at the right edge starts 19 columns in.
+// holds them: the props' places, the fire's, the clearing and the right edge. The mage's figure is taken as
+// the data's envelope of columns from its frame's left edge, and when it faces left, the mirror of them
+// about the frame's middle, so the envelope at the right edge starts 19 columns in.
 test("the wolf stands on the right of the mage at each place the data gives but the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
   // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
   const { gap, mageFigure } = SCENE_FIGHT;

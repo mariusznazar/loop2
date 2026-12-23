@@ -1,5 +1,5 @@
-// Reads the materials of one mage, a directory `assets/sprite-sources/mage-<label>/`, into a figure
-// in memory for `scripts/mage-sprites.mjs`, and refuses a bad directory, naming it and the place.
+// Reads the materials of a mage, the directory `assets/sprite-sources/mage/`, into a figure in
+// memory for `scripts/mage-sprites.mjs`, and refuses a bad directory, naming it and the place.
 // This module alone knows the form of the files. A module: nothing runs when it is imported.
 //
 // The directory holds:

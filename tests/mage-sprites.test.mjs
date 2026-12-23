@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import {
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
   rmSync,
   writeFileSync,
@@ -12,15 +11,13 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import {
+  crop,
   pixelAt,
   readPicture,
   writePicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
-import {
-  joinFigure,
-  makeSprites,
-  makeVariants,
-} from "../scripts/mage-sprites.mjs";
+import { readFigure } from "../scripts/mage-materials.mjs";
+import { joinFigure, makeSprites } from "../scripts/mage-sprites.mjs";
 import {
   assertUsage,
   copyFromRepository,
@@ -47,6 +44,7 @@ const COLOURS = {
   nearArm: [200, 0, 200, 255],
 };
 const CLEAR = [0, 0, 0, 0];
+const CLOTHES_PIXEL = [90, 90, 90, 255];
 const CELL = 8;
 
 // A picture of one cell with the colour at each of the pixels [x, y].
@@ -293,15 +291,18 @@ function materials() {
   return { layers, split, frames };
 }
 
-// A repository of its own, with no variant.
+// A repository of its own, with no finished sprite.
 function scratch(t) {
   const root = scratchDirectory(t);
   mkdirSync(join(root, "assets", "sprite-sources"), { recursive: true });
   return root;
 }
 
-function writeMaterials(root, label, change = () => {}) {
-  const directory = join(root, "assets", "sprite-sources", `mage-${label}`);
+const materialsOf = (root) => join(root, "assets", "sprite-sources", "mage");
+const spritesOf = (root) => join(root, "assets", "sprites");
+
+function writeMaterials(root, change = () => {}) {
+  const directory = materialsOf(root);
   mkdirSync(directory);
   const given = materials();
   change(given);
@@ -311,9 +312,6 @@ function writeMaterials(root, label, change = () => {}) {
   writeFileSync(join(directory, "frames.json"), JSON.stringify(given.frames));
   return directory;
 }
-
-const variantsOf = (root) =>
-  join(root, "assets", "sprite-variants", "characters", "elementalMage");
 
 // A change of the materials, and what the refusal of the changed ones says.
 const cellOf = (given, part) =>
@@ -383,8 +381,8 @@ const REFUSED = {
   ],
 };
 
-// The script refuses the materials of the second mage, naming them, and writes no variant, not even
-// those of the first mage, whose materials join.
+// The script refuses the materials, naming them, and writes no sprite, not even the sheets that
+// join before the bad one.
 function assertRefused(root, directory, message) {
   assert.throws(
     () => makeSprites(root),
@@ -393,14 +391,13 @@ function assertRefused(root, directory, message) {
       error.message.includes(directory) &&
       message.test(error.message),
   );
-  assert.equal(existsSync(join(root, "assets", "sprite-variants")), false);
+  assert.equal(existsSync(spritesOf(root)), false);
 }
 
 for (const [what, [change, message]] of Object.entries(REFUSED))
   test(`refused with nothing written: ${what}`, (t) => {
     const root = scratch(t);
-    writeMaterials(root, "1");
-    assertRefused(root, writeMaterials(root, "2", change), message);
+    assertRefused(root, writeMaterials(root, change), message);
   });
 
 for (const file of [
@@ -412,32 +409,10 @@ for (const file of [
 ])
   test(`refused with nothing written: no ${file}`, (t) => {
     const root = scratch(t);
-    writeMaterials(root, "1");
-    const directory = writeMaterials(root, "2");
+    const directory = writeMaterials(root);
     rmSync(join(directory, file));
     assertRefused(root, directory, /cannot be read \(ENOENT\)/);
   });
-
-test("refused with nothing written: a label the drawings page does not take", (t) => {
-  const root = scratch(t);
-  writeMaterials(root, "1");
-  assertRefused(root, writeMaterials(root, "2_b"), /unknown name/);
-});
-
-test("refused with nothing written: a label that is another mage's kaftan variant", (t) => {
-  const root = scratch(t);
-  writeMaterials(root, "1");
-  assertRefused(
-    root,
-    writeMaterials(root, "1-kaftan"),
-    /its plain variant would take the directory of mage 1 in the kaftan/,
-  );
-});
-
-test("with no materials of a mage the script refuses", (t) => {
-  const root = scratch(t);
-  assertRefused(root, "sprite-sources", /holds no directory mage-<label>/);
-});
 
 // Runs the script of a scratch repository that holds its own copy of it.
 function runCopy(root, args) {
@@ -449,62 +424,113 @@ function runCopy(root, args) {
   return runScript(join(root, "scripts", "mage-sprites.mjs"), args);
 }
 
-test("the command writes the plain mage and the mage in the kaftan of every directory", (t) => {
+test("the command writes the four sheets of the mage in its starting clothes", (t) => {
   const root = scratch(t);
-  writeMaterials(root, "1");
-  writeMaterials(root, "1b");
+  writeMaterials(root, ({ layers }) =>
+    // The kaftan lies one pixel right of the near arm's body pixel, which no sheet may show.
+    layers.kaftan.data.set(CLOTHES_PIXEL, (3 * 48 + 5 * CELL + 4) * 4),
+  );
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(readdirSync(variantsOf(root)).sort(), [
-    "1",
-    "1-kaftan",
-    "1b",
-    "1b-kaftan",
+  assert.deepEqual(readdirSync(spritesOf(root)).sort(), [
+    "mage-bend.png",
+    "mage-death.png",
+    "mage-idle.png",
+    "mage-run.png",
   ]);
-  for (const label of readdirSync(variantsOf(root))) {
-    const directory = join(variantsOf(root), label);
-    assert.deepEqual(
-      JSON.parse(readFileSync(join(directory, "variant.json"), "utf8")),
-      { frames: { idle: 1, run: 2, bend: 1, death: 2 } },
-    );
-    const run = readPicture(join(directory, "run.png"));
-    assert.deepEqual([run.width, run.height], [128, 64]);
-    assert.deepEqual(pixelAt(run, 84, 40), COLOURS.nearArm);
-  }
+  const run = readPicture(join(spritesOf(root), "mage-run.png"));
+  assert.deepEqual([run.width, run.height], [128, 64]);
+  assert.deepEqual(pixelAt(run, 84, 40), COLOURS.nearArm);
+  assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
 });
 
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
   const root = scratch(t);
-  writeMaterials(root, "1");
+  writeMaterials(root);
   assertUsage(runCopy(root, ["surplus"]));
-  assert.equal(existsSync(join(root, "assets", "sprite-variants")), false);
+  assert.equal(existsSync(spritesOf(root)), false);
 });
 
-test("the committed variants of the mage are what the script makes of the committed materials", () => {
-  const variants = makeVariants(REPOSITORY);
-  assert.deepEqual(
-    readdirSync(variantsOf(REPOSITORY)).sort(),
-    variants.map(({ directory }) => directory.split("/").at(-1)).sort(),
-  );
-  for (const { directory, sheets, description } of variants) {
-    const committed = join(REPOSITORY, directory);
+test("the committed sheets of the mage are what the script makes of the committed materials", (t) => {
+  const root = scratchDirectory(t);
+  copyFromRepository(root, ["assets/sprite-sources/mage"]);
+  const result = runCopy(root, []);
+  assert.equal(result.status, 0, result.stderr);
+  for (const [name, frames] of [
+    ["idle", 4],
+    ["run", 6],
+    ["bend", 4],
+    ["death", 6],
+  ]) {
+    const file = `mage-${name}.png`;
+    const written = readPicture(join(spritesOf(root), file));
+    const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(
-      JSON.parse(readFileSync(join(committed, "variant.json"), "utf8")),
-      description,
-      directory,
+      [committed.width, committed.height],
+      [frames * 64, 64],
+      file,
     );
-    for (const [name, sheet] of Object.entries(sheets)) {
-      const file = `${directory}/${name}.png`;
-      const picture = readPicture(join(REPOSITORY, file));
-      assert.deepEqual(
-        [picture.width, picture.height],
-        [sheet.width, sheet.height],
-        file,
-      );
-      assert.ok(
-        Buffer.from(picture.data).equals(Buffer.from(sheet.data)),
-        file,
-      );
-    }
+    assert.deepEqual(
+      [written.width, written.height],
+      [committed.width, committed.height],
+      file,
+    );
+    assert.ok(
+      Buffer.from(written.data).equals(Buffer.from(committed.data)),
+      file,
+    );
   }
 });
+
+test("the committed kaftan joins the committed mage in every frame", () => {
+  const mage = readFigure(materialsOf(REPOSITORY));
+  const plain = joinFigure(mage, []).sheets;
+  const clad = joinFigure(mage, ["kaftan"]).sheets;
+  for (const [name, sheet] of Object.entries(clad))
+    for (let left = 0; left < sheet.width; left += 64) {
+      const frameOf = (picture) => crop(picture, left, 0, 64, 64, name).data;
+      assert.notDeepEqual(
+        frameOf(sheet),
+        frameOf(plain[name]),
+        `${name}, frame ${left / 64 + 1}`,
+      );
+    }
+});
+
+// Each part of the made-up figure of dots carries starting clothes over its body pixel, so the colour
+// at the part's place says whether the part shows its clothes or its body.
+const PLACES = {
+  farArm: [18, 38],
+  farLeg: [19, 40],
+  head: [20, 38],
+  nearArm: [22, 38],
+  nearLeg: [21, 40],
+  torso: [24, 44],
+};
+for (const [place, bare] of Object.entries({
+  head: ["head"],
+  torso: ["farArm", "torso", "nearArm"],
+  legs: ["farLeg", "nearLeg"],
+}))
+  test(`a worn item of the gear place ${place} hides the starting clothes of that place and of no other`, () => {
+    const parts = dots();
+    for (const { layers } of Object.values(parts)) {
+      const { data } = layers.body;
+      layers.start = {
+        width: CELL,
+        height: CELL,
+        data: data.map((value, at) =>
+          data[at - (at % 4) + 3] === 0 ? value : CLOTHES_PIXEL[at % 4],
+        ),
+      };
+    }
+    const given = figure(parts);
+    given.gear.kaftan = place;
+    const sheet = joinFigure(given, ["kaftan"]).sheets.idle;
+    for (const [part, at] of Object.entries(PLACES))
+      assert.deepEqual(
+        pixelAt(sheet, ...at),
+        bare.includes(part) ? COLOURS[part] : CLOTHES_PIXEL,
+        part,
+      );
+  });
