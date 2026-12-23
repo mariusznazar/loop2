@@ -4,12 +4,12 @@
  * has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
  * effect and the run off of a met archetype it shows, the tint of its light and the moment in which time stands still. All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
- * state and the events it is drawn from, and ends a walk, an effect, a return of the tint or the effect
- * of a moment where it runs out or is cut, or all of them at once. Each of these is a pure
- * function, which returns the memory it was given where nothing changes, so that a scene drawn again on
- * the same reading changes nothing. The module reads no page and no clock: the place the mage has
- * reached and the times at which things start come in from whoever advances it. Nothing runs when the
- * module is imported.
+ * state and the events it is drawn from, ends a walk, a return of the tint or the effect of a moment,
+ * and ends at once everything that runs, the other effects included, where it is cut. Each of these is
+ * a pure function; the advance and the cut of everything return the memory they were given where nothing
+ * changes, so that a scene drawn again on the same reading changes nothing. The module reads no page
+ * and no clock: the place the mage has reached and the times at which things start come in from whoever
+ * advances it. Nothing runs when the module is imported.
  */
 import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
@@ -48,12 +48,8 @@ export type Shown = {
   walk: number;
 };
 
-/**
- * The effect the scene shows, with the number that tells the effect that has ended from a newer one.
- * `start` is the scene time of the newest one.
- */
+/** The effect the scene shows, with the scene time at which the newest one started. */
 export type Effects<Kind> = {
-  serial: number;
   shown: Kind | null;
   start: number;
 };
@@ -109,9 +105,9 @@ export function firstMemory(
     shown: null,
     seenEvents: events,
     lastState: state,
-    effects: { serial: 0, shown: null, start: 0 },
-    creatureEffects: { serial: 0, shown: null, start: 0 },
-    figureEffects: { serial: 0, shown: null, start: 0 },
+    effects: { shown: null, start: 0 },
+    creatureEffects: { shown: null, start: 0 },
+    figureEffects: { shown: null, start: 0 },
     tint: null,
     moment: null,
   };
@@ -214,6 +210,11 @@ function mageMoved(
   return facing === current.facing ? current : { ...current, facing };
 }
 
+/** The effects with none shown; the ones given where none shows. */
+function dropped<Kind>(effects: Effects<Kind>): Effects<Kind> {
+  return effects.shown === null ? effects : { ...effects, shown: null };
+}
+
 /**
  * The run off of a met archetype after a reading: it starts where the scene goes on from the stop of
  * the meeting, from the place the archetype stood at there, beside the mage of the previous reading;
@@ -225,21 +226,14 @@ function figureEffectsAfter(
 ): Effects<MetFigureOut> {
   const { figureEffects, lastState, shown } = memory;
   const { state, drawing } = reading;
-  if (drawing === null || reading.started)
-    return figureEffects.shown === null
-      ? figureEffects
-      : { ...figureEffects, shown: null };
+  if (drawing === null || reading.started) return dropped(figureEffects);
   if (state === lastState || drawing.standing !== "going" || shown === null)
     return figureEffects;
   const before = sceneDrawing(lastState);
   const made = before === null ? null : metFigureLeaves(before, shown);
   return made === null
     ? figureEffects
-    : {
-        serial: figureEffects.serial + 1,
-        shown: made,
-        start: reading.times.scene,
-      };
+    : { shown: made, start: reading.times.scene };
 }
 
 /**
@@ -258,11 +252,8 @@ function effectsAfter(
   const { state, drawing, events } = reading;
   if (drawing === null || reading.started)
     return {
-      effects: effects.shown === null ? effects : { ...effects, shown: null },
-      creatureEffects:
-        creatureEffects.shown === null
-          ? creatureEffects
-          : { ...creatureEffects, shown: null },
+      effects: dropped(effects),
+      creatureEffects: dropped(creatureEffects),
     };
   if (
     state === lastState ||
@@ -284,14 +275,9 @@ function effectsAfter(
   );
   const start = reading.times.scene;
   return {
-    effects:
-      made === null
-        ? effects
-        : { serial: effects.serial + 1, shown: made, start },
+    effects: made === null ? effects : { shown: made, start },
     creatureEffects:
-      madeCreature === null
-        ? creatureEffects
-        : { serial: creatureEffects.serial + 1, shown: madeCreature, start },
+      madeCreature === null ? creatureEffects : { shown: madeCreature, start },
   };
 }
 
@@ -388,39 +374,6 @@ export function walkEnded(memory: SceneMemory, walk: number): SceneMemory {
 }
 
 /**
- * The memory after the effect of a gathering's end numbered `serial` has ended, run out or cut:
- * it is dropped, so a scene hidden and shown again does not play an effect that is overdue (D-317).
- */
-export function effectEnded(memory: SceneMemory, serial: number): SceneMemory {
-  const now = memory.effects;
-  return now.serial === serial
-    ? { ...memory, effects: { ...now, shown: null } }
-    : memory;
-}
-
-/** The memory after the creature's effect numbered `serial` has ended, as `effectEnded` gives. */
-export function creatureEffectEnded(
-  memory: SceneMemory,
-  serial: number,
-): SceneMemory {
-  const now = memory.creatureEffects;
-  return now.serial === serial
-    ? { ...memory, creatureEffects: { ...now, shown: null } }
-    : memory;
-}
-
-/** The memory after the run off of a met archetype numbered `serial` has ended, as `effectEnded` gives. */
-export function figureEffectEnded(
-  memory: SceneMemory,
-  serial: number,
-): SceneMemory {
-  const now = memory.figureEffects;
-  return now.serial === serial
-    ? { ...memory, figureEffects: { ...now, shown: null } }
-    : memory;
-}
-
-/**
  * The memory after the return to the cool tint numbered `serial` has run to its end or was cut: the
  * tint stands at its goal from now on, so a scene hidden and shown again does not run it again.
  */
@@ -433,18 +386,21 @@ export function tintReturned(memory: SceneMemory, serial: number): SceneMemory {
 
 /**
  * The memory after everything that runs ends at once, as for a scene hidden or a change to reduced
- * motion (D-367): the mage stands at its walk's place, the effects are gone, the tint is at its goal and
- * the moment on its last image.
+ * motion (D-367): the mage stands at its walk's place, the effects are gone, so that a scene shown again
+ * does not play one that is overdue (D-317), the tint is at its goal and the moment on its last image.
  */
 export function runsEnded(memory: SceneMemory): SceneMemory {
   let ended = memory;
   if (ended.shown !== null) ended = walkEnded(ended, ended.shown.walk);
-  if (ended.effects.shown !== null)
-    ended = effectEnded(ended, ended.effects.serial);
-  if (ended.creatureEffects.shown !== null)
-    ended = creatureEffectEnded(ended, ended.creatureEffects.serial);
-  if (ended.figureEffects.shown !== null)
-    ended = figureEffectEnded(ended, ended.figureEffects.serial);
+  const effects = dropped(ended.effects);
+  const creatureEffects = dropped(ended.creatureEffects);
+  const figureEffects = dropped(ended.figureEffects);
+  if (
+    effects !== ended.effects ||
+    creatureEffects !== ended.creatureEffects ||
+    figureEffects !== ended.figureEffects
+  )
+    ended = { ...ended, effects, creatureEffects, figureEffects };
   if (ended.tint !== null) ended = tintReturned(ended, ended.tint.serial);
   if (ended.moment?.playing) ended = momentSettled(ended, ended.moment);
   return ended;

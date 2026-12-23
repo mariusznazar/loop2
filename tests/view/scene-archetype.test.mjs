@@ -1,23 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
 import { metFigure } from "../../dist/browser/view/scene-archetype.js";
 import {
   advanceMemory,
-  figureEffectEnded,
   firstMemory,
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
-import { programFromRules } from "../sim/program-fixture.mjs";
-import {
-  completeRevelation,
-  newKnowingGame,
-  withEdgeSolved,
-} from "../sim/understanding-fixture.mjs";
+import { completeRevelation } from "../sim/understanding-fixture.mjs";
+import { doing, withRun } from "./scene-timeline-fixture.mjs";
 
 // The frame is 336 pixels wide and the mage's frame 64, its figure in columns 20 to 44 where it faces
 // right and 19 to 43 where it faces left (`SCENE_FIGHT`); the figures stand 2 clear columns apart, so
@@ -29,38 +19,6 @@ const GROUND = 136;
 
 const GATHER = { kind: "gather", resource: "stick" };
 const EXPLORE = { kind: "explore" };
-
-/** A new game with one character sent into its map. */
-function sent() {
-  const program = setProgram(
-    withEdgeSolved(newKnowingGame()),
-    programFromRules({ condition: { kind: "always" }, action: EXPLORE }),
-  ).state;
-  return send(
-    createCharacter(program, "Ala").state,
-    { mapId: "forest", characterId: 1 },
-    1760000000000,
-  ).state;
-}
-
-const withRun = (state, patch) => ({
-  ...state,
-  run: { ...state.run, ...patch },
-});
-
-const doing = (action, patch = {}) =>
-  withRun(
-    { ...sent(), paused: false },
-    {
-      current: {
-        activity: { kind: "rule", ruleId: 1, action },
-        startMinute: 0,
-        endMinute: 10,
-        stepTo: null,
-      },
-      ...patch,
-    },
-  );
 
 /** The stop at the meeting of the craftsman, the next action already begun. */
 const meeting = (action = EXPLORE, patch = {}) => ({
@@ -215,10 +173,6 @@ test("after „Wznów” the craftsman runs from its place to the right edge, on
   assert.equal(figureOf(resumed, after), null);
   assert.equal(after.shown.facing, "right");
   assert.equal(read(after, resumed).figureEffects, after.figureEffects);
-  assert.equal(
-    figureEffectEnded(after, after.figureEffects.serial).figureEffects.shown,
-    null,
-  );
 });
 
 test("after „Wznów” a mage that turned to a craftsman on its left turns back the way it walks", () => {

@@ -1,22 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
-import {
   advanceMemory,
   firstMemory,
   runsEnded,
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
-import { programFromRules } from "../sim/program-fixture.mjs";
-import {
-  completeRevelation,
-  newKnowingGame,
-  withEdgeSolved,
-} from "../sim/understanding-fixture.mjs";
+import { completeRevelation } from "../sim/understanding-fixture.mjs";
+import { doing, withRun } from "./scene-timeline-fixture.mjs";
 
 // The mage's places are those of the data: 42 at the sticks, 275 at the right edge, where
 // „Eksploruj” leads it.
@@ -25,38 +16,6 @@ const RIGHT_EDGE = 275;
 
 const GATHER = { kind: "gather", resource: "stick" };
 const EXPLORE = { kind: "explore" };
-
-/** A new game with one character sent into its map. */
-function sent() {
-  const program = setProgram(
-    withEdgeSolved(newKnowingGame()),
-    programFromRules({ condition: { kind: "always" }, action: EXPLORE }),
-  ).state;
-  return send(
-    createCharacter(program, "Ala").state,
-    { mapId: "forest", characterId: 1 },
-    1760000000000,
-  ).state;
-}
-
-const withRun = (state, patch) => ({
-  ...state,
-  run: { ...state.run, ...patch },
-});
-
-const doing = (action, patch = {}) =>
-  withRun(
-    { ...sent(), paused: false },
-    {
-      current: {
-        activity: { kind: "rule", ruleId: 1, action },
-        startMinute: 0,
-        endMinute: 10,
-        stepTo: null,
-      },
-      ...patch,
-    },
-  );
 
 /** Fails where the memory reads a place that no walk or stay asks for. */
 const notRead = () => assert.fail("the place reached is not read here");
