@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
+import { DOCUMENT_OF_26 } from "./carried-documents.mjs";
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 import { editedAt, placesIn } from "./saved-game-fixture.mjs";
 
@@ -332,4 +333,23 @@ test("every field of a full document of the current version is carried or listed
     [],
   );
   assert.deepEqual(faults(observed(made), SKIPPED), []);
+});
+
+test("every field of the document of version 26 is carried or listed as skipped", () => {
+  // invariant: saved-game-reader
+  // One document of an older version leaves many fields equal to what a new game holds, so a field
+  // counts as carried where taking it out changes the carrying of this document or of a current one.
+  const current = observed(made);
+  const fields = observed([DOCUMENT_OF_26]);
+  const unaccounted = [...fields].filter(([name, { changes }]) => {
+    const listed = SKIPPED.some(
+      (row) =>
+        row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
+    );
+    return listed ? changes : !changes && !current.get(name)?.changes;
+  });
+  assert.deepEqual(
+    unaccounted.map(([name]) => name),
+    [],
+  );
 });

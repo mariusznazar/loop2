@@ -357,6 +357,32 @@ function readOutings(
   };
 }
 
+/**
+ * The skills gone from the data that a character of the carried team loses practice in (D-563), each
+ * named once for it, whether the practice stood on the character or waited at its loop. A death
+ * settled by the closing that took all the practice (D-190) left the carrying none of its own to take.
+ */
+function lostGoneSkills(
+  { team, goneSkills }: CarriedTeam,
+  loops: readonly CarriedLoop[],
+  closedTeam: Team,
+): LostThing[] {
+  return closedTeam.characters.flatMap(({ id, name, generation }) => {
+    const before = team.characters.find((character) => character.id === id);
+    const names = new Set([
+      ...(before?.generation === generation ? (goneSkills.get(id) ?? []) : []),
+      ...loops
+        .filter((loop) => loop.characterId === id)
+        .flatMap((loop) => loop.goneSkills),
+    ]);
+    return [...names].map((skill) => ({
+      kind: "skill" as const,
+      name: skill,
+      of: name,
+    }));
+  });
+}
+
 /** Goods put together in the closing's convention: a kind kept piece by piece counts by its pieces alone. */
 function goodsOf(...goods: readonly Goods[]): Goods {
   const counts: Goods["counts"] = {};
@@ -503,7 +529,7 @@ type Discovered = {
   read: boolean;
 };
 
-/** The Understanding of the document under today's identifiers, a gone entry lost and named. */
+/** The Understanding of the document under today's identifiers, a gone entry but a tree lost and named. */
 function discovered(
   value: unknown,
   seenValue: unknown,
@@ -542,7 +568,8 @@ function discovered(
           ? ({ kind: "today", id: entry } as const)
           : formerIdentifier(LIST_CATALOGUES[key], entry, source);
       if (answer.kind === "gone") {
-        found.lost.push(answer.name);
+        // A gone skill is named only where a character loses practice in it (D-563), not for its tree.
+        if (key !== "trees") found.lost.push(answer.name);
         continue;
       }
       if (!held.has(answer.id) && seen !== undefined && at < seen)
@@ -761,6 +788,7 @@ function carriedGame(
       emptiedTrees: trees.flatMap((tree) => tree.emptied),
       lost: lossesOf([
         ...team.lost,
+        ...lostGoneSkills(team, outings.loops, closing.team),
         ...outings.lost,
         ...Object.entries(closing.lost).map(([item, amount]) => ({
           kind: "item" as const,

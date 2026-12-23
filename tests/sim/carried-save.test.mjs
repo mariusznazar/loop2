@@ -209,10 +209,22 @@ test("only a document from version 24 up to the current one, with a plain object
 
 test("a document of the true shape of version 24 is carried with no loss, what that version did not have named as none", () => {
   // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96)"
+  // Ala had practice of the gone skill on the manual run, and none at the headquarters.
+  const lost = {
+    onManualRun: [
+      {
+        kind: "skill",
+        name: "Wytwarzanie prostych narzędzi",
+        of: "Ala",
+        count: 1,
+      },
+    ],
+    atHeadquarters: [],
+  };
   for (const [name, document] of Object.entries(VERSION_24)) {
     assert.equal(document.version, 24);
     const { state, report } = carried(document);
-    assert.deepEqual(report.lost, [], name);
+    assert.deepEqual(report.lost, lost[name], name);
     assert.equal(state.team.characters[0].name, "Ala");
     assert.deepEqual(state.understanding.archetypes, ["elementalMage"]);
   }
@@ -628,6 +640,118 @@ test("a gone discovery is lost and named and lowers what was seen by itself alon
     { kind: "discovery", name: "oldNut", count: 1 },
     { kind: "discovery", name: "oldRope", count: 1 },
   ]);
+});
+
+/** The loss of simple tools as the notice names it, for the character `of`. */
+const toolsLost = (of) => ({
+  kind: "skill",
+  name: "Wytwarzanie prostych narzędzi",
+  of,
+  count: 1,
+});
+
+test("a gone skill is named only where practice in it is lost, an unreadable practice among it", () => {
+  // decision: D-563 "A game carried (D-206) from a version whose data hold „Wytwarzanie prostych narzędzi” loses the practice of that character skill and the branches bought in it"
+  const lostWith = (entry) =>
+    fromHome((game, ala) => {
+      ala.skills.toolmaking = entry;
+    }).report.lost;
+  assert.deepEqual(lostWith({ practice: 0, ranks: {} }), []);
+  assert.deepEqual(lostWith({ practice: 1, ranks: {} }), [toolsLost("Ala")]);
+  assert.deepEqual(lostWith({ practice: "x", ranks: {} }), [toolsLost("Ala")]);
+});
+
+test("a gone skill's practice waiting at a loop is lost and named, of a map run that ended in it not", () => {
+  const lostWith = (change) =>
+    fromLoop((game) => {
+      const [ala] = game.team.characters;
+      ala.skills.toolmaking = { practice: 0, ranks: {} };
+      change(game.loops[ala.id]);
+    }).report.lost;
+  assert.deepEqual(
+    lostWith(() => {}),
+    [],
+  );
+  assert.deepEqual(
+    lostWith((loop) => (loop.practice.toolmaking = 2)),
+    [toolsLost("Ala")],
+  );
+  assert.deepEqual(
+    lostWith((loop) => (loop.run.practice.toolmaking = 1)),
+    [toolsLost("Ala")],
+  );
+  assert.deepEqual(
+    lostWith((loop) => {
+      loop.run.practice.toolmaking = 1;
+      loop.run.death = { minute: 1, cause: "cold" };
+    }),
+    [],
+  );
+});
+
+test("a death not settled that takes all practice leaves none of a gone skill for the carrying to lose", () => {
+  const diedWith = (usesSpent) =>
+    fromRun((game) => {
+      game.loops = {};
+      game.team.resurrectionUsesSpent = usesSpent;
+      game.team.resurrectionNextReturnAtMs = NOW + 1000;
+      game.team.characters[0].skills.toolmaking = { practice: 5, ranks: {} };
+      game.run.death = { minute: 212, cause: "cold" };
+      game.run.deathSettlement = null;
+    });
+  assert.deepEqual(
+    diedWith(0).report.lost.filter(({ kind }) => kind === "skill"),
+    [toolsLost("Ala")],
+  );
+  const gone = diedWith(3);
+  assert.equal(
+    gone.state.team.characters[0].generation,
+    DOCUMENT.game.team.characters[0].generation + 1,
+    "precondition: the death took all the practice",
+  );
+  assert.deepEqual(
+    gone.report.lost.filter(({ kind }) => kind === "skill"),
+    [],
+  );
+});
+
+test("a gone tree from the middle of the list is no discovery, and lowers what was seen by itself alone", () => {
+  const trees = ["exploration", "toolmaking", "tending", "kicking"];
+  const carriedWith = (seen) =>
+    fromHome((game) => {
+      game.understanding.trees = trees;
+      game.knowledgeSeen.trees = seen;
+    });
+  const { state, report } = carriedWith(3);
+  assert.deepEqual(report.lost, []);
+  assert.equal(state.understanding.trees.includes("toolmaking"), false);
+  assert.equal(state.knowledgeSeen.trees, 2);
+  // The gone tree was not seen yet.
+  assert.equal(carriedWith(1).state.knowledgeSeen.trees, 1);
+});
+
+test("a held „Wytwórz” with the club, the rope or the fibre cap gives their trees, and a craftsman starts them at practice 0", () => {
+  const TREES = ["weaponCrafting", "toolCrafting", "clothingCrafting"];
+  const carriedWith = (items) =>
+    fromHome((game, ala) => {
+      game.understanding.trees = ["exploration"];
+      game.understanding.actions = ["explore", "craft"];
+      game.understanding.items = items;
+      ala.archetypeId = "craftsman";
+      ala.skills = {};
+    }).state;
+  const made = (state) =>
+    TREES.filter((tree) => state.understanding.trees.includes(tree));
+  assert.deepEqual(made(carriedWith(["club"])), ["weaponCrafting"]);
+  assert.deepEqual(made(carriedWith(["rope"])), ["toolCrafting"]);
+  assert.deepEqual(made(carriedWith(["fiberCap"])), ["clothingCrafting"]);
+  const all = carriedWith(["club", "rope", "fiberCap"]);
+  assert.ok(all.understanding.actions.includes("repair"));
+  for (const tree of TREES)
+    assert.deepEqual(all.team.characters[0].skills[tree], {
+      practice: 0,
+      ranks: {},
+    });
 });
 
 test("a map a character completed is opened, and a gone map is one loss, whichever fields name it", () => {
