@@ -29,8 +29,13 @@ export async function copyStaticFiles(root, out) {
         new URL(name, iconsOut),
       );
   }
-  // The MIT licence asks for its text in every copy, and the comment the bundle keeps does not
-  // hold it. A package without the file stops the build.
+  await copyThreeLicence(root, out);
+}
+
+// Copies the licence of three.js to three-LICENSE.txt of `out`, an existing directory. The MIT
+// licence asks for its text in every copy, and the comment the bundle keeps does not hold it. A
+// package without the file stops the build.
+export async function copyThreeLicence(root, out) {
   await copyFile(
     new URL("node_modules/three/LICENSE", root),
     new URL("three-LICENSE.txt", out),
@@ -48,8 +53,9 @@ export async function checkSpriteFiles(root) {
 }
 
 // Copies the pictures of the game, the PNG files directly in assets/sprites/, into sprites/ of
-// `out`. Only the application's build calls it: the kitchen-sink page takes no sprite, so
-// assets/sprites/ keeps one recipient. Only `.png` files go: a sprite file holds pixels alone.
+// `out`. The builds of the application and of the drawings page call it, each after
+// checkSpriteFiles; the kitchen-sink page takes no sprite. Only `.png` files go: a sprite file
+// holds pixels alone.
 export async function copySpriteFiles(root, out) {
   const spritesOut = new URL("sprites/", out);
   await mkdir(spritesOut, { recursive: true });
