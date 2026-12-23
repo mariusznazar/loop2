@@ -146,8 +146,7 @@ function raisedBy(leaves: LastingEffect, skills: CharacterSkills) {
  * before the creature does anything, its health never below 0; a stun takes the turn, and slowing its
  * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect has one
  * turn fewer to come afterwards. A creature the fire beat does nothing and no other effect counts the
- * turn. `effects` is what the record holds of burning and slowing, absent where neither acted; no
- * effect `ends` in a turn the fire ended the fight.
+ * turn. `effects` is what the record holds of burning and slowing, absent where neither acted.
  */
 export function startedTurn(fight: Fight): {
   fight: Fight;
@@ -160,7 +159,7 @@ export function startedTurn(fight: Fight): {
   if (burn !== undefined) {
     const damage = Math.min(burn.damage, creatureHealth);
     creatureHealth -= damage;
-    const ends = burn.turns === 1 && creatureHealth > 0;
+    const ends = burn.turns === 1;
     effects.burn = { damage, creatureHealth, ends };
   }
   if (creatureHealth === 0)

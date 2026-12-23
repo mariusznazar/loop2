@@ -354,8 +354,9 @@ test("a fight with turns of burning and slowing, the fire beating the wolf, load
 
 // invariant: save-version
 // Catches a load that admits a turn of effects badly built: an empty, foreign or missing key, a value of a
-// wrong type, a turn slowing took that is no lost turn, and a turn with no part of the creature that neither
-// the character's ending of the fight nor the fire explains (D-213).
+// wrong type, a turn slowing took that is no lost turn, an action of a creature the fire left with no
+// health, and a turn with no part of the creature that neither the character's ending of the fight nor the
+// fire explains (D-213).
 test("a badly built turn of burning or slowing is refused", () => {
   // decision: D-213 "The agreement of fields of the same document with each other that reads no game data belongs to the build of the document, and a document whose fields disagree so is refused."
   const document = burningDocument();
@@ -367,7 +368,7 @@ test("a badly built turn of burning or slowing is refused", () => {
   const inEffects = (at, change) => (exchanges) =>
     change(effects(at)(exchanges));
   const crafted = {
-    "no effect": inEffects(last, (held) => delete held.burn),
+    "no effect": (exchanges) => (exchanges[0].creatureEffects = {}),
     "a foreign effect": inEffects(taken, (held) => (held.stun = {})),
     "a foreign key of burn": inEffects(taken, (held) => (held.burn.turns = 1)),
     "a missing key of burn": inEffects(taken, (held) => delete held.burn.ends),
@@ -398,6 +399,18 @@ test("a badly built turn of burning or slowing is refused", () => {
     "a foreign key of a turn": (exchanges) => (exchanges[taken].fire = true),
     "a turn slowing took with a strike": (exchanges) =>
       (exchanges[taken].creatureAction = exchanges[0].creatureAction),
+    "a strike with no health left by the fire": (exchanges) =>
+      (exchanges[0].creatureEffects = {
+        burn: { damage: 3, creatureHealth: 0, ends: false },
+      }),
+    "the character first ending the fight before a turn of the fire": (
+      exchanges,
+      result,
+    ) => {
+      result.characterFirst = true;
+      exchanges[last].characterAction = exchanges[2].characterAction;
+      exchanges[last].creatureEffects.burn.creatureHealth = 1;
+    },
     "no part of the creature with health left by the fire": inEffects(
       last,
       (held) => (held.burn.creatureHealth = 1),

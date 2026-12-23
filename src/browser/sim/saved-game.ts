@@ -1033,7 +1033,8 @@ function creatureEffects(value: unknown): CombatCreatureEffects {
 
 /**
  * A turn of a combat record: the creature's part, or none, the character's action, or none, and what
- * burning and slowing did, where they acted. A turn slowing took is a lost turn (D-213).
+ * burning and slowing did, where they acted. A turn slowing took is a lost turn, and a creature the
+ * fire left with no health has no part in the turn (D-213).
  */
 function exchange(value: unknown): CombatExchange {
   const object = plainObject(value);
@@ -1059,11 +1060,10 @@ function exchange(value: unknown): CombatExchange {
       creatureEffects: creatureEffects(read.creatureEffects),
     }),
   };
-  if (
-    turn.creatureEffects?.slow?.takesTurn === true &&
-    turn.creatureAction?.kind !== "lost"
-  )
+  const { burn, slow } = turn.creatureEffects ?? {};
+  if (slow?.takesTurn === true && turn.creatureAction?.kind !== "lost")
     refuse();
+  if (burn?.creatureHealth === 0 && turn.creatureAction !== null) refuse();
   return turn;
 }
 
@@ -1098,7 +1098,9 @@ function exchanges(
   turns.forEach((turn, index) => {
     if (turn.creatureAction !== null) return;
     if (index !== turns.length - 1) refuse();
-    if (endedByCharacter && turn.characterAction !== null) return;
+    // Where the character's action ended the encounter, no effect started the creature's turn.
+    const unstarted = turn.creatureEffects === undefined;
+    if (unstarted && endedByCharacter && turn.characterAction !== null) return;
     if (outcome !== "creatureDefeated" || !burnedDown(turn, first)) refuse();
   });
   return turns;
