@@ -2,15 +2,23 @@
  * The scene's host: the one object of the page that owns the canvas of the scene, its pictures, its
  * memory and its loop of frames, a memory of the page that game views built one after another share
  * (D-407, D-532). It decides when a frame is drawn (D-555) and at what times; what the frame holds
- * comes from `scene-timeline.ts` and the drawing from a stage. All it takes from the browser comes in
- * as arguments, so its life is checked without one.
+ * comes from `scene-timeline.ts` and the drawing from a stage. It also knows why the scene cannot be
+ * drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
+ * browser comes in as arguments, so its life is checked without one.
  */
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
+import { errorWords } from "./last-resort.js";
 import { readSceneLook } from "./scene-look.js";
 import type { SceneLook } from "./scene-look.js";
-import { advanceMemory, firstMemory, runsEnded } from "./scene-memory.js";
-import type { SceneMemory } from "./scene-memory.js";
+import {
+  advanceMemory,
+  firstMemory,
+  momentSettled,
+  runsEnded,
+} from "./scene-memory.js";
+import type { MomentShown, SceneMemory } from "./scene-memory.js";
+import { endEffectBegins } from "./scene-moments.js";
 import { sceneDrawing } from "./scene-picture.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { createScenePictures } from "./scene-pictures.js";
@@ -54,8 +62,11 @@ export type SceneHostDeps = SceneSurroundings & {
   later: (run: () => void, ms: number) => void;
 };
 
-/** `drawn` while the canvas shows the scene; `waiting` while its pictures are on their way. */
-export type SceneCondition = "drawn" | "waiting";
+/**
+ * `drawn` while the canvas shows the scene; `waiting` while its pictures are on their way; `not-drawn`
+ * while it cannot be drawn, which wins over `waiting`.
+ */
+export type SceneCondition = "drawn" | "waiting" | "not-drawn";
 
 /** What components draw the place of the scene from; the same object until it changes. */
 export type SceneSnapshot = { readonly condition: SceneCondition };
@@ -86,9 +97,15 @@ export type SceneHost = {
   elements: () => SceneElements | null;
   /** Calls `changed` in each frame, after the canvas is drawn. */
   subscribeElements: (changed: () => void) => () => void;
+  /** Calls `ended` once for each moment of the scene, when its effect is over or cannot go on (D-322). */
+  subscribeEffectEnd: (ended: () => void) => () => void;
 };
 
 const NO_EVENTS: readonly GameEvent[] = [];
+
+/** Why the scene cannot be drawn, as the line in the console names it. */
+type NotDrawnCause =
+  "webgl-unavailable" | "context-lost" | "pictures-missing" | "scene-error";
 
 function createListeners() {
   const listeners = new Set<() => void>();
@@ -147,6 +164,13 @@ function createReadings(clock: () => number, reducedMotion: () => boolean) {
     },
     endRuns() {
       if (memory !== null) memory = runsEnded(memory);
+    },
+    /** The moment whose effect plays; null where none does. */
+    playing(): MomentShown | null {
+      return memory?.moment?.playing ? memory.moment : null;
+    },
+    endMoment() {
+      if (memory?.moment) memory = momentSettled(memory, memory.moment);
     },
     forget() {
       memory = null;
@@ -226,17 +250,53 @@ function createFrames(page: SceneSurroundings, draw: () => void) {
   };
 }
 
-/** The canvas, the pictures and the stage on it, and whether the stage can draw. */
-function createDrawing(deps: SceneHostDeps, changed: () => void) {
+/**
+ * The calls into the scene's code, none of which may break the screen: an error thrown by one, or
+ * reported by the stage during it, is told to `failed` once the call is over, so that the stage is
+ * not released from inside its own call.
+ */
+function createGuard(failed: (error: unknown) => void) {
+  let calling = false;
+  let reported: { error: unknown } | null = null;
+  return {
+    /** What the call returns; null where it failed. */
+    run<Value>(call: () => Value): { value: Value } | null {
+      let result: { value: Value } | null = null;
+      calling = true;
+      try {
+        result = { value: call() };
+      } catch (error) {
+        reported ??= { error };
+      }
+      calling = false;
+      if (reported === null) return result;
+      const { error } = reported;
+      reported = null;
+      failed(error);
+      return null;
+    },
+    report: (error: unknown): void => {
+      if (calling) reported ??= { error };
+      else failed(error);
+    },
+  };
+}
+
+/** The canvas, the pictures and the stage on it, and the causes for which the stage cannot draw. */
+function createDrawing(
+  deps: SceneHostDeps,
+  guard: ReturnType<typeof createGuard>,
+  changed: () => void,
+) {
   let canvas: HTMLCanvasElement | null = null;
   let context: WebGL2RenderingContext | null = null;
   let pictures: StagePictures | null = null;
   let stage: Stage | null = null;
-  let able = false;
+  /** Each cause that holds with the name of its error, the first one first. */
+  const causes = new Map<NotDrawnCause, string>();
 
-  const turn = (now: boolean) => {
-    able = now;
-    changed();
+  const hold = (cause: NotDrawnCause, kind = "none") => {
+    causes.set(cause, kind);
   };
   const set = createScenePictures<HTMLImageElement>({
     loadPicture: deps.loadPicture,
@@ -245,47 +305,151 @@ function createDrawing(deps: SceneHostDeps, changed: () => void) {
       pictures = loaded;
       changed();
     },
-    onFailed: changed,
+    onFailed() {
+      hold("pictures-missing");
+      changed();
+    },
   });
+
+  function release(): void {
+    const old = stage;
+    stage = null;
+    try {
+      old?.release();
+    } catch {
+      // The scene is not drawn already, and a second cause of it writes no line.
+    }
+  }
+
+  /** What the browser reports of the context while the stage stands. */
+  const lost = () => {
+    hold("context-lost");
+    changed();
+  };
+  const regained = () => {
+    causes.delete("context-lost");
+    changed();
+  };
 
   return {
     canvas: () => canvas,
     /** The stage while it can draw. */
-    stage: () => (able ? stage : null),
+    stage: () => (causes.size === 0 ? stage : null),
+    has: (cause: NotDrawnCause) => causes.has(cause),
+    condition(): SceneCondition {
+      if (causes.size > 0) return "not-drawn";
+      return stage === null ? "waiting" : "drawn";
+    },
+    /** The line of the console for the first cause that holds, with nothing of the player (D-252). */
+    line(): string {
+      const [[code, kind] = []] = causes;
+      return `scene-not-drawn kind=${String(kind)} code=${String(code)} place=view/scene-host.createSceneHost`;
+    },
     /** Asks for the context first, so that a browser that has none is known before the pictures come. */
     prepare() {
       canvas ??= deps.createCanvas();
       context ??= canvas.getContext("webgl2", STAGE_CONTEXT);
+      if (context === null) hold("webgl-unavailable");
       set.load();
     },
     /** Opens the stage once all it draws with is there. */
     open() {
-      if (stage !== null || !canvas || !context || !pictures) return;
-      stage = deps.openStage({
-        canvas,
-        context,
-        pictures,
-        look: deps.readLook(),
-        onLost: () => turn(false),
-        onRegained: () => turn(true),
-        onFailed: () => turn(false),
+      if (stage !== null || causes.size > 0) return;
+      if (!canvas || !context || !pictures) return;
+      const parts = { canvas, context, pictures };
+      const opened = guard.run(() => {
+        stage = deps.openStage({
+          ...parts,
+          look: deps.readLook(),
+          onLost: lost,
+          onRegained: regained,
+          onFailed: guard.report,
+        });
+        return stage;
       });
-      able = stage !== null;
+      if (opened !== null && opened.value === null) hold("webgl-unavailable");
+    },
+    /** Gives the stage up for an error of the scene's code. */
+    fail(error: unknown) {
+      release();
+      hold("scene-error", errorWords(error).kind);
+    },
+    /**
+     * Drops every cause for a new try at an entry. A context still lost gives way to a new canvas, its
+     * stage released first.
+     */
+    retry() {
+      if (causes.has("context-lost")) {
+        release();
+        canvas?.remove();
+        canvas = null;
+        context = null;
+      }
+      causes.clear();
     },
   };
+}
+
+/**
+ * Tells the screen once that the effect of a moment is over (D-322): by a timer at its end, so that no
+ * frame has to be drawn then, and at once where it cannot play. A moment told of stands on its last
+ * image from then on.
+ */
+function createMomentEnds(
+  deps: SceneHostDeps,
+  readings: ReturnType<typeof createReadings>,
+  guard: ReturnType<typeof createGuard>,
+  inSight: () => boolean,
+) {
+  const listeners = createListeners();
+  let timed: MomentShown | null = null;
+
+  function follow(): void {
+    const moment = readings.playing();
+    if (moment === null) return;
+    let ends: number | null = null;
+    if (inSight()) {
+      const shown = guard.run(() => readings.shown());
+      // A failure has told of the moment itself.
+      if (shown === null) return;
+      ends = shown.value?.momentEnds ?? null;
+    }
+    if (ends === null) {
+      readings.endMoment();
+      listeners.tell();
+    } else if (timed !== moment) {
+      timed = moment;
+      deps.later(() => {
+        if (timed === moment) timed = null;
+        follow();
+      }, ends - deps.now());
+    }
+  }
+
+  return { follow, tell: listeners.tell, subscribe: listeners.subscribe };
 }
 
 export function createSceneHost(deps: SceneHostDeps): SceneHost {
   const readings = createReadings(deps.now, deps.reducedMotion.value);
   const sight = createSight(deps, { sight: draw, size: sizeChanged });
   const frames = createFrames(deps, draw);
-  const drawing = createDrawing(deps, ableChanged);
+  const guard = createGuard(fail);
+  const drawing = createDrawing(deps, guard, conditionChanged);
+  const ends = createMomentEnds(
+    deps,
+    readings,
+    guard,
+    () => !sight.hidden() && drawing.stage() !== null,
+  );
   const snapshots = createListeners();
   const elementChanges = createListeners();
   let snapshot: SceneSnapshot = { condition: "waiting" };
   let elements: SceneElements | null = null;
   let drawnSize: StageSize | null = null;
   let unwatch = () => {};
+  let latest: { state: GameState; events: readonly GameEvent[] } | null = null;
+  /** The events of the reading being taken into the memory, none at other times. */
+  let arriving = NO_EVENTS;
 
   const sizeNow = (place: HTMLElement): StageSize => ({
     ...deps.sizeOf(place),
@@ -300,13 +464,16 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     const size = sizeNow(place);
     // A place not laid out yet has no size; its first size is told as a change.
     if (size.width === 0 || size.height === 0) return false;
-    const shown = readings.shown();
-    if (shown === null) return false;
-    stage.draw(shown, size);
+    const drawn = guard.run(() => {
+      const shown = readings.shown();
+      if (shown !== null) stage.draw(shown, size);
+      return shown;
+    });
+    if (drawn === null || drawn.value === null) return false;
     drawnSize = size;
-    elements = shown.elements;
+    elements = drawn.value.elements;
     elementChanges.tell();
-    return shown.moves;
+    return drawn.value.moves;
   }
 
   /** Draws one frame, and goes on frame by frame only while something moves in sight (D-555). */
@@ -330,23 +497,62 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
 
   /**
    * Brings the page in line with whether the scene can be drawn. The canvas is drawn in its place before
-   * the components are told, so the still picture goes only where the scene stands already.
+   * the components are told, so the still picture goes only where the scene stands already. Each change
+   * into `not-drawn` writes one line.
    */
-  function ableChanged(): void {
+  function conditionChanged(): void {
     drawing.open();
-    const condition = drawing.stage() === null ? "waiting" : "drawn";
     const canvas = drawing.canvas();
-    if (condition === "waiting") canvas?.remove();
+    if (drawing.stage() === null) canvas?.remove();
     else if (canvas !== null) sight.place()?.append(canvas);
     draw();
+    ends.follow();
+    const condition = drawing.condition();
     if (condition === snapshot.condition) return;
+    if (condition === "not-drawn") console.error(drawing.line());
     snapshot = { condition };
     snapshots.tell();
   }
 
+  /**
+   * An error of the scene's code: the loop stops and the stage goes until the next entry. The memory is
+   * dropped, so that the next try draws the moment then current as a first draw, which plays nothing.
+   */
+  function fail(error: unknown): void {
+    if (drawing.has("scene-error")) return;
+    drawing.fail(error);
+    const cut = readings.playing() !== null || endEffectBegins(arriving);
+    readings.forget();
+    if (cut) ends.tell();
+    conditionChanged();
+  }
+
+  /** Takes a reading into the memory; false where it brings nothing new or fails. */
+  function take(state: GameState, events: readonly GameEvent[]): boolean {
+    arriving = events;
+    const taken = guard.run(() => readings.take(state, events));
+    arriving = NO_EVENTS;
+    return taken?.value === true;
+  }
+
+  /** A new try of everything that failed, at an entry to the screen of a map run. */
+  function tryAgain(): void {
+    const failed = drawing.has("scene-error");
+    drawing.retry();
+    drawing.prepare();
+    if (failed && latest !== null) take(latest.state, latest.events);
+    conditionChanged();
+  }
+
+  /** Ends what runs, after the screen is told of a moment that cannot go on. */
+  function endRuns(): void {
+    ends.follow();
+    readings.endRuns();
+  }
+
   /** A change of the setting in either direction plays nothing again (D-317). */
   function motionChanged(): void {
-    readings.endRuns();
+    endRuns();
     draw();
   }
 
@@ -362,36 +568,44 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
       unwatch = () => {
         for (const end of watches) end();
       };
-      drawing.prepare();
-      ableChanged();
+      tryAgain();
     },
     leave() {
       if (!sight.entered()) return;
       sight.setEntered(false);
       unwatch();
-      readings.endRuns();
+      endRuns();
       draw();
     },
     cover(covered) {
       sight.setCovered(covered);
-      if (covered) readings.endRuns();
+      if (covered) endRuns();
       draw();
     },
     newGame() {
       readings.forget();
+      latest = null;
       elements = null;
       elementChanges.tell();
       draw();
     },
     read(state, events) {
-      if (!readings.take(state, events)) return;
+      const fresh = events !== latest?.events;
+      latest = { state, events };
+      if (drawing.has("scene-error")) {
+        // Nothing of the scene's code runs before the next entry, so no effect will play.
+        if (fresh && endEffectBegins(events)) ends.tell();
+        return;
+      }
+      if (!take(state, events)) return;
+      ends.follow();
       // An effect whose turn comes while the scene is hidden is overdue at the return (D-317).
       if (sight.hidden()) readings.endRuns();
       draw();
     },
     attach(place) {
       sight.setPlace(place);
-      ableChanged();
+      conditionChanged();
       return () => {
         if (sight.place() !== place) return;
         drawing.canvas()?.remove();
@@ -403,6 +617,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     subscribe: snapshots.subscribe,
     elements: () => elements,
     subscribeElements: elementChanges.subscribe,
+    subscribeEffectEnd: ends.subscribe,
   };
 }
 
