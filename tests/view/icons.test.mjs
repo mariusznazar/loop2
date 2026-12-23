@@ -17,6 +17,7 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { SCENE_KINDS } from "../../dist/browser/sim/data/scene-landscape.js";
 import { CreditsSection } from "../../dist/browser/view/credits-section.js";
 
 const ICONS = fileURLToPath(new URL("../../assets/icons/", import.meta.url));
@@ -706,6 +707,9 @@ const SPRITES = fileURLToPath(
   new URL("../../assets/sprites/", import.meta.url),
 );
 
+/** What a picture drawn for this game is, beside the packs; it owes no credit. */
+const OWN_DRAWING = "own drawing of the game";
+
 /**
  * The four packs the scene's pictures come from (D-271) and whether the licence of each asks for a
  * credit: Pixel Crawler asks for none but of a project with a saxophone solo, which the game has not
@@ -722,7 +726,8 @@ const SPRITE_PACKS = {
 
 /**
  * The pack each PNG file directly in assets/sprites/ comes from. A new file is added here with the pack
- * it was made from, which is how the credits come to be asked about it.
+ * it was made from, which is how the credits come to be asked about it. The own drawings of the game do
+ * not stand here: the data of their kind of place name them (D-622).
  */
 const PACK_OF_SPRITE = {
   "bear-bite.png": "[LPC] bears, deer, lions and more",
@@ -772,16 +777,35 @@ const spriteFiles = readdirSync(SPRITES, { withFileTypes: true })
   .map((entry) => entry.name)
   .sort();
 
+/** The files that a kind of place names in the data: its pictures, its tile and its still picture. */
+const filesOfKind = ({ pictures, ground, still }) => [
+  ...Object.values(pictures).map(({ file }) => file),
+  ground.file,
+  still,
+];
+
+/** The own drawings of the game: every file a kind of place names, but those of the forest, which is a pack's. */
+const ownDrawings = (kinds) =>
+  Object.entries(kinds)
+    .filter(([id]) => id !== "forest")
+    .flatMap(([, kind]) => filesOfKind(kind));
+
+/** Where each sprite file comes from: the packs' files as listed, and the own drawings of the kinds. */
+const originsOf = (kinds) => ({
+  ...PACK_OF_SPRITE,
+  ...Object.fromEntries(ownDrawings(kinds).map((file) => [file, OWN_DRAWING])),
+});
+
+/** The files of a pack that a kind of place other than the forest names. */
+const packFilesOfOwnKinds = (kinds) =>
+  ownDrawings(kinds).filter((file) => Object.hasOwn(PACK_OF_SPRITE, file));
+
 /**
  * The pack of each sprite file as the list of the sprite files in README.md names it: point 2 of the
  * list ("First run") has one sentence for each pack, and a file named in a sentence comes from the pack
- * that sentence is about.
+ * that sentence is about. The text after "The own drawings of the game are " names the game's own.
  */
-function packOfSpriteInReadme() {
-  const readme = readFileSync(
-    fileURLToPath(new URL("../../README.md", import.meta.url)),
-    "utf8",
-  );
+function originsInReadme(readme) {
   const point = readme.match(/^2\. The graphics in `assets\/sprites\/`.*$/m);
   assert.ok(
     point,
@@ -789,11 +813,11 @@ function packOfSpriteInReadme() {
   );
   const packs = {};
   for (const sentence of point[0].split(
-    /(?=The second pack is |The third is |The fourth is )/,
+    /(?=The second pack is |The third is |The fourth is |The own drawings of the game are )/,
   )) {
-    const named = Object.keys(SPRITE_PACKS).filter((pack) =>
-      sentence.includes(pack),
-    );
+    const named = sentence.startsWith("The own drawings of the game are ")
+      ? [OWN_DRAWING]
+      : Object.keys(SPRITE_PACKS).filter((pack) => sentence.includes(pack));
     assert.equal(named.length, 1, `packs named in: ${sentence.slice(0, 60)}`);
     for (const [, name] of sentence.matchAll(
       /`assets\/sprites\/([^`/]+\.png)`/g,
@@ -803,22 +827,66 @@ function packOfSpriteInReadme() {
   return packs;
 }
 
+const README = readFileSync(
+  fileURLToPath(new URL("../../README.md", import.meta.url)),
+  "utf8",
+);
+
 // invariant: sprite-credits
-test("each PNG file directly in assets/sprites is assigned to one of the four packs, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it", () => {
+test("each PNG file directly in assets/sprites is assigned to one of the four packs or named in the data as an own drawing of the game, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
   // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its licence CC BY 4.0 and credits"
   assert.ok(spriteFiles.length > 0, "no sprite files found");
+  const origins = originsOf(SCENE_KINDS);
   assert.deepEqual(
-    spriteFiles.filter((name) => !Object.hasOwn(PACK_OF_SPRITE, name)),
+    spriteFiles.filter((name) => !Object.hasOwn(origins, name)),
     [],
-    "files of assets/sprites with no pack assigned in PACK_OF_SPRITE",
+    "files of assets/sprites with no pack assigned in PACK_OF_SPRITE and named by no kind of place",
   );
   for (const [name, pack] of Object.entries(PACK_OF_SPRITE))
     assert.ok(Object.hasOwn(SPRITE_PACKS, pack), `${name}: pack ${pack}`);
   assert.deepEqual(
-    packOfSpriteInReadme(),
-    PACK_OF_SPRITE,
-    "the pack each sprite file has in the list of README.md, against PACK_OF_SPRITE",
+    originsInReadme(README),
+    origins,
+    "the origin each sprite file has in the list of README.md, against PACK_OF_SPRITE and the kinds of place",
   );
+});
+
+// A kind of place that exists only for these tests, with own drawings.
+const BOG = {
+  pictures: { reed: { file: "bog-reed.png" } },
+  ground: { file: "bog-ground.png" },
+  still: "bog-scene.png",
+};
+
+// invariant: sprite-credits
+test("a kind of place other than the forest names only own drawings, so a picture of a pack in it is refused", () => {
+  assert.deepEqual(packFilesOfOwnKinds(SCENE_KINDS), []);
+  const withForest = (bog) => ({ ...SCENE_KINDS, bog });
+  assert.deepEqual(packFilesOfOwnKinds(withForest(BOG)), []);
+  assert.deepEqual(
+    packFilesOfOwnKinds(
+      withForest({
+        ...BOG,
+        pictures: { ...BOG.pictures, pine: { file: "forest-pine-low.png" } },
+        ground: { file: "forest-ground.png" },
+        still: "forest-scene.png",
+      }),
+    ),
+    ["forest-pine-low.png", "forest-ground.png", "forest-scene.png"],
+  );
+});
+
+// invariant: sprite-credits
+test("the pictures, the tile and the still picture of a kind of place are own drawings by the data alone, and README.md has to name each of them as one", () => {
+  const origins = originsOf({ ...SCENE_KINDS, bog: BOG });
+  assert.notDeepEqual(originsInReadme(README), origins);
+  const sentence =
+    " The own drawings of the game are `assets/sprites/bog-reed.png`, `assets/sprites/bog-ground.png` and `assets/sprites/bog-scene.png`.";
+  const named = README.replace(
+    /^2\. The graphics in `assets\/sprites\/`.*$/m,
+    (point) => point + sentence,
+  );
+  assert.deepEqual(originsInReadme(named), origins);
 });
 
 // invariant: sprite-credits
