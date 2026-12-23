@@ -1,10 +1,15 @@
 /**
  * The drawing side of the scene of a map run: what the scene's host asks of it and what it reports
  * back. It receives a whole description each time and knows nothing of the game, so what the scene
- * shows can be checked without drawing it (D-550).
+ * shows can be checked without drawing it (D-550). It takes no time and no random number of its own, so
+ * one instant always gives one picture (D-554). three.js is imported here and in the files `stage-*.ts`
+ * alone.
  */
+import { Scene, WebGLRenderer, setConsoleFunction } from "three";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
+import { createStageCamera } from "./stage-camera.js";
+import { addLandscape } from "./stage-landscape.js";
 
 /** What the canvas is asked for with its context: it is opaque, and no edge of a pixel is smoothed. */
 export const STAGE_CONTEXT: WebGLContextAttributes = {
@@ -41,4 +46,90 @@ export type Stage = {
 /** Opens a stage on a canvas; null where it cannot draw on it. */
 export type StageOpener = (parts: StageParts) => Stage | null;
 
-export const openStage: StageOpener = () => null;
+/** A shader the browser could not compile, which the library tells of and does not throw. */
+class StageShaderError extends Error {
+  constructor() {
+    super("A shader of the scene does not compile.");
+    this.name = "StageShaderError";
+  }
+}
+
+/**
+ * The library's news of the context would stand beside the game's own line of the console (D-551), so
+ * its messages of the level `log` are dropped; its warnings and errors stay.
+ */
+function dropLogs(): void {
+  setConsoleFunction((level, message, ...rest) => {
+    if (level !== "log") console[level](message, ...rest);
+  });
+}
+
+/** Tells of a shader that does not compile, with the browser's words the library would have written. */
+function watchShaders(
+  renderer: WebGLRenderer,
+  onFailed: StageParts["onFailed"],
+): void {
+  renderer.debug.onShaderError = (context, program, vertex, fragment) => {
+    // A lost context answers for a good shader as for a bad one.
+    if (context.isContextLost()) return;
+    console.error(
+      "THREE.WebGLProgram: Shader Error",
+      context.getProgramInfoLog(program),
+      context.getShaderInfoLog(vertex),
+      context.getShaderInfoLog(fragment),
+    );
+    onFailed(new StageShaderError());
+  };
+}
+
+export const openStage: StageOpener = (parts) => {
+  const { canvas, context, onLost, onRegained, onFailed } = parts;
+  if (context.isContextLost()) {
+    // Lost while no stage stood on it. Told as a loss, so that the next entry takes a new canvas.
+    onLost();
+    return null;
+  }
+  // Made before the renderer: where a picture is missing, nothing is held yet on the graphics card.
+  const scene = new Scene();
+  const releaseLandscape = addLandscape(scene, parts);
+  const camera = createStageCamera();
+  dropLogs();
+  const renderer = new WebGLRenderer({ canvas, context });
+  watchShaders(renderer, onFailed);
+  let drawnSize: StageSize | null = null;
+
+  /** Fits the canvas to the pixels of the screen; a change of its size empties it. */
+  function fit(size: StageSize): void {
+    const { width, height, density } = size;
+    if (
+      width === drawnSize?.width &&
+      height === drawnSize.height &&
+      density === drawnSize.density
+    )
+      return;
+    drawnSize = size;
+    renderer.setPixelRatio(density);
+    // The stylesheet gives the canvas its size in the page.
+    renderer.setSize(width, height, false);
+  }
+
+  // After the library's own listeners, which make its state anew before `onRegained` draws.
+  canvas.addEventListener("webglcontextlost", onLost);
+  canvas.addEventListener("webglcontextrestored", onRegained);
+
+  return {
+    draw(_shown, size) {
+      fit(size);
+      renderer.render(scene, camera);
+    },
+    release() {
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRegained);
+      releaseLandscape();
+      // The next stage may open on this canvas and context, so the context is put back as it was given
+      // and is not lost on purpose.
+      renderer.resetState();
+      renderer.dispose();
+    },
+  };
+};
