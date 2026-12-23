@@ -156,6 +156,12 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
       "plecak pełny",
     ],
     [
+      "patrol into a full backpack",
+      carrying(revealedHere(freshRun(), { berry: 3 }), { berry: 60 }),
+      resourceAction("patrol", "berry"),
+      "plecak pełny",
+    ],
+    [
       "craft a campfire on an unrevealed tile",
       carrying(freshRun(), { stick: 6 }),
       act("craftCampfire"),
@@ -190,6 +196,12 @@ test("each refusal of an action gives the reason of its row in D-380", () => {
       carrying(campfireHere(bare, 0), { stick: 1 }),
       act("lightCampfire"),
       "brakuje 1 × patyk",
+    ],
+    [
+      "light a campfire short of nature energy",
+      { ...carrying(campfireHere(bare, 0), { stick: 2 }), natureEnergy: 7 },
+      act("lightCampfire"),
+      "brak energii natury: 7 z 10",
     ],
     [
       "light a stick on an unrevealed tile",
