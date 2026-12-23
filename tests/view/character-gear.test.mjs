@@ -50,8 +50,8 @@ const withChest = (state, counts) => ({
   ...state,
   team: { ...state.team, chest: { pieces: counts } },
 });
-/** The skills of a character with `ranks` of „Wytwarzanie prostych narzędzi” bought. */
-const toolmaking = (ranks) => ({ toolmaking: { practice: 35, ranks } });
+/** The skills of a character with `ranks` of „Wytwarzanie broni” bought. */
+const weaponCrafting = (ranks) => ({ weaponCrafting: { practice: 35, ranks } });
 const SENTENCE_LOOP =
   "Postać jest w pętli. Zmiana działa od następnego przejścia.";
 const SENTENCE_RUN =
@@ -466,7 +466,7 @@ test("the blows left of a club are its piece's own limit and wear at each readin
       gear: CLUB_AT_HAND,
       gearPieces: clubInHand(6),
       wear: { stick: 0 },
-      skills: toolmaking({ strongBinding: 1 }),
+      skills: weaponCrafting({ strongBinding: 1 }),
     });
     const screen = await mount(page, propsOf(state));
     const line = () =>
@@ -480,14 +480,14 @@ test("the blows left of a club are its piece's own limit and wear at each readin
       gear: CLUB_AT_HAND,
       gearPieces: clubInHand(7),
       wear: { stick: 0 },
-      skills: toolmaking({ strongBinding: 1 }),
+      skills: weaponCrafting({ strongBinding: 1 }),
     });
     await inAct(() => screen.update(propsOf(worn)));
     assert.equal(line(), "Tłuk — 13/20 ciosów, 12 obrażeń");
     const stick = stateWith({
       gear: STICK_AT_HAND,
       wear: { stick: 3 },
-      skills: toolmaking({ strongBinding: 1 }),
+      skills: weaponCrafting({ strongBinding: 1 }),
     });
     await inAct(() => screen.update(propsOf(stick)));
     assert.equal(

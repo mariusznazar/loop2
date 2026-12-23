@@ -364,15 +364,15 @@ test("the preview of „Szybki posiłek” reads „do ” before each value abo
   );
 });
 
-// Catches the words of the two numerical branches of the tree of simple tools, their numbers at each
-// rank and their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands.
-test("the two numerical branches of „Wytwarzanie prostych narzędzi” read their words, values and prices at each rank", () => {
+// Catches the words of the two numerical branches of the tree of weapons, their numbers at each rank and
+// their prices: 1 · 1 · 2 for the bound weapon's blows, 1 · 2 for the hands of the making of weapons.
+test("the two numerical branches of „Wytwarzanie broni” read their words, values and prices at each rank", () => {
   // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
   const made = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
-    skills: { toolmaking: { practice: 0, ranks } },
+    skills: { weaponCrafting: { practice: 0, ranks } },
   });
   assert.deepEqual(
     [0, 1, 2, 3].map((rank) =>
@@ -387,12 +387,12 @@ test("the two numerical branches of „Wytwarzanie prostych narzędzi” read th
   );
   assert.deepEqual(
     [0, 1, 2].map((rank) =>
-      branchWords(made({ nimbleHands: rank }), "nimbleHands"),
+      branchWords(made({ weaponNimbleHands: rank }), "weaponNimbleHands"),
     ),
     [
-      "Sprawne ręce 0/2 — Krótsze wytwarzanie prostych narzędzi · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
-      "Sprawne ręce 1/2 — Krótsze wytwarzanie prostych narzędzi · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
-      "Sprawne ręce 2/2 — Krótsze wytwarzanie prostych narzędzi · teraz 4 min skrócenia",
+      "Sprawne ręce 0/2 — Krótsze wytwarzanie broni · teraz 0 min skrócenia → po kupnie 2 min skrócenia · cena 1",
+      "Sprawne ręce 1/2 — Krótsze wytwarzanie broni · teraz 2 min skrócenia → po kupnie 4 min skrócenia · cena 2",
+      "Sprawne ręce 2/2 — Krótsze wytwarzanie broni · teraz 4 min skrócenia",
     ],
   );
 });
@@ -401,15 +401,32 @@ test("„Naprawa” gives its description and price alone, with no before-and-af
   // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
   const made = (ranks) => ({
     ...createCharacter(newGame(), "Ala").state.team.characters[0],
-    skills: { toolmaking: { practice: 35, ranks } },
+    skills: { weaponCrafting: { practice: 35, ranks } },
   });
   assert.equal(
     branchWords(made({}), "repair"),
-    "Naprawa 0/1 — Sznur cofa 10 ciosów zużycia tłuka. · cena 3",
+    "Naprawa 0/1 — Sznur cofa 10 ciosów zużycia tłuka albo włóczni. · cena 3",
   );
   assert.equal(
     branchWords(made({ repair: 1 }), "repair"),
-    "Naprawa 1/1 — Sznur cofa 10 ciosów zużycia tłuka.",
+    "Naprawa 1/1 — Sznur cofa 10 ciosów zużycia tłuka albo włóczni.",
+  );
+});
+
+// Catches a value of „Ostra krawędź” read from the number of ranks instead of its effect, a plural
+// of its unit that the value does not take, and a price left off the one rank the tree lets buy.
+test("„Ostra krawędź” gives its two extra damage of the next rank and its price 2", () => {
+  // The expected values are written out from the task's plan for the tree of weapons: „Ostra krawędź”
+  // from the sixth level (40 practice), price 2, its preview 0 → 2 dodatkowe obrażenia.
+  assert.equal(
+    branchWords(
+      {
+        ...createCharacter(newGame(), "Ala").state.team.characters[0],
+        skills: { weaponCrafting: { practice: 40, ranks: {} } },
+      },
+      "keenEdge",
+    ),
+    "Ostra krawędź 0/1 — Wytwarzana broń zadaje większe obrażenia — stopień dodaje je przy wytworzeniu · teraz 0 dodatkowych obrażeń → po kupnie 2 dodatkowe obrażenia · cena 2",
   );
 });
 

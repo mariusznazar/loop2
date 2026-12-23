@@ -194,7 +194,7 @@ test("a branch with a number gives its value with no step bought and each step i
     ["flameSpell", "cleanFlame"],
     ["exploration", "scout"],
     ["tending", "pressure"],
-    ["toolmaking", "repair"],
+    ["weaponCrafting", "repair"],
   ])
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
 });
