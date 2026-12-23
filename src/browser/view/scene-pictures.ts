@@ -10,17 +10,21 @@ import {
   SCENE_MAGES,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
+import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
+import type { Figure, PictureCell } from "../sim/data/figures.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import {
   SCENE_SNOW,
   SCENE_TREE_PICTURES,
 } from "../sim/data/scene-landscape.js";
+import { GAME_MOVEMENTS, playedMovements } from "./scene-movement.js";
+import type { MovementData } from "./scene-movement.js";
 import { spriteOf } from "./scene-sprite.js";
 
 const RETRY_WAIT_MS = 3000;
 
-/** Every picture the scene loads; the drawings page is held to show each of them (D-600). */
-export const SCENE_PICTURES: readonly ScenePicture[] = [
+/** The pictures of everything the scene draws from finished frames or a still drawing. */
+const SHEET_PICTURES: readonly ScenePicture[] = [
   ...Object.values(SCENE_MAGES).flatMap((sheets) =>
     Object.values<ScenePicture>(sheets),
   ),
@@ -34,6 +38,52 @@ export const SCENE_PICTURES: readonly ScenePicture[] = [
   ...Object.values(SCENE_TREE_PICTURES),
   SCENE_SNOW,
 ];
+
+/** The pictures of every drawing of every part the figures draw apart, the torso's among them. */
+export const partPictures = (figures: readonly Figure[]) =>
+  figures.flatMap(({ torso, parts }) =>
+    [
+      ...Object.values<readonly PictureCell[]>(torso).flat(),
+      ...Object.values(parts).flatMap((drawings) =>
+        drawings === null ? [] : Object.values<PictureCell>(drawings),
+      ),
+    ].map(({ picture }) => picture),
+  );
+
+/** The pictures with each file once. */
+export const onceByFile = (
+  pictures: readonly ScenePicture[],
+): ScenePicture[] => [
+  ...new Map(pictures.map((picture) => [picture.file, picture])).values(),
+];
+
+/**
+ * The pictures of the scene for these data, each file once. While a play names a described movement,
+ * they hold the parts of these figures and the things that end up in a hand; otherwise neither is
+ * asked for, so that no picture nothing shows can stop the scene (D-711, D-552).
+ */
+export function picturesOfScene(
+  { movements, plays, things }: MovementData,
+  figures: Readonly<Record<string, Figure>>,
+): ScenePicture[] {
+  const played = playedMovements(movements, plays);
+  const described =
+    played.length === 0
+      ? []
+      : [
+          ...partPictures(Object.values(figures)),
+          ...played.flatMap(({ held }) =>
+            Object.values(held).flatMap((id) => things[id]?.picture ?? []),
+          ),
+        ];
+  return onceByFile([...SHEET_PICTURES, ...described]);
+}
+
+/** Every picture the scene loads; the drawings page is held to show each of them (D-600). */
+export const SCENE_PICTURES: readonly ScenePicture[] = picturesOfScene(
+  GAME_MOVEMENTS,
+  ARCHETYPE_FIGURES,
+);
 
 const HREFS = SCENE_PICTURES.map((picture) => spriteOf(picture).href);
 

@@ -1,11 +1,15 @@
 /**
- * The frame each cell of a row of the drawings page shows at a time. The frame time is the scene
+ * The frame each cell of a row of the drawings page shows at a time, or the image of its described
+ * movement. The frame time is the scene
  * timeline's (`FRAME_MS`); the death's rest and the frame of a sheet at a time are the page's own, since
  * the game plays its sheets by another formula. The page holds only which motion takes which. All cells
  * of a row share one clock and one period, the longest of them, so the same motion starts in all of them
- * together at every repetition; a shorter cell waits on its last frame. Nothing runs when the module is
- * imported.
+ * together at every repetition; a shorter cell waits on its last frame. A described movement gives its
+ * image by the movement's own time, resting on its last image as a death does where it does not repeat.
+ * Nothing runs when the module is imported.
  */
+import type { DescribedMovement } from "../sim/data/movements.js";
+import { movementImage, movementLength } from "../view/scene-movement.js";
 import { FRAME_MS } from "../view/scene-timeline.js";
 import type { DrawingCell, DrawingRow } from "./drawings-list.js";
 
@@ -39,11 +43,27 @@ function perFrameOf(row: DrawingRow, frames: number): number {
     : FRAME_MS;
 }
 
+/** The place in `images` of the image a described movement shows at `time`. */
+function imageAt(
+  movement: DescribedMovement,
+  time: number,
+  reducedMotion: boolean,
+): number {
+  const { images, repeats } = movement;
+  let clock: number | null = null;
+  if (!reducedMotion) {
+    clock = Math.max(0, time);
+    if (!repeats) clock %= movementLength(movement) + DEATH_REST_MS;
+  }
+  return images.indexOf(movementImage(movement, clock));
+}
+
 /**
  * The frame of each cell of the row at `time`, in milliseconds from the start of its clock, in the order
  * of the cells. A death plays once and rests on its last frame before it starts again. Under reduced
  * motion a loop stands on its first frame and a death on its last. A cell with no sheet, such as a
- * background or a missing picture, and a still cell show frame 0.
+ * background or a missing picture, and a still cell show frame 0. A cell of a described movement gives
+ * the place of its image among the movement's images.
  */
 export function motionFrames(
   row: DrawingRow,
@@ -61,7 +81,10 @@ export function motionFrames(
   );
   const period = play > 0 ? play + rest : 0;
   const clock = period > 0 ? Math.max(0, time) % period : 0;
-  return sheets.map((sheet) => {
+  return sheets.map((sheet, index) => {
+    const cell = row.cells[index];
+    if ("drawing" in cell && cell.drawing.kind === "movement")
+      return imageAt(cell.drawing.movement, time, reducedMotion);
     if (sheet === null || sheet.still) return 0;
     if (reducedMotion) return rest > 0 ? sheet.frames - 1 : 0;
     return frameAt(sheet.frames, clock, perFrameOf(row, sheet.frames));
