@@ -533,8 +533,9 @@
  * look of a tile (styles.css, `.pick-tile`); the line under its name is `text-secondary`, `danger` for a
  * resurrection at zero uses (D-217), and a tile that takes no pick is dimmed there by its roles (D-505).
  * „Wejdzie: …”, the line of the practice and the sentence of a waiting map run are `text-secondary` (D-329,
- * D-287); the clipped-plan line and the list of items that do not go in are the `warning` lines
- * `trip-warning` draws (D-188).
+ * D-287); the clipped-plan line, the list of items that do not go in (D-188) and the sentence that the
+ * character picked cannot make what the order asks for (D-327) are the `warning` lines `trip-warning`
+ * draws.
  */
 .card.send-card {
   display: flex;

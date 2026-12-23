@@ -1,8 +1,9 @@
 // The card „Wyślij na wyprawę” of the page of a map (D-329, D-505, D-217, D-287, D-170, D-180, D-188, D-440,
-// D-441, D-439, D-506, D-489, D-274, D-499, D-243, D-490, D-326) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
+// D-441, D-439, D-506, D-489, D-274, D-499, D-243, D-490, D-326, D-327) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
 // screen Mapy under `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and
-// its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan
-// line, the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
+// its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the `warning`
+// lines (the clipped plan, the items that do not go in and what the picked character cannot make of the
+// order, the last two held by entry-warnings.test.mjs and order-maker-warning.test.mjs), the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
 // the result under the buttons, the earning loop at once or at the second click, „Puść mimo to”, the pick that
 // passes on and the focus after the loop, the sentence of a manual map run that waits, and the card with no
 // pick, and the card held in the window with the area of its result (D-504) and the bar of the phone (D-329),
