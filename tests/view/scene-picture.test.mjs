@@ -1418,8 +1418,9 @@ test("the places of the moments in the data lie inside the frame", () => {
 // in the first the mage stands, taller than wide, in the last it lies, wider than tall, and in every one
 // its lowest pixel is the frame's bottom row, the ground line, so the fall does not float. Catches a file
 // with a chunk of text or a profile, a sheet of another size, a frame whose mage hangs above the ground
-// and a last frame in which the mage still stands. Where the pixels come from is not tested: the sheet is
-// the pack's death sheet of the mage moved into the frames of the scene, which only the source can show.
+// and a last frame in which the mage still stands. Where the pixels come from is not this test's: the
+// sheet is joined from the mage's parts (D-539), and `tests/mage-sprites.test.mjs` compares it with what
+// the script joins.
 test("the death sheet holds pixels alone, six frames of the mage's size, the first standing and the last lying on the ground line", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   // decision: D-271 "A sprite file holds pixels alone"

@@ -409,9 +409,9 @@ export const CAMP = {
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of
  * its picture: the character's idle sheet of `SCENE_MAGES`, the picture a character of the picture band
  * stands in, in a box that shows the figure and leaves out the frame's empty rows. In every frame of its
- * idle sheet the mage takes columns 21 to 42 and rows 30 to 63 of its frame of 64 × 64, and the
- * craftsman stands within them, so a box of 32 × 34 with the frame centred across it and its bottom
- * edge on the box's bottom edge holds each whole, the mage to the top row of the box.
+ * idle sheet the mage stands within columns 21 to 42 and rows 30 to 63 of its frame of 64 × 64, and the
+ * craftsman within the same, so a box of 32 × 34 with the frame centred across it and its bottom edge
+ * on the box's bottom edge holds each whole, the mage reaching the top row of the box.
  */
 export const CHARACTER_FIGURE = { width: 32, height: 34 } as const satisfies {
   width: number;
