@@ -21,9 +21,12 @@ import type {
   RuleGroup,
 } from "../sim/types.js";
 
-import { isGonePart } from "../sim/gone-parts.js";
+import { goneWords, isGonePart } from "../sim/gone-parts.js";
 import { actionName, conditionName, targetName } from "../sim/element-words.js";
 import { namesItem } from "./item-target-pick.js";
+
+// The words of a gone part are written once, in the simulation; the rows of the view read them here.
+export { goneWords };
 
 type ActionKind = Action["kind"];
 
@@ -32,14 +35,6 @@ type ActionKind = Action["kind"];
  * longer has (D-547), which stand in the warning role where the element stood.
  */
 export type SentencePiece = { text: string; gone: boolean };
-
-/**
- * The words of an element the game no longer has, in its place (D-547, D-310): the same text the
- * simulation gives as the reason of a rule that holds one.
- */
-export function goneWords(name: string): string {
-  return `nie działa w tej wersji: ${name}`;
-}
 
 const plain = (text: string): SentencePiece => ({ text, gone: false });
 

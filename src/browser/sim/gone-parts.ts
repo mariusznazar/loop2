@@ -41,6 +41,14 @@ function goneInAction(action: ProgramRule["action"]): string[] {
 }
 
 /**
+ * The words of an element the game no longer has, in its place (D-547): the one text the game
+ * writes for it, in the reason of a rule (D-310) and in the rows that show it.
+ */
+export function goneWords(name: string): string {
+  return `nie działa w tej wersji: ${name}`;
+}
+
+/**
  * The reason of a rule with a gone part, which names the first in reading order, the condition
  * before the action (D-310); null for a rule with none.
  */
@@ -49,7 +57,7 @@ export function goneRuleReason(rule: ProgramRule): string | null {
     ...goneInCondition(rule.condition),
     ...goneInAction(rule.action),
   ];
-  return name === undefined ? null : `nie działa w tej wersji: ${name}`;
+  return name === undefined ? null : goneWords(name);
 }
 
 /** The positions of a trip list that are taken or brought: all but the gone ones, in their order. */
