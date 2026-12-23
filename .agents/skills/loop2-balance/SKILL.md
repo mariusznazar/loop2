@@ -367,7 +367,8 @@ into the request for the merge as a table, and nothing is tuned to it.
 
 ## Adding a rung of the ladder and checking it
 
-A rung is a game map that differs from the map that opens it by its numbers alone and that the ladder
+A rung is a game map that differs from the map that opens it by its numbers and by the look of its
+scene alone — its layout of the landscape, its time of day and its weather — and that the ladder
 mechanism makes from a row naming that map (D-448, D-464). It stands
 in the game maps' data, `src/browser/sim/data/maps.ts`, as a row of its own (D-464), and the game
 takes everything the row does not give from the map that opens it, save the figure of an archetype,
