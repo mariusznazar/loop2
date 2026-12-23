@@ -120,8 +120,17 @@ export type DrawingCell = { label: string } & (
   | { missing: readonly string[] }
 );
 
-/** One motion of a figure, one state of a thing or one background: the present drawing first. */
-export type DrawingRow = { key: string; label: string; cells: DrawingCell[] };
+/**
+ * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
+ * the kind of the group it belongs to, since a creature and a character share their motions' names and
+ * not their tempos (D-600).
+ */
+export type DrawingRow = {
+  kind: DrawingKind;
+  key: string;
+  label: string;
+  cells: DrawingCell[];
+};
 
 /** The part of the frame a group is shown in, in the scene's pixels. */
 export type Crop = { x: number; y: number; width: number; height: number };
@@ -272,6 +281,7 @@ function figureGroup(
         ? (own(data.sinks, identifier) ?? 0)
         : (variant.sink ?? 0);
   const rows = Object.entries(sheets).map(([motion, picture]) => ({
+    kind,
     key: motion,
     label: own(MOTION_LABELS, motion) ?? motion,
     cells: cellsOf(picture, found, motion, (variant) => ({
@@ -321,7 +331,7 @@ function propGroup(
     () => ({ middle, line: place.y }),
   );
   return thingGroup(identifier, label, middle, [
-    { key: "picture", label, cells },
+    { kind: "things", key: "picture", label, cells },
   ]);
 }
 
@@ -337,8 +347,9 @@ function fireGroup(
     label: string,
     part: "full" | "low",
     picture: ScenePicture,
-    look: Pick<Stands, "grey" | "still" | "mark">,
+    look: Omit<Stands, "middle" | "line">,
   ): DrawingRow => ({
+    kind: "things",
     key,
     label,
     cells: cellsOf(picture, found, part, () => ({
@@ -384,7 +395,7 @@ function dustGroup(
     }),
   );
   return thingGroup("dust", DUST_LABEL, MIDDLE, [
-    { key: "picture", label: DUST_LABEL, cells },
+    { kind: "things", key: "picture", label: DUST_LABEL, cells },
   ]);
 }
 
@@ -458,6 +469,23 @@ function variantLandscapeCell(
   );
 }
 
+/** A map whose place is drawn: its key and name in the data and the landscape it is shown in. */
+export type DrawnMap = { key: string; name: string; landscape: StageLandscape };
+
+/**
+ * The maps whose kind and layout are both drawn, in the order of the data. A map without them is left
+ * out, not shown in the landscape that stands in for it in the game, which would be another map's.
+ */
+export function drawnMaps({ kinds, layouts, maps }: DrawingsData): DrawnMap[] {
+  return Object.entries(maps).flatMap(([key, { name, ...map }]) => {
+    const kind = own(kinds, map.kind);
+    const layout = own(layouts, map.layout);
+    return kind !== undefined && layout !== undefined
+      ? [{ key, name, landscape: { kind, layout } }]
+      : [];
+  });
+}
+
 /**
  * The backgrounds of one kind of place: a cell for each of its maps whose layout is drawn, in the
  * order of the data, then the variants, each in the layout of the first of those maps. A background
@@ -466,15 +494,12 @@ function variantLandscapeCell(
 function landscapeGroup(
   identifier: string,
   kind: SceneKind,
-  { layouts, maps }: DrawingsData,
+  data: DrawingsData,
   variants: readonly Variant[],
 ): DrawingGroup {
-  const drawn = Object.values(maps).flatMap((map) => {
-    const layout = own(layouts, map.layout);
-    return map.kind === identifier && layout !== undefined
-      ? [{ name: map.name, landscape: { kind, layout } }]
-      : [];
-  });
+  const drawn = drawnMaps(data).filter(
+    ({ landscape }) => landscape.kind === kind,
+  );
   const cells = drawn.map((map) =>
     landscapeCell(map.name, map.landscape, (picture) => spriteOf(picture).href),
   );
@@ -490,7 +515,7 @@ function landscapeGroup(
     identifier,
     label: kind.name,
     crop: FRAME_CROP,
-    rows: [{ key: identifier, label: kind.name, cells }],
+    rows: [{ kind: "landscapes", key: identifier, label: kind.name, cells }],
   };
 }
 

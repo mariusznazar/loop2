@@ -27,10 +27,10 @@ export type SceneSpot = {
 
 /**
  * A prop and the way the bending mage faces at it: the side of the mage on which the prop lies, as
- * the mage stands at its place. The mage's figure is 25 pixels wide, columns 20 to 44 of its frame, so
- * at the sticks (frame 42) it spans 62 to 86 and the sticks 80 to 101, at the bush (frame 224) 244 to
- * 268 and the bush 252 to 280, and at the moss (frame 32) 52 to 76 and the moss 40 to 51, which lies
- * to its left.
+ * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
+ * 25 pixels wide, which holds each character standing: at the sticks (frame 42) it spans 62 to 86 and
+ * the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the moss
+ * (frame 32) 52 to 76 and the moss 40 to 51, which lies to its left.
  */
 export type ScenePropSpot = SceneSpot & { mageFaces: "right" | "left" };
 
@@ -51,30 +51,30 @@ export const SCENE = {
   /** The line the mage's feet and the things standing on the ground stand on. */
   groundLine: 136,
   /**
-   * The middle of the mage's figure, from the left edge of its frame: the figure is columns 20 to 44 of
-   * the frame's 64, so its middle is column 32. The effects stand on it.
+   * The middle of the mage's figure, from the left edge of its frame: column 32 of the frame's 64, the
+   * middle of the envelope of columns 20 to 44. The effects stand on it.
    */
   mageMiddle: 32,
   /** Left edge of the mage's frame where it waits, in the middle of the clearing. */
   clearingX: 144,
   /**
-   * Left edge of the mage's frame at the right edge of the frame, always the same place. The mage's
-   * figure, 25 pixels wide, ends at column 44 of its frame in both sheets, so at 275 its last column
-   * is 319, inside the frame of 336 with 16 pixels to spare.
+   * Left edge of the mage's frame at the right edge of the frame, always the same place. The standing
+   * mage takes columns 21 to 42 and rows 30 to 63 of its frame, so at 275 its last column is 317, inside
+   * the frame of 336; the envelope of columns 20 to 44 ends at 319, with 16 pixels to spare.
    */
   rightEdgeX: 275,
 } as const;
 
 /**
  * The sheets of each archetype, by the archetype of the character: idle, run, bend and death, each in
- * its frame size. The bend sheet of the mage is the mage of Pixel Crawler bending to the ground, made by
- * hand from its idle frame (D-271): the frames are the full bend, the half bend, the standing frame and the
- * half bend again, so that a loop of them bends and rises, and the sheet stands on its first frame, a bend,
- * where the system's setting asks for no motion. The craftsman's bend sheet is the first six frames of the
- * gathering of the pack's base character, with its outfit (D-539). The death sheet of the mage is the
- * pack's own: six frames in which it falls and lies, the last frame the mage lying down, which is where the
- * sheet stands once it has played and wherever the scene shows the last image of a death at once (D-322).
- * The craftsman's death sheet has its own frame count, eight, as the data below gives it.
+ * its frame size. The mage's sheets are the game's own drawing, joined from its parts by
+ * `scripts/mage-sprites.mjs` (D-539). The frames of its bend sheet are the full bend, the half bend, the
+ * standing frame and the half bend again, so that a loop of them bends and rises, and the sheet stands on
+ * its first frame, a bend, where the system's setting asks for no motion. The craftsman's bend sheet is the
+ * first six frames of the gathering of the pack's base character, with its outfit (D-539). The death sheet
+ * of the mage is six frames in which it falls and lies, the last frame the mage lying down, which is where
+ * the sheet stands once it has played and wherever the scene shows the last image of a death at once
+ * (D-322). The craftsman's death sheet has its own frame count, eight, as the data below gives it.
  */
 export const SCENE_MAGES = {
   elementalMage: {
@@ -100,13 +100,46 @@ export const SCENE_MAGES = {
 >;
 
 /**
+ * A box of the glow of Otulina in a character's frame: how many columns from the frame's left edge it
+ * begins, for a character facing right and left, how far under the line the character stands on it
+ * ends, and its size.
+ */
+export type SceneGlowBox = {
+  right: number;
+  left: number;
+  under: number;
+  width: number;
+  height: number;
+};
+
+/** The boxes of the glow round one character, standing and lying dead. */
+export type SceneGlowBoxes = { standing: SceneGlowBox; lying: SceneGlowBox };
+
+/**
+ * The boxes of the glow of Otulina by the archetype of the character. The mage's standing box reaches 13
+ * pixels beyond the sides of its standing figure and 12 over and under it, and its lying box the same
+ * round the last frame of its death sheet, where it lies. The craftsman's boxes are centred on its
+ * narrower figure in the same two places and reach about 18 pixels beyond its sides.
+ */
+export const SCENE_GLOWS = {
+  elementalMage: {
+    standing: { right: 8, left: 8, under: 12, width: 48, height: 58 },
+    lying: { right: 2, left: -4, under: 12, width: 66, height: 46 },
+  },
+  craftsman: {
+    standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
+    lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
+  },
+} as const satisfies Record<ArchetypeId, SceneGlowBoxes>;
+
+/**
  * The sheets of a creature that attacks, by its id: standing, running, biting and dying, each in its
  * frame size, which is common to all four of them. The scene places a creature by its frame's bottom
  * edge; the wolf's feet stand on that edge, the bear's and the fox's stand above it in their own sheets, by the
- * rows `SCENE_FIGHT.sink` gives for each. The
- * pictures are the pack LPC Wolf's own side views of the wolf in the frames of the scene, facing left (D-271):
- * the idle sheet is the standing frame of its walk, the run sheet serves the creature that runs in and
- * runs off, the bite sheet loops while the creature fights and starts on the frame the idle sheet is,
+ * rows `SCENE_FIGHT.sink` gives for each. The wolf's pictures are the game's own drawing and the bear's
+ * and the fox's are frames of their pack (D-271), all side views in the frames of the scene, facing left:
+ * the idle sheet is the creature standing, the run sheet serves the creature that runs in and runs off,
+ * the bite sheet loops while the creature fights, the wolf's starting on the frame its idle sheet is,
  * and the death sheet is the four frames in which it falls and lies, the last frame the creature lying
  * down. A creature stands on the right of the mage, so the sheets face left and are mirrored where it
  * stands on the left.
@@ -141,10 +174,10 @@ export const SCENE_CREATURES = {
 } as const satisfies Record<CreatureId, SceneCreatureSheets>;
 
 /**
- * Where a creature stands at the mage, in the scene's pixels. The mage's figure is columns 20 to 44 of
- * its frame when it faces right and, mirrored about the frame's middle, columns 19 to 43 when it faces
- * left, and it faces the creature; the creature's frame starts `gap` pixels from the figure on the
- * creature's side. The wolf's and the bear's sheets fill their frames from the nose, within three columns
+ * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
+ * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
+ * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
+ * frame starts `gap` pixels from the envelope on the creature's side. The wolf's and the bear's sheets fill their frames from the nose, within three columns
  * of the frame's edge, but the fox's figure starts seven or eight columns into its frame, so the fox
  * stands about ten pixels from the mage. A creature stands on the right of the mage
  * where its frame then lies inside the scene, as it does at every place the mage stands at but the
@@ -372,10 +405,10 @@ export const CAMP = {
 /**
  * The figure of a character in the tab „Wyposażenie” of the screen Postać (D-445), in the pixels of
  * its picture: the character's idle sheet of `SCENE_MAGES`, the picture a character of the picture band
- * stands in, in a box that shows the figure and none of the frame's empty rows. The mage's figure takes
- * columns 20 to 44 and rows 32 to 63 of its frame of 64 × 64 in every frame of the sheet, so a box of
- * 32 × 34 with the frame centred across it and its bottom edge on the box's bottom edge holds it whole,
- * with two rows to spare over its head.
+ * stands in, in a box that shows the figure and leaves out the frame's empty rows. In every frame of its
+ * idle sheet the mage stands within columns 21 to 42 and rows 30 to 63 of its frame of 64 × 64, and the
+ * craftsman within the same, so a box of 32 × 34 with the frame centred across it and its bottom edge
+ * on the box's bottom edge holds each whole, the mage reaching the top row of the box.
  */
 export const CHARACTER_FIGURE = { width: 32, height: 34 } as const satisfies {
   width: number;

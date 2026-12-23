@@ -336,21 +336,18 @@ const NAMED = [
 // The credits of the packs of the scene's pictures, which follow the icons' lines (D-271,
 // `sprite-credits`): what the pack is for, the title, author and licence the pack's page on OpenGameArt
 // gives, and the change the files of the game made to it, with its page and its licence linked. The
-// dust is the pack Smoke & Fire Animated Particle [16x16], the wolf the pack LPC Wolf and the bear the
-// pack [LPC] bears, deer, lions and more, whose files, the bear's and the fox's, are frames cut from its sheets.
+// dust is the pack Smoke & Fire Animated Particle [16x16] and the bear the pack [LPC] bears, deer,
+// lions and more, whose files, the bear's and the fox's, are frames cut from its sheets.
 const PACK_LINES = [
   "Kurz i obłok walki: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
-  "Wilk: „[LPC] Wolf Animation”, Stephen „Redshrike” Challener (grafika), William.Thompsonj (współtwórca), opengameart.org, CC BY 3.0, zmienione (wycięte klatki)",
   "Niedźwiedź i lis: „[LPC] bears, deer, lions and more”, tapatilorenzo, opengameart.org, CC BY 4.0, zmienione (wycięte klatki; klatki ugryzienia i śmierci lisa złożone z przestawionych albo odwróconych klatek chodu)",
 ];
 const PACK_PAGES = [
   "https://opengameart.org/content/smoke-fire-animated-particle-16x16",
-  "https://opengameart.org/content/lpc-wolf-animation",
   "https://opengameart.org/content/lpc-bears-deer-lions-and-more",
 ];
 // The licence of each pack's line, as its link's text and its address.
 const PACK_LICENCES = [
-  { name: "CC BY 3.0", url: "http://creativecommons.org/licenses/by/3.0/" },
   { name: "CC BY 3.0", url: "http://creativecommons.org/licenses/by/3.0/" },
   { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
 ];
@@ -677,8 +674,8 @@ test("each line of the section holds the icon's title, author, game-icons.net, C
 });
 
 // invariant: sprite-credits
-test("the section's last three lines credit the packs of the dust, of the wolf and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its licence CC BY 4.0 and credits"
+test("the section's last two lines credit the packs of the dust and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0", () => {
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   const items = itemsOf(sectionMarkup()).slice(NAMED.length);
   assert.equal(items.length, PACK_LINES.length);
   items.forEach((item, i) => {
@@ -701,33 +698,33 @@ test("the section's last three lines credit the packs of the dust, of the wolf a
   });
 });
 
-// --- the packs of the pictures in assets/sprites: each file has its pack, each pack that asks, its line --
+// --- where the pictures in assets/sprites come from: each file has its source, each pack that asks, its line --
 
 const SPRITES = fileURLToPath(
   new URL("../../assets/sprites/", import.meta.url),
 );
 
-/** What a picture drawn for this game is, beside the packs; it owes no credit. */
-const OWN_DRAWING = "own drawing of the game";
+/** The source of a picture drawn for this game, beside the packs; it owes no credit. */
+const OWN_DRAWING = "the game's own drawings";
 
 /**
- * The four packs the scene's pictures come from (D-271) and whether the licence of each asks for a
- * credit: Pixel Crawler asks for none but of a project with a saxophone solo, which the game has not
- * (environment fact pixel-crawler-terms), the wolf's and the dust's are under CC BY 3.0
- * (lpc-wolf-licence, smoke-fire-particle-licence) and the bear's under CC BY 4.0
- * (lpc-bears-deer-lions-licence).
+ * Where the scene's pictures come from (D-271), the three packs and the game's own drawings, and whether
+ * a credit is asked for: Pixel Crawler asks for none but of a project with a saxophone solo, which the
+ * game has not (environment fact pixel-crawler-terms), the dust's is under CC BY 3.0
+ * (smoke-fire-particle-licence), the bear's under CC BY 4.0 (lpc-bears-deer-lions-licence), and the
+ * game's own drawings are of no pack.
  */
 const SPRITE_PACKS = {
   "Pixel Crawler": { asksForCredit: false },
-  "[LPC] Wolf Animation": { asksForCredit: true },
   "[LPC] bears, deer, lions and more": { asksForCredit: true },
   "Smoke & Fire Animated Particle [16x16]": { asksForCredit: true },
+  [OWN_DRAWING]: { asksForCredit: false },
 };
 
 /**
- * The pack each PNG file directly in assets/sprites/ comes from. A new file is added here with the pack
- * it was made from, which is how the credits come to be asked about it. The own drawings of the game do
- * not stand here: the data of their kind of place name them (D-622).
+ * The source of each PNG file directly in assets/sprites/: its pack, or the game's own drawings. A new
+ * file is added here with what it was made from, which is how the credits come to be asked about it. The
+ * own drawings of a kind of place do not stand here: the data of the kind name them (D-622).
  */
 const PACK_OF_SPRITE = {
   "bear-bite.png": "[LPC] bears, deer, lions and more",
@@ -757,19 +754,19 @@ const PACK_OF_SPRITE = {
   "fox-idle.png": "[LPC] bears, deer, lions and more",
   "fox-run.png": "[LPC] bears, deer, lions and more",
   "login-backdrop.png": "Pixel Crawler",
-  "mage-bend.png": "Pixel Crawler",
-  "mage-death.png": "Pixel Crawler",
-  "mage-idle.png": "Pixel Crawler",
-  "mage-run.png": "Pixel Crawler",
+  "mage-bend.png": OWN_DRAWING,
+  "mage-death.png": OWN_DRAWING,
+  "mage-idle.png": OWN_DRAWING,
+  "mage-run.png": OWN_DRAWING,
   "moss.png": "Pixel Crawler",
   "region-las.png": "Pixel Crawler",
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",
   "sticks.png": "Pixel Crawler",
-  "wolf-bite.png": "[LPC] Wolf Animation",
-  "wolf-death.png": "[LPC] Wolf Animation",
-  "wolf-idle.png": "[LPC] Wolf Animation",
-  "wolf-run.png": "[LPC] Wolf Animation",
+  "wolf-bite.png": OWN_DRAWING,
+  "wolf-death.png": OWN_DRAWING,
+  "wolf-idle.png": OWN_DRAWING,
+  "wolf-run.png": OWN_DRAWING,
 };
 
 const spriteFiles = readdirSync(SPRITES, { withFileTypes: true })
@@ -802,8 +799,8 @@ const packFilesOfOwnKinds = (kinds) =>
 
 /**
  * The pack of each sprite file as the list of the sprite files in README.md names it: point 2 of the
- * list ("First run") has one sentence for each pack, and a file named in a sentence comes from the pack
- * that sentence is about. The text after "The own drawings of the game are " names the game's own.
+ * list ("First run") has one sentence for each pack and one for the game's own drawings, and a file named
+ * in a sentence comes from the source that sentence is about.
  */
 function originsInReadme(readme) {
   const point = readme.match(/^2\. The graphics in `assets\/sprites\/`.*$/m);
@@ -813,7 +810,7 @@ function originsInReadme(readme) {
   );
   const packs = {};
   for (const sentence of point[0].split(
-    /(?=The second pack is |The third is |The fourth is |The own drawings of the game are )/,
+    /(?=The second pack is |The third is |The own drawings of the game are )/,
   )) {
     const named = sentence.startsWith("The own drawings of the game are ")
       ? [OWN_DRAWING]
@@ -833,8 +830,8 @@ const README = readFileSync(
 );
 
 // invariant: sprite-credits
-test("each PNG file directly in assets/sprites is assigned to one of the four packs or named in the data as an own drawing of the game, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its licence CC BY 4.0 and credits"
+test("each PNG file directly in assets/sprites is assigned to one of the three packs or to the game's own drawings, or named in the data as an own drawing of a kind of place, a file with no assignment fails naming it, and README.md names for each file the same origin", () => {
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   assert.ok(spriteFiles.length > 0, "no sprite files found");
   const origins = originsOf(SCENE_KINDS);
   assert.deepEqual(
@@ -891,7 +888,7 @@ test("the pictures, the tile and the still picture of a kind of place are own dr
 
 // invariant: sprite-credits
 test("each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler", () => {
-  // decision: D-271 "The picture of each region, which stands on the strip of the region on the screen Mapy and at the top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack Pixel Crawler, every pixel of them unchanged"
+  // decision: D-271 "The picture of each region on the screen Mapy and at the top of the page of a map"
   // Precondition: the regions of the data are the three of the task; the names of their files are the sample's, as the Choices of the task give them.
   assert.deepEqual(maps.REGIONS, ["Las", "Zbocze", "Pustkowie"]);
   assert.deepEqual(maps.REGION_PICTURES, {
@@ -911,12 +908,11 @@ test("each region of the data has its picture file in assets/sprites, Las, Zbocz
 
 // invariant: sprite-credits
 test("each pack with a file in assets/sprites whose licence asks for a credit has a line among the credits of the section, and a pack without one fails by name", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0"
-  // Precondition: the three credited packs have files, so the check below has something to ask about.
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
+  // Precondition: the two credited packs have files, so the check below has something to ask about.
   const packsInUse = new Set(
     spriteFiles.map((name) => PACK_OF_SPRITE[name]).filter(Boolean),
   );
-  assert.ok(packsInUse.has("[LPC] Wolf Animation"));
   assert.ok(packsInUse.has("[LPC] bears, deer, lions and more"));
   assert.ok(packsInUse.has("Smoke & Fire Animated Particle [16x16]"));
   // React writes the ampersand of a title as an entity, as markup does.

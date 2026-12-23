@@ -47,6 +47,14 @@ const hrefsOf = (pictures: readonly ScenePicture[]) =>
 
 const COMMON_HREFS = hrefsOf(COMMON_PICTURES);
 
+/** Loads one picture in the page by its URL, decoded and so ready to be drawn; rejects where it cannot. */
+export async function loadPicture(href: string): Promise<HTMLImageElement> {
+  const picture = document.createElement("img");
+  picture.src = href;
+  await picture.decode();
+  return picture;
+}
+
 export type ScenePicturesDeps<Picture> = {
   /** Loads one picture by its URL; rejects where it cannot. */
   loadPicture: (href: string) => Promise<Picture>;

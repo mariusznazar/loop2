@@ -99,6 +99,8 @@ export type GameViewOptions = {
   readonly afterRefusedLoad?: boolean;
   /** The save times of the saves of unknown outcome that came with a kept state (D-211). */
   readonly unansweredSaves?: readonly number[];
+  /** A reset of unknown outcome came with a kept state (D-661). */
+  readonly unknownReset?: boolean;
   /** The page's address, which the view reads its screen from and writes it to (D-281). */
   readonly address: PageAddress;
   /** How the page came to build the game. */
@@ -131,6 +133,9 @@ export type GameView = {
   saveAndStandStill: StateStore["saveAndStandStill"];
   /** Lets a game held still go on. */
   goOn: StateStore["goOn"];
+  /** Whether the outcome of a reset of the whole game is unknown (D-661). */
+  unknownReset: StateStore["unknownReset"];
+  rememberUnknownReset: StateStore["rememberUnknownReset"];
   /** The current game state, real time passed first, as a document to keep in the page (D-211). */
   keep(): KeptGame;
   /**
@@ -229,6 +234,7 @@ export function createGameView(options: GameViewOptions): GameView {
     afterConflict: options.afterConflict ?? false,
     afterRefusedLoad: options.afterRefusedLoad ?? false,
     unansweredSaves: options.unansweredSaves ?? [],
+    unknownReset: options.unknownReset ?? false,
     client: options.client,
     onConflict: () => options.onConflict(),
     onOutdated: () => options.onOutdated(),
@@ -367,6 +373,8 @@ export function createGameView(options: GameViewOptions): GameView {
     saveBeforeLogout: () => store.saveBeforeLogout(),
     saveAndStandStill: () => store.saveAndStandStill(),
     goOn: () => store.goOn(),
+    unknownReset: () => store.unknownReset(),
+    rememberUnknownReset: () => store.rememberUnknownReset(),
     keep: () => store.keep(),
     restoreHints(): void {
       if (disposed) return;

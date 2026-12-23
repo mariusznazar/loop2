@@ -76,6 +76,7 @@ const rowOf = (group, key) => {
 };
 
 test("an invented character, thing and background in the data are on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const list = drawingsList(
     {
       ...GAME_DRAWINGS,
@@ -423,6 +424,7 @@ test("the crop of a group grows for a drawing that does not fit with 8 pixels ar
 });
 
 test("every picture the scene loads is on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const shown = new Set(
     drawingsList(GAME_DRAWINGS, []).flatMap((group) =>
       group.rows.flatMap((row) =>
@@ -434,4 +436,19 @@ test("every picture the scene loads is on the list", () => {
     (picture) => `/sprites/${picture.file}`,
   ).filter((href) => !shown.has(href));
   assert.deepEqual(missing, []);
+});
+
+test("each row carries the kind of its group, so a creature's run and a character's run stay apart", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  for (const group of list) {
+    for (const row of group.rows) assert.equal(row.kind, group.kind);
+  }
+  assert.equal(
+    rowOf(groupOf(list, "creatures", "wolf"), "run").kind,
+    "creatures",
+  );
+  assert.equal(
+    rowOf(groupOf(list, "characters", MAGE), "run").kind,
+    "characters",
+  );
 });

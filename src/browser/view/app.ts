@@ -42,6 +42,7 @@ import {
   type PagePlaces,
 } from "./page-places.js";
 import { mayRestoreAndStartAnew } from "./previous-save-access.js";
+import { RESET_HAPPENED } from "./previous-save-lines.js";
 import type { PageSentenceValue } from "./page-sentences.js";
 import type { PageScene } from "./run-entry.js";
 import {
@@ -49,6 +50,7 @@ import {
   pageSurroundings,
   type SceneHost,
 } from "./scene-host.js";
+import { loadPicture } from "./scene-pictures.js";
 import { openStage } from "./stage.js";
 import { readResetToken, type ResetEnding } from "./password-reset.js";
 
@@ -218,6 +220,7 @@ function showGame(
   const conflict =
     memory.afterConflict && start.notice?.role !== "refused-load";
   memory.afterConflict = false;
+  memory.unknownReset = null;
   memory.focusCardOnForms = false;
   const message = memory.pendingMessage;
   memory.pendingMessage = null;
@@ -236,6 +239,7 @@ function showGame(
     // (D-211) built after a refused load carries it, so a save that never reached the server keeps it.
     afterRefusedLoad: start.afterRefusedLoad === true,
     unansweredSaves: start.unansweredSaves ?? [],
+    unknownReset: start.unknownReset === true,
     address: page.address,
     entry: memory.entry,
     scene: page.scene,
@@ -270,8 +274,9 @@ function showGame(
   });
   // A save the load refused is replaced at once, by the carried game or by a new one (D-207), so its
   // notice does not come back at a reload. That save is marked, so the server moves the refused one
-  // to the previous save (D-206).
-  if (saveAtOnce || start.notice !== null) view.saveNow();
+  // to the previous save (D-206). A new game after a reset whose outcome was unknown replaces no
+  // save, so it is saved as any new game is (D-661).
+  if (saveAtOnce || start.afterRefusedLoad === true) view.saveNow();
 }
 
 /**
@@ -281,6 +286,7 @@ function showGame(
 function showForms(page: Page, sentence: string | null): void {
   const { memory } = page;
   memory.afterConflict = false;
+  memory.unknownReset = null;
   memory.pendingMessage = null;
   const notice = takeNotice(memory);
   placeCard(
@@ -311,6 +317,7 @@ function reloadAfterConflict(page: Page): void {
   if (state.kind !== "game") return;
   const owner = state.account;
   page.memory.afterConflict = true;
+  if (state.view.unknownReset()) page.memory.unknownReset = owner.id;
   page.memory.entry = "address";
   void loadGame(page, owner);
 }
@@ -341,13 +348,29 @@ function enter(page: Page, named: Account): void {
     showGame(
       page,
       named,
-      { ...start, afterRefusedLoad, unansweredSaves },
+      {
+        ...start,
+        afterRefusedLoad,
+        unansweredSaves,
+        unknownReset: kept.unknownReset,
+      },
       true,
     );
     return;
   }
   memory.kept = null;
   void loadGame(page, named);
+}
+
+/** The new game of an account with no save, under the sentence of a reset that did happen (D-661). */
+function newStart(resetHappened: boolean): GameStart {
+  return {
+    state: newGame(Date.now()),
+    revision: 0,
+    notice: resetHappened
+      ? { role: "carried", sentences: [RESET_HAPPENED] }
+      : null,
+  };
 }
 
 async function loadGame(page: Page, owner: Account): Promise<void> {
@@ -358,9 +381,13 @@ async function loadGame(page: Page, owner: Account): Promise<void> {
   if (mine !== memory.latest) return;
   if (result.ok) {
     const save = result.value;
+    // No save at all after a conflict in a game that did not know the outcome of its reset: the
+    // reset did happen, and no other browser saved (D-661).
+    const resetHappened = save === null && memory.unknownReset === owner.id;
+    if (resetHappened) memory.afterConflict = false;
     const start =
       save === null
-        ? { state: newGame(Date.now()), revision: 0, notice: null }
+        ? newStart(resetHappened)
         : startFrom(openedSave(save, Date.now()), save.revision, owner);
     if (start === null) loadFailed(places);
     else showGame(page, owner, start, false);
@@ -392,12 +419,7 @@ function pageSceneHost(): SceneHost {
     ...pageSurroundings(window),
     createCanvas: () => document.createElement("canvas"),
     openStage,
-    async loadPicture(href) {
-      const picture = document.createElement("img");
-      picture.src = href;
-      await picture.decode();
-      return picture;
-    },
+    loadPicture,
     later(run, ms) {
       setTimeout(run, ms);
     },
@@ -447,7 +469,10 @@ function pageSceneHost(): SceneHost {
  * saves and holds the present game the same way, fetches the previous save, opens it as a load does,
  * builds its game at the revision of the save with a new moment of making and saves it at once with
  * the mark; where there is no previous save or it gives no game, one sentence says why and the
- * present game goes on.
+ * present game goes on. Where the answer to a reset of the whole game is lost or does not say what
+ * happened, the page asks for the save: with none the reset succeeded, and else the game goes on
+ * and remembers that it does not know, so that a later refused save that finds no save at all
+ * brings the new game under the sentence that the game did start anew (D-661).
  *
  * Under the bar, on a line of its own, stands the line of saving (D-208), which shows only at a
  * problem, the sentence of a failed save before a logout (D-97) included. When the page's
@@ -499,6 +524,7 @@ export function startApp(
     pendingNotice: null,
     pendingMessage: null,
     afterConflict: false,
+    unknownReset: null,
     entry: "address",
     kept: null,
     latest: 0,

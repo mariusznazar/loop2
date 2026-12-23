@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -15,6 +13,11 @@ import {
 } from "../.claude/skills/loop2-scene-art/image.mjs";
 import { SCENE_KINDS } from "../dist/browser/sim/data/scene-landscape.js";
 import { composeStill, firstLayouts } from "../scripts/scene-stills.mjs";
+import {
+  assertUsage,
+  runScript,
+  scratchDirectory,
+} from "./node-script-support.mjs";
 
 const script = fileURLToPath(
   new URL("../scripts/scene-stills.mjs", import.meta.url),
@@ -25,21 +28,6 @@ const tokens = fileURLToPath(
 );
 const FOREST = "forest-scene.png";
 const KINDS = Object.values(SCENE_KINDS);
-
-function run(args) {
-  const result = spawnSync(process.execPath, [script, ...args], {
-    encoding: "utf8",
-    timeout: 60000,
-  });
-  assert.equal(result.error, undefined, result.error?.message);
-  return result;
-}
-
-async function emptyDirectory(t) {
-  const directory = await mkdtemp(join(tmpdir(), "loop2-stills-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  return directory;
-}
 
 const samePixels = (a, b) =>
   a.width === b.width &&
@@ -60,8 +48,8 @@ const coloursIn = (name) => [
 ];
 
 test("the committed still pictures, one for each kind of the data, are what the script draws", async (t) => {
-  const directory = await emptyDirectory(t);
-  const result = run([directory]);
+  const directory = scratchDirectory(t);
+  const result = runScript(script, [directory]);
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(
     (await readdir(directory)).sort(),
@@ -265,18 +253,18 @@ test("a wall stands at its side of the frame, among the standing things by line"
 
 test("--layout and --equal draw into a directory of the maker's", async (t) => {
   const committed = readPicture(join(sprites, FOREST));
-  const layout = await emptyDirectory(t);
-  assert.equal(run(["--layout", "forest1", layout]).status, 0);
+  const layout = scratchDirectory(t);
+  assert.equal(runScript(script, ["--layout", "forest1", layout]).status, 0);
   assert.deepEqual(await readdir(layout), [FOREST]);
   assert.ok(samePixels(readPicture(join(layout, FOREST)), committed));
-  const equal = await emptyDirectory(t);
-  assert.equal(run(["--equal", equal]).status, 0);
+  const equal = scratchDirectory(t);
+  assert.equal(runScript(script, ["--equal", equal]).status, 0);
   assert.ok(!samePixels(readPicture(join(equal, FOREST)), committed));
 });
 
 test("a layout the data do not hold ends the command with its name and nothing written", async (t) => {
-  const directory = await emptyDirectory(t);
-  const result = run(["--layout", "no-such-layout", directory]);
+  const directory = scratchDirectory(t);
+  const result = runScript(script, ["--layout", "no-such-layout", directory]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /^error: .*no-such-layout/);
   assert.deepEqual(await readdir(directory), []);
@@ -293,7 +281,7 @@ async function listing() {
 }
 
 test("the command with arguments it does not take refuses with a usage line and writes nothing", async (t) => {
-  const elsewhere = await emptyDirectory(t);
+  const elsewhere = scratchDirectory(t);
   const before = await listing();
   for (const args of [
     ["one", "two"],
@@ -309,13 +297,7 @@ test("the command with arguments it does not take refuses with a usage line and 
     ["--equal", sprites],
     ["--layout", "forest1", join(sprites, ".")],
   ]) {
-    const result = run(args);
-    assert.equal(result.status, 2, `${args}: ${result.stderr}`);
-    assert.equal(result.stdout, "");
-    assert.ok(
-      result.stderr.split("\n").some((line) => line.startsWith("usage:")),
-      result.stderr,
-    );
+    assertUsage(runScript(script, args));
   }
   assert.deepEqual(await listing(), before);
   assert.deepEqual(await readdir(elsewhere), []);

@@ -1110,7 +1110,7 @@ test("the figure stands in the tab „Wyposażenie”, drawn from the character'
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
   // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
-  // decision: D-271 "The pictures in the picture band at the top of Siedziba, its clearing, fire, chest and characters, and the figure of a character on the screen Postać, are sprites of the pack Pixel Crawler kept there in the same way, the figure being the character in the frames of the idle sheet of its archetype, the picture a character of the band stands in, and the chest is one still picture whatever it holds"
+  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure from the same picture files."
   await withPage(async (page) => {
     const camp = stateWith();
     // The picture band draws the character, which is at the camp, from this sheet.
