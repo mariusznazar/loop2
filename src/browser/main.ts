@@ -1,3 +1,5 @@
+import deepStill from "../../assets/sprites/deep-scene.png";
+import edgeStill from "../../assets/sprites/edge-scene.png";
 import forestStill from "../../assets/sprites/forest-scene.png";
 import ravineStill from "../../assets/sprites/ravine-scene.png";
 import type { SceneStillFile } from "./sim/data/scene-landscape.js";
@@ -7,7 +9,9 @@ import { startApp } from "./view/app.js";
 // so they are there wherever the game is (D-552). Only this module imports them: the tests start
 // from others.
 const stillPictures: Readonly<Record<SceneStillFile, string>> = {
+  "edge-scene.png": edgeStill,
   "forest-scene.png": forestStill,
+  "deep-scene.png": deepStill,
   "ravine-scene.png": ravineStill,
 };
 startApp(document.body, undefined, undefined, stillPictures);

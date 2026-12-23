@@ -2,6 +2,8 @@
  * The landscapes of the scene: the types of their two tables, the forest, and the tables that join the
  * kinds of place and the layouts of the maps (D-314, D-622). No element holds a size.
  */
+import { DEEP_FOREST, DEEP_FOREST_LAYOUTS } from "./landscape-deep.js";
+import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
 import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
 import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
@@ -135,6 +137,7 @@ export type SceneLayout = {
  * in a file of its own keeps its name one too, with `as const satisfies SceneKind`.
  */
 const DRAWN_KINDS = {
+  forestEdge: FOREST_EDGE,
   forest: {
     name: "Las",
     pictures: SCENE_TREE_PICTURES,
@@ -142,6 +145,7 @@ const DRAWN_KINDS = {
     still: "forest-scene.png",
     mayLeave: {},
   },
+  deepForest: DEEP_FOREST,
   ravine: RAVINE,
 } as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
 
@@ -173,5 +177,7 @@ export const SCENE_LAYOUTS: Readonly<
     groundEnd: null,
     plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
+  ...FOREST_EDGE_LAYOUTS,
+  ...DEEP_FOREST_LAYOUTS,
   ...RAVINE_LAYOUTS,
 };
