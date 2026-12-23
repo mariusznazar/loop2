@@ -112,7 +112,7 @@ test("a game without a map run has no scene", () => {
 });
 
 test("Zbierz walks the mage to the sticks, the berry bush or the moss, as its target says", () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "gather", resource: "stick" })),
     at(MAGE_AT_STICKS),
@@ -128,7 +128,7 @@ test("Zbierz walks the mage to the sticks, the berry bush or the moss, as its ta
 });
 
 test("Obchód walks the mage to the prop of its target too", () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "patrol", resource: "stick" })),
     at(MAGE_AT_STICKS),
@@ -140,13 +140,13 @@ test("Obchód walks the mage to the prop of its target too", () => {
 });
 
 test("a target with no prop, the fibre, leaves the mage where it stands", () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   assert.deepEqual(goalOf(doing({ kind: "gather", resource: "fiber" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "patrol", resource: "fiber" })), STAYS);
 });
 
 test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage to the place of the fire", () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   const actions = [
     { kind: "craftCampfire" },
     { kind: "lightCampfire" },
@@ -158,7 +158,7 @@ test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage 
 });
 
 test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   const actions = [
     { kind: "lightItem", item: "stick" },
     { kind: "eat", item: "berry" },
@@ -169,19 +169,19 @@ test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () =
 });
 
 test("Wytwórz and Opatrz with an item as the target leave the mage where it stands", () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   assert.deepEqual(goalOf(doing({ kind: "craft", item: "bandage" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "tend", item: "bandage" })), STAYS);
 });
 
 test("„Wyrzuć — {rzecz}” leads the mage nowhere: it stays where it stands, as with „Zjedz” and „Wytwórz” with an item as the target", () => {
-  // decision: D-318 "„Wyrzuć — {rzecz}” leads it nowhere either, and the mage stays where it stands"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   assert.deepEqual(goalOf(doing({ kind: "drop", item: "stick" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "drop", item: "bandage" })), STAYS);
 });
 
 test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   assert.deepEqual(
     goalOf(doing({ kind: "strike", item: "stick" })),
     STAYS,
@@ -192,7 +192,7 @@ test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", 
 });
 
 test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right edge, always the same place", () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   const actions = [
     { kind: "explore" },
     { kind: "wander" },
@@ -205,7 +205,7 @@ test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right e
 });
 
 test("while waiting, with no rule fitting, the mage goes to the middle of the clearing", () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   const waiting = withRun(sent(), {
     current: {
       activity: { kind: "wait" },
@@ -218,7 +218,7 @@ test("while waiting, with no rule fitting, the mage goes to the middle of the cl
 });
 
 test("in combat, with no current activity, the mage stays where it stands", () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   assert.deepEqual(goalOf(withRun(sent(), { current: null })), STAYS);
 });
 
@@ -420,7 +420,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
 
 test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and neither bends the mage", () => {
   // decision: D-320 "Over the mage's head stands a badge"
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
   assert.equal(craft.badge.href, "/icons/claw-hammer.svg");
   assert.equal(craft.mage.bending, false);
@@ -819,7 +819,7 @@ test("no effect where an action that takes pieces out of the backpack ended in t
 // dust at the end of a bandage; both take pieces out of the backpack, so no net change tells a hit.
 test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering, alone or beside one", () => {
   // decision: D-367 "The scene shows an effect of the end of a gathering"
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   const craft = { kind: "craft", item: "bandage" };
   const tend = { kind: "tend", item: "bandage" };
   assert.equal(effectOf("stick", 2, 2, [finished(craft)]), null, "craft alone");

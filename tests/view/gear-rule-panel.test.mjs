@@ -148,7 +148,7 @@ test("„Puste” takes its place from a pick of the places some item fits, the 
 
 test("a pick of „Kieszeń” under „Puste” commits the place by its kind, and the arrow keys move between the two places", async () => {
   // decision: D-459 "A program names a place of the gear only by its kind, never by the number or the position of a pocket"
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // On data in which the main hand and the pocket alone are fitted, so that the pick holds two cells.
   await withNoItemFitting(WORN_PLACES, () =>
     withPage(async (page) => {

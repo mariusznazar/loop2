@@ -1049,7 +1049,7 @@ const listOf = (root) => root.querySelector(".rule-list");
 test("the acceptance criterion: „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk” is written from a click on its row, in place of the list, and „Gotowe” brings the list back with it", async () => {
   // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition"
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number"
   await withPage(async (page) => {
     const game = await wiredRun(page, twoGroups());
     await press(rowOf(game.root, 2).querySelector(".rule-condition"));
@@ -1095,7 +1095,7 @@ test("the acceptance criterion: „Zapas poniżej 8 szt. · Patyk → Zbierz —
 });
 
 test("a number typed in the editing keeps its text and the focus while the game at 16× redraws it, and Enter commits it", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number"
   // D-03: a number field whose value the game clips may lose its cursor.
   await withPage(async (page) => {
     let state = setPace(runningGame(), 16).state;
@@ -1215,7 +1215,7 @@ test("the number field of the pick takes the range and the step of the condition
 });
 
 test("a pick of a cell hands the page a whole new program with the rule changed and every id kept, and the pick stays open on its cell", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number"
   await withPage(async (page) => {
     const { panel, calls, props } = await mountPanel(page, twoGroups(), {
       groupId: 1,

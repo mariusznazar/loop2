@@ -362,7 +362,7 @@ test("the open pick of conditions holds no field to type text in, no row „osta
 
 test("a click on the name of a group shows its cells and changes no rule, and a pick of a cell changes the rule at once and moves to no other field", async () => {
   // decision: D-290 "Each pick shows the names of its groups in a row over the cells of one group at a time"
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountPanel(page, programWith(STICKS_BELOW_8, EXPLORE));
     await press(rowsOf(page.root)[0]);
@@ -528,7 +528,7 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
 // step „2” that now stands, closes the pick or moves on to the target; a pick that opens the sentence
 // of an action with no target wrong.
 test("a pick of an action sets its first target at once, step „2” appears under it and the focus moves to no other field", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountPanel(
       page,
@@ -648,7 +648,7 @@ test("one pick stands open at a time, and a second click on its row, „Gotowe z
 // Breaks: a pick of the value held that moves the pick on to the number or the target, opens another
 // pick, closes this one or changes the rule.
 test("a pick of the value the rule holds commits nothing and moves to no other field", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountPanel(
       page,
@@ -691,7 +691,7 @@ test("a pick of the value the rule holds commits nothing and moves to no other f
 // Breaks: a number that Enter drops or that moves the pick on, a number left with no Enter that is
 // dropped, Escape that closes the editing with the typed number lost.
 test("Enter or leaving the field confirms the number, Escape in it confirms it before the editing closes, and none of them moves to another field", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
   await withPage(async (page) => {
     const shown = await mountPanel(page, programWith(COLD, GATHER_STICK));
@@ -735,7 +735,7 @@ test("Enter or leaving the field confirms the number, Escape in it confirms it b
 // Breaks: arrows that skip a greyed cell, an Enter on a greyed cell that picks it, a click on it that
 // picks it, a keyboard that cannot reach the cell whose reason is read.
 test("the arrow keys go over the cells of a grid, a greyed one included, and Enter and a click on a greyed cell do nothing", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   // decision: D-289 "The pick of the rule panel holds nothing undiscovered, and what is discovered but may not be picked stands greyed with its reason"
   await withPage(async (page) => {
     const shown = await mountPanel(
@@ -852,7 +852,7 @@ test("in a map run the targets of „Idź”, „Zbierz”, „Obchód” and �
 // Breaks: a count of pieces that is not the backpack's, „brak w plecaku” at a target the backpack
 // holds, no note at „Załóż”, or a note at „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”.
 test("in a map run the targets of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” carry the pieces the backpack holds or „brak w plecaku — reguła poczeka”, and those of „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” none", async () => {
-  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
   const pieces = {
     stick: 3,
     berry: 0,

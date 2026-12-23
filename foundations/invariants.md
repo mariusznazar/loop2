@@ -1544,6 +1544,16 @@ Each Python script in `scripts/`, run with `-B` in a copy of the repository's fi
 - **Part:** build-tools
 - **Violated:** yes
 
+## craftsman-first-maps
+
+On at least one of the twelve seeds of the judging (D-439), a craftsman whose trip plan takes 1 stone solves Skraj lasu, and on at least one of them Las, by the mage's skills of survival, lighting every fire only with „Skrzesaj” and a flint it made in that map run and carrying out no action that takes nature energy.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-560
+- **Part:** simulation
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

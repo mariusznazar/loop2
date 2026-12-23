@@ -65,8 +65,8 @@ test("the toporek is a tool kept piece by piece with the numbers of a tool, and 
 
 // Catches a toporek that gets a mark of binding, so that „Mocne wiązanie” adds blows to it (D-379).
 test("the toporek has no mark of binding, so „Mocne wiązanie” adds it no blows, and the club keeps its", () => {
-  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)."
-  // decision: D-469 "The data mark for binding (D-379) only a weapon kept piece by piece."
+  // decision: D-562 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)"
+  // decision: D-469 "The data mark for binding (D-562) only a weapon kept piece by piece."
   assert.equal(ITEMS.stoneHatchet.binding, undefined);
   const bound = maker(3, { strongBinding: 2 });
   assert.equal(bindingBlowsOf(bound, "stoneHatchet"), 0);
@@ -101,7 +101,7 @@ test("the toporek fits the pocket of the belt, and no strike takes it as a targe
 
 // Catches a recipe with the wrong pieces or minutes, and a making that grows no skill of the tools.
 test("the toporek is made with „Wytwórz” from a stone, a stick and a rope in 15 game minutes, and its making grows „Wytwarzanie prostych narzędzi”", () => {
-  // decision: D-479 "The making and the use of an item grow the existing character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska”, the use of a weapon „Walka bronią jednoręczną”, and the making of a weapon, a tool or clothing „Wytwarzanie prostych narzędzi” — and no group of items brings a character skill of its own."
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds"
   assert.deepEqual(ITEMS.stoneHatchet.recipe, {
     uses: [
       { item: "stone", count: 1 },
@@ -118,7 +118,7 @@ test("the toporek is made with „Wytwórz” from a stone, a stick and a rope i
 // wrong width (D-472: 4 minutes wide and 6 uses wide, so 2 minutes each way and 3 uses each way).
 test("a maker at the first level draws a toporek around 4 minutes of shortening and 30 uses, 2 minutes and 3 uses each way", () => {
   // decision: D-472 "The number the game's data give a kind kept piece by piece is the centre of an interval, and chance draws the number of the piece within it, the width of the interval standing in the game's data."
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   // decision: D-470 "The numbers of a piece come from its maker — the character skills and the branches the character holds at the moment the piece is made — and from chance at the moment it is made or won."
   assert.deepEqual(pieceOfKind("stoneHatchet"), {
     kind: "stoneHatchet",
@@ -142,7 +142,7 @@ test("a maker at the first level draws a toporek around 4 minutes of shortening 
 
 // Catches a bonus that is not the data's (1 minute and 2 uses per level above the first).
 test("each level above the first of „Wytwarzanie prostych narzędzi” moves the toporek's interval up by 1 minute and 2 uses", () => {
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   // decision: D-470 "The numbers of a piece come from its maker — the character skills and the branches the character holds at the moment the piece is made — and from chance at the moment it is made or won."
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
   const expected = {

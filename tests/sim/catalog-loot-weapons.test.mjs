@@ -130,7 +130,7 @@ test("the loot of the beaten creatures and the three weapons are rows of the dat
 
 test("the loot fits no slot and the three weapons fit the main hand", () => {
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   for (const id of ["wolfHide", "wolfFang", "bearFur"]) {
     assert.equal(ITEMS[id].fits, undefined, id);
   }
@@ -152,7 +152,7 @@ test("the stone knife is weaker than the club and wears slower, the spear is str
 });
 
 test("the spear is bound with rope, mended with rope like the club, and the knives have neither mark", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife."
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie broni” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife."
   assert.equal(ITEMS.spear.binding, true);
   assert.deepEqual(ITEMS.spear.repair, ITEMS.club.repair);
   assert.deepEqual(ITEMS.spear.repair, {
@@ -166,7 +166,7 @@ test("the spear is bound with rope, mended with rope like the club, and the kniv
 });
 
 test("a row carrying the mark of binding is a weapon kept piece by piece, so no counted kind is bound", () => {
-  // decision: D-469 "The data mark for binding (D-379) only a weapon kept piece by piece."
+  // decision: D-469 "The data mark for binding (D-562) only a weapon kept piece by piece."
   for (const [id, row] of Object.entries(ITEMS)) {
     if (row.binding === true) {
       assert.equal(row.keeping, "piece-by-piece", id);
@@ -194,8 +194,8 @@ test("the recipes make the stone knife from stone, the spear from a stick, a sto
 });
 
 test("making the three weapons and the toporek and repairing the spear grow the tree of making simple tools, as the club does", () => {
-  // decision: D-479 "The making and the use of an item grow the existing character skill of its kind"
-  // decision: D-479 "The making of the item that raises the backpack's height (D-64) grows „Wytwarzanie prostych narzędzi” too."
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind"
+  // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
   assert.deepEqual(SKILLS.toolmaking.grownBy, [
     { action: "craft", item: "rope" },
     { action: "craft", item: "club" },

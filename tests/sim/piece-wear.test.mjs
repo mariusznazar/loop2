@@ -307,7 +307,7 @@ const DRAW = streamState(5, "piece");
 // Catches blows of a rank of „Mocne wiązanie” added at the strike, taken from the striker rather than
 // the maker, or taken off a piece made with the rank.
 test("a rank of „Mocne wiązanie” gives the club blows at its making, and a rank the striker buys after it changes no club made", () => {
-  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)."
+  // decision: D-562 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)"
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment: the piece keeps it for good, a rank bought later changes no piece already made, and a character that uses a piece another made gets the branch of the maker, not its own."
   const plain = drawPiece("club", toolmaking({}), DRAW).piece;
   const bound = drawPiece("club", toolmaking({ strongBinding: 1 }), DRAW).piece;

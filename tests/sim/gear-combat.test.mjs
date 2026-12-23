@@ -232,7 +232,7 @@ test("a strike that takes the last stick into the hand turns no later strike int
 
 test("the map run takes the gear and the backpack its fight left, and the stick in the hand serves no action of the backpack", () => {
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
-  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311), and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
+  // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311), and is taken by none of the actions that take pieces from the backpack — „Zasil”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Wytwórz — ognisko”, „Wytwórz”, „Zjedz” and „Opatrz”."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const attack = { creatureId: "wolf", attackMinute: 0, resolveMinute: 1 };
   const carried = carrying(program, 1, EMPTY_GEAR);

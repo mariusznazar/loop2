@@ -136,7 +136,7 @@ test("the piece of a kind has the kind's numbers and no wear, and a counted kind
 // Catches an interval not centred on the number of the kind, one that is not drawn whole, a width
 // written into the code, and a draw that always lands on one value.
 test("a maker at the first level draws the numbers of a piece around those of the kind, within the width of the data, and each level above the first moves the interval up by its bonus", () => {
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   for (const name of NUMBERS) {
     for (const level of [1, 2, 3, 4]) {
       const { low, high } = interval(name, level);
@@ -166,7 +166,7 @@ test("a maker at the first level draws the numbers of a piece around those of th
 // Catches a bonus given by the level itself (the first level too), a bonus that changes the draw
 // of chance, and a bonus read from the wrong number.
 test("from one generator state each level above the first gives each number exactly its bonus more", () => {
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   for (const state of STATES.slice(0, 40)) {
     for (const level of [1, 2, 3]) {
       const lower = drawPiece("club", maker(level), state);
@@ -186,7 +186,7 @@ test("from one generator state each level above the first gives each number exac
 // tree adding blows, and a binding that moves the draw of chance.
 test("the ranks of „Mocne wiązanie” of the maker add 5 blows for each rank to the blows at the making and nothing else", () => {
   // decision: D-473 "A branch of the tree of the skill that the making of an item grows, which raises a number of that item, acts at the making of the piece, from the ranks its maker holds at that moment"
-  // decision: D-379 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)."
+  // decision: D-562 "„Mocne wiązanie” adds its blows to a piece at its making (D-473)"
   for (const state of STATES.slice(0, 40)) {
     const none = drawPiece("club", maker(3), state);
     for (const rank of [1, 2, 3]) {
@@ -515,9 +515,9 @@ test("a piece of clothing and a shield take one step of the generator for each n
 // bound shield or gives bound clothing a number its kind does not name, and a bonus of a level given
 // to the wrong number of a piece of clothing or of a shield.
 test("a maker's level moves each number of clothing and of a shield by its own bonus, and „Mocne wiązanie” adds no blows to a bound shield or to bound clothing", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands"
   // decision: D-471 "Every number the game's data give a kind kept piece by piece is a number of the piece, drawn at its making or winning from its maker and chance (D-470), such as the damage of a blow and the blows a weapon withstands."
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
   withLaidRows(() => {
     ITEMS.cap = { ...CAP, binding: true };
     ITEMS.targe = { ...TARGE, binding: true };

@@ -622,7 +622,7 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, lasts
 // Catches the stick among the targets, a target named in the code rather than by the mark of the row,
 // and a row of the data with the mark that does not give a target.
 test("the targets of „Napraw” are the items whose row carries the mark of repair: the club and the spear and not the stick, and a third such item laid in the data", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie broni” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   assert.deepEqual(itemTargets("repair"), ["club", "spear"]);
   assert.equal(ITEMS.stick.repair, undefined);
   withRows(ITEMS, { mallet: MALLET }, () => {
@@ -631,7 +631,7 @@ test("the targets of „Napraw” are the items whose row carries the mark of re
 });
 
 test("the program check takes „Napraw” with a target of repair and refuses it with another item or with none", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie broni” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   const taken = checkProgram(programFromRules(rule(ALWAYS, REPAIR)), null);
   assert.deepEqual(taken.groups[0].rules[0].action, REPAIR);
   for (const action of [
@@ -649,7 +649,7 @@ test("the program check takes „Napraw” with a target of repair and refuses i
 // Catches a branch priced other than 3, one that opens the action to a character that did not buy it,
 // and a branch of the same tree that opens it.
 test("the branch „Naprawa” of „Wytwarzanie prostych narzędzi” costs 3 points and opens the action to the character that bought it alone", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3"
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype and, for an action opened by a branch, the character has bought that branch."
   assert.ok(Object.hasOwn(BRANCHES, "repair"), "the data hold „Naprawa”");
   assert.equal(BRANCHES.repair.skill, "toolmaking");
@@ -684,7 +684,7 @@ test("a character that did not buy „Naprawa” reads „gałąź niewykupiona�
 
 // Catches a pair that grows no tree or another one, and a pair that covers the stick.
 test("„Napraw — Tłuk” grows „Wytwarzanie prostych narzędzi”, and no tree grows „Napraw — Patyk”", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3."
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Naprawa”, which opens „Napraw — {rzecz}” (D-145), price 3"
   assert.deepEqual(skillsGrowing("repair", "club"), ["toolmaking"]);
   assert.deepEqual(skillsGrowing("repair", "stick"), []);
 });
@@ -795,7 +795,7 @@ test("„Napraw — Tłuk” is refused for the hand, then the wear, then the la
 // Catches a threshold, a word or a piece written into the code rather than read from the row of the
 // target: a laid weapon whose mark asks 4 blows and 2 moss answers by its own numbers.
 test("the threshold, the piece and the blows of a repair come from the mark of the target's row", () => {
-  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie prostych narzędzi” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
+  // decision: D-145 "The bought branch „Naprawa” of „Wytwarzanie broni” opens „Napraw — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife"
   withRows(ITEMS, { mallet: MALLET }, () => {
     const MALLET_REPAIR = { kind: "repair", item: "mallet" };
     const at = (wear, pieces) =>
@@ -934,7 +934,7 @@ test("with an empty main hand „Napraw — Tłuk” takes nothing from the back
 
 // Catches an action revealed by an event of its own, or before its tree, or only by the branch.
 test("„Napraw” enters the Understanding with its tree, in the minute the first fibre is gathered, and not in a minute that reveals no tree", () => {
-  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
   const minuteRun = (temperature, backpack) => ({
     body: { temperature },
     character: {

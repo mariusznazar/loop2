@@ -127,7 +127,7 @@ test("the targets follow the data: the bandage is a target of both verbs and mos
 });
 
 test("a kind that takes no item has no target", () => {
-  // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
+  // decision: D-443 "An action on the campfire keeps a kind of its own, since the campfire is no item of the data, and so does an action with no target, such as „Eksploruj” and „Kopnij”."
   for (const kind of [
     "explore",
     "walkTo",

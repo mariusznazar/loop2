@@ -236,7 +236,7 @@ test("„Załóż — Toporek” puts the hatchet of the backpack into the first
 });
 
 test("an item goes only into the slot of its own place: a bandage leaves the main hand as it was and a stick leaves the pockets", () => {
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
+  // decision: D-456 "The data of each item name the place it fits."
   const hand = runWith({ bandage: 1 }, { mainHand: "stick" });
   const bandaged = after(carrying(hand, EQUIP_BANDAGE), 1);
   assert.deepEqual(bandaged.character.gear, {
@@ -535,7 +535,7 @@ test("„Załóż” uses nothing up and costs no nature energy, so it has no pr
 
 test("the targets of „Załóż” are the items whose row names a place of the gear, today the fifteen the data give, and follow the rows", () => {
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data."
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
   assert.equal(takesItem("equip"), true);
   assert.deepEqual(itemTargets("equip"), [

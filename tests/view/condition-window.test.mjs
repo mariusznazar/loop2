@@ -436,7 +436,7 @@ test("the editing of a joined condition opens with no row open, and a click on a
 // the open row for the first one; a pick that moves on by itself to the number, to the action or to
 // another row, which D-306 names as a violation; a number that Enter drops.
 test("a pick in a row changes that row alone and moves to no other field, and Enter confirms the number there", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -516,7 +516,7 @@ test("a pick in a row changes that row alone and moves to no other field, and En
 // number; the pick of a group's row changing the group's other row; a group's editing opening with a
 // row unfolded.
 test("in the editing of a group a pick in a row changes that row alone and the editing stays on it", async () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell."
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,

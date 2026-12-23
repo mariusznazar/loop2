@@ -163,7 +163,7 @@ test("a scene going on draws the background, the three props and the mage with i
 // Catches a prop or the mage drawn at a place other than the data's, in percentages of the frame
 // (336 × 152 pixels), so that the picture is right at its one size.
 test("the props and the mage stand at the places of the data, as percentages of the frame", async () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   await withPage(async (page) => {
     const scene = await drawn(page, doing(GATHER_STICK));
     const prop = (resource) =>
@@ -183,7 +183,7 @@ test("the props and the mage stand at the places of the data, as percentages of 
 // Catches a mage that stands at the same place whatever it does, or one that has no place where it
 // stays at a first draw, which has no previous reading: there it stands in the clearing.
 test("the mage stands where the activity leads it: the sticks, the fire, the right edge, the clearing", async () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   await withPage(async (page) => {
     const leftOf = async (state) =>
       (await drawn(page, state)).querySelector(".scene-mage").style.left;
@@ -558,7 +558,7 @@ test("at its first draw, after a load included, the mage stands at its place at 
 // walk starts from is a percentage of the mage's own frame of 64 pixels: from 42 to 275 it starts
 // 233 pixels to the left, -364.0625 %.
 test("at an ordinary change of activity the mage walks from where it stands to its next place, facing the way it walks", async () => {
-  // decision: D-318 "The mage walks to the place its current action leads it to"
+  // decision: D-318 "The character walks to the place its current action leads it to"
   await withPage(async (page) => {
     const { draw, mage } = await mounted(page, doingFrom(GATHER_STICK, 0));
     await draw(
@@ -620,7 +620,7 @@ test("at „Restart”, the event of a map run started, the mage stands at its p
 // D-318, D-04 (the scene's previous reading). Catches a mage that goes to the clearing, or anywhere,
 // where its activity leaves it standing: „Zjedz”, combat and a death keep the place it had.
 test("where the activity leaves the mage standing, it keeps the place of the previous reading, in combat and after a death too", async () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   // decision: D-316 "The scene draws the character, its campfire"
   await withPage(async (page) => {
     const berry = { kind: "gather", resource: "berry" };
@@ -648,7 +648,7 @@ test("where the activity leaves the mage standing, it keeps the place of the pre
 // of 64 pixels, so that the walk from the sticks (42) to the right edge (275) has brought it to
 // 275 - 64 = 211, which is 62.7976 % of the frame of 336 pixels.
 test("a walk cut by an action that leads nowhere stops the mage where it has reached, and the place it was walking to is not reached", async () => {
-  // decision: D-318 "Where its action leads nowhere"
+  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
   // decision: D-319 "A target that changes on the way turns the mage from the place it has reached"
   await withPage(async (page) => {
     const { window } = page;

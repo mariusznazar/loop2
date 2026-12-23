@@ -1586,7 +1586,7 @@ test("the time of one making comes from the recipe of its target, the minutes of
 // the recipe, while the simulation makes the rope and the club sooner.
 test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
   // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
   const during = runningGame();
   const nimble = {
     ...during,
@@ -1654,7 +1654,7 @@ test("the action field shows the verb, its target and its price; an action with 
 });
 
 test("picking the verb takes the first known target, picking a target changes the rule", () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing"
   const known = ["stick", "berry", "moss", "fiber", "bandage"];
   for (const kind of ["craft", "tend"]) {
     const picked = withActionKind(THREE, 1, 0, kind, LAS, known);
