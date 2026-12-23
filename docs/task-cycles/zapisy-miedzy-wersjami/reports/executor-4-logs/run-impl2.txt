@@ -1,0 +1,59 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/former-names.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the register, the data and the former names agree (4.2009ms)
+✔ the register holds every identifier of the data, and each of them answers itself (2.1315ms)
+✔ control: a removal with no row fails, naming the identifier (1.8183ms)
+✔ control: an identifier of the data that the register lacks fails (0.4873ms)
+✔ control: a row for an identifier still in the data, or missing from the register, fails (0.7581ms)
+✔ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.6684ms)
+✖ control: a chain that ends in the data or in a removal passes (4.4468ms)
+✔ the lookup answers today's identifier, as the data holds it (0.4895ms)
+✔ the lookup answers a removed identifier with its former name (0.6237ms)
+✔ the lookup follows became rows to today's identifier, through a chain (0.5702ms)
+✔ the lookup answers the former name of a removal that a became row points to (0.3758ms)
+✔ the lookup answers an identifier with no row with the raw identifier as the name (0.2518ms)
+✔ the lookup answers an unknown identifier that a became row points to with that identifier (0.3638ms)
+✔ the lookup ends on a circle of became rows (0.3345ms)
+✔ the lookup reads own keys only, so an inherited name is no identifier (0.3396ms)
+✔ the lookup keeps the catalogues apart (0.4537ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.4206
+
+✖ failing tests:
+
+test at tests\sim\former-names.test.mjs:404:1
+✖ control: a chain that ends in the data or in a removal passes (4.4468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'items c: in the data but not in the register; add it to the register in tests/sim/former-names.test.mjs'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:406:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'items c: in the data but not in the register; add it to the register in tests/sim/former-names.test.mjs' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,314 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/former-names.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the register, the data and the former names agree (4.4761ms)
+✔ the register holds every identifier of the data, and each of them answers itself (1.6255ms)
+✖ control: a removal with no row fails, naming the identifier (1.0893ms)
+✖ control: an identifier of the data that the register lacks fails (1.2681ms)
+✖ control: a row for an identifier still in the data, or missing from the register, fails (1.1069ms)
+✖ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.9566ms)
+✖ control: a chain that ends in the data or in a removal passes (0.9679ms)
+✔ the lookup answers today's identifier, as the data holds it (0.4285ms)
+✖ the lookup answers a removed identifier with its former name (4.8342ms)
+✖ the lookup follows became rows to today's identifier, through a chain (1.3094ms)
+✖ the lookup answers the former name of a removal that a became row points to (1.0858ms)
+✖ the lookup answers an identifier with no row with the raw identifier as the name (2.8845ms)
+✖ the lookup answers an unknown identifier that a became row points to with that identifier (0.9681ms)
+✖ the lookup ends on a circle of became rows (0.6498ms)
+✖ the lookup reads own keys only, so an inherited name is no identifier (1.1172ms)
+✖ the lookup keeps the catalogues apart (0.8833ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 3
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.1967
+
+✖ failing tests:
+
+test at tests\sim\former-names.test.mjs:338:1
+✖ control: a removal with no row fails, naming the identifier (1.0893ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:340:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:351:1
+✖ control: an identifier of the data that the register lacks fails (1.2681ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:353:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:360:1
+✖ control: a row for an identifier still in the data, or missing from the register, fails (1.1069ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:362:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:380:1
+✖ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.9566ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:382:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:404:1
+✖ control: a chain that ends in the data or in a removal passes (0.9679ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:407:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:434:1
+✖ the lookup answers a removed identifier with its former name (4.8342ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'pebble',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'otoczak'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:438:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'pebble' },
+    expected: { kind: 'gone', name: 'otoczak' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:444:1
+✖ the lookup follows became rows to today's identifier, through a chain (1.3094ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'flint',
+  -   id: 'stone',
+      kind: 'today'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:451:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'flint' },
+    expected: { kind: 'today', id: 'stone' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:457:1
+✖ the lookup answers the former name of a removal that a became row points to (1.0858ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'flint',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'otoczak'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:466:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'flint' },
+    expected: { kind: 'gone', name: 'otoczak' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:472:1
+✖ the lookup answers an identifier with no row with the raw identifier as the name (2.8845ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'pebble',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'pebble'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:473:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'pebble' },
+    expected: { kind: 'gone', name: 'pebble' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:479:1
+✖ the lookup answers an unknown identifier that a became row points to with that identifier (0.9681ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'flint',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'ghost'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:483:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'flint' },
+    expected: { kind: 'gone', name: 'ghost' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:489:1
+✖ the lookup ends on a circle of became rows (0.6498ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'a',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'a'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:493:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'a' },
+    expected: { kind: 'gone', name: 'a' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:499:1
+✖ the lookup reads own keys only, so an inherited name is no identifier (1.1172ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'constructor',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'constructor'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:501:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'constructor' },
+    expected: { kind: 'gone', name: 'constructor' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\sim\former-names.test.mjs:508:1
+✖ the lookup keeps the catalogues apart (0.8833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   id: 'pebble',
+  +   kind: 'today'
+  -   kind: 'gone',
+  -   name: 'pebble'
+    }
+  
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:512:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'today', id: 'pebble' },
+    expected: { kind: 'gone', name: 'pebble' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

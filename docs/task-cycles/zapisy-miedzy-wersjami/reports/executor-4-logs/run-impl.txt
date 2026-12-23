@@ -1,0 +1,99 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/sim/former-names.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the register, the data and the former names agree (5.2199ms)
+✔ the register holds every identifier of the data, and each of them answers itself (1.7707ms)
+✖ control: a removal with no row fails, naming the identifier (1.0461ms)
+✖ control: an identifier of the data that the register lacks fails (0.5242ms)
+✖ control: a row for an identifier still in the data, or missing from the register, fails (0.9409ms)
+✖ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.5336ms)
+✖ control: a chain that ends in the data or in a removal passes (0.4514ms)
+✔ the lookup answers today's identifier, as the data holds it (0.3496ms)
+✔ the lookup answers a removed identifier with its former name (0.822ms)
+✔ the lookup follows became rows to today's identifier, through a chain (0.7354ms)
+✔ the lookup answers the former name of a removal that a became row points to (0.4741ms)
+✔ the lookup answers an identifier with no row with the raw identifier as the name (0.3162ms)
+✔ the lookup answers an unknown identifier that a became row points to with that identifier (0.3433ms)
+✔ the lookup ends on a circle of became rows (0.2541ms)
+✔ the lookup reads own keys only, so an inherited name is no identifier (0.4347ms)
+✔ the lookup keeps the catalogues apart (0.3625ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 11
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 334.2372
+
+✖ failing tests:
+
+test at tests\sim\former-names.test.mjs:338:1
+✖ control: a removal with no row fails, naming the identifier (1.0461ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:340:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:351:1
+✖ control: an identifier of the data that the register lacks fails (0.5242ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:353:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:360:1
+✖ control: a row for an identifier still in the data, or missing from the register, fails (0.9409ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:362:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:380:1
+✖ control: a chain of rows that runs in a circle, or ends in neither the data nor a removal, fails (0.5336ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:382:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+
+test at tests\sim\former-names.test.mjs:404:1
+✖ control: a chain that ends in the data or in a removal passes (0.4514ms)
+  TypeError: object is not iterable (cannot read property Symbol(Symbol.iterator))
+      at new Set (<anonymous>)
+      at problemsOf (tests/sim/former-names.test.mjs:265:20)
+      at TestContext.<anonymous> (tests/sim/former-names.test.mjs:407:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

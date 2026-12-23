@@ -1,0 +1,21 @@
+import { createCharacter, send, withSaveTime } from "../../dist/browser/sim/game.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
+import { completedByAll, newKnowingGame } from "../../tests/sim/understanding-fixture.mjs";
+const T0 = 1_760_000_000_000, T1 = 1_760_100_000_000;
+const ok = (s) => loadSavedGame(savedGame(withSaveTime(s, T1))).reason ?? "ok";
+let s = newKnowingGame();
+s = createCharacter(s, "Ala").state;
+s = createCharacter(s, "Ola").state;
+s = completedByAll({ ...s, solvedMaps: ["forestEdge", "forest"], team: { ...s.team, chest: { pieces: { berry: 58 } }, resurrectionUsesSpent: 1, resurrectionNextReturnAtMs: T0 + 14_400_000 } });
+s = send(s, { mapId: "forest", characterId: 1 }, T0).state;
+s = startLoop(s, { mapId: "forest", characterId: 2 }, T0).state;
+console.log("before:", ok(s), "lastEntered", s.lastEnteredProgram, "copy pid", s.run.copy.programId);
+const r = resetByScope(s, { characters: false, chest: false, maps: false, discoveries: false, programs: true }, T1).state;
+console.log("reset:", ok(r), "lastEntered", r.lastEnteredProgram, "copy", JSON.stringify({ pid: r.run.copy.programId, dn: r.run.copy.deletedName }));
+
+console.log("with ruleCounts {}:", ok({ ...r, ruleCounts: {} }));
+console.log("with paused true:", ok({ ...r, paused: true }));
+console.log("with loops none:", ok({ ...r, loops: {} }));
+console.log("with run copy base=program:", ok({ ...r, run: { ...r.run, copy: { ...r.run.copy, base: r.run.copy.program } } }));
