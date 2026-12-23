@@ -93,6 +93,12 @@ export type PageMemory = {
   /** The game about to be built replaces one that lost a conflict to another browser (D-209). */
   afterConflict: boolean;
   /**
+   * The account whose game, dropped after a conflict, did not know the outcome of a reset of the
+   * whole game: a load that then finds no save tells the player that the game started anew (D-661).
+   * Null where the next game concerns no such reset.
+   */
+  unknownReset: string | null;
+  /**
    * How the page comes to build the next game, which picks its first screen; the page opens at its
    * address, and a retry of the session check keeps the entry it had.
    */
