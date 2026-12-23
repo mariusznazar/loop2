@@ -5557,8 +5557,8 @@ In the file of design tokens of the browser view, each role of its styleguide's 
 
 ### D-271 — Where do the scene's pictures come from?
 
-The game's own drawings are the source of its pictures: the characters, the creatures and the
-plants, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a
+The game's own drawings are the source of its pictures: the characters, the creatures, the
+plants and the things, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a
 pack. A picture of a pack the game already uses — Pixel Crawler, „[LPC] bears, deer, lions and more”
 and Smoke & Fire Animated Particle [16x16] — stays until the human chooses the own drawing that takes
 its place from variants shown in motion beside it, and no further pack comes in.
@@ -5614,7 +5614,7 @@ at least 3:1 against the ground it lies on.
     unchanged into frames of one size, its standing figure made of a frame of its walk; the smaller flame of the campfire a
     sprite file made from the frames of the pack's fire with the flame cut down by hand; the light of
     the scene with its shadows, the sky, the specks of light after a completion and the frost on the
-    edges of the frame drawn by the code of the view with no picture file; the specks standing out from the ground they rise over, snow or dark earth; the picture of each region composed of sprites of Pixel Crawler, every
+    edges of the frame drawn by the code of the view with no picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the few colours the pack's things have; the specks standing out from the ground they rise over, snow or dark earth; the picture of each region composed of sprites of Pixel Crawler, every
     pixel of them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a picture of a pack in the landscape of another kind of place than the forest; a green forest, or a tree of the forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
@@ -5655,7 +5655,7 @@ the outline or the fill of the frost is measured against the ground it lies on, 
 that the page of its pack calls „a little jankier than the others” and whose legs a comment finds too long
 against its body, whose scale beside the mage and the wolf is checked on a screenshot, a
 smaller flame cut down by hand from the frames of the pack's fire, and pixel work whose look is
-judged only once it is made. The picture band at the top of Siedziba needs no pack beyond the one
+judged only once it is made. The things to gather that no pack in use gives in the style of the scene are drawn for the game, since a further pack would bring another hand, another palette and another licence for a few small things; accepted with it: things whose look is judged only once they are made. The picture band at the top of Siedziba needs no pack beyond the one
 the scene stands on: Pixel Crawler holds a chest with fittings in the same style, so the chest is cut out of its
 sheet as the trees were, the clearing is composed of the same pictures as the forest, and the pack asks for no
 credit of a game with no saxophone solo, so the game's credits stay as they are. The chest is one picture because how much it holds is said by
@@ -5665,7 +5665,7 @@ on, so no licence and no line of the credits comes with them, and each region ha
 own, as the mockup of the screen Mapy gives each region another, so that the regions read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
 more than what stands on snow. What lies on the ground of the scene of a map is a matter of the scene (D-314) and not of the picture of its region. Accepted with the craftsman: an outfit of about twenty-six frames drawn by hand for each archetype, pixel work whose look is judged only once it is made; and risks, each a hypothesis: the base character stands in its frame otherwise than the mage, its feet higher and, in its frames of dying, its body below the line of its feet, so each frame is moved by hand, and the first frame of its gathering, which a player with reduced motion sees alone, is standing.
-*Rejected:* for the own drawings of the landscapes: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end; for the forest: a green forest — another forest than the one behind the login card, and pictures cut from the pack's sheets; for the craftsman: the knight of Pixel Crawler recoloured to browns — it reads as a knight, not as a craftsman, and the pack's clothed figures in the mage's style run out with the next archetype; the rogue of Pixel Crawler — a hooded wanderer, not a craftsman; the mage recoloured with another head — one silhouette for two characters, about twenty frames of a new head; the dwarf of the pack „Pixel Dwarfs” — lower than the mage, another drawing, and a pickaxe swung at a bush in place of gathering; the smith of chierit — no running and no dying, an anvil in each frame of work, another style and a credit; a figure of the LPC generator — about one and a half times the mage's height, another drawing and many authors to credit; Mana Seed — its licence forbids use beside code written by AI; the craftsman in the mage's frames — the player cannot tell the two apart; layers of the outfit drawn by the game — code in the scene, the picture band and the screen Postać for what a script gives; for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
+*Rejected:* for the forest: a green forest — another forest than the one behind the login card, and pictures cut from the pack's sheets; for the craftsman: the knight of Pixel Crawler recoloured to browns — it reads as a knight, not as a craftsman, and the pack's clothed figures in the mage's style run out with the next archetype; the rogue of Pixel Crawler — a hooded wanderer, not a craftsman; the mage recoloured with another head — one silhouette for two characters, about twenty frames of a new head; the dwarf of the pack „Pixel Dwarfs” — lower than the mage, another drawing, and a pickaxe swung at a bush in place of gathering; the smith of chierit — no running and no dying, an anvil in each frame of work, another style and a credit; a figure of the LPC generator — about one and a half times the mage's height, another drawing and many authors to credit; Mana Seed — its licence forbids use beside code written by AI; the craftsman in the mage's frames — the player cannot tell the two apart; layers of the outfit drawn by the game — code in the scene, the picture band and the screen Postać for what a script gives; for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
 brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
 of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter of
 the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
@@ -5688,9 +5688,8 @@ cloud drawn by hand from the pixels of Pixel Crawler — hand pixel work whose l
 pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks taken
 from the packs — the missing specks would have to be made from the pixels of another sheet; to wait
 with the scene until the packs of effects and the tools for pixel scenes are explored — the work on
-the scene would wait; for the sky and the weather among what is drawn with no file: unknown; for the sentences on the
-game's own drawings, on the pictures of the packs that stay and on the craftsman's outfit as the one
-exception: unknown.
+the scene would wait; for the sky and the weather among what is drawn with no file: unknown; for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end; for the sentences
+on the pictures of the packs that stay and on the craftsman's outfit as the one exception: unknown.
 
 ### D-272 — Where may a picture of the game stand?
 
@@ -13570,8 +13569,7 @@ light.
 
 The scene draws the character, its campfire, what attacks it and the moment of the map run from the game
 state, its previous reading and the events the simulation returned, and it holds no state of the game,
-the picture of each resource, creature and archetype it shows standing in the game's data. Sticks, the
-berry bush and moss always stand in the scene, and the campfire only while it stands on the
+the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
 
@@ -13597,16 +13595,14 @@ The figure of an archetype the player meets (D-541) stands at the stop of that d
 - **Relations:** derives from D-04 · derives from D-18 · derives from D-271
 - **Verification:** invariants: loop2-container-sprites. tests: the scene drawing from its previous
   reading and from the events of the simulation call — the place the mage keeps, a map run started,
-  the attack and the moment; the sticks, the berry bush and the moss always in the scene, also on a
-  tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
+  the attack and the moment; the props of the resources of each map in its scene and no others, also on a tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
   combat, running in from the right edge at the reading of its attack, standing on the mage's right
   facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
   the mage by a death or a completion within its run; the wolf in the frames of its bite with a
   small cloud of dust between it and the mage; a defeated wolf falling where it stood and gone, a
   departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion and the spells of combat, an agent compares a change with the part no
   invariant and no test holds:
-  - complies: the place where the mage stands kept by the scene and not in the game state; the file
-    and the place of the sticks, the bush, the moss and the wolf read from the files of the game's
+  - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's
     data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
     its idle sheet while it scuffles; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
@@ -13622,8 +13618,7 @@ from the pace keeps the figure legible at the fastest pace. The clock of the vie
 moment. Accepted with it: a library in the game (D-550), and a use of the battery in longer play that
 nobody has measured. The mage walks to its place in 640 ms at every pace, a walk being a motion of the
 character and not an effect of an ordinary event, so the limit of D-317 does not cover it. The
-pictures stand in the game's data, as the rest of the game's content does, so the code of the view
-names no resource. The scene may thus show what the character's tile does not hold, which can
+pictures stand in the game's data, as the rest of the game's content does, so the code of the view names no resource. A prop of a resource the map does not hold misleads the player and makes the places alike. The scene may thus show what the character's tile does not hold, which can
 mislead the reading of a condition such as „Tu leży mniej niż”, as the scene of loop, which did not
 show the tile either, could; the numbers of the stock are given by the table and the line under the
 map. An extinguished campfire is the picture of a
@@ -13649,7 +13644,7 @@ wolf that stands there. Otulina lasts an hour of game minutes, and the scene sho
 movement for each action;
 a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
 scene showing the character's tile, as a sketch of the scene does, and the scene would change at
-„Eksploruj” with no transition; no props — the mage would have nothing to walk to; a walk as long
+„Eksploruj” with no transition; no props — the mage would have nothing to walk to; sticks, the bush and moss in the scene of every map, as before — moss stands on Pustkowie, which holds berries alone; a walk as long
 as the shorter of 640 ms and the time of the action — its length would follow the pace, while the
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a creature
@@ -13752,43 +13747,32 @@ would read the outcome of a gathering and of a combat only from the numbers and 
 
 ### D-318 — Where does the mage go for each action?
 
-The mage walks to the place its current action leads it to: with „Zbierz” and „Obchód” to the
-sticks, the berry bush or the moss, as the target says, with „Wytwórz — ognisko”, „Zapal — ognisko”
-and „Zasil” with every fuel to the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź
-— ognisko” to the right edge of the scene, always the same place, and while it waits, no program
-rule fitting, to the middle of the clearing. Where its action leads nowhere — „Zbierz” and „Obchód”
-with fibre, mushrooms or herbs as the target, „Zapal” and „Zjedz” with an item as the target,
-„Wytwórz” and „Opatrz” with an item as the target, „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”,
-and a fight — the mage stays where it stands. „Wyrzuć — {rzecz}” leads it nowhere either, and the
-mage stays where it stands.
+The character walks to the place its current action leads it to: with „Zbierz” and „Obchód” to the prop
+of the resource the target names, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil” with every
+fuel to the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the right
+edge of the scene, and while it waits, no program rule fitting, to the middle of the clearing. At every
+other action, and in a fight, it stays where it stands.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316
-- **Verification:** tests: the mage going, with „Zbierz” and „Obchód”, to the sticks, the berry bush
-  or the moss as the target says, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil — Patyk” to
+- **Verification:** tests: the mage going, with „Zbierz” and „Obchód”, to the prop of the resource the target names, with „Wytwórz — ognisko”, „Zapal — ognisko” and „Zasil — Patyk” to
   the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” to the one place
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
-  stands; „Zbierz” and „Obchód” with fibre as the target, „Zapal — Patyk”, „Zjedz — Jagoda” and a
-  fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
+  stands; „Zapal — Patyk”, „Zjedz — Jagoda” and a fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
   mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
-  stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, „Zjedz” with a
-  food other than the berry, and „Zbierz” and „Obchód” with mushrooms or herbs as the target,
-  which no test holds, an agent compares a change with the part no test holds:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zbierz — Grzyb”
-    leaving it where it stands
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a place of its
-    own for „Zbierz — Zioło”
+  stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
 fire it tends, the edge it sets out through, as in loop. The place is fixed for every action, also
 for those that no earlier choice named, so that later work on the scene does not rearrange the
-places. The scene holds no thing of mushrooms or of herbs, so the mage gathers them where it stands,
-as it gathers fibre. Making a thing and dressing the character's wounds happen where the mage
+places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing and dressing the character's wounds happen where the mage
 stands, as eating does, and the scene holds no picture of either; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk. „Wyrzuć” leads nowhere
 as eating does: no prop of the scene stands for throwing a piece away, and a new place would need
@@ -13796,7 +13780,7 @@ a picture.
 Accepted with it: the right edge does not say which way the character really walks on the map, and
 „Zapal” with a thing to light as its target departs from loop, where the mage walked to the
 campfire.
-*Rejected:* the sticks and the campfire alone, the mage standing at the rest — less than loop has,
+*Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
 of the scene passes, that no source asks for.
@@ -13973,12 +13957,12 @@ scene would stand out visibly when the effect ends; at the meeting of an archety
 
 ### D-364 — How does the mage show a gathering?
 
-While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side, and where the resource has no prop it bends as it stands.
+While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, fibre included, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss to its left, whatever way it walked, and the mage at fibre bending as it faces. For the pace, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, at each resource, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss and the fibre to its left, whatever way it walked. For the pace, an agent compares a change with the part no invariant and no test holds:
   - complies: the mage at the sticks bending at the same beat at 1× and at 4×
   - violates: a beat of the bend that follows the pace
 - **Origin:** none
@@ -13988,32 +13972,32 @@ While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it b
 
 ### D-365 — What flies when something is gathered?
 
-When a gathering ends with a piece more in the backpack, the icon of the gathered resource, the one the game's data gives it and the drawing of the map shows, flies in an arc from the prop of the resource to the mage on a small plaque on a solid `panel` background, and vanishes at the mage. A resource with no prop sends it from under the mage's feet, and „Obchód” sends one icon for its whole result.
+When a gathering ends with a piece more in the backpack, the icon of the gathered resource, the one the game's data gives it and the drawing of the map shows, flies in an arc from the prop of the resource to the mage on a small plaque on a solid `panel` background, and vanishes at the mage. „Obchód” sends one icon for its whole result.
 
 The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320).
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
-- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; the icon of fibre starting under the mage's feet; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
   - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
   - violates: the icon on a plaque with no background of its own, straight on the picture of the landscape
 - **Origin:** none
 
-*Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it.
+*Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it. Every resource has a prop, so every icon has a thing to fly from.
 *Rejected:* the icon alone on the forest, with no plaque — it takes `text-strong` and on a light ground it can vanish, for the reason D-320 puts the icon over the head on a plaque; a pixel picture of the resource from a pack in place of the icon — a new cut-out picture for each resource, the pack holds none of fibre
 
 ### D-366 — Where does the dust of a miss stand?
 
-When „Zbierz” ends with no piece more in the backpack, a cloud of dust stands at the prop of the resource, and where the resource has no prop, under the mage's feet.
+When „Zbierz” ends with no piece more in the backpack, a cloud of dust stands at the prop of the resource.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-66 · derives from D-271 · derives from D-316 · derives from D-317
-- **Verification:** tests: a „Zbierz” that ends with no piece more in the backpack putting a cloud of dust at the prop of the resource, whatever the mage does next, and for fibre, which has no prop, under the mage's feet.
+- **Verification:** tests: a „Zbierz” that ends with no piece more in the backpack putting a cloud of dust at the prop of the resource, whatever the mage does next.
 - **Origin:** none
 
-*Rationale:* a miss leaves the stock of the tile and the backpack as they were, and the dust shows it where the hand reached for the prop, so that the player sees the gathering fail and not only the numbers stand still. Under the feet the dust stands for the fibre, which has no prop.
+*Rationale:* a miss leaves the stock of the tile and the backpack as they were, and the dust shows it where the hand reached for the prop, so that the player sees the gathering fail and not only the numbers stand still. Every resource has a prop, so the dust always has one to stand at.
 *Rejected:* particles of single pixels in a brown that stands out from the ground — barely visible, and more or larger particles are still weak; a cloud drawn by hand from the pixels of Pixel Crawler in the colours of the scene — hand pixel work whose look is seen only once it is made; the cloud of smoke of the campfire of Pixel Crawler — the files showed it about as light as the ground and covering at most 36 in 255, so it cannot be seen on the scene, and the pack holds no cloud; dust drawn by CSS alone — a new colour value in the token file and a departure from D-271
 
 ### D-367 — Which readings of the game show an effect of the end of a gathering?
@@ -14067,7 +14051,7 @@ opacity at the full thickness for a half — a half-transparent frost on white s
 
 The maker of a change to the scene picks the colours of its light, its weather, its effects and its frost, and judges, from the numbers and the picture the request of the change shows, whether the colour of an effect stands out from the prop it stands at and whether another element of the scene covers it; the merge does not wait for the human, who may have any of it changed afterwards. No threshold decides either, and a threshold binds only where a decision gives it, as D-271 gives the outline or the fill of the frost 3:1 against the ground it lies on. The cold layer after a death of cold (D-322) keeps the colour the human chose for it, and only the human changes it.
 
-A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271). The landscapes of the other eleven kinds of place (D-314) the maker draws from the accepted description of what each of them shows, and the merge does not wait for the human, who may have any of them changed afterwards.
+A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271). A thing with no picture in the scene, such as the prop of a new action or a new resource, the maker draws, and the merge does not wait for the human, who may have the drawing changed afterwards. The landscapes of the other eleven kinds of place (D-314) the maker draws from the accepted description of what each of them shows, and the merge does not wait for the human, who may have any of them changed afterwards.
 
 A movement drawn for a character or a creature whose drawing the human chose enters the game without asking the human again; the request of the change shows it in motion, and the human may have it changed.
 
@@ -14075,12 +14059,12 @@ A movement drawn for a character or a creature whose drawing the human chose ent
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-314
 - **Verification:** an agent compares a change with the decision:
-  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light or of a weather changed later because the human asked for it; the landscape of the ravine drawn by the maker from its description, shown in the request and merged with no wait; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion
-  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf, or a tree of the forest, replaced by a drawing the human did not choose; a merge that waits for the human's look at a landscape; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion
+  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light or of a weather changed later because the human asked for it; the landscape of the ravine drawn by the maker from its description, shown in the request and merged with no wait; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
+  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf, or a tree of the forest, replaced by a drawing the human did not choose; a merge that waits for the human's look at a landscape; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion; a new resource held back from the merge until the human picks its prop
 - **Origin:** none
 
-*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while the times of day, the weathers and the effects are many, and waiting for a look at each would hold back the landscapes. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light, of the weather and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws the landscapes with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice. Accepted with it: a player may see, before the human does, a colour or a landscape the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does.
-*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene and on the landscapes waits for a look at up to fifteen times of day and weathers and at the colours of the effects; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known.
+*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while the times of day, the weathers and the effects are many, and waiting for a look at each would hold back the landscapes. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light, of the weather and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws the landscapes and a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour, a landscape or a new thing the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does.
+*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene and on the landscapes waits for a look at up to fifteen times of day and weathers and at the colours of the effects; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice.
 
 ### D-540 — Which figure does the scene show?
 
@@ -14209,7 +14193,7 @@ Each layout gives one point on the left and one on the right of the clearing, ea
   - violates: a tree given a size of its own in the data; a layout drawn at random at each entry; two maps of one kind with the same elements in the same places and other points of the plaques alone; a rock in the room for the props with no exception named; an exception that lets a wall stand in front of the campfire or of a prop; a rock that a player would take for a stone to gather
 - **Origin:** none
 
-*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for seven because a prop for each of the seven resources may come to the scene, and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props.
+*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for seven because each of the seven resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props.
 *Rejected:* unknown
 
 ### D-640 — How are the game's own mage and wolf drawn?
@@ -14228,6 +14212,19 @@ The own wolf has ready frames, and a pose they lack is drawn in.
 
 *Rationale:* a mage of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the wolf has ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of the wolf needs one, and animals taking the movements described apart from a drawing only in part.
 *Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
+
+### D-720 — How does the scene show what the character does?
+
+The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-18
+- **Verification:** invariants: scene-picture-coverage.
+- **Origin:** none
+
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
+*Rejected:* none considered
 
 ## Balance measurement
 

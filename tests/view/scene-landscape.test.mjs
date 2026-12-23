@@ -212,6 +212,8 @@ const CRAG = {
   rock: made("rock.png", 20, 20),
   pebble: made("pebble.png", 10, 20),
   hollow: made("hollow.png", 20, 60),
+  slip: made("slip-wall.png", 6, 40),
+  sliver: made("sliver-wall.png", 7, 40),
   narrow: made("narrow-wall.png", 16, 40),
   margin: made("margin-wall.png", 17, 40),
   wide: made("wide-wall.png", 40, 40),
@@ -249,9 +251,10 @@ const CRAG_LAYOUT = {
 };
 
 /** The numbers of the rules the layout breaks with these parts in place of its own. */
-function broken(parts, exception, kind = CRAG_KIND) {
+function broken(parts, exception, kind = CRAG_KIND, resources = undefined) {
   const faults = layoutFaults({ ...CRAG_LAYOUT, ...parts }, kind, {
     exception,
+    resources,
     pixelsOf: cragPixels,
   });
   return [...new Set(faults.map(({ rule }) => rule))].sort();
@@ -274,8 +277,12 @@ test("a rock in the room for props, a tree at line 122 and a wall across the roo
   assert.deepEqual(broken({ walls: across }), [1, 2, 3]);
 });
 
-test("a wall stands nearer than the room only in the margins, and never in front of a creature that runs in", () => {
-  assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "left", 152)] }), []);
+test("a wall stands nearer than the room only in the margins, and never in front of a figure met at the fibre or of a creature that runs in", () => {
+  assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "left", 135)] }), []);
+  assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "left", 136)] }), [2]);
+  // The met figure starts at column 6.
+  assert.deepEqual(broken({ walls: [wall(CRAG.slip, "left", 152)] }), []);
+  assert.deepEqual(broken({ walls: [wall(CRAG.sliver, "left", 152)] }), [2]);
   assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "right", 135)] }), []);
   assert.deepEqual(broken({ walls: [wall(CRAG.narrow, "right", 136)] }), [2]);
   assert.deepEqual(broken({ walls: [wall(CRAG.margin, "left", 130)] }), [1]);
@@ -294,19 +301,44 @@ test("nothing stands on the horizon or beyond it, and no strip reaches into the 
 test("a listed wall passes in its own columns alone, and is refused past them, in front of a prop, with a wrong count and once it is not needed", () => {
   // decision: D-622 "A landscape that cannot hold seven without losing what its kind of place shows is not drawn anew for them: its layout is named beside the check of the layouts with the part of the room it takes and the number of props it still holds, and it keeps every other rule"
   const right = (picture) => ({ walls: [wall(picture, "right", 130)] });
-  const listed = { columns: [[296, 319]], placesLeft: 6 };
+  const listed = { columns: [[296, 319]], placesLeft: 7 };
   assert.deepEqual(broken(right(CRAG.wide)), [1]);
   assert.deepEqual(broken(right(CRAG.wide), listed), []);
   assert.deepEqual(broken(right(CRAG.wider), listed), [1]);
   const toBush = { columns: [[276, 319]], placesLeft: 6 };
   assert.deepEqual(broken(right(CRAG.widest), toBush), [2]);
-  assert.deepEqual(broken(right(CRAG.wide), { ...listed, placesLeft: 7 }), [1]);
+  assert.deepEqual(broken(right(CRAG.wide), { ...listed, placesLeft: 6 }), [1]);
   assert.deepEqual(broken(right(CRAG.narrow), listed), [1]);
   assert.deepEqual(broken({}, { columns: [], placesLeft: 7 }), [1]);
 });
 
+test("a listed wall may take the place of a prop only where the map does not hold its resource, and never that of the fire", () => {
+  // decision: D-622 "No standing thing, wall or far strip of a layout covers a character, a creature, the campfire or a prop at any place where the scene puts one"
+  const walls = [wall(CRAG.widest, "right", 130)];
+  const toBush = { columns: [[276, 319]], placesLeft: 6 };
+  const held = (...resources) =>
+    broken({ walls }, toBush, CRAG_KIND, resources);
+  assert.deepEqual(held("stick", "moss"), []);
+  assert.deepEqual(held("stick", "berry"), [2]);
+  assert.deepEqual(broken({ walls }, undefined, CRAG_KIND, ["stick"]), [1]);
+  const options = { exceptions: { crag1: toBush }, pixelsOf: cragPixels };
+  const { post, widest } = CRAG;
+  const kinds = { crag: { ...CRAG_KIND, pictures: { post, widest } } };
+  const layouts = { crag1: { ...CRAG_LAYOUT, walls } };
+  const rules = (...ids) => {
+    const map = { layout: "crag1", resources: ids.map((id) => ({ id })) };
+    const faults = landscapeFaults(kinds, layouts, {
+      ...options,
+      maps: { map },
+    });
+    return [...new Set(faults.map(({ rule }) => rule))];
+  };
+  assert.deepEqual(rules("stick"), []);
+  assert.deepEqual(rules("stick", "berry"), [2]);
+});
+
 test("an exception is for walls alone: a thing in the listed columns is refused", () => {
-  const listed = { columns: [[296, 319]], placesLeft: 6 };
+  const listed = { columns: [[296, 319]], placesLeft: 7 };
   const parts = {
     ...withThing(thing(CRAG.rock, 308, 131)),
     walls: [wall(CRAG.wide, "right", 130)],
@@ -317,7 +349,7 @@ test("an exception is for walls alone: a thing in the listed columns is refused"
 test("only the opaque pixels of a wall take the room, on the side its mirroring puts them", () => {
   const half = wall(CRAG.half, "right", 130);
   // Opaque in its left 40 columns, so over 256 to 295; mirrored over 296 to 335.
-  const listed = { columns: [[296, 319]], placesLeft: 6 };
+  const listed = { columns: [[296, 319]], placesLeft: 7 };
   assert.deepEqual(broken({ walls: [half] }, listed), [1, 2]);
   assert.deepEqual(
     broken({ walls: [{ ...half, mirrored: true }] }, listed),
@@ -325,16 +357,25 @@ test("only the opaque pixels of a wall take the room, on the side its mirroring 
   );
 });
 
-test("the room holds seven places for props, and a taken stretch leaves the places its free columns hold", () => {
+test("the room holds the places of the seven props, and a taken stretch takes those it touches", () => {
   // decision: D-622 "Beside the campfire each layout leaves room for seven props, one for each resource"
   assert.equal(placesLeft([]), 7);
-  // The left margin is 24 columns wide and holds none; columns 156 to 251 hold three.
-  assert.equal(placesLeft([[16, 39]]), 7);
-  assert.equal(placesLeft([[156, 165]]), 6);
-  // Of those, 29 columns hold one place and 28 none.
-  assert.equal(placesLeft([[156, 222]]), 5);
-  assert.equal(placesLeft([[156, 223]]), 4);
-  assert.equal(placesLeft([[16, 319]]), 3);
+  // The fibre takes columns 17 to 34, the moss 40 to 51, the berry bush 252 to 280.
+  assert.equal(placesLeft([[16, 16]]), 7);
+  assert.equal(placesLeft([[16, 17]]), 6);
+  assert.equal(placesLeft([[34, 40]]), 5);
+  assert.equal(placesLeft([[35, 39]]), 7);
+  assert.equal(placesLeft([[281, 319]]), 7);
+  assert.equal(placesLeft([[280, 319]]), 6);
+  assert.equal(
+    placesLeft([
+      [16, 16],
+      [40, 40],
+      [252, 252],
+    ]),
+    5,
+  );
+  assert.equal(placesLeft([[16, 319]]), 0);
 });
 
 test("a thing over the paths of the specks and ground that ends nearer than line 112 are refused", () => {
@@ -402,7 +443,7 @@ test("a picture of another kind in a layout, a picture of a kind in no layout an
     landscapeFaults(idle, layouts, options).map(({ rule }) => rule),
     [7],
   );
-  options.exceptions = { crag2: { columns: [[296, 319]], placesLeft: 6 } };
+  options.exceptions = { crag2: { columns: [[296, 319]], placesLeft: 7 } };
   assert.deepEqual(
     landscapeFaults(kinds, layouts, options).map(({ rule }) => rule),
     [1],

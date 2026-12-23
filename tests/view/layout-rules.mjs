@@ -1,6 +1,8 @@
 // The rules every layout of a landscape keeps (D-622), at both far scales, for the tests of the scene.
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   SCENE,
+  SCENE_FIGHT,
   SCENE_FIRE,
   SCENE_PROPS,
 } from "../../dist/browser/sim/data/scene.js";
@@ -16,16 +18,15 @@ import { decodePng } from "./png-pixels.mjs";
 /**
  * The layouts that cannot keep the room for props without losing what their place shows, by key:
  * `columns`, the stretches of the room a wall takes, each by its first and last column, and
- * `placesLeft`, how many of the seven places are left. A layout stands here only where moving its
- * elements would break its description.
+ * `placesLeft`, how many of the seven places are left. A place it takes is one of a resource its map does
+ * not hold, whose prop does not stand there. A layout stands here only where moving its elements would
+ * break its description.
  */
 export const ROOM_EXCEPTIONS = {};
 
 // Areas are given by their edges: the columns 16 to 319 end at the edge 320.
 /** The room for props. Its sides are the margin the character keeps at the right edge of the frame. */
 const ROOM = { left: 16, right: 320, top: 122, bottom: 152 };
-/** The width of the widest prop, the berry bush. */
-const PLACE_WIDTH = 29;
 /** The paths of the specks of light after a completion. */
 const SPECKS = { left: 104, right: 249, top: 113, bottom: 137 };
 const NEAREST_THING = 121;
@@ -37,23 +38,35 @@ const LEAST_IN_SIGHT = 0.1;
 const SAMPLES = 2;
 const FRAME = { left: 0, right: SCENE.width, top: 0, bottom: SCENE.height };
 
-/** What stands in the room today, with the columns it takes and its line. */
-const PRESENT = [...Object.values(SCENE_PROPS), SCENE_FIRE].map(
-  ({ picture, place }) => ({
-    name: picture.file,
-    left: place.x,
-    right: place.x + picture.width,
-    line: place.y,
-  }),
-);
+const placed = ({ picture, place }) => ({
+  name: picture.file,
+  left: place.x,
+  right: place.x + picture.width,
+  line: place.y,
+});
+
+/** The seven places of the room, each with its resource, the columns its prop takes and its line. */
+const PLACES = Object.entries(SCENE_PROPS).map(([resource, spot]) => ({
+  resource,
+  ...placed(spot),
+}));
+const FIRE = placed(SCENE_FIRE);
+
+/** A figure's columns in its frame where it faces left, and its width. */
+const FIGURE = { left: 19, width: 25 };
 
 /**
- * The characters and creatures: a figure met at the moss, on the side of the mage away from a creature,
- * starts at column 24, and a creature runs in from the right edge of the frame.
+ * The characters and creatures. The figure of a character met while a creature attacks stands left of the
+ * mage, the farthest to the left at the fibre, where it starts at column 6; a creature runs in from the
+ * right edge of the frame.
  */
 const FIGURES = {
   name: "a character or a creature",
-  left: 24,
+  left:
+    Math.min(...Object.values(SCENE_PROPS).map(({ mageAt }) => mageAt)) +
+    FIGURE.left -
+    SCENE_FIGHT.gap -
+    FIGURE.width,
   right: SCENE.width,
   line: SCENE.groundLine,
 };
@@ -115,26 +128,12 @@ function covers(standing, x, y) {
   );
 }
 
-/**
- * How many of the seven places for props are left where the stretches of columns given are taken. The
- * props of today always keep theirs, since the rule of order lets no wall stand in front of them.
- */
+/** How many of the seven places for props are left where the stretches of columns given are taken. */
 export function placesLeft(taken) {
-  const isFree = (x) =>
-    x < ROOM.right &&
-    !PRESENT.some(({ left, right }) => x >= left && x < right) &&
-    !taken.some(([first, last]) => x >= first && x <= last);
-  let places = Object.keys(SCENE_PROPS).length;
-  let width = 0;
-  for (let x = ROOM.left; x <= ROOM.right; x++) {
-    if (isFree(x)) {
-      width++;
-      continue;
-    }
-    places += Math.floor(width / PLACE_WIDTH);
-    width = 0;
-  }
-  return places;
+  return PLACES.filter(
+    ({ left, right }) =>
+      !taken.some(([first, last]) => first < right && last >= left),
+  ).length;
 }
 
 function roomFaults({ things, walls, strips }, exception) {
@@ -168,7 +167,9 @@ function roomFaults({ things, walls, strips }, exception) {
   return faults;
 }
 
-function orderFaults({ things, walls }) {
+/** `resources` are those the map of the layout holds, so those whose props stand in its scene. */
+function orderFaults({ things, walls }, resources) {
+  const props = PLACES.filter(({ resource }) => resources.includes(resource));
   const faults = things
     .filter(({ line }) => line <= HORIZON_LINE || line > NEAREST_THING)
     .map(({ name }) => `${name} is not between the horizon and the props`);
@@ -176,7 +177,7 @@ function orderFaults({ things, walls }) {
     if (wall.line <= HORIZON_LINE)
       faults.push(`${wall.name} does not reach the ground`);
     const columns = columnsInside(wall, FRAME);
-    for (const { name, left, right, line } of [...PRESENT, FIGURES])
+    for (const { name, left, right, line } of [...props, FIRE, FIGURES])
       if (wall.line >= line && columns.some((x) => x >= left && x < right))
         faults.push(`${wall.name} stands in front of ${name}`);
   }
@@ -319,13 +320,18 @@ function pictureFaults(layout, kind) {
 /**
  * What a layout of the kind breaks, each fault with the number of its rule: 1 the room for props, 2 the
  * order of what stands, 3 the paths of the specks, 4 the sources of plaques, 5 whole things, 6 things in
- * sight, 7 the pictures of its own kind. `exception` is the layout's entry in the list of exceptions and
- * `pixelsOf` gives the rows of pixels of a picture by its file.
+ * sight, 7 the pictures of its own kind. `exception` is the layout's entry in the list of exceptions,
+ * `resources` are those its map holds, every one of the data where it is left out, and `pixelsOf` gives
+ * the rows of pixels of a picture by its file.
  */
 export function layoutFaults(
   layout,
   kind,
-  { exception, pixelsOf = spritePixels } = {},
+  {
+    exception,
+    resources = Object.keys(SCENE_PROPS),
+    pixelsOf = spritePixels,
+  } = {},
 ) {
   return ["perspective", "equal"].flatMap((farScale) => {
     const standing = {
@@ -339,7 +345,7 @@ export function layoutFaults(
     };
     return [
       roomFaults(standing, exception),
-      orderFaults(standing),
+      orderFaults(standing, resources),
       speckFaults(standing, layout.groundEnd),
       plaqueFaults(standing, layout.plaques),
       wholeFaults(standing, layout, kind, farScale),
@@ -351,6 +357,13 @@ export function layoutFaults(
   });
 }
 
+/** The resources of the maps shown in the layout; undefined where no map names it. */
+function resourcesOf(of, maps) {
+  const shown = Object.values(maps).filter(({ layout }) => layout === of);
+  if (shown.length === 0) return undefined;
+  return shown.flatMap(({ resources }) => resources.map(({ id }) => id));
+}
+
 /**
  * What the tables of the landscapes break: the faults of every layout, an exception that names no layout
  * and a picture of a kind that stands in none of its layouts.
@@ -358,11 +371,12 @@ export function layoutFaults(
 export function landscapeFaults(
   kinds,
   layouts,
-  { exceptions = ROOM_EXCEPTIONS, pixelsOf } = {},
+  { exceptions = ROOM_EXCEPTIONS, maps = MAPS, pixelsOf } = {},
 ) {
   const faults = Object.entries(layouts).flatMap(([of, layout]) =>
     layoutFaults(layout, kinds[layout.kind], {
       exception: exceptions[of],
+      resources: resourcesOf(of, maps),
       pixelsOf,
     }).map((fault) => ({ of, ...fault })),
   );
