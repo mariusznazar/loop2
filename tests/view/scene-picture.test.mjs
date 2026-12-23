@@ -27,8 +27,10 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   creatureEffect,
   creaturePlace,
-  sceneDrawing,
   scuffleCloud,
+} from "../../dist/browser/view/scene-fight.js";
+import {
+  sceneDrawing,
   tintShown,
 } from "../../dist/browser/view/scene-picture.js";
 import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";

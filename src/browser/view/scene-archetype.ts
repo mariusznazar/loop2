@@ -6,7 +6,7 @@
  * and they stand the creature's gap apart. Pure; nothing runs when the module is imported.
  */
 import { SCENE, SCENE_FIGHT } from "../sim/data/scene.js";
-import { creaturePlace } from "./scene-picture.js";
+import { creaturePlace } from "./scene-fight.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import type { ScenePlacedSprite } from "./scene-sprite.js";
 

@@ -17,18 +17,10 @@ import type { MetFigureOut } from "./scene-archetype.js";
 import { sceneEffect } from "./scene-gathering.js";
 import type { SceneEffect } from "./scene-gathering.js";
 import { momentBegins } from "./scene-moments.js";
-import {
-  creatureEffect,
-  creaturePlace,
-  sceneDrawing,
-  tintShown,
-} from "./scene-picture.js";
-import type {
-  CreaturePlace,
-  SceneCreatureEffect,
-  SceneDrawing,
-  TintShown,
-} from "./scene-picture.js";
+import { creatureEffect, creaturePlace } from "./scene-fight.js";
+import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
+import { sceneDrawing, tintShown } from "./scene-picture.js";
+import type { SceneDrawing, TintShown } from "./scene-picture.js";
 
 /** The way the mage faces; its sheets face right. */
 export type Facing = "right" | "left";

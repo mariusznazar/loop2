@@ -82,10 +82,12 @@ import {
 } from "./scene-memory.js";
 import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
 import { SceneArchetypeFigure } from "./scene-archetype-figure.js";
-import { sceneDrawing, scuffleCloud } from "./scene-picture.js";
+import { scuffleCloud } from "./scene-fight.js";
+import type { CreaturePlace } from "./scene-fight.js";
+import { sceneDrawing } from "./scene-picture.js";
 import { boxOf, percent, Sheet } from "./scene-sheet.js";
 import { SceneOtulina } from "./scene-otulina.js";
-import type { CreaturePlace, SceneDrawing } from "./scene-picture.js";
+import type { SceneDrawing } from "./scene-picture.js";
 import type { SceneSprite, ScenePlacedSprite } from "./scene-sprite.js";
 
 type SceneCreature = NonNullable<SceneDrawing["creature"]>;
