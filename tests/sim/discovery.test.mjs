@@ -498,20 +498,21 @@ const ROWS = [
     archetypes: [],
   },
   {
-    // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it, and „Napraw” with the tree
-    // of simple tools that the rope's pair with „Wytwórz” enters (D-195); the torch's pair brings the tree
-    // of the campfire's making in the same minute.
+    // D-121: the fibre is a piece a recipe uses, so „Wytwórz” comes with it. „Napraw” does not come with
+    // the fibre: it enters with the first stone (the tree of weapons). The rope's pair with „Wytwórz”
+    // enters the tree of tools, the fibre garments' pairs the tree of clothing, and the torch's pair the
+    // tree of the campfire's making, all in the same minute (D-195).
     name: "the first gathered fibre",
     prepare: (run) => ({
       tiles: onStandingTile(run, { revealed: true, stock: { fiber: 5 } }),
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
-    actions: ["craft", "repair"],
+    actions: ["craft"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
-    trees: ["campfireCrafting", "toolmaking"],
+    trees: ["campfireCrafting", "toolCrafting", "clothingCrafting"],
     creatures: [],
     archetypes: [],
   },
@@ -538,14 +539,15 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "stone" }),
     }),
-    // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of simple
-    // tools that the club's pair with „Wytwórz” enters (D-195).
+    // D-121: „Wytwórz” comes with the stone, a piece a recipe uses, and „Napraw” with the tree of weapons
+    // that the club's pair with „Wytwórz” and its pair with „Napraw” enter (D-195).
     actions: ["craft", "repair"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
-    // it brings the hatchet as well.
+    // it brings the hatchet as well. The making of the weapons grows the tree of weapons, the hatchet's
+    // making the tree of tools (D-479).
     items: ["club", "stoneKnife", "spear", "stoneHatchet"],
-    trees: ["toolmaking"],
+    trees: ["weaponCrafting", "toolCrafting"],
     creatures: [],
     archetypes: [],
   },

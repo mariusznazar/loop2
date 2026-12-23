@@ -41,7 +41,6 @@ const ZERO_SKILLS = {
   kicking: { practice: 0, ranks: {} },
   dodging: { practice: 0, ranks: {} },
   tending: { practice: 0, ranks: {} },
-  toolmaking: { practice: 0, ranks: {} },
   // The five spell trees of the mage, none practised by a new character (D-379).
   wrapSpell: { practice: 0, ranks: {} },
   sparkSpell: { practice: 0, ranks: {} },
@@ -139,6 +138,24 @@ test("a character created with no archetype named joins the end of the team's li
   assert.equal(state.nextCharacterId, 4);
   assert.equal(state.team.resurrectionUsesSpent, 0);
   assert.equal(state.team.resurrectionNextReturnAtMs, null);
+});
+
+// The three trees of making that stand among the predispositions of the craftsman and not of the mage.
+const MAKING_TREES = ["weaponCrafting", "toolCrafting", "clothingCrafting"];
+
+test("a character created as a craftsman holds the three trees of making at zero, and a new mage holds none of them", () => {
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
+  // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype"
+  const knowing = setProgram(withEdgeSolved(newKnowingGame()), EXPLORING).state;
+  const crafted = createCharacter(knowing, "Ala", "craftsman").state;
+  const skills = crafted.team.characters[0].skills;
+  for (const tree of MAKING_TREES) {
+    assert.deepEqual(skills[tree], { practice: 0, ranks: {} }, tree);
+  }
+  const mage = created("Ala").team.characters[0].skills;
+  for (const tree of MAKING_TREES) {
+    assert.equal(Object.hasOwn(mage, tree), false, `the mage holds ${tree}`);
+  }
 });
 
 test("two characters may share a name and stay two characters", () => {

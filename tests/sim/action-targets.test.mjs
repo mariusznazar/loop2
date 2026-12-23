@@ -12,6 +12,7 @@ import {
   itemTargets,
   takesItem,
 } from "../../dist/browser/sim/action-targets.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
@@ -472,17 +473,9 @@ function withProbe(rows, body) {
 }
 
 /** The predispositions of the mage of the data less the tree of tending, which grows „Wytwórz — Opatrunek”. */
-const WITHOUT_TENDING = [
-  "exploration",
-  "smallItemGathering",
-  "campfireCrafting",
-  "eating",
-  "flameSpell",
-  "oneHandedCombat",
-  "kicking",
-  "dodging",
-  "toolmaking",
-];
+const WITHOUT_TENDING = ARCHETYPES.elementalMage.predispositions.filter(
+  (skill) => skill !== "tending",
+);
 
 const CRAFT_BANDAGE = { kind: "craft", item: "bandage" };
 
