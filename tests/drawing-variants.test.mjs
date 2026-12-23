@@ -420,3 +420,21 @@ test("a prop whose key is campfire or dust is refused by its name", () => {
     /campfire/,
   );
 });
+
+test("a prop keyed campfire or dust stops the command with no variant of it on disk", () => {
+  // invariant: sprite-file-content
+  for (const key of ["campfire", "dust"]) {
+    assert.match(
+      refusalOf({}, { ...KNOWN, props: [key] }),
+      new RegExp(key),
+      `prop ${key} with no folder`,
+    );
+  }
+  assert.match(
+    refusalOf(
+      { "things/chest/p-1/picture.png": picture(26, 21) },
+      { ...KNOWN, props: ["chest", "campfire"] },
+    ),
+    /campfire/,
+  );
+});

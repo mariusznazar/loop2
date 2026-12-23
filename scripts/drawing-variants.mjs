@@ -50,14 +50,7 @@ function foldersOf(path) {
 
 // The parts a key of a kind has, or the refusal of a key the data do not know.
 function partsOf(kind, identifier, path, known) {
-  if (kind === "things" && known.props.includes(identifier)) {
-    if (RESERVED.includes(identifier))
-      refuse(
-        path,
-        `a prop's key is ${identifier}, which the things keep for themselves`,
-      );
-    return ["picture"];
-  }
+  if (kind === "things" && known.props.includes(identifier)) return ["picture"];
   if (!Object.hasOwn(known[kind], identifier))
     refuse(path, `the data know no ${kind} named ${identifier}`);
   return known[kind][identifier];
@@ -170,6 +163,14 @@ function readVariant(kind, identifier, labelEntry, parts) {
  * A directory that does not exist holds no variants.
  */
 export function readDrawingVariants(directory, known) {
+  // A prop of the data keyed like the campfire or the dust would share its group on the page, so the
+  // data alone stop the command, whether or not a variant of the prop is on disk.
+  for (const key of known.props)
+    if (RESERVED.includes(key))
+      refuse(
+        directory,
+        `a prop's key is ${key}, which the things keep for themselves`,
+      );
   if (!existsSync(directory)) return [];
   const variants = [];
   for (const kindEntry of entriesOf(directory)) {
