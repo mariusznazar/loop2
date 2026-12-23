@@ -442,7 +442,9 @@ async function drive(steps) {
             minute: run ? run.minute : null,
             at: run ? run.character.at : null,
             backpack: run ? run.character.backpack : null,
+            seed: run ? run.seed : null,
             gatherRandom: run ? run.gatherRandom : null,
+            flintRandom: run ? run.flintRandom : null,
             lastCombat: run ? run.lastCombat : null,
           }),
         ),
@@ -598,4 +600,26 @@ test("control: the gathering draws follow the seed", async () => {
     gatherings(first),
     `sends with real times ${T} and ${T_OTHER} give the same gatherings, so the draws do not show a dependence on the seed`,
   );
+});
+
+test("control: the flint's generator starts from the seed of its map run, at each send", async () => {
+  // invariant: simulation-randomness
+  const { streamState } = await import("../../dist/browser/sim/random.js");
+  const first = await drive(pathSteps(T));
+  const other = await drive(pathSteps(T_OTHER));
+  for (const result of [first, other]) assertCleanRun(result);
+  const seeded = [first, other].flatMap((result) =>
+    result.records.filter((record) => record.seed !== null),
+  );
+  assert.ok(seeded.length > 0, "no record holds a map run");
+  for (const record of seeded) {
+    assert.equal(
+      record.flintRandom,
+      streamState(record.seed, "sparing"),
+      `the flint's generator of the map run with seed ${record.seed} does not start from that seed`,
+    );
+  }
+  const seedOf = (result) =>
+    result.records.find((record) => record.seed !== null).seed;
+  assert.notEqual(seedOf(first), seedOf(other), "two real times give one seed");
 });

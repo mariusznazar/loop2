@@ -31,7 +31,7 @@ const understanding = (trees) => ({
 // data, and a row that shows points or a waiting mark at practice 0.
 test("each of the five spell trees stands on the screen Postać as a row at level 1 with its first threshold", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”"
-  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(skilled("wrapSpell"), "wrapSpell", {}), {
     name: "Rzucanie czaru Otulina",
     level: "poziom 1",
@@ -78,7 +78,7 @@ test("each of the five spell trees stands on the screen Postać as a row at leve
 // name, and a bar that is not full, or still shows a next threshold, after the last one.
 test("a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”"
-  // decision: D-495 "The fifteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
   // 15 practice of Podmuch reaches the thresholds 5 and 15: level 3 and two points, and 15 of the 30 the next asks.
   assert.deepEqual(treeRow(skilled("gustSpell", 15), "gustSpell", {}), {
     name: "Rzucanie czaru Podmuch",
@@ -120,7 +120,7 @@ test("„+{n} pkt czeka w pętli” stands on a spell tree where its practice wa
 // rank, a before-and-after value beside a fully bought branch, and the price of a branch without a
 // number shown with a before-and-after value it does not have.
 test("the numeric branches of the spell trees read their name, rank, description, value before and after the purchase, and price at each rank", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values"
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18)."
   assert.equal(
@@ -217,7 +217,7 @@ test("the numeric branches of the spell trees read their name, rank, description
 // Catches a branch without a number that shows a before-and-after value it does not have, a missing
 // price, and a description other than the one the task gives for the screens.
 test("the branches with no number of the spell trees give their description and price alone, with no before-and-after value", () => {
-  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while „Obchód”, „Czysty płomień”, „Zwiad”, „Druga skóra”, „Rozbłysk” and „Zawierucha” give the price and omit numerical before-and-after values, as do „Ucisk” and „Naprawa”."
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
   assert.equal(
     branchWords(skilled("wrapSpell"), "secondSkin"),
     "Druga skóra 0/1 — Otulina nie mija z czasem, pęka po 3 ciosach · cena 3",
@@ -241,7 +241,7 @@ test("the branches with no number of the spell trees give their description and 
 // or its values or prices written wrongly.
 test("the five spell trees stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn"
-  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk”, „Zawierucha” and „Naprawa”, shows its description and its prices with no steps as tiles."
+  // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives"
   // The trees are given in a different order than the data's, to show that the screen takes the data's.
   const trees = knownTrees(

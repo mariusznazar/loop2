@@ -194,7 +194,7 @@ test("a branch with a number gives its value with no step bought and each step i
     ["flameSpell", "cleanFlame"],
     ["exploration", "scout"],
     ["tending", "pressure"],
-    ["toolmaking", "repair"],
+    ["weaponCrafting", "repair"],
   ])
     assert.equal(stepsOf(tree, id), null, `${id} has no line of steps`);
 });
@@ -225,7 +225,7 @@ test("a branch of a tier above the first gives its level as „od poziomu {n}”
 // Catches a line of steps of „Szybki posiłek” that gives a bare number of minutes where the screen Postać
 // writes „do ” before it, and „do” before the value with no step bought.
 test("the line of steps of „Szybki posiłek” reads „do ” before the value of each step and „0 min skrócenia” with no step bought", () => {
-  // decision: D-416 "The steps of „Szybki posiłek” write „do ” before each value above 0, as the screen Postać does (D-199)."
+  // decision: D-416 "The steps of „Szybki posiłek” and „Wprawne krzesanie” write „do ” before each value above 0, as the screen Postać does (D-199)."
   assert.deepEqual(stepsOf("eating", "quickMeal"), {
     without: "0 min skrócenia",
     steps: [
@@ -380,4 +380,35 @@ test("the tab that stands at an entering is the first in the bar's order where s
     "actions",
   );
   assert.equal(entryTab([]), "actions");
+});
+
+// Catches the flint and the flint's two actions left out of the mark of new things, which a new thing gets
+// from its place beyond the count, as the campfire does, with no kind of its own.
+test("the flint and the two actions of the flint are new where they lie beyond the count, as every new thing is", () => {
+  // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
+  // decision: D-531 "Through the whole visit the screen shows as new each thing that lies beyond the counts the game state held before that entering"
+  const [actions, items] = knownTabs(
+    understanding({
+      actions: ["wander", "explore", "flintCampfire", "flintItem"],
+      items: ["stick", "campfire", "flint"],
+    }),
+    seen({ actions: 2, items: 2 }),
+  );
+  assert.deepEqual(
+    actions.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["wander", false],
+      ["explore", false],
+      ["flintCampfire", true],
+      ["flintItem", true],
+    ],
+  );
+  assert.deepEqual(
+    items.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["stick", false],
+      ["campfire", false],
+      ["flint", true],
+    ],
+  );
 });

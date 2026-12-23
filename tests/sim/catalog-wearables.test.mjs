@@ -47,7 +47,7 @@ test("the hide shield lowers a blow by more than a second hand with none, which 
 
 /**
  * The map run of Las in the game minute in which a making of `item` ends, begun from the generator state
- * of pieces `pieceRandom` by a character whose tree of simple tools holds `practice` and `ranks`, its
+ * of pieces `pieceRandom` by a character whose tree of clothing holds `practice` and `ranks`, its
  * backpack holding the pieces the recipe of the item uses and nothing else.
  */
 function made(item, { pieceRandom = 1, practice = 0, ranks = {} } = {}) {
@@ -63,7 +63,10 @@ function made(item, { pieceRandom = 1, practice = 0, ranks = {} } = {}) {
     pieceRandom,
     character: {
       ...run.character,
-      skills: { ...run.character.skills, toolmaking: { practice, ranks } },
+      skills: {
+        ...run.character.skills,
+        clothingCrafting: { practice, ranks },
+      },
       backpack: { ...empty, ...used },
     },
     current: {
@@ -120,11 +123,12 @@ for (const item of WEARABLES) {
   });
 }
 
-// Catches a draw of a wearable that takes no level from the tree of simple tools, whose making grows it,
+// Catches a draw of a wearable that takes no level from the tree of clothing, whose making grows it,
 // or moves by another step than the bonus of its row.
-test("a maker at the fourth level of simple tools draws each number of a wearable three bonuses above a maker at the first, from the same chance", () => {
-  // decision: D-472 "Each level above the first of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, so that a maker at the first level draws around the number of the kind."
-  // The thresholds of the tree are 5, 15 and 35 practice (D-495), so 35 practice is its fourth level.
+test("a maker above the fourth level of clothing draws each number of a wearable three bonuses above a maker at the first, from the same chance", () => {
+  // decision: D-472 "Each level above the first, up to the fourth, of the character skill that the making of the item grows moves the interval up by a bonus that stands in the game's data, and no higher level moves it, so that a maker at the first level draws around the number of the kind."
+  // The fourth level of the tree starts at 15 practice (D-495), and the bonus of the level stops there
+  // (D-472), so 35 practice, a level above it, gives three bonuses and no more.
   for (const item of WEARABLES) {
     const first = made(item, { pieceRandom: 7 }).character.backpackPieces[0];
     const fourth = made(item, { pieceRandom: 7, practice: 35 }).character
@@ -141,11 +145,11 @@ test("a maker at the fourth level of simple tools draws each number of a wearabl
   }
 });
 
-// Catches a wearable whose making stands in no pair of the tree of simple tools, so that „Sprawne ręce”
+// Catches a wearable whose making stands in no pair of the tree of clothing, so that „Sprawne ręce”
 // shortens it by nothing.
 test("„Sprawne ręce” shortens the making of each wearable by its 2 minutes a rank", () => {
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
-  // decision: D-479 "The making and the use of an item grow the existing character skill of its kind"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind"
   for (const item of WEARABLES) {
     const { run } = newMapRun(forest, 1, programFromRules(), ids);
     const holding = {
@@ -154,7 +158,7 @@ test("„Sprawne ręce” shortens the making of each wearable by its 2 minutes 
         ...run.character,
         skills: {
           ...run.character.skills,
-          toolmaking: { practice: 15, ranks: { nimbleHands: 1 } },
+          clothingCrafting: { practice: 15, ranks: { clothingNimbleHands: 1 } },
         },
         backpack: {
           ...run.character.backpack,

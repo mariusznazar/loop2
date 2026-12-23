@@ -16,6 +16,10 @@ import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { TRAITS } from "../../dist/browser/sim/data/traits.js";
+import {
+  actionMinutes,
+  pieceNumberBonusOf,
+} from "../../dist/browser/sim/skills.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -828,6 +832,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
       ["lightItem", "fire"],
+      ["flintCampfire", "fire"],
+      ["flintItem", "fire"],
       ["feedCampfire", "fire"],
       ["eat", "foodAndCombat"],
       ["tend", "foodAndCombat"],
@@ -841,6 +847,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
       ["repair", "crafting"],
+      ["sharpen", "crafting"],
+      ["patch", "crafting"],
       ["wrap", "spells"],
       ["sense", "spells"],
       ["renew", "spells"],
@@ -995,9 +1003,9 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek and the hide carrier, with their words and their uses", () => {
+test("the items are the seven resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint and the hide carrier, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
   assert.deepEqual(Object.keys(ITEMS), [
     "stick",
@@ -1027,6 +1035,7 @@ test("the items are the seven resources, the rope, the club, the bandage, the ca
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ]);
   // The blows of wear a weapon withstands are balance figures (D-145), read from its row by shape here;
@@ -1171,35 +1180,43 @@ test("every kind kept piece by piece draws each number of its row from an interv
         Number.isInteger(bonus) && bonus >= 0,
         `${id} ${name} bonus ${bonus}`,
       );
+      // The flint's minutes are 0 with no width and no bonus, as D-469 gives them.
+      const centre = item[given[0]][name];
       assert.ok(
-        item[given[0]][name] - width / 2 >= 1,
-        `${id} ${name}: the interval stays at 1 or above`,
+        centre - width / 2 >= 1 || (centre === 0 && width === 0 && bonus === 0),
+        `${id} ${name}: the interval stays at 1 or above, or is the 0 of a flint`,
       );
     }
   }
 });
 
-// Catches a row of clothing, its width or its bonus, whose draw can give a piece an insulation that the
-// load of a saved game refuses, so that the game saves a game state it then discards whole.
-test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker at the highest level of simple tools included", () => {
+// Catches a row of clothing, its width or its bonus, or a branch of insulation whose ranks can give a
+// piece an insulation that the load of a saved game refuses, so that the game saves a game state it then
+// discards whole.
+test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker's level and every rank of the warm weave included, 51 % at most for the fur tunic", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // The tree of simple tools has the thresholds 5, 15 and 35 (D-495), so its highest level is the fourth,
-  // three levels above the first.
-  assert.deepEqual(SKILLS.toolmaking.thresholds, [5, 15, 35]);
+  // The bonus of the level counts up to the fourth (D-472), three levels above the first, and the warm
+  // weave has three ranks of 2 points (D-562): 40 + 2 + 3 + 6 for the fur tunic.
+  const weave = BRANCHES.warmWeave;
+  const raise = weave.costs.length * weave.effect.amount;
+  assert.equal(raise, 6);
+  const highest = {};
   const clothing = Object.entries(ITEMS).filter(([, item]) => item.clothing);
   assert.equal(clothing.length, 5, "precondition: the five pieces of clothing");
   for (const [id, item] of clothing) {
     const { width, bonus } = item.drawn.insulation;
     const low = item.clothing.insulation - width / 2;
-    const high = item.clothing.insulation + width / 2 + 3 * bonus;
+    const high = item.clothing.insulation + width / 2 + 3 * bonus + raise;
     assert.ok(low >= 0 && high <= 100, `${id} draws from ${low} to ${high}`);
+    highest[id] = high;
   }
+  assert.equal(highest.furTunic, 51);
 });
 
 test("the clothing and the shield are rows of the data with their words, their reveals, their materials and the places they fit, with no binding and no repair", () => {
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them; the first gathered berry brings the dried berry, the first gathered stick the firewood, the first gathered fibre the torch, the fibre cap, the fibre tunic and the fibre leggings"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the wolf's skin and fang, the fang knife, the leather tunic and the hide shield, and the first beaten attack of a bear the bear's fur and the fur tunic"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   const fromFibre = { kind: "gathered", item: "fiber" };
   const fromWolf = { kind: "beaten", creature: "wolf" };
@@ -1286,7 +1303,7 @@ test("the hide carrier is a counted item of the catalog, named with no word „p
   // decision: D-455 "The item that raises the backpack's height (D-64) is named „nosidło ze skóry”, neither „plecak” nor a name that holds the word „plecak”, which names the container a character always has."
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
   // decision: D-481 "The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making."
-  // decision: D-479 "The making of the item that raises the backpack's height (D-64) grows „Wytwarzanie prostych narzędzi” too."
+  // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const item = ITEMS.hideCarrier;
   assert.ok(item, "the item of the data");
@@ -1429,6 +1446,7 @@ test("every item of a resource takes its words from the resource, and every item
         "furTunic",
         "hideShield",
         "stoneHatchet",
+        "flint",
         "hideCarrier",
       ].includes(id)
     )
@@ -1489,15 +1507,26 @@ test("every item carries the gender, the accusative and the instrumental of its 
       furTunic: ["masculine", "kaftan z futra", "kaftanem z futra"],
       hideShield: ["feminine", "tarczę ze skóry", "tarczą ze skóry"],
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
+      flint: ["neuter", "krzesiwo", "krzesiwem"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
     },
   );
 });
 
+// Catches a tool of the backpack laid with no name after „użycie”, so that the price of its use reads
+// „1 użycie undefined”.
+test("every tool taken from the backpack holds the name that stands after „użycie” in a price", () => {
+  const tools = Object.values(ITEMS).filter(
+    (item) => item.serves?.from === "backpack",
+  );
+  assert.ok(tools.length > 0, "the data hold such a tool");
+  for (const item of tools) assert.equal(typeof item.genitive, "string");
+});
+
 // Catches an item given a place its slot list does not give it, one that loses its place, and a new item
 // laid with a place.
 test("each item of the data fits the one place D-456 gives it, and every other item fits no slot", () => {
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-456 "An item whose data name no place fits no slot."
   // decision: D-456 "The hatchet fits a pocket of the belt too"
   const placed = Object.entries(ITEMS).filter(
@@ -1558,10 +1587,11 @@ test("the archetype and the pace are in data", () => {
 // The expectations below come from D-118, D-120, D-121 and D-195.
 
 test("the character skills grow the listed pairs of verb and target, and the walks stand in none", () => {
+  // decision: D-560 "Both grow „Krzesanie ognia”, the fourth character skill of the craftsman, which has a tree of its own."
   // decision: D-63 "A mage lights a campfire and a thing to light, such as a stick, with the spell Płomyk: the actions „Zapal — ognisko” and „Zapal — {rzecz}”, whose targets are the things to light of the game's data"
   // decision: D-120 "An action that no character skill grows, such as a move onto a neighbouring tile"
   // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
-  // decision: D-479 "The making and the use of an item grow the existing character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska”, the use of a weapon „Walka bronią jednoręczną”, and the making of a weapon, a tool or clothing „Wytwarzanie prostych narzędzi” — and no group of items brings a character skill of its own."
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds"
   // decision: D-479 "A skill that grows by an action whatever its target, as „Rzucanie czaru Płomyk” does by a lighting and „Zbieranie małych przedmiotów” by a gathering, grows by it with every item."
   // D-120: the character skills and the action pairs each one grows.
   assert.deepEqual(
@@ -1585,10 +1615,6 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Jedzenie",
         [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
       ],
-      [
-        "Rzucanie czaru Płomyk",
-        [{ action: "lightCampfire" }, { action: "lightItem" }],
-      ],
       ["Walka bronią jednoręczną", [{ action: "strike" }]],
       ["Kopanie", [{ action: "kick" }]],
       ["Unik przed ciosem", [{ action: "dodge" }]],
@@ -1603,24 +1629,49 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         ],
       ],
       [
-        "Wytwarzanie prostych narzędzi",
+        "Wytwarzanie broni",
         [
-          { action: "craft", item: "rope" },
           { action: "craft", item: "club" },
           { action: "repair", item: "club" },
           { action: "craft", item: "stoneKnife" },
           { action: "craft", item: "spear" },
           { action: "craft", item: "fangKnife" },
           { action: "repair", item: "spear" },
+        ],
+      ],
+      [
+        "Wytwarzanie narzędzi",
+        [
+          { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
+          { action: "sharpen", item: "stoneHatchet" },
+          { action: "craft", item: "flint" },
+          { action: "craft", item: "hideCarrier" },
+        ],
+      ],
+      [
+        "Wytwarzanie ubrań",
+        [
           { action: "craft", item: "fiberCap" },
           { action: "craft", item: "fiberTunic" },
           { action: "craft", item: "fiberLeggings" },
           { action: "craft", item: "leatherTunic" },
           { action: "craft", item: "furTunic" },
           { action: "craft", item: "hideShield" },
-          { action: "craft", item: "hideCarrier" },
+          { action: "patch", item: "fiberCap" },
+          { action: "patch", item: "fiberTunic" },
+          { action: "patch", item: "fiberLeggings" },
+          { action: "patch", item: "leatherTunic" },
+          { action: "patch", item: "furTunic" },
         ],
+      ],
+      [
+        "Krzesanie ognia",
+        [{ action: "flintCampfire" }, { action: "flintItem" }],
+      ],
+      [
+        "Rzucanie czaru Płomyk",
+        [{ action: "lightCampfire" }, { action: "lightItem" }],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
       ["Rzucanie czaru Iskra", [{ action: "spark" }]],
@@ -1654,14 +1705,125 @@ test("the sentence of the branch „Naprawa” states the blows of wear the repa
   assert.deepEqual(stated, [ITEMS.club.repair.blows]);
 });
 
-test("the elemental mage has all listed skills as predispositions", () => {
-  // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
-  // The mage admits every listed character skill.
+// Catches a tree added to the data between the trees of another group, or one no archetype holds.
+test("the trees stand in three groups read from the archetypes: the shared, the craftsman's alone and the mage's alone", () => {
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
+  const mage = ARCHETYPES.elementalMage.predispositions;
+  const craftsman = ARCHETYPES.craftsman.predispositions;
+  const groupOf = (id) => {
+    assert.ok(
+      mage.includes(id) || craftsman.includes(id),
+      `${id}: held by no archetype`,
+    );
+    if (mage.includes(id) && craftsman.includes(id)) return 0;
+    return craftsman.includes(id) ? 1 : 2;
+  };
+  const groups = Object.keys(SKILLS).map(groupOf);
   assert.deepEqual(
-    [...ARCHETYPES.elementalMage.predispositions].sort(),
-    Object.keys(SKILLS).sort(),
+    groups,
+    [...groups].sort((a, b) => a - b),
+    Object.keys(SKILLS).join(" "),
   );
-  assert.equal(Object.keys(SKILLS).length, 15);
+  assert.deepEqual(
+    Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
+    ["weaponCrafting", "toolCrafting", "clothingCrafting", "fireStriking"],
+  );
+});
+
+test("the elemental mage holds the shared trees and the six spell trees", () => {
+  // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”, which stands among the elemental mage’s predispositions too."
+  assert.deepEqual([...ARCHETYPES.elementalMage.predispositions].sort(), [
+    "campfireCrafting",
+    "dodging",
+    "eating",
+    "exploration",
+    "flameSpell",
+    "gustSpell",
+    "kicking",
+    "oneHandedCombat",
+    "renewSpell",
+    "senseSpell",
+    "smallItemGathering",
+    "sparkSpell",
+    "tending",
+    "wrapSpell",
+  ]);
+  assert.equal(Object.keys(SKILLS).length, 18);
+});
+
+test("the three trees of making give a level at the practice D-495 sets", () => {
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  assert.deepEqual(
+    [
+      SKILLS.weaponCrafting.thresholds,
+      SKILLS.toolCrafting.thresholds,
+      SKILLS.clothingCrafting.thresholds,
+    ],
+    [
+      [3, 8, 15, 25, 40, 60, 85, 115],
+      [5, 12, 22, 35, 55, 80, 110, 145, 185],
+      [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
+    ],
+  );
+});
+
+// Each maker holds every rank of its trees. The numbers are those of D-562, and a piece of another kind
+// gets nothing from them.
+test("the branches of making raise the numbers of the pieces of their own tree at the ranks bought", () => {
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie narzędzi” gives"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie ubrań” gives"
+  const maker = {
+    weaponCrafting: { practice: 0, ranks: { keenEdge: 1 } },
+    toolCrafting: {
+      practice: 0,
+      ranks: { sturdyTools: 3, sharperTools: 2 },
+    },
+    clothingCrafting: {
+      practice: 0,
+      ranks: { warmWeave: 3, durableSeams: 2, strongShield: 1 },
+    },
+  };
+  const cases = [
+    // [kind, number, expected]
+    ["club", "damage", 2],
+    ["club", "blows", 0],
+    ["stoneHatchet", "uses", 15],
+    ["stoneHatchet", "shortening", 2],
+    ["furTunic", "insulation", 6],
+    ["furTunic", "minutes", 240],
+    ["hideShield", "blows", 5],
+    ["hideShield", "reduction", 0],
+  ];
+  for (const [kind, name, expected] of cases) {
+    assert.equal(
+      pieceNumberBonusOf(maker, kind, name),
+      expected,
+      `${kind} ${name}`,
+    );
+  }
+});
+
+test("the nimble hands of each tree of making shorten the making of the things of that tree alone", () => {
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  const cases = [
+    // [tree, branch, item made, minutes of its making at two ranks]
+    ["weaponCrafting", "weaponNimbleHands", "club", 11],
+    ["toolCrafting", "toolNimbleHands", "rope", 6],
+    ["clothingCrafting", "clothingNimbleHands", "furTunic", 21],
+  ];
+  for (const [skill, branch, item, minutes] of cases) {
+    const maker = { [skill]: { practice: 0, ranks: { [branch]: 2 } } };
+    const recipe = ITEMS[item].recipe.minutes;
+    assert.equal(actionMinutes(recipe, "craft", maker, item), minutes, item);
+    for (const [, , other] of cases)
+      if (other !== item)
+        assert.equal(
+          actionMinutes(ITEMS[other].recipe.minutes, "craft", maker, other),
+          ITEMS[other].recipe.minutes,
+          `${branch} leaves ${other}`,
+        );
+  }
 });
 
 test("the tree of Eksploracja, whose first action is held from the start, is revealed by the first finished exploration, and no other tree has an event of its own", () => {
@@ -1703,9 +1865,19 @@ const ROWS = [
     items: [],
   },
   {
+    // D-121: the first finished „Zapal” brings the condition on nature energy; a finished lighting of
+    // either kind brings „Zasil” (the row below).
     event: { kind: "lit" },
-    actions: ["feedCampfire"],
+    actions: [],
     conditions: ["natureEnergyBelow"],
+    items: [],
+  },
+  {
+    // D-121: the first finished „Skrzesaj”, of a campfire or of a thing, brings „Zasil” alone; a
+    // finished „Zapal” brings it too, as a fire started in either way.
+    event: { kind: "kindled" },
+    actions: ["feedCampfire"],
+    conditions: [],
     items: [],
   },
   {
@@ -1748,7 +1920,7 @@ const ROWS = [
     event: { kind: "gathered", item: "stone" },
     actions: [],
     conditions: [],
-    items: ["club", "stoneKnife", "spear", "stoneHatchet"],
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -1799,8 +1971,8 @@ const ROWS = [
     items: [],
   },
   {
-    // D-121, D-195: „Napraw”, which a branch of the tree of simple tools opens, is discovered with its tree.
-    event: { kind: "treeDiscovered", skill: "toolmaking" },
+    // D-121, D-195: „Napraw”, which a branch of the tree of weapons opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "weaponCrafting" },
     actions: ["repair"],
     conditions: [],
     items: [],
@@ -1809,6 +1981,27 @@ const ROWS = [
     // D-150: „Zawierucha” is discovered with the tree of „Podmuch”, the tree whose branch opens it.
     event: { kind: "treeDiscovered", skill: "gustSpell" },
     actions: ["gale"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-560: the first flint made brings „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”.
+    event: { kind: "crafted", item: "flint" },
+    actions: ["flintCampfire", "flintItem"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Naostrz”, which a branch of the tree of tools opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "toolCrafting" },
+    actions: ["sharpen"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Załataj”, which a branch of the tree of clothing opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "clothingCrafting" },
+    actions: ["patch"],
     conditions: [],
     items: [],
   },
@@ -1841,13 +2034,13 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals"
   // decision: D-121 "The first gathered stick brings „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal” and the campfire, the first crafted campfire brings „Idź — ognisko” and the conditions „Zostało mniej niż — ognisko” and „Z dala od — ognisko”, the first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”, and the first gathered berry brings „Zjedz” and the condition „Sytość poniżej”"
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox"
-  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura poniżej”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży mniej niż” and „Zapas poniżej” and the items lying on the tile it reveals, each tile revealed later adding the items lying on it, moss, fibre and stone included"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first wolf attack brings the wolf, „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
-  // decision: D-121 "The first gathered stone brings the hatchet as well."
+  // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
   for (const row of ROWS) {
     const label = JSON.stringify(row.event);
@@ -1940,6 +2133,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ]);
 });

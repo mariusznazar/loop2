@@ -70,6 +70,11 @@ export type CarriedTeam = {
   pile: Goods;
   lost: LostThing[];
   unread: UnreadPart[];
+  /**
+   * By character, the names of the skills gone from the data in which its own practice is lost. They
+   * are no `lost` thing yet: the closing of outings may still take that practice or add to it.
+   */
+  goneSkills: ReadonlyMap<CharacterId, readonly string[]>;
   /** The numbers the document gave that a character of the team keeps; every other character's is new. */
   documentNumbers: ReadonlySet<CharacterId>;
   nextCharacterId: CharacterId;
@@ -339,11 +344,15 @@ function carriedSkillEntry(
   };
 }
 
-type Skills = { skills: CharacterSkills; lost: LostThing[] };
+type Skills = {
+  skills: CharacterSkills;
+  lost: LostThing[];
+  gone: string[];
+};
 
 /**
- * A character's skills: a skill the archetype does not teach today, or a gone skill, is lost and
- * named; of two keys with one identifier the one under today's identifier stays. A skill the
+ * A character's skills: a skill the archetype does not teach today is lost and named; a gone skill is
+ * dropped, and its name given where the character had practice in it (D-563); of two keys with one identifier the one under today's identifier stays. A skill the
  * archetype teaches and the document lacks comes with practice 0. Where the skills cannot be read at
  * all, each one taught is named.
  */
@@ -355,6 +364,7 @@ function carriedSkills(
 ): Skills {
   const skills: CharacterSkills = {};
   const lost: LostThing[] = [];
+  const gone: string[] = [];
   const keys = new Map<string, string>();
   if (isPlainObject(raw)) {
     for (const key of Reflect.ownKeys(raw)) {
@@ -362,7 +372,10 @@ function carriedSkills(
       const answer = held("skills", key, source);
       if (answer === undefined) continue;
       if ("gone" in answer) {
-        lost.push({ kind: "skill", name: answer.gone, of });
+        // An unreadable practice cannot show that nothing is lost, so it is named too.
+        const entry = ownField(raw, key);
+        if (orNothing(() => count(ownField(entry, "practice"))) !== 0)
+          gone.push(answer.gone);
         continue;
       }
       const prior = keys.get(answer.id);
@@ -389,7 +402,7 @@ function carriedSkills(
       lost.push({ kind: "branch", name, of });
   }
   for (const skill of taught) skills[skill] ??= { practice: 0, ranks: {} };
-  return { skills, lost };
+  return { skills, lost, gone };
 }
 
 /** The completed maps under today's identifiers, once each; a gone or unreadable one is lost and named. */
@@ -444,6 +457,7 @@ type Survivor = {
   rawId: unknown;
   character: Omit<Character, "id">;
   lost: LostThing[];
+  goneSkills: string[];
   pile: Pile;
 };
 
@@ -508,6 +522,7 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
       ...gear.lost.map((name) => ({ kind: "item" as const, name, of })),
       ...maps.lost,
     ],
+    goneSkills: skills.gone,
     pile: gear.pile,
   };
 }
@@ -596,6 +611,7 @@ function newTeam(counter: unknown): CarriedTeam {
     pile: emptyPile(),
     lost: [],
     unread: ["team"],
+    goneSkills: new Map(),
     documentNumbers: new Set(),
     nextCharacterId: carriedNumbers([], counter).next,
   };
@@ -655,6 +671,12 @@ export function carriedTeam(
     pile,
     lost,
     unread,
+    goneSkills: new Map(
+      survivors.map((survivor, at) => [
+        numbers.numbers[at],
+        survivor.goneSkills,
+      ]),
+    ),
     documentNumbers: numbers.stayed,
     nextCharacterId: numbers.next,
   };

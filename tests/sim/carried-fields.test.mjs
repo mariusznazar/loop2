@@ -1,11 +1,13 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
+// The fields of the document of version 26 are checked the same way, under that version.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
+import { DOCUMENT_OF_26 } from "./carried-documents.mjs";
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 import { editedAt, placesIn } from "./saved-game-fixture.mjs";
 
@@ -154,6 +156,7 @@ const SKIPPED = [
     "wanderRandom",
     "gatherRandom",
     "pieceRandom",
+    "flintRandom",
     "streak",
     "defeatedAttacks",
     "wrap",
@@ -332,4 +335,27 @@ test("every field of a full document of the current version is carried or listed
     [],
   );
   assert.deepEqual(faults(observed(made), SKIPPED), []);
+});
+
+test("every field of the document of version 26 is carried or listed as skipped", () => {
+  // invariant: saved-game-reader
+  // The document alone leaves many fields equal to what a new game holds, so the full documents of
+  // the current version stand beside it under its version: only a carrying of version 26 shows that
+  // the reader carries a field of that version.
+  const own = observed([DOCUMENT_OF_26]);
+  const beside = observed(
+    made.map((document) => ({ ...document, version: 26 })),
+  );
+  const unaccounted = [...own].filter(([name, field]) => {
+    const listed = SKIPPED.some(
+      (row) =>
+        row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
+    );
+    const changes = field.changes || beside.get(name)?.changes === true;
+    return listed === changes;
+  });
+  assert.deepEqual(
+    unaccounted.map(([name]) => name),
+    [],
+  );
 });

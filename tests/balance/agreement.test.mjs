@@ -460,17 +460,21 @@ test("on Las — głębiej from a character whose counts of blows stand above 0 
   assert.ok(minutes.size > 1);
 });
 
-// The pieces of a kind kept piece by piece (D-469, D-471). The program of Las — jar that makes the rope
-// of the map's fibre and a club of the stone it carries in, and strikes with it: where its character
-// makes a club, which a seed in fifteen sees, the piece is drawn from the generator of the run's seed
-// at the making, worn by each blow, and ends the map run in the hand or broken, alike in the game and
-// in the instrument.
+// The pieces of a kind kept piece by piece (D-469, D-471). The program of Las — jar that takes two clubs
+// from the chest and strikes with them: each club is a piece of the chest, worn by each blow, and ends
+// the map run in the hand or broken, alike in the game and in the instrument.
+const CHEST_CLUB = {
+  kind: "club",
+  numbers: { damage: 12, blows: 20 },
+  wear: 0,
+};
 // invariant: instrument-game-agreement
-test("on Las — jar with the program that makes a club and strikes with it the instrument ends each seed as the game does, the pieces of the backpack and the hand with it", () => {
+test("on Las — jar with the program that takes two clubs and strikes with them the instrument ends each seed as the game does, the pieces of the backpack and the hand with it", () => {
   const minutes = agrees({
     mapId: "forestRavine",
     program: ravineClub,
-    chest: { stone: 2, stick: 8, berry: 5 },
+    chest: { club: 2, stick: 8, berry: 5 },
+    chestPieces: [CHEST_CLUB, CHEST_CLUB],
     solvedMaps: prerequisitesOf("forestRavine"),
     seedsPerCase: SEEDS_PER_CLUB_CASE,
   });
@@ -480,7 +484,7 @@ test("on Las — jar with the program that makes a club and strikes with it the 
   );
   assert.ok(
     struck.length > 0,
-    "precondition: some map run made a club and struck with it, so that its piece stands worn in the hand",
+    "precondition: some map run struck with a club of the chest, so that its piece stands worn in the hand",
   );
   for (const { gearPieces } of struck)
     assert.equal(gearPieces.mainHand.kind, "club");
@@ -625,15 +629,21 @@ test("on Las — jar with two pieces of the chest, one of them worn, taken by th
     assert.deepEqual(gearPieces.mainHand.numbers, WORN_PIECE.numbers);
 });
 
-// The toporek (D-456, D-458, D-467): the program of Zbocze makes a toporek from a stone, a stick and a
-// rope, puts it on with „Załóż — Toporek” and gathers sticks with it. Where a map run ends with a toporek
-// in a pocket that has worn, the game and the instrument agree on it, alike.
+// The toporek (D-456, D-458, D-467): the program of Zbocze takes a toporek from the chest, puts it on
+// with „Załóż — Toporek” and gathers sticks with it. Where a map run ends with a toporek in a pocket that
+// has worn, the game and the instrument agree on it, alike.
+const CHEST_TOPOREK = {
+  kind: "stoneHatchet",
+  numbers: { shortening: 4, uses: 30 },
+  wear: 0,
+};
 // invariant: instrument-game-agreement
-test("on Zbocze with the program that makes a toporek and gathers sticks with it the instrument ends each seed as the game does, the pockets with it", () => {
+test("on Zbocze with the program that takes a toporek and gathers sticks with it the instrument ends each seed as the game does, the pockets with it", () => {
   const minutes = agrees({
     mapId: "slope",
     program: slopeToporekKeeper,
-    chest: { fiber: 3, stick: 8, berry: 4 },
+    chest: { stoneHatchet: 1, stick: 8, berry: 4 },
+    chestPieces: [CHEST_TOPOREK],
     solvedMaps: prerequisitesOf("slope"),
   });
   assert.ok(minutes.size > 1);
@@ -641,7 +651,7 @@ test("on Zbocze with the program that makes a toporek and gathers sticks with it
     Object.values(gearPieces).filter((piece) => piece?.kind === "stoneHatchet");
   assert.ok(
     minutes.ended.some((game) => toporki(game).length > 0),
-    "precondition: some map run made a toporek and put it on",
+    "precondition: some map run put the toporek of the chest on",
   );
   assert.ok(
     minutes.ended.some((game) => toporki(game).some(({ wear }) => wear > 0)),

@@ -66,15 +66,14 @@ const clubPiece = (damage, blows) => ({
   wear: 0,
 });
 
-/** The skills of a maker of the tree that grows the making of the club, at its level, with ranks bought. */
+/** The craftsman's three trees of making, each at the given level, with the ranks given in each. */
 function maker(level, ranks = {}) {
-  const thresholds = SKILLS.toolmaking.thresholds;
-  return {
-    toolmaking: {
-      practice: level === 1 ? 0 : thresholds[level - 2],
-      ranks,
-    },
-  };
+  const skills = {};
+  for (const id of ["weaponCrafting", "toolCrafting", "clothingCrafting"]) {
+    const thresholds = SKILLS[id].thresholds;
+    skills[id] = { practice: level === 1 ? 0 : thresholds[level - 2], ranks };
+  }
+  return skills;
 }
 
 /**
@@ -254,7 +253,7 @@ test("a rank bought during the map run, in a pause, changes no number of the clu
       ...state.team,
       characters: state.team.characters.map((character) => ({
         ...character,
-        skills: { toolmaking: maker(3).toolmaking },
+        skills: maker(3),
       })),
     },
   };
@@ -277,7 +276,7 @@ test("a rank bought during the map run, in a pause, changes no number of the clu
   const paused = setPaused(ready, true).state;
   const bought = buyBranch(paused, characterId, "strongBinding").state;
   assert.equal(
-    bought.team.characters[0].skills.toolmaking.ranks.strongBinding,
+    bought.team.characters[0].skills.weaponCrafting.ranks.strongBinding,
     1,
     "precondition: the rank was bought, into the character",
   );

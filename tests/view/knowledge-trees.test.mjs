@@ -145,7 +145,7 @@ test("the tab „Umiejętności” lists the known trees in the order of the dat
 test("a click anywhere on a tree's row opens it to its branches with their steps, descriptions, prices and the tiles of their steps, and a click on its collapser folds it", async () => {
   // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data, each a folded row across the width of the area with its name and „{n} gałęzi”, which a click anywhere on the row opens and folds again, and the keyboard through the collapser at the start of the row, as the row of a tree on the screen Postać"
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives, taken from the same data of the game from which the screen Postać writes „teraz → po kupnie”."
-  // decision: D-416 "A branch whose data give no number, as „Obchód”, „Czysty płomień”, „Zwiad”, „Ucisk”, „Druga skóra”, „Rozbłysk”, „Zawierucha” and „Naprawa”, shows its description and its prices with no steps as tiles."
+  // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
   await withPage(async (page) => {
     await mount(
       page,

@@ -280,8 +280,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 26);
-  for (const version of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25])
+  assert.equal(SAVED_GAME_VERSION, 27);
+  for (const version of [
+    13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+  ])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithPieces(), version },
@@ -393,6 +395,14 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
       (game.run.pieceRandom = -1),
     "a fractional generator state of pieces": (game) =>
       (game.run.pieceRandom = 1.5),
+    "the map run without its generator state of the flint": (game) =>
+      delete game.run.flintRandom,
+    "a generator state of the flint beyond 32 bits": (game) =>
+      (game.run.flintRandom = 2 ** 32),
+    "a generator state of the flint below 0": (game) =>
+      (game.run.flintRandom = -1),
+    "a fractional generator state of the flint": (game) =>
+      (game.run.flintRandom = 1.5),
     "the team's chest holding its pieces inside the chest": (game) => {
       game.team.chest.kept = game.team.chestPieces;
     },
@@ -759,14 +769,18 @@ function withAxeInHand(piece) {
 }
 
 // invariant: save-version
-// Catches a load that refuses a tool's two numbers at their edges, or admits a shortening or a use count
-// below 1, or a wear that has reached the uses, so that a tool breaks at a wrong number of its uses.
+// Catches a load that refuses a tool's two numbers at their edges, a shortening of 0 (the flint's, D-469)
+// included, or admits a use count below 1, or a wear that has reached the uses, so that a tool breaks at a
+// wrong number of its uses.
 test("a tool kept piece by piece loads at the edges of its numbers, with a wear below its uses", () => {
   // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
-  const documents = [axe(1, 1, 0), axe(1, 2, 1), axe(4, 30, 29)].map(
-    withAxeInHand,
-  );
+  const documents = [
+    axe(0, 30, 0),
+    axe(1, 1, 0),
+    axe(1, 2, 1),
+    axe(4, 30, 29),
+  ].map(withAxeInHand);
   withAxe(() => {
     for (const document of documents)
       assert.equal(
@@ -778,14 +792,14 @@ test("a tool kept piece by piece loads at the edges of its numbers, with a wear 
 });
 
 // invariant: save-version
-// Catches a load that admits a tool whose shortening or uses are 0, fractional, text or missing, or whose
-// wear has reached its uses, which a tool that the game made could never carry.
-test("a tool kept piece by piece with no shortening or use, a fractional or text number, or a wear at its uses is refused whole as shape", () => {
+// Catches a load that admits a tool whose uses are 0, fractional, text or missing, or whose wear has reached
+// its uses, which a tool that the game made could never carry.
+test("a tool kept piece by piece with no use, a fractional or text number, or a wear at its uses is refused whole as shape", () => {
   // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
-    ["shortening 0", axe(0, 30, 0)],
     ["uses 0", axe(4, 0, 0)],
+    ["shortening below 0", axe(-1, 30, 0)],
     ["shortening fractional", axe(1.5, 30, 0)],
     ["uses fractional", axe(4, 30.5, 0)],
     ["shortening text", axe("4", 30, 0)],
@@ -845,19 +859,25 @@ function withToporekAt(at, piece) {
 }
 
 // invariant: save-version
-// Catches a load that refuses a toporek at the edges of its numbers, a shortening of 1, uses of 1 or a
-// wear one below its uses, in any place a toporek can stand.
+// Catches a load that refuses a toporek at the edges of its numbers, a shortening of 0 (the flint's, D-469)
+// or 1, uses of 1 or a wear one below its uses, in any place a toporek can stand, or that loads it and saves
+// it back as another state.
 test("a toporek kept piece by piece loads at the edges of its numbers, with a wear below its uses, in each place", () => {
   // decision: D-469 "The numbers the data give a kind kept piece by piece are those of a weapon, of a piece of clothing, of a shield or of a tool, those of a tool being the minutes by which it shortens the action it serves and the uses it withstands before it breaks."
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
-  const pieces = [toporek(1, 1, 0), toporek(1, 2, 1), toporek(4, 30, 29)];
+  const pieces = [
+    toporek(0, 30, 0),
+    toporek(1, 1, 0),
+    toporek(1, 2, 1),
+    toporek(4, 30, 29),
+  ];
   for (const at of Object.keys(TOPOREK_PLACES))
-    for (const piece of pieces)
-      assert.equal(
-        loadSavedGame(structuredClone(withToporekAt(at, piece))).ok,
-        true,
-        `${at}: ${JSON.stringify(piece)}`,
-      );
+    for (const piece of pieces) {
+      const label = `${at}: ${JSON.stringify(piece)}`;
+      const document = withToporekAt(at, piece);
+      assert.equal(loadSavedGame(structuredClone(document)).ok, true, label);
+      assertLoadsAlike(loadSavedGame(structuredClone(document)).state, label);
+    }
 });
 
 // invariant: save-version
@@ -883,8 +903,8 @@ test("a toporek with the numbers of another kind, a number outside its bounds or
         wear: 0,
       },
     ],
-    ["shortening 0", toporek(0, 30, 0)],
     ["uses 0", toporek(4, 0, 0)],
+    ["shortening below 0", toporek(-1, 30, 0)],
     ["shortening fractional", toporek(1.5, 30, 0)],
     ["uses text", toporek(4, "30", 0)],
     ["uses beyond the safe integers", toporek(4, 2 ** 53, 0)],
@@ -1253,9 +1273,9 @@ const ENTRY = (item, count) => ({ item, count });
 const RULE = (action) => ({ condition: ALWAYS, action });
 
 /**
- * A game that knows everything, with Ala, Skraj lasu and Las solved, Ala holding enough practice in
- * the tree of simple tools to repair clubs, the first program holding the trip plan given, and the
- * chest holding what `chest` counts and `chestPieces` lists.
+ * A game that knows everything, with Ala, a craftsman, Skraj lasu and Las solved, Ala holding enough
+ * practice in the tree of weapon making („Wytwarzanie broni”) to repair clubs, the first program holding
+ * the trip plan given, and the chest holding what `chest` counts and `chestPieces` lists.
  */
 function gameWith({
   rules,
@@ -1264,7 +1284,7 @@ function gameWith({
   chest = {},
   chestPieces = [],
 }) {
-  const created = createCharacter(newKnowingGame(), "Ala").state;
+  const created = createCharacter(newKnowingGame(), "Ala", "craftsman").state;
   const state = editProgram(created, 1, {
     ...programFromRules(...rules),
     tripPlan: { take, bring },
@@ -1280,7 +1300,7 @@ function gameWith({
         ...character,
         skills: {
           ...character.skills,
-          toolmaking: { practice: 35, ranks: { repair: 1 } },
+          weaponCrafting: { practice: 35, ranks: { repair: 1 } },
         },
       })),
     },

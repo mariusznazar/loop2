@@ -12,6 +12,7 @@ import {
   itemTargets,
   takesItem,
 } from "../../dist/browser/sim/action-targets.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
@@ -127,7 +128,7 @@ test("the targets follow the data: the bandage is a target of both verbs and mos
 });
 
 test("a kind that takes no item has no target", () => {
-  // decision: D-443 "An action made before this rule keeps a kind of its own until a change rewrites it."
+  // decision: D-443 "An action on the campfire keeps a kind of its own, since the campfire is no item of the data, and so does an action with no target, such as „Eksploruj” and „Kopnij”."
   for (const kind of [
     "explore",
     "walkTo",
@@ -472,17 +473,9 @@ function withProbe(rows, body) {
 }
 
 /** The predispositions of the mage of the data less the tree of tending, which grows „Wytwórz — Opatrunek”. */
-const WITHOUT_TENDING = [
-  "exploration",
-  "smallItemGathering",
-  "campfireCrafting",
-  "eating",
-  "flameSpell",
-  "oneHandedCombat",
-  "kicking",
-  "dodging",
-  "toolmaking",
-];
+const WITHOUT_TENDING = ARCHETYPES.elementalMage.predispositions.filter(
+  (skill) => skill !== "tending",
+);
 
 const CRAFT_BANDAGE = { kind: "craft", item: "bandage" };
 
@@ -529,9 +522,11 @@ for (const { name, lay, other, predispositions } of SECOND_RECIPE) {
         "the rule with the bandage is passed over, the other kept",
       );
       const [bandageRule, otherRule] = programRules(program);
+      // The bandage is held by the Understanding, and the mage teaches it through the tree of tending, so
+      // the reason names the mage, not „jeszcze nieodkryte” (D-310).
       assert.equal(
         outsideReason(sameReach(repertoire), bandageRule),
-        "jeszcze nieodkryte: Wytwórz",
+        "robi to mag",
       );
       assert.equal(outsideReason(sameReach(repertoire), otherRule), null);
     });

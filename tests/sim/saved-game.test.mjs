@@ -235,8 +235,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 26 is the current version since the raise, so 25, 24, 23, 22, 21, 20, 19 and 14 are other
+  // D-206: 27 is the current version since the raise, so 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other
   // ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 26 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 25 }), {
     ok: false,
     reason: "version",
@@ -592,10 +596,10 @@ test("the team's moment of the next return below zero loads, as it is a safe int
 // invariant: save-version
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 26 is the current version, so 25 and the earlier ones stand in for another one.
+  // D-206: 27 is the current version, so 26 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, -1,
+    21, 22, 23, 24, 25, 26, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -677,6 +681,10 @@ const DOCUMENT_OF_VERSION = {
   },
   25: {
     version: 25,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  26: {
+    version: 26,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -2929,13 +2937,13 @@ Object.assign(CRAFTED, {
   "the game minutes by action summing to more with „Napraw” counted": (
     document,
   ) => (document.game.run.minutesByAction.repair = 1),
-  // The tenth skill (D-379, D-191): its ranks bought in a tree the Understanding holds.
+  // A tree of the craftsman (D-562, D-191): its ranks bought in a tree the Understanding holds.
   "a rank of „Mocne wiązanie” bought in a tree the Understanding lacks": (
     document,
   ) =>
     (document.game.understanding.trees =
       document.game.understanding.trees.filter(
-        (tree) => tree !== "toolmaking",
+        (tree) => tree !== "weaponCrafting",
       )),
 });
 
@@ -3192,7 +3200,7 @@ test("a crafted document of the current version is refused whole as shape", () =
   // decision: D-442 "The copy of a map run and the program of an earning loop hold content alone and carry no content revision"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last, so the numbers of two programs of one game differ, a deleted program's number included"
   // decision: D-456 "The gear has nine slots, each holding one piece: „Ręka główna”, „Druga ręka”, „Głowa”, „Tułów”, „Nogi”, three pockets of the belt and „Plecy”, each slot being of one place, the three pockets of the place „Kieszeń”."
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
+  // decision: D-456 "The data of each item name the place it fits."
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
   // decision: D-457 "That action then takes a fitting piece from the backpack into the slot itself and acts at once, with no time besides its own."
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
@@ -3205,7 +3213,7 @@ test("a crafted document of the current version is refused whole as shape", () =
 // invariant: save-version
 test("a document at the edges of what the gear admits loads", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket"
+  // decision: D-456 "The data of each item name the place it fits."
   const edges = {
     "a bandage in each of the three pockets": (document) =>
       Object.assign(ala(document).gear, {
@@ -3280,6 +3288,7 @@ test("a document at the edges of what the gear admits loads", () => {
               bandage: 0,
             }),
             stoneHatchet: 0,
+            flint: 0,
           },
           1,
           1,
@@ -3326,7 +3335,7 @@ test("a document at the edges of what the gear admits loads", () => {
 test("the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie broni” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2"
   const edges = {
     "the stick one blow below its 8 at each place": (document) => {
       for (const wearOf of Object.values(WEAR_PLACES_OF))
@@ -3369,11 +3378,13 @@ test("the document of the current version holds the tree of „Opatrywanie mały
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
   const { state } = loaded;
-  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the trees
-  // of „Otul”, of „Iskra” and of „Podmuch” after both, in version 15.
-  assert.deepEqual(state.understanding.trees.slice(-5), [
+  // The craftsman's trees of making stand after this one, and the trees of „Otul”, of „Iskra” and of
+  // „Podmuch” after them.
+  assert.deepEqual(state.understanding.trees.slice(-7), [
     "tending",
-    "toolmaking",
+    "weaponCrafting",
+    "toolCrafting",
+    "clothingCrafting",
     "wrapSpell",
     "sparkSpell",
     "gustSpell",
@@ -3405,7 +3416,7 @@ test("the document of the current version holds the tree of „Opatrywanie mały
 });
 
 // invariant: save-version
-test("the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie prostych narzędzi”, and the load gives them back", () => {
+test("the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
@@ -3444,9 +3455,9 @@ test("the document of the current version holds counts of blows, a strike that b
   ]);
   // „Otul” and its tree, and the trees of „Iskra” and of „Podmuch”, came into the Understanding after
   // these, in version 15.
-  assert.equal(state.understanding.trees.at(-4), "toolmaking");
+  assert.equal(state.understanding.trees.at(-6), "weaponCrafting");
   assert.equal(state.understanding.actions.at(-2), "repair");
-  assert.deepEqual(state.team.characters[0].skills.toolmaking, {
+  assert.deepEqual(state.team.characters[2].skills.weaponCrafting, {
     practice: 5,
     ranks: { strongBinding: 1 },
   });

@@ -13,7 +13,9 @@ import {
 } from "./carried-outings.js";
 import {
   carriedPrograms,
+  namesPassedOver,
   namesWithGone,
+  passedOverWords,
   type CarriedPrograms,
 } from "./carried-programs.js";
 import {
@@ -75,6 +77,9 @@ import { newWear } from "./wear.js";
 /** The oldest version of the saved game state the reader carries (D-206). */
 export const FIRST_CARRIED_VERSION = 24;
 
+/** The first version in which the mage passes over the rules of making and repair that a craftsman does (D-563). */
+const MAGE_PASSES_OVER_FROM = 27;
+
 /** A part of the document that could not be read, by the name the player reads for it. */
 const PART_NAMES: Record<
   UnreadPart | "programs" | "understanding" | "maps" | "run" | "loops",
@@ -122,6 +127,10 @@ export type CarryingReport = {
   lost: CarryingLoss[];
   /** The names of the programs that hold a gone part (D-547). */
   programsWithGone: string[];
+  /** The names of the programs with a rule the mage now passes over, from a version before 27 alone (D-563). */
+  programsPassedOver: string[];
+  /** The words of the mage and of the maker in that sentence, as the data gives them (D-563). */
+  passedOverWords: { mageWord: string; makerWord: string };
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
 };
@@ -357,6 +366,32 @@ function readOutings(
   };
 }
 
+/**
+ * The skills gone from the data that a character of the carried team loses practice in (D-563), each
+ * named once for it, whether the practice stood on the character or waited at its loop. A death
+ * settled by the closing that took all the practice (D-190) left the carrying none of its own to take.
+ */
+function lostGoneSkills(
+  { team, goneSkills }: CarriedTeam,
+  loops: readonly CarriedLoop[],
+  closedTeam: Team,
+): LostThing[] {
+  return closedTeam.characters.flatMap(({ id, name, generation }) => {
+    const before = team.characters.find((character) => character.id === id);
+    const names = new Set([
+      ...(before?.generation === generation ? (goneSkills.get(id) ?? []) : []),
+      ...loops
+        .filter((loop) => loop.characterId === id)
+        .flatMap((loop) => loop.goneSkills),
+    ]);
+    return [...names].map((skill) => ({
+      kind: "skill" as const,
+      name: skill,
+      of: name,
+    }));
+  });
+}
+
 /** Goods put together in the closing's convention: a kind kept piece by piece counts by its pieces alone. */
 function goodsOf(...goods: readonly Goods[]): Goods {
   const counts: Goods["counts"] = {};
@@ -503,7 +538,10 @@ type Discovered = {
   read: boolean;
 };
 
-/** The Understanding of the document under today's identifiers, a gone entry lost and named. */
+/**
+ * The Understanding of the document under today's identifiers, a gone entry lost and named, but for
+ * the tree of a skill the data removed, which is named only with the practice lost in it.
+ */
 function discovered(
   value: unknown,
   seenValue: unknown,
@@ -542,7 +580,10 @@ function discovered(
           ? ({ kind: "today", id: entry } as const)
           : formerIdentifier(LIST_CATALOGUES[key], entry, source);
       if (answer.kind === "gone") {
-        found.lost.push(answer.name);
+        // A removed skill is named only where a character loses practice in it (D-563), not for its
+        // tree. An identifier with no former name answers itself, and nothing else would name it.
+        if (key !== "trees" || answer.name === entry)
+          found.lost.push(answer.name);
         continue;
       }
       if (!held.has(answer.id) && seen !== undefined && at < seen)
@@ -761,6 +802,7 @@ function carriedGame(
       emptiedTrees: trees.flatMap((tree) => tree.emptied),
       lost: lossesOf([
         ...team.lost,
+        ...lostGoneSkills(team, outings.loops, closing.team),
         ...outings.lost,
         ...Object.entries(closing.lost).map(([item, amount]) => ({
           kind: "item" as const,
@@ -778,6 +820,9 @@ function carriedGame(
         ),
       ]),
       programsWithGone: namesWithGone(kept.programs),
+      programsPassedOver:
+        version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
+      passedOverWords: passedOverWords(),
       keptProgram: kept.name,
     },
   };

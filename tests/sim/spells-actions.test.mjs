@@ -240,7 +240,7 @@ test("each rank of „Dalsze wyczucie” takes the radius of „Wyczuj” one st
 });
 
 test("„Odnów — Tłuk” reads „nic do naprawy” with an empty hand, another item in it and a club not worn, and is carried out with a worn club in the hand", () => {
-  // decision: D-380 "„Otul” while Otulina lasts reads „otulina trwa”; „Wyczuj — {rzecz}” with no unrevealed tile within its radius, „wokół wszystko odkryte”; „Odnów — {rzecz}” with no worn piece in the main hand, „nic do naprawy”; every spell short of nature energy, „brak energii natury: {ma} z {trzeba}”."
+  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the one of combat comes first, then the world and the backpack, then the nature energy, and a branch the character did not buy after them."
   const reason = (options) => actionRefusal(mage(options), CLUB);
   assert.equal(reason({ hand: null }), "nic do naprawy", "an empty hand");
   assert.equal(

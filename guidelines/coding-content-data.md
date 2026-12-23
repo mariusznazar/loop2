@@ -45,7 +45,8 @@ albo warunku samą etykietę), a wiersz `became` podaje identyfikator, który za
 miejsce. Przy zmianie nazwy identyfikatora dopisuje się wiersz „stare → nowe”. Każdy
 identyfikator nowego elementu dopisuje się do rejestru w `tests/sim/former-names.test.mjs`
 w tej samej zmianie, a usunięty zostaje w rejestrze, bo rejestr trzyma wszystko, co katalog
-miał od wersji 24. Tabele są puste, bo od wersji 24 zapisu nic nie zniknęło z danych.
+miał od wersji 24. Tabele mają wiersze tylko dla tego, co zniknęło z danych od wersji 24
+zapisu.
 
 Krajobrazy sceny stoją w dwóch tabelach z `scene-landscape.ts` (D-622): `SCENE_KINDS`
 z rodzajami miejsc i `SCENE_LAYOUTS` z układami map. Każdy rodzaj miejsca poza lasem

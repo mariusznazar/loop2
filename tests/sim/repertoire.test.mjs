@@ -108,6 +108,7 @@ test("the mage, with all five skills, has the Understanding as its repertoire", 
   assert.deepEqual(repertoireOf(FULL, ALL_SKILLS), {
     ...FULL,
     predispositions: ALL_SKILLS,
+    heldActions: ALL_ACTIONS,
   });
 });
 
@@ -133,6 +134,7 @@ test("the repertoire of the mage keeps the order of the Understanding", () => {
   assert.deepEqual(repertoireOf(understanding, ALL_SKILLS), {
     ...understanding,
     predispositions: ALL_SKILLS,
+    heldActions: understanding.actions,
   });
 });
 
@@ -297,6 +299,35 @@ test("an action and a condition that name no target need no item", () => {
   assert.equal(conditionInRepertoire(bare, { kind: "always" }), true);
 });
 
+test("a rule „Obchód” on a thing not discovered yet stands outside the repertoire, and inside it once the thing is discovered", () => {
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
+  // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
+  const patrol = rule(
+    1,
+    { kind: "always" },
+    { kind: "patrol", resource: "stone" },
+  );
+  // „Obchód” is the action of a branch of „Zbieranie małych przedmiotów”, so the character has bought it.
+  const bought = { smallItemGathering: { practice: 30, ranks: { patrol: 1 } } };
+  const understanding = completeUnderstanding({
+    actions: ["explore", "patrol"],
+    conditions: ["always"],
+    items: ["stick"],
+    trees: ["smallItemGathering"],
+  });
+  assert.equal(
+    ruleInRepertoire(repertoireOf(understanding, ALL_SKILLS, bought), patrol),
+    false,
+    "stone not discovered",
+  );
+  const discovered = { ...understanding, items: ["stick", "stone"] };
+  assert.equal(
+    ruleInRepertoire(repertoireOf(discovered, ALL_SKILLS, bought), patrol),
+    true,
+    "stone discovered",
+  );
+});
+
 test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree's predisposition, and return with it", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
   const understanding = completeUnderstanding({
@@ -306,16 +337,15 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
     trees: ["tending"],
   });
   const predispositions = ARCHETYPES.elementalMage.predispositions;
-  // „Wytwórz” is grown by the tree of tending with the bandage, by „Wytwarzanie prostych
-  // narzędzi” with the rope and the club, by „Wytwarzanie ogniska” with the firewood and the torch, and
-  // by „Jedzenie” with the dried berry (task point 10), so it leaves with all four trees.
+  // „Wytwórz” is grown by the tree of tending with the bandage, by „Wytwarzanie ogniska” with the firewood
+  // and the torch, and by „Jedzenie” with the dried berry (task point 10), so it leaves with those three
+  // trees. The mage holds none of the trees of making of the craftsman (D-479), so they stay out of it.
   const without = predispositions.filter(
     (skill) =>
-      skill !== "tending" &&
-      skill !== "toolmaking" &&
-      skill !== "campfireCrafting" &&
-      skill !== "eating",
+      skill !== "tending" && skill !== "campfireCrafting" && skill !== "eating",
   );
+  // The repertoire keeps every action the Understanding holds in `heldActions`, the three that the
+  // lost trees take away included (D-310); only `actions` narrows.
   assert.deepEqual(repertoireOf(understanding, without), {
     ...completeUnderstanding({
       actions: ["explore"],
@@ -323,20 +353,23 @@ test("Wytwórz and Opatrz with the bandage leave the repertoire without the tree
       items: ["bandage"],
     }),
     predispositions: without,
+    heldActions: ["explore", "craft", "tend"],
   });
   assert.deepEqual(repertoireOf(understanding, predispositions), {
     ...understanding,
     predispositions,
+    heldActions: understanding.actions,
   });
 });
 
-test("without the tree of tending alone, Opatrz leaves the repertoire and Wytwórz stays through the tree that grows it with the rope and the club", () => {
+test("without the tree of tending alone, Opatrz leaves the repertoire and Wytwórz stays through the tree of the campfire, while Wytwórz with the rope stays out for want of the tree of tools", () => {
   // decision: D-120 "An archetype opens character skills, not actions: an action is open to a character when the character skill that its pair of verb and target grows is among the predispositions of the character's archetype"
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
   const understanding = completeUnderstanding({
     actions: ["explore", "craft", "tend"],
     conditions: ["always"],
     items: ["bandage", "rope"],
-    trees: ["tending", "toolmaking"],
+    trees: ["tending", "toolCrafting"],
   });
   const without = ARCHETYPES.elementalMage.predispositions.filter(
     (skill) => skill !== "tending",
@@ -345,6 +378,14 @@ test("without the tree of tending alone, Opatrz leaves the repertoire and Wytwó
     "explore",
     "craft",
   ]);
+  assert.equal(
+    actionInRepertoire(repertoireOf(understanding, without), {
+      kind: "craft",
+      item: "rope",
+    }),
+    false,
+    "the rope's pair is grown by the tree of tools, which the mage lacks",
+  );
 });
 
 test("the reduced program keeps identities and order and drops exactly the rules and groups outside the repertoire", () => {
@@ -444,7 +485,11 @@ test("the editor shows the repertoire of the mage through the Understanding, out
     ...createCharacter(newGame(), "Ala").state,
     understanding,
   };
-  const mage = { ...understanding, predispositions: MAGE };
+  const mage = {
+    ...understanding,
+    predispositions: MAGE,
+    heldActions: understanding.actions,
+  };
   assert.deepEqual(editorRepertoire(hq), mage);
   assert.deepEqual(editorRepertoire(newGame()).actions, ["explore"]);
   const running = { ...sent(), understanding };
@@ -461,6 +506,7 @@ test("a map run of a character the team does not list falls back to the default 
   assert.deepEqual(editorRepertoire(stray), {
     ...FULL,
     predispositions: MAGE,
+    heldActions: ALL_ACTIONS,
   });
 });
 

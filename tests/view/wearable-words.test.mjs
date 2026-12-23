@@ -167,6 +167,7 @@ test("the noun of the damage a shield takes off is declined by its number", () =
 // Catches a screen that keeps the line of the main hand alone, lines in the order of the tiles on the
 // page (the head first) or of the pieces, and a line placed below the pick.
 test("beside the tiles stands a line for each held piece, the main hand first, then the second hand, the head, the torso and the legs, above the pick", async () => {
+  // decision: D-467 "Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{p} % chłodu” and of a shield „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, in the same places of the screen Postać and of the chest."
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(DRESSED));
     const expected = [
@@ -222,6 +223,7 @@ test("a character with an empty main hand and a shield in the second hand reads 
 // Catches a tile of a worn piece named without its numbers and wear, or a number or name written on the
 // tile, and a tile of an empty slot given the name of a piece.
 test("the tiles of the second hand, the head, the torso and the legs show the icon of their piece alone and are read as „{miejsce}: {words}”, an empty one by its place", async () => {
+  // decision: D-467 "Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{p} % chłodu” and of a shield „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, in the same places of the screen Postać and of the chest."
   await withPage(async (page) => {
     await mountCharacter(page, stateWith(wearing({ torso: TUNIC })));
     const empty = tile(page.root, "head");
@@ -268,6 +270,7 @@ test("the tiles of the second hand, the head, the torso and the legs show the ic
 // Catches the header of the pick of a slot that holds a piece named by the item alone, and a cell of the
 // pick with a weapon's words on a piece of clothing or on a shield.
 test("the header of the pick of a held slot reads „{miejsce}: {words}”, and the cells give each piece of the chest its own words", async () => {
+  // decision: D-467 "Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{p} % chłodu” and of a shield „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, in the same places of the screen Postać and of the chest."
   // decision: D-461 "Above the pick of a slot that holds a piece stand the numbers of that piece."
   await withPage(async (page) => {
     await mountCharacter(
@@ -295,6 +298,7 @@ test("the header of the pick of a held slot reads „{miejsce}: {words}”, and 
 // Catches a tile of the chest that words a cap, a tunic or a shield as a weapon, that orders the kinds by
 // the order the pieces came, or that orders the two tunics against it.
 test("the tiles of the chest of Siedziba name a cap, two tunics and a shield with their words, the kinds in the order of the data and the tunics in the order they came", async () => {
+  // decision: D-467 "Of a piece of clothing the player reads „{Przedmiot} — {n}/{limit} min, −{p} % chłodu” and of a shield „{Przedmiot} — {n}/{limit} ciosów, zdejmuje {r} obrażeń”, in the same places of the screen Postać and of the chest."
   // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
   await withPage(async (page) => {
     const state = stateWith(

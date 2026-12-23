@@ -103,6 +103,8 @@ const CAMPFIRE_AND_BACKPACK = [
   "craftCampfire",
   "lightCampfire",
   "lightItem",
+  "flintCampfire",
+  "flintItem",
   "feedCampfire",
   "eat",
 ];
@@ -872,6 +874,8 @@ test("every program the editor builds passes setProgram, before sending and duri
     "equip",
     "craft",
     "repair",
+    "sharpen",
+    "patch",
     "wrap",
     "sense",
     "renew",
@@ -1144,6 +1148,8 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Wytwórz — ognisko (6 patyków)",
           "Zapal — ognisko (2 patyki, 10 energii natury)",
           "Zapal",
+          "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
+          "Skrzesaj",
           "Zasil",
         ],
       ],
@@ -1162,7 +1168,7 @@ test("the actions of the pick stand in six named groups, in the order of D-290, 
           "Załóż",
         ],
       ],
-      ["Wytwarzanie", ["Wytwórz", "Napraw"]],
+      ["Wytwarzanie", ["Wytwórz", "Napraw", "Naostrz", "Załataj"]],
       [
         "Czary",
         [
@@ -1426,6 +1432,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Kaftan z futra", false, null],
         ["Tarcza ze skóry", false, null],
         ["Toporek", false, null],
+        ["Krzesiwo", false, null],
         ["Nosidło ze skóry", false, null],
       ],
     );
@@ -1509,6 +1516,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["furTunic", false, false, null],
       ["hideShield", false, false, null],
       ["stoneHatchet", false, false, null],
+      ["flint", false, false, null],
       ["hideCarrier", false, false, null],
     ],
   );
@@ -1582,26 +1590,43 @@ test("the time of one making comes from the recipe of its target, the minutes of
   assert.equal(actionPriceText(outside, "eat", "berry"), "1 jagoda");
 });
 
-// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
-// the recipe, while the simulation makes the rope and the club sooner.
-test("during a map run the time of a making follows „Sprawne ręce” of the character for the rope and the club and not for the bandage", () => {
-  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
-  // decision: D-379 "Each rank of a branch of „Wytwarzanie prostych narzędzi” gives the effect below, and the ranks of a branch cost the points listed, in order: „Mocne wiązanie” +5 blows that a weapon the game's data mark for binding withstands, prices 1, 1, 2; „Sprawne ręce” −2 minutes of making an item whose making the game's data count to this tree, prices 1, 2"
-  const during = runningGame();
-  const nimble = {
+/** A map run of a new craftsman, with the given ranks of its trees of making, `{ tree: { branch: rank } }`. */
+function craftingRun(ranksByTree) {
+  const during = send(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala", "craftsman").state,
+    SENT,
+    1760000000000,
+  ).state;
+  return {
     ...during,
     run: {
       ...during.run,
       character: {
         ...during.run.character,
-        skills: { toolmaking: { practice: 35, ranks: { nimbleHands: 2 } } },
+        skills: Object.fromEntries(
+          Object.entries(ranksByTree).map(([tree, ranks]) => [
+            tree,
+            { practice: 35, ranks },
+          ]),
+        ),
       },
     },
   };
+}
+
+// Catches the time of a making shown for a character with „Sprawne ręce” as the unshortened time of
+// the recipe, while the simulation makes the rope and the club sooner.
+test("during a map run the time of a making follows „Sprawne ręce” of the tree the item belongs to: the club by the weapons' tree, the rope by the tools' tree, the bandage by none", () => {
+  // decision: D-293 "Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map run the time of a step on that map, and nothing for a movement outside a map run"
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  const both = craftingRun({
+    weaponCrafting: { weaponNimbleHands: 2 },
+    toolCrafting: { toolNimbleHands: 2 },
+  });
   assert.deepEqual(
     ["rope", "club", "bandage"].map((item) => [
-      itemTargetTime(nimble, "craft", item),
-      actionTime(nimble, "craft", item),
+      itemTargetTime(both, "craft", item),
+      actionTime(both, "craft", item),
     ]),
     [
       ["6 min", "6 min"],
@@ -1609,6 +1634,12 @@ test("during a map run the time of a making follows „Sprawne ręce” of the c
       ["10 min", "10 min"],
     ],
   );
+  // The branch of the weapons' tree alone takes nothing off the rope, which the tools' tree makes.
+  const weaponsOnly = craftingRun({
+    weaponCrafting: { weaponNimbleHands: 2 },
+  });
+  assert.equal(itemTargetTime(weaponsOnly, "craft", "rope"), "10 min");
+  assert.equal(itemTargetTime(weaponsOnly, "craft", "club"), "11 min");
 });
 
 test("the sentence of a rule's row names the verb and its target, with no price and no time", () => {
@@ -1654,7 +1685,7 @@ test("the action field shows the verb, its target and its price; an action with 
 });
 
 test("picking the verb takes the first known target, picking a target changes the rule", () => {
-  // decision: D-306 "Each pick changes the rule at once, a pick of the value already picked included"
+  // decision: D-306 "Each pick changes the rule at once, while a pick of the value already picked changes nothing"
   const known = ["stick", "berry", "moss", "fiber", "bandage"];
   for (const kind of ["craft", "tend"]) {
     const picked = withActionKind(THREE, 1, 0, kind, LAS, known);
@@ -1737,6 +1768,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["furTunic", false, false],
         ["hideShield", false, false],
         ["stoneHatchet", false, false],
+        ["flint", false, false],
         ["hideCarrier", false, false],
         ["splint", true, false],
       ],
@@ -1827,6 +1859,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "furTunic",
       "hideShield",
       "stoneHatchet",
+      "flint",
       "hideCarrier",
     ],
   );

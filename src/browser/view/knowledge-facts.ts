@@ -108,7 +108,7 @@ function useParts(row: ItemDef): string[] {
   return parts;
 }
 
-/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and its repair. */
+/** The parts of the base values of the item as a weapon, clothing, a shield or a tool, and what its wear gets back. */
 function gearParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.weapon !== undefined)
@@ -127,18 +127,29 @@ function gearParts(row: ItemDef): string[] {
       `wytrzymuje ${counted(row.shield.blows, BLOWS)}`,
     );
   if (row.tool !== undefined) {
-    const served =
-      row.serves === undefined
-        ? ""
-        : `${ACTIONS[row.serves.verb].label} — ${targetName(ITEMS[row.serves.target].name)} `;
-    parts.push(
-      `${served}o ${withUnit(row.tool.shortening, "min")} szybciej`,
-      `wytrzymuje ${counted(row.tool.uses, USES)}`,
-    );
+    // A tool that shortens nothing gives no minutes and no served action: a zero is no number the player
+    // feels in the game (D-416).
+    if (row.tool.shortening > 0) {
+      const { verb, target } = row.serves ?? {};
+      const served =
+        typeof verb !== "string" || target === undefined
+          ? ""
+          : `${ACTIONS[verb].label} — ${targetName(ITEMS[target].name)} `;
+      parts.push(`${served}o ${withUnit(row.tool.shortening, "min")} szybciej`);
+    }
+    parts.push(`wytrzymuje ${counted(row.tool.uses, USES)}`);
   }
   if (row.repair !== undefined)
     parts.push(
       `${ACTIONS.repair.label} oddaje ${counted(row.repair.blows, BLOWS)}`,
+    );
+  if (row.sharpen !== undefined)
+    parts.push(
+      `${ACTIONS.sharpen.label} oddaje ${counted(row.sharpen.wear, USES)}`,
+    );
+  if (row.patch !== undefined)
+    parts.push(
+      `${ACTIONS.patch.label} oddaje ${withUnit(row.patch.minutes, "min")}`,
     );
   return parts;
 }

@@ -46,6 +46,8 @@ const REGISTER = {
     "craftCampfire",
     "lightCampfire",
     "lightItem",
+    "flintCampfire",
+    "flintItem",
     "feedCampfire",
     "eat",
     "tend",
@@ -59,6 +61,8 @@ const REGISTER = {
     "equip",
     "craft",
     "repair",
+    "sharpen",
+    "patch",
     "wrap",
     "sense",
     "renew",
@@ -115,6 +119,7 @@ const REGISTER = {
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ],
   skills: [
@@ -128,6 +133,10 @@ const REGISTER = {
     "dodging",
     "tending",
     "toolmaking",
+    "weaponCrafting",
+    "toolCrafting",
+    "clothingCrafting",
+    "fireStriking",
     "wrapSpell",
     "sparkSpell",
     "gustSpell",
@@ -164,6 +173,20 @@ const REGISTER = {
     "strongBinding",
     "nimbleHands",
     "repair",
+    "weaponNimbleHands",
+    "keenEdge",
+    "toolNimbleHands",
+    "sturdyTools",
+    "sharpening",
+    "sharperTools",
+    "clothingNimbleHands",
+    "warmWeave",
+    "durableSeams",
+    "patching",
+    "strongShield",
+    "quickFlint",
+    "slowFlint",
+    "dryTinder",
     "longerWrap",
     "cheaperWrap",
     "secondSkin",
@@ -324,8 +347,10 @@ test("the register, the data and the former names agree", () => {
 });
 
 test("the register holds every identifier of the data, and each of them answers itself", () => {
+  const today = dataIdentifiers();
   for (const catalogue of CATALOGUES) {
     for (const id of REGISTER[catalogue]) {
+      if (!today[catalogue].includes(id)) continue;
       assert.deepEqual(
         formerIdentifier(catalogue, id),
         { kind: "today", id },
@@ -333,6 +358,17 @@ test("the register holds every identifier of the data, and each of them answers 
       );
     }
   }
+});
+
+test("the removed tree of simple tools and its branch answer with the names the player read", () => {
+  assert.deepEqual(formerIdentifier("skills", "toolmaking"), {
+    kind: "gone",
+    name: "Wytwarzanie prostych narzędzi",
+  });
+  assert.deepEqual(formerIdentifier("branches", "nimbleHands"), {
+    kind: "gone",
+    name: "Sprawne ręce",
+  });
 });
 
 test("control: a removal with no row fails, naming the identifier", () => {

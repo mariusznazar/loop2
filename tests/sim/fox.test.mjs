@@ -74,7 +74,7 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
 // Catches a fox revealed by the attack of another creature, an attack of the fox that reveals no fox,
 // and a fox revealed again once the Understanding holds it.
 test("the first attack of the fox reveals the fox alone, and an attack of the wolf does not", () => {
-  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie prostych narzędzi” (D-195), as „Ucisk” enters with its own."
+  // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
   const foxAttack = discover(
     NOTHING_KNOWN,
     minuteRun,

@@ -84,11 +84,12 @@ const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
 /**
  * The actions that take their targets from the backpack, whose notes say how many pieces it holds
- * (D-306). „Uderz”, „Napraw”, „Odnów”, „Ucisk” and „Wytwórz” take none of the notes.
+ * (D-306). „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” take none of the notes.
  */
 const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "drop",
   "lightItem",
+  "flintItem",
   "feedCampfire",
   "eat",
   "tend",
@@ -187,7 +188,6 @@ function actionCells(
   const known = (
     state.run ? knownRepertoire(state) : understoodRepertoire(state)
   ).actions;
-  const understood = understoodRepertoire(state).actions;
   const named = knownResources(state).some((resource) => resource.onMap);
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
@@ -197,7 +197,7 @@ function actionCells(
         known.includes(kind) ||
         kind === heldKind ||
         (state.run !== null &&
-          understood.includes(kind) &&
+          state.understanding.actions.includes(kind) &&
           archetypeCellReason(state, kind) !== null),
     )
     .map((kind) => {
@@ -242,8 +242,8 @@ function ownCellReason(
 /**
  * The reason „robi to {archetyp}” of an action's cell in a map run (D-289): the archetype of the run's
  * character teaches the action with any target of the data, or with the action itself where it takes
- * none, and then the cell stays open; otherwise, when another archetype the Understanding holds teaches
- * it, the reason stands on the cell. Null outside a map run and for an action no held archetype teaches.
+ * none, and then the cell stays open; otherwise, when another archetype of the data teaches it, met or
+ * not, the reason stands on the cell. Null outside a map run and for an action no archetype teaches.
  */
 function archetypeCellReason(
   state: GameState,

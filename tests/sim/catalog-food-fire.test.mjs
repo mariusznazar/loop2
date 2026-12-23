@@ -123,7 +123,7 @@ test("the torch burns longer than a stick and warms more, and is made from a sti
 
 test("the herb has no use of its own: no property of the data gives an action a target from it", () => {
   // decision: D-121 "The mushroom and the herb come with each revealed tile that holds them"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   for (const property of [
     "food",
     "fuel",
@@ -139,7 +139,7 @@ test("the herb has no use of its own: no property of the data gives an action a 
 
 test("a poultice heals more than a bandage, takes longer to make, and fits a pocket", () => {
   // decision: D-478 "Each of these items gives a gain over what the game gives in its role without it: the dried berry more satiety for a piece of the backpack than the berry, the mushroom fewer minutes of eating than the berry, the firewood more minutes of burning for a piece of the backpack than the stick, the torch more minutes of burning and more warmth than the stick, and the poultice more healing than the bandage"
-  // decision: D-456 "The data of each item name the place it fits: the stick, the club, the stone knife, the spear and the fang knife fit the main hand, the bandage and the poultice a pocket, the fibre cap the head, the fibre tunic, the leather tunic and the fur tunic the torso, the fibre leggings the legs and the hide shield the second hand, while the stone, the rope, the dried berry, the mushroom, the firewood, the torch, the herb, the wolf's skin and fang and the bear's fur fit no slot"
+  // decision: D-456 "The data of each item name the place it fits."
   assert.ok(ITEMS.poultice.healing.health > ITEMS.bandage.healing.health);
   assert.ok(ITEMS.poultice.recipe.minutes > ITEMS.bandage.recipe.minutes);
   assert.deepEqual(

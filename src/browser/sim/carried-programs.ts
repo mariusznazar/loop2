@@ -4,6 +4,11 @@
 import { itemTargets } from "./action-targets.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
 import { ACTIONS } from "./data/actions.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+  type ArchetypeId,
+} from "./data/archetypes.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -19,7 +24,7 @@ import {
   type FormerAnswer,
   type FormerSource,
 } from "./former-names-lookup.js";
-import { goneParts } from "./gone-parts.js";
+import { goneParts, holdsActionOfToday } from "./gone-parts.js";
 import {
   allowedResources,
   checkAction,
@@ -33,8 +38,51 @@ import {
   freeName,
   suggestedProgramName,
 } from "./programs.js";
+import type { SkillId } from "./data/skills.js";
 import { givenName, identity, orNothing } from "./saved-game.js";
+import { skillsGrowing } from "./skills.js";
 import type { Action, Program, ProgramId, SavedProgram } from "./types.js";
+
+/** The mage is the archetype a character is created with; the others are the archetypes it is not. */
+const mageSkills: readonly SkillId[] =
+  ARCHETYPES[CREATED_ARCHETYPE].predispositions;
+const otherArchetypes = (Object.keys(ARCHETYPES) as ArchetypeId[]).filter(
+  (id) => id !== CREATED_ARCHETYPE,
+);
+const otherSkills: readonly SkillId[] = otherArchetypes.flatMap(
+  (id) => ARCHETYPES[id].predispositions,
+);
+
+/**
+ * The words of the mage and of the maker in the notice's sentence, as the data gives them (D-563). The
+ * maker is the other archetype that teaches a skill the mage does not, which is the craftsman.
+ */
+export function passedOverWords(): { mageWord: string; makerWord: string } {
+  const maker = otherArchetypes.find((id) =>
+    ARCHETYPES[id].predispositions.some((skill) => !mageSkills.includes(skill)),
+  );
+  if (maker === undefined)
+    throw new Error("passedOverWords: no archetype besides the mage makes");
+  return {
+    mageWord: ARCHETYPES[CREATED_ARCHETYPE].word,
+    makerWord: ARCHETYPES[maker].word,
+  };
+}
+
+/**
+ * Whether the mage passes over a rule with this action: a repair, or the making of a thing that only
+ * skills of the other archetypes grow (D-563). Read from the data of the skills, not from a list of names.
+ */
+function mageSkipsRule(action: Action): boolean {
+  if (action.kind === "repair") return true;
+  if (action.kind !== "craft") return false;
+  const growers = skillsGrowing(action.kind, action.item);
+  return (
+    growers.length > 0 &&
+    growers.every((skill) => !mageSkills.includes(skill)) &&
+    growers.some((skill) => otherSkills.includes(skill))
+  );
+}
 
 /** What the reader gives of a list of programs. */
 export type CarriedPrograms = {
@@ -339,6 +387,19 @@ export function namesWithGone(programs: readonly SavedProgram[]): string[] {
   return programs
     .filter((saved) =>
       Object.values(goneParts(saved.program)).some((names) => names.length),
+    )
+    .map((saved) => saved.name);
+}
+
+/** The names of the programs with a rule the mage passes over (D-563), in the order of the list; a trip plan counts for none. */
+export function namesPassedOver(programs: readonly SavedProgram[]): string[] {
+  return programs
+    .filter((saved) =>
+      saved.program.groups.some((group) =>
+        group.rules.some(
+          (rule) => holdsActionOfToday(rule) && mageSkipsRule(rule.action),
+        ),
+      ),
     )
     .map((saved) => saved.name);
 }

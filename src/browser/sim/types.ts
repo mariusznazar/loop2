@@ -80,6 +80,10 @@ export type Action =
   | { kind: "lightCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
   | { kind: "lightItem"; item: ItemId }
+  /** „Skrzesaj — ognisko”: lights the campfire with a use of the flint of the backpack (D-560). */
+  | { kind: "flintCampfire" }
+  /** „Skrzesaj — {rzecz}”: lights a piece of the item with a use of the flint of the backpack (D-560). */
+  | { kind: "flintItem"; item: ItemId }
   /** „Zasil — {rzecz}”: feeds a piece of the item to the burning campfire of the character's tile. */
   | { kind: "feedCampfire"; item: ItemId }
   /** „Zjedz — {rzecz}”: eats a piece of the item. */
@@ -96,6 +100,10 @@ export type Action =
   | { kind: "craft"; item: ItemId }
   /** „Napraw — {rzecz}”: gives back blows of wear to the item in the main hand, using up a piece (D-145). */
   | { kind: "repair"; item: ItemId }
+  /** „Naostrz — {narzędzie}”: sharpens the tool of the first pocket that holds it, giving back wear (D-561). */
+  | { kind: "sharpen"; item: ItemId }
+  /** „Załataj — {ubranie}”: patches the clothing the character wears in its place, giving back minutes of wear (D-561). */
+  | { kind: "patch"; item: ItemId }
   /** „Otul”: takes nothing and names nothing; its Otulina lasts after it (D-58, D-290). */
   | { kind: "wrap" }
   /** „Iskra”: a spell of combat that deals damage of its own and names nothing (D-144). */
@@ -472,6 +480,12 @@ export type MapRun = {
    * drawn (D-22, D-470); started from the seed at the start.
    */
   pieceRandom: number;
+  /**
+   * Generator state of the stream of the flint's uses, from which a finished lighting with the flint
+   * draws whether it spares its use, with a bought rank of „Oszczędne krzesanie” (D-562, D-22);
+   * started from the seed at the start.
+   */
+  flintRandom: number;
   /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.

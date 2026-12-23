@@ -25,8 +25,13 @@ export type Revelation =
   | { kind: "crafted"; item: ItemId }
   /** The first campfire crafted. */
   | { kind: "campfireCrafted" }
-  /** The first finished lighting, of a campfire or of an item. */
+  /** The first finished „Zapal”, of a campfire or of an item: the spell lights a fire (D-121). */
   | { kind: "lit" }
+  /**
+   * The first finished lighting that starts a fire, by the spell „Zapal” or by the flint „Skrzesaj”, of a
+   * campfire or of an item; a fire started by either way reveals „Zasil” (D-121).
+   */
+  | { kind: "kindled" }
   /** A skill tree revealed with its first discovered action. */
   | { kind: "treeDiscovered"; skill: SkillId }
   /** A creature attack, which reveals combat conditions and actions. */
