@@ -25,13 +25,16 @@ const FROST = 16;
 const FARTHEST_LINE = 122;
 const MAGE_LINE = 136;
 const CREATURE_WIDTH = 64;
-// The figure of the mage: 25 columns of its 64-pixel frame, 20 to 44 where it faces right and their
-// mirror, 19 to 43, where it faces left, and 32 rows over the line it stands on.
+// The envelope that holds each character standing: 25 columns of its 64-pixel frame, 20 to 44 where it
+// faces right and their mirror, 19 to 43, where it faces left, and 34 rows over the line it stands on.
 const FIGURE = {
   right: { from: 20, to: 45 },
   left: { from: 19, to: 44 },
-  height: 32,
+  height: 34,
 };
+// The widest a character gets while it bends, the mage in the first frame of its bend sheet: columns 16
+// to 47 of its frame, the same where it is mirrored.
+const BEND = { from: 16, to: 48 };
 
 const boxOf = ({ picture, place }) => ({
   left: place.x,
@@ -116,7 +119,7 @@ test("every prop stands between the line of the berry bush and the mage's line, 
   }
 });
 
-test("the mage at a prop reaches it and leaves a part of it seen, and a creature fits in the frame on the mage's right", () => {
+test("the mage at a prop reaches it and leaves a part of it seen while it bends, and a creature fits in the frame on the mage's right", () => {
   for (const [resource, spot] of props) {
     const prop = boxOf(spot);
     const figure = figureAt(spot.mageAt, spot.mageFaces);
@@ -126,7 +129,7 @@ test("the mage at a prop reaches it and leaves a part of it seen, and a creature
         : figure.left - prop.right;
     assert.ok(between <= 0, `${resource}: ${between} px short of it`);
     assert.ok(
-      figure.left > prop.left || figure.right < prop.right,
+      spot.mageAt + BEND.from > prop.left || spot.mageAt + BEND.to < prop.right,
       `${resource}: hidden whole`,
     );
     const creatureRight =

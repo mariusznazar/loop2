@@ -151,18 +151,19 @@ test("a dead character falls in the frames of its death sheet, 160 ms each, and 
   );
 });
 
+const craftsman = (state) => ({
+  ...state,
+  team: {
+    ...state.team,
+    characters: state.team.characters.map((character) => ({
+      ...character,
+      archetypeId: "craftsman",
+    })),
+  },
+});
+
 test("the craftsman's fall lasts the eight frames of its own death sheet", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
-  const craftsman = (state) => ({
-    ...state,
-    team: {
-      ...state.team,
-      characters: state.team.characters.map((character) => ({
-        ...character,
-        archetypeId: "craftsman",
-      })),
-    },
-  });
   const scene = moment(craftsman(dying("cold")), [DIED], {
     from: craftsman(going()),
   });
@@ -482,9 +483,9 @@ const glowOf = (state) => sceneOf(state).at(0).glow;
 test("the glow of Otulina stands around the character while Otulina lasts, at every stop too", () => {
   // decision: D-316 "While Otulina lasts the scene draws its lasting effect around the mage from the game state"
   // decision: D-317 "The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts."
-  // The mage's frame of 64 stands at 275 on the line 136 and faces right: the box of 51 by 56 begins 7
+  // The mage's frame of 64 stands at 275 on the line 136 and faces right: the box of 48 by 58 begins 8
   // columns in and ends 12 under the line.
-  const standing = { x: 282, y: 148, width: 51, height: 56, lying: false };
+  const standing = { x: 283, y: 148, width: 48, height: 58, lying: false };
   for (const state of [
     wrapped(LASTING),
     wrapped({ kind: "lasting", blowsLeft: 2 }),
@@ -502,18 +503,18 @@ test("the glow of Otulina stands around the character while Otulina lasts, at ev
   assert.equal(scene.at(9000).glow, null, "gone at the reading that ends it");
 });
 
-test("a character facing left glows one pixel to the left, and a dead one round where it lies", () => {
+test("a mage facing left glows from the same column, and a dead one round where it lies", () => {
   // decision: D-317 "The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts."
-  // From the right edge it walks left to the sticks: halfway there the box starts 6 columns in.
+  // From the right edge it walks left to the sticks: halfway there the box starts 8 columns in.
   const scene = sceneOf(wrapped(LASTING)).read(
     1000,
     doing(STICKS, { wrap: LASTING }),
   );
   const walking = scene.at(1320);
   assert.equal(characterOf(walking).faces, "left");
-  assert.equal(walking.glow.x, characterOf(walking).x + 6);
-  // Dead, at the right edge it falls to the left, its box 13 columns before the frame; at the sticks,
-  // in the left half, to the right, 9 columns in. The box of 68 by 40 ends 12 under the line.
+  assert.equal(walking.glow.x, characterOf(walking).x + 8);
+  // Dead, at the right edge it falls to the left, its box 4 columns before the frame; at the sticks,
+  // in the left half, to the right, 2 columns in. The box of 66 by 46 ends 12 under the line.
   const death = { death: { minute: 4, cause: "cold" } };
   const diedAt = (action) =>
     sceneOf(doing(action, { wrap: LASTING })).read(
@@ -521,7 +522,37 @@ test("a character facing left glows one pixel to the left, and a dead one round 
       doing(action, { wrap: LASTING, ...death }),
     );
   assert.deepEqual(diedAt(EXPLORE).at(0).glow, {
-    x: 262,
+    x: 271,
+    y: 148,
+    width: 66,
+    height: 46,
+    lying: true,
+  });
+  assert.equal(diedAt(STICKS).at(0).glow.x, 42 + 2);
+});
+
+test("the glow of Otulina around the craftsman has the boxes of its own figure", () => {
+  // decision: D-317 "The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts."
+  assert.deepEqual(glowOf(craftsman(wrapped(LASTING))), {
+    x: 275 + 7,
+    y: 148,
+    width: 51,
+    height: 56,
+    lying: false,
+  });
+  const walking = sceneOf(craftsman(wrapped(LASTING)))
+    .read(1000, craftsman(doing(STICKS, { wrap: LASTING })))
+    .at(1320);
+  assert.equal(characterOf(walking).faces, "left");
+  assert.equal(walking.glow.x, characterOf(walking).x + 6);
+  const death = { death: { minute: 4, cause: "cold" } };
+  const diedAt = (action) =>
+    sceneOf(craftsman(doing(action, { wrap: LASTING }))).read(
+      0,
+      craftsman(doing(action, { wrap: LASTING, ...death })),
+    );
+  assert.deepEqual(diedAt(EXPLORE).at(0).glow, {
+    x: 275 - 13,
     y: 148,
     width: 68,
     height: 40,

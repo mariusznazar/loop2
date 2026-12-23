@@ -9,8 +9,8 @@ import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
 import { doing, withRun } from "./scene-timeline-fixture.mjs";
 
-// The frame is 336 pixels wide and the mage's frame 64, its figure in columns 20 to 44 where it faces
-// right and 19 to 43 where it faces left (`SCENE_FIGHT`); the figures stand 2 clear columns apart, so
+// The frame is 336 pixels wide and the mage's frame 64, its figure within columns 20 to 44 where it faces
+// right and 19 to 43 where it faces left (`SCENE_FIGHT`); those envelopes stand 2 clear columns apart, so
 // the met figure's frame has its left edge 28 pixels beside the mage's. The mage's places are those of
 // the data: 42 at the sticks, 275 at the right edge, where „Eksploruj” leads it.
 const AT_STICKS = 42;

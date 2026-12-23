@@ -1,6 +1,6 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text, drawn for the game or taken from a new pack - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
 ---
 
 # loop2-scene-art
@@ -17,7 +17,9 @@ stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
 judges the colour of an effect against its prop and whether another element covers it, no threshold
 decides, and the merge does not wait for the human; only the human changes the colour of the cold
-layer) and the section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
+layer) and the sections "The screen of a map run" and "The style of the mage and of the wolf" of
+`guidelines/styleguide-browser-view.md`. The second gives the style of a new drawing, in which the
+craftsman follows the mage and the bear and the fox follow the wolf.
 
 The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
 the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
@@ -72,23 +74,12 @@ A task goes through as many steps as its picture needs; most stop at the second.
    node .claude/skills/loop2-scene-art/grid.mjs to-png .runs/<name>/frame.txt <out.png> --reference <the grid before the edit>
    ```
 
-5. **A new pack.** D-271 names the packs the pictures of the game come from, and a picture of another
-   pack is a violation of it, so the change that brings a pack in also writes, each through its
-   project skill of the-way:
-   - the change of D-271 that names the pack and what its pictures are for (`the-way-record-decision`);
-   - the fact of the pack's licence in `foundations/environment_facts.md`: the author, the licence and
-     the passage of its page, quoted, with the date it was read, as `lpc-wolf-licence` is
-     (`the-way-record-environment-fact`);
-   - where the licence asks for a credit, a line in the game's credits, `PACK_CREDITS` in
-     `src/browser/view/credits.ts`, that names what the pack is for, its title, author, page with a
-     link, licence with a link and how the files of the game differ from the source; the invariant
-     `sprite-credits` asks for it and then rests on the fact of that licence (`the-way-record-invariant`);
-   - a row in the table "External context" of `foundations/part_map.md`, `them → us`, `untrusted`
-     (`the-way-update-part-map`).
+5. **The game's own drawing.** A picture of the game is its own drawing and no further pack comes in
+   (D-271): the packs the game already uses stay until the human chooses the own drawing that takes
+   the place of their picture. A variant waits for that choice in `assets/sprite-variants/` (D-601),
+   as its `README.md` gives.
 
-   Before the pack is proposed, make the first check below: its scale against Pixel Crawler's.
-
-6. **A thing the game draws itself.** A thing with no picture in the scene, such as the prop of a new
+6. **A thing with no picture yet.** A thing with no picture in the scene, such as the prop of a new
    resource, the maker of the change draws, in the spirit of the pictures of Pixel Crawler and traced from
    no picture of a pack (D-271); the merge does not wait for the human (D-415). It is written as a grid
    from nothing, one letter to a pixel, and `grid.mjs to-png` of step 4 makes it a PNG:
@@ -98,7 +89,7 @@ A task goes through as many steps as its picture needs; most stop at the second.
    ```
 
    - Look first at the things that stand beside it: `grid.mjs to-grid` of `moss.png`, `sticks.png` or
-     `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 32, a dark outline of one pixel
+     `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 34, a dark outline of one pixel
      and four to six colours.
    - Give it a shape no other thing has, not a colour alone, and draw no light of a fire and no shadow on
      the snow, which the scene lays (D-315).
@@ -117,9 +108,9 @@ afterwards (D-415). A check sets no threshold: a threshold binds only where a de
 gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
-1. **The scale of a new pack against Pixel Crawler.** Measure the figure each frame draws, the new
-   one and the mage's, and set the numbers side by side; `#<w>` after a file name is the width of
-   its frames:
+1. **The scale of a new drawing against the mage or the wolf.** Measure the figure each frame draws,
+   the new one and the mage's or the wolf's, and set the numbers side by side; `#<w>` after a file
+   name is the width of its frames:
 
    ```sh
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
@@ -186,6 +177,15 @@ into a decision, a test or a rule of style.
    its y the cell's top, which is its bottom edge less the frame's height, plus T. The box differs
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
+
+## The frames of the mage
+
+A frame of the mage is changed in its materials, `assets/sprite-sources/mage/`, and joined by the
+script, never in the finished file, so the steps above write no `assets/sprites/mage-*.png`.
+
+```sh
+node scripts/mage-sprites.mjs
+```
 
 ## Variants of a drawing
 

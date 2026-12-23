@@ -462,7 +462,7 @@ Siedziba, the screen Postać and the scene show a figure from the same picture f
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game. For the library, what the scene remembers and the figures of the screens, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: one canvas, with one set of pictures, serving every entry to the screen of a map run and every game; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
   - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać
   - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
@@ -5557,32 +5557,29 @@ In the file of design tokens of the browser view, each role of its styleguide's 
 
 ### D-271 — Where do the scene's pictures come from?
 
-The scene's pictures, but for the game's own drawings, and the picture of the game behind the login card are sprites of the packs
-Pixel Crawler, LPC Wolf and „[LPC] bears, deer, lions and more”, and the dust of a miss and the cloud of a scuffle are sprites of the
-pack Smoke & Fire Animated Particle [16x16] recoloured to the scene's colours, all kept in
-`assets/sprites/` outside the directory the account and save server serves and copied into it when
-the application is built. The pictures in the picture band at the top of Siedziba, its clearing, fire, chest
-and characters, and the figure of a character on the screen Postać, are sprites of the pack Pixel
-Crawler kept there in the same way, the figure being the character in the frames of the idle sheet of its archetype, the
-picture a character of the band stands in, and the chest is one still picture whatever it holds. A sprite file holds pixels alone, the game credits each pack
-whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the
-bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its
-licence CC BY 4.0 and credits, and the mage of the scene is the mage of Pixel Crawler.
+The game's own drawings are the source of its pictures: the characters, the creatures, the
+plants and the things, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a
+pack. A picture of a pack the game already uses — Pixel Crawler, „[LPC] bears, deer, lions and more”
+and Smoke & Fire Animated Particle [16x16] — stays until the human chooses the own drawing that takes
+its place from variants shown in motion beside it, and no further pack comes in.
 
-The game's own drawings are the source of its pictures of the things no pack gives it: the props of
-fibre, stone, mushrooms and herbs, drawn in the spirit of the pictures of the pack Pixel Crawler and
-traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are.
+Every picture is kept in `assets/sprites/` outside the directory the account and save server serves
+and copied into it when the application is built. A sprite file holds pixels alone. The game credits
+each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it,
+stands in the game.
 
-The picture of each region, which stands on the strip of the region on the screen Mapy and at the
-top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack
-Pixel Crawler, every pixel of them unchanged, kept in `assets/sprites/` as the other sprites are, so
-that the regions differ by their pictures, and the picture of Pustkowie stands on dry ground.
+The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of
+Siedziba with its chest, one still picture whatever it holds, and the picture behind the login card
+stay as they are, composed of the pictures of Pixel Crawler, the regions differing by their pictures
+and Pustkowie standing on dry ground.
 
-The craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running,
-gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of
-the palettes of the packs. A script joins the body and the outfit into the craftsman's sprite files
-before the game takes them (D-539), so that the game draws them as it draws the mage's, and each frame
-stands in the frame of the scene as the mage's does.
+Until the human chooses the craftsman's own drawing, the craftsman of the scene is the base character
+of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by
+hand as a layer of its own over each frame, in colours of the palettes of the packs, the one
+exception to the rule that only a missing movement is drawn from a figure of a pack. A script joins
+the body and the outfit into the craftsman's sprite files before the game takes them (D-539), so that
+the game draws them as it draws the mage's, and each frame stands in the frame of the scene as the
+mage's does.
 
 The view may draw without a picture file only what has no drawing of its own — light, the sky in one
 flat colour, specks and the frost — while a character, a creature or a thing comes from a file. The
@@ -5590,56 +5587,55 @@ colour of an effect stands out from the ground it stands on, the outline or the 
 at least 3:1 against the ground it lies on.
 
 - **Scope:** browser-view · build-tools · deployment
-- **Based on:** pixel-crawler-terms · lpc-wolf-licence · lpc-bears-deer-lions-licence · smoke-fire-particle-licence · cc-by-3-adaptation-credit · cc-by-4-credit
+- **Based on:** pixel-crawler-terms · lpc-bears-deer-lions-licence · smoke-fire-particle-licence · cc-by-3-adaptation-credit · cc-by-4-credit
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
   the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
   chest of the picture band holding pixels alone; the outline of the frost, and after a death of cold its outline or its fill, standing out by 3:1 or more
   from the colours of the snow and of the sky measured where the frost lies; the specks of light rising over the open snow alone; the chest of the picture band one still picture, the same empty and full;
-  the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band; the craftsman's idle figure standing where the pictures of a character cut their frames, and each colour of its outfit one that a picture of the packs holds; the
-  credit line of the pack LPC Wolf naming its licence CC BY 3.0 and the credit line of the pack
+  the craftsman's idle figure standing where the pictures of a character cut their frames, and each colour of its outfit one that a picture of the packs holds; the
+  credit line of the pack
   „[LPC] bears, deer, lions and more” naming its licence CC BY 4.0, its title, its author, its page
-  and how the files differ from it; every picture file of the sprites having an assignment to a pack, or to the game's own drawings, in the table of its test, which does not judge whether the
+  and how the files differ from it; every picture file of the sprites
+  having an assignment to a pack or to the game's own drawings in the table of its test, which does not judge whether the
   assignment is right, and every pack that table assigns a file to, where its licence asks for a
   credit, having a line among the game's credits. For where the
   pictures come from, the sprite files no test reads, what the view draws without a file and the
   colours of the effects, an agent
   compares a change with the part no invariant and no test holds:
-  - complies: a picture composed from the pack's trees, fire and mage kept in `assets/sprites/` as a
+  - complies: a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
     PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
-    band's characters the files of their archetypes and its fire that of the fire, as the scene takes them; the mage of the scene drawn from a sprite file made from the pack's mage; the craftsman of the scene drawn from sprite files that hold the pack's base character and its outfit already joined, each frame moved so that its feet stand on the line the mage's stand on; the cloud of dust a sprite file made from the
+    band's characters the files of their archetypes and its fire that of the fire, as the scene takes them; the mage and the wolf drawn from sprite files of the game's own drawings, traced from no picture of a pack; the craftsman of the scene drawn from sprite files that hold the pack's base character and its outfit already joined, each frame moved so that its feet stand on the line the mage's stand on; the cloud of dust a sprite file made from the
     smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the cloud of a
-    scuffle is too; the wolf a set of sprite files made from the side views of the pack LPC Wolf,
-    every pixel of them moved unchanged into frames of one size; the bear a set of sprite files made
+    scuffle is too; the bear a set of sprite files made
     from the side views of the pack „[LPC] bears, deer, lions and more”, every pixel of them moved
     unchanged into frames of one size, its standing figure made of a frame of its walk; the smaller flame of the campfire a
-    sprite file made from the frames of the pack's fire with the flame cut down by hand; the fall of
-    the mage a sprite file made from the pack's death sheet of the mage; the light of
+    sprite file made from the frames of the pack's fire with the flame cut down by hand; the light of
     the scene with its shadows, the sky, the specks of light after a completion and the frost on the
     edges of the frame drawn by the code of the view with no picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the few colours the pack's things have; the specks standing out from the open snow they rise over; the picture of each region composed of sprites of Pixel Crawler, every
     pixel of them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
   - violates: a picture of a region made from the forest of the scene recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
-    test reads carrying text or metadata chunks; a picture drawn from a pack other than the four named; the prop of a resource traced from the picture of a pack the game does not use, with its colours changed; an outfit drawn over no figure of a pack; the craftsman drawn by the game as a body with a layer of clothing over it; a frame of the craftsman standing above or below the mage's line of feet; an outfit in a colour no picture of a pack holds; the cloud of dust in a colour that does not stand out from the
+    test reads carrying text or metadata chunks; a picture taken from a
+    further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the human did not choose; the craftsman's outfit drawn over no figure of a pack; the craftsman drawn by the game as a body with a layer of clothing over it; a frame of the craftsman standing above or below the mage's line of feet; an outfit in a colour no picture of a pack holds; the cloud of dust in a colour that does not stand out from the
     ground it stands on; the hooded figure of loop as the mage of the scene; a mage, a
     creature, a prop, a tree or the flame of the campfire drawn by the code of the view as a shape; a colour
     of the snow or of the sky changed with no new measure of the frost against it; a speck in a colour that does
     not stand out from the snow it rises over; a chest of the picture band drawn from an icon file as a mask
 - **Origin:** none
 
-*Rationale:* the packs of loop keep one style and known terms, and Pixel Crawler holds the mage,
-fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
-The wolf, which no pack the game used before holds, comes from LPC Wolf, whose sheets hold side views
-of it standing, running, biting and dying. Its page offers the pack under five licences, and the game
-takes it under CC BY 3.0: the terms of that licence the game already keeps for its icons, so the pack
-needs no new terms to read.
+*Rationale:* on a figure of a pack the player does not see what they put on it, and pictures of several
+authors give the game a mixed look, so the game's own drawings are the source of its pictures, drawn
+in the spirit of Pixel Crawler, whose style the scene stands in, and traced from no picture of a pack.
+A picture of a pack stays until the human chooses the drawing that takes its place, so the game stays
+playable meanwhile and the choice of a drawing is the human's. The packs of loop keep one style and
+known terms, and Pixel Crawler holds the fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
 The bear, which no pack the game used before holds, comes from „[LPC] bears, deer, lions and more”,
 whose sheets hold a bear walking, attacking and dying in four directions, under CC BY 4.0, which the
 game credits; the pack has no animation of standing, so the bear's standing figure is made of a frame
 of its walk.
-The mage matches its archetype and its frames are ready, but only for standing, running
-and dying: the clothed characters of the pack have no pose of gathering. The free pack holds no clothed character with all four motions a played character needs, and its base character alone holds a ready gathering besides standing, running and dying; one body with an outfit drawn over it serves every archetype, so a later archetype is a new outfit on the same body. A script joins the body and the outfit before the game, so the game draws an archetype's sprite files as it draws the mage's, with no layers in its code; layers drawn by the game, which could later show on a character what it wears, stay possible. Kept apart from what the
+The free pack of Pixel Crawler holds no clothed character with all four motions a played character needs, and its base character alone holds a ready gathering besides standing, running and dying; one body with an outfit drawn over it serves every archetype, so a later archetype is a new outfit on the same body. A script joins the body and the outfit before the game, so the game draws an archetype's sprite files as it draws the mage's, with no layers in its code; layers drawn by the game, which could later show on a character what it wears, stay possible. Kept apart from what the
 server serves, as the icons and
 the fonts are, a picture reaches the player only through the build; it comes from outside the
 product, and holding pixels alone it cannot act in the player's page. The pack's terms ask for no
@@ -5654,10 +5650,9 @@ draws them, and the one pixel style stays; a shape with a drawing, as a mage or 
 beside the pixels as a smooth shape. The sky shows no cloud and no shade, so a file of it would hold one
 colour and nothing more. A colour that does not stand out from the ground it stands on is not seen, so
 the outline or the fill of the frost is measured against the ground it lies on, the snow and at the top
-of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320). Accepted with it: credits for the pack of the dust, for the pack of the wolf and for the pack of the bear, a bear
+of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320). Accepted with it: credits for the pack of the dust and for the pack of the bear, a bear
 that the page of its pack calls „a little jankier than the others” and whose legs a comment finds too long
-against its body, whose scale beside the mage and the wolf is checked on a screenshot, frames of a
-bending mage made by hand or, where hand work comes out weak, generated for those few frames, a
+against its body, whose scale beside the mage and the wolf is checked on a screenshot, a
 smaller flame cut down by hand from the frames of the pack's fire, and pixel work whose look is
 judged only once it is made. The things to gather that no pack in use gives in the style of the scene are drawn for the game, since a further pack would bring another hand, another palette and another licence for a few small things; accepted with it: things whose look is judged only once they are made. The picture band at the top of Siedziba needs no pack beyond the one
 the scene stands on: Pixel Crawler holds a chest with fittings in the same style, so the chest is cut out of its
@@ -5669,7 +5664,7 @@ on, so no licence and no line of the credits comes with them, and each region ha
 own, as the mockup of the screen Mapy gives each region another, so that the regions read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
 more than what stands on snow. Accepted with it: snow in the scene of each map, the cold maps of
-Pustkowie included, is a matter of the scene and not of the picture of its region. Accepted with the craftsman: an outfit of about twenty-six frames drawn by hand for each archetype, pixel work whose look is judged only once it is made; a base character with another outline, slimmer than the mage and sharing none of its colours, beside a mage that keeps its own sprites; and risks, each a hypothesis: the base character stands in its frame otherwise than the mage, its feet higher and, in its frames of dying, its body below the line of its feet, so each frame is moved by hand, and the first frame of its gathering, which a player with reduced motion sees alone, is standing.
+Pustkowie included, is a matter of the scene and not of the picture of its region. Accepted with the craftsman: an outfit of about twenty-six frames drawn by hand for each archetype, pixel work whose look is judged only once it is made; and risks, each a hypothesis: the base character stands in its frame otherwise than the mage, its feet higher and, in its frames of dying, its body below the line of its feet, so each frame is moved by hand, and the first frame of its gathering, which a player with reduced motion sees alone, is standing.
 *Rejected:* for the craftsman: the knight of Pixel Crawler recoloured to browns — it reads as a knight, not as a craftsman, and the pack's clothed figures in the mage's style run out with the next archetype; the rogue of Pixel Crawler — a hooded wanderer, not a craftsman; the mage recoloured with another head — one silhouette for two characters, about twenty frames of a new head; the dwarf of the pack „Pixel Dwarfs” — lower than the mage, another drawing, and a pickaxe swung at a bush in place of gathering; the smith of chierit — no running and no dying, an anvil in each frame of work, another style and a credit; a figure of the LPC generator — about one and a half times the mage's height, another drawing and many authors to credit; Mana Seed — its licence forbids use beside code written by AI; the craftsman in the mage's frames — the player cannot tell the two apart; layers of the outfit drawn by the game — code in the scene, the picture band and the screen Postać for what a script gives; for the pictures of the regions: Pustkowie on snow, with dead trees, withered bushes and
 brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
 of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter of
@@ -5693,7 +5688,8 @@ cloud drawn by hand from the pixels of Pixel Crawler — hand pixel work whose l
 pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks taken
 from the packs — the missing specks would have to be made from the pixels of another sheet; to wait
 with the scene until the packs of effects and the tools for pixel scenes are explored — the work on
-the scene would wait; for the sky among what is drawn with no file: unknown; for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end.
+the scene would wait; for the sky among what is drawn with no file: unknown; for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing — a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked is met only at the end; for the sentences
+on the pictures of the packs that stay and on the craftsman's outfit as the one exception: unknown.
 
 ### D-272 — Where may a picture of the game stand?
 
@@ -6067,20 +6063,22 @@ The tile of a thing is a kind of the shared button (D-44) that stands in a grid:
 
 ### D-539 — Where do the layers of a joined sprite lie, and what joins them?
 
-The layers of an outfit that are drawn by hand for a sprite file lie in `assets/sprite-sources/`, those of the craftsman in its directory `craftsman/`, and no build reads that directory. The strips of the body the outfit is drawn over, cut unchanged from the pack Pixel Crawler, stand in the repository beside the layers, and the script that joins them reads them there when it gets no argument and from a directory named to it as its one argument.
+The layers of an outfit that are drawn by hand for a sprite file lie in `assets/sprite-sources/`, those of the craftsman in its directory `craftsman/`, and no build reads that directory. The parts, the starting clothes and the kaftan of the mage lie in its directory `mage/`. The strips of the body the outfit is drawn over, cut unchanged from the pack Pixel Crawler, stand in the repository beside the layers, and the script that joins them reads them there when it gets no argument and from a directory named to it as its one argument.
 
 That script is run by hand before the commit, never by the build, and joins the body and the outfit into the finished files of `assets/sprites/` with the picture code of the skill `loop2-scene-art`.
+
+A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`.
 
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** pixel-crawler-terms
 - **Relations:** derives from D-271
-- **Verification:** tests: the join of a body and an outfit on small pictures made in the test; the script reading the committed strips with no argument and the strips of a named directory with one, and the craftsman's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
-  - complies: the outfit layers of the craftsman and the strips of its body committed in `assets/sprite-sources/craftsman/` with the finished files in `assets/sprites/`; `README.md` saying whose the strips are, how they are cut and how the script is run
-  - violates: a strip of the body or an outfit layer in `assets/sprites/`, from which the build copies every picture; the script run by the build of the application; a second reader of PNG files written for the script, or a library installed for it
+- **Verification:** tests: the join of a body and an outfit on small pictures made in the test; the script reading the committed strips with no argument and the strips of a named directory with one, and the craftsman's committed finished files equal pixel by pixel to what it joins; the second script joining the parts of the mage into its finished files, and the mage's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
+  - complies: the outfit layers of the craftsman and the strips of its body committed in `assets/sprite-sources/craftsman/` with the finished files in `assets/sprites/`; `README.md` saying whose the strips are, how they are cut and how the script is run; the parts of the mage and its kaftan in `assets/sprite-sources/mage/`, its finished files in `assets/sprites/`
+  - violates: a strip of the body or an outfit layer in `assets/sprites/`, from which the build copies every picture; the script run by the build of the application; a second reader of PNG files written for the script, or a library installed for it; a part of the mage in `assets/sprites/`
 - **Origin:** none
 
-*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the layers lie beside that directory and not in it, and the player gets the finished files alone. The terms of the pack allow its pictures to be altered and used in a project and forbid selling them as a final product, and say nothing of handing them on in their source form in a public repository; the strips stand there by the human's choice, and the history of the public repository keeps them even where a later commit takes them out. With the strips beside the layers the repository holds all the join reads, so the files are joined anew without the pack, and a test compares the committed files with what the join makes. The outfit is the game's own drawing and may lie in the open. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
-*Rejected:* the strips of the body in no commit, cut from the pack by whoever joins the files anew — the join needs the pack and the cut first, and no test can compare the committed files with what the join makes; the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does.
+*Rationale:* the build copies every picture directly in the directory of the finished sprites, so the layers lie beside that directory and not in it, and the player gets the finished files alone. The terms of the pack allow its pictures to be altered and used in a project and forbid selling them as a final product, and say nothing of handing them on in their source form in a public repository; the strips stand there by the human's choice, and the history of the public repository keeps them even where a later commit takes them out. With the strips beside the layers the repository holds all the join reads, so the files are joined anew without the pack, and a test compares the committed files with what the join makes. The outfit is the game's own drawing and may lie in the open, as the parts and the kaftan of the mage may. The finished files of the mage are joined before the commit for the same reason as those of the craftsman: the game draws sprite files with no layers in its code. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
+*Rejected:* the strips of the body in no commit, cut from the pack by whoever joins the files anew — the join needs the pack and the cut first, and no test can compare the committed files with what the join makes; the layers in a directory under that of the finished sprites — they enter the image the build works in and fall under the list that credits the game's pictures; the layers beside the script — the build copies the scripts whole, so the layers go with them; the layers written as grids of letters — a change reads well, but the script needs a second format; the picture code moved from the skill to the scripts — the skill, its copy and its tests change for one script; a reader and a writer of PNG files of the script's own — the same code twice, to be kept right in two places; the commands of the skill run as processes — the script depends on the skill all the same, and the check of the imports between the parts does not see it; a library from npm — a new dependency for what the repository already does; for the parts of the mage and their script: unknown.
 
 ### D-600 — What is the drawings page, and what does it show?
 
@@ -13584,8 +13582,8 @@ the picture as it is lets a time of day lay its own darkness over the scene late
 creature and the dust stand in the light because figures outside it would look pasted on a tinted
 forest. The signs the player reads, the flying icon on its plaque among them, keep their colours in every
 light: each stands on its solid `panel`, so that it is read as D-320 gives. The frost lies over the light
-so that its colour is the same at every streak. Accepted with it: the violet robe of the mage turns brown
-in the gold, and the grey of an extinguished fire and of a dead mage takes the hue of the light.
+so that its colour is the same at every streak. Accepted with it: the red robe of the mage takes the hue of
+the gold, and the grey of an extinguished fire and of a dead mage takes the hue of the light.
 *Rejected:* a background darkened or tinted in its file — the tint would have to replace the file; a
 landscape drawn anew for each light — many files for one place; the mage and the wolf outside the tint —
 they look pasted on a tinted forest; the frost under the tint — in the gold light it loses its icy colour
@@ -14134,16 +14132,18 @@ The maker of a change to the scene picks the colours of its light, its effects a
 
 A picture of a pack — of a character, a creature, a thing or the forest — gives way only to a drawing the human chose (D-271). A thing with no picture in the scene, such as the prop of a new action or a new resource, the maker draws, and the merge does not wait for the human, who may have the drawing changed afterwards.
 
+A movement drawn for a character or a creature whose drawing the human chose enters the game without asking the human again; the request of the change shows it in motion, and the human may have it changed.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-271
 - **Verification:** an agent compares a change with the decision:
-  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light changed later because the human asked for it; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
-  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose; a new resource held back from the merge until the human picks its prop
+  - complies: a change of an effect whose request shows the contrast of the effect's colours against samples of the ground and of the prop it stands at, and a picture of the scene with the effect laid over the elements that may cover it, says what its maker judged from them, and is merged with no wait for the human's look; a colour of the light changed later because the human asked for it; a pose of dodging drawn for the wolf the human chose, merged with no further question, its request showing it in motion; the prop of a new resource drawn by its maker, merged with its picture in the request and redrawn later because the human asked for it
+  - violates: a request that brings a new colour of an effect with no numbers and no picture; a test of the scene or a rule of style that sets a least contrast of an effect against a prop, or a rule that no element covers an effect, with no decision that gives it; the colour or the opacity of the cold layer changed by the maker alone; the picture of the wolf replaced by a drawing the human did not choose; a change that holds its merge until the human approves a movement drawn for the mage they chose; a request that brings a new movement of the chosen wolf and does not show it in motion; a new resource held back from the merge until the human picks its prop
 - **Origin:** none
 
-*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour or a new thing the human does not want or an effect that is hardly seen.
-*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice.
+*Rationale:* D-271 measures the colour of an effect against the ground it stands on, and a colour that stands out from the ground may still be lost at the prop beside which the effect stands, or behind an element that lies over it. Whether the player sees the effect there depends on which pixels of the prop lie under it and which element lies over it, so a single number cannot settle it, and the numbers and the picture show the maker, and the human after the merge, what to look at. A threshold written with no decision to give it makes an effect other than the one chosen: a ratio that only a dark colour passes turns a light speck into a dark one. A colour is one value, cheap to change once it is seen in the game, while waiting for a look at each would hold back the work on the scene. This takes from the human two things the human had before, the judgement of an effect and the choice of the colours of the light: it follows from answers the day's advisor gave for the human; the human confirmed on 2026-12-23 that the maker judges the colours of the light and of the effects and that what the human does not like in the game is corrected afterwards; that the maker also picks the frost, and draws a thing with no picture with no wait for the human, the human has not confirmed. The human chose the colour of the cold layer themself, and nobody asked them to give that choice up, so it stays theirs. A picture of a pack is what the game would lose, so its place waits for the human's choice, while a thing with no picture has nothing to lose and would hold back the change that brings it. Accepted with it: a player may see, before the human does, a colour or a new thing the human does not want or an effect that is hardly seen. A movement drawn for a figure whose drawing the human chose follows that drawing, so it waits for no second choice, and the request shows it in motion, so the human can tell what to have changed. Accepted with it: players may see a badly drawn movement before the human does.
+*Rejected:* the human picks the colours and judges the effects before the merge, as before — the work on the scene waits for the human's look; a new rule in D-271 that an effect stands out also from the prop it stands at and is not covered by another element of the scene — the scene breaks it in two places, so the change would grow by a correction of the dust in the code of the scene or become a task of its own, and a threshold for a prop would still have to be found; the human asked again at each later change that brings a new movement — no cost to the product known; the human picks every drawing of a thing, one with no picture in the scene included — each change that brings a new prop waits for the choice.
 
 ### D-540 — Which figure does the scene show?
 
@@ -14221,6 +14221,23 @@ Where time stands and nothing in the scene changes, and where the scene is out o
 
 *Rationale:* frames drawn while nothing changes or nobody sees them would use the battery of a phone for nothing. A scene that draws no frames keeps its last image, so what the player is to see has to be drawn once when it changes.
 *Rejected:* unknown
+
+### D-640 — How are the game's own mage and wolf drawn?
+
+The own mage is composed of parts that movement shifts, and clothing is drawn on those parts once, in a few arrangements. A worn item takes the place of the starting clothes of its gear place and of no other.
+
+The own wolf has ready frames, and a pose they lack is drawn in.
+
+- **Scope:** browser-view · build-tools
+- **Based on:** none
+- **Relations:** derives from D-271
+- **Verification:** tests: a worn item hiding the starting clothes of its gear place and of no other. For how the mage and the wolf are drawn, an agent compares a change with the part no test holds:
+  - complies: a new movement of the mage made by shifting its parts; a kaftan drawn in a few arrangements and laid on the parts; a pose of the wolf that its frames lack drawn into them
+  - violates: a frame of the mage drawn whole by hand; a garment drawn anew for every frame of the mage; a movement of the wolf composed of shifted parts
+- **Origin:** none
+
+*Rationale:* a mage of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the wolf has ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of the wolf needs one, and animals taking the movements described apart from a drawing only in part.
+*Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
 
 ### D-720 — How does the scene show what the character does?
 
