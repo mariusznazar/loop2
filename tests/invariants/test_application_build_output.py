@@ -32,10 +32,13 @@ Covers:
   and joins that code: it holds the probe's marker and React, imports nothing and leaves no
   `process.env`, which a browser does not have (the file the page loads);
 - a build starts from neither `dist/public` nor `dist/browser`: a module left in either by an
-  earlier build is gone after `npm run build`, and `npm run typecheck` leaves both alone (D-266).
+  earlier build is gone after `npm run build`, and `npm run typecheck` leaves both alone (D-266);
+- the licence of three.js, whose MIT terms ask for its text in every copy: `npm run build` puts
+  the licence file of the installed package, byte for byte, into the served directory as a text
+  file of its own.
 
 Does NOT cover: what the compiled code does when run; files the build copies rather than compiles
-(the HTML page); that the bundle is minified or which language level it targets, which are choices
+(the HTML page), but for the licence above; that the bundle is minified or which language level it targets, which are choices
 and no behaviour; a configuration other than the two named; the kitchen-sink page's sources,
 left out of the browser's source here, and whether the build leaves them out of its output
 (application-build-kitchen-sink); whether the build's output is up to date with sources changed
@@ -117,6 +120,8 @@ BUNDLE_MARKER = "application-build-output-bundle-probe"
 REACT_MARKER = "__REACT_DEVTOOLS_GLOBAL_HOOK__"
 SERVED_DIRECTORY = "dist/public"
 BUILT_PAGE = "dist/public/index.html"
+PACKAGE_LICENCE = "node_modules/three/LICENSE"
+SERVED_LICENCE = "dist/public/three-LICENSE.txt"
 # The script the built page loads, root-relative as src/browser/index.html writes it.
 PAGE_SCRIPT = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']/([^"']+)["']""")
 # A module specifier left in JavaScript, minified or not: `from"x"`, `import"x"`, `import("x")`.
@@ -340,6 +345,18 @@ class BuildCompilesBothConfigurations(unittest.TestCase):
             if p.endswith((".js", ".mjs", ".cjs"))
         ]
         self.assertEqual(served, [loaded], f"{SERVED_DIRECTORY} hands out JavaScript no page loads")
+
+    def test_build_serves_the_licence_of_three_as_the_package_gives_it(self):
+        copy = self.fresh_copy()
+        code, output = copy.npm("run", "build")
+        self.assertEqual(code, 0, f"`npm run build` fails on the unchanged tree:\n{output}")
+        self.assertTrue(
+            os.path.isfile(copy.file(SERVED_LICENCE)), f"the build emitted no {SERVED_LICENCE}"
+        )
+        with open(copy.file(PACKAGE_LICENCE), "rb") as handle:
+            expected = handle.read()
+        with open(copy.file(SERVED_LICENCE), "rb") as handle:
+            self.assertEqual(handle.read(), expected, f"{SERVED_LICENCE} is not the licence")
 
     def test_a_build_leaves_nothing_of_an_earlier_build(self):
         # D-266: a module left by an earlier build would be served or imported silently.
