@@ -1,5 +1,6 @@
 // The stock of the take lists of the mode `progression` of the balance instrument (D-477): what the
 // chest holds of a program's list „Zabierz”, with one piece of each item of the gear the program names,
+// the craftsman's things as their raw ingredients,
 // after manual runs of solved candidate maps, each run with the best program of the map it is made on,
 // through the game's own `send`, `advanceMinutes` and `end`, so that the chest takes and keeps by the
 // rules of the game, counted, and beside the counts the pieces of the kinds kept piece by piece as
@@ -23,7 +24,7 @@ import {
   send,
   setProgram,
 } from "../dist/browser/sim/game.js";
-import { skillsFor } from "./character.mjs";
+import { skillsFor, withThings } from "./character.mjs";
 import { DEFAULT_CAP_MINUTES, makeState, prerequisitesOf } from "./engine.mjs";
 import { LOOP_START_MS } from "./loop.mjs";
 
@@ -146,7 +147,8 @@ function ownItemsOf({ mapId, program }, take, chest) {
 /**
  * The runs of a fed attempt on `candidate` (D-477) from `start`, a state and the runs made before it:
  * `runOf` makes one run of a source, the candidate or its supplier, with the program and ranks of its
- * map, seeded by its place among the runs of the attempt; `fill` makes runs of the supplier until the
+ * map, the candidate with the craftsman's things its program names made from the chest (D-477),
+ * seeded by its place among the runs of the attempt; `fill` makes runs of the supplier until the
  * chest holds a list or `maxRuns` of them are made, and says whether it holds the list; `holds` says
  * whether the chest holds a list; `now` gives the state and the runs made.
  */
@@ -155,7 +157,9 @@ function fedRuns({ candidate, practice, maxRuns }, start) {
   const characterId = state.team.characters[0].id;
   const runOf = (source) => {
     runs += 1;
-    const ready = withProgram(state, source, practice);
+    const equipped =
+      source === candidate ? withThings(state, candidate) : state;
+    const ready = withProgram(equipped, source, practice);
     state = manualRun({ ...ready, lastSeed: runs }, source.mapId, characterId);
   };
   const holds = (list) => holdsList(state.team.chest.pieces, list);
@@ -177,7 +181,9 @@ function fedRuns({ candidate, practice, maxRuns }, start) {
  * other than its own items. The runs before the closing fill do not depend on the list, so they are
  * made once for every entry. The candidate's runs, each fill and the closing fill are each at most
  * `maxRuns`, and a fill that ends short of its target ends the candidate's runs. Each run has the
- * program and ranks of its map and is seeded by its place among the runs of the attempt. Gives the
+ * program and ranks of its map and is seeded by its place among the runs of the attempt. A run of the
+ * candidate goes with the craftsman's things its program names, made from the chest (`withThings`),
+ * where its map stands after the meeting map. Gives the
  * attempts in the order of `entries`, each of the shape of an attempt on the candidate's map, with the
  * supplier's map as `feederMapId`.
  */
@@ -333,9 +339,9 @@ export function* stockSteps({
 
 /**
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
- * `candidates` (`{ mapId, program, branches, feed }`, each map solved, each program its best and
- * `branches` the passive branches it names), with the character's `practice`, one stock for each list
- * in their order, each the one `stockFor` gives for it alone, counted in the calling thread.
+ * `candidates` (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best,
+ * `branches` the passive branches and `gear` the gear it names), with the character's `practice`, one
+ * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling thread.
  */
 export function stocksFor(options) {
   const steps = stockSteps(options);
@@ -349,9 +355,10 @@ export function stocksFor(options) {
 
 /**
  * The stock a take list is brought out with by manual runs of the solved maps among `candidates`
- * (`{ mapId, program, branches, feed }`, each map solved, each program its best and `branches` the
- * passive branches it names), with the character's `practice`: the attempt on one map from an empty
- * chest that holds the whole list in the fewest runs, the earliest of equals. Only where none holds
+ * (`{ mapId, program, branches, gear, feed }`, each map solved, each program its best, `branches` the
+ * passive branches and `gear` the gear it names), with the character's `practice`: the attempt on one
+ * map from an empty chest that holds the whole list in the fewest runs, the earliest of equals. Only
+ * where none holds
  * it, each candidate that has a feed (`{ mapId, program, branches, target }`: its supplier's map, best
  * program and the passive branches it names, and the list a fill brings the chest to) and that has an
  * own item, as `ownItemsOf` gives it, that the nearest of those attempts lacks, is tried fed too,

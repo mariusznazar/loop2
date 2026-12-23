@@ -251,8 +251,22 @@ more items of the pockets than there are pockets, or an item that fits no slot.
   may take it; an item of a pocket stays in the chest where `--gear` leaves no pocket empty. The trip
   plan then takes from what stays in the chest. A stock that lacks a piece of the gear is one "not
   gathered in full".
+- **The craftsman's things.** A program gets a thing that only the craftsman makes, such as a club or
+  a leather tunic, by naming it in its gear or on its list „Zabierz”; nothing else of the program or
+  of `REFERENCE_PROGRAM_NEEDS` is needed (D-477). The instrument gathers no such thing: the stock
+  aims at its ingredients by the recipes, down to things of another make, and after the stock runs the
+  instrument makes the thing from them, before it puts the gear on, with the numbers of the middle of
+  its kind, with no branch and no chance. A stock short of an ingredient gives no thing, and the slot
+  stays empty. This holds only on the maps that stand after the craftsman's meeting map in the order
+  of the maps' data: on that map and before it the instrument neither gathers for the thing nor makes
+  it, and its slot and its entry of „Zabierz” stay empty (D-438). The comparison of a map with its
+  opener takes the opener's stock, so it goes without the things where the opener is the meeting map
+  or stands before it. `balance/craftwork.mjs` reads from the data which items these are and which map
+  is the meeting map.
 - **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
-  `--gear` gives, not the gear the program of their map names, and buy the branches it names.
+  `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
+  exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
+  program names, made from the chest, where the candidate's map stands after the meeting map.
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -262,8 +276,9 @@ whose map lays, at a density above 0, an item of the list that the nearest one-m
 of than the list asks, or whose best program makes and brings out such an item that no map lays at a
 density above 0 (the bandage of Las — wyręb II), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
-to what the candidate's own stock held of each item its best program takes. The candidate's best
-program then runs, and at the end the supplier fills the chest with the rest of the list's items, up
+to what the candidate's own stock held of each item its best program takes, a craftsman's thing of its
+list or its gear counted as its ingredients. The candidate's best
+program then runs, with the craftsman's things it names made from the chest, and at the end the supplier fills the chest with the rest of the list's items, up
 to the count the list asks. Each of these fills and runs is at most 100 runs; the runs of the candidate
 and of the supplier count together in the attempt's runs. A supplier is never fed itself, so an attempt
 is one level deep. Runs of a fed attempt pay no practice and their deaths are not settled, as in the

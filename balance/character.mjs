@@ -1,13 +1,15 @@
 // The character the mode `progression` of the balance instrument builds for a reference program: the
 // ranks bought from a practice, of the branches that open an action the program's rules use and of the
 // passive branches it names, and the gear it names, put on from the stock brought out for it (D-438,
-// D-477). What a program names stands in `REFERENCE_PROGRAM_NEEDS` of the reference programs file,
-// by the program's identifier. The ranks are bought with the game's `buyBranch` and the gear is put on
+// D-477). The craftsman's things the program names are made from that stock first, on the maps where
+// they stand (`balance/craftwork.mjs`). What a program names stands in `REFERENCE_PROGRAM_NEEDS` of
+// the reference programs file, by the program's identifier. The ranks are bought with the game's `buyBranch` and the gear is put on
 // with `putOnPiece`, the game's act of the screen Postać, so the character holds what a player's
 // would after the same acts, and its map runs end as they end in the game (invariant
 // instrument-game-agreement). Nothing here writes a file or reads the clock.
 
 import { fitsSlot } from "../dist/browser/sim/character.js";
+import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
@@ -17,6 +19,12 @@ import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_NEEDS,
 } from "../tests/sim/reference-programs.mjs";
+import {
+  existsOnMap,
+  isWorkOfAnother,
+  makeFromStock,
+  rawListOf,
+} from "./craftwork.mjs";
 import { buildSkills, makeState } from "./engine.mjs";
 
 /**
@@ -127,29 +135,115 @@ function slotFor(state, item) {
     : slots.find((slot) => character.gear[slot] === null);
 }
 
-/**
- * What a map run starts with once the items of `worn`, the gear a program names, are put on from
- * `stock` over `gear`, the gear the caller gives ({ slot: item }): the `gear` of the character with its
- * `gearPieces`, and the `chest` counts with their `chestPieces` that stay. Each item goes on with the
- * game's `putOnPiece` in the order of the list, so the piece that came first into the chest is worn
- * (D-474), with its numbers and wear, and a piece the slot held goes back to the chest. An item the
- * chest lacks leaves its slot as it was, and so does an item of a pocket where no pocket is empty.
- * With no gear named, the caller's gear and the whole stock.
- */
-export function wornFromStock(stock, worn, gear) {
-  if (worn.length === 0)
-    return { gear, chest: stock.chest, chestPieces: stock.chestPieces };
-  let state = makeState({
-    gear,
-    chest: stock.chest,
-    chestPieces: stock.chestPieces,
-  });
+/** The state once the items of `worn` are put on from its chest, in their order, with the game's `putOnPiece`. */
+function putOnAll(state, worn) {
   const characterId = state.team.characters[0].id;
+  let next = state;
   for (const item of worn) {
-    const slot = slotFor(state, item);
+    const slot = slotFor(next, item);
     if (slot !== undefined)
-      state = putOnPiece(state, characterId, slot, item).state;
+      next = putOnPiece(next, characterId, slot, item).state;
   }
+  return next;
+}
+
+/** Whether `item` is a craftsman's thing: the work of another archetype than the measured character's. */
+function isThing(item) {
+  return isWorkOfAnother(item, CREATED_ARCHETYPE);
+}
+
+/** Whether `item` stands on the map `mapId` for the measured character (D-438). */
+function standsOn(item, mapId) {
+  return existsOnMap(item, mapId, CREATED_ARCHETYPE);
+}
+
+/** Of the items of `gear`, those that stand on the map `mapId`. */
+export function gearOnMap(gear, mapId) {
+  return gear.filter((item) => standsOn(item, mapId));
+}
+
+/**
+ * The list a program names for the map `mapId`: its take list with one piece of each item of `gear`,
+ * the craftsman's things left out where they do not stand on the map (D-477).
+ */
+export function namedList(take, gear, mapId) {
+  return stockList(take, gear).filter(({ item }) => standsOn(item, mapId));
+}
+
+/**
+ * The list the stock of `namedList` is gathered for: each craftsman's thing replaced by its raw
+ * ingredients (D-477).
+ */
+export function rawNamedList(take, gear, mapId) {
+  return rawListOf(namedList(take, gear, mapId), CREATED_ARCHETYPE);
+}
+
+/** Of the items of `gear`, the craftsman's things. */
+export function thingsAmong(gear) {
+  return gear.filter(isThing);
+}
+
+/**
+ * The stock with the craftsman's things of `list` made from it, each entry up to its count less the
+ * pieces `held` says the character already has (D-477).
+ */
+function withMade(stock, list, held) {
+  const missing = list.map(({ item, count }) => ({
+    item,
+    count: count - held(item),
+  }));
+  return makeFromStock(stock, missing, CREATED_ARCHETYPE);
+}
+
+/**
+ * The state in which the character of a candidate of a fed attempt goes with the craftsman's things
+ * its program names, those of its `gear` and of its take list (D-477): the ones it lacks, worn or in
+ * the chest, are made from the chest, and those of the gear it does not wear yet are put on. On the
+ * meeting map and before it, and for a program that names none, the state as given.
+ */
+export function withThings(state, { mapId, program, gear = [] }) {
+  const things = thingsAmong(gear);
+  const list = namedList(program.tripPlan.take, things, mapId).filter(
+    ({ item }) => isThing(item),
+  );
+  if (list.length === 0) return state;
+  const worn = Object.values(state.team.characters[0].gear);
+  const { chest } = state.team;
+  const made = withMade(
+    { chest: chest.pieces, chestPieces: state.team.chestPieces },
+    list,
+    (item) =>
+      (chest.pieces[item] ?? 0) + worn.filter((each) => each === item).length,
+  );
+  const team = {
+    ...state.team,
+    chest: { ...chest, pieces: made.chest },
+    chestPieces: made.chestPieces,
+  };
+  return putOnAll(
+    { ...state, team },
+    gearOnMap(things, mapId).filter((item) => !worn.includes(item)),
+  );
+}
+
+/**
+ * What a map run starts with once the craftsman's things of `list`, the list a program names for the
+ * map its stock was brought out for, are made from `stock` and the items of `worn`, the gear it names
+ * there, are put on from it over `gear`, the gear the caller gives ({ slot: item }): the `gear` of the
+ * character with its `gearPieces`, and the `chest` counts with their `chestPieces` that stay. Each item
+ * goes on with the game's `putOnPiece` in the order of the list, so the piece that came first into the
+ * chest is worn (D-474), with its numbers and wear, and a piece the slot held goes back to the chest.
+ * An item the chest lacks leaves its slot as it was, and so does an item of a pocket where no pocket is
+ * empty. With no gear to put on, the caller's gear and the whole stock with the things made.
+ */
+export function wornFromStock(stock, { list, gear: worn }, gear) {
+  const made = withMade(stock, list, (item) => stock.chest[item] ?? 0);
+  if (worn.length === 0)
+    return { gear, chest: made.chest, chestPieces: made.chestPieces };
+  const state = putOnAll(
+    makeState({ gear, chest: made.chest, chestPieces: made.chestPieces }),
+    worn,
+  );
   const [character] = state.team.characters;
   return {
     gear: character.gear,
