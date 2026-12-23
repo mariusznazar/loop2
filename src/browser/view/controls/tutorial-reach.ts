@@ -10,9 +10,17 @@
  * part goes back to the hint, so neither Tab nor a script of the page leaves a control under it to answer Enter.
  * `inert` would take the same reach, but a part that is inert takes no wheel and no finger either, so the strip of a
  * region, which the first step of Mapy lights up and invites the player to scroll, would stand still; the wheel, the
- * movement of a finger and every key are left alone here, so the page and every frame in it keep scrolling (D-529).
+ * movement of a finger and every key of scrolling are left alone here, so the page and every frame in it keep
+ * scrolling (D-529).
  * The row of warnings under the menu bar holds no control, so nothing of it needs keeping in reach; it lies over the
  * dimming by the stylesheet of the step.
+ *
+ * A sentence of a loss above the screens (`page-sentences.tsx`, D-286) lies over the dimming too, and its „Zamknij” is
+ * the one control of the page that answers under a modal hint: its presses and its focus are let through. The hint is
+ * drawn at the end of the body, so the browser's own Tab goes from its last button out of the page, and from its first
+ * one back into a part out of reach; while such a sentence stands, Tab and Shift+Tab are therefore moved here, round
+ * the buttons of the hint and „Zamknij”. „Zamknij” gives the focus to the screen before it leaves, and at a modal hint
+ * the screen, out of reach, hands it on to the hint's frame.
  *
  * At a modal hint Escape does nothing: it is stopped before any handler of the page hears it, so it neither presses a
  * button of the hint nor closes what lies under the dimming. At a step of a later moment it presses „Rozumiem”, save
@@ -57,11 +65,62 @@ const OPENED_BLOCKS = ".more-menu-block, .over-screen, .account-menu-block";
 const TAKES_FOCUS =
   "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex='-1'])";
 
-/** Whether the target of `event` is a node inside one of `parts`. */
-function inParts(parts: readonly HTMLElement[], event: Event): boolean {
+/** A sentence of a loss with its „Zamknij”, and the row that holds the page's sentences (`page-sentences.tsx`). */
+const LOSS = ".page-loss";
+const SENTENCES_ROW = ".page-sentences";
+
+/** The sentences of a loss that stand above the screens, which a hint keeps off and leaves light (D-529, D-536). */
+export function lossSentences(document: Document): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(LOSS)];
+}
+
+/**
+ * Watches with `observer` the row of the page's sentences, whose size changes when a sentence comes or leaves: what
+ * stands below it then moves, with no scroll and no change of its own size that would tell the hint.
+ */
+export function watchSentences(
+  observer: ResizeObserver | null,
+  document: Document,
+): void {
+  const row = document.querySelector(SENTENCES_ROW);
+  if (row !== null) observer?.observe(row);
+}
+
+/** Whether the target of `event` is a node inside one of `parts`, „Zamknij” of a sentence of a loss left out. */
+function outOfReachOf(parts: readonly HTMLElement[], event: Event): boolean {
   const target = event.target;
   if (target === null || !("nodeType" in target)) return false;
-  return parts.some((part) => part.contains(target as Node));
+  const node = target as Node;
+  const element = node.nodeType === 1 ? (node as Element) : node.parentElement;
+  if (element?.closest(`${LOSS} button`)) return false;
+  return parts.some((part) => part.contains(node));
+}
+
+/**
+ * Moves the focus at Tab, or at Shift+Tab back, round the buttons of `hint` and „Zamknij” of each sentence of a loss;
+ * where none of them stands, the key is left to the browser. The focus comes with its ring and scrolls its button into
+ * sight, as the browser's own Tab does.
+ */
+function goRound(event: KeyboardEvent, hint: HTMLElement): void {
+  if (event.key !== "Tab" || event.ctrlKey || event.altKey || event.metaKey)
+    return;
+  const document = hint.ownerDocument;
+  const closes = [
+    ...document.querySelectorAll<HTMLElement>(`${LOSS} button:not(:disabled)`),
+  ];
+  if (closes.length === 0) return;
+  const round = [...hint.querySelectorAll<HTMLElement>(TAKES_FOCUS), ...closes];
+  const at = round.findIndex((each) => each === document.activeElement);
+  const last = round.length - 1;
+  const next = event.shiftKey
+    ? at <= 0
+      ? last
+      : at - 1
+    : at === last
+      ? 0
+      : at + 1;
+  event.preventDefault();
+  round[next].focus({ focusVisible: true });
 }
 
 /**
@@ -83,7 +142,8 @@ function focusAfter(home: HTMLElement): HTMLElement | null {
 
 /**
  * Takes `parts` out of the reach of a press and of the focus, which goes back to `hint`; returns the call that gives
- * the reach back. Nothing but the presses and the focus is touched, so the page keeps scrolling.
+ * the reach back. „Zamknij” of a sentence of a loss stays in reach. Nothing but the presses and the focus is touched,
+ * so the page keeps scrolling.
  */
 export function holdOutOfReach(
   parts: readonly HTMLElement[],
@@ -92,12 +152,12 @@ export function holdOutOfReach(
   const view = hint.ownerDocument.defaultView;
   if (view === null || parts.length === 0) return () => {};
   function stopPress(event: Event): void {
-    if (!inParts(parts, event)) return;
+    if (!outOfReachOf(parts, event)) return;
     event.stopImmediatePropagation();
     if (ACTIVATIONS.has(event.type)) event.preventDefault();
   }
   function keepFocus(event: Event): void {
-    if (!inParts(parts, event)) return;
+    if (!outOfReachOf(parts, event)) return;
     event.stopImmediatePropagation();
     focusQuietly(hint);
   }
@@ -173,12 +233,15 @@ export function useTutorialReach({
     if (modal && stands && hint !== null) focusQuietly(hint);
   }, [frame, modal, stands, home]);
 
-  // Escape, heard on the window in the capture phase, before any handler of the page.
+  // Escape, and at a modal hint Tab beside a sentence of a loss, heard on the window in the capture phase, before any
+  // handler of the page.
   useLayoutEffect(() => {
     const view = frame.current?.ownerDocument.defaultView ?? null;
     if (view === null) return;
     const page: Document = view.document;
     function onKeyDown(event: KeyboardEvent): void {
+      const hint = frame.current;
+      if (modal && hint !== null) goRound(event, hint);
       if (event.key !== "Escape") return;
       if (modal) {
         event.stopImmediatePropagation();
