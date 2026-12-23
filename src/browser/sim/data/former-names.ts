@@ -3,8 +3,8 @@
  * a place of the gear, an item, a skill, a branch, a map, a creature or an archetype that leaves the
  * data gets a row in the table of its catalogue, keyed by that identifier: `removed`, with the name
  * the player read for it (for an action or a condition its label alone), or `became`, with the
- * identifier that took its place. The tables are empty: no identifier has left the data since version
- * 24 of the saved game state. `formerIdentifier` in `former-names-lookup.ts` reads them.
+ * identifier that took its place. A table holds what has left its catalogue since version 24 of the
+ * saved game state. `formerIdentifier` in `former-names-lookup.ts` reads them.
  */
 export type FormerEntry = { removed: string } | { became: string };
 
@@ -29,8 +29,8 @@ export const FORMER_NAMES: Readonly<
   connectives: {},
   gearPlaces: {},
   items: {},
-  skills: {},
-  branches: {},
+  skills: { toolmaking: { removed: "Wytwarzanie prostych narzędzi" } },
+  branches: { nimbleHands: { removed: "Sprawne ręce" } },
   maps: {},
   creatures: {},
   archetypes: {},

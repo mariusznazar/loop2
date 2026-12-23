@@ -16,6 +16,10 @@ import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { TRAITS } from "../../dist/browser/sim/data/traits.js";
+import {
+  actionMinutes,
+  pieceNumberBonusOf,
+} from "../../dist/browser/sim/skills.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -1171,21 +1175,27 @@ test("every kind kept piece by piece draws each number of its row from an interv
   }
 });
 
-// Catches a row of clothing, its width or its bonus, whose draw can give a piece an insulation that the
-// load of a saved game refuses, so that the game saves a game state it then discards whole.
-test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker at the highest level of simple tools included", () => {
+// Catches a row of clothing, its width or its bonus, or a branch of insulation whose ranks can give a
+// piece an insulation that the load of a saved game refuses, so that the game saves a game state it then
+// discards whole.
+test("every row of clothing draws its insulation within 0 to 100, the bonus of a maker's level and every rank of the warm weave included, 51 % at most for the fur tunic", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // The tree of simple tools has the thresholds 5, 15 and 35 (D-495), so its highest level is the fourth,
-  // three levels above the first.
-  assert.deepEqual(SKILLS.toolmaking.thresholds, [5, 15, 35]);
+  // The bonus of the level counts up to the fourth (D-472), three levels above the first, and the warm
+  // weave has three ranks of 2 points (D-562): 40 + 2 + 3 + 6 for the fur tunic.
+  const weave = BRANCHES.warmWeave;
+  const raise = weave.costs.length * weave.effect.amount;
+  assert.equal(raise, 6);
+  const highest = {};
   const clothing = Object.entries(ITEMS).filter(([, item]) => item.clothing);
   assert.equal(clothing.length, 5, "precondition: the five pieces of clothing");
   for (const [id, item] of clothing) {
     const { width, bonus } = item.drawn.insulation;
     const low = item.clothing.insulation - width / 2;
-    const high = item.clothing.insulation + width / 2 + 3 * bonus;
+    const high = item.clothing.insulation + width / 2 + 3 * bonus + raise;
     assert.ok(low >= 0 && high <= 100, `${id} draws from ${low} to ${high}`);
+    highest[id] = high;
   }
+  assert.equal(highest.furTunic, 51);
 });
 
 test("the clothing and the shield are rows of the data with their words, their reveals, their materials and the places they fit, with no binding and no repair", () => {
@@ -1577,10 +1587,6 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Jedzenie",
         [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
       ],
-      [
-        "Rzucanie czaru Płomyk",
-        [{ action: "lightCampfire" }, { action: "lightItem" }],
-      ],
       ["Walka bronią jednoręczną", [{ action: "strike" }]],
       ["Kopanie", [{ action: "kick" }]],
       ["Unik przed ciosem", [{ action: "dodge" }]],
@@ -1595,24 +1601,38 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         ],
       ],
       [
-        "Wytwarzanie prostych narzędzi",
+        "Wytwarzanie broni",
         [
-          { action: "craft", item: "rope" },
           { action: "craft", item: "club" },
           { action: "repair", item: "club" },
           { action: "craft", item: "stoneKnife" },
           { action: "craft", item: "spear" },
           { action: "craft", item: "fangKnife" },
           { action: "repair", item: "spear" },
+        ],
+      ],
+      [
+        "Wytwarzanie narzędzi",
+        [
+          { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
+          { action: "craft", item: "hideCarrier" },
+        ],
+      ],
+      [
+        "Wytwarzanie ubrań",
+        [
           { action: "craft", item: "fiberCap" },
           { action: "craft", item: "fiberTunic" },
           { action: "craft", item: "fiberLeggings" },
           { action: "craft", item: "leatherTunic" },
           { action: "craft", item: "furTunic" },
           { action: "craft", item: "hideShield" },
-          { action: "craft", item: "hideCarrier" },
         ],
+      ],
+      [
+        "Rzucanie czaru Płomyk",
+        [{ action: "lightCampfire" }, { action: "lightItem" }],
       ],
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
       ["Rzucanie czaru Iskra", [{ action: "spark" }]],
@@ -1646,14 +1666,123 @@ test("the sentence of the branch „Naprawa” states the blows of wear the repa
   assert.deepEqual(stated, [ITEMS.club.repair.blows]);
 });
 
-test("the elemental mage has all listed skills as predispositions", () => {
-  // decision: D-150 "„Uderz — {rzecz}”, with every target, grows „Walka bronią jednoręczną”, „Kopnij” grows „Kopanie”, and „Odskocz” grows „Unik przed ciosem”, all present among the elemental mage’s predispositions"
-  // The mage admits every listed character skill.
+// Catches a tree added to the data between the trees of another group, or one no archetype holds.
+test("the trees stand in three groups read from the archetypes: the shared, the craftsman's alone and the mage's alone", () => {
+  // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
+  const mage = ARCHETYPES.elementalMage.predispositions;
+  const craftsman = ARCHETYPES.craftsman.predispositions;
+  const groupOf = (id) => {
+    assert.ok(
+      mage.includes(id) || craftsman.includes(id),
+      `${id}: held by no archetype`,
+    );
+    if (mage.includes(id) && craftsman.includes(id)) return 0;
+    return craftsman.includes(id) ? 1 : 2;
+  };
+  const groups = Object.keys(SKILLS).map(groupOf);
   assert.deepEqual(
-    [...ARCHETYPES.elementalMage.predispositions].sort(),
-    Object.keys(SKILLS).sort(),
+    groups,
+    [...groups].sort((a, b) => a - b),
+    Object.keys(SKILLS).join(" "),
   );
-  assert.equal(Object.keys(SKILLS).length, 15);
+  assert.deepEqual(
+    Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
+    ["weaponCrafting", "toolCrafting", "clothingCrafting"],
+  );
+});
+
+test("the elemental mage holds the shared trees and the six spell trees", () => {
+  // decision: D-150 "„Ucisk — {rzecz}” grows „Opatrywanie małych ran”, which stands among the elemental mage’s predispositions too."
+  assert.deepEqual([...ARCHETYPES.elementalMage.predispositions].sort(), [
+    "campfireCrafting",
+    "dodging",
+    "eating",
+    "exploration",
+    "flameSpell",
+    "gustSpell",
+    "kicking",
+    "oneHandedCombat",
+    "renewSpell",
+    "senseSpell",
+    "smallItemGathering",
+    "sparkSpell",
+    "tending",
+    "wrapSpell",
+  ]);
+  assert.equal(Object.keys(SKILLS).length, 17);
+});
+
+test("the three trees of making give a level at the practice D-495 sets", () => {
+  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  assert.deepEqual(
+    [
+      SKILLS.weaponCrafting.thresholds,
+      SKILLS.toolCrafting.thresholds,
+      SKILLS.clothingCrafting.thresholds,
+    ],
+    [
+      [3, 8, 15, 25, 40, 60, 85, 115],
+      [5, 12, 22, 35, 55, 80, 110, 145, 185],
+      [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
+    ],
+  );
+});
+
+// Each maker holds every rank of its trees. The numbers are those of D-562, and a piece of another kind
+// gets nothing from them.
+test("the branches of making raise the numbers of the pieces of their own tree at the ranks bought", () => {
+  // decision: D-562 "Each rank of a branch of „Wytwarzanie ubrań” gives"
+  const maker = {
+    weaponCrafting: { practice: 0, ranks: { keenEdge: 1 } },
+    toolCrafting: {
+      practice: 0,
+      ranks: { sturdyTools: 3, sharperTools: 2 },
+    },
+    clothingCrafting: {
+      practice: 0,
+      ranks: { warmWeave: 3, durableSeams: 2, strongShield: 1 },
+    },
+  };
+  const cases = [
+    // [kind, number, expected]
+    ["club", "damage", 2],
+    ["club", "blows", 0],
+    ["stoneHatchet", "uses", 15],
+    ["stoneHatchet", "shortening", 2],
+    ["furTunic", "insulation", 6],
+    ["furTunic", "minutes", 240],
+    ["hideShield", "blows", 5],
+    ["hideShield", "reduction", 0],
+  ];
+  for (const [kind, name, expected] of cases) {
+    assert.equal(
+      pieceNumberBonusOf(maker, kind, name),
+      expected,
+      `${kind} ${name}`,
+    );
+  }
+});
+
+test("the nimble hands of each tree of making shorten the making of the things of that tree alone", () => {
+  // decision: D-562 "„Sprawne ręce” stands in each of the trees of weapons, of tools and of clothing and takes 2 minutes off the making of an item whose making the game's data count to that tree, prices 1, 2."
+  const cases = [
+    // [tree, branch, item made, minutes of its making at two ranks]
+    ["weaponCrafting", "weaponNimbleHands", "club", 11],
+    ["toolCrafting", "toolNimbleHands", "rope", 6],
+    ["clothingCrafting", "clothingNimbleHands", "furTunic", 21],
+  ];
+  for (const [skill, branch, item, minutes] of cases) {
+    const maker = { [skill]: { practice: 0, ranks: { [branch]: 2 } } };
+    const recipe = ITEMS[item].recipe.minutes;
+    assert.equal(actionMinutes(recipe, "craft", maker, item), minutes, item);
+    for (const [, , other] of cases)
+      if (other !== item)
+        assert.equal(
+          actionMinutes(ITEMS[other].recipe.minutes, "craft", maker, other),
+          ITEMS[other].recipe.minutes,
+          `${branch} leaves ${other}`,
+        );
+  }
 });
 
 test("the tree of Eksploracja, whose first action is held from the start, is revealed by the first finished exploration, and no other tree has an event of its own", () => {
@@ -1791,8 +1920,8 @@ const ROWS = [
     items: [],
   },
   {
-    // D-121, D-195: „Napraw”, which a branch of the tree of simple tools opens, is discovered with its tree.
-    event: { kind: "treeDiscovered", skill: "toolmaking" },
+    // D-121, D-195: „Napraw”, which a branch of the tree of weapons opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "weaponCrafting" },
     actions: ["repair"],
     conditions: [],
     items: [],

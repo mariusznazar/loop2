@@ -411,7 +411,7 @@ export const ACTIONS = {
     status: "Naprawia",
     minutes: 10,
     itemTargets: { property: "repair" },
-    revealedBy: { kind: "treeDiscovered", skill: "toolmaking" },
+    revealedBy: { kind: "treeDiscovered", skill: "weaponCrafting" },
     icon: "auto-repair",
     iconTitle: "Auto repair icon",
     description: "Naprawia broń w ręce głównej, oddając jej część zużycia.",

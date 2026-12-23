@@ -7,8 +7,8 @@ import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
  * How a number of a piece is drawn (D-472): the number the row gives its kind is the centre of an
  * interval `width` wide, so the interval runs from half the width below the centre to half of it
  * above, and the number of the piece is a whole number of it. `width` is an even whole number.
- * `bonus` is how far each level above the first of the skill that the making grows moves the
- * interval up.
+ * `bonus` is how far each level above the first, up to the fourth, of the skill that the making
+ * grows moves the interval up (D-472).
  */
 export type NumberDraw = {
   width: number;
@@ -151,7 +151,7 @@ export type ItemDef = {
   };
   /**
    * Present for an item held together by binding: the blows a weapon so marked withstands rise with
-   * the bought ranks of „Mocne wiązanie” (D-379), and no other item's do.
+   * the bought ranks of „Mocne wiązanie” (D-562), and no other item's do.
    */
   binding?: true;
   /**

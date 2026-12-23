@@ -59,11 +59,6 @@ const skills = {
     grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
     thresholds: [15, 40, 80, 140, 230],
   },
-  flameSpell: {
-    name: "Rzucanie czaru Płomyk",
-    grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
-    thresholds: [2, 6, 14, 30, 60],
-  },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
     // „Uderz” with every target.
@@ -92,31 +87,49 @@ const skills = {
     ],
     thresholds: [10, 28, 60, 110, 180, 275, 400, 560, 760],
   },
-  toolmaking: {
-    name: "Wytwarzanie prostych narzędzi",
+  // The craftsman's trees of making, after the trees both archetypes hold and before the spell trees,
+  // which the mage alone holds (D-479).
+  weaponCrafting: {
+    name: "Wytwarzanie broni",
     grownBy: [
-      { action: "craft", item: "rope" },
       { action: "craft", item: "club" },
       { action: "repair", item: "club" },
       { action: "craft", item: "stoneKnife" },
       { action: "craft", item: "spear" },
       { action: "craft", item: "fangKnife" },
       { action: "repair", item: "spear" },
-      // The making of the hatchet, a tool, grows it as the making of a weapon does (D-479).
+    ],
+    thresholds: [3, 8, 15, 25, 40, 60, 85, 115],
+  },
+  toolCrafting: {
+    name: "Wytwarzanie narzędzi",
+    // The rope goes into the recipes of the other two trees as well, and it is the hide carrier's,
+    // an item made of hide and rope and worn (D-495).
+    grownBy: [
+      { action: "craft", item: "rope" },
       { action: "craft", item: "stoneHatchet" },
-      // The making of each garment and of the shield grows it as the making of a weapon does (D-479).
+      { action: "craft", item: "hideCarrier" },
+    ],
+    thresholds: [5, 12, 22, 35, 55, 80, 110, 145, 185],
+  },
+  clothingCrafting: {
+    name: "Wytwarzanie ubrań",
+    grownBy: [
       { action: "craft", item: "fiberCap" },
       { action: "craft", item: "fiberTunic" },
       { action: "craft", item: "fiberLeggings" },
       { action: "craft", item: "leatherTunic" },
       { action: "craft", item: "furTunic" },
       { action: "craft", item: "hideShield" },
-      // The making of the item of „Plecy”, made of hide and rope and worn, grows it too (D-479).
-      { action: "craft", item: "hideCarrier" },
     ],
-    thresholds: [5, 15, 35],
+    thresholds: [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
   },
-  // The five spell trees, after the trees above, in the order of the spells' data (D-379).
+  // The six spell trees, after the trees above, in the order of the spells' data (D-379).
+  flameSpell: {
+    name: "Rzucanie czaru Płomyk",
+    grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
+    thresholds: [2, 6, 14, 30, 60],
+  },
   wrapSpell: {
     name: "Rzucanie czaru Otulina",
     grownBy: [{ action: "wrap" }],
@@ -269,6 +282,13 @@ const DAMAGE_LESS_UNIT: UnitForms = {
 
 /** The unit of blows after a number: 1 cios, 2 ciosy, 5 ciosów. */
 const BLOW_UNIT: UnitForms = { one: "cios", few: "ciosy", many: "ciosów" };
+
+/** The unit of blows more after a number: 1 dodatkowy cios, 5 dodatkowych ciosów. */
+const EXTRA_BLOW_UNIT: UnitForms = {
+  one: "dodatkowy cios",
+  few: "dodatkowe ciosy",
+  many: "dodatkowych ciosów",
+};
 
 export const BRANCHES = {
   keenEye: {
@@ -519,8 +539,9 @@ export const BRANCHES = {
     effect: { kind: "healthRegain", amount: 0.05 },
     preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
   },
+  // The branches of the three trees of making, tree by tree and within a tree by tier (D-496, D-562).
   strongBinding: {
-    skill: "toolmaking",
+    skill: "weaponCrafting",
     tier: 1,
     name: "Mocne wiązanie",
     description:
@@ -529,34 +550,119 @@ export const BRANCHES = {
     // The blows more go to each weapon whose row carries the mark of binding (items.ts), added to a
     // piece of it at its making, from the ranks its maker holds then (D-473).
     effect: { kind: "bindingBlows", amount: 5 },
-    preview: {
-      base: 0,
-      step: 5,
-      unit: {
-        one: "dodatkowy cios",
-        few: "dodatkowe ciosy",
-        many: "dodatkowych ciosów",
-      },
-    },
+    preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
   },
-  nimbleHands: {
-    skill: "toolmaking",
+  weaponNimbleHands: {
+    skill: "weaponCrafting",
     tier: 1,
     name: "Sprawne ręce",
-    description: "Krótsze wytwarzanie prostych narzędzi",
+    description: "Krótsze wytwarzanie broni",
     costs: [1, 2],
     effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
     preview: { base: 0, step: 2, unit: "min skrócenia" },
   },
   repair: {
-    skill: "toolmaking",
+    skill: "weaponCrafting",
     tier: 4,
     name: "Naprawa",
-    description: "Sznur cofa 10 ciosów zużycia tłuka.",
+    description: "Sznur cofa 10 ciosów zużycia tłuka albo włóczni.",
     costs: [3],
     effect: { kind: "action", action: "repair" },
   },
-  // The branches of the five spell trees, tree by tree in the order of the spells' data and within a tree
+  keenEdge: {
+    skill: "weaponCrafting",
+    tier: 6,
+    name: "Ostra krawędź",
+    description:
+      "Wytwarzana broń zadaje większe obrażenia — stopień dodaje je przy wytworzeniu",
+    costs: [2],
+    effect: { kind: "pieceNumber", number: "damage", amount: 2 },
+    preview: {
+      base: 0,
+      step: 2,
+      unit: {
+        one: "dodatkowe obrażenie",
+        few: "dodatkowe obrażenia",
+        many: "dodatkowych obrażeń",
+      },
+    },
+  },
+  toolNimbleHands: {
+    skill: "toolCrafting",
+    tier: 1,
+    name: "Sprawne ręce",
+    description: "Krótsze wytwarzanie narzędzi",
+    costs: [1, 2],
+    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
+    preview: { base: 0, step: 2, unit: "min skrócenia" },
+  },
+  sturdyTools: {
+    skill: "toolCrafting",
+    tier: 3,
+    name: "Wytrzymałe narzędzia",
+    description:
+      "Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu",
+    costs: [1, 1, 2],
+    effect: { kind: "pieceNumber", number: "uses", amount: 5 },
+    preview: {
+      base: 0,
+      step: 5,
+      unit: {
+        one: "dodatkowe użycie",
+        few: "dodatkowe użycia",
+        many: "dodatkowych użyć",
+      },
+    },
+  },
+  sharperTools: {
+    skill: "toolCrafting",
+    tier: 5,
+    name: "Ostrzejsze narzędzia",
+    description: "Wytwarzane narzędzie bardziej skraca swoją czynność",
+    costs: [2, 2],
+    effect: { kind: "pieceNumber", number: "shortening", amount: 1 },
+    preview: { base: 0, step: 1, unit: "min szybciej" },
+  },
+  clothingNimbleHands: {
+    skill: "clothingCrafting",
+    tier: 1,
+    name: "Sprawne ręce",
+    description: "Krótsze wytwarzanie ubrań i tarczy",
+    costs: [1, 2],
+    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
+    preview: { base: 0, step: 2, unit: "min skrócenia" },
+  },
+  warmWeave: {
+    skill: "clothingCrafting",
+    tier: 2,
+    name: "Ciepły splot",
+    description:
+      "Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu",
+    costs: [1, 1, 2],
+    effect: { kind: "pieceNumber", number: "insulation", amount: 2 },
+    preview: { base: 0, step: 2, unit: "% ocieplenia więcej" },
+  },
+  durableSeams: {
+    skill: "clothingCrafting",
+    tier: 4,
+    name: "Trwałe szwy",
+    description:
+      "Wytwarzane ubranie dłużej się nie niszczy — stopień dodaje to przy wytworzeniu",
+    costs: [1, 2],
+    effect: { kind: "pieceNumber", number: "minutes", amount: 120 },
+    preview: { base: 0, step: 120, unit: "min dłużej" },
+  },
+  strongShield: {
+    skill: "clothingCrafting",
+    tier: 6,
+    name: "Mocna tarcza",
+    description: "Wytwarzana tarcza znosi więcej ciosów",
+    costs: [2],
+    // The clothing draws no blows, so the raise reaches the shield alone.
+    effect: { kind: "pieceNumber", number: "blows", amount: 5 },
+    preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
+  },
+  // The branches of the spell trees after „Płomyk”, tree by tree in the order of the spells' data and within a tree
   // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the
   // effects give only the change per rank.
   longerWrap: {

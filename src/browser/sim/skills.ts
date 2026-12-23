@@ -144,7 +144,7 @@ export function healingOf(skills: CharacterSkills, item: ItemId): number {
 }
 
 /**
- * The blows more that a character's bought ranks of „Mocne wiązanie” give an item (D-379): 5 for
+ * The blows more that a character's bought ranks of „Mocne wiązanie” give an item (D-562): 5 for
  * each rank, for a weapon whose row carries the mark of binding and for no other item. The piece of
  * such a weapon kept piece by piece gets it added to the blows its data give at its making (D-473).
  */

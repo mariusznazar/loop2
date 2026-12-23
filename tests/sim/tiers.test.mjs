@@ -89,10 +89,22 @@ const TIERS = {
     ["pressure", 2],
     ["quickHealing", 4],
   ],
-  toolmaking: [
+  weaponCrafting: [
     ["strongBinding", 1],
-    ["nimbleHands", 1],
+    ["weaponNimbleHands", 1],
     ["repair", 4],
+    ["keenEdge", 6],
+  ],
+  toolCrafting: [
+    ["toolNimbleHands", 1],
+    ["sturdyTools", 3],
+    ["sharperTools", 5],
+  ],
+  clothingCrafting: [
+    ["clothingNimbleHands", 1],
+    ["warmWeave", 2],
+    ["durableSeams", 4],
+    ["strongShield", 6],
   ],
   wrapSpell: [
     ["longerWrap", 1],

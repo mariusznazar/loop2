@@ -2937,13 +2937,13 @@ Object.assign(CRAFTED, {
   "the game minutes by action summing to more with „Napraw” counted": (
     document,
   ) => (document.game.run.minutesByAction.repair = 1),
-  // The tenth skill (D-379, D-191): its ranks bought in a tree the Understanding holds.
+  // A tree of the craftsman (D-562, D-191): its ranks bought in a tree the Understanding holds.
   "a rank of „Mocne wiązanie” bought in a tree the Understanding lacks": (
     document,
   ) =>
     (document.game.understanding.trees =
       document.game.understanding.trees.filter(
-        (tree) => tree !== "toolmaking",
+        (tree) => tree !== "weaponCrafting",
       )),
 });
 
@@ -3377,11 +3377,13 @@ test("the document of the current version holds the tree of „Opatrywanie mały
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
   const { state } = loaded;
-  // The tree of „Wytwarzanie prostych narzędzi” came into the Understanding after this one, and the trees
-  // of „Otul”, of „Iskra” and of „Podmuch” after both, in version 15.
-  assert.deepEqual(state.understanding.trees.slice(-5), [
+  // The craftsman's trees of making stand after this one, and the trees of „Otul”, of „Iskra” and of
+  // „Podmuch” after them.
+  assert.deepEqual(state.understanding.trees.slice(-7), [
     "tending",
-    "toolmaking",
+    "weaponCrafting",
+    "toolCrafting",
+    "clothingCrafting",
     "wrapSpell",
     "sparkSpell",
     "gustSpell",
@@ -3413,7 +3415,7 @@ test("the document of the current version holds the tree of „Opatrywanie mały
 });
 
 // invariant: save-version
-test("the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie prostych narzędzi”, and the load gives them back", () => {
+test("the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back", () => {
   // decision: D-145 "The character holds the count of blows, one for each kind of weapon"
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
@@ -3452,9 +3454,9 @@ test("the document of the current version holds counts of blows, a strike that b
   ]);
   // „Otul” and its tree, and the trees of „Iskra” and of „Podmuch”, came into the Understanding after
   // these, in version 15.
-  assert.equal(state.understanding.trees.at(-4), "toolmaking");
+  assert.equal(state.understanding.trees.at(-6), "weaponCrafting");
   assert.equal(state.understanding.actions.at(-2), "repair");
-  assert.deepEqual(state.team.characters[0].skills.toolmaking, {
+  assert.deepEqual(state.team.characters[2].skills.weaponCrafting, {
     practice: 5,
     ranks: { strongBinding: 1 },
   });
