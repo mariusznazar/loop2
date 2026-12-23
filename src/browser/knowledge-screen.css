@@ -205,6 +205,14 @@
   --knowledge-bar-height: calc(var(--tab-height) + var(--space-xs));
 }
 
+/*
+ * The tiles of a tab are positioned boxes, which would paint over the bar of tabs they scroll under, so
+ * the bar takes the layer above them.
+ */
+.knowledge-view .tab-bar {
+  z-index: 1;
+}
+
 .knowledge-kind-body {
   margin-top: var(--space-m);
 }

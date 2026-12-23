@@ -23,7 +23,7 @@ import type {
 } from "../sim/types.js";
 import { runnerWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
-import { breakWords, refillWords } from "./combat-line.js";
+import { breakWords, brokenItemWords, refillWords } from "./combat-line.js";
 import { discoveryBandText } from "./discovery-band-text.js";
 import { archetypeDeathText, startWords, WAIT_TEXT } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
@@ -421,7 +421,7 @@ export function eventEntry(
       return {
         kind: "action",
         minute: event.minute,
-        text: `${capitalized(ITEMS[event.item].name)} pękł`,
+        text: brokenItemWords(event.item),
         role: "text",
       };
     case "combatExchange":

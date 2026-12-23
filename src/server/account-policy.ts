@@ -286,7 +286,13 @@ export class AccountPolicy {
     this.forget(this.emails, emailKey, entry);
   }
 
-  admitRegistration(address: string): RegistrationTicket | null {
+  /**
+   * "accountLimit" where the address has its accounts of the hour, which the player is told in its own
+   * words; null where the address cannot be tracked, refused as every other attempt is.
+   */
+  admitRegistration(
+    address: string,
+  ): RegistrationTicket | "accountLimit" | null {
     const now = this.now();
     let byAddress = this.currentAddress(address, now);
     if (
@@ -294,7 +300,7 @@ export class AccountPolicy {
       byAddress.registrations.length + byAddress.registrationsReserved >=
         registrationLimit
     )
-      return null;
+      return "accountLimit";
     if (!byAddress && !this.room(this.addresses, now)) return null;
     byAddress ??= this.track(this.addresses, address, newAddress());
     const entry = byAddress;

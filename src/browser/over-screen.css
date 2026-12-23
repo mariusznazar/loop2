@@ -10,7 +10,7 @@
  * in place. Widths and heights are layout dimensions, which D-43 leaves out.
  */
 
-/* Over the screen and over the menu bar and its menu „Konto” (z-index 1), under nothing the game draws. */
+/* Over the screen and over the menu bar and its menu „Konto” (z-index 2 as this one, which stands later in the page), under nothing the game draws. */
 .over-screen {
   display: flex;
   flex-direction: column;

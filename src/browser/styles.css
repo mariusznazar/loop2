@@ -139,7 +139,8 @@ header .failure-line {
   position: absolute;
   top: 100%;
   right: 0;
-  z-index: 1;
+  /* Over the bar of tabs of a screen under the menu bar, which stands at z-index 1. */
+  z-index: 2;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;

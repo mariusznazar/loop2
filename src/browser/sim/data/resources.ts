@@ -1,6 +1,15 @@
+/** The grammatical gender of a name in Polish, „plural” for a name with no singular. */
+export type Gender = "masculine" | "feminine" | "neuter" | "plural";
+
 export type ResourceDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
   name: string;
+  /** The grammatical gender of the name, which a verb that agrees with it takes. */
+  gender: Gender;
+  /** The accusative of the name, as it follows „bierze” and „zakłada”. */
+  accusative: string;
+  /** The instrumental of the name; no sentence writes it yet. */
+  instrumental: string;
   /**
    * The plural forms of the name, for a count: `few` follows 2 to 4 (and 22 to 24, and so on, but
    * not 12 to 14), `many` follows 0, 5 and more, 12 to 14 and every count not covered by `few`.
@@ -26,6 +35,9 @@ export type ResourceDef = {
 export const RESOURCES = {
   stick: {
     name: "patyk",
+    gender: "masculine",
+    accusative: "patyk",
+    instrumental: "patykiem",
     plural: { few: "patyki", many: "patyków" },
     icon: "wood-stick",
     iconTitle: "Wood stick icon",
@@ -33,6 +45,9 @@ export const RESOURCES = {
   },
   berry: {
     name: "jagoda",
+    gender: "feminine",
+    accusative: "jagodę",
+    instrumental: "jagodą",
     plural: { few: "jagody", many: "jagód" },
     icon: "berry-bush",
     iconTitle: "Berry bush icon",
@@ -40,6 +55,9 @@ export const RESOURCES = {
   },
   moss: {
     name: "mech",
+    gender: "masculine",
+    accusative: "mech",
+    instrumental: "mchem",
     plural: { few: "mchy", many: "mchów" },
     icon: "fern",
     iconTitle: "Fern icon",
@@ -47,6 +65,9 @@ export const RESOURCES = {
   },
   fiber: {
     name: "włókno",
+    gender: "neuter",
+    accusative: "włókno",
+    instrumental: "włóknem",
     plural: { few: "włókna", many: "włókien" },
     icon: "flax",
     iconTitle: "Flax icon",
@@ -54,6 +75,9 @@ export const RESOURCES = {
   },
   stone: {
     name: "kamień",
+    gender: "masculine",
+    accusative: "kamień",
+    instrumental: "kamieniem",
     plural: { few: "kamienie", many: "kamieni" },
     icon: "rock",
     iconTitle: "Rock icon",
@@ -61,6 +85,9 @@ export const RESOURCES = {
   },
   mushroom: {
     name: "grzyb",
+    gender: "masculine",
+    accusative: "grzyba",
+    instrumental: "grzybem",
     plural: { few: "grzyby", many: "grzybów" },
     icon: "mushrooms",
     iconTitle: "Mushrooms icon",
@@ -68,6 +95,9 @@ export const RESOURCES = {
   },
   herb: {
     name: "zioło",
+    gender: "neuter",
+    accusative: "zioło",
+    instrumental: "ziołem",
     plural: { few: "zioła", many: "ziół" },
     icon: "herbs-bundle",
     iconTitle: "Herbs bundle icon",
