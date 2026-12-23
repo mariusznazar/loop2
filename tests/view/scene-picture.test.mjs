@@ -36,7 +36,12 @@ import {
   sceneDrawing,
   tintShown,
 } from "../../dist/browser/view/scene-picture.js";
-import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
+import {
+  propSide,
+  sceneEffect,
+} from "../../dist/browser/view/scene-gathering.js";
+import { chooseMovement } from "../../dist/browser/view/scene-movement.js";
+import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   endEffectBegins,
   momentBegins,
@@ -114,6 +119,11 @@ function doing(action, patch = {}) {
 }
 
 const goalOf = (state) => sceneDrawing(state).mage.goal;
+const doingOf = (state) => sceneDrawing(state).mage.doing;
+// What the one place picks for the mage at the place of its doing; the scene draws no figure yet.
+const picked = (state) =>
+  chooseMovement(MOVEMENTS, PLAYS, doingOf(state), "place", () => true);
+const bends = (state) => picked(state).movement === MOVEMENTS.bend;
 const at = (x) => ({ kind: "at", place: { x, y: GROUND } });
 const STAYS = { kind: "stays" };
 
@@ -428,10 +438,10 @@ test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and 
   // decision: D-318 "Where its action leads nowhere"
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
   assert.equal(craft.badge.href, "/icons/claw-hammer.svg");
-  assert.equal(craft.mage.bending, false);
+  assert.equal(bends(doing({ kind: "craft", item: "bandage" })), false);
   const tend = sceneDrawing(doing({ kind: "tend", item: "bandage" }));
   assert.equal(tend.badge.href, "/icons/bandage-roll.svg");
-  assert.equal(tend.mage.bending, false);
+  assert.equal(bends(doing({ kind: "tend", item: "bandage" })), false);
 });
 
 test("the progress is 0 at the start of the action, 0.45 midway with a carry, and 1 at its end", () => {
@@ -635,10 +645,9 @@ test("the mage's third sheet, the bend, and the cloud of dust come from the data
 
 test("the mage bends while it gathers, whichever the target, and at nothing else", () => {
   // decision: D-364 "While the mage gathers"
-  const bending = (state) => sceneDrawing(state).mage.bending;
   for (const resource of ["stick", "berry", "moss", "fiber"]) {
-    assert.equal(bending(doing({ kind: "gather", resource })), true, resource);
-    assert.equal(bending(doing({ kind: "patrol", resource })), true, resource);
+    assert.equal(bends(doing({ kind: "gather", resource })), true, resource);
+    assert.equal(bends(doing({ kind: "patrol", resource })), true, resource);
   }
   for (const action of [
     { kind: "explore" },
@@ -646,10 +655,10 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     { kind: "kick" },
     { kind: "craftCampfire" },
   ])
-    assert.equal(bending(doing(action)), false, action.kind);
-  assert.equal(bending(withRun(sent(), { current: null })), false, "combat");
+    assert.equal(bends(doing(action)), false, action.kind);
+  assert.equal(bends(withRun(sent(), { current: null })), false, "combat");
   assert.equal(
-    bending(
+    bends(
       doing(
         { kind: "gather", resource: "stick" },
         { death: { minute: 3, cause: "cold" } },
@@ -659,7 +668,7 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     "dead",
   );
   assert.equal(
-    bending(
+    bends(
       doing(
         { kind: "gather", resource: "stick" },
         { completion: { minute: 3 } },
@@ -668,6 +677,37 @@ test("the mage bends while it gathers, whichever the target, and at nothing else
     false,
     "completed",
   );
+});
+
+test("the drawing carries the doing as its kind, its target and its end, and none while waiting, in combat or after an end", () => {
+  const gather = { kind: "gather", resource: "stick" };
+  assert.deepEqual(doingOf(doing(gather)), {
+    kind: "gather",
+    target: "stick",
+    endMinute: 10,
+  });
+  assert.deepEqual(doingOf(doing({ kind: "eat", item: "berry" })), {
+    kind: "eat",
+    target: "berry",
+    endMinute: 10,
+  });
+  assert.deepEqual(doingOf(doing({ kind: "explore" })), {
+    kind: "explore",
+    target: null,
+    endMinute: 10,
+  });
+  const waiting = {
+    activity: { kind: "wait" },
+    startMinute: 0,
+    endMinute: 10,
+    stepTo: null,
+  };
+  assert.equal(doingOf(withRun(sent(), { current: waiting })), null);
+  assert.equal(doingOf(withRun(sent(), { current: null })), null);
+  const death = { death: { minute: 3, cause: "cold" } };
+  assert.equal(doingOf(doing(gather, death)), null);
+  const completion = { completion: { minute: 3 } };
+  assert.equal(doingOf(doing(gather, completion)), null);
 });
 
 // --- the effect of the end of a gathering (D-04, D-66, D-317) ---------------------------------------
@@ -860,7 +900,10 @@ test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the
 
 test("the bending mage faces its prop: the sticks and the bush lie to its right, the moss to its left, and the fibre has none", () => {
   // decision: D-364 "It faces the prop of what it gathers"
-  const facing = (action) => sceneDrawing(doing(action)).mage.bendFacing;
+  const facing = (action) => {
+    const state = doing(action);
+    return picked(state).turnsToProp ? propSide(doingOf(state).target) : null;
+  };
   assert.equal(facing({ kind: "gather", resource: "stick" }), "right");
   assert.equal(facing({ kind: "gather", resource: "berry" }), "right");
   assert.equal(facing({ kind: "patrol", resource: "moss" }), "left");

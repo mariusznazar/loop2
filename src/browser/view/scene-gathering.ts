@@ -1,7 +1,8 @@
 /**
- * Gathering in the scene of a map run: which prop belongs to which resource, the bending of the mage
- * and its side, and the effect of a gathering's end. Pure; nothing runs when the module is imported.
+ * Gathering in the scene of a map run: which prop belongs to which resource, the side a prop lies on
+ * and the effect of a gathering's end. Pure; nothing runs when the module is imported.
  */
+import type { DoingTarget } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import {
@@ -12,38 +13,17 @@ import {
 } from "../sim/data/scene.js";
 import type { ScenePropSpot, SceneSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
-import type { GameMapRun, GameState } from "../sim/types.js";
+import type { GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 
 /** The prop of each resource that has one in the scene. */
 export const PROPS: Partial<Record<ResourceId, ScenePropSpot>> = SCENE_PROPS;
 
-/**
- * Whether the mage bends: it gathers, with „Zbierz” or „Obchód”, the whole action through, where the
- * badge stands too, so not while waiting, in combat or after an end of the map run.
- */
-export function bendingOf(run: GameMapRun): boolean {
-  const { current } = run;
-  if (
-    current === null ||
-    current.activity.kind === "wait" ||
-    run.death !== null ||
-    run.completion !== null
-  )
-    return false;
-  const kind = current.activity.action.kind;
-  return kind === "gather" || kind === "patrol";
-}
-
-/** The way the mage faces while it bends: toward the prop of the resource it gathers, if it has one. */
-export function bendFacingOf(run: GameMapRun): "right" | "left" | null {
-  if (!bendingOf(run)) return null;
-  const activity = run.current?.activity;
-  if (activity === undefined || activity.kind !== "rule") return null;
-  const { action } = activity;
-  if (action.kind !== "gather" && action.kind !== "patrol") return null;
-  return PROPS[action.resource]?.mageFaces ?? null;
+/** The side the prop of a doing's target lies on, as the data gives it; null where it has no prop. */
+export function propSide(target: DoingTarget | null): "right" | "left" | null {
+  const props: Partial<Record<DoingTarget, ScenePropSpot>> = PROPS;
+  return target === null ? null : (props[target]?.mageFaces ?? null);
 }
 
 /**

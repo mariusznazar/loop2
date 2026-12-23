@@ -7,15 +7,19 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
+import { MOVEMENTS, PLAYS } from "../sim/data/movements.js";
+import type { SheetMovement } from "../sim/data/movements.js";
 import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
 import type { FigureLayer } from "./scene-figure.js";
+import { propSide } from "./scene-gathering.js";
 import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
+import { chooseMovement } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { spriteOf } from "./scene-sprite.js";
 import type {
@@ -521,9 +525,9 @@ function fallenThing(
 }
 
 /**
- * The character: walking, bending where it gathers, or standing. Its frames count from the start of its
- * last walk or placing, which stays the same when the walk ends, so they never jump. Its sheets face
- * right.
+ * The character in the movement the data give its doing, on the way or at the place. Its frames count
+ * from the start of its last walk or placing, which stays the same when the walk ends, so they never
+ * jump. Its sheets face right.
  */
 function characterThing(
   drawing: SceneDrawing,
@@ -533,9 +537,18 @@ function characterThing(
 ): SceneThing {
   const { mage } = drawing;
   const walking = onTheWay(shown, instant);
-  const bending = mage.bending && !walking;
-  const picture = walking ? mage.run : bending ? mage.bend : mage.idle;
-  const faces = (bending ? mage.bendFacing : null) ?? turnedTo ?? shown.facing;
+  // The scene draws no figure yet, so every character lacks the drawings of a described movement
+  // and the choice is always a sheet.
+  const { movement, turnsToProp } = chooseMovement(
+    MOVEMENTS,
+    PLAYS,
+    mage.doing,
+    walking ? "way" : "place",
+    () => true,
+  );
+  const picture = mage[(movement as SheetMovement).sheet];
+  const toProp = turnsToProp ? propSide(mage.doing?.target ?? null) : null;
+  const faces = toProp ?? turnedTo ?? shown.facing;
   return {
     picture,
     frame: loopFrame(picture, shown.start, instant),

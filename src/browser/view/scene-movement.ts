@@ -26,6 +26,9 @@ export type HeldThings = Partial<Record<Hand, ThingId>>;
 /** What the character does now: a kind of doing and what it is done to or with. */
 export type Doing = { kind: DoingKind; target: DoingTarget | null };
 
+/** A doing as the scene's drawing of a state carries it, with the game minute at which it ends. */
+export type SceneDoing = Doing & { endMinute: number };
+
 export type Choice = {
   movement: Movement;
   held: HeldThings;
