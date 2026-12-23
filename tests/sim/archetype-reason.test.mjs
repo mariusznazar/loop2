@@ -91,10 +91,20 @@ test("outside a map run the offer is the predispositions of every archetype the 
     "the craftsman alone does not offer the mage's spell „Iskra”",
   );
 
+  assert.equal(
+    mage.includes("flintItem"),
+    false,
+    "the mage has no flint and offers no „Skrzesaj” (D-560)",
+  );
+  assert.equal(
+    craftsman.includes("flintItem"),
+    true,
+    "the craftsman offers „Skrzesaj”",
+  );
   assert.deepEqual(
-    both,
-    mage,
-    "the mage and the craftsman together offer what the mage offers, the craftsman's predispositions being a part of its",
+    [...both].sort(),
+    [...new Set([...mage, ...craftsman])].sort(),
+    "the mage and the craftsman together offer what either offers alone",
   );
   assert.equal(
     both.includes("gust"),

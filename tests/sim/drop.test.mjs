@@ -154,7 +154,7 @@ test("of a kind kept piece by piece, „Wyrzuć — tłuk” takes the piece tha
 });
 
 // Catches a drop that takes from the gear, or that takes a piece of the gear before refusing: the gear
-// stands as it was, and the rule with no piece in the backpack is refused in the words of its row.
+// stands as it was, and the rule with no piece in the backpack is refused with the reason of its row.
 test("with the club on the gear and none in the backpack, „Wyrzuć — tłuk” is refused as „brakuje 1 × tłuk” and the program picks the next rule", () => {
   // decision: D-484 "Where the backpack holds no piece of the item, the program passes over a rule with „Wyrzuć — {rzecz}” and picks a later one"
   // decision: D-455 "„Wyrzuć — {rzecz}” (D-484), which takes a piece from the backpack too, takes none from the gear."

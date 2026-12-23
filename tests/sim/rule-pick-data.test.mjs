@@ -68,7 +68,7 @@ test("each condition names what it points at: a resource, an item, a place of th
   }
 });
 
-test("the fifteen actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
+test("the eighteen actions that take a target hold the question of step 2 of the pick, and no other action holds one", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   // The question of step „2” is the data's own text; a slice of the view repeats none of it.
   const expected = {
@@ -77,6 +77,7 @@ test("the fifteen actions that take a target hold the question of step 2 of the 
     patrol: "Co zebrać obchodem?",
     drop: "Co wyrzucić?",
     lightItem: "Co zapalić?",
+    flintItem: "Co zapalić?",
     feedCampfire: "Czym zasilić?",
     eat: "Co zjeść?",
     tend: "Czym opatrzyć?",
@@ -85,6 +86,8 @@ test("the fifteen actions that take a target hold the question of step 2 of the 
     equip: "Co założyć?",
     craft: "Co wytworzyć?",
     repair: "Co naprawić?",
+    sharpen: "Co naostrzyć?",
+    patch: "Co załatać?",
     renew: "Co odnowić?",
     sense: "Co wyczuć?",
   };
