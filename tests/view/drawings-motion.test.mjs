@@ -151,3 +151,60 @@ test("a time before the start of the clock is read as its start", () => {
   const idle = row("characters", "idle", [cell(4)]);
   assert.deepEqual(framesAt(idle, -100), [0]);
 });
+
+/**
+ * A cell of a described movement of three images, 100 ms a beat and the middle one of two beats: 400 ms
+ * in all, standing on the second image under reduced motion.
+ */
+const described = (repeats) => ({
+  label: "described",
+  loads: [],
+  drawing: {
+    kind: "movement",
+    movement: {
+      kind: "described",
+      images: [{}, { beats: 2 }, {}],
+      beatMs: 100,
+      repeats,
+      still: 1,
+      holds: {},
+    },
+  },
+});
+
+/** The images of the cells of a row of a movement at each of the times. */
+const imagesAt = (cells, times, reducedMotion = false) =>
+  times.map((time) =>
+    framesAt(row("characters", "swing", cells), time, reducedMotion),
+  );
+
+test("a described movement that repeats goes on by its own time", () => {
+  assert.deepEqual(
+    imagesAt([described(true)], [0, 99, 100, 299, 300, 399, 400, 1700]),
+    [[0], [0], [1], [1], [2], [2], [0], [1]],
+  );
+});
+
+test("a described movement that does not repeat rests on its last image and starts again", () => {
+  // 400 ms of play and 1000 ms of rest, a period of 1400 ms.
+  assert.deepEqual(
+    imagesAt([described(false)], [100, 300, 400, 1399, 1400, 1500]),
+    [[1], [2], [2], [2], [0], [1]],
+  );
+});
+
+test("under reduced motion a described movement stands on its still image", () => {
+  assert.deepEqual(imagesAt([described(true)], [0, 350], true), [[1], [1]]);
+  assert.deepEqual(imagesAt([described(false)], [900], true), [[1]]);
+});
+
+test("the cells of a row of a described movement share one clock, and a gap among them stands on 0", () => {
+  const gap = { label: "gap", missing: ["mage-parts.png"] };
+  assert.deepEqual(
+    imagesAt([described(false), gap, described(false)], [300, 1500]),
+    [
+      [2, 0, 2],
+      [1, 0, 1],
+    ],
+  );
+});

@@ -106,7 +106,7 @@ function runCopy(root, args) {
   return runScript(join(root, "scripts", "craftsman-sprites.mjs"), args);
 }
 
-test("the command writes the four sheets of the craftsman in his starting clothes", (t) => {
+test("the command writes the four sheets and the parts of the craftsman in his starting clothes", (t) => {
   // decision: D-539 "A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`."
   const root = scratchDirectory(t);
   writeMaterials(root);
@@ -116,12 +116,20 @@ test("the command writes the four sheets of the craftsman in his starting clothe
     "craftsman-bend.png",
     "craftsman-death.png",
     "craftsman-idle.png",
+    "craftsman-parts.png",
     "craftsman-run.png",
   ]);
   const run = readPicture(join(spritesOf(root), "craftsman-run.png"));
   assert.deepEqual([run.width, run.height], [384, 64]);
   assert.deepEqual(pixelAt(run, 84, 40), BODY);
   assert.deepEqual(pixelAt(run, 85, 40), CLEAR);
+  // A cell for each part in one row; the kaftan's pixel, right of the torso's, is not among them.
+  const parts = readPicture(join(spritesOf(root), "craftsman-parts.png"));
+  assert.deepEqual([parts.width, parts.height], [48, 8]);
+  assert.deepEqual(
+    [3, 11, 19, 27, 28, 35, 43].map((x) => pixelAt(parts, x, 3)),
+    [BODY, BODY, BODY, BODY, CLEAR, BODY, BODY],
+  );
 });
 
 test("the command with an argument refuses with a usage line and writes nothing", (t) => {
@@ -140,19 +148,23 @@ test("materials whose last sheet does not join are refused with nothing written"
   assert.equal(existsSync(spritesOf(root)), false);
 });
 
-test("the committed sheets of the craftsman are what the script makes of the committed materials", (t) => {
+test("the committed pictures of the craftsman are what the script makes of the committed materials", (t) => {
   // decision: D-539 "A script, run by hand before the commit and never by the build, joins the parts of the craftsman into its finished files of `assets/sprites/`."
+  // decision: D-539 "Each of the two also makes one finished file that holds every drawing of its figure's parts in the starting clothes, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/craftsman"]);
   const result = runCopy(root, []);
   assert.equal(result.status, 0, result.stderr);
-  for (const [name, frames] of SHEETS) {
+  for (const [name, width, height] of [
+    ...SHEETS.map(([sheet, frames]) => [sheet, frames * 64, 64]),
+    ["parts", 22 * 48, 48],
+  ]) {
     const file = `craftsman-${name}.png`;
     const written = readPicture(join(spritesOf(root), file));
     const committed = readPicture(join(spritesOf(REPOSITORY), file));
     assert.deepEqual(
       [committed.width, committed.height],
-      [frames * 64, 64],
+      [width, height],
       file,
     );
     assert.deepEqual(

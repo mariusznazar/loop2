@@ -3,7 +3,8 @@
  * archetype, the glow of Otulina, the character and the cloud of a scuffle, each a card with its picture.
  * They are drawn after the landscape in the order the timeline gives, with no test for depth, so no tree
  * covers any of them. A card has the place and the size the scene's pixels give it however far away it
- * stands, so its pixels stay equal (D-349).
+ * stands, so its pixels stay equal (D-349). A figure of layers is a card for each layer, all in the plane
+ * of the line the figure stands on (D-711).
  */
 import {
   DataTexture,
@@ -15,11 +16,17 @@ import {
   SRGBColorSpace,
 } from "three";
 import type { Scene, Texture } from "three";
-import { SCENE, SCENE_MAGES } from "../sim/data/scene.js";
-import type { ScenePicture } from "../sim/data/scene.js";
+import type { QuarterTurns } from "../sim/data/figure-parts.js";
+import { SCENE } from "../sim/data/scene.js";
+import type { FigureLayer } from "./scene-figure.js";
 import type { SceneLook } from "./scene-look.js";
 import { spriteOf } from "./scene-sprite.js";
-import type { SceneGlow, SceneShown, SceneThing } from "./scene-timeline.js";
+import type {
+  SceneFigure,
+  SceneGlow,
+  SceneShown,
+  SceneThing,
+} from "./scene-timeline.js";
 import { groundPlace } from "./stage-camera.js";
 import { EDGE_SETTLED, textureOf } from "./stage-landscape.js";
 import { lightFromGround, replacedIn } from "./stage-light.js";
@@ -27,13 +34,6 @@ import type { StageParts } from "./stage.js";
 
 /** The half-axes of the core of the glow of Otulina, as a share of those of its rim. */
 const GLOW_CORE = 0.6;
-
-/** The pictures of a character. A met archetype is drawn from them too, before the character. */
-const CHARACTER_HREFS: ReadonlySet<string> = new Set(
-  Object.values(SCENE_MAGES)
-    .flatMap((sheets) => Object.values<ScenePicture>(sheets))
-    .map((sheet) => spriteOf(sheet).href),
-);
 
 /**
  * How many times the light that falls on them the embers of a burning fire give of their own. Without it a light
@@ -43,14 +43,21 @@ const EMBER_LIGHT = 6;
 
 type CardMaterial = MeshLambertMaterial & { map: Texture };
 
-/** A picture ready to be drawn: its left edge and the line it ends on, in the scene's pixels. */
+/**
+ * A picture ready to be drawn: `x` and `y` are the left edge and the line of the thing it is of, in the
+ * scene's pixels, and `inThing` its own left edge and the line it ends on, counted from those.
+ */
 type Card = Pick<SceneThing, "x" | "y" | "mirrored"> & {
+  inThing: { x: number; y: number };
   width: number;
   height: number;
   geometry: PlaneGeometry;
   material: CardMaterial;
   throwsShadow: boolean;
 };
+
+/** Where the card of a thing of one picture lies in it: nowhere else than the thing itself. */
+const WHOLE = { x: 0, y: 0 };
 
 export type StageThings = {
   /** Sets the cards for one instant; `pixel` is how many pixels of the canvas one pixel of the scene takes. */
@@ -107,12 +114,32 @@ function materialOf(
   return Object.assign(material, { map });
 }
 
-/** A card of one unit that shows one frame of a sheet, its zero in the middle of its lower edge. */
-function frameGeometry(frame: number, frames: number): PlaneGeometry {
+/**
+ * A card of one unit that shows one frame of a sheet, its zero in the middle of its lower edge. The frame
+ * is mirrored first and turned after, by quarter turns against the clock, by which corner of the cell goes
+ * to which corner of the card, so no pixel is made anew (D-711).
+ */
+function frameGeometry(
+  frame: number,
+  frames: number,
+  turns: QuarterTurns,
+  mirrored: boolean,
+): PlaneGeometry {
   const geometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const uv = geometry.getAttribute("uv");
-  for (let corner = 0; corner < uv.count; corner++)
-    uv.setX(corner, (frame + uv.getX(corner)) / frames);
+  for (let corner = 0; corner < uv.count; corner++) {
+    const right = uv.getX(corner);
+    const down = 1 - uv.getY(corner);
+    // The corner of the mirrored frame that this corner of the card shows, from its left and top.
+    const [across, below] = [
+      [right, down],
+      [1 - down, right],
+      [1 - right, 1 - down],
+      [down, 1 - right],
+    ][turns];
+    const inFrame = mirrored ? 1 - across : across;
+    uv.setXY(corner, (frame + inFrame) / frames, 1 - below);
+  }
   return geometry;
 }
 
@@ -163,15 +190,17 @@ function kept<Value>(
 }
 
 /**
- * Puts a card at its place. Its edges are rounded to whole pixels of the canvas, so a figure on its way
- * keeps equal pixels. What stands below the ground line, such as the sheet of a creature with empty rows
+ * Puts a card at its place. The edges of its thing are rounded to whole pixels of the canvas, so a figure
+ * on its way keeps equal pixels, and the card lies whole pixels of the scene from them, so no layer of a
+ * figure parts from another. What stands below the ground line, such as the sheet of a creature with empty rows
  * under its feet, stands in the plane of the characters and only reaches lower.
  */
 function setCard(mesh: Mesh, card: Card, pixel: number): void {
   const { width, height, mirrored } = card;
-  const x = Math.round(card.x * pixel) / pixel - EDGE_SETTLED;
-  const y = Math.round(card.y * pixel) / pixel;
-  const line = Math.min(y, SCENE.groundLine);
+  const x = Math.round(card.x * pixel) / pixel - EDGE_SETTLED + card.inThing.x;
+  const stood = Math.round(card.y * pixel) / pixel;
+  const y = stood + card.inThing.y;
+  const line = Math.min(stood, SCENE.groundLine);
   const { position, perPixel } = groundPlace(x + width / 2, line);
   mesh.geometry = card.geometry;
   mesh.material = card.material;
@@ -193,8 +222,22 @@ export function addThings(
   const materials = new Map<string, CardMaterial>();
   const geometries = new Map<string, PlaneGeometry>();
 
-  const geometryOf = (frame: number, frames: number) =>
-    kept(geometries, `${frame}/${frames}`, () => frameGeometry(frame, frames));
+  const geometryOf = (
+    frame: number,
+    frames: number,
+    turns: QuarterTurns = 0,
+    mirrored = false,
+  ) =>
+    kept(geometries, `${frame}/${frames} ${turns} ${mirrored}`, () =>
+      frameGeometry(frame, frames, turns, mirrored),
+    );
+
+  function pictureMaterial(href: string, grey: boolean, embers: boolean) {
+    const map = kept(textures, href, () => textureOf(href, pictures));
+    return kept(materials, `${href} ${grey} ${embers}`, () =>
+      materialOf(map, { grey, embers }),
+    );
+  }
 
   function thingCard({
     picture,
@@ -206,17 +249,38 @@ export function addThings(
     mark,
   }: SceneThing): Card {
     const { href, width, height, frames } = picture;
-    const map = kept(textures, href, () => textureOf(href, pictures));
     // Only a burning flame has embers; dust and a grey fire have none.
     const embers = !grey && (mark === "full-flame" || mark === "small-flame");
-    const material = kept(materials, `${href} ${grey} ${embers}`, () =>
-      materialOf(map, { grey, embers }),
-    );
+    const material = pictureMaterial(href, grey, embers);
     const geometry = geometryOf(frame, frames);
     // Flames and dust let the light through, so they throw no shadow. A grey fire is out: its stones and
     // wood shade the snow as any prop does.
     const throwsShadow = grey || mark === undefined;
-    return { x, y, width, height, mirrored, geometry, material, throwsShadow };
+    return {
+      ...{ x, y, inThing: WHOLE, width, height },
+      ...{ mirrored, geometry, material, throwsShadow },
+    };
+  }
+
+  /** The card of a layer. Its cell is turned and mirrored by the card's picture, never by the card. */
+  function layerCard(figure: SceneFigure, layer: FigureLayer): Card {
+    const { picture, cell, turns } = layer;
+    const sideways = turns % 2 === 1;
+    const width = sideways ? picture.height : picture.width;
+    const height = sideways ? picture.width : picture.height;
+    // The frame reaches `sink` rows below the line the figure stands on.
+    const top = figure.sink - figure.height;
+    return {
+      x: figure.x,
+      y: figure.y,
+      inThing: { x: layer.x, y: top + layer.y + height },
+      width,
+      height,
+      mirrored: false,
+      geometry: geometryOf(cell, picture.frames, turns, layer.mirrored),
+      material: pictureMaterial(spriteOf(picture).href, false, false),
+      throwsShadow: true,
+    };
   }
 
   function glowCard(glow: SceneGlow): Card {
@@ -230,6 +294,7 @@ export function addThings(
     return {
       x,
       y,
+      inThing: WHOLE,
       width,
       height,
       mirrored: false,
@@ -239,16 +304,17 @@ export function addThings(
     };
   }
 
-  /** The cards from the lowest to the topmost, the glow right under the character. */
-  function cardsOf({ things, glow }: SceneShown): Card[] {
-    const cards = things.map(thingCard);
-    if (glow !== null) {
-      const character = things
-        .map(({ picture }) => CHARACTER_HREFS.has(picture.href))
-        .lastIndexOf(true);
-      cards.splice(character, 0, glowCard(glow));
-    }
-    return cards;
+  /** The cards from the lowest to the topmost, the glow right under all those of the character. */
+  function cardsOf({ things, character, glow }: SceneShown): Card[] {
+    return things.flatMap((thing) => {
+      const own =
+        "layers" in thing
+          ? thing.layers.map((layer) => layerCard(thing, layer))
+          : [thingCard(thing)];
+      return thing === character && glow !== null
+        ? [glowCard(glow), ...own]
+        : own;
+    });
   }
 
   return {
