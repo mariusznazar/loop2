@@ -60,6 +60,7 @@ const rowOf = (group, key) => {
 };
 
 test("an invented character, thing and background in the data are on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const list = drawingsList(
     {
       ...GAME_DRAWINGS,
@@ -306,6 +307,7 @@ test("the crop of a group grows for a drawing that does not fit with 8 pixels ar
 });
 
 test("every picture the scene loads is on the list", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const shown = new Set(
     drawingsList(GAME_DRAWINGS, []).flatMap((group) =>
       group.rows.flatMap((row) =>

@@ -256,6 +256,7 @@ test("at a density that is no whole number the crop takes whole pixels and stays
 });
 
 test("the stage gets the picture where the cell puts it, the tint and nothing else of a scene", () => {
+  // decision: D-600 "The page draws with the scene's own code"
   const bench = setUp();
   bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
   const cell = sprite("fire", 3, {

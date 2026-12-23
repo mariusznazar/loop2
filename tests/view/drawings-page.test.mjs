@@ -1,6 +1,6 @@
 // The drawings page on jsdom (D-600, D-264): what the page lists, how a variant and a gap stand in a row,
 // how the map and the streak reach the rows, the credits at the foot, and the one sentence that takes
-// every drawing away for each cause the spec names. The page runs with a stage that records what it is
+// every drawing away for each cause. The page runs with a stage that records what it is
 // given and with a canvas whose pen records each copy; the drawings themselves are seen in a browser.
 import {
   assert,

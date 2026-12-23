@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { checkPng } from "./png-check.mjs";
 
 // Reads the variants of the drawings from `<kind>/<identifier>/<label>/`, each holding one PNG per
-// part and an optional `variant.json` (D-601, spec decisions 9 and 10). It checks every picture with
+// part and an optional `variant.json` (D-601). It checks every picture with
 // `checkPng`, measures a frame from the picture and the frames the description gives, and returns the
 // variants with the addresses the page loads them from. A file that is missing is no refusal: the page
 // shows it as a gap. Any other file it refuses by its name. Nothing runs when the module is imported.
