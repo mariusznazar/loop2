@@ -1115,7 +1115,7 @@ function paintedColours(thickness) {
 
 // D-372. Catches a first frost that is the outline alone or the fill alone.
 test("the first frost the overlay paints holds both its outline and its fill", () => {
-  // decision: D-372 "where there is any frost it starts at two pixels of thickness, the outline together with the fill"
+  // decision: D-372 "Its inner edge is ragged, so its thickness is the depth of its deepest teeth, and where there is any frost it starts at two pixels of thickness, the outline together with the fill."
   assert.deepEqual(
     [...paintedColours(frostAt(36.93))].sort((a, b) => a - b),
     [0x010101, 0x020202],
