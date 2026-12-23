@@ -178,17 +178,19 @@ into a decision, a test or a rule of style.
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
 
-## The frames of the mage
+## The frames of the mage and of the craftsman
 
-A frame of the mage is changed in its materials, `assets/sprite-sources/mage/`, and joined by the
-script, never in the finished file, so the steps above write no `assets/sprites/mage-*.png`. The same
-run makes `assets/sprites/mage-parts.png`, the drawings of the mage's parts for a described movement
+A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
+`assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`. The mage's run also
+makes `assets/sprites/mage-parts.png`, the drawings of the mage's parts for a described movement
 (section "Movements"). After a change of a part, a drawing or a point, bring the mage's figure in
 `src/browser/sim/data/figures.ts` to the same cells, points and boxes; `tests/mage-sprites.test.mjs`
 and `tests/view/scene-figure.test.mjs` fail while they differ.
 
 ```sh
 node scripts/mage-sprites.mjs
+node scripts/craftsman-sprites.mjs
 ```
 
 ## Movements

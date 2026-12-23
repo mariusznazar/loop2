@@ -67,11 +67,11 @@ export const SCENE = {
 
 /**
  * The sheets of each archetype, by the archetype of the character: idle, run, bend and death, each in
- * its frame size. The mage's sheets are the game's own drawing, joined from its parts by
- * `scripts/mage-sprites.mjs` (D-539). The frames of its bend sheet are the full bend, the half bend, the
- * standing frame and the half bend again, so that a loop of them bends and rises, and the sheet stands on
- * its first frame, a bend, where the system's setting asks for no motion. The craftsman's bend sheet is the
- * first six frames of the gathering of the pack's base character, with its outfit (D-539). The death sheet
+ * its frame size. Both characters' sheets are the game's own drawings, joined from their parts by
+ * `scripts/mage-sprites.mjs` and `scripts/craftsman-sprites.mjs` (D-539). The frames of the mage's bend
+ * sheet are the full bend, the half bend, the standing frame and the half bend again, so that a loop of
+ * them bends and rises; the craftsman's bend sheet is six frames. Each starts on a full bend, the frame
+ * the sheet stands on where the system's setting asks for no motion. The death sheet
  * of the mage is six frames in which it falls and lies, the last frame the mage lying down, which is where
  * the sheet stands once it has played and wherever the scene shows the last image of a death at once
  * (D-322). The craftsman's death sheet has its own frame count, eight, as the data below gives it.
@@ -127,8 +127,8 @@ export const SCENE_GLOWS = {
     lying: { right: 2, left: -4, under: 12, width: 66, height: 46 },
   },
   craftsman: {
-    standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
-    lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
+    standing: { right: 8, left: 6, under: 12, width: 50, height: 55 },
+    lying: { right: -3, left: 0, under: 12, width: 67, height: 36 },
   },
 } as const satisfies Record<ArchetypeId, SceneGlowBoxes>;
 
@@ -136,13 +136,12 @@ export const SCENE_GLOWS = {
  * The sheets of a creature that attacks, by its id: standing, running, biting and dying, each in its
  * frame size, which is common to all four of them. The scene places a creature by its frame's bottom
  * edge; the wolf's feet stand on that edge, the bear's and the fox's stand above it in their own sheets, by the
- * rows `SCENE_FIGHT.sink` gives for each. The wolf's pictures are the game's own drawing and the bear's
- * and the fox's are frames of their pack (D-271), all side views in the frames of the scene, facing left:
- * the idle sheet is the creature standing, the run sheet serves the creature that runs in and runs off,
- * the bite sheet loops while the creature fights, the wolf's starting on the frame its idle sheet is,
- * and the death sheet is the four frames in which it falls and lies, the last frame the creature lying
- * down. A creature stands on the right of the mage, so the sheets face left and are mirrored where it
- * stands on the left.
+ * rows `SCENE_FIGHT.sink` gives for each. Their pictures are the game's own drawings (D-271), all side
+ * views in the frames of the scene, facing left: the idle sheet is the creature standing, the run sheet
+ * serves the creature that runs in and runs off, the bite sheet loops while the creature fights, starting
+ * on the frame the idle sheet is, and the death sheet is the four frames in which it falls and lies, the
+ * last frame the creature lying down. A creature stands on the right of the mage, so the sheets face left
+ * and are mirrored where it stands on the left.
  */
 export type SceneCreatureSheets = {
   idle: ScenePicture;
@@ -177,17 +176,15 @@ export const SCENE_CREATURES = {
  * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
  * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
  * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
- * frame starts `gap` pixels from the envelope on the creature's side. The wolf's and the bear's sheets fill their frames from the nose, within three columns
- * of the frame's edge, but the fox's figure starts seven or eight columns into its frame, so the fox
- * stands about ten pixels from the mage. A creature stands on the right of the mage
- * where its frame then lies inside the scene, as it does at every place the mage stands at but the
- * right edge, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
+ * frame starts `gap` pixels from the envelope on the creature's side. Standing, the wolf's and the bear's
+ * figures start within three columns of their frames' edge, the nose first, but the fox's starts seven
+ * columns into its frame, so the fox stands about ten pixels from the mage. A creature stands on the right
+ * of the mage where its frame then lies inside the scene, as it does at every place the mage stands at but
+ * the right edge, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
  * over the gap, its middle on the gap's middle and its bottom edge `cloudUp` pixels above the ground
  * line. `sink` is how many rows below the ground line the bottom edge of a creature's frame stands, so
  * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's 4
- * rows above it and the fox's 16 rows above it in their own sheets. The fox's sheets are the walk rows of its
- * pack, which has no attack and no death for it: its bite sheet is two of its walk frames in turn and its
- * death sheet is walk frames, the last two turned upside down (D-271).
+ * rows above it and the fox's 16 rows above it in their own sheets.
  */
 export const SCENE_FIGHT = {
   mageFigure: { left: 20, right: 44 },
@@ -353,7 +350,7 @@ export const SCENE_MOMENTS = {
  * The prop of each resource, one of its own (D-720). The scene shows those of the map's resources, and
  * every one has a place that no other takes, also of resources no map holds together today, so that a
  * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
- * the stone, then the fire, the waiting mage, the mushroom, the herb and the berry bush: the stone
+ * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole.
  */
@@ -390,15 +387,15 @@ export const SCENE_PROPS = {
   },
   mushroom: {
     picture: { file: "mushrooms.png", width: 16, height: 16, frames: 1 },
-    place: { x: 192, y: 132 },
-    mageAt: 187,
-    mageFaces: "left",
+    place: { x: 233, y: 132 },
+    mageAt: 191,
+    mageFaces: "right",
   },
   herb: {
     picture: { file: "herb.png", width: 16, height: 19, frames: 1 },
-    place: { x: 233, y: 130 },
-    mageAt: 191,
-    mageFaces: "right",
+    place: { x: 192, y: 130 },
+    mageAt: 187,
+    mageFaces: "left",
   },
 } as const satisfies Record<ResourceId, ScenePropSpot>;
 
