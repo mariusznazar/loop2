@@ -3288,6 +3288,7 @@ test("a document at the edges of what the gear admits loads", () => {
               bandage: 0,
             }),
             stoneHatchet: 0,
+            flint: 0,
           },
           1,
           1,

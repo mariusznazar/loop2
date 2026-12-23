@@ -58,7 +58,7 @@ function deepFreeze(value) {
 }
 
 // Catches a row left with no mark, a mark on a counted item, and a second kind kept piece by piece.
-test("every row of the items carries the mark of its keeping, and the club, the weapons, the clothing and the shield of the catalog and the toporek are kept piece by piece", () => {
+test("every row of the items carries the mark of its keeping, and the club, the weapons, the clothing and the shield of the catalog, the toporek and the flint are kept piece by piece", () => {
   // decision: D-469 "The game's data say of each kind of item whether it is counted or kept piece by piece."
   // decision: D-469 "Clothing, shields and the hatchet, a tool, are kept piece by piece, as the club is, and loot, food, fuel and poultices are counted."
   for (const [id, item] of Object.entries(ITEMS))
@@ -78,6 +78,7 @@ test("every row of the items carries the mark of its keeping, and the club, the 
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
   ];
   assert.deepEqual(
     Object.keys(ITEMS).filter((id) => ITEMS[id].keeping === "piece-by-piece"),
@@ -402,6 +403,42 @@ test("a row of a tool kept piece by piece that names no verb and target it serve
     );
   } finally {
     delete ITEMS.axe;
+  }
+});
+
+// Catches a tool that shortens nothing refused for naming no verb and target it serves, so that the
+// flint, which serves no action yet (D-469), could not be a kind of piece.
+test("a tool kept piece by piece that shortens nothing needs no verb and target, and its piece has no minutes", () => {
+  // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is"
+  // decision: D-469 "Those minutes are 0 in the data, with no width and no bonus of a level, so that a branch alone raises them (D-562), and a „Skrzesaj” reads them from the flint of the backpack it takes."
+  assert.ok(!Object.hasOwn(ITEMS, "awl"), "precondition: no item awl");
+  ITEMS.awl = {
+    ...AXE,
+    name: "szydło",
+    tool: { shortening: 0, uses: 20 },
+    serves: undefined,
+    drawn: {
+      shortening: { width: 0, bonus: 0 },
+      uses: { width: 6, bonus: 2 },
+    },
+  };
+  try {
+    assert.equal(keptPieceByPiece("awl"), true);
+    assert.deepEqual(pieceOfKind("awl"), {
+      kind: "awl",
+      numbers: { shortening: 0, uses: 20 },
+      wear: 0,
+    });
+    for (const state of STATES.slice(0, 60)) {
+      const { piece } = drawPiece("awl", null, state);
+      assert.equal(piece.numbers.shortening, 0);
+      assert.ok(
+        piece.numbers.uses >= 17 && piece.numbers.uses <= 23,
+        `uses ${piece.numbers.uses}`,
+      );
+    }
+  } finally {
+    delete ITEMS.awl;
   }
 });
 

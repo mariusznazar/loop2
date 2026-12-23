@@ -108,6 +108,7 @@ const skills = {
     grownBy: [
       { action: "craft", item: "rope" },
       { action: "craft", item: "stoneHatchet" },
+      { action: "craft", item: "flint" },
       { action: "craft", item: "hideCarrier" },
     ],
     thresholds: [5, 12, 22, 35, 55, 80, 110, 145, 185],

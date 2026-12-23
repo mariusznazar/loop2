@@ -116,6 +116,7 @@ const ENTRIES = [
   { kind: "item", id: "furTunic", name: "kaftan z futra" },
   { kind: "item", id: "hideShield", name: "tarcza ze skóry" },
   { kind: "item", id: "stoneHatchet", name: "toporek" },
+  { kind: "item", id: "flint", name: "krzesiwo" },
   { kind: "item", id: "hideCarrier", name: "nosidło ze skóry" },
   { kind: "archetype", id: "elementalMage", name: "Mag żywiołów", word: "mag" },
   {

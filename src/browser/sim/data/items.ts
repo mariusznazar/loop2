@@ -651,6 +651,33 @@ const ITEM_ROWS = {
     // No mark of binding: „Mocne wiązanie” gives blows to a weapon alone, and a tool is none.
     // No mark of repair: a broken piece is replaced by a new one from the recipe, not mended.
   },
+  // The flint is a tool kept piece by piece as the hatchet is (D-469); its data shorten nothing, so it
+  // names no action it serves, and only a branch raises its minutes (D-562).
+  flint: {
+    name: "krzesiwo",
+    gender: "neuter",
+    accusative: "krzesiwo",
+    instrumental: "krzesiwem",
+    plural: { few: "krzesiwa", many: "krzesiw" },
+    icon: "hatchet",
+    iconTitle: "Hatchet icon",
+    description: "Krzesiwo, którym postać bez energii natury rozpala ogień.",
+    revealedBy: { kind: "gathered", item: "stone" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "stone", count: 1 },
+        { item: "stick", count: 1 },
+      ],
+      minutes: 10,
+    },
+    tool: { shortening: 0, uses: 20 },
+    // The uses take the width and the bonus of the club's; the minutes draw nothing (D-472, D-18).
+    drawn: {
+      shortening: { width: 0, bonus: 0 },
+      uses: { width: 6, bonus: 2 },
+    },
+  },
   hideCarrier: {
     name: "nosidło ze skóry",
     gender: "neuter",
