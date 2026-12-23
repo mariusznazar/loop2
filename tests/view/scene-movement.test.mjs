@@ -110,6 +110,7 @@ for (const [name, atWay, atPlace] of [
   ["everywhere", "everywhere", "everywhere"],
 ]) {
   test(`the movement ${name} plays in the phases its description names`, () => {
+    // decision: D-710 "The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing"
     const plays = { gather: { movements: name } };
     assert.equal(choose(plays, gather, "way").movement, movements[atWay]);
     assert.equal(choose(plays, gather, "place").movement, movements[atPlace]);
@@ -127,6 +128,7 @@ test("a play with a movement for the way and one for the place gives each its ow
 });
 
 test("the row of a target changes only what it names", () => {
+  // decision: D-710 "The data that give an action its movement may put another thing into a hand than the description names."
   const plays = {
     strike: {
       movements: "swing",
@@ -170,6 +172,7 @@ test("the character turns to the prop only while the play's movement plays at th
 
 for (const kind of ["kick", "hitTaken"]) {
   test(`a play added by data gives ${kind} its movement`, () => {
+    // decision: D-18 "A new movement of a character is added by a change of data alone"
     const doing = { kind, target: null };
     assert.equal(choose({}, doing, "place").movement, STAND);
     const plays = { [kind]: { movements: "atThePlace" } };

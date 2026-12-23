@@ -666,6 +666,7 @@ function placeOf(layer, pixel) {
 
 test("one description moves the mage, the craftsman and the figure of six parts, a thing in each hand and the feet on the line", () => {
   // decision: D-711 "A held thing is a picture of its own, held by its grip at the hand."
+  // decision: D-710 "A character's movement is described in the game's data apart from any drawing, so one description moves every character"
   const posed = (near, far, legs = {}) =>
     imageOf(
       { nearArm: near, farArm: far, ...legs },

@@ -309,10 +309,11 @@ exception for one action in the code of the scene.
 - **Verification:** invariants: content-identifiers. tests: the simulation and the view taking a
   game map's step, ambient temperature, solving requirements, entry and exit caps, resources'
   densities and times to renew and an attacker's chance from the row of the map's data they are
-  given. For the numbers of items, creatures and character skills and for what a change of data
-  alone adds, an agent compares a change with the part no invariant and no test holds:
-  - complies: a new creature added as a row of the creatures' data, which the simulation reads; a
-    movement given to an action by rows of the data of movements (D-710), the code of the scene unchanged
+  given; the view giving an action, and a state that is no action, the movement a play names for it
+  by the data of the play alone. For the numbers of items, creatures and character skills, for what
+  a change of data alone adds besides and for an exception in the code of the scene, an agent
+  compares a change with the part no invariant and no test holds:
+  - complies: a new creature added as a row of the creatures' data, which the simulation reads
   - violates: a wolf's damage written as a number in the combat code; a condition in the code
     of the scene that picks a movement for one action by its name
 - **Origin:** none
@@ -6063,9 +6064,9 @@ A second script, run by hand before the commit and never by the build, joins the
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join. An agent compares a change with the part no test holds:
+- **Verification:** tests: each of the two scripts joining the parts of its figure into the finished files, and the committed finished files of the craftsman and of the mage equal pixel by pixel to what the scripts join, the picture of each figure's parts in the starting clothes among them. An agent compares a change with the part no test holds:
   - complies: the parts and the kaftans of the mage and of the craftsman in their directories of `assets/sprite-sources/`, their finished files in `assets/sprites/`; `README.md` saying how each script is run
-  - violates: a layer of the mage or of the craftsman, its body without clothes or its kaftan, in `assets/sprites/`, from which the build copies every picture; the picture of a figure's parts changed by hand; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
+  - violates: a layer of the mage or of the craftsman, its body without clothes or its kaftan, in `assets/sprites/`, from which the build copies every picture; a script that joins parts run by the build of the application; a second reader of PNG files written for such a script, or a library installed for it
 - **Origin:** none
 
 *Rationale:* the build copies every picture directly in the directory of the finished sprites, so the materials of a drawing lie beside that directory and not in it, and the player gets the finished files alone. The parts and the kaftans are the game's own drawings and may lie in the open. The finished files are joined before the commit, since the game draws sprite files with no layer of clothing in its code. That holds for the picture of a figure's parts too, where each drawing has its clothes on already. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
@@ -13750,17 +13751,15 @@ The scene shows no flash of its whole area.
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every
   move and the return of the tint at its end at once, a short effect standing still at its place for
-  300 ms and then gone, and a moment on its last image at once. For the state of the whole scene and
-  a flash of the whole area, and for the image a movement stands on, an agent compares a change with
-  the part no invariant and no test holds:
+  300 ms and then gone, and a moment on its last image at once; a described movement standing there
+  on the image its description names. For the state of the whole scene and a flash of the whole
+  area, an agent compares a change with the part no invariant and no test holds:
   - complies: the tint, the cold layer and the frost changing at the rate set for each and never
     dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
-    it is; an effect of the scene that changes a part of its area; a
-    blow whose description names the image of the raised arm as the one it stands on
+    it is; an effect of the scene that changes a part of its area
   - violates: an effect that lights or darkens the whole area of the scene for a moment; a cold
     layer that comes in as a flash of the whole frame; an effect of an ordinary event added to the
-    scene that lasts 500 ms; a movement described with no image for reduced motion, the scene taking
-    its first one
+    scene that lasts 500 ms
 - **Origin:** none
 
 *Rationale:* pictures scaled up can pass the area below which flashing is allowed — the criterion
@@ -14247,9 +14246,9 @@ Given less time than its length, the whole movement goes faster, and given more 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-271 · derives from D-316 · narrows D-316 · narrows D-319
-- **Verification:** an agent compares a change with the decision:
-  - complies: one description of a blow that moves the mage and the craftsman, and with them an archetype added later that brings its drawings alone; the same blow played with a stick and with a spear, the data of each giving the thing; a movement of eating that passes whole at 16×, faster than at 1×, and at 1× stands on its last image until the eating ends; a movement that repeats keeping its rhythm at every pace
-  - violates: a movement written once for the mage and once for the craftsman; a blow cut off half way because the time given to it is over; a movement slowed down to fill a longer action; a movement that says nothing of when it plays playing on the way
+- **Verification:** tests: one description moving the mage, the craftsman and a figure of separate parts; a movement that says nothing of when it plays playing at the place alone, and one for the way, for the place or for both playing then; the data that give an action its movement putting another thing into a hand; a movement given less time going faster and given more going no slower, one that does not repeat standing on its last image; a movement that repeats keeping its rhythm at every pace. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a blow of a new action written once in the data of movements, for every archetype
+  - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
 
 *Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
@@ -14266,9 +14265,9 @@ The part drawings and the pictures of the held things are among the pictures the
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710
-- **Verification:** an agent compares a change with the decision:
-  - complies: the shadow of a raised arm falling from the line the figure stands on; the glow of Otulina under the far arm as under the body; the badge standing still while the character jumps; a stick turned with the hand by a quarter turn, all its pixels equal, also where the figure faces left; a wolf whose frames hold no pose of a dodge looking as it does with no movement; the scene asking for no picture of an arm while no row of the data plays a described movement
-  - violates: an arm or a held thing turned by 30 degrees; an arm casting a shadow of its own from farther away than the body; a character drawn with no arm because its figure has no drawing of the arm the movement names; a weapon painted into the drawing of an arm; the badge rising with a raised hand; the part drawings loaded by a game whose data play no described movement
+- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; an animal taking what its own frames allow; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
+  - violates: a weapon painted into the drawing of an arm
 - **Origin:** none
 
 *Rationale:* one drawing of a part serves every movement that names it, and a thing with a picture of its own serves every movement that holds it. Whole pixels and quarter turns keep the pixels of the figure equal, as D-349 asks of a character. The player sees one character and not a pile of pictures, so its shadow, its glow and its badge treat it as one. A figure with a part missing looks like a fault, while the figure on its usual sheet looks right. One missing picture takes the whole scene away (D-552), so a picture that nothing shows is not asked for.

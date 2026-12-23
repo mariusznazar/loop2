@@ -136,6 +136,7 @@ const filesOf = (plays) =>
   );
 
 test("plays of described movements add every archetype's parts and the things that end up in a hand", () => {
+  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
   // Every play of "wave" puts another thing where the movement brings the rag.
   const files = filesOf({
     gather: { movements: "swing" },
@@ -159,6 +160,7 @@ test("plays of described movements add every archetype's parts and the things th
 });
 
 test("plays of sheets alone add no part and no thing", () => {
+  // decision: D-711 "The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement."
   const files = filesOf({ gather: { movements: "stand" } });
   assert.deepEqual(files.sort(), [...SET].sort());
 });

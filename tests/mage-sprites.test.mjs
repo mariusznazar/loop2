@@ -474,6 +474,7 @@ test("the command with an argument refuses with a usage line and writes nothing"
 
 test("the committed pictures of the mage are what the script makes of the committed materials", (t) => {
   // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
+  // decision: D-539 "Each of the two also makes one finished file that holds every drawing of its figure's parts in the starting clothes, each in a cell of its own"
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
