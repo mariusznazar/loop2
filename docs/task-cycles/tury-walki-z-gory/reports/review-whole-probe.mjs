@@ -1,0 +1,20 @@
+import { advanceMinutes, createCharacter, send, setProgram } from "../../../../dist/browser/sim/game.js";
+import { MAPS } from "../../../../dist/browser/sim/data/maps.js";
+import { encounterTurns } from "../../../../dist/browser/sim/run-readouts.js";
+import { loadSavedGame, savedGame } from "../../../../dist/browser/sim/saved-game.js";
+import { withSaveTime } from "../../../../dist/browser/sim/game.js";
+import { programFromRules } from "../../../../tests/sim/program-fixture.mjs";
+import { newKnowingGame } from "../../../../tests/sim/understanding-fixture.mjs";
+const kick = programFromRules({ condition: { kind: "always" }, action: { kind: "kick" } });
+const g = setProgram(createCharacter({ ...newKnowingGame(), solvedMaps: Object.keys(MAPS) }, "Ala").state, kick).state;
+const s = send(g, { mapId: "forestDeep", characterId: 1 }, 1000).state;
+const a = advanceMinutes({ ...s, run: { ...s.run, minute: 180, longestStreak: 180, minutesByAction: { ...s.run.minutesByAction, wait: 180 }, attackRandom: 35, current: { activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } }, startMinute: 175, endMinute: 210, stepTo: null } } }, 1).state;
+let t = performance.now();
+for (let i = 0; i < 1000; i++) encounterTurns(a);
+console.log("ms per call", ((performance.now() - t) / 1000).toFixed(3));
+const doc = JSON.parse(JSON.stringify(savedGame(withSaveTime(a, 1760000000000))));
+const far = structuredClone(doc);
+far.game.run.activeCombat.resolveMinute = 200000 + 181;
+const l = loadSavedGame(far);
+console.log("far attack loads", l.ok);
+if (l.ok) { t = performance.now(); console.log(encounterTurns(l.state).kind, "ms", Math.round(performance.now() - t)); }
