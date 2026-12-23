@@ -97,6 +97,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
 | `src/browser/view/stage-camera.ts`                 | copy        | —        |
+| `src/browser/view/stage-finish.ts`                 | copy        | —        |
 | `src/browser/view/stage-landscape.ts`              | copy        | —        |
 | `src/browser/view/stage-light.ts`                  | copy        | —        |
 | `src/browser/view/stage-things.ts`                 | copy        | —        |

@@ -10,6 +10,7 @@ import { SCENE } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { createStageCamera } from "./stage-camera.js";
+import { createFinish } from "./stage-finish.js";
 import { addLandscape } from "./stage-landscape.js";
 import { addLight, drawShadows } from "./stage-light.js";
 import { addThings } from "./stage-things.js";
@@ -102,6 +103,7 @@ export const openStage: StageOpener = (parts) => {
   const renderer = new WebGLRenderer({ canvas, context });
   drawShadows(renderer);
   watchShaders(renderer, onFailed);
+  const finish = createFinish(renderer, parts.look);
   let drawnSize: StageSize | null = null;
 
   /** Fits the canvas to the pixels of the screen; a change of its size empties it. */
@@ -117,25 +119,33 @@ export const openStage: StageOpener = (parts) => {
     renderer.setPixelRatio(density);
     // The stylesheet gives the canvas its size in the page.
     renderer.setSize(width, height, false);
+    finish.fit();
+  }
+
+  /** Everything on the graphics card is made anew, so the finish is asked again whether it can work. */
+  function regained(): void {
+    drawnSize = null;
+    onRegained();
   }
 
   // After the library's own listeners, which make its state anew before `onRegained` draws.
   canvas.addEventListener("webglcontextlost", onLost);
-  canvas.addEventListener("webglcontextrestored", onRegained);
+  canvas.addEventListener("webglcontextrestored", regained);
 
   return {
     draw(shown, size) {
       fit(size);
       things.show(shown, canvas.width / SCENE.width);
       light.show(shown);
-      renderer.render(scene, camera);
+      finish.draw(scene, camera, shown.strengths);
     },
     release() {
       canvas.removeEventListener("webglcontextlost", onLost);
-      canvas.removeEventListener("webglcontextrestored", onRegained);
+      canvas.removeEventListener("webglcontextrestored", regained);
       releaseLandscape();
       things.release();
       light.release();
+      finish.release();
       // The next stage may open on this canvas and context, so the context is put back as it was given
       // and is not lost on purpose.
       renderer.resetState();

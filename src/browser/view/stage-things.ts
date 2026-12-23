@@ -40,12 +40,24 @@ const CHARACTER_HREFS: ReadonlySet<string> = new Set(
     .map((sheet) => spriteOf(sheet).href),
 );
 
-/** The pictures of what throws no shadow: flames and dust, which let the light through. */
-const SHADOWLESS_HREFS: ReadonlySet<string> = new Set(
-  [SCENE_FIRE.picture, SCENE_FIRE.low.picture, SCENE_DUST].map(
+/** The pictures of the campfire, which have embers in them. */
+const FIRE_HREFS: ReadonlySet<string> = new Set(
+  [SCENE_FIRE.picture, SCENE_FIRE.low.picture].map(
     (picture) => spriteOf(picture).href,
   ),
 );
+
+/** The pictures of what throws no shadow: flames and dust, which let the light through. */
+const SHADOWLESS_HREFS: ReadonlySet<string> = new Set([
+  ...FIRE_HREFS,
+  spriteOf(SCENE_DUST).href,
+]);
+
+/**
+ * How many times the light that falls on them the embers of a burning fire give of their own. Without it a
+ * white beard at the fire would be brighter than they are; with it they alone are bright enough to glow.
+ */
+const EMBER_LIGHT = 6;
 
 type CardMaterial = MeshLambertMaterial & { map: Texture };
 
@@ -69,9 +81,12 @@ export type StageThings = {
  * The material of a card. With `grey`, the picture is drawn as CSS draws it under `grayscale(1)
  * brightness(0.55)` (D-316, D-322), which counts on the written values of a colour and not on its light;
  * it is done to the picture itself, before any light falls on it. One shader serves both, so the scene
- * does not wait for another to compile at the moment of a death.
+ * does not wait for another to compile at the moment of a death; the embers of a burning fire are in it too.
  */
-function materialOf(map: Texture, grey: boolean): CardMaterial {
+function materialOf(
+  map: Texture,
+  { grey, embers }: { grey: boolean; embers: boolean },
+): CardMaterial {
   const material = new MeshLambertMaterial({
     map,
     transparent: true,
@@ -84,18 +99,26 @@ function materialOf(map: Texture, grey: boolean): CardMaterial {
     depthWrite: false,
   });
   const greyShare = { value: grey ? 1 : 0 };
+  // The shader knows an ember by its plain red; the wood beside it is brown and the stones are grey.
+  const emberLight = { value: embers ? EMBER_LIGHT : 0 };
   material.onBeforeCompile = (shader) => {
     lightFromGround(shader);
     shader.uniforms.greyShare = greyShare;
+    shader.uniforms.emberLight = emberLight;
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform float greyShare;\nvoid main() {")
+      .replace(
+        "void main() {",
+        "uniform float greyShare;\nuniform float emberLight;\nvoid main() {",
+      )
       .replace(
         "#include <map_fragment>",
         `#include <map_fragment>
         float greyWritten = 0.55 * dot(
           sRGBTransferOETF( diffuseColor ).rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
         diffuseColor.rgb = mix( diffuseColor.rgb,
-          sRGBTransferEOTF( vec4( vec3( greyWritten ), 1.0 ) ).rgb, greyShare );`,
+          sRGBTransferEOTF( vec4( vec3( greyWritten ), 1.0 ) ).rgb, greyShare );
+        float ember = step( 5.0 * max( diffuseColor.g, diffuseColor.b ), diffuseColor.r );
+        diffuseColor.rgb *= 1.0 + emberLight * ember;`,
       );
   };
   return Object.assign(material, { map });
@@ -201,7 +224,7 @@ export function addThings(
     const { href, width, height, frames } = picture;
     const map = kept(textures, href, () => textureOf(href, pictures));
     const material = kept(materials, `${href} ${grey}`, () =>
-      materialOf(map, grey),
+      materialOf(map, { grey, embers: !grey && FIRE_HREFS.has(href) }),
     );
     const geometry = geometryOf(frame, frames);
     const throwsShadow = !SHADOWLESS_HREFS.has(href);
@@ -212,7 +235,9 @@ export function addThings(
     const { x, y, width, height } = glow;
     const key = `glow ${width}×${height}`;
     const map = kept(textures, key, () => glowTexture(glow, look.otulinaGlow));
-    const material = kept(materials, key, () => materialOf(map, false));
+    const material = kept(materials, key, () =>
+      materialOf(map, { grey: false, embers: false }),
+    );
     const geometry = geometryOf(0, 1);
     return {
       x,
