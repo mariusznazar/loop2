@@ -1,4 +1,5 @@
 import forestStill from "../../assets/sprites/forest-scene.png";
+import ravineStill from "../../assets/sprites/ravine-scene.png";
 import type { SceneStillFile } from "./sim/data/scene-landscape.js";
 import { startApp } from "./view/app.js";
 
@@ -7,5 +8,6 @@ import { startApp } from "./view/app.js";
 // from others.
 const stillPictures: Readonly<Record<SceneStillFile, string>> = {
   "forest-scene.png": forestStill,
+  "ravine-scene.png": ravineStill,
 };
 startApp(document.body, undefined, undefined, stillPictures);
