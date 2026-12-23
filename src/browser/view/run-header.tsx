@@ -3,14 +3,14 @@
  * D-44, D-46, D-133, D-274, D-368): the character's name as the link „← {imię postaci}” to its screen
  * Postać, the map's name and after them the clock, the bar of
  * the solving condition, „Pauza” or „Wznów” with its sign before it, the switch of the pace, after the end
- * of the map run „Koniec przejścia”, then „Restart”, the warning of a cut trip plan and „Zakończ”, in
- * this order; in the phone layout the sign alone, and „Restart”, the warning and „Zakończ” in the
+ * of the map run „Koniec przejścia”, then „Restart”, the warnings of what an entry loses and „Zakończ”, in
+ * this order; in the phone layout the sign alone, and „Restart”, the warnings and „Zakończ” in the
  * menu „⋯” after „Koniec przejścia” (D-515, D-370). „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
  * a dense place, the pace buttons of the switch in their own size.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
- * `tripWarning`) and builds no element after their pattern (D-265). The program, the band and the
+ * `tripWarnings`) and builds no element after their pattern (D-265). The program, the band and the
  * areas are not its. The header carries the marks of the tutorial (D-482): the home of the window of the first map
  * run, the zone a step of a later moment keeps clear, so that its frame never covers „Pauza” or „Wznów”, and the
  * bar of the solving condition and „Wznów” for two steps of the first map run. Nothing runs when the module is
@@ -38,7 +38,7 @@ import {
   requirementText,
   type StatusRowControls,
 } from "./status-row.js";
-import { tripWarning } from "./trip-lines.js";
+import { tripWarnings } from "./trip-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The window of the tutorial that stands over the screen of the first map run, with the header as its home (D-482). */
@@ -93,21 +93,21 @@ export type RunHeaderProps = {
   windowOpen: boolean;
   /**
    * Whether the screen stands in the phone layout (D-515): „Pauza” and „Wznów” are drawn by their
-   * sign alone, and „Restart”, the warning of a cut trip plan and „Zakończ” stand in the menu „⋯”.
+   * sign alone, and „Restart”, the warnings of an entry and „Zakończ” stand in the menu „⋯”.
    * Left out, the header is the one of the computer layout.
    */
   phone?: boolean;
 };
 
 /**
- * What the menu „⋯” holds in the phone layout, in this order: „Restart”, the warning of a cut trip
- * plan as a line of text where there is one, and „Zakończ”. „Restart” leaves the player on the
+ * What the menu „⋯” holds in the phone layout, in this order: „Restart”, each warning of what an
+ * entry loses as a line of text, and „Zakończ”. „Restart” leaves the player on the
  * screen, so „⋯” takes the focus back; the result of „Zakończ” takes it itself where it asks the
  * question of D-173, and „⋯” takes it back where it asks none (D-515, D-501).
  */
 function menuItems(
   controls: RunHeaderControls,
-  warning: string | null,
+  warnings: readonly string[],
 ): MoreMenuItem[] {
   return [
     {
@@ -116,16 +116,12 @@ function menuItems(
       text: "Restart",
       onPick: () => controls.restart(),
     },
-    ...(warning === null
-      ? []
-      : [
-          {
-            kind: "line" as const,
-            key: "trip-warning",
-            text: warning,
-            warning: true,
-          },
-        ]),
+    ...warnings.map((warning) => ({
+      kind: "line" as const,
+      key: `trip-warning: ${warning}`,
+      text: warning,
+      warning: true,
+    })),
     {
       kind: "action",
       key: "end",
@@ -166,7 +162,7 @@ export function RunHeader({
   const pause = pauseLabel(state);
   const sign = state.paused ? RESUME_SIGN : PAUSE_SIGN;
   const requirements = solvingRequirements(run, map);
-  const warning = tripWarning(
+  const warnings = tripWarnings(
     run.copy.program.tripPlan,
     backpackCap(run.character),
     map,
@@ -253,7 +249,7 @@ export function RunHeader({
       ) : null}
       {phone ? (
         <ReactMoreMenu
-          items={menuItems(controls, warning)}
+          items={menuItems(controls, warnings)}
           shut={ended && windowOpen}
         />
       ) : (
@@ -263,7 +259,16 @@ export function RunHeader({
             variant="dense"
             onClick={() => controls.restart()}
           />
-          {warning === null ? null : <p className="trip-warning">{warning}</p>}
+          {/* One block, so that each warning takes a line of its own in the row of the header. */}
+          {warnings.length === 0 ? null : (
+            <div>
+              {warnings.map((warning) => (
+                <p key={warning} className="trip-warning">
+                  {warning}
+                </p>
+              ))}
+            </div>
+          )}
           <ReactButton
             text="Zakończ"
             kind="destructive"

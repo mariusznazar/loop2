@@ -35,7 +35,7 @@ import {
   unfiredRules,
   wayOnButtons,
 } from "./end-window-lines.js";
-import { tripWarning } from "./trip-lines.js";
+import { tripWarnings } from "./trip-lines.js";
 
 /** What the window's controls ask for; the screen turns each into its act. */
 export type EndWindowControls = {
@@ -86,7 +86,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const renewal = endRenewalLine(state);
   const unfired = unfiredRules(state);
   const shares = timeShares(run);
-  const warning = tripWarning(
+  const warnings = tripWarnings(
     run.copy.program.tripPlan,
     backpackCap(run.character),
     map,
@@ -251,7 +251,16 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           variant="dense"
           onClick={() => controls.restart()}
         />
-        {warning === null ? null : <p className="trip-warning">{warning}</p>}
+        {/* One block, so that each warning takes a line of its own in the row of the buttons. */}
+        {warnings.length === 0 ? null : (
+          <div>
+            {warnings.map((warning) => (
+              <p key={warning} className="trip-warning">
+                {warning}
+              </p>
+            ))}
+          </div>
+        )}
         <ReactButton
           text="Zakończ"
           kind="destructive"

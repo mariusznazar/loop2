@@ -22,7 +22,7 @@ import {
   entersLine,
   solvedRunText,
   tripTexts,
-  tripWarning,
+  tripWarnings,
 } from "../../dist/browser/view/trip-lines.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
@@ -159,13 +159,12 @@ test("map warning appears below desired load and backpack capacity, including a 
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)"
   // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
-  assert.equal(tripWarning(plan, 15, MAPS.forest), null);
-  assert.equal(tripWarning(plan, 3, { ...MAPS.forest, carryIn: 3 }), null);
-  assert.equal(tripWarning(plan, 15, { ...MAPS.forest, carryIn: 5 }), null);
-  assert.equal(
-    tripWarning(plan, 15, { ...MAPS.forest, carryIn: 0 }),
+  assert.deepEqual(tripWarnings(plan, 15, MAPS.forest), []);
+  assert.deepEqual(tripWarnings(plan, 3, { ...MAPS.forest, carryIn: 3 }), []);
+  assert.deepEqual(tripWarnings(plan, 15, { ...MAPS.forest, carryIn: 5 }), []);
+  assert.deepEqual(tripWarnings(plan, 15, { ...MAPS.forest, carryIn: 0 }), [
     "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 0 sztuk.",
-  );
+  ]);
 });
 
 // D-180, D-189: the line names what a send takes, which is the cut the send makes.
