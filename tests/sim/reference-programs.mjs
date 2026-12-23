@@ -796,14 +796,15 @@ export const slopeStoneKeeper = program({
 /**
  * For Las — jar: the settling program with a group "Walka" that puts the club on before it strikes
  * with it, strikes with a stick where it holds no club, and kicks where it holds neither. It takes two
- * clubs, eight sticks and five berries from the chest, and makes nothing: it gathers fibre away from its
- * campfire while it stands warm, above 36.6 degrees, and walks from the campfire to fibre it knows, and
- * the fibre it brings out is for the maps after it. Where the chest holds no club, it fights with sticks.
+ * clubs and five berries from the chest, and no stick, which it gathers on the map: the runs that bring
+ * out the stock of its clubs do not bring out the sticks of a longer list (D-477). It makes nothing: it
+ * gathers fibre away from its campfire while it stands warm, above 36.6 degrees, and walks from the
+ * campfire to fibre it knows, and the fibre it brings out is for the maps after it. Where the chest holds
+ * no club, it fights with sticks.
  */
 export const ravineClub = program({
   take: [
     ["club", 2],
-    ["stick", 8],
     ["berry", 5],
   ],
   bring: ALL_OUT,
