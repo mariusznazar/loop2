@@ -66,11 +66,15 @@ const STILL_PICTURE = "forest-scene.png";
 // stands on; the mage's place is its frame's left edge, its feet on the ground line. The mage's frame
 // is 64 pixels wide and the old Loop's was 32, so the places of the sticks, the berry bush, the fire
 // and the clearing are the old Loop's moved 16 pixels left, which keeps the figure's centre where
-// the old Loop had it; the moss place and the right edge are set otherwise in the data.
+// the old Loop had it; the other props' places and the right edge are set otherwise in the data.
 const GROUND = 136;
 const MAGE_AT_STICKS = 42;
 const MAGE_AT_BERRY = 224;
 const MAGE_AT_MOSS = 32;
+const MAGE_AT_FIBER = 14;
+const MAGE_AT_STONE = 63;
+const MAGE_AT_MUSHROOM = 187;
+const MAGE_AT_HERB = 191;
 const MAGE_AT_FIRE = 80;
 const CLEARING = 144;
 const RIGHT_EDGE = 275;
@@ -121,7 +125,7 @@ test("a game without a map run has no scene", () => {
   assert.equal(sceneDrawing(newGame()), null);
 });
 
-test("Zbierz walks the mage to the sticks, the berry bush or the moss, as its target says", () => {
+test("Zbierz walks the mage to the prop of its target, for each resource", () => {
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "gather", resource: "stick" })),
@@ -135,6 +139,22 @@ test("Zbierz walks the mage to the sticks, the berry bush or the moss, as its ta
     goalOf(doing({ kind: "gather", resource: "moss" })),
     at(MAGE_AT_MOSS),
   );
+  assert.deepEqual(
+    goalOf(doing({ kind: "gather", resource: "fiber" })),
+    at(MAGE_AT_FIBER),
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "gather", resource: "stone" })),
+    at(MAGE_AT_STONE),
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "gather", resource: "mushroom" })),
+    at(MAGE_AT_MUSHROOM),
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "gather", resource: "herb" })),
+    at(MAGE_AT_HERB),
+  );
 });
 
 test("Obchód walks the mage to the prop of its target too", () => {
@@ -147,12 +167,10 @@ test("Obchód walks the mage to the prop of its target too", () => {
     goalOf(doing({ kind: "patrol", resource: "moss" })),
     at(MAGE_AT_MOSS),
   );
-});
-
-test("a target with no prop, the fibre, leaves the mage where it stands", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
-  assert.deepEqual(goalOf(doing({ kind: "gather", resource: "fiber" })), STAYS);
-  assert.deepEqual(goalOf(doing({ kind: "patrol", resource: "fiber" })), STAYS);
+  assert.deepEqual(
+    goalOf(doing({ kind: "patrol", resource: "fiber" })),
+    at(MAGE_AT_FIBER),
+  );
 });
 
 test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage to the place of the fire", () => {
@@ -168,7 +186,7 @@ test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage 
 });
 
 test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const actions = [
     { kind: "lightItem", item: "stick" },
     { kind: "eat", item: "berry" },
@@ -179,19 +197,19 @@ test("Zapal — Patyk and Zjedz — Jagoda leave the mage where it stands", () =
 });
 
 test("Wytwórz and Opatrz with an item as the target leave the mage where it stands", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   assert.deepEqual(goalOf(doing({ kind: "craft", item: "bandage" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "tend", item: "bandage" })), STAYS);
 });
 
 test("„Wyrzuć — {rzecz}” leads the mage nowhere: it stays where it stands, as with „Zjedz” and „Wytwórz” with an item as the target", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   assert.deepEqual(goalOf(doing({ kind: "drop", item: "stick" })), STAYS);
   assert.deepEqual(goalOf(doing({ kind: "drop", item: "bandage" })), STAYS);
 });
 
 test("Uderz with the stick, Kopnij and Odskocz leave the mage where it stands", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   assert.deepEqual(
     goalOf(doing({ kind: "strike", item: "stick" })),
     STAYS,
@@ -228,7 +246,7 @@ test("while waiting, with no rule fitting, the mage goes to the middle of the cl
 });
 
 test("in combat, with no current activity, the mage stays where it stands", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   assert.deepEqual(goalOf(withRun(sent(), { current: null })), STAYS);
 });
 
@@ -271,7 +289,7 @@ test("the frame of the scene is 336 × 152 pixels", () => {
 });
 
 test("the props stand always, also on a tile holding none of them, each at its place", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const state = sent();
   const ownTile = state.run.tiles.find(
     (tile) =>
@@ -311,23 +329,36 @@ test("the props stand always, also on a tile holding none of them, each at its p
       x: 40,
       y: 128,
     },
+    {
+      resource: "fiber",
+      href: "/sprites/dry-grass.png",
+      width: 18,
+      height: 22,
+      frames: 1,
+      x: 17,
+      y: 126,
+    },
   ]);
 });
 
 test("the props stand the same whatever the mage is doing", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const idle = sceneDrawing(withRun(sent(), { current: null })).props;
   assert.deepEqual(sceneDrawing(doing({ kind: "explore" })).props, idle);
 });
 
-test("the mage's place is the prop's own mage place: the sticks' is 42, the bush's 224, the moss's 32", () => {
+test("the mage's place at each prop is the one the data give", () => {
   assert.equal(SCENE_PROPS.stick.mageAt, MAGE_AT_STICKS);
   assert.equal(SCENE_PROPS.berry.mageAt, MAGE_AT_BERRY);
   assert.equal(SCENE_PROPS.moss.mageAt, MAGE_AT_MOSS);
+  assert.equal(SCENE_PROPS.fiber.mageAt, MAGE_AT_FIBER);
+  assert.equal(SCENE_PROPS.stone.mageAt, MAGE_AT_STONE);
+  assert.equal(SCENE_PROPS.mushroom.mageAt, MAGE_AT_MUSHROOM);
+  assert.equal(SCENE_PROPS.herb.mageAt, MAGE_AT_HERB);
 });
 
 test("no campfire on the character's tile: no fire, though a campfire stands elsewhere", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const state = sent();
   const elsewhere = withRun(state, {
     campfires: [{ at: { q: 99, r: 99 }, minutesLeft: 5 }],
@@ -337,7 +368,7 @@ test("no campfire on the character's tile: no fire, though a campfire stands els
 });
 
 test("a burning campfire on the character's tile is drawn with its frames, at its place", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const state = withRun(sent(), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
   });
@@ -353,7 +384,7 @@ test("a burning campfire on the character's tile is drawn with its frames, at it
 });
 
 test("an extinguished campfire on the character's tile is drawn in the same picture, not burning", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const state = withRun(sent(), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 0 }],
   });
@@ -425,7 +456,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
 
 test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and neither bends the mage", () => {
   // decision: D-320 "Over the mage's head stands a badge"
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
   assert.equal(craft.badge.href, "/icons/claw-hammer.svg");
   assert.equal(craft.mage.bending, false);
@@ -636,7 +667,7 @@ test("the mage's third sheet, the bend, and the cloud of dust come from the data
 test("the mage bends while it gathers, whichever the target, and at nothing else", () => {
   // decision: D-364 "While the mage gathers"
   const bending = (state) => sceneDrawing(state).mage.bending;
-  for (const resource of ["stick", "berry", "moss", "fiber"]) {
+  for (const resource of Object.keys(SCENE_PROPS)) {
     assert.equal(bending(doing({ kind: "gather", resource })), true, resource);
     assert.equal(bending(doing({ kind: "patrol", resource })), true, resource);
   }
@@ -728,19 +759,20 @@ test("a hit flies the resource's icon from the middle of its prop to the mage's 
   );
 });
 
-test("a hit of the fibre, which has no prop, flies from under the mage's feet, 3 over the ground line", () => {
-  // decision: D-365 "A resource with no prop sends it from under the mage's feet"
+test("a hit flies from the prop also where the mage has not reached it", () => {
+  // decision: D-365 "When a gathering ends with a piece more in the backpack"
+  // The fibre at 17 × 126, 18 × 22: its middle is 26 and 115; the mage still in the clearing, at 144.
   assert.deepEqual(effectOf("fiber", 0, 1, [finished(FIBER)], 144), {
     kind: "flight",
     href: "/icons/flax.svg",
-    from: { x: 176, y: 133 },
+    from: { x: 26, y: 115 },
     to: { x: 176, y: 118 },
   });
 });
 
 test("„Obchód” flies one icon whatever it brought, and shows nothing when it brought nothing", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // decision: D-365 "A resource with no prop sends it from under the mage's feet"
+  // decision: D-365 "„Obchód” sends one icon for its whole result"
   const patrol = { kind: "patrol", resource: "moss" };
   const brought = effectOf("moss", 0, 9, [finished(patrol)], 32);
   assert.equal(brought.kind, "flight");
@@ -762,11 +794,11 @@ test("a „Zbierz” that put no piece into the backpack puts the cloud of dust 
       y: 134,
     },
   });
-  // The fibre: under the mage's feet, centred on its body at 176, the ground line 136 and 2 under it.
+  // The fibre: middle 26, line 126, wherever the mage stands.
   const fibre = effectOf("fiber", 0, 0, [finished(FIBER)], 144);
   assert.equal(fibre.kind, "dust");
-  assert.equal(fibre.sprite.x, 168);
-  assert.equal(fibre.sprite.y, 138);
+  assert.equal(fibre.sprite.x, 18);
+  assert.equal(fibre.sprite.y, 128);
 });
 
 test("no effect without exactly one end of a gathering, in a reading that has a map run before it", () => {
@@ -826,7 +858,7 @@ test("no effect where an action that takes pieces out of the backpack ended in t
 // dust at the end of a bandage; both take pieces out of the backpack, so no net change tells a hit.
 test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering, alone or beside one", () => {
   // decision: D-367 "The scene shows an effect of the end of a gathering"
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const craft = { kind: "craft", item: "bandage" };
   const tend = { kind: "tend", item: "bandage" };
   assert.equal(effectOf("stick", 2, 2, [finished(craft)]), null, "craft alone");
@@ -858,14 +890,14 @@ test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the
   );
 });
 
-test("the bending mage faces its prop: the sticks and the bush lie to its right, the moss to its left, and the fibre has none", () => {
+test("the bending mage faces its prop: the sticks and the bush lie to its right, the moss and the fibre to its left", () => {
   // decision: D-364 "It faces the prop of what it gathers"
   const facing = (action) => sceneDrawing(doing(action)).mage.bendFacing;
   assert.equal(facing({ kind: "gather", resource: "stick" }), "right");
   assert.equal(facing({ kind: "gather", resource: "berry" }), "right");
   assert.equal(facing({ kind: "patrol", resource: "moss" }), "left");
   assert.equal(facing({ kind: "gather", resource: "moss" }), "left");
-  assert.equal(facing({ kind: "gather", resource: "fiber" }), null);
+  assert.equal(facing({ kind: "gather", resource: "fiber" }), "left");
   assert.equal(facing({ kind: "explore" }), null);
 });
 
@@ -896,7 +928,7 @@ const burningWith = (minutesLeft) =>
 // the ones with 20 or fewer left), one an extinguished fire takes, and a burning fire left with the
 // full flame.
 test("a burning fire draws the smaller flame with 20 minutes of burning left or fewer, and the full flame with more", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   // decision: D-373 "A burning campfire in the scene shows its full flame"
   // decision: D-373 "An extinguished campfire stays as D-316 gives it"
   const FULL = "/sprites/fire.png";

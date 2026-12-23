@@ -10,6 +10,7 @@ import {
   SCENE_FROST,
   SCENE_GLOWS,
   SCENE_MAGES,
+  SCENE_PROPS,
   SCENE_TINT,
 } from "../sim/data/scene.js";
 import type { SceneGlowBoxes, ScenePicture } from "../sim/data/scene.js";
@@ -21,7 +22,7 @@ import { goalOf } from "./scene-actions.js";
 import type { MageGoal } from "./scene-actions.js";
 import { creatureOf, drawnCreature } from "./scene-fight.js";
 import type { SceneCreature } from "./scene-fight.js";
-import { bendFacingOf, bendingOf, PROPS } from "./scene-gathering.js";
+import { bendFacingOf, bendingOf } from "./scene-gathering.js";
 import { iconHref, momentOf } from "./scene-moments.js";
 import type { SceneMoment } from "./scene-moments.js";
 import { placedOf, spriteOf } from "./scene-sprite.js";
@@ -53,11 +54,11 @@ export type SceneDrawing = {
     bending: boolean;
     /**
      * The way the bending mage faces, toward its prop as the data gives it; null where it does not
-     * bend or where its resource has no prop, so it bends as it faces.
+     * bend.
      */
     bendFacing: "right" | "left" | null;
   };
-  /** The props, always, each with the resource it shows. */
+  /** The props of the resources the map holds, always, each with the resource it shows. */
   props: (ScenePlacedSprite & { resource: ResourceId })[];
   /**
    * The campfire on the character's tile, burning or extinguished; null where none stands. A burning
@@ -263,10 +264,10 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   if (character === undefined)
     throw new Error("the character of the map run is not in the team");
   const sheets = MAGES[character.archetypeId];
-  const props = (Object.keys(PROPS) as ResourceId[]).flatMap((resource) => {
-    const spot = PROPS[resource];
-    return spot === undefined ? [] : [{ resource, ...placedOf(spot) }];
-  });
+  const props = MAPS[run.mapId].resources.map(({ id }) => ({
+    resource: id,
+    ...placedOf(SCENE_PROPS[id]),
+  }));
   const standing = standingOf(state, run);
   const creature = creatureOf(run);
   return {
