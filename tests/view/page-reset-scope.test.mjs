@@ -138,7 +138,7 @@ async function onGame(state, body) {
         view,
         account,
         place: null,
-        notices: notice === null ? [] : [notice],
+        notices: [notice, start.notice].filter(Boolean),
         message: null,
         logout: { kind: "idle", sentence: null },
         reset: { kind: "idle" },
@@ -255,7 +255,7 @@ test("a reset that keeps the copy of the closed map run as a program names that 
 });
 
 // Catches a loss the reset computes and the player never reads.
-test("a reset of „Mapy” names what does not fit in the chest in its sentence", async () => {
+test("a reset of „Mapy” names what does not fit in the chest, apart from the sentence about the previous game", async () => {
   // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386)."
   const state = orphanedRun();
   const full = {
@@ -269,11 +269,15 @@ test("a reset of „Mapy” names what does not fit in the chest in its sentence
   await onGame(full, async (page) => {
     await page.reset({ ...NONE, maps: true });
     await page.answer("saveGame", SAVED);
-    const [notice] = page.places.shown().notices;
+    const [notice, loss] = page.places.shown().notices;
     assert.equal(
       notice.text,
-      "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”. Przepadło: patyk × 4.",
+      "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
     );
+    assert.deepEqual(loss, {
+      role: "carried",
+      sentences: ["Przepadło: patyk × 4."],
+    });
   });
 });
 

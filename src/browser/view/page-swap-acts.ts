@@ -13,6 +13,7 @@ import type { PagePlaces } from "./page-places.js";
 import {
   GAME_STARTS_ANEW,
   NO_PREVIOUS_SAVE,
+  partResetLoss,
   partResetSentence,
   PRESENT_GAME_NOT_SAVED,
   PREVIOUS_SAVE_NOT_FETCHED,
@@ -199,19 +200,20 @@ function resetPart(
   { owner, present }: HeldGame,
   scope: ResetScope,
 ): void {
-  const { state, ...named } = resetByScope(
+  const { state, keptName, lost } = resetByScope(
     present.document.game,
     scope,
     Date.now(),
   );
+  const loss = partResetLoss(lost);
   showReset(
     page,
     owner,
-    partResetSentence(named),
+    partResetSentence(keptName),
     {
       state,
       revision: present.revision,
-      notice: null,
+      notice: loss === null ? null : { role: "carried", sentences: [loss] },
       afterRefusedLoad: true,
     },
     true,

@@ -3,7 +3,7 @@
 // its close button. The page's logic on jsdom through tests/view/page-document.mjs (D-264): which
 // elements it builds and what it does with the client's answers, never real events, focus or
 // rendering, which the browser check covers (D-88).
-import { assert, press, settle } from "./page-document.mjs";
+import { assert, inAct, press, settle } from "./page-document.mjs";
 import {
   ACCOUNT,
   argsOf,
@@ -23,6 +23,7 @@ import {
   pageDocument,
   onPage,
   saveOf,
+  SAVED_MS,
   shown,
   startPage,
   VERSION,
@@ -31,6 +32,7 @@ import {
 } from "./page-setup.mjs";
 import { mock, test } from "node:test";
 import { DOCUMENT_OF_24 } from "../sim/carried-documents.mjs";
+import { send } from "../../dist/browser/sim/game.js";
 
 const NEW_VERSION =
   "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
@@ -209,5 +211,63 @@ test("„Zamknij” above the first screen takes the notice and leaves the confi
     await settle();
     assert.deepEqual(carriedParagraphs(root), []);
     assert.deepEqual(noticeTexts(root), [CONFIRMATION]);
+  });
+});
+
+/** Ala on a map run with four sticks in her backpack and a chest with no room for them. */
+function fullChestRun() {
+  const state = send(
+    withCharacter(),
+    { mapId: "forest", characterId: 1 },
+    SAVED_MS,
+  ).state;
+  return {
+    ...state,
+    team: { ...state.team, chest: { pieces: { berry: 60 } } },
+    run: {
+      ...state.run,
+      character: {
+        ...state.run.character,
+        backpack: { ...state.run.character.backpack, stick: 4 },
+      },
+    },
+  };
+}
+
+// Catches a loss at a reset shown as a result that succeeded, which leaves at the next screen.
+test("what a reset of „Mapy” loses stands as a notice of its own through a change of screen, until „Zamknij”", async () => {
+  // decision: D-286 "A sentence that says what the player has lost or has to fix — the notice of a carried game and the sentence of a discarded saved game state (D-96) — stands instead above every screen, through each change of screen, until the player closes it with a button of its own, or until the game it stands above is no longer on the page."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    const address = fakeAddress();
+    await startPage(held, address);
+    await held.answer("currentAccount", {
+      ok: true,
+      value: { ...ACCOUNT.value, previousSaveAllowed: true },
+    });
+    await held.answer("loadSavedGame", saveOf(fullChestRun(), 3));
+    assert.deepEqual(carriedParagraphs(root), [], "the save loads as it is");
+    await follow(address, "#/programy");
+    await press(buttonNamed(mainOf(root), "Zacznij od nowa"));
+    const [opened] = byClass(pageDocument().body, "start-anew");
+    const maps = [...opened.querySelectorAll("label")].find(
+      (label) => label.textContent === "Mapy",
+    );
+    await inAct(() => maps.querySelector("input").click());
+    await press(buttonNamed(opened, "Zacznij od nowa"));
+    await settle();
+    await held.answer("saveGame", { kind: "saved", revision: 4 });
+
+    const waits = ["Poprzednia gra czeka jako poprzedni zapis."];
+    assert.deepEqual(noticeTexts(root), waits);
+    assert.deepEqual(carriedParagraphs(root), ["Przepadło: patyk × 4."]);
+
+    await follow(address, "#/");
+    assert.deepEqual(noticeTexts(root), [], "the sentence of the reset left");
+    assert.deepEqual(carriedParagraphs(root), ["Przepadło: patyk × 4."]);
+
+    await press(buttonNamed(mainOf(root), "Zamknij"));
+    await settle();
+    assert.deepEqual(carriedParagraphs(root), []);
   });
 });

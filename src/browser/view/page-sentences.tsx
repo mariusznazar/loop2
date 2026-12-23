@@ -1,7 +1,8 @@
 /**
  * The page's sentences (D-286, D-261, D-96): the one sentence of the page that stands in the login
  * card or above the first screen of the game, and the sentences of a loss — the notice of a carried
- * game and the sentence of a discarded saved game state — which stand until the player closes them.
+ * game, that of what a reset of a part lost and the sentence of a discarded saved game state — which
+ * stand until the player closes them.
  * `PageSentence` is the one component of such a sentence, which the card draws in its own root and
  * the row of sentences draws in this one.
  *
@@ -24,7 +25,10 @@ export type RefusedLoad = {
   readonly role: "refused-load";
 };
 
-/** The notice above a carried game: its sentences in order, one notice with one button (D-96). */
+/**
+ * The notice above a carried game (D-96), or of what a reset of a part lost (D-546): its sentences in
+ * order, one notice with one button.
+ */
 export type CarriedLoad = {
   readonly sentences: readonly string[];
   readonly role: "carried";

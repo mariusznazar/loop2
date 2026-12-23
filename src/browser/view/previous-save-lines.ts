@@ -45,24 +45,25 @@ export const GAME_STARTS_ANEW =
 
 /**
  * The one-time sentence above the game that a reset of a part built (D-402), which names the program
- * the unsaved changes of a closed map run's copy were kept as, where there is one, and what did not
- * fit in the chest (D-546).
+ * the unsaved changes of a closed map run's copy were kept as (D-546), where there is one.
  */
-export function partResetSentence({
-  keptName,
-  lost,
-}: Pick<ResetResult, "keptName" | "lost">): string {
+export function partResetSentence(keptName: string | null): string {
   const waits = "Poprzednia gra czeka jako poprzedni zapis";
-  const first =
-    keptName === null
-      ? `${waits}.`
-      : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
-  const gone = lostSentence(
+  return keptName === null
+    ? `${waits}.`
+    : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
+}
+
+/**
+ * The sentence of what a reset of a part could not put into the chest (D-546), or null with nothing
+ * lost. It says a loss, so it stands apart from the sentence above, until closed (D-286).
+ */
+export function partResetLoss(lost: ResetResult["lost"]): string | null {
+  return lostSentence(
     Object.entries(lost).map(([item, count]) => ({
       kind: "item",
       name: ITEMS[item as ItemId].name,
       count,
     })),
   );
-  return gone === null ? first : `${first} ${gone}`;
 }

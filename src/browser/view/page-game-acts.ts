@@ -29,7 +29,10 @@ export function signedOut(failure: AccountFailure): boolean {
 export type GameStart = {
   readonly state: GameState;
   readonly revision: number;
-  /** The notice of a carried game or the sentence of a discarded save; none for a loaded or new one. */
+  /**
+   * The notice of a carried game or of what a reset of a part lost, or the sentence of a discarded
+   * save; none for any other.
+   */
   readonly notice: LossSentence | null;
   readonly afterRefusedLoad?: boolean;
 };
