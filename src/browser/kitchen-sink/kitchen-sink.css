@@ -49,7 +49,7 @@
  * focus, never the one in force, which is the third; the rule above would give every button the
  * background `highlight`, and the one in force keeps its fill `selected` under the pointer, as
  * styles.css draws it. A button at the focus stands over its neighbours there too, so that the next
- * one does not cover its ring.
+ * one does not cover its ring, and the strip in `page` lies under that ring.
  */
 .sample-hover .joined-switch > .button {
   background: transparent;
@@ -65,6 +65,12 @@
 
 .sample-focus .joined-switch > .button {
   position: relative;
+}
+
+.sample-focus .joined-switch > .button:nth-child(2) {
+  z-index: 1;
+  box-shadow: 0 0 0 calc(2 * var(--focus-offset) + var(--focus-width))
+    var(--page);
 }
 
 /* The five switches of the sample of each button in force, one under another. */
