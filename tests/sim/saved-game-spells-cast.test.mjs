@@ -11,6 +11,8 @@
 // Otulina of 3 blows), D-140 (the creature loses its next two turns to „Zawierucha”), D-144 („Podmuch”
 // and „Zawierucha” deal no damage), D-386 (the load admits every game state the game's own functions
 // make) and D-213 (a crafted document is refused only where it is badly built) in foundations/decisions.md.
+// The last two cases take the turns of „Żar” and „Szron”: a fight with both loads back, and a turn of
+// effects whose own fields are badly built or disagree is refused (D-213).
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
