@@ -26,6 +26,17 @@ sys.exit(int(exit_file.read_text()) if exit_file.exists() else 0)
 """
 
 
+# The installer of the browser: a stand-in stage as above, in the place of playwright-core.
+INSTALLER = """\
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+
+writeFileSync("browser-install", process.argv.slice(2).join(" "));
+appendFileSync("stages-run", "browser-install\\n");
+if (existsSync("exit-browser-install"))
+  process.exitCode = Number(readFileSync("exit-browser-install", "utf8"));
+"""
+
+
 class GateFixture:
     def __init__(self, case):
         temporary = tempfile.TemporaryDirectory(prefix="loop2-gate-")
@@ -57,6 +68,7 @@ class GateFixture:
             (".the-way/instruction-files/check_instructions.py", "instructions-stage"),
         ):
             self.write(path, STAND_IN.format(marker=marker))
+        self.write("node_modules/playwright-core/cli.js", INSTALLER)
 
     def write(self, name, content):
         path = self.root / name

@@ -993,13 +993,12 @@ Tekst, który wpisał gracz, łamie się w swoim wierszu (reguła A name typed b
 its row). Przycięcie obrazka ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o
 ile niczego, z czym gracz działa, nie chowa (D-349, D-389).
 
-Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px strona się nie
-przewija w bok, a listy `contentWiderThanItsBox` i `outsideTheWindow` są puste. Pozycja na liście
-jest znakiem, nie wyrokiem: obrazek sceny albo przycięty element może się na niej pokazać, a to, czy
-napis wychodzi poza ramkę, rozstrzyga zrzut. Pasek zakładek, który przewija się w bok, i pas krainy
-na ekranie Mapy mogą stać na pierwszej z tych list i są zgodne z regułą, o ile przewijają się
-w swojej ramce, a strona zachowuje szerokość okna. Przegląd zmiany czyta każdy zmieniony ekran w tym
-pomiarze.
+Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px
+`scrollsToTheSide` mówi `false`, a listy `framesThatScrollToTheSide` i `textOverItsFrame` są puste.
+Pasek zakładek, który przewija się w bok, i pas krainy na ekranie Mapy mogą stać na pierwszej
+z tych list i są zgodne z regułą, o ile przewijają się w swojej ramce, a strona zachowuje szerokość
+okna. Stałe testy z `tests/browser/` czytają ten pomiar na każdym ekranie z każdą jego zakładką,
+w jednym stanie gry (D-691); przegląd zmiany czyta go w pozostałych stanach zmienionego ekranu.
 
 ### Everything is done by touch, and every control holds the touch target
 
@@ -1053,14 +1052,14 @@ układu komputera zostają takie, jakie są.
   chybione dotknięcie niczego nie przesuwa ani nie usuwa (D-288).
 
 Przegląd zmiany czyta każdą kontrolkę zmienionego ekranu wobec minimum, w pomiarze z
-`.claude/skills/loop2-play/SKILL.md` (lista `controlsSmallerThan48`), i każdą czynność wobec
+`.claude/skills/loop2-play/SKILL.md` (lista `touchAreasSmallerThan48`), i każdą czynność wobec
 pytania, czy da się ją zrobić samym dotykiem.
 
 ### A change is checked in both layouts
 
 - **Decision:** D-396 · D-331 · D-504
 - **Invariant:** none
-- **Good:** Zmiana ekranu Wiedza sprawdzona w Chromium przy obszarze strony 1280 × 720 px, bez dotyku, a potem przy 360 px w oknie wyższym niż szerokie, z dotykiem, z pomiarem, który nie zgłasza przewijania w bok, napisu poza ramką ani kontrolki mniejszej niż minimum; ekran Mapy sprawdzony tak samo, z pasem krainy, który pomiar może wymienić na liście treści szerszej od ramki, bo przewija się w swojej ramce, a strona zachowuje szerokość okna; usterka widziana przy 1100 px sprawdzona przy 1100 px.
+- **Good:** Zmiana ekranu Wiedza sprawdzona w Chromium przy obszarze strony 1280 × 720 px, bez dotyku, a potem przy 360 px w oknie wyższym niż szerokie, z dotykiem, z pomiarem, który nie zgłasza przewijania w bok, napisu poza ramką ani kontrolki mniejszej niż minimum; ekran Mapy sprawdzony tak samo, z pasem krainy, który pomiar może wymienić na liście ramek przewijanych w bok, bo przewija się w swojej ramce, a strona zachowuje szerokość okna; usterka widziana przy 1100 px sprawdzona przy 1100 px.
 - **Bad:** Sprawdzenie przy rozdzielczości ekranu 1280 × 720 px; układ telefonu sprawdzany kliknięciem myszy; ekran zaprojektowany dla komputera, z układem telefonu dopisanym w osobnym zadaniu; reguła układu telefonu uznana za sprawdzoną, bo test jest zielony.
 
 Ekran projektuje się od razu w obu układach: zmiana, która dodaje albo zmienia ekran, dostaje
