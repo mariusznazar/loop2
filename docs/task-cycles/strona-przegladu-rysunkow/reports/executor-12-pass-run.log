@@ -1,0 +1,21 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/drawings-server.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a page file is served under /rysunki/ (134.9918ms)
+✔ the root and the paths beside the subdirectory are refused (63.8565ms)
+✔ raw and encoded ways out of the directory are refused (73.5705ms)
+✔ the server listens on 127.0.0.1 alone (12283.8404ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13364.3813
+EXIT 0

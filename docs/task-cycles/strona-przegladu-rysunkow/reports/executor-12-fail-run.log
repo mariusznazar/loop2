@@ -1,0 +1,90 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/drawings-server.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✖ a page file is served under /rysunki/ (3.3215ms)
+✖ the root and the paths beside the subdirectory are refused (0.9685ms)
+✖ raw and encoded ways out of the directory are refused (0.6774ms)
+✖ the server listens on 127.0.0.1 alone (0.7557ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 824.2253
+
+✖ failing tests:
+
+test at tests\drawings-server.test.mjs:96:1
+✖ a page file is served under /rysunki/ (3.3215ms)
+  AssertionError [ERR_ASSERTION]: precondition: the server listens
+      at listeningPort (file:///tests/drawings-server.test.mjs:42:10)
+      at get (file:///tests/drawings-server.test.mjs:48:16)
+      at TestContext.<anonymous> (file:///tests/drawings-server.test.mjs:98:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\drawings-server.test.mjs:103:1
+✖ the root and the paths beside the subdirectory are refused (0.9685ms)
+  AssertionError [ERR_ASSERTION]: precondition: the server listens
+      at listeningPort (file:///tests/drawings-server.test.mjs:42:10)
+      at get (file:///tests/drawings-server.test.mjs:48:16)
+      at TestContext.<anonymous> (file:///tests/drawings-server.test.mjs:113:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\drawings-server.test.mjs:119:1
+✖ raw and encoded ways out of the directory are refused (0.6774ms)
+  AssertionError [ERR_ASSERTION]: precondition: the server listens
+      at listeningPort (file:///tests/drawings-server.test.mjs:42:10)
+      at get (file:///tests/drawings-server.test.mjs:48:16)
+      at TestContext.<anonymous> (file:///tests/drawings-server.test.mjs:130:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\drawings-server.test.mjs:136:1
+✖ the server listens on 127.0.0.1 alone (0.7557ms)
+  AssertionError [ERR_ASSERTION]: precondition: the server listens
+      at listeningPort (file:///tests/drawings-server.test.mjs:42:10)
+      at TestContext.<anonymous> (file:///tests/drawings-server.test.mjs:138:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+EXIT 1
