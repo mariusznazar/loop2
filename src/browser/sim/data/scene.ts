@@ -216,15 +216,12 @@ export const SCENE_DUST = {
 
 /**
  * Where the effects of a gathering's end stand, in the scene's pixels. Relative to the left edge of
- * the mage's frame: the point on the mage's body, above the line it stands on, where the icon of a
- * gathered resource lands (`body`), and the point of its feet where an effect starts or stands where
- * the resource has no prop (`feet`, the fibre's). The cloud of dust stands on the ground line with
- * its picture's lowest row `dustSink` pixels below it, where its smoke ends two rows above the
- * picture's bottom edge.
+ * the mage's frame is the point on the mage's body, above the line it stands on, where the icon of a
+ * gathered resource lands (`body`). The cloud of dust stands on the line of the prop with its picture's
+ * lowest row `dustSink` pixels below it, where its smoke ends two rows above the picture's bottom edge.
  */
 export const SCENE_EFFECTS = {
   body: { x: SCENE.mageMiddle, up: 18 },
-  feet: { x: SCENE.mageMiddle, up: 3 },
   dustSink: 2,
   /** How far above the higher of its two ends the flying icon's arc rises. */
   arc: 6,
@@ -352,7 +349,14 @@ export const SCENE_MOMENTS = {
   specks: readonly SceneSpeck[];
 };
 
-/** The props of the scene, by the resource each shows; a resource with no prop has none here. */
+/**
+ * The prop of each resource, one of its own (D-720). The scene shows those of the map's resources, and
+ * every one has a place that no other takes, also of resources no map holds together today, so that a
+ * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
+ * the stone, then the fire, the waiting mage, the mushroom, the herb and the berry bush: the stone
+ * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
+ * mushroom or the herb stands between the two and hides neither whole.
+ */
 export const SCENE_PROPS = {
   stick: {
     picture: { file: "sticks.png", width: 22, height: 13, frames: 1 },
@@ -372,7 +376,31 @@ export const SCENE_PROPS = {
     mageAt: 32,
     mageFaces: "left",
   },
-} as const satisfies Partial<Record<ResourceId, ScenePropSpot>>;
+  fiber: {
+    picture: { file: "dry-grass.png", width: 18, height: 22, frames: 1 },
+    place: { x: 17, y: 126 },
+    mageAt: 14,
+    mageFaces: "left",
+  },
+  stone: {
+    picture: { file: "stones.png", width: 17, height: 13, frames: 1 },
+    place: { x: 104, y: 130 },
+    mageAt: 63,
+    mageFaces: "right",
+  },
+  mushroom: {
+    picture: { file: "mushrooms.png", width: 16, height: 16, frames: 1 },
+    place: { x: 192, y: 132 },
+    mageAt: 187,
+    mageFaces: "left",
+  },
+  herb: {
+    picture: { file: "herb.png", width: 16, height: 19, frames: 1 },
+    place: { x: 233, y: 130 },
+    mageAt: 191,
+    mageFaces: "right",
+  },
+} as const satisfies Record<ResourceId, ScenePropSpot>;
 
 /**
  * The picture band at the top of Siedziba, in the pixels of its picture: one picture, the snow

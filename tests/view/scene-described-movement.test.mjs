@@ -442,7 +442,14 @@ test("the figure of layers stands in the order of the things where the sheet doe
   ).at(100);
   assert.deepEqual(
     things.map((thing) => ("layers" in thing ? "figure" : fileOf(thing))),
-    ["sticks.png", "berry-bush.png", "moss.png", "fire.png", "figure"],
+    [
+      "sticks.png",
+      "berry-bush.png",
+      "moss.png",
+      "dry-grass.png",
+      "fire.png",
+      "figure",
+    ],
   );
   assert.equal(things.at(-1), character);
   const { x, y, width, height, sink } = character;

@@ -1,28 +1,24 @@
 /**
- * Gathering in the scene of a map run: which prop belongs to which resource, the side a prop lies on
- * and the effect of a gathering's end. Pure; nothing runs when the module is imported.
+ * Gathering in the scene of a map run: the side the prop of a resource lies on and the effect of a
+ * gathering's end. Pure; nothing runs when the module is imported.
  */
 import type { DoingTarget } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
-import type { ResourceId } from "../sim/data/resources.js";
 import {
   SCENE,
   SCENE_DUST,
   SCENE_EFFECTS,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
-import type { ScenePropSpot, SceneSpot } from "../sim/data/scene.js";
+import type { ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 
-/** The prop of each resource that has one in the scene. */
-export const PROPS: Partial<Record<ResourceId, ScenePropSpot>> = SCENE_PROPS;
-
 /** The side the prop of a doing's target lies on, as the data gives it; null where it has no prop. */
 export function propSide(target: DoingTarget | null): "right" | "left" | null {
-  const props: Partial<Record<DoingTarget, ScenePropSpot>> = PROPS;
+  const props: Partial<Record<DoingTarget, ScenePropSpot>> = SCENE_PROPS;
   return target === null ? null : (props[target]?.mageFaces ?? null);
 }
 
@@ -44,8 +40,8 @@ const USES_BACKPACK: ReadonlySet<string> = new Set([
 
 /**
  * The effect of the end of a gathering, an effect of an ordinary event (D-317): the icon of the
- * resource gathered flying from the prop, or from the mage's feet where the resource has none, to the
- * mage's body, or the cloud of dust of a miss, standing at the prop or at the feet.
+ * resource gathered flying from its prop to the mage's body, or the cloud of dust of a miss, standing at
+ * the prop.
  */
 export type SceneEffect =
   | { kind: "flight"; href: string; from: ScenePoint; to: ScenePoint }
@@ -92,34 +88,21 @@ export function sceneEffect(
   const gained =
     run.character.backpack[resource] > was.character.backpack[resource];
   if (!gained && kind === "patrol") return null;
-  const prop: SceneSpot | undefined = PROPS[resource];
-  const feet = {
-    x: mageX + SCENE_EFFECTS.feet.x,
-    y: SCENE.groundLine - SCENE_EFFECTS.feet.up,
-  };
-  if (!gained) {
-    const middle =
-      prop === undefined ? feet.x : prop.place.x + prop.picture.width / 2;
-    const sink = SCENE_EFFECTS.dustSink;
+  const { place, picture } = SCENE_PROPS[resource];
+  const middle = place.x + picture.width / 2;
+  if (!gained)
     return {
       kind: "dust",
       sprite: {
         ...spriteOf(SCENE_DUST),
         x: middle - SCENE_DUST.width / 2,
-        y: (prop === undefined ? SCENE.groundLine : prop.place.y) + sink,
+        y: place.y + SCENE_EFFECTS.dustSink,
       },
     };
-  }
   return {
     kind: "flight",
     href: `/icons/${RESOURCES[resource].icon}.svg`,
-    from:
-      prop === undefined
-        ? feet
-        : {
-            x: prop.place.x + prop.picture.width / 2,
-            y: prop.place.y - prop.picture.height / 2,
-          },
+    from: { x: middle, y: place.y - picture.height / 2 },
     to: {
       x: mageX + SCENE_EFFECTS.body.x,
       y: SCENE.groundLine - SCENE_EFFECTS.body.up,
