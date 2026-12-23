@@ -107,6 +107,7 @@ const countOf = (run, item) =>
 const mark = (piece) => piece.madeHere === true;
 
 test("„Wyrzuć” takes the piece that was brought in before the made one, whichever came first", () => {
+  // decision: D-23 "On a map that asks for pieces made there (D-136), „Wyrzuć — {rzecz}” picks among pieces of one kind otherwise, as D-474 gives."
   // decision: D-474 "On a map that asks for pieces made there (D-136), „Wyrzuć — {rzecz}” takes a piece that does not count before one that counts, and among those the one that came first."
   for (const backpackPieces of [
     [club(1), made(club(2))],

@@ -16,7 +16,7 @@ type RequirementCount = {
   met: boolean;
 };
 
-/** One item of an order with the pieces of it made here and the number the map asks. */
+/** One item of an order map with the pieces of it made here and the number the map asks. */
 export type MadeHerePart = {
   item: MadeHereKind;
   count: number;
@@ -25,7 +25,7 @@ export type MadeHerePart = {
 
 /**
  * One requirement of a map's solving condition, with the map run's count of it. The requirement of
- * pieces in the backpack names its item; the one of pieces made here, one for the whole order, holds
+ * pieces in the backpack names its item; the one of pieces made here, one for the whole order map, holds
  * its parts and its kit.
  */
 export type SolvingRequirement =
@@ -38,7 +38,7 @@ export type SolvingRequirement =
     } & RequirementCount);
 
 /**
- * The requirement of an order. For one item `count` is the pieces made, also above the number asked;
+ * The requirement of an order map. For one item `count` is the pieces made, also above the number asked;
  * for a kit each part counts up to its number, so that a surplus of one part hides no lack of another.
  */
 function madeHereRequirement(

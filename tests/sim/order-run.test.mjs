@@ -125,7 +125,7 @@ test(
 );
 
 test(
-  "the requirement of the order stands last and its parts in the order of the data, one item with its real count also above the number asked",
+  "the requirement of the order map stands last and its parts in the order of the data, one item with its real count also above the number asked",
   onOrder(
     {
       streak: 480,

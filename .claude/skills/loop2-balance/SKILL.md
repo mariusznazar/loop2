@@ -398,7 +398,7 @@ which no rung carries (D-464). To add a rung:
    opener's by identifier and given only the numbers that change, and the solving condition's numbers
    of the kind the opener has. A resource the rung does not give stays in the row with density 0, so
    no map run places it. A row that adds a resource, an attacker, a kind of solving condition or an
-   item of an order the opener lacks is refused. A row changes no creature.
+   item made there that the opener does not ask for is refused. A row changes no creature.
 3. The row writes no name. The game composes it from the name of the first map of the line that is no
    rung, and the Roman numeral of the rung's place in the line: II for the first rung, then III, IV
    and so on (D-465).

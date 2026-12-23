@@ -45,7 +45,7 @@ const composed = (madeHere, counts) =>
     "Las II",
   );
 
-test("a rung of an order changes the counts it gives and keeps the opener's other counts, its order, its kit and its list", () => {
+test("a rung of an order map changes the counts it gives and keeps the opener's other counts, the order of its items, its kit and its list", () => {
   // decision: D-464 "A rung has the same resources in the same order, the same attackers and the same kinds of solving condition as the map that opens it, which its row matches by identifier and by kind and changes in their numbers alone"
   const rung = composed(CLOTHES, [
     { item: "fiberLeggings", count: 3 },
@@ -97,7 +97,7 @@ test("a rung's row that asks for an item its opener does not, names one twice or
   );
 });
 
-/** What is wrong in the order and in the list of a map, by the words of each fault; none for a map with neither. */
+/** What is wrong in the made pieces a map asks and in its list, by the words of each fault; none for a map with neither. */
 function faultsOf(map) {
   const faults = [];
   const repeated = (ids) => new Set(ids).size !== ids.length;
@@ -126,7 +126,7 @@ function faultsOf(map) {
   return faults;
 }
 
-/** What in an order and a list a rung does not hold as its opener does, counts apart. */
+/** What in an order map's pieces and list a rung does not hold as its opener does, counts apart. */
 function rungFaultsOf(rung, opener) {
   const faults = [];
   const asked = (map) => map.solving.madeHere?.items.map(({ item }) => item);
@@ -141,7 +141,7 @@ function rungFaultsOf(rung, opener) {
 // A rung's composed name ends with the numeral of its place in its line (D-465).
 const isRungName = (name) => / [IVX]{2,}$| [VX]$/.test(name);
 
-test("every map of the game's data has a well-formed order and list where it has one, and each rung holds its opener's but for the counts", () => {
+test("every map of the game's data has well-formed made pieces and list where it has them, and each rung holds its opener's but for the counts", () => {
   // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds"
   let rungs = 0;
   for (const [id, map] of Object.entries(MAPS)) {
@@ -153,7 +153,7 @@ test("every map of the game's data has a well-formed order and list where it has
   assert.ok(rungs >= 17, "precondition: the rungs of the data were read");
 });
 
-test("the check of well-formedness finds each fault of a laid order and list, and none in well-formed ones", () => {
+test("the check of well-formedness finds each fault of a laid order map and list, and none in well-formed ones", () => {
   assert.deepEqual(faultsOf(orderOf(HATCHETS)), []);
   assert.deepEqual(faultsOf(orderOf(CLOTHES)), []);
   assert.deepEqual(

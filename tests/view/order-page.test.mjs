@@ -45,7 +45,7 @@ test(
   onLas(
     { solving: { streak: 480, defeatedAttacks: 2, ...hatchets(4) } },
     (page) => {
-      // decision: D-327 "For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione tutaj: {przedmiot}” with the item's icon for each item the condition asks for, and once under them „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”."
+      // decision: D-327 "For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione tutaj: {przedmiot}” with the item's icon for each item the condition asks for, and once under them, where no row of pieces in the backpack carries it already, „w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz”."
       assert.deepEqual(barsWithIcons(page), [
         ["Passa", "0 / 8 h", []],
         ["Pokonane napaści", "0 / 2", []],

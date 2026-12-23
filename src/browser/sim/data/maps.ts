@@ -32,14 +32,14 @@ export type MapResourceDef = {
   renewMinutes?: number;
 };
 
-/** One item an order asks to be made on the map, and the number of its pieces, a whole number above zero. */
+/** One item an order map asks to be made on the map, and the number of its pieces, a whole number above zero. */
 export type MadeHereCount = { item: MadeHereKind; count: number };
 
 /**
- * The pieces a map asks to be made on it (D-136), each item once. An order of several items has the
- * words of its kit, the name in the bar and the plural genitive for the warning of the card; an order
- * of one item has none, since it is named by its item. The order of the items is the order of their
- * bars in „Cel”.
+ * The pieces a map asks to be made on it (D-136), each item once. An order map that asks for several
+ * items has the words of its kit, the name in the bar and the plural genitive for the warning of the
+ * card; one that asks for one item has none, since it is named by its item. The order of the items is
+ * the order of their bars in „Cel”.
  */
 export type MadeHereDef =
   | { items: readonly [MadeHereCount]; kit?: never }
@@ -68,7 +68,7 @@ export type SolvingDef = {
 };
 
 /**
- * What a rung's row gives of its opener's solving condition. Of an order it gives counts alone,
+ * What a rung's row gives of its opener's solving condition. Of an order map's pieces it gives counts alone,
  * matched to the opener's items by identifier, so the row has no place for a kit (D-464).
  */
 export type RungSolvingDef = Omit<SolvingDef, "madeHere"> & {
@@ -216,7 +216,7 @@ function matchedById<T extends { id: string }>(
   }));
 }
 
-/** The opener's order with the counts its row gives; the items, their order and the kit are the opener's. */
+/** What the opener, an order map, asks, with the counts its row gives; the items, their order and the kit are the opener's. */
 function madeHereOf(
   opener: MadeHereDef,
   rows: readonly MadeHereCount[],
@@ -264,8 +264,8 @@ function solvingOf(
  * The whole map of a rung from its row and the map that opens it (D-464): the numbers the row gives,
  * the resources, the attackers and the solving condition matched to the opener's by identifier and by
  * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
- * A row that would add a resource, an attacker, a kind of solving condition or an item of an order the
- * opener lacks is refused.
+ * A row that would add a resource, an attacker, a kind of solving condition or an item made there that the
+ * opener does not ask for is refused.
  */
 export function composeRung(
   opener: MapDef,
