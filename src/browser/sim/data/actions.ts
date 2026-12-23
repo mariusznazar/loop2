@@ -15,15 +15,26 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146); a spell that takes the creature's next turns (D-140).
+ * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature.
  */
-export type CombatEffect =
+export type CombatEffect = (
   | { damage: number }
   | { strikes: "target" }
   | { reducesNextDamageBy: number }
   | { heals: "target"; place: GearPlace }
   | { endsInFlight: true }
-  | { losesTurns: number };
+  | { leaves: LastingEffect }
+) & { leaves?: LastingEffect };
+
+/**
+ * An effect that stays on the creature for `turns` of its turns (D-140): a stun takes them, a burn
+ * takes `damage` health in each, a slow takes every other one. `recast` says what a second cast does
+ * while the effect lasts: it sets the turns anew, or it cannot be carried out.
+ */
+export type LastingEffect = {
+  turns: number;
+  recast: "refreshes" | "refused";
+} & ({ kind: "stun" } | { kind: "burn"; damage: number } | { kind: "slow" });
 
 export type ActionDef = {
   label: string;
@@ -352,7 +363,7 @@ export const ACTIONS = {
     minutes: null,
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
-    combat: { losesTurns: 2 },
+    combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
     icon: "whirlwind",
     iconTitle: "Whirlwind icon",
     description: "Czar walki, który na chwilę odbiera stworzeniu ruch.",

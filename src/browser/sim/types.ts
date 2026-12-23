@@ -243,13 +243,26 @@ export type CombatCharacterAction = {
 };
 
 /**
+ * What burning and slowing did to the creature in a turn, each absent where that effect did not act.
+ * `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
+ */
+export type CombatCreatureEffects = {
+  /** The health the fire took and the creature's health after it. */
+  burn?: { damage: number; creatureHealth: number; ends: boolean };
+  /** `takesTurn` is true where slowing alone took the turn: one a stun took too is the stun's. */
+  slow?: { takesTurn: boolean; ends: boolean };
+};
+
+/**
  * A combat turn: the action of each side, at most one (D-146). The creature's part is none only in the
- * last turn of an encounter in which the character acts first, where the character's action beat the
- * creature or fled by „Podmuch” before the creature's response (D-140).
+ * last turn of an encounter, where the character, acting first, beat the creature or fled by „Podmuch”
+ * before its response (D-140), or where the fire beat the creature before its action.
  */
 export type CombatExchange = {
   creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
+  /** Present only for a turn in which burning or slowing acted on the creature. */
+  creatureEffects?: CombatCreatureEffects;
 };
 
 /**

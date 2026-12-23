@@ -87,7 +87,9 @@ test("the three spells of combat each carry their combat effect and no minutes",
   // decision: D-144 "The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well"
   assert.deepEqual(ACTIONS.spark.combat, { damage: 6 });
   assert.deepEqual(ACTIONS.gust.combat, { endsInFlight: true });
-  assert.deepEqual(ACTIONS.gale.combat, { losesTurns: 2 });
+  assert.deepEqual(ACTIONS.gale.combat, {
+    leaves: { kind: "stun", turns: 2, recast: "refreshes" },
+  });
   assert.deepEqual(ACTIONS.kick.combat, { damage: 3 });
   for (const id of ["wrap", "sense", "renew"])
     assert.equal(ACTIONS[id].combat, undefined, id);

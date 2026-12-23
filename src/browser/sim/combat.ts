@@ -5,6 +5,7 @@ import {
   castInCombat,
   type Fight,
   isCombatSpell,
+  leftOn,
   losingTurn,
   struckWrap,
 } from "./combat-spells.js";
@@ -209,7 +210,8 @@ function counterDamage(
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
  * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
  * with the bought ranks and wears its weapon (D-457, D-145); „Odskocz” sets the reduction of the next
- * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144).
+ * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144). Whatever the action,
+ * it then leaves on the creature the lasting effect its data give it (D-140).
  */
 function characterTurn(
   run: MapRun,
@@ -299,6 +301,7 @@ function characterTurn(
       throw new Error("combat: selected strike has no weapon to strike with");
     }
   }
+  next = leftOn(next, action.kind);
   return {
     fight: next,
     action: {
@@ -397,7 +400,7 @@ export function resolveCombat(
     character: acting.character,
     natureEnergy: run.natureEnergy,
     wrap: run.wrap,
-    lostTurns: 0,
+    lasting: {},
     fled: false,
   };
   const exchanges: CombatExchange[] = [];

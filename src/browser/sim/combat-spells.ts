@@ -1,5 +1,5 @@
 import { paidNatureEnergy } from "./body.js";
-import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { combatDamage, natureEnergyCost } from "./program.js";
 import { practiced, skillBonus } from "./skills.js";
 import { wrapLeft } from "./spells.js";
@@ -15,9 +15,8 @@ import type {
 /**
  * What the turns of an encounter carry from one to the next: the health of both sides, the one reduction
  * waiting for the next damaging strike with whether a dodge set it (D-144), the practice gathered, the
- * character as its gear and backpack stand, its nature energy and its Otulina, the creature's next
- * actions „Zawierucha” takes
- * that have not come yet (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
+ * character as its gear and backpack stand, its nature energy and its Otulina, the lasting effects on
+ * the creature (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
  */
 export type Fight = {
   characterHealth: number;
@@ -29,8 +28,13 @@ export type Fight = {
   character: RunCharacter;
   natureEnergy: number;
   wrap: Wrap | null;
-  lostTurns: number;
+  lasting: LastingEffects;
   fled: boolean;
+};
+
+/** The lasting effects on a creature, at most one of a kind; `turns` of each are those still to come. */
+export type LastingEffects = {
+  [Kind in LastingEffect["kind"]]?: Extract<LastingEffect, { kind: Kind }>;
 };
 
 /**
@@ -50,11 +54,11 @@ export function isCombatSpell(kind: Action["kind"]): boolean {
 /**
  * The fight after the character carried out a spell of combat in its turn, and the damage it dealt:
  * the nature energy of the spell taken in the turn, from what the turns before left (D-141), one
- * practice of the tree the spell grows (D-193, D-150), and its effect (D-144): „Iskra” its damage of
- * the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down to 0;
- * „Podmuch” the flight that ends the encounter (D-146); „Zawierucha” the creature's next actions,
- * set to the number of the data and never added to those still waiting (D-140). The caller picked
- * the spell, so the energy reaches its price. Inputs stay unchanged.
+ * practice of the tree the spell grows (D-193, D-150), and what it does at once (D-144): „Iskra” its
+ * damage of the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down
+ * to 0; „Podmuch” the flight that ends the encounter (D-146); „Zawierucha” nothing at once, its effect
+ * being the one `leftOn` leaves. The caller picked the spell, so the energy reaches its price. Inputs
+ * stay unchanged.
  */
 export function castInCombat(
   fight: Fight,
@@ -72,11 +76,11 @@ export function castInCombat(
   };
   if (effect !== undefined && "endsInFlight" in effect)
     return { fight: { ...paid, fled: true }, damage: 0 };
-  if (effect !== undefined && "losesTurns" in effect)
-    return { fight: { ...paid, lostTurns: effect.losesTurns }, damage: 0 };
   const base = combatDamage(action, null);
-  if (base === null)
+  if (base === null) {
+    if (effect?.leaves !== undefined) return { fight: paid, damage: 0 };
     throw new Error(`combat: ${action.kind} is no spell of combat`);
+  }
   const damage = base + skillBonus(skills, "damage", action.kind);
   return {
     fight: {
@@ -88,14 +92,29 @@ export function castInCombat(
 }
 
 /**
- * The fight with the creature's action of this turn lost to „Zawierucha”, one fewer of its lost turns
- * left (D-140); null where none waits and the creature acts. Where the character acts first, the
+ * The fight with the lasting effect an action of `kind` leaves on the creature, its turns set to the
+ * number of the data and never added to those still to come (D-140); the very fight for an action
+ * that leaves none.
+ */
+export function leftOn(fight: Fight, kind: Action["kind"]): Fight {
+  const leaves = (ACTIONS[kind] as ActionDef).combat?.leaves;
+  if (leaves === undefined) return fight;
+  return { ...fight, lasting: { ...fight.lasting, [leaves.kind]: leaves } };
+}
+
+/**
+ * The fight with the creature's action of this turn lost to a stun, one fewer of its turns still to
+ * come (D-140); null where no stun lasts and the creature acts. Where the character acts first, the
  * action of the turn in which it cast the spell is the first such action not yet come.
  */
 export function losingTurn(fight: Fight): Fight | null {
-  return fight.lostTurns > 0
-    ? { ...fight, lostTurns: fight.lostTurns - 1 }
-    : null;
+  const { stun, ...others } = fight.lasting;
+  if (stun === undefined) return null;
+  const lasting =
+    stun.turns > 1
+      ? { ...others, stun: { ...stun, turns: stun.turns - 1 } }
+      : others;
+  return { ...fight, lasting };
 }
 
 /**
