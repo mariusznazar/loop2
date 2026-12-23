@@ -37,6 +37,8 @@ export type KeptGame = {
    * kept state still knows its own save on the server (D-209, D-211).
    */
   readonly unansweredSaves: readonly number[];
+  /** Whether the outcome of a reset of the whole game is still unknown (D-661). */
+  readonly unknownReset: boolean;
 };
 
 /** One result the store took, with what the game view needs to draw it and to remember it. */
@@ -65,6 +67,8 @@ export type StateStoreOptions = {
   readonly afterRefusedLoad?: boolean;
   /** The save times of the saves of unknown outcome that came with a kept state (D-211). */
   readonly unansweredSaves?: readonly number[];
+  /** A reset of unknown outcome came with a kept state (D-661). */
+  readonly unknownReset?: boolean;
   /** The account client the saver saves through. */
   readonly client: Pick<AccountClient, "saveGame" | "loadSavedGame">;
   /** Another browser saved first: the page drops this game and loads the server's save. */
@@ -135,6 +139,9 @@ export type StateStore = {
   saveAndStandStill(): Promise<LogoutSave>;
   /** Lets a game held still go on; the first reading passes the time that went by. */
   goOn(): void;
+  /** Whether the outcome of a reset of the whole game is unknown, as the saver holds it (D-661). */
+  unknownReset(): boolean;
+  rememberUnknownReset(): void;
   /** The sentence of the header line of saving (D-208), or null while the line says nothing. */
   saveSentence(): string | null;
   /** Calls `listener` after each change of that sentence; returns the call that stops it. */
@@ -207,6 +214,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     afterConflict: options.afterConflict ?? false,
     afterRefusedLoad: options.afterRefusedLoad ?? false,
     unansweredSaves: options.unansweredSaves ?? [],
+    unknownReset: options.unknownReset ?? false,
     onConflict: () => options.onConflict(),
     onOutdated: () => options.onOutdated(),
     onSignedOut: () => options.onSignedOut(),
@@ -262,12 +270,15 @@ export function createStateStore(options: StateStoreOptions): StateStore {
         revision: saver.revision(),
         afterRefusedLoad: saver.marked(),
         unansweredSaves: saver.unansweredSaves(),
+        unknownReset: saver.unknownReset(),
       };
     },
     saveNow: () => saver.moment(),
     saveBeforeLogout: () => saver.saveBeforeLogout(),
     saveAndStandStill: () => saver.saveAndStandStill(),
     goOn: () => saver.goOn(),
+    unknownReset: () => saver.unknownReset(),
+    rememberUnknownReset: () => saver.rememberUnknownReset(),
     saveSentence: () => saver.sentence(),
     subscribeSaveSentence: (listener) => saver.subscribe(listener),
     halt() {
