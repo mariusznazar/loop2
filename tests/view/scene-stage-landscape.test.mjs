@@ -27,11 +27,17 @@ const SNOW = { file: "made-snow.png", width: 8, height: 8, frames: 1 };
 
 /** A landscape of two made-up trees, the nearer one mirrored, and another tile of snow. */
 const LANDSCAPE = {
-  trees: [
-    { picture: SECOND_TREE, x: 200, y: 120, mirrored: true },
-    { picture: FIRST_TREE, x: 50, y: 90, mirrored: false },
-  ],
-  snow: SNOW,
+  kind: { ground: SNOW },
+  layout: {
+    strips: [],
+    marks: [],
+    things: [
+      { picture: SECOND_TREE, x: 200, y: 120, mirrored: true },
+      { picture: FIRST_TREE, x: 50, y: 90, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+  },
 };
 
 /** The look as the stage reads it, with plain values; only what the landscape and the light take. */

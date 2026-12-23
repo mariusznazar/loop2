@@ -6,7 +6,7 @@
  * drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
  * browser comes in as arguments, so its life is checked without one.
  */
-import { SCENE_FOREST, SCENE_SNOW } from "../sim/data/scene-landscape.js";
+import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { errorWords } from "./last-resort.js";
@@ -26,7 +26,13 @@ import { createScenePictures } from "./scene-pictures.js";
 import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
 import type { SceneInstant, SceneShown } from "./scene-timeline.js";
 import { STAGE_CONTEXT } from "./stage.js";
-import type { Stage, StageOpener, StagePictures, StageSize } from "./stage.js";
+import type {
+  Stage,
+  StageLandscape,
+  StageOpener,
+  StagePictures,
+  StageSize,
+} from "./stage.js";
 
 /** A value of the browser that changes by itself; `watch` returns the end of the watching. */
 export type Watched<Value> = {
@@ -105,7 +111,12 @@ export type SceneHost = {
 const NO_EVENTS: readonly GameEvent[] = [];
 
 /** The landscape the stage draws, the same on every map: the host does not yet find a map's own. */
-const LANDSCAPE = { trees: SCENE_FOREST, snow: SCENE_SNOW };
+function landscapeShown(): StageLandscape {
+  const layout = SCENE_LAYOUTS.forest1;
+  const kind = layout && SCENE_KINDS[layout.kind];
+  if (!kind) throw new Error("The data hold no landscape for the scene.");
+  return { kind, layout };
+}
 
 /** Why the scene cannot be drawn, as the line in the console names it. */
 type NotDrawnCause =
@@ -381,10 +392,11 @@ function createDrawing(
     open() {
       if (stage !== null || causes.size > 0) return;
       if (!canvas || !context || !pictures) return;
-      const parts = { canvas, context, pictures, landscape: LANDSCAPE };
+      const parts = { canvas, context, pictures };
       const opened = guard.run(() => {
         stage = deps.openStage({
           ...parts,
+          landscape: landscapeShown(),
           look: deps.readLook(),
           onLost: lost,
           onRegained: regained,

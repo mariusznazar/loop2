@@ -226,7 +226,7 @@ test("the backgrounds of a kind have a cell for each of its maps in the order of
   assert.deepEqual(
     row.cells.map((cell) => [
       cell.label,
-      cell.drawing.landscape.trees.map((tree) => tree.x),
+      cell.drawing.landscape.layout.things.map((thing) => thing.x),
     ]),
     [
       ["Daleko", [20, 30]],
@@ -235,7 +235,7 @@ test("the backgrounds of a kind have a cell for each of its maps in the order of
     ],
   );
   assert.equal(
-    row.cells[2].drawing.landscape.trees[0].picture.file,
+    row.cells[2].drawing.landscape.layout.things[0].picture.file,
     "sprite-variants/landscapes/bog/a/reed.png",
   );
 });
@@ -264,8 +264,11 @@ test("a landscape variant plants its trees at the places of the present one, on 
   const group = groupOf(list, "landscapes", "forest");
   assert.deepEqual(group.crop, { x: 0, y: 0, width: 336, height: 152 });
   const [present, mine] = group.rows[0].cells;
-  assert.equal(mine.drawing.landscape.snow, present.drawing.landscape.snow);
-  const first = mine.drawing.landscape.trees[0];
+  assert.equal(
+    mine.drawing.landscape.kind.ground,
+    present.drawing.landscape.kind.ground,
+  );
+  const first = mine.drawing.landscape.layout.things[0];
   assert.deepEqual(
     { x: first.x, y: first.y, mirrored: first.mirrored },
     { x: 194, y: 102, mirrored: false },

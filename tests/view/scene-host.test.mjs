@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restart } from "../../dist/browser/sim/game.js";
 import {
-  SCENE_FOREST,
-  SCENE_SNOW,
+  SCENE_KINDS,
+  SCENE_LAYOUTS,
 } from "../../dist/browser/sim/data/scene-landscape.js";
 import {
   createSceneHost,
@@ -229,11 +229,11 @@ test("the stage gets the canvas with its context, the whole set of pictures and 
   assert.equal(look, "the look");
 });
 
-test("the stage gets the landscape the data hold: the trees and the tile of snow of the forest", async () => {
+test("the stage gets the landscape the data hold: the whole layout of the forest with its kind", async () => {
   const { opened } = await standing(doing(STICKS));
   const [{ landscape }] = opened;
-  assert.deepEqual(landscape.trees, SCENE_FOREST);
-  assert.equal(landscape.snow, SCENE_SNOW);
+  assert.equal(landscape.kind, SCENE_KINDS.forest);
+  assert.equal(landscape.layout, SCENE_LAYOUTS.forest1);
 });
 
 test("one canvas and one set of pictures serve every entry and every game, with nothing drawn between entries", async () => {

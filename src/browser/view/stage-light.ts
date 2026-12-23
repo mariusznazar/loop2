@@ -105,9 +105,9 @@ export function drawShadows(renderer: WebGLRenderer): void {
 /** Fits the picture of the shadows to the ground in the frame, from the farthest tree to the lower edge. */
 function fitShadows(
   sun: DirectionalLight,
-  trees: StageLandscape["trees"],
+  { things }: StageLandscape["layout"],
 ): void {
-  const far = Math.min(...trees.map(({ y }) => y));
+  const far = Math.min(...things.map(({ y }) => y));
   const corners = [far, SCENE.height].flatMap((line) =>
     [0, SCENE.width].map((x) => groundPlace(x, line).position),
   );
@@ -128,7 +128,7 @@ function fitShadows(
 /** The sun, whose light alone the shadows take away. */
 function sunOf(
   { daylightSide, shadowStrength }: SceneLook,
-  trees: StageLandscape["trees"],
+  layout: StageLandscape["layout"],
 ): DirectionalLight {
   const sun = new DirectionalLight(daylightSide.colour, daylightSide.strength);
   sun.position.copy(SUN).multiplyScalar(SUN_DISTANCE);
@@ -136,7 +136,7 @@ function sunOf(
   sun.shadow.intensity = shadowStrength;
   sun.shadow.mapSize.set(SHADOW.width, SHADOW.height);
   sun.shadow.radius = SHADOW.radius;
-  fitShadows(sun, trees);
+  fitShadows(sun, layout);
   return sun;
 }
 
@@ -167,7 +167,7 @@ export function addLight(
   const { daylightAbove, firelight } = look;
   // The snow throws the light of the sky back, so it comes from all sides alike.
   const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
-  const sun = sunOf(look, landscape.trees);
+  const sun = sunOf(look, landscape.layout);
   const fire = new PointLight(
     firelight.colour,
     0,

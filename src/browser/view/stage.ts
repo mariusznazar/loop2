@@ -7,8 +7,7 @@
  */
 import { Scene, WebGLRenderer, setConsoleFunction } from "three";
 import { SCENE } from "../sim/data/scene.js";
-import type { ScenePicture } from "../sim/data/scene.js";
-import type { SceneTree } from "../sim/data/scene-landscape.js";
+import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { createStageCamera } from "./stage-camera.js";
@@ -30,11 +29,8 @@ export type StageSize = { width: number; height: number; density: number };
 /** The whole set of pictures of the scene, each under the `href` of its sprite. */
 export type StagePictures = ReadonlyMap<string, HTMLImageElement>;
 
-/** The landscape the stage plants: its trees, and the tile of snow its ground repeats. */
-export type StageLandscape = {
-  trees: readonly SceneTree[];
-  snow: ScenePicture;
-};
+/** The landscape the stage draws: the layout of one map and the kind of place it is of. */
+export type StageLandscape = { kind: SceneKind; layout: SceneLayout };
 
 export type StageParts = {
   canvas: HTMLCanvasElement;

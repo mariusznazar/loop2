@@ -126,15 +126,16 @@ export function addLandscape(
     landscape,
   }: Pick<StageParts, "pictures" | "look" | "landscape">,
 ): () => void {
-  const snow = textureOf(spriteOf(landscape.snow).href, pictures);
+  const { kind, layout } = landscape;
+  const snow = textureOf(spriteOf(kind.ground).href, pictures);
   snow.wrapS = RepeatWrapping;
   snow.wrapT = RepeatWrapping;
-  const ground = new Mesh(groundGeometry(landscape.snow), coverOf(snow));
+  const ground = new Mesh(groundGeometry(kind.ground), coverOf(snow));
   ground.receiveShadow = true;
 
   // One cover for each picture of a tree, however many trees stand on it.
   const treePictures = new Set<ScenePicture>(
-    landscape.trees.map(({ picture }) => picture),
+    layout.things.map(({ picture }) => picture),
   );
   const covers = new Map<ScenePicture, MeshLambertMaterial>(
     [...treePictures].map((picture) => {
@@ -145,7 +146,7 @@ export function addLandscape(
   );
   const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   // The sort keeps the order of the data where two stand on one line, as the still picture does.
-  const trees = [...landscape.trees]
+  const trees = [...layout.things]
     .sort((a, b) => a.y - b.y)
     .map((tree, place) => {
       const mesh = new Mesh(card, covers.get(tree.picture));

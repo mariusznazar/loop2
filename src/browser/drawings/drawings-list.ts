@@ -393,9 +393,15 @@ function landscapeCell(
   landscape: StageLandscape,
   addressOf: (picture: ScenePicture) => string,
 ): DrawingCell {
+  const { kind, layout } = landscape;
   const pictures = new Set([
-    landscape.snow,
-    ...landscape.trees.map((tree) => tree.picture),
+    kind.ground,
+    ...[
+      ...layout.strips,
+      ...layout.marks,
+      ...layout.things,
+      ...layout.walls,
+    ].map((element) => element.picture),
   ]);
   return {
     label,
@@ -408,18 +414,17 @@ function landscapeCell(
 }
 
 /**
- * A variant of a landscape: the trees at the places, the mirroring and the ground of the present one.
- * A tree's picture names the variant's address as its file, so the scene's code asks for it under
- * `/sprites/`, and the cell's loads say where it is.
+ * A variant of a landscape: the present layout on the present ground, each of its elements with the
+ * variant's picture. That picture names the variant's address as its file, so the scene's code asks for
+ * it under `/sprites/`, and the cell's loads say where it is.
  */
 function variantLandscapeCell(
-  pictures: SceneKind["pictures"],
-  present: StageLandscape,
+  { kind, layout }: StageLandscape,
   variant: Variant,
 ): DrawingCell {
   const swapped = new Map<string, ScenePicture>();
   const missing: string[] = [];
-  for (const [key, { file }] of Object.entries(pictures)) {
+  for (const [key, { file }] of Object.entries(kind.pictures)) {
     const found = fileOf(variant, key);
     if (found === undefined) {
       missing.push(key);
@@ -429,33 +434,45 @@ function variantLandscapeCell(
     swapped.set(file, { file: address, width, height, frames });
   }
   if (missing.length > 0) return gap(variant, missing);
-  const trees = present.trees.map((tree) => ({
-    ...tree,
-    picture: swapped.get(tree.picture.file) ?? tree.picture,
-  }));
+  const redrawn = <Element extends { picture: ScenePicture }>(
+    elements: readonly Element[],
+  ): Element[] =>
+    elements.map((element) => ({
+      ...element,
+      picture: swapped.get(element.picture.file) ?? element.picture,
+    }));
   return landscapeCell(
     variant.label,
-    { trees, snow: present.snow },
+    {
+      kind,
+      layout: {
+        ...layout,
+        strips: redrawn(layout.strips),
+        marks: redrawn(layout.marks),
+        things: redrawn(layout.things),
+        walls: redrawn(layout.walls),
+      },
+    },
     (picture) =>
-      picture === present.snow ? spriteOf(picture).href : picture.file,
+      picture === kind.ground ? spriteOf(picture).href : picture.file,
   );
 }
 
 /**
  * The backgrounds of one kind of place: a cell for each of its maps whose layout is drawn, in the
  * order of the data, then the variants, each in the layout of the first of those maps. A background
- * is shown in the whole frame: its trees and ground reach from edge to edge.
+ * is shown in the whole frame: its elements and ground reach from edge to edge.
  */
 function landscapeGroup(
   identifier: string,
-  { name, pictures, ground }: SceneKind,
+  kind: SceneKind,
   { layouts, maps }: DrawingsData,
   variants: readonly Variant[],
 ): DrawingGroup {
   const drawn = Object.values(maps).flatMap((map) => {
     const layout = own(layouts, map.layout);
     return map.kind === identifier && layout !== undefined
-      ? [{ name: map.name, landscape: { trees: layout.things, snow: ground } }]
+      ? [{ name: map.name, landscape: { kind, layout } }]
       : [];
   });
   const cells = drawn.map((map) =>
@@ -465,15 +482,15 @@ function landscapeGroup(
   if (first !== undefined)
     cells.push(
       ...variantsOf(variants, "landscapes", identifier).map((variant) =>
-        variantLandscapeCell(pictures, first.landscape, variant),
+        variantLandscapeCell(first.landscape, variant),
       ),
     );
   return {
     kind: "landscapes",
     identifier,
-    label: name,
+    label: kind.name,
     crop: FRAME_CROP,
-    rows: [{ key: identifier, label: name, cells }],
+    rows: [{ key: identifier, label: kind.name, cells }],
   };
 }
 
