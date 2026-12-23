@@ -201,7 +201,10 @@ ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki, gdy fokus nie
 z klawiatury; obwódka kontrolki, do której doszła klawiatura, zostaje bez zmiany. Przeglądarka
 liczy fokus przeniesiony ze skryptu po przeładowaniu albo po kliknięciu za widoczny, więc strona
 przenosi go z `focusVisible: false` (reguła Focus does not fall to the page), a reguła
-`:focus-visible` i jej selektor zostają bez zmiany.
+`:focus-visible` i jej selektor zostają bez zmiany. Po „Spróbuj ponownie” w panelu właściciela
+kontener nie rysuje obwódki także wtedy, gdy gracz nacisnął przycisk klawiaturą. Powód: przycisk
+znika, a obwódka wokół całego ekranu nie wskazuje niczego, co da się nacisnąć; następny Tab
+prowadzi do pierwszego przycisku.
 
 Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Kontrolka,
 która potrzebowałaby innej obwódki, wymaga zmiany D-47. Obwódkę wyłączoną
@@ -521,7 +524,10 @@ Kontrolki odstępujące od tej listy stanów:
   bez wypełnienia; w mocy: wypełnienie `selected` i napis w `on-accent`, nie w
   `text-strong` ani `page`. Hover — przycisk nie w mocy dostaje tło `highlight`; w mocy
   zostaje przy wypełnieniu i napisie, bo `highlight` zostawiłby ciemny napis nieczytelny.
-  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem.
+  Visible focus — obwódka z reguły Visible focus, przycisk z fokusem stoi nad sąsiadem, a pod
+  obwódką leży pasek w roli `page`, od przycisku do 2 px za linią obwódki, narysowany cieniem,
+  bo `outline` ustawia tylko reguła Visible focus. Powód: bez paska jasna obwódka zlewa się z jasnym
+  wypełnieniem przycisku w mocy, własnego albo sąsiedniego (D-42).
   Disabled — każdy napis w `text-disabled`, wypełnienie przycisku w mocy zostaje, żeby
   wartość było widać. Error, empty i loading nie dotyczą: przełącznik nie ma wpisu ani
   listy i nie czeka na serwer. 36 px wysokości w układzie komputera, a w układzie
@@ -1311,7 +1317,9 @@ fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
 
 Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
 chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
-czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Dzięki temu ekran
+czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki. Wyjątek: po „Spróbuj
+ponownie” w panelu właściciela kontener dostaje go z `focusVisible: false` zawsze (reguła Visible
+focus). Dzięki temu ekran
 otwarty przez adres po przeładowaniu albo po kliknięciu nie ma obwódki wokół całej
 powierzchni, a reguła Visible focus zostaje jedyną regułą obwódki (D-47).
 
@@ -1534,7 +1542,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - **Decision:** D-482 · D-501 · D-518 · D-525 · D-526 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
-- **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu albo na wierszu ostrzeżeń pod nim; krok, przez który strona przewija się w bok.
+- **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
 
 Wzorcem jest kod kroku, okna i śledzenia podpowiedzi: `src/browser/view/controls/react-tutorial-step.tsx`, `src/browser/view/controls/react-tutorial-window.tsx` i `src/browser/view/tutorial-tracker.ts`; warstwę nad ekranem buduje `src/browser/view/tutorial-layer.tsx`, a to, co krok robi w grze, `src/browser/sim/tutorial.ts`, `src/browser/sim/first-rule.ts` i `src/browser/sim/pick-reading.ts`.
 
@@ -1542,7 +1550,7 @@ Miejsce ramki kroku przy jego elemencie i przewinięcie strony, które krok robi
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Ramka kroku i okno nie leżą na pasku menu ani na wierszu ostrzeżeń pod nim i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem (D-286) i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Zdanie o stracie stoi jasne, a zdanie bez przycisku, takie jak „Adres e-mail potwierdzony.”, zostaje przyciemnione. Powód: to miejsca, których gracz nie może stracić z oczu.
 - Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
@@ -1672,7 +1680,7 @@ Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` �
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Pod działaniami listy, za „Usuń”, stoją dwa przyciski poprzedniego zapisu: „Zacznij od nowa” (D-402) i „Przywróć poprzedni zapis” (D-544); każdy ma pod sobą swoje zdanie o nieudanej akcji. Dla konta bez uprawnienia nie stoi żaden z nich. Powód: oba działają na zapis gracza, więc stoją tam, gdzie gracz już patrzy na swoje programy.
-- Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Powód: pola zostają wspólnymi kontrolkami, a niszczący przycisk potwierdza tylko to, co gracz zaznaczył.
+- Okno „Zacznij od nowa” ma nad pięcioma polami zakresu, „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” i „Programy”, pole „Wszystko”. Każde pole to wspólne pole wyboru z objaśnieniem (D-44); „Odkrycia” blokuje pole „Postacie”, a okno mówi dlaczego. Na dole stoją niszczące „Zacznij od nowa”, zablokowane, póki nic nie jest zaznaczone, i zwykłe „Wróć” (D-507, D-402). Okno jest nie wyższe niż ekran bez 8 px z góry i z dołu i po otwarciu oraz po każdym zaznaczeniu stoi na nim całe. Tytuł, czerwone zdania o skutkach i przyciski stoją w miejscu, a pola z objaśnieniami i szare zdanie pod nimi przewijają się między nimi, tak samo w układzie telefonu. Powód: pola zostają wspólnymi kontrolkami, niszczący przycisk potwierdza tylko to, co gracz zaznaczył, a skutki i oba przyciski widać przy każdym wyborze.
 - Pytanie „Przywróć poprzedni zapis” mówi, że obecna gra i poprzedni zapis zamienią się miejscami, i ma główny przycisk potwierdzenia (D-274) oraz zwykłe „Wróć”. Nie ma w nim niszczącego przycisku, bo zamiana nic nie kasuje: drugie przywrócenie cofa pierwsze (D-544, D-507).
 
 Poza tym reguł, których nie mówi decyzja ani reguła ogólna, ten ekran nie ma.
