@@ -7,20 +7,27 @@
  */
 import {
   DataTexture,
+  FrontSide,
   Group,
   Mesh,
-  MeshBasicMaterial,
+  MeshLambertMaterial,
   PlaneGeometry,
   SRGBColorSpace,
 } from "three";
 import type { Scene, Texture } from "three";
-import { SCENE, SCENE_MAGES } from "../sim/data/scene.js";
+import {
+  SCENE,
+  SCENE_DUST,
+  SCENE_FIRE,
+  SCENE_MAGES,
+} from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneGlow, SceneShown, SceneThing } from "./scene-timeline.js";
 import { groundPlace } from "./stage-camera.js";
 import { EDGE_SETTLED, textureOf } from "./stage-landscape.js";
+import { lightFromGround } from "./stage-light.js";
 import type { StageParts } from "./stage.js";
 
 /** The half-axes of the core of the glow of Otulina, as a share of those of its rim. */
@@ -33,7 +40,14 @@ const CHARACTER_HREFS: ReadonlySet<string> = new Set(
     .map((sheet) => spriteOf(sheet).href),
 );
 
-type CardMaterial = MeshBasicMaterial & { map: Texture };
+/** The pictures of what throws no shadow: flames and dust, which let the light through. */
+const SHADOWLESS_HREFS: ReadonlySet<string> = new Set(
+  [SCENE_FIRE.picture, SCENE_FIRE.low.picture, SCENE_DUST].map(
+    (picture) => spriteOf(picture).href,
+  ),
+);
+
+type CardMaterial = MeshLambertMaterial & { map: Texture };
 
 /** A picture ready to be drawn: its left edge and the line it ends on, in the scene's pixels. */
 type Card = Pick<SceneThing, "x" | "y" | "mirrored"> & {
@@ -41,6 +55,7 @@ type Card = Pick<SceneThing, "x" | "y" | "mirrored"> & {
   height: number;
   geometry: PlaneGeometry;
   material: CardMaterial;
+  throwsShadow: boolean;
 };
 
 export type StageThings = {
@@ -57,14 +72,20 @@ export type StageThings = {
  * does not wait for another to compile at the moment of a death.
  */
 function materialOf(map: Texture, grey: boolean): CardMaterial {
-  const material = new MeshBasicMaterial({
+  const material = new MeshLambertMaterial({
     map,
     transparent: true,
+    // Clear pixels throw no shadow; the test takes none of the pixels of the glow.
+    alphaTest: 1 / 255,
+    shadowSide: FrontSide,
+    // The fog begins behind the farthest thing.
+    fog: false,
     depthTest: false,
     depthWrite: false,
   });
   const greyShare = { value: grey ? 1 : 0 };
   material.onBeforeCompile = (shader) => {
+    lightFromGround(shader);
     shader.uniforms.greyShare = greyShare;
     shader.fragmentShader = shader.fragmentShader
       .replace("void main() {", "uniform float greyShare;\nvoid main() {")
@@ -148,6 +169,7 @@ function setCard(mesh: Mesh, card: Card, pixel: number): void {
   const { position, perPixel } = groundPlace(x + width / 2, line);
   mesh.geometry = card.geometry;
   mesh.material = card.material;
+  mesh.castShadow = card.throwsShadow;
   mesh.position.copy(position).setY((line - y) * perPixel);
   mesh.scale.set((mirrored ? -width : width) * perPixel, height * perPixel, 1);
 }
@@ -182,7 +204,8 @@ export function addThings(
       materialOf(map, grey),
     );
     const geometry = geometryOf(frame, frames);
-    return { x, y, width, height, mirrored, geometry, material };
+    const throwsShadow = !SHADOWLESS_HREFS.has(href);
+    return { x, y, width, height, mirrored, geometry, material, throwsShadow };
   }
 
   function glowCard(glow: SceneGlow): Card {
@@ -191,7 +214,16 @@ export function addThings(
     const map = kept(textures, key, () => glowTexture(glow, look.otulinaGlow));
     const material = kept(materials, key, () => materialOf(map, false));
     const geometry = geometryOf(0, 1);
-    return { x, y, width, height, mirrored: false, geometry, material };
+    return {
+      x,
+      y,
+      width,
+      height,
+      mirrored: false,
+      geometry,
+      material,
+      throwsShadow: false,
+    };
   }
 
   /** The cards from the lowest to the topmost, the glow right under the character. */

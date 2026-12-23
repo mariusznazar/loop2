@@ -8,9 +8,10 @@ import {
   BufferGeometry,
   Color,
   Float32BufferAttribute,
+  FrontSide,
   Group,
   Mesh,
-  MeshBasicMaterial,
+  MeshLambertMaterial,
   NearestFilter,
   PlaneGeometry,
   RepeatWrapping,
@@ -29,6 +30,7 @@ import type { SceneTree } from "../sim/data/scene-landscape.js";
 import { FAR_SCALE, HORIZON_LINE, snowPoint, treeSize } from "./scene-depth.js";
 import { spriteOf } from "./scene-sprite.js";
 import { FARTHEST_LINE, groundPlace } from "./stage-camera.js";
+import { lightFromGround } from "./stage-light.js";
 import type { StageParts } from "./stage.js";
 
 /**
@@ -61,10 +63,12 @@ export function textureOf(
  * parts are drawn from the farthest to the nearest, and what stands in the forest is drawn after them,
  * so no tree can cover it.
  */
-function coverOf(texture: Texture): MeshBasicMaterial {
-  return new MeshBasicMaterial({
+function coverOf(texture: Texture): MeshLambertMaterial {
+  return new MeshLambertMaterial({
     map: texture,
     alphaTest: 0.5,
+    // A picture has no back, so its face throws the shadow.
+    shadowSide: FrontSide,
     depthTest: false,
     depthWrite: false,
   });
@@ -127,12 +131,14 @@ export function addLandscape(
   snow.wrapS = RepeatWrapping;
   snow.wrapT = RepeatWrapping;
   const ground = new Mesh(groundGeometry(), coverOf(snow));
+  ground.receiveShadow = true;
 
-  const covers = new Map<ScenePicture, MeshBasicMaterial>(
-    Object.values(SCENE_TREE_PICTURES).map((picture) => [
-      picture,
-      coverOf(textureOf(spriteOf(picture).href, pictures)),
-    ]),
+  const covers = new Map<ScenePicture, MeshLambertMaterial>(
+    Object.values(SCENE_TREE_PICTURES).map((picture) => {
+      const cover = coverOf(textureOf(spriteOf(picture).href, pictures));
+      cover.onBeforeCompile = lightFromGround;
+      return [picture, cover];
+    }),
   );
   const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
   // The sort keeps the order of the data where two stand on one line, as the still picture does.
@@ -141,6 +147,7 @@ export function addLandscape(
     .map((tree, place) => {
       const mesh = new Mesh(card, covers.get(tree.picture));
       plant(mesh, tree);
+      mesh.castShadow = true;
       mesh.renderOrder = place + 1;
       return mesh;
     });

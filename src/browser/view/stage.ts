@@ -11,6 +11,7 @@ import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { createStageCamera } from "./stage-camera.js";
 import { addLandscape } from "./stage-landscape.js";
+import { addLight, drawShadows } from "./stage-light.js";
 import { addThings } from "./stage-things.js";
 
 /** What the canvas is asked for with its context: it is opaque, and no edge of a pixel is smoothed. */
@@ -95,9 +96,11 @@ export const openStage: StageOpener = (parts) => {
   const scene = new Scene();
   const releaseLandscape = addLandscape(scene, parts);
   const things = addThings(scene, parts);
+  const light = addLight(scene, parts);
   const camera = createStageCamera();
   dropLogs();
   const renderer = new WebGLRenderer({ canvas, context });
+  drawShadows(renderer);
   watchShaders(renderer, onFailed);
   let drawnSize: StageSize | null = null;
 
@@ -124,6 +127,7 @@ export const openStage: StageOpener = (parts) => {
     draw(shown, size) {
       fit(size);
       things.show(shown, canvas.width / SCENE.width);
+      light.show(shown);
       renderer.render(scene, camera);
     },
     release() {
@@ -131,6 +135,7 @@ export const openStage: StageOpener = (parts) => {
       canvas.removeEventListener("webglcontextrestored", onRegained);
       releaseLandscape();
       things.release();
+      light.release();
       // The next stage may open on this canvas and context, so the context is put back as it was given
       // and is not lost on purpose.
       renderer.resetState();
