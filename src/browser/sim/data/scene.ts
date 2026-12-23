@@ -320,7 +320,7 @@ export const SCENE_MOMENTS = {
  * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
  * the stone, then the fire, the waiting mage, the mushroom, the herb and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
- * mushroom or the herb stands between the two and covers neither.
+ * mushroom or the herb stands between the two and hides neither whole.
  */
 export const SCENE_PROPS = {
   stick: {

@@ -16,7 +16,11 @@ import {
 } from "../sim/understanding-fixture.mjs";
 import { decodePng } from "./png-pixels.mjs";
 
-// The limits of the task that gave each resource a prop, in the pixels of the 336 × 152 frame.
+// The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
+// deepest (D-372) and would cover a prop nearer to a side; the berry bush, the farthest prop, stands
+// on line 122 and the mage on line 136, and every prop stands between the two. The limits hold for
+// all the resources together, though no map holds them all today, since a new map is a change of data
+// alone (D-18).
 const FROST = 16;
 const FARTHEST_LINE = 122;
 const MAGE_LINE = 136;

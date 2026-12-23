@@ -709,7 +709,8 @@ const SPRITES = fileURLToPath(
 /**
  * Where the scene's pictures come from (D-271), the game's own drawings and the four packs, and whether
  * the licence of each asks for a credit; the game owes none for a drawing of its own. Pixel Crawler asks
- * for none but of a project with a saxophone solo, which the game has not (environment fact pixel-crawler-terms), the wolf's and the dust's are under CC BY 3.0 (lpc-wolf-licence,
+ * for none but of a project with a saxophone solo, which the game has not (environment fact
+ * pixel-crawler-terms), the wolf's and the dust's are under CC BY 3.0 (lpc-wolf-licence,
  * smoke-fire-particle-licence) and the bear's under CC BY 4.0 (lpc-bears-deer-lions-licence).
  */
 const OWN = "The game's own drawings";
