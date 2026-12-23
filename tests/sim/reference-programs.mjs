@@ -1221,11 +1221,15 @@ function clearcutMakerGroups({ bandages = false } = {}) {
  * brings four wolf hides and up to three bandages out. Its dressing and its making of bandages grow
  * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
  * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
- * It takes no stick from the chest, so the sticks it gathers stay in the chest for the club of the maps
- * after it.
+ * It takes one stick from the chest and leaves the other sticks there for the club of the maps after it.
+ * With two sticks it passes Las — wyręb II so often that the map is no harder than Las — wyręb, which
+ * the balance instrument requires it to be; with none it passes it too often as well.
  */
 export const forestClearcut2Bandages = program({
-  take: [["berry", 8]],
+  take: [
+    ["berry", 8],
+    ["stick", 1],
+  ],
   bring: [["wolfHide", 4], ["bandage", 3], ...ALL_OUT],
   groups: clearcutMakerGroups({ bandages: true }),
 });
