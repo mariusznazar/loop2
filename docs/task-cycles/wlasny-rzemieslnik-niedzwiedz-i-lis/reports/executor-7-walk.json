@@ -1,0 +1,3539 @@
+{
+ "url": "http://127.0.0.1:57553/rysunki/",
+ "console": [
+  "error Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+  "warning Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "groups": [
+  {
+   "index": 0,
+   "kind": "characters",
+   "name": "Mag żywiołów",
+   "rows": [
+    {
+     "name": "postój",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "bieg",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 6,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "name": "schylanie",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 3,
+     "order": [
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      2,
+      0,
+      1,
+      0,
+      2
+     ]
+    },
+    {
+     "name": "śmierć",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 6,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "kind": "characters",
+   "name": "Rzemieślnik",
+   "rows": [
+    {
+     "name": "postój",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "bieg",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 6,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "name": "schylanie",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 6,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    {
+     "name": "śmierć",
+     "labels": [
+      "obecny",
+      "1",
+      "1-kaftan",
+      "2",
+      "2-kaftan",
+      "3",
+      "3-kaftan"
+     ],
+     "gaps": 0,
+     "distinct": 8,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "kind": "creatures",
+   "name": "wilk",
+   "rows": [
+    {
+     "name": "postój",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 1,
+     "order": [
+      0
+     ]
+    },
+    {
+     "name": "bieg",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 5,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "gryzienie",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 5,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "śmierć",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "index": 3,
+   "kind": "creatures",
+   "name": "niedźwiedź",
+   "rows": [
+    {
+     "name": "postój",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 1,
+     "order": [
+      0
+     ]
+    },
+    {
+     "name": "bieg",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 5,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "gryzienie",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 3,
+     "order": [
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2,
+      0,
+      1,
+      2
+     ]
+    },
+    {
+     "name": "śmierć",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "index": 4,
+   "kind": "creatures",
+   "name": "lis",
+   "rows": [
+    {
+     "name": "postój",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 1,
+     "order": [
+      0
+     ]
+    },
+    {
+     "name": "bieg",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "gryzienie",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3
+     ]
+    },
+    {
+     "name": "śmierć",
+     "labels": [
+      "obecny",
+      "1",
+      "2",
+      "3"
+     ],
+     "gaps": 0,
+     "distinct": 4,
+     "order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0
+     ]
+    }
+   ]
+  }
+ ],
+ "renderer": [
+  "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+ ],
+ "lines": {
+  "craftsman/1/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 42,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 19,
+     "right": 20
+    }
+   ]
+  },
+  "craftsman/1/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 18,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 16,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 11,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 48,
+     "left": 14,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 14,
+     "right": 18
+    }
+   ]
+  },
+  "craftsman/1/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 22
+    }
+   ]
+  },
+  "craftsman/1/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 33,
+     "left": 17,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 17,
+     "right": 15
+    }
+   ]
+  },
+  "craftsman/1-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 42,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 19,
+     "right": 20
+    }
+   ]
+  },
+  "craftsman/1-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 18,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 16,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 11,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 48,
+     "left": 14,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 14,
+     "right": 18
+    }
+   ]
+  },
+  "craftsman/1-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 22
+    }
+   ]
+  },
+  "craftsman/1-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 33,
+     "left": 17,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 24,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 17,
+     "right": 15
+    }
+   ]
+  },
+  "craftsman/2/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 17,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 17,
+     "right": 19
+    }
+   ]
+  },
+  "craftsman/2/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 30,
+     "left": 20,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 18,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 38,
+     "left": 17,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 16,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 48,
+     "left": 10,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 12,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 51,
+     "left": 12,
+     "right": 18
+    }
+   ]
+  },
+  "craftsman/2/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 26,
+     "right": 24
+    }
+   ]
+  },
+  "craftsman/2/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 19,
+     "right": 17
+    }
+   ]
+  },
+  "craftsman/2-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 43,
+     "left": 17,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 17,
+     "right": 19
+    }
+   ]
+  },
+  "craftsman/2-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 30,
+     "left": 20,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 18,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 38,
+     "left": 17,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 17,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 16,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 48,
+     "left": 10,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 12,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 51,
+     "left": 12,
+     "right": 18
+    }
+   ]
+  },
+  "craftsman/2-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 26,
+     "right": 24
+    }
+   ]
+  },
+  "craftsman/2-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 19,
+     "right": 17
+    }
+   ]
+  },
+  "craftsman/3/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 45,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 46,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 44,
+     "left": 20,
+     "right": 20
+    }
+   ]
+  },
+  "craftsman/3/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 21,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 19,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 45,
+     "left": 18,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 46,
+     "left": 17,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 12,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 15,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 15,
+     "right": 19
+    }
+   ]
+  },
+  "craftsman/3/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 26,
+     "right": 24
+    }
+   ]
+  },
+  "craftsman/3/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 36,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 24,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 20,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 24,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 18
+    }
+   ]
+  },
+  "craftsman/3-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 45,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 46,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 44,
+     "left": 20,
+     "right": 20
+    }
+   ]
+  },
+  "craftsman/3-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 21,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 19,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 45,
+     "left": 18,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 46,
+     "left": 17,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 49,
+     "left": 12,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 15,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 50,
+     "left": 15,
+     "right": 19
+    }
+   ]
+  },
+  "craftsman/3-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 26,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 26,
+     "right": 24
+    }
+   ]
+  },
+  "craftsman/3-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 36,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 24,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 20,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 24,
+     "right": 24
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 20,
+     "right": 18
+    }
+   ]
+  },
+  "elementalMage/1/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 21,
+     "right": 9
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 23,
+     "right": 14
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 23,
+     "right": 14
+    }
+   ]
+  },
+  "elementalMage/1/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 15,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 22,
+     "right": 15
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 22,
+     "right": 14
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 22,
+     "right": 8
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 18,
+     "right": 9
+    },
+    {
+     "below": 0,
+     "top": 40,
+     "left": 18,
+     "right": 9
+    }
+   ]
+  },
+  "elementalMage/1/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 19
+    }
+   ]
+  },
+  "elementalMage/1/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 21,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 17
+    }
+   ]
+  },
+  "elementalMage/1-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 22,
+     "right": 9
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 14
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 14
+    }
+   ]
+  },
+  "elementalMage/1-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 35,
+     "left": 15,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 23,
+     "right": 15
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 22,
+     "right": 14
+    },
+    {
+     "below": 0,
+     "top": 37,
+     "left": 22,
+     "right": 8
+    },
+    {
+     "below": 0,
+     "top": 39,
+     "left": 18,
+     "right": 9
+    },
+    {
+     "below": 0,
+     "top": 40,
+     "left": 18,
+     "right": 9
+    }
+   ]
+  },
+  "elementalMage/1-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 19
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 19
+    }
+   ]
+  },
+  "elementalMage/1-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 21,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 22,
+     "right": 17
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 17
+    }
+   ]
+  },
+  "elementalMage/2/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 16,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 17,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 17,
+     "right": 18
+    }
+   ]
+  },
+  "elementalMage/2/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 26,
+     "left": 16,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 28,
+     "left": 15,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 15,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 17,
+     "right": 15
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 13,
+     "right": 8
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 15,
+     "right": 9
+    }
+   ]
+  },
+  "elementalMage/2/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    }
+   ]
+  },
+  "elementalMage/2/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 19
+    }
+   ]
+  },
+  "elementalMage/2-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 34,
+     "left": 20,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 25,
+     "right": 18
+    }
+   ]
+  },
+  "elementalMage/2-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 26,
+     "left": 16,
+     "right": 23
+    },
+    {
+     "below": 0,
+     "top": 28,
+     "left": 21,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 35,
+     "left": 19,
+     "right": 15
+    },
+    {
+     "below": 0,
+     "top": 41,
+     "left": 13,
+     "right": 8
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 15,
+     "right": 9
+    }
+   ]
+  },
+  "elementalMage/2-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    }
+   ]
+  },
+  "elementalMage/2-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 18,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 20,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 20,
+     "right": 19
+    }
+   ]
+  },
+  "elementalMage/3/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 36,
+     "left": 21,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 24,
+     "right": 18
+    }
+   ]
+  },
+  "elementalMage/3/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 19,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 40,
+     "left": 15,
+     "right": 11
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 18,
+     "right": 11
+    }
+   ]
+  },
+  "elementalMage/3/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 21
+    }
+   ]
+  },
+  "elementalMage/3/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 23,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 17
+    }
+   ]
+  },
+  "elementalMage/3-kaftan/bend": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 36,
+     "left": 21,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 25,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 25,
+     "right": 18
+    }
+   ]
+  },
+  "elementalMage/3-kaftan/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 16,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 33,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 36,
+     "left": 19,
+     "right": 16
+    },
+    {
+     "below": 0,
+     "top": 40,
+     "left": 15,
+     "right": 11
+    },
+    {
+     "below": 0,
+     "top": 42,
+     "left": 18,
+     "right": 11
+    }
+   ]
+  },
+  "elementalMage/3-kaftan/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 22
+    },
+    {
+     "below": 0,
+     "top": 32,
+     "left": 21,
+     "right": 22
+    }
+   ]
+  },
+  "elementalMage/3-kaftan/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 23,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 19,
+     "right": 20
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 21
+    },
+    {
+     "below": 0,
+     "top": 30,
+     "left": 22,
+     "right": 18
+    },
+    {
+     "below": 0,
+     "top": 31,
+     "left": 21,
+     "right": 17
+    }
+   ]
+  },
+  "bear/1/bite": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 8,
+     "left": 2,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 11,
+     "left": 6,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 6,
+     "left": 1,
+     "right": 3
+    }
+   ]
+  },
+  "bear/1/death": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 8,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 17,
+     "left": 3,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 22,
+     "left": 3,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 27,
+     "left": 3,
+     "right": 2
+    }
+   ]
+  },
+  "bear/1/idle": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 8,
+     "left": 2,
+     "right": 2
+    }
+   ]
+  },
+  "bear/1/run": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 9,
+     "left": 6,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 8,
+     "left": 3,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 7,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 10,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 10,
+     "left": 4,
+     "right": 2
+    }
+   ]
+  },
+  "bear/2/bite": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 11,
+     "left": 2,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 14,
+     "left": 6,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 9,
+     "left": 2,
+     "right": 2
+    }
+   ]
+  },
+  "bear/2/death": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 14,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 16,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 22,
+     "left": 2,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 28,
+     "left": 2,
+     "right": 2
+    }
+   ]
+  },
+  "bear/2/idle": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 11,
+     "left": 2,
+     "right": 2
+    }
+   ]
+  },
+  "bear/2/run": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 10,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 10,
+     "left": 3,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 12,
+     "left": 1,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 13,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 12,
+     "left": 4,
+     "right": 2
+    }
+   ]
+  },
+  "bear/3/bite": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 6,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 11,
+     "left": 7,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 13,
+     "left": 1,
+     "right": 3
+    }
+   ]
+  },
+  "bear/3/death": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 16,
+     "left": 3,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 24,
+     "left": 1,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 28,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 34,
+     "left": 2,
+     "right": 3
+    }
+   ]
+  },
+  "bear/3/idle": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 6,
+     "left": 2,
+     "right": 3
+    }
+   ]
+  },
+  "bear/3/run": {
+   "sink": 4,
+   "frames": [
+    {
+     "below": 4,
+     "top": 12,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 4,
+     "top": 8,
+     "left": 2,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 11,
+     "left": 1,
+     "right": 2
+    },
+    {
+     "below": 4,
+     "top": 14,
+     "left": 2,
+     "right": 3
+    },
+    {
+     "below": 4,
+     "top": 12,
+     "left": 3,
+     "right": 2
+    }
+   ]
+  },
+  "fox/1/bite": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 17,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 19,
+     "left": 9,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 16,
+     "left": 3,
+     "right": 4
+    },
+    {
+     "below": 16,
+     "top": 22,
+     "left": 8,
+     "right": 1
+    }
+   ]
+  },
+  "fox/1/death": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 18,
+     "left": 10,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 27,
+     "left": 8,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 30,
+     "left": 7,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 34,
+     "left": 7,
+     "right": 2
+    }
+   ]
+  },
+  "fox/1/idle": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 17,
+     "left": 7,
+     "right": 1
+    }
+   ]
+  },
+  "fox/1/run": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 19,
+     "left": 8,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 18,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 19,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 19,
+     "left": 8,
+     "right": 1
+    }
+   ]
+  },
+  "fox/2/bite": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 15,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 14,
+     "left": 10,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 12,
+     "left": 5,
+     "right": 5
+    },
+    {
+     "below": 16,
+     "top": 17,
+     "left": 7,
+     "right": 1
+    }
+   ]
+  },
+  "fox/2/death": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 17,
+     "left": 10,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 23,
+     "left": 9,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 30,
+     "left": 8,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 34,
+     "left": 8,
+     "right": 2
+    }
+   ]
+  },
+  "fox/2/idle": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 15,
+     "left": 7,
+     "right": 1
+    }
+   ]
+  },
+  "fox/2/run": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 17,
+     "left": 8,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 16,
+     "left": 7,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 18,
+     "left": 7,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 18,
+     "left": 7,
+     "right": 2
+    }
+   ]
+  },
+  "fox/3/bite": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 21,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 25,
+     "left": 12,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 21,
+     "left": 2,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 23,
+     "left": 8,
+     "right": 1
+    }
+   ]
+  },
+  "fox/3/death": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 22,
+     "left": 9,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 23,
+     "left": 9,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 32,
+     "left": 8,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 34,
+     "left": 7,
+     "right": 2
+    }
+   ]
+  },
+  "fox/3/idle": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 21,
+     "left": 7,
+     "right": 1
+    }
+   ]
+  },
+  "fox/3/run": {
+   "sink": 16,
+   "frames": [
+    {
+     "below": 16,
+     "top": 21,
+     "left": 8,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 22,
+     "left": 7,
+     "right": 2
+    },
+    {
+     "below": 16,
+     "top": 20,
+     "left": 7,
+     "right": 1
+    },
+    {
+     "below": 16,
+     "top": 22,
+     "left": 7,
+     "right": 2
+    }
+   ]
+  },
+  "wolf/1/bite": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 6,
+     "left": 2,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 1,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 5,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/1/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 2,
+     "left": 3,
+     "right": 2
+    },
+    {
+     "below": 0,
+     "top": 8,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 12,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 14,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/1/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/1/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 2,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 2,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/2/bite": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 5,
+     "left": 1,
+     "right": 0
+    },
+    {
+     "below": 0,
+     "top": 4,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 2,
+     "left": 0,
+     "right": 0
+    },
+    {
+     "below": 0,
+     "top": 5,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/2/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 4,
+     "left": 4,
+     "right": 3
+    },
+    {
+     "below": 0,
+     "top": 10,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 16,
+     "left": 0,
+     "right": 0
+    },
+    {
+     "below": 0,
+     "top": 19,
+     "left": 0,
+     "right": 0
+    }
+   ]
+  },
+  "wolf/2/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 0,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/2/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 3,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 1,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 0,
+     "right": 0
+    },
+    {
+     "below": 0,
+     "top": 4,
+     "left": 0,
+     "right": 0
+    },
+    {
+     "below": 0,
+     "top": 4,
+     "left": 1,
+     "right": 0
+    }
+   ]
+  },
+  "wolf/3/bite": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 6,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 2,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 4,
+     "left": 1,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/3/death": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 2,
+     "left": 4,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 9,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 13,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 18,
+     "left": 1,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/3/idle": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 0,
+     "left": 1,
+     "right": 1
+    }
+   ]
+  },
+  "wolf/3/run": {
+   "sink": 0,
+   "frames": [
+    {
+     "below": 0,
+     "top": 3,
+     "left": 2,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 1,
+     "left": 2,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 2,
+     "left": 1,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 0,
+     "right": 1
+    },
+    {
+     "below": 0,
+     "top": 3,
+     "left": 1,
+     "right": 1
+    }
+   ]
+  }
+ },
+ "phone": {
+  "width": 360,
+  "scrollsSideways": false,
+  "gaps": 0
+ },
+ "desktop": {
+  "width": 1280,
+  "scrollsSideways": false,
+  "gaps": 0
+ }
+}

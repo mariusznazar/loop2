@@ -1,0 +1,10 @@
+import {cpSync,rmSync,readFileSync,writeFileSync,mkdirSync} from "node:fs";import {crc32} from "node:zlib";
+import {readDrawingVariants} from "../../../executor-5/wt/scripts/drawing-variants.mjs";
+const src=".runs/executor-5/wt/assets/sprite-variants/creatures/bear",m=["idle","run","bite","death"],known={characters:{},creatures:{bear:m},things:{},props:[],landscapes:{}};
+const t=(name,f)=>{const r=".runs/reviewer-5/h";rmSync(".runs/reviewer-5/h",{recursive:true,force:true});mkdirSync(r+"/creatures",{recursive:true});cpSync(src,r+"/creatures/bear",{recursive:true});f(r+"/creatures/bear/1/");try{const v=readDrawingVariants(r,known);console.log(name,"accepted",v.length)}catch(e){console.log(name,"refused:",e.message.slice(0,150))}};
+t("untouched",()=>{});
+t("text chunk",d=>{const b=readFileSync(d+"idle.png"),x=Buffer.from("tEXtA\0<script>"),c=Buffer.alloc(8+x.length);c.writeUInt32BE(x.length-4,0);x.copy(c,4);c.writeUInt32BE(crc32(x),4+x.length);writeFileSync(d+"idle.png",Buffer.concat([b.subarray(0,33),c,b.subarray(33)]))});
+t("bytes after IEND",d=>writeFileSync(d+"run.png",Buffer.concat([readFileSync(d+"run.png"),Buffer.from("x")])));
+t("extra file",d=>writeFileSync(d+"x.svg","<svg/>"));
+t("sink 64",d=>writeFileSync(d+"variant.json",'{"frames":{"idle":1,"run":5,"bite":3,"death":4},"sink":64}'));
+rmSync(".runs/reviewer-5/h",{recursive:true,force:true});
