@@ -1402,15 +1402,11 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
 // Catches a plaque row that would stand over the mage's badge or outside the frame, and a death sheet
 // that is not the mage's own size: the places the data gives are inside the frame of 336 × 152.
 test("the places of the moments in the data lie inside the frame", () => {
-  const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
+  const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;
   assert.equal(centreX, SCENE.clearingX + SCENE.mageMiddle);
   assert.ok(centreX - (perRow / 2) * step > 0);
   assert.ok(centreX + (perRow / 2) * step < SCENE.width);
   assert.ok(y - rowStep > 0, "a second row stands in the frame");
-  for (const point of Object.values(from)) {
-    assert.ok(point.x > 0 && point.x < SCENE.width);
-    assert.ok(point.y > 0 && point.y < SCENE.height);
-  }
 });
 
 // D-322, D-271, D-273. The death sheet holds pixels alone and six frames of 64 × 64 pixels;

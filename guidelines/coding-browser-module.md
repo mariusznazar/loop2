@@ -53,6 +53,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/knowledge-lines.ts`              | copy        | —        |
 | `src/browser/view/knowledge-screen.tsx`            | copy        | —        |
 | `src/browser/view/last-resort.ts`                  | copy        | —        |
+| `src/browser/view/map-landscape.ts`                | copy        | —        |
 | `src/browser/view/map-lines.ts`                    | copy        | —        |
 | `src/browser/view/maps-entry.ts`                   | copy        | —        |
 | `src/browser/view/maps-screen.tsx`                 | copy        | —        |

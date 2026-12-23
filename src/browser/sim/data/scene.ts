@@ -265,11 +265,10 @@ export type SceneSpeck = {
  * Where the three moments in which time stands still stand in the scene, in the scene's pixels (D-322).
  * At a discovery the icons of what was discovered stand each on a plaque in a row over the clearing,
  * the middle of the first row at `centreX` and the middle of its plaques on the line `y`, `perRow` to a
- * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. A
- * plaque comes out of the forest from the crown of a tall pine of the forest, `from`: the left half
- * of a row from the left one, the right half from the right one. After a completion the specks of
- * light rise over the open snow of the clearing, where the ground is the snow alone and a speck stands
- * out from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
+ * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. The
+ * points a plaque comes out of belong to the layout of the map. After a completion the specks of light
+ * rise over the open snow of the clearing, where the ground is the snow alone and a speck stands out
+ * from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
  * They are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
  */
 export const SCENE_MOMENTS = {
@@ -279,7 +278,6 @@ export const SCENE_MOMENTS = {
     step: 22,
     perRow: 8,
     rowStep: 22,
-    from: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   },
   specks: [
     { x: 104, y: 127, rise: 12, delay: 0, shade: "bright" },
@@ -314,7 +312,6 @@ export const SCENE_MOMENTS = {
     step: number;
     perRow: number;
     rowStep: number;
-    from: Record<"left" | "right", { x: number; y: number }>;
   };
   specks: readonly SceneSpeck[];
 };

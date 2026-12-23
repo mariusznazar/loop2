@@ -77,8 +77,7 @@ test("the forest stands in the tables of the landscapes: its kind, and a layout 
     things: SCENE_FOREST,
     walls: [],
     groundEnd: null,
-    // The scene takes the points from SCENE_MOMENTS; the layout holds the same two.
-    plaques: SCENE_MOMENTS.discovery.from,
+    plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
   });
   assert.equal(SCENE_FOREST.length, 22);
 });
@@ -449,7 +448,7 @@ test("the path of every speck lies on the snow of the clearing and touches no bo
 });
 
 test("the place each plaque comes out of lies in the upper half of the box of a tall pine, at both scales", () => {
-  const places = Object.values(SCENE_MOMENTS.discovery.from);
+  const places = Object.values(SCENE_LAYOUTS.forest1.plaques);
   assert.equal(places.length, 2);
   for (const { x, y } of places)
     for (const farScale of BOTH)
@@ -498,7 +497,9 @@ function discoveries() {
     archetypes: [],
   };
   return [one, everything].map(
-    (discovery) => momentOf({ discovery }, { minute: 1 }, "discovery").plaques,
+    (discovery) =>
+      momentOf({ discovery }, { mapId: "forest", minute: 1 }, "discovery")
+        .plaques,
   );
 }
 

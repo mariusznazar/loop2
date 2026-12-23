@@ -32,7 +32,7 @@ export const FRAME_MS = 160;
 /** How long a short effect of an ordinary event lasts, in milliseconds, at every pace (D-317). */
 export const EFFECT_MS = 300;
 
-/** How long a plaque of a discovery takes to come out of the forest, in milliseconds. */
+/** How long a plaque of a discovery takes to come out of the landscape, in milliseconds. */
 const PLAQUE_MS = 600;
 
 /** How long after the plaque before it the next one comes out, in milliseconds. */
@@ -532,7 +532,7 @@ function badgePlace(
 
 /**
  * The plaques of a discovery `passed` milliseconds into its effect or, at null, at their places. They
- * come out one after another, each from the forest to its place and fading in, eased out; before its
+ * come out one after another, each from the landscape to its place and fading in, eased out; before its
  * turn a plaque stands unseen where it comes from (D-322).
  */
 function plaquesAt(
