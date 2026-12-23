@@ -1613,6 +1613,76 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
+### The style of the mage and of the wolf
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Rzemieślnik w proporcjach maga, z krawędzią w ciemnym odcieniu obejmowanego materiału i trzema odcieniami nad nim; niedźwiedź i lis z kudłatym futrem w czterech albo więcej odcieniach, bez czarnej linii wokół figury.
+- **Bad:** Rzemieślnik z czarnym konturem wszędzie tym samym kolorem albo o płaskich plamach w dwóch odcieniach; lis narysowany jak mag, z kilkoma gładkimi płaszczyznami; wilk przyciemniony albo obwiedziony po to, żeby odcinał się od śniegu.
+
+Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
+Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`;
+materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
+`node scripts/mage-sprites.mjs`. Liczby i kolory niżej odczytano z tych dwóch
+rysunków, liczby w pikselach obrazka z pierwszej klatki stania. Piksel jest
+w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze styl stąd,
+a nie odgaduje go z obrazka.
+
+Mag:
+
+- Proporcje: figura ma 22 px szerokości i 34 px wysokości, smukła, z małą
+  głową i długimi kończynami. Kapelusz zajmuje górne 11 px, a jego rondo całą
+  szerokość figury; spod ronda widać twarz szeroką na około 6 px, z długą
+  brodą na piersi. Tułów ma około 13 px szerokości, ręce sięgają od barku
+  około 14 px, za pas, a nogi pod pasem mają 9 px.
+- Kontur: jeden piksel dookoła całej figury, w ciemnym odcieniu materiału,
+  który obejmuje: inny przy czerwieni, skórze, złocie i włosach, nigdy jedna
+  czerń.
+- Odcienie: materiał ma najciemniejszy kolor, na krawędzi i w najgłębszym
+  cieniu, a nad nim trzy odcienie; klejnot ma trzy odcienie bez krawędzi.
+- Szczegół: duże płaszczyzny i kilka akcentów — złota opaska kapelusza
+  z niebieskim klejnotem, złoty brzeg szaty, pas z klamrą.
+- Paleta, od najciemniejszego, razem 33 kolory:
+
+  | Materiał             | Kolory                                  |
+  | -------------------- | --------------------------------------- |
+  | czerwone sukno       | `#4a1424` `#7a1f33` `#a82f41` `#cc4a52` |
+  | spód ronda kapelusza | `#54202a`                               |
+  | złoto                | `#6e4a1c` `#a97830` `#d6a644` `#f2d070` |
+  | fioletowa tkanina    | `#241a30` `#33253f` `#463455` `#5e486e` |
+  | szare spodnie        | `#2e2838` `#4d4658` `#6b6278` `#8a8096` |
+  | skóra ciała          | `#6b3f33` `#b97f62` `#dba583` `#f0c6a4` |
+  | włosy i broda        | `#1f1a24` `#2f2833` `#453a48` `#64566a` |
+  | buty                 | `#2a1a17` `#412a24` `#5b3c31` `#785244` |
+  | klejnot              | `#2f86b4` `#6fd3ee` `#d8f6ff`           |
+  | oczy                 | `#2b1c24`                               |
+
+Wilk:
+
+- Proporcje: figura ma 62 px szerokości i 32 px wysokości, czyli stoi prawie
+  tak wysoko jak mag i jest prawie trzy razy szersza. Budowa pośrednia między
+  krępą a smukłą, poszerzona futrem: kudłata grzywa na karku i barkach, grzbiet
+  za nią około 22 px nad łapami, pysk wysunięty około 9 px przed oko, nogi
+  wolne pod brzuchem na około 9 px, puszysty ogon na około ćwierć długości.
+- Kontur: nie ma osobnej linii. Piksel na krawędzi bierze najciemniejszy odcień
+  własnego materiału: kremowy `#83735f`, szary `#2c2930`, `#332f38` albo
+  `#443e42`. Żaden z tych czterech kolorów nie stoi wewnątrz figury.
+- Odcienie: cztery albo więcej na materiał, ułożone w nieregularne kępki, które
+  dają fakturę futra; brzeg futra na piersi i brzuchu jest postrzępiony.
+- Wilka nie przyciemnia się i nie dostaje on konturu po to, żeby odcinał się od
+  śniegu.
+- Paleta, od najciemniejszego, razem 28 kolorów:
+
+  | Materiał                 | Kolory                                                                                                                            |
+  | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+  | krawędź szarej sierści   | `#2c2930` `#332f38` `#443e42`                                                                                                     |
+  | szara i płowa sierść     | `#37333a` `#38343a` `#443e47` `#443f45` `#4a4450` `#524b4f` `#5a5254` `#5b535a` `#726864` `#7b7274` `#968a80` `#a79c94` `#b9ad9d` |
+  | krawędź kremowej sierści | `#83735f`                                                                                                                         |
+  | kremowa sierść i zęby    | `#ab9a81` `#cdbea3` `#e6dbc5` `#f7f1e2` `#fbf7ea`                                                                                 |
+  | nos i linia pyska        | `#1b191d` `#262329`                                                                                                               |
+  | wnętrze paszczy          | `#5a1f27` `#8e2f39` `#c05a5c`                                                                                                     |
+  | oko                      | `#f0a828`                                                                                                                         |
+
 ### The screen Siedziba
 
 - **Decision:** D-502 · D-389 · D-503 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
@@ -1790,7 +1860,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
 - Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
 - Schylenie zbierającego maga stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie. Powód: na niej mag stoi pod ograniczeniem ruchu (D-317).
-- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
+- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; do postawienia na ziemi żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
 - Efekt chwili, w której czas stoi, liczy się z czasu tej chwili, a ostatni obraz to ten sam opis bez efektu; chwilę czyta się ze zdarzeń wywołania (D-04), a o końcu efektu gospodarz sceny mówi ekranowi po zegarze, bez rysowania klatek. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
 - Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. U postaci bez energii natury karty są trzy: w komputerze w jednej linii po równo, w telefonie temperatura z sytością w parze, a zdrowie samo pod nimi, na całą szerokość wiersza; każda para bierze tyle szerokości, ile ma kart. Powód: tak rysuje makieta; zdrowie samo w parze połowy wiersza nie bierze (D-178, D-509).
 - Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).

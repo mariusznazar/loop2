@@ -53,17 +53,6 @@ const SPECK_MS = 1800;
 /** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
 const TINT_RETURN_MS = 2000;
 
-/**
- * The boxes of the glow of Otulina in the character's frame: how many columns from its left edge the box
- * begins, for a character facing right and left, how far under the line it stands on it ends, and its
- * size. The standing box reaches 13 pixels beyond the sides of the standing figure and 12 over and under
- * it; the lying one the same round the last frame of the death sheet, where the character lies.
- */
-const GLOW = {
-  standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
-  lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
-} as const;
-
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
 
@@ -649,13 +638,14 @@ function tintAt(memory: SceneMemory, instant: SceneInstant): number {
  * state of the scene, so it stands at every stop, and no effect that runs out (D-317).
  */
 function glowOf(
+  drawing: SceneDrawing,
   memory: SceneMemory,
   character: SceneThing | SceneFigure,
   lying: boolean,
 ): SceneGlow | null {
   const { run } = memory.lastState;
   if (run === null || wrapLeft(run) === null) return null;
-  const box = lying ? GLOW.lying : GLOW.standing;
+  const box = lying ? drawing.mage.glow.lying : drawing.mage.glow.standing;
   return {
     x: character.x + box[character.faces],
     y: character.y + box.under,
@@ -723,7 +713,7 @@ export function sceneAt(
       cold: coldOf(drawing, moment.passed),
       frost: drawing.frost,
     },
-    glow: glowOf(memory, character, dead),
+    glow: glowOf(drawing, memory, character, dead),
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),

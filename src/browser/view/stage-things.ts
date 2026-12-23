@@ -36,8 +36,8 @@ import type { StageParts } from "./stage.js";
 const GLOW_CORE = 0.6;
 
 /**
- * How many times the light that falls on them the embers of a burning fire give of their own. Without it a
- * white beard at the fire would be brighter than they are; with it they alone are bright enough to glow.
+ * How many times the light that falls on them the embers of a burning fire give of their own. Without it a light
+ * part of a picture at the fire would be brighter than they are; with it they alone are bright enough to glow.
  */
 const EMBER_LIGHT = 6;
 

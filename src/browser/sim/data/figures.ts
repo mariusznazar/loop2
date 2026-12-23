@@ -468,7 +468,7 @@ export const CREATURE_FIGURES = {
   wolf: {
     drawnFacing: "left",
     frame: { width: WOLF.idle.width, height: WOLF.idle.height },
-    baseColumn: 19,
+    baseColumn: 18,
     sink: SCENE_FIGHT.sink.wolf,
     torso: {
       upright: [
@@ -476,30 +476,30 @@ export const CREATURE_FIGURES = {
           picture: WOLF.idle,
           cell: 0,
           points: {
-            base: { x: 44, y: 15 },
-            neck: { x: 16, y: 12 },
-            nearShoulder: { x: 22, y: 14 },
-            farShoulder: { x: 20, y: 14 },
-            nearHip: { x: 45, y: 15 },
+            base: { x: 45, y: 15 },
+            neck: { x: 19, y: 11 },
+            nearShoulder: { x: 22, y: 15 },
+            farShoulder: { x: 26, y: 15 },
+            nearHip: { x: 47, y: 15 },
             farHip: { x: 43, y: 15 },
           },
-          box: { left: 0, top: 1, right: 62, bottom: 31 },
+          box: { left: 1, top: 0, right: 62, bottom: 31 },
         },
       ],
-      // The lunge of the bite, the head low and the rump high.
+      // The lunge of the bite, the head low and the mouth open.
       leaning: [
         {
           picture: WOLF.bite,
           cell: 2,
           points: {
-            base: { x: 44, y: 12 },
-            neck: { x: 16, y: 10 },
-            nearShoulder: { x: 25, y: 14 },
-            farShoulder: { x: 22, y: 14 },
-            nearHip: { x: 45, y: 12 },
-            farHip: { x: 43, y: 12 },
+            base: { x: 45, y: 13 },
+            neck: { x: 18, y: 11 },
+            nearShoulder: { x: 18, y: 15 },
+            farShoulder: { x: 22, y: 15 },
+            nearHip: { x: 47, y: 13 },
+            farHip: { x: 43, y: 13 },
           },
-          box: { left: 0, top: 0, right: 63, bottom: 31 },
+          box: { left: 0, top: 2, right: 62, bottom: 31 },
         },
       ],
     },

@@ -11,10 +11,11 @@ import type { ResourceId } from "../sim/data/resources.js";
 import {
   SCENE_FIRE,
   SCENE_FROST,
+  SCENE_GLOWS,
   SCENE_MAGES,
   SCENE_TINT,
 } from "../sim/data/scene.js";
-import type { ScenePicture } from "../sim/data/scene.js";
+import type { SceneGlowBoxes, ScenePicture } from "../sim/data/scene.js";
 import { sameHex } from "../sim/hex.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
@@ -51,6 +52,8 @@ export type SceneDrawing = {
     death: SceneSprite;
     /** How the mage draws the parts a described movement names. */
     figure: Figure;
+    /** The boxes of the glow of Otulina round this character. */
+    glow: SceneGlowBoxes;
     goal: MageGoal;
     /** What the mage does now; null while waiting, in combat and after an end of the map run. */
     doing: SceneDoing | null;
@@ -314,6 +317,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
       bend: spriteOf(sheets.bend),
       death: spriteOf(sheets.death),
       figure: ARCHETYPE_FIGURES[character.archetypeId],
+      glow: SCENE_GLOWS[character.archetypeId],
       goal: goalOf(run),
       doing,
       leftMs: leftMsOf(state, run, doing),
