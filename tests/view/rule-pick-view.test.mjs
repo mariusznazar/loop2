@@ -489,6 +489,8 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
       "Wytwórz — ognisko (6 patyków)",
       "Zapal — ognisko (2 patyki, 10 energii natury)",
       "Zapal",
+      "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
+      "Skrzesaj",
       "Zasil",
     ]);
     assert.deepEqual(
@@ -508,7 +510,12 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
         "Załóż",
       ],
     );
-    assert.deepEqual(await names("Wytwarzanie"), ["Wytwórz", "Napraw"]);
+    assert.deepEqual(await names("Wytwarzanie"), [
+      "Wytwórz",
+      "Napraw",
+      "Naostrz",
+      "Załataj",
+    ]);
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",
       "Wyczuj (10 energii natury)",

@@ -76,7 +76,7 @@ test("„Napraw” stands in „Wytwarzanie” right after „Wytwórz”, and �
   const groups = actionPickGroups(newKnowingGame(), EXPLORE);
   const crafting = groupLabels(groups, "Wytwarzanie");
   assert.equal(crafting[crafting.indexOf("Wytwórz") + 1], "Napraw");
-  assert.deepEqual(crafting, ["Wytwórz", "Napraw"]);
+  assert.deepEqual(crafting, ["Wytwórz", "Napraw", "Naostrz", "Załataj"]);
   const food = groupLabels(groups, "Żywność i walka");
   assert.equal(food[food.indexOf("Opatrz") + 1], "Uderz");
   assert.ok(

@@ -8,6 +8,7 @@ import {
   actionPickGroups,
   actionTargetStep,
   conditionPickGroups,
+  PICK_REASONS,
 } from "../../dist/browser/view/rule-picks.js";
 import {
   newKnowingGame,
@@ -122,6 +123,8 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "craftCampfire",
     "lightCampfire",
     "lightItem",
+    "flintCampfire",
+    "flintItem",
     "feedCampfire",
   ]);
   assert.deepEqual(valuesOf(groups, "foodAndCombat"), [
@@ -136,7 +139,12 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "pressure",
     "equip",
   ]);
-  assert.deepEqual(valuesOf(groups, "crafting"), ["craft", "repair"]);
+  assert.deepEqual(valuesOf(groups, "crafting"), [
+    "craft",
+    "repair",
+    "sharpen",
+    "patch",
+  ]);
   assert.deepEqual(valuesOf(groups, "spells"), ["wrap", "sense", "renew"]);
   assert.deepEqual(
     groups.filter((group) => group.shown).map((group) => group.id),
@@ -203,6 +211,220 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
   assert.equal(
     targetOf(tend, "poultice").note,
     "brak w plecaku — reguła poczeka",
+  );
+});
+
+test("in a map run a target of „Skrzesaj — {rzecz}” taken from the backpack is noted with the pieces held", () => {
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // „Skrzesaj” is the craftsman's skill, so the run's character is a craftsman (D-289, D-560).
+  const team = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ola",
+    "craftsman",
+  ).state;
+  const craftsman = send(team, { mapId: "forest", characterId: 1 }, 0).state;
+  const flint = actionTargetStep(withBackpack(craftsman, { stick: 3 }), {
+    kind: "flintItem",
+    item: "stick",
+  });
+  assert.equal(targetOf(flint, "stick").note, "3 w plecaku");
+});
+
+/**
+ * A map run of Las for a craftsman, whose skills, backpack and flint pieces are the given ones, and
+ * whose Understanding lacks the hatchet when `hatchetKnown` is false. `state` stays unchanged.
+ */
+function craftsmanRun({
+  skills = {},
+  backpack = {},
+  pieces = [],
+  hatchetKnown = true,
+} = {}) {
+  const team = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ola",
+    "craftsman",
+  ).state;
+  const state = send(team, { mapId: "forest", characterId: 1 }, 0).state;
+  const { character } = state.run;
+  const items = state.understanding.items.filter(
+    (id) => hatchetKnown || id !== "stoneHatchet",
+  );
+  return {
+    ...state,
+    understanding: { ...state.understanding, items },
+    run: {
+      ...state.run,
+      character: {
+        ...character,
+        skills,
+        backpack: { ...character.backpack, ...backpack },
+        backpackPieces: pieces,
+      },
+    },
+  };
+}
+
+/** The cell of an action in the pick of actions, flat over the six groups. */
+function actionCellOf(state, kind) {
+  return actionPickGroups(state, { kind: "explore" })
+    .flatMap((group) => group.cells)
+    .find((cell) => cell.value === kind);
+}
+
+/** The label of a target of an action in its second step. */
+function targetLabel(state, action, value) {
+  return targetOf(actionTargetStep(state, action), value).label;
+}
+
+test("the pick of an action names „Skrzesaj” and the two „Naostrz” and „Załataj” with their prices, and the bare cells with none", () => {
+  // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"
+  const plain = craftsmanRun();
+  assert.equal(
+    actionCellOf(plain, "flintCampfire").label,
+    "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
+  );
+  assert.equal(actionCellOf(plain, "flintItem").label, "Skrzesaj");
+  assert.equal(actionCellOf(plain, "sharpen").label, "Naostrz");
+  assert.equal(actionCellOf(plain, "patch").label, "Załataj");
+  assert.equal(actionCellOf(plain, "lightItem").label, "Zapal");
+  assert.equal(actionCellOf(plain, "repair").label, "Napraw");
+  // The targets carry the prices of their own actions, and „Zbierz — Patyk” none.
+  assert.equal(
+    targetLabel(plain, { kind: "flintItem", item: "stick" }, "stick"),
+    "Patyk (1 patyk, 1 użycie krzesiwa)",
+  );
+  assert.equal(
+    targetLabel(
+      plain,
+      { kind: "sharpen", item: "stoneHatchet" },
+      "stoneHatchet",
+    ),
+    "Toporek (1 kamień)",
+  );
+  assert.equal(
+    targetLabel(plain, { kind: "patch", item: "fiberTunic" }, "fiberTunic"),
+    "Kaftan z włókna (2 włókna)",
+  );
+  assert.equal(
+    targetLabel(plain, { kind: "gather", resource: "stick" }, "stick"),
+    "Patyk",
+  );
+  assert.equal(actionCellOf(plain, "gather").label, "Zbierz");
+});
+
+test("the price of „Skrzesaj — ognisko” falls to one use of the flint with „Sucha hubka”, and „Oszczędne krzesanie” leaves it as it is", () => {
+  const dry = craftsmanRun({
+    skills: { fireStriking: { practice: 0, ranks: { dryTinder: 1 } } },
+  });
+  assert.equal(
+    actionCellOf(dry, "flintCampfire").label,
+    "Skrzesaj — ognisko (1 użycie krzesiwa)",
+  );
+  // The target „Skrzesaj — {rzecz}” takes the stick its own price, which „Sucha hubka” does not change.
+  assert.equal(
+    targetLabel(dry, { kind: "flintItem", item: "stick" }, "stick"),
+    "Patyk (1 patyk, 1 użycie krzesiwa)",
+  );
+  const spare = craftsmanRun({
+    skills: { fireStriking: { practice: 0, ranks: { slowFlint: 1 } } },
+  });
+  assert.equal(
+    actionCellOf(spare, "flintCampfire").label,
+    "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
+  );
+});
+
+test("in a map run the time of „Skrzesaj” counts the bought ranks and the minutes of the first flint of the backpack, outside one it is the data's", () => {
+  assert.equal(actionCellOf(craftsmanRun(), "flintCampfire").time, "5 min");
+  assert.equal(actionCellOf(newKnowingGame(), "flintCampfire").time, "5 min");
+  assert.equal(actionCellOf(newKnowingGame(), "flintItem").time, "5 min");
+  assert.equal(actionCellOf(craftsmanRun(), "flintItem").time, "5 min");
+  const flint = (shortening) => [
+    { kind: "flint", numbers: { shortening, uses: 20 }, wear: 0 },
+  ];
+  const ranked = { fireStriking: { practice: 0, ranks: { quickFlint: 1 } } };
+  // Five minutes, one off by the bought „Wprawne krzesanie” and one off by the flint's shortening.
+  const shorter = craftsmanRun({ skills: ranked, pieces: flint(1) });
+  assert.equal(actionCellOf(shorter, "flintCampfire").time, "3 min");
+  assert.equal(actionCellOf(shorter, "flintItem").time, "3 min");
+  assert.equal(
+    actionCellOf(craftsmanRun({ pieces: flint(1) }), "flintItem").time,
+    "4 min",
+  );
+  // No action lasts under one game minute.
+  assert.equal(
+    actionCellOf(
+      craftsmanRun({ skills: ranked, pieces: flint(10) }),
+      "flintItem",
+    ).time,
+    "1 min",
+  );
+});
+
+test("„Naostrz” and „Załataj” stand greyed with the branch's reason until the branch is bought, then with „nie znasz jeszcze celu” while the hatchet is unknown; „Napraw” stands greyed with its branch's reason", () => {
+  const cell = (state, kind) => {
+    const { greyed, reason } = actionCellOf(state, kind);
+    return [greyed, reason];
+  };
+  const unbought = craftsmanRun({ hatchetKnown: false });
+  assert.deepEqual(cell(unbought, "sharpen"), [
+    true,
+    PICK_REASONS.branchNotBought,
+  ]);
+  assert.deepEqual(cell(unbought, "patch"), [
+    true,
+    PICK_REASONS.branchNotBought,
+  ]);
+  assert.deepEqual(cell(unbought, "repair"), [
+    true,
+    PICK_REASONS.branchNotBought,
+  ]);
+  const bought = {
+    toolCrafting: { practice: 0, ranks: { sharpening: 1 } },
+    clothingCrafting: { practice: 0, ranks: { patching: 1 } },
+  };
+  assert.deepEqual(
+    cell(craftsmanRun({ skills: bought, hatchetKnown: false }), "sharpen"),
+    [true, PICK_REASONS.noTarget],
+  );
+  assert.deepEqual(cell(craftsmanRun({ skills: bought }), "sharpen"), [
+    false,
+    null,
+  ]);
+});
+
+test("the note under a target of „Skrzesaj — {rzecz}” reads the backpack, and „Naostrz” and „Załataj” targets carry no note", () => {
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  const empty = actionTargetStep(craftsmanRun(), {
+    kind: "flintItem",
+    item: "stick",
+  });
+  assert.equal(
+    targetOf(empty, "stick").note,
+    "brak w plecaku — reguła poczeka",
+  );
+  const bought = {
+    toolCrafting: { practice: 0, ranks: { sharpening: 1 } },
+    clothingCrafting: { practice: 0, ranks: { patching: 1 } },
+  };
+  const held = craftsmanRun({
+    skills: bought,
+    backpack: { stoneHatchet: 1, fiberTunic: 1 },
+  });
+  assert.equal(
+    targetOf(
+      actionTargetStep(held, { kind: "sharpen", item: "stoneHatchet" }),
+      "stoneHatchet",
+    ).note,
+    null,
+  );
+  assert.equal(
+    targetOf(
+      actionTargetStep(held, { kind: "patch", item: "fiberTunic" }),
+      "fiberTunic",
+    ).note,
+    null,
   );
 });
 
