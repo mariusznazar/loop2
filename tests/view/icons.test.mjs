@@ -677,7 +677,7 @@ test("each line of the section holds the icon's title, author, game-icons.net, C
 
 // invariant: sprite-credits
 test("the section's last three lines credit the packs of the dust, of the wolf and of the bear: what each is for, its title, author, page and licence, and that the files were changed, with its page and its licence linked, the bear's pack under CC BY 4.0", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its licence CC BY 4.0 and credits"
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   const items = itemsOf(sectionMarkup()).slice(NAMED.length);
   assert.equal(items.length, PACK_LINES.length);
   items.forEach((item, i) => {
@@ -805,7 +805,7 @@ function packOfSpriteInReadme() {
 
 // invariant: sprite-credits
 test("each PNG file directly in assets/sprites is assigned to one of the four packs, a file with no assignment fails naming it, and README.md names for each file the pack assigned to it", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0, the bear's pictures come from the pack „[LPC] bears, deer, lions and more”, which the game takes under its licence CC BY 4.0 and credits"
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   assert.ok(spriteFiles.length > 0, "no sprite files found");
   assert.deepEqual(
     spriteFiles.filter((name) => !Object.hasOwn(PACK_OF_SPRITE, name)),
@@ -823,7 +823,7 @@ test("each PNG file directly in assets/sprites is assigned to one of the four pa
 
 // invariant: sprite-credits
 test("each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler", () => {
-  // decision: D-271 "The picture of each region, which stands on the strip of the region on the screen Mapy and at the top of the page of each of its maps (D-272), is a picture of its own composed of sprites of the pack Pixel Crawler, every pixel of them unchanged"
+  // decision: D-271 "The picture of each region on the screen Mapy and at the top of the page of a map"
   // Precondition: the regions of the data are the three of the task; the names of their files are the sample's, as the Choices of the task give them.
   assert.deepEqual(maps.REGIONS, ["Las", "Zbocze", "Pustkowie"]);
   assert.deepEqual(maps.REGION_PICTURES, {
@@ -843,7 +843,7 @@ test("each region of the data has its picture file in assets/sprites, Las, Zbocz
 
 // invariant: sprite-credits
 test("each pack with a file in assets/sprites whose licence asks for a credit has a line among the credits of the section, and a pack without one fails by name", () => {
-  // decision: D-271 "A sprite file holds pixels alone, the game credits each pack whose licence asks for a credit, the game takes the pack LPC Wolf under its licence CC BY 3.0"
+  // decision: D-271 "The game credits each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it, stands in the game."
   // Precondition: the three credited packs have files, so the check below has something to ask about.
   const packsInUse = new Set(
     spriteFiles.map((name) => PACK_OF_SPRITE[name]).filter(Boolean),

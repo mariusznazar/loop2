@@ -91,7 +91,7 @@ test("the picture band draws as many characters as the widest band holds, the fi
 // Catches a chest drawn in another picture, or another frame, when it holds more (D-271, D-184): how much it
 // holds is told by the counter under the name of the tab „Skrzynka”, not by the picture band.
 test("the chest is one still picture, the same empty and full", () => {
-  // decision: D-271 "The pictures in the picture band at the top of Siedziba"
+  // decision: D-271 "The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of Siedziba with its chest, one still picture whatever it holds"
   const state = teamOf(1);
   const full = {
     ...state,
