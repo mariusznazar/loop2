@@ -379,6 +379,26 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/knapsack.html",
     changes: COLOUR_CHANGED,
   },
+  "flint-spark": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/flint-spark.html",
+    changes: CHANGES,
+  },
+  sparkles: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/sparkles.html",
+    changes: CHANGES,
+  },
+  "stone-wheel": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/stone-wheel.html",
+    changes: CHANGES,
+  },
+  "sewing-needle": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/sewing-needle.html",
+    changes: CHANGES,
+  },
 };
 
 /**
