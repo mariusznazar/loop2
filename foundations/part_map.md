@@ -14,6 +14,7 @@ The part draws the game's screens in the browser, sends the browser's requests t
   assets/fonts/**
   assets/sprites/**
   assets/sprite-sources/**
+  assets/sprite-variants/**
   tests/view/**
   tests/account-api.test.mjs
   tests/invariants/test_browser_view_framework.py
@@ -26,6 +27,7 @@ The part draws the game's screens in the browser, sends the browser's requests t
 - **Trust boundary:** assets/icons/**
   assets/fonts/**
   assets/sprites/**
+  assets/sprite-variants/**
   src/browser/view/screen-address.ts
   src/browser/view/email-confirmation.ts
   src/browser/view/password-reset.ts
@@ -96,7 +98,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   .gitignore
   .gitattributes
   .git-blame-ignore-revs
-  README.md
+  /README.md
   tests/invariants/test_account_server_runtime.py
   tests/invariants/test_account_server_typecheck.py
   tests/invariants/test_application_build_output.py
@@ -112,6 +114,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/craftsman-sprites.test.mjs
   tests/forest-scene.test.mjs
   tests/png-check.test.mjs
+  tests/drawing-variants.test.mjs
   tests/invariants/test_sprite_file_content.py
 - **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
 - **Trust boundary:** /package-lock.json
