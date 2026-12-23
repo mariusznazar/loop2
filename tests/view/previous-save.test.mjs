@@ -6,81 +6,41 @@
 // reset runs through `startApp` with a client that holds every call until the case answers it. Every
 // expected value is written out here. Real events, the look and the focus ring are the browser
 // check's (D-88).
-import { assert, inAct, press, settle, withPage } from "./page-document.mjs";
-import { mock, test } from "node:test";
-import { newGame, withSaveTime } from "../../dist/browser/sim/game.js";
-import { createProgram } from "../../dist/browser/sim/programs.js";
-import { savedGame } from "../../dist/browser/sim/saved-game.js";
+import { assert, inAct, press } from "./page-document.mjs";
+import { test } from "node:test";
 import {
   GAME_STARTS_ANEW,
   RESET_FAILED,
   RESET_NOT_ALLOWED,
 } from "../../dist/browser/view/previous-save-lines.js";
+import {
+  PROGRAMS,
+  HEADQUARTERS,
+  onPage,
+  all,
+  pageDocument,
+  fakeAddress,
+  NO_CONNECTION,
+  twoPrograms,
+  shown,
+  RESET_TEXT,
+  WITHDRAW_TEXT,
+  RESET_OK,
+  FORBIDDEN,
+  SERVER_ERROR,
+  NO_SESSION,
+  EXPIRED_SENTENCE,
+  startedPage,
+  pageButton,
+  programNames,
+  resetLines,
+  pageNotices,
+  bodyText,
+  confirmReset,
+  savePresent,
+} from "./reset-page.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
-
-/** The real date the page's clock reads. */
-const CLOCK_MS = 1_760_000_000_000;
-const PROGRAMS = "#/programy";
-const HEADQUARTERS = "#/";
-
-/** A stand-in for `performance` that a case moves by hand (the page's React measures through it). */
-const handClock = (now) => ({
-  now,
-  measure: () => undefined,
-  clearMeasures: () => undefined,
-});
-
-/** Runs `body` on a window of its own with Node's mocked timers and the real date at `CLOCK_MS`. */
-async function onPage(body) {
-  await withPage(async ({ root }) => {
-    mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
-    const date = mock.method(Date, "now", () => CLOCK_MS);
-    const saved = Object.getOwnPropertyDescriptor(globalThis, "performance");
-    Object.defineProperty(globalThis, "performance", {
-      configurable: true,
-      value: handClock(() => 0),
-    });
-    try {
-      await body({ root });
-    } finally {
-      Object.defineProperty(globalThis, "performance", saved);
-      mock.timers.reset();
-      date.mock.restore();
-    }
-  });
-}
-
-const all = (root) => [root, ...root.querySelectorAll("*")];
-const pageDocument = () => globalThis.document;
-
-/** The address of the page with a history of its own, as the page's tests build it. */
-function fakeAddress(hash) {
-  const listeners = new Set();
-  const address = {
-    entries: [hash],
-    index: 0,
-    hash: () => address.entries[address.index],
-    go(next) {
-      address.entries.splice(address.index + 1);
-      address.entries.push(next);
-      address.index += 1;
-    },
-    replace(next) {
-      address.entries[address.index] = next;
-    },
-    reload() {},
-    onChange(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    follow(next) {
-      address.go(next);
-      for (const listener of listeners) listener();
-    },
-  };
-  return address;
-}
 
 /** A client whose `saveGame` answers at once and keeps what it was sent. */
 function heldClient({ saveAnswer = { kind: "saved", revision: 2 } } = {}) {
@@ -133,25 +93,6 @@ const linesOf = (view) =>
     )
     .map((element) => [element.className, element.textContent]);
 /** Whether an element and every ancestor up to the page's body are shown. */
-function shown(element) {
-  for (let node = element; node; node = node.parentElement) {
-    if (node.hidden) return false;
-    if (node === pageDocument().body) return true;
-  }
-  return false;
-}
-
-const failure = (status, code = null) => ({
-  ok: false,
-  failure: { kind: "refused", status, code, message: "Odmowa." },
-});
-const NO_CONNECTION = {
-  ok: false,
-  failure: { kind: "unreachable", reason: "network", message: "Brak sieci." },
-};
-
-/** The game of a new player with a second program, „Program 2”. */
-const twoPrograms = () => createProgram(newGame()).state;
 
 // --- the page's flag ------------------------------------------------------------------------------
 
@@ -173,8 +114,6 @@ test("the page gives the game the account's flag: the reset control stands only 
 
 // --- the reset of the game (D-402) ----------------------------------------------------------------
 
-const RESET_TEXT = "Zacznij od nowa";
-const WITHDRAW_TEXT = "Wróć";
 const buttonOf = (view, text) =>
   all(view.element).find(
     (element) => element.localName === "button" && element.textContent === text,
@@ -339,113 +278,6 @@ test("„Mapy” and „Skrzynka” ticked and confirmed call the page once with
 });
 
 // --- the page's reset (D-402, D-209, D-211, D-97) -------------------------------------------------
-
-const RESET_OK = { ok: true, value: null };
-const FORBIDDEN = failure(403, "previous-save-forbidden");
-const SERVER_ERROR = failure(500);
-const NO_SESSION = failure(401, "unauthenticated");
-const EXPIRED_SENTENCE =
-  "Sesja wygasła. Zaloguj się ponownie, aby zapisać postęp.";
-
-/**
- * The page started through `startApp` with a client that holds every call until the case answers
- * it, signed in as an account with (or without) the privilege and showing Programy with the game of
- * `state`, loaded at `revision`. `log` is every call in the order it was made.
- */
-async function startedPage(options = {}) {
-  // An `allowed` the case gives as undefined stays undefined: the account answer then has no flag.
-  const { allowed, state, revision } = {
-    allowed: true,
-    state: twoPrograms(),
-    revision: 3,
-    ...options,
-  };
-  const { startApp } = await import("../../dist/browser/view/app.js");
-  const calls = [];
-  const log = [];
-  const hold =
-    (name) =>
-    (...args) =>
-      new Promise((resolve) => {
-        log.push(name);
-        calls.push({ name, args, resolve });
-      });
-  const client = {
-    currentAccount: hold("currentAccount"),
-    loadSavedGame: hold("loadSavedGame"),
-    resetSavedGame: hold("resetSavedGame"),
-    saveGame: hold("saveGame"),
-    logout: hold("logout"),
-    reportBrowserFailure: () => Promise.resolve({ ok: true, value: null }),
-  };
-  const page = {
-    log,
-    named: (name) => calls.filter((entry) => entry.name === name),
-    async answer(name, result) {
-      const index = calls.findIndex((entry) => entry.name === name);
-      assert.notEqual(index, -1, `no ${name} call is waiting`);
-      const [entry] = calls.splice(index, 1);
-      entry.resolve(result);
-      await settle();
-    },
-  };
-  await inAct(() =>
-    startApp(pageDocument().body, client, fakeAddress(PROGRAMS)),
-  );
-  await settle();
-  await page.answer("currentAccount", {
-    ok: true,
-    value: {
-      id: "a1",
-      email: "ala@example.test",
-      emailConfirmed: true,
-      ...(allowed === undefined ? {} : { previousSaveAllowed: allowed }),
-    },
-  });
-  await page.answer("loadSavedGame", {
-    ok: true,
-    value: { ...savedGame(withSaveTime(state, CLOCK_MS)), revision },
-  });
-  return page;
-}
-
-const pageButton = (text) =>
-  all(pageDocument().body).find(
-    (element) => element.localName === "button" && element.textContent === text,
-  );
-const programNames = () =>
-  [...pageDocument().body.querySelectorAll(".program-list-item")].map(
-    (element) => element.textContent,
-  );
-const resetLines = () =>
-  [
-    ...pageDocument().body.querySelectorAll(".program-actions .form-warning"),
-  ].map((element) => element.textContent);
-const pageNotices = () =>
-  [...pageDocument().body.querySelectorAll(".confirmation-notice")].map(
-    (element) => [element.className, element.textContent],
-  );
-const bodyText = () => pageDocument().body.textContent;
-
-/** The player opens the window, ticks „Wszystko” and confirms it. */
-async function confirmReset() {
-  await press(pageButton(RESET_TEXT));
-  const window = pageDocument().body.querySelector(".start-anew");
-  const row = [...window.querySelectorAll("label")].find(
-    (element) => element.textContent === "Wszystko",
-  );
-  await inAct(() => row.querySelector("input").click());
-  await press(
-    all(window).find(
-      (element) =>
-        element.localName === "button" && element.textContent === RESET_TEXT,
-    ),
-  );
-}
-
-/** Answers the oldest save waiting, the one of the present game in a reset, as saved. */
-const savePresent = (page, revision = 4) =>
-  page.answer("saveGame", { kind: "saved", revision });
 
 // Catches a reset control, or a request for a reset, on the page of an account the server names
 // without the privilege or with the flag missing (D-400), and a page that asks the server before the
