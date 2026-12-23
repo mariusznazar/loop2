@@ -8,6 +8,7 @@
 // case gives the rectangles a browser would measure, and every number is written out here, not computed by the
 // code under test (D-73).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { createPageSentences } from "../../dist/browser/view/page-sentences.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -908,6 +909,9 @@ test("a step of a later moment keeps its frame off the open menu „Konto”, wh
     const hole = Number(window.getComputedStyle(holeOf(document)).zIndex);
     const lifted = Number(window.getComputedStyle(menu).zIndex);
     assert.ok(lifted > hole, "the open menu stands over the dimming");
+    const { block } = await drawLoss(document);
+    const loss = Number(window.getComputedStyle(block).zIndex);
+    assert.ok(lifted > loss, "and over a sentence of a loss under the bar");
     await inAct(() => root.unmount());
     assert.equal(window.getComputedStyle(menu).zIndex, "2");
   });
@@ -945,6 +949,89 @@ test("on a page with a bar pinned to the bottom of the window, the step scrolls 
     await inAct(() => document.dispatchEvent(new window.Event("scroll")));
     assert.equal(frameOf(document).style.top, "436px");
     assert.doesNotMatch(frameOf(document).className, /stuck/);
+  });
+});
+
+/** Puts a sentence of a loss into `main` above what the page holds, as the page does; returns its row and its block. */
+async function drawLoss(document) {
+  const main = document.createElement("main");
+  let sentences;
+  await inAct(() => {
+    sentences = createPageSentences({
+      sentences: [
+        { role: "positive", text: "Adres e-mail potwierdzony." },
+        { role: "refused-load", text: "Zapis był uszkodzony." },
+      ],
+      onClose() {},
+    });
+    main.append(sentences.element);
+  });
+  document.body.prepend(main);
+  return { sentences, block: main.querySelector(".page-loss") };
+}
+
+// Catches a frame that lies on a sentence of a loss, over its „Zamknij”, or that keeps its place when the sentence has
+// left and its element has moved up.
+test("the frame of a step keeps off a sentence of a loss, and takes its place anew when the sentence leaves", async () => {
+  // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”, and each zone the screen gives the step, such as a bar pinned to the bottom of the window, and each sentence of a loss that stands until the player closes it (D-286)"
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 400 });
+    frameSize(window, { width: 380, height: 160 });
+    recordScrolls(window);
+    const observed = [];
+    window.ResizeObserver = class {
+      constructor(notify) {
+        this.notify = notify;
+      }
+      observe(element) {
+        observed.push({ element, notify: this.notify });
+      }
+      disconnect() {}
+    };
+    const { sentences, block } = await drawLoss(document);
+    measured(block, { left: 16, top: 60, right: 1384, bottom: 200 });
+    // Under the element the frame would end at 360 + 12 + 160, out of the window; above it, from 128, it would lie on
+    // the sentence; so it stands at the right of the element.
+    const rect = { left: 16, top: 300, right: 600, bottom: 360 };
+    await drawStep(document, { rect });
+    assert.deepEqual(
+      [frameOf(document).style.left, frameOf(document).style.top],
+      ["612px", "232px"],
+    );
+    // The sentence leaves and the element moves up by its 140 px and the space under it.
+    await inAct(() => sentences.update([]));
+    rect.top = 148;
+    rect.bottom = 208;
+    const row = observed.find(({ element }) => element === sentences.element);
+    assert.ok(row, "the step hears of a change of the row");
+    await inAct(() => row.notify());
+    assert.deepEqual(
+      [frameOf(document).style.left, frameOf(document).style.top],
+      ["16px", "220px"],
+    );
+  });
+});
+
+// Catches a sentence of a loss dimmed with the rest of the page while a step stands, and a sentence with no button,
+// such as that of a confirmed address, lit with it.
+test("while a step stands, a sentence of a loss lies over the dimming and a sentence with no button does not", async () => {
+  // decision: D-529 "A sentence of a loss, which stands above every screen until the player closes it (D-286), stands light too"
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, FRAME);
+    recordScrolls(window);
+    const { sentences, block } = await drawLoss(document);
+    const { root } = await drawStep(document, {
+      rect: { left: 200, top: 300, right: 600, bottom: 380 },
+    });
+    const hole = Number(window.getComputedStyle(holeOf(document)).zIndex);
+    const light = window.getComputedStyle(block);
+    assert.equal(light.position, "relative");
+    assert.ok(Number(light.zIndex) > hole);
+    const plain = sentences.element.querySelector(".confirmation-notice");
+    assert.equal(window.getComputedStyle(plain).zIndex, "auto");
+    await inAct(() => root.unmount());
+    assert.equal(window.getComputedStyle(block).zIndex, "auto");
   });
 });
 

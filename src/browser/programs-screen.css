@@ -86,7 +86,9 @@
  * window of a map run is, with its fields as shared checkboxes (styles.css, `.checkbox`). It fills
  * the width it is given and nothing in it scrolls to the side; the note and each line of what
  * vanishes take a bar at their left in the colour of their own text (D-279), and the confirm is the
- * destructive button of styles.css (D-507).
+ * destructive button of styles.css (D-507). It is no higher than the screen less `--space-s` at each
+ * edge: the title, the sentences of what vanishes and the buttons keep their place, and the fields with
+ * the note scroll between them.
  */
 .start-anew {
   display: flex;
@@ -95,6 +97,8 @@
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
+  max-height: calc(100vh - 2 * var(--space-s));
+  scroll-margin-block: var(--space-s);
   padding: var(--space-m);
   color: var(--text);
   background: var(--panel);
@@ -109,6 +113,15 @@
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-emphasis);
   color: var(--text-strong);
+}
+
+.start-anew-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: var(--space-s);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .start-anew-fields {
@@ -145,8 +158,15 @@
   gap: var(--space-s);
 }
 
-/* The phone layout (D-396): each button of the window keeps the touch target. */
+/*
+ * The phone layout (D-396): the window measures the screen under the browser's bars, so that none covers its
+ * buttons, and each button of it keeps the touch target.
+ */
 @media (width < 1280px) {
+  .start-anew {
+    max-height: calc(100svh - 2 * var(--space-s));
+  }
+
   .start-anew-buttons .button {
     min-height: var(--touch-target-min);
     min-width: var(--touch-target-min);

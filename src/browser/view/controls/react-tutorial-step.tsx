@@ -10,13 +10,14 @@
  * window, whose shadow covers the rest of the window, so the element stands lit. The frame stands under its
  * element, above it where the window has no room under, and, in the phone layout, stuck to the bottom of the
  * window where there is no room under; where none of those has room, beside the element, at its right or its
- * left; never on its element, on the header of the page — the menu bar and the row of warnings — nor on a zone
- * kept clear: one the place of the step asks it to keep clear, or one marked in the header, such as the open menu
- * „Konto”, which hangs below the header's rectangle and stays in reach while a step of a later moment stands.
+ * left; never on its element, on the header of the page — the menu bar and the row of warnings —, on a zone
+ * kept clear — one the place of the step asks it to keep clear, or one marked in the header, such as the open menu
+ * „Konto”, which hangs below the header's rectangle and stays in reach while a step of a later moment stands —, nor on
+ * a sentence of a loss above the screens, which stays light with its „Zamknij” in reach (D-529).
  * Both stand in the coordinates of the window, so neither lengthens the page: a frame that did would move the end of the scroll, and with it its
  * element and its own place, again and again. Both take their place anew at every scroll of the page or of a
- * frame inside it, drawn before the browser paints the scroll, at a resize and when the element or the frame
- * changes its size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element
+ * frame inside it, drawn before the browser paints the scroll, at a resize and when the element, the frame or the
+ * row of the page's sentences changes its size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element
  * towards the middle of the window as far as the frame then stands beside it off every zone (`standingScroll`),
  * smoothly only where the stylesheet says the system's setting asks for no less motion,
  * since the view reads that setting in TypeScript for the scene alone (D-04). A step of a later moment stands while
@@ -44,7 +45,11 @@ import { createPortal, flushSync } from "react-dom";
 import type { HintText } from "../../sim/data/hints.js";
 import { phoneLayout } from "../over-screen.js";
 import { ReactButton } from "./react-button.js";
-import { useTutorialReach } from "./tutorial-reach.js";
+import {
+  lossSentences,
+  useTutorialReach,
+  watchSentences,
+} from "./tutorial-reach.js";
 
 /** The name a reader of the screen hears for a step of a later moment, its small heading (D-482). */
 const LATER_NAME = "Podpowiedź";
@@ -310,8 +315,8 @@ export type ReactTutorialStepProps = {
   /** The element the step lights up and stands beside. */
   element: HTMLElement;
   /**
-   * Zones the frame never lies on, besides its element, the header of the page and the zones marked in the header, such
-   * as the header of a map run.
+   * Zones the frame never lies on, such as the header of a map run, besides its element, the header of the page, the
+   * zones marked in the header and the sentences of a loss.
    */
   keepClear?: readonly HTMLElement[];
   /**
@@ -352,7 +357,8 @@ function rectOf(element: Element): StepRect {
 
 /**
  * The zones a step keeps clear: the header of the page, with the menu bar and the row of warnings, each zone marked in
- * it, such as the open menu „Konto”, which hangs below the header's rectangle, and `keepClear`.
+ * it, such as the open menu „Konto”, which hangs below the header's rectangle, each sentence of a loss, and
+ * `keepClear`.
  */
 function zonesOf(
   element: HTMLElement,
@@ -363,7 +369,12 @@ function zonesOf(
     header === null
       ? []
       : [...header.querySelectorAll<HTMLElement>(`[${CLEAR_MARK}]`)];
-  return [...(header === null ? [] : [header]), ...marked, ...keepClear];
+  return [
+    ...(header === null ? [] : [header]),
+    ...marked,
+    ...lossSentences(element.ownerDocument),
+    ...keepClear,
+  ];
 }
 
 /**
@@ -503,7 +514,8 @@ export function ReactTutorialStep({
   });
 
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
-  // phase, a resize, and a change of the size of the element or of the frame. The frame stands in the window, so
+  // phase, a resize, and a change of the size of the element, of the frame or of the row of the page's sentences
+  // above the screens, which moves the element when a sentence is closed. The frame stands in the window, so
   // the scroll draws it at once, before the browser paints the moved element without it.
   useEffect(() => {
     const again = (): void => measureNow.current();
@@ -517,6 +529,7 @@ export function ReactTutorialStep({
       typeof Observer === "function" ? new Observer(again) : null;
     observer?.observe(element);
     if (frame.current !== null) observer?.observe(frame.current);
+    watchSentences(observer, document);
     return () => {
       document.removeEventListener("scroll", scrolled, true);
       window.removeEventListener("resize", again);

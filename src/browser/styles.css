@@ -1371,7 +1371,10 @@ a.button {
  * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
  * so that the value in force is still read. The height is that of the variant `pace`, and the phone
  * layout's block below gives each button the touch target. A button holding the focus stands over its
- * neighbours, so that its ring is not covered by the next one. The frame of the line stands in the
+ * neighbours, so that its ring is not covered by the next one, and under the ring lies a strip in `page`, from the
+ * button to as far beyond the ring's line as the line stands off the button: the ring in `focus` would otherwise run
+ * into the light fill of the button in force, its own or a neighbour's (D-42). The strip is a shadow, since the one
+ * rule of the ring stays as it is (D-47). The frame of the line stands in the
  * place's property `--place-control-border` too, falling back to `control-border`, as the frame of
  * the plain button does (its shorthand reads it).
  */
@@ -1409,6 +1412,8 @@ a.button {
 
 .joined-switch > .button.pace:focus-visible {
   position: relative;
+  box-shadow: 0 0 0 calc(2 * var(--focus-offset) + var(--focus-width))
+    var(--page);
 }
 
 .button.square {
@@ -2209,8 +2214,8 @@ a.button {
  * D-275), the React control of `react-tutorial-step.tsx`, which draws its two parts into the body of the page,
  * outside every screen and its layers, so it moves nothing. The layers over the page from the body: the blocks
  * over the screen at z-index 2 (over-screen.css), and over them the step at z-index 3, its hole first and its
- * frame over it; the row of warnings under the menu bar stands over the step while one stands (D-529), and so does
- * the open menu „Konto” (D-528).
+ * frame over it; the row of warnings under the menu bar and a sentence of a loss above the screen stand over the step
+ * while one stands (D-529), and over them the open menu „Konto” (D-528).
  *
  * The hole stands on the rectangle of the element the step lights up, in the coordinates of the window, with
  * the corners of a control, as the mockup lights its element (`samouczek.html`, `.spot`): the element stays
@@ -2320,7 +2325,8 @@ a.button {
  * The window of the tutorial (D-501, D-482, D-529; its block over the screen D-40 and D-499, its picture D-272),
  * the React control of `react-tutorial-window.tsx`: a dimming layer over the whole window page, drawn into the
  * body of the page as the step's hole is, and the window on it, which the control places in the room the header
- * leaves below it, so the frame never lies on the menu bar or the row of warnings. The dimming takes no pointer,
+ * and a sentence of a loss leave below them, so the frame never lies on the menu bar, the row of warnings or that
+ * sentence. The dimming takes no pointer,
  * so the wheel and a finger still reach the page and its strips (D-529).
  *
  * The frame is a block on `panel` framed in `accent`, with the corners and the shadow of the tutorial's window
@@ -2405,12 +2411,22 @@ body:has(> .tutorial-window-dim) header .failure-line {
 }
 
 /*
+ * A sentence of a loss above the screen while a step or a window stands (D-529, D-286): it lies over the dimming with
+ * its „Zamknij”, which stays in reach; a sentence with no button stays dimmed.
+ */
+body:has(> .tutorial-step-hole) .page-loss,
+body:has(> .tutorial-window-dim) .page-loss {
+  position: relative;
+  z-index: 4;
+}
+
+/*
  * The open menu „Konto” while a step stands: a step of a later moment stands while it is open (D-528) and leaves
- * everything in reach (D-482), so the menu lies over the dimming and over the frame, which keeps off it as a zone,
- * and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
+ * everything in reach (D-482), so the menu lies over the dimming, over a sentence of a loss under the bar and over the
+ * frame, which keeps off it as a zone, and „Wyloguj” answers a click. A step of a first visit or of the first map run stands only with the menu closed.
  */
 body:has(> .tutorial-step-hole) header .account-menu-block {
-  z-index: 4;
+  z-index: 5;
 }
 
 /*
