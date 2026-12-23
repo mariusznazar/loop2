@@ -1,0 +1,633 @@
+{
+  "idle": [
+    {
+      "base": [32, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [32, 50],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "shift": [0, -1]
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "shift": [0, -1]
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level",
+          "shift": [0, -1]
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [32, 50],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "shift": [0, -1]
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "shift": [0, -1]
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [32, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level",
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    }
+  ],
+  "run": [
+    {
+      "base": [30, 50],
+      "parts": {
+        "farArm": {
+          "drawing": "bent"
+        },
+        "farLeg": {
+          "drawing": "behind",
+          "shift": [-1, 0]
+        },
+        "nearLeg": {
+          "drawing": "ahead",
+          "shift": [1, 0]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "slanted",
+          "turns": 3
+        }
+      }
+    },
+    {
+      "base": [30, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "shift": [0, 1]
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [30, 50],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted",
+          "turns": 3,
+          "shift": [-2, 0]
+        },
+        "farLeg": {
+          "drawing": "ahead"
+        },
+        "nearLeg": {
+          "drawing": "behind"
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "bent"
+        }
+      }
+    },
+    {
+      "base": [30, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "shift": [1, 1]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "slanted"
+        }
+      }
+    },
+    {
+      "base": [30, 51],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "behind",
+          "shift": [-1, 0]
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "shift": [2, 1]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [30, 51],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted",
+          "shift": [1, -1]
+        },
+        "farLeg": {
+          "drawing": "behind",
+          "shift": [-1, 0]
+        },
+        "nearLeg": {
+          "drawing": "ahead",
+          "shift": [2, -2]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "slanted",
+          "turns": 3
+        }
+      }
+    }
+  ],
+  "bend": [
+    {
+      "base": [27, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "shift": [1, -1]
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3,
+          "shift": [-2, 0]
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "shift": [-1, 0]
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "bowed"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [27, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "shift": [0, -1]
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3,
+          "shift": [-2, 0]
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "shift": [-1, 0]
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "bowed",
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "shift": [2, -2]
+        }
+      }
+    },
+    {
+      "base": [30, 51],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "shift": [2, -2]
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "shift": [-1, -2]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "bowed",
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "slanted"
+        }
+      }
+    },
+    {
+      "base": [32, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "straight"
+        },
+        "farLeg": {
+          "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [30, 51],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "shift": [2, -2]
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "shift": [-1, -2]
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "bowed",
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "slanted"
+        }
+      }
+    },
+    {
+      "base": [27, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "shift": [2, -2]
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3,
+          "shift": [-2, 0]
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "shift": [-1, 0]
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "bowed",
+          "shift": [0, -1]
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "shift": [-1, 0]
+        }
+      }
+    }
+  ],
+  "death": [
+    {
+      "base": [27, 49],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "raised"
+        },
+        "nearArm": {
+          "drawing": "folded"
+        }
+      }
+    },
+    {
+      "base": [27, 50],
+      "parts": {
+        "farArm": {
+          "drawing": "bent"
+        },
+        "farLeg": {
+          "drawing": "behind"
+        },
+        "nearLeg": {
+          "drawing": "ahead"
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "bowed"
+        },
+        "nearArm": {
+          "drawing": "folded"
+        }
+      }
+    },
+    {
+      "base": [27, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "torso": {
+          "drawing": "leaning"
+        },
+        "head": {
+          "drawing": "bowed"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [27, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "bowed"
+        },
+        "nearArm": {
+          "drawing": "straight"
+        }
+      }
+    },
+    {
+      "base": [26, 55],
+      "parts": {
+        "farArm": {
+          "drawing": "slanted"
+        },
+        "farLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "bent",
+          "turns": 3
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "bowed"
+        },
+        "nearArm": {
+          "drawing": "slanted"
+        }
+      }
+    },
+    {
+      "base": [26, 60],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "turns": 1
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "turns": 3
+        },
+        "torso": {
+          "drawing": "stooped"
+        },
+        "head": {
+          "drawing": "raised",
+          "turns": 3
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "turns": 1,
+          "shift": [0, 2]
+        }
+      }
+    },
+    {
+      "base": [26, 57],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "turns": 1,
+          "shift": [0, -1]
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "turns": 3,
+          "shift": [0, 2]
+        },
+        "torso": {
+          "drawing": "upright",
+          "turns": 3
+        },
+        "head": {
+          "drawing": "raised",
+          "turns": 3
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "turns": 3
+        }
+      }
+    },
+    {
+      "base": [26, 57],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "turns": 1,
+          "shift": [0, -1]
+        },
+        "farLeg": {
+          "drawing": "straight",
+          "turns": 3
+        },
+        "nearLeg": {
+          "drawing": "straight",
+          "turns": 3,
+          "shift": [0, 2]
+        },
+        "torso": {
+          "drawing": "upright",
+          "turns": 3
+        },
+        "head": {
+          "drawing": "raised",
+          "turns": 3,
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "turns": 3,
+          "shift": [0, 1]
+        }
+      }
+    }
+  ]
+}

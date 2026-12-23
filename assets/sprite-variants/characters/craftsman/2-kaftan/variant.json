@@ -1,0 +1,8 @@
+{
+  "frames": {
+    "idle": 4,
+    "run": 6,
+    "bend": 6,
+    "death": 8
+  }
+}
