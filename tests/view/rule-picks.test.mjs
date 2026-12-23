@@ -122,6 +122,8 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "craftCampfire",
     "lightCampfire",
     "lightItem",
+    "flintCampfire",
+    "flintItem",
     "feedCampfire",
   ]);
   assert.deepEqual(valuesOf(groups, "foodAndCombat"), [
@@ -136,7 +138,12 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "pressure",
     "equip",
   ]);
-  assert.deepEqual(valuesOf(groups, "crafting"), ["craft", "repair"]);
+  assert.deepEqual(valuesOf(groups, "crafting"), [
+    "craft",
+    "repair",
+    "sharpen",
+    "patch",
+  ]);
   assert.deepEqual(valuesOf(groups, "spells"), ["wrap", "sense", "renew"]);
   assert.deepEqual(
     groups.filter((group) => group.shown).map((group) => group.id),
@@ -204,6 +211,22 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
     targetOf(tend, "poultice").note,
     "brak w plecaku — reguła poczeka",
   );
+});
+
+test("in a map run a target of „Skrzesaj — {rzecz}” taken from the backpack is noted with the pieces held", () => {
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note."
+  // „Skrzesaj” is the craftsman's skill, so the run's character is a craftsman (D-289, D-560).
+  const team = createCharacter(
+    withEdgeSolved(newKnowingGame()),
+    "Ola",
+    "craftsman",
+  ).state;
+  const craftsman = send(team, { mapId: "forest", characterId: 1 }, 0).state;
+  const flint = actionTargetStep(withBackpack(craftsman, { stick: 3 }), {
+    kind: "flintItem",
+    item: "stick",
+  });
+  assert.equal(targetOf(flint, "stick").note, "3 w plecaku");
 });
 
 test("a target of a striking action or a crafting action carries no note in a map run", () => {
