@@ -1,0 +1,28 @@
+dry-grass 18x22 4 colours
+   #352b28 min 1.01 median px 2.90 max 8.90 px>=1.5: 54%
+   #5a3d23 min 1.37 median px 2.08 max 6.40 px>=1.5: 54%
+   #614941 min 1.64 median px 1.75 max 5.36 px>=1.5: 100%
+   #7b5536 min 1.39 median px 2.06 max 4.26 px>=1.5: 85%
+   #88673f min 1.09 median px 2.62 max 3.35 px>=1.5: 85%
+   colours #3a2c12*119 #e6cf80*28 #bb993f*75 #8a7029*38
+stones 17x13 5 colours
+   #352b28 min 1.11 median px 2.98 max 7.13 px>=1.5: 70%
+   #5a3d23 min 1.21 median px 2.14 max 5.12 px>=1.5: 85%
+   #614941 min 1.02 median px 1.84 max 4.29 px>=1.5: 85%
+   #7b5536 min 1.24 median px 2.27 max 3.41 px>=1.5: 63%
+   #88673f min 1.12 median px 1.78 max 2.94 px>=1.5: 78%
+   colours #22262b*48 #b4bcc0*17 #8f99a1*37 #6d7680*35 #4a5058*24
+mushrooms 16x16 7 colours
+   #352b28 min 1.22 median px 3.05 max 11.15 px>=1.5: 68%
+   #5a3d23 min 1.22 median px 2.19 max 8.01 px>=1.5: 87%
+   #614941 min 1.02 median px 2.02 max 6.71 px>=1.5: 87%
+   #7b5536 min 1.23 median px 2.54 max 5.33 px>=1.5: 56%
+   #88673f min 1.15 median px 2.05 max 4.20 px>=1.5: 69%
+   colours #331510*58 #c9502a*41 #ec8a4a*15 #8f2f1a*24 #8a7358*15 #cdb48c*14 #f6e6c4*16
+herb 16x19 7 colours
+   #352b28 min 1.04 median px 1.61 max 6.94 px>=1.5: 59%
+   #5a3d23 min 1.01 median px 1.44 max 4.98 px>=1.5: 46%
+   #614941 min 1.03 median px 1.72 max 4.18 px>=1.5: 68%
+   #7b5536 min 1.30 median px 1.59 max 3.32 px>=1.5: 68%
+   #88673f min 1.21 median px 1.89 max 2.76 px>=1.5: 72%
+   colours #5d2d7e*34 #dda4ec*6 #a55fc9*18 #22563a*23 #3b8a45*32 #14301f*40 #74b84e*27
