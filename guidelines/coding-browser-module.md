@@ -85,6 +85,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-depth.ts`                  | copy        | —        |
 | `src/browser/view/scene-fight.ts`                  | copy        | —        |
 | `src/browser/view/scene-gathering.ts`              | copy        | —        |
+| `src/browser/view/scene-host.ts`                   | copy        | —        |
 | `src/browser/view/scene-look.ts`                   | copy        | —        |
 | `src/browser/view/scene-memory.ts`                 | copy        | —        |
 | `src/browser/view/scene-moments.ts`                | copy        | —        |
@@ -95,6 +96,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene.tsx`                       | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
+| `src/browser/view/stage.ts`                        | copy        | —        |
 | `src/browser/view/state-store.ts`                  | copy        | —        |
 | `src/browser/view/status-row.ts`                   | copy        | —        |
 | `src/browser/view/tabs-area.tsx`                   | copy        | —        |
