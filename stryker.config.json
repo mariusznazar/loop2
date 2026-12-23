@@ -22,6 +22,7 @@
       "tests/sim/archetypes.test.mjs",
       "tests/sim/body.test.mjs",
       "tests/sim/campfire.test.mjs",
+      "tests/sim/carried-fields.test.mjs",
       "tests/sim/carried-outings.test.mjs",
       "tests/sim/carried-programs.test.mjs",
       "tests/sim/carried-save.test.mjs",
