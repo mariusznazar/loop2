@@ -24,8 +24,9 @@ export const FOREST_EDGE = {
   mayLeave: {},
 } as const satisfies SceneKind;
 
+/** No tree is mirrored: the trees are lit from the right, as the scene is. */
 export const FOREST_EDGE_LAYOUTS = {
-  /** The trees on the left thin out toward the meadow, and snow lies under the fire, the sticks and the bush. */
+  /** The trees on the left thin out toward the meadow, and snow lies under the fire and the sticks. */
   forestEdge1: {
     kind: "forestEdge",
     strips: [{ picture: PICTURES.treeline, x: 168, y: 80, mirrored: false }],
@@ -97,14 +98,14 @@ export const FOREST_EDGE_LAYOUTS = {
     ],
     things: [
       { picture: PICTURES.birchBent, x: 26, y: 106, mirrored: false },
-      { picture: PICTURES.birchTall, x: 90, y: 106, mirrored: true },
+      { picture: PICTURES.birchTall, x: 90, y: 106, mirrored: false },
       { picture: PICTURES.oak, x: 56, y: 107, mirrored: false },
-      { picture: PICTURES.birchTall, x: 144, y: 107, mirrored: true },
-      { picture: PICTURES.oak, x: 120, y: 109, mirrored: true },
+      { picture: PICTURES.birchTall, x: 144, y: 107, mirrored: false },
+      { picture: PICTURES.oak, x: 120, y: 109, mirrored: false },
       { picture: PICTURES.sapling, x: 158, y: 109, mirrored: false },
       { picture: PICTURES.birchBent, x: 106, y: 111, mirrored: false },
-      { picture: PICTURES.sapling, x: 130, y: 112, mirrored: true },
-      { picture: PICTURES.oak, x: 74, y: 115, mirrored: true },
+      { picture: PICTURES.sapling, x: 130, y: 112, mirrored: false },
+      { picture: PICTURES.oak, x: 74, y: 115, mirrored: false },
       { picture: PICTURES.birchTall, x: 34, y: 119, mirrored: false },
       { picture: PICTURES.sapling, x: 58, y: 120, mirrored: false },
     ],

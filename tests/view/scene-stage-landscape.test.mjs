@@ -388,12 +388,55 @@ test("the haze of a weather gives a far strip its share of the colour of the sky
   });
 });
 
+/** The shader of a mesh of the landscape, as its material changes that of the installed library. */
+function shaderOf(mesh) {
+  const { vertexShader, fragmentShader } = ShaderLib.lambert;
+  const shader = { vertexShader, fragmentShader, uniforms: {} };
+  mesh.material.onBeforeCompile(shader);
+  return shader;
+}
+
+/** The most of the colour of the sky a mesh of the ground takes, by its shader: all of it where nothing holds the fog back. */
+function mostFogOf(mesh) {
+  const { fragmentShader, uniforms } = shaderOf(mesh);
+  const heldBack =
+    /#include <fog_fragment>[^#]*mix\( unfogged, fogColor, min\( fogFactor, mostFog \) \)/;
+  return heldBack.test(fragmentShader) ? uniforms.mostFog.value : 1;
+}
+
+// Catches a treeline that hangs over a band of plain sky, since the fog hides the ground under it whole
+// while the strip has none of its own.
+test("in any weather the ground and its marks take no more of the sky than the foot of a far strip, and in clear weather most of their colour stays", () => {
+  const files = [SNOW, STREAM, TRACKS].map(({ file }) => file);
+  for (const [haze, share] of [
+    [0, 0.35],
+    [0.05, 0.35],
+    [0.2, 0.8],
+    [0.5, 1],
+  ]) {
+    const { meshes } = landscapeOf(EVERY_PART, "perspective", {
+      ...LOOK,
+      haze,
+    });
+    const flat = meshes.filter((mesh) => files.includes(fileOf(mesh)));
+    assert.equal(flat.length, 3);
+    for (const mesh of flat)
+      near(mostFogOf(mesh), share, `${fileOf(mesh)} at haze ${haze}`);
+    const strip = meshes.find((mesh) => fileOf(mesh) === PEAKS.file);
+    near(shaderOf(strip).uniforms.footHaze.value, share, "the strip");
+  }
+});
+
+test("with no far strip the fog hides the far ground whole, as in the forest", () => {
+  const { meshes } = landscapeOf({ ...EVERY_PART, strips: [] }, "perspective");
+  const ground = meshes.find((mesh) => fileOf(mesh) === SNOW.file);
+  assert.equal(mostFogOf(ground), 1);
+});
+
 test("every upright picture takes the light of the ground under it", () => {
   const { meshes } = landscapeOf(EVERY_PART);
   for (const mesh of [...meshes.slice(0, 2), ...meshes.slice(5)]) {
-    const shader = { vertexShader: ShaderLib.lambert.vertexShader };
-    mesh.material.onBeforeCompile(shader);
-    assert.match(shader.vertexShader, /litPlace/, fileOf(mesh));
+    assert.match(shaderOf(mesh).vertexShader, /litPlace/, fileOf(mesh));
   }
 });
 

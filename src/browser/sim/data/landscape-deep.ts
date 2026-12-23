@@ -7,7 +7,7 @@ import type { SceneKind, SceneLayout } from "./scene-landscape.js";
 
 /**
  * The trunks are 128 pixels high, so that at both far scales they reach the upper edge from every line from
- * 103 to 121. They are not mirrored: their bark is lit from the right, as the scene is.
+ * 103 to 121. No picture here is mirrored: all are lit from the right, as the scene is.
  */
 const PICTURES = {
   trunkBroad: {
@@ -66,7 +66,7 @@ export const DEEP_FOREST_LAYOUTS = {
       { picture: PICTURES.trunkSlender, x: 130, y: 109, mirrored: false },
       { picture: PICTURES.spruceNarrow, x: 166, y: 109, mirrored: false },
       { picture: PICTURES.spruceWide, x: 94, y: 110, mirrored: false },
-      { picture: PICTURES.spruceNarrow, x: 278, y: 110, mirrored: true },
+      { picture: PICTURES.spruceNarrow, x: 278, y: 110, mirrored: false },
       { picture: PICTURES.trunkBoughs, x: 206, y: 112, mirrored: false },
       { picture: PICTURES.spruceNarrow, x: 22, y: 112, mirrored: false },
       { picture: PICTURES.trunkSlender, x: 308, y: 120, mirrored: false },
@@ -79,12 +79,12 @@ export const DEEP_FOREST_LAYOUTS = {
   /** The heavy trunks close together on the right, a slender one near on the left. */
   deepForest2: {
     kind: "deepForest",
-    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: true }],
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
     marks: [],
     things: [
       { picture: PICTURES.trunkSlender, x: 190, y: 108, mirrored: false },
       { picture: PICTURES.spruceNarrow, x: 264, y: 109, mirrored: false },
-      { picture: PICTURES.spruceWide, x: 146, y: 110, mirrored: true },
+      { picture: PICTURES.spruceWide, x: 146, y: 110, mirrored: false },
       { picture: PICTURES.spruceWide, x: 26, y: 110, mirrored: false },
       { picture: PICTURES.trunkBoughs, x: 96, y: 111, mirrored: false },
       { picture: PICTURES.trunkBroad, x: 230, y: 112, mirrored: false },
@@ -106,7 +106,7 @@ export const DEEP_FOREST_LAYOUTS = {
       { picture: PICTURES.spruceNarrow, x: 186, y: 109, mirrored: false },
       { picture: PICTURES.trunkBroad, x: 148, y: 110, mirrored: false },
       { picture: PICTURES.trunkSlender, x: 288, y: 110, mirrored: false },
-      { picture: PICTURES.spruceWide, x: 206, y: 112, mirrored: true },
+      { picture: PICTURES.spruceWide, x: 206, y: 112, mirrored: false },
       { picture: PICTURES.spruceNarrow, x: 246, y: 112, mirrored: false },
       { picture: PICTURES.trunkSlender, x: 97, y: 112, mirrored: false },
       { picture: PICTURES.trunkSlender, x: 308, y: 117, mirrored: false },
@@ -119,7 +119,7 @@ export const DEEP_FOREST_LAYOUTS = {
   /** Two broad trunks in the middle, on both sides of the fire, and thinner ones toward the edges. */
   deepForest4: {
     kind: "deepForest",
-    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: true }],
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
     marks: [],
     things: [
       { picture: PICTURES.trunkSlender, x: 184, y: 109, mirrored: false },

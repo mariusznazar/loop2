@@ -210,25 +210,25 @@ function standingOf(
 }
 
 /**
- * How the foot of a far strip goes into the haze: how much of its height does, and how many times the haze
- * of the whole strip lies at its very foot, up to all of it.
+ * How the foot of a far strip goes into the haze: how much of its height does, how many times the haze of
+ * the whole strip lies at its very foot, up to all of it, and the least that lies there in clear air.
  */
-const FOOT = { height: 0.6, haze: 4 };
+const FOOT = { height: 0.6, haze: 4, least: 0.35 };
 
-/**
- * Makes the shader of a far strip lose its foot in the colour of the sky. The fog hides the ground under
- * the strip, which has no fog of its own, so with a sharp foot it would hang over a band of plain sky.
- */
-function hazeAtFoot(
-  shader: Pick<
-    WebGLProgramParametersWithUniforms,
-    "fragmentShader" | "uniforms"
-  >,
-  { sky, haze }: SceneLook,
-): void {
-  if (haze === 0) return;
-  shader.uniforms.footSky = { value: new Color(sky) };
-  shader.uniforms.footHaze = { value: Math.min(FOOT.haze * haze, 1) };
+/** The share of the colour of the sky at the very foot of a far strip, and the most the ground under it takes. */
+function footHazeOf({ haze }: SceneLook): number {
+  return Math.max(FOOT.least, Math.min(FOOT.haze * haze, 1));
+}
+
+type HazedShader = Pick<
+  WebGLProgramParametersWithUniforms,
+  "fragmentShader" | "uniforms"
+>;
+
+/** Makes the shader of a far strip, which has no fog of its own, lose its foot in the colour of the sky. */
+function hazeAtFoot(shader: HazedShader, look: SceneLook): void {
+  shader.uniforms.footSky = { value: new Color(look.sky) };
+  shader.uniforms.footHaze = { value: footHazeOf(look) };
   const declared = replacedIn(
     shader.fragmentShader,
     "void main() {",
@@ -240,6 +240,26 @@ function hazeAtFoot(
     `#include <opaque_fragment>
     float footShare = 1.0 - smoothstep( 0.0, ${FOOT.height.toFixed(1)}, vMapUv.y );
     gl_FragColor.rgb = mix( gl_FragColor.rgb, footSky, footHaze * footShare );`,
+  );
+}
+
+/**
+ * Makes the shader of the ground hold its fog back where a far strip stands: the fog would hide the far
+ * ground whole, and the strip would hang over a band of plain sky. So the two meet in one haze.
+ */
+function holdFogBack(shader: HazedShader, look: SceneLook): void {
+  shader.uniforms.mostFog = { value: footHazeOf(look) };
+  const declared = replacedIn(
+    shader.fragmentShader,
+    "void main() {",
+    "uniform float mostFog;\nvoid main() {",
+  );
+  shader.fragmentShader = replacedIn(
+    declared,
+    "#include <fog_fragment>",
+    `vec3 unfogged = gl_FragColor.rgb;
+    #include <fog_fragment>
+    gl_FragColor.rgb = mix( unfogged, fogColor, min( fogFactor, mostFog ) );`,
   );
 }
 
@@ -272,10 +292,19 @@ export function addLandscape(
     if (bend !== null) cover.onBeforeCompile = bend;
     return cover;
   };
-  const flatCover = (picture: ScenePicture) =>
-    flatCoverOf(textureOf(spriteOf(picture).href, pictures));
+  const groundCoverOf = (texture: Texture) => {
+    const cover = flatCoverOf(texture);
+    if (layout.strips.length > 0)
+      cover.onBeforeCompile = (shader) => {
+        bend?.(shader);
+        holdFogBack(shader, look);
+      };
+    return cover;
+  };
+  const textureFor = (picture: ScenePicture) =>
+    textureOf(spriteOf(picture).href, pictures);
   const uprightCover = (picture: ScenePicture) => {
-    const cover = flatCover(picture);
+    const cover = flatCoverOf(textureFor(picture));
     cover.onBeforeCompile = (shader) => {
       lightFromGround(shader);
       bend?.(shader);
@@ -310,15 +339,17 @@ export function addLandscape(
 
   const strips = stripsOf(layout);
   const stripCovers = coversOf(strips, stripCover);
-  const tile = textureOf(spriteOf(kind.ground).href, pictures);
+  const tile = textureFor(kind.ground);
   tile.wrapS = RepeatWrapping;
   tile.wrapT = RepeatWrapping;
-  const groundCover = flatCoverOf(tile);
+  const groundCover = groundCoverOf(tile);
   const ground = new Mesh(
     groundGeometry(kind.ground, layout.groundEnd, farScale, bend !== null),
     groundCover,
   );
-  const markCovers = coversOf(layout.marks, flatCover);
+  const markCovers = coversOf(layout.marks, (picture) =>
+    groundCoverOf(textureFor(picture)),
+  );
   const marks = [...layout.marks]
     .sort((a, b) => a.near - b.near)
     .map(
