@@ -502,23 +502,27 @@ export function createRunScreen(
 
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
     beingDrawn = true;
-    flushSync(() => {
-      root.render(
-        <RunScreenView
-          state={state}
-          events={events}
-          controls={screenControls}
-          reading={reading}
-          windowControls={windowControls}
-          panelElement={panel.element}
-          chronicle={chronicle}
-          onShowRule={onShowRule}
-          pageLayout={layout}
-          scene={scene}
-        />,
-      );
-    });
-    beingDrawn = false;
+    try {
+      flushSync(() => {
+        root.render(
+          <RunScreenView
+            state={state}
+            events={events}
+            controls={screenControls}
+            reading={reading}
+            windowControls={windowControls}
+            panelElement={panel.element}
+            chronicle={chronicle}
+            onShowRule={onShowRule}
+            pageLayout={layout}
+            scene={scene}
+          />,
+        );
+      });
+    } finally {
+      // Left set by a drawing that threw, every later end of an effect would only be noted.
+      beingDrawn = false;
+    }
     if (!ended) return;
     ended = false;
     controls.effectEnded();
