@@ -7,9 +7,9 @@
  * comes in as arguments. Nothing runs when the module is imported.
  */
 import { SCENE } from "../sim/data/scene.js";
-import { figureLayers } from "../view/scene-figure.js";
 import { pageSurroundings } from "../view/scene-host.js";
 import type { SceneSurroundings } from "../view/scene-host.js";
+import { sceneFigure } from "../view/scene-timeline.js";
 import type { SceneFigure, SceneShown } from "../view/scene-timeline.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
 import type {
@@ -134,15 +134,11 @@ function figuresOf(
   { figure, movement, held, things, stands }: MovementDrawing,
   image: number,
 ): SceneFigure[] {
-  const { frame, sink } = figure;
+  // The list gives a figure that lacks a drawing of the movement a gap, never a cell.
   return stands.map(({ faces, x, y }) => {
-    const posture = movement.images[image];
-    const layers = figureLayers(figure, posture, held, things, faces);
-    // The list gives a figure that lacks a drawing of the movement a gap, never a cell.
-    if (layers === null)
-      throw new Error("a cell holds a movement its figure cannot draw");
     // The cell gives the lower edge of the frame, the scene takes the line the figure stands on.
-    return { faces, x, y: y - sink, ...frame, sink, layers };
+    const place = { faces, x, y: y - figure.sink };
+    return sceneFigure(figure, movement.images[image], held, things, place);
   });
 }
 

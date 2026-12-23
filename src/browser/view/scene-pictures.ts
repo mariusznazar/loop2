@@ -40,7 +40,7 @@ const SHEET_PICTURES: readonly ScenePicture[] = [
 ];
 
 /** The pictures of every drawing of every part the figures draw apart, the torso's among them. */
-const partPictures = (figures: readonly Figure[]) =>
+export const partPictures = (figures: readonly Figure[]) =>
   figures.flatMap(({ torso, parts }) =>
     [
       ...Object.values<readonly PictureCell[]>(torso).flat(),
@@ -49,6 +49,13 @@ const partPictures = (figures: readonly Figure[]) =>
       ),
     ].map(({ picture }) => picture),
   );
+
+/** The pictures with each file once. */
+export const onceByFile = (
+  pictures: readonly ScenePicture[],
+): ScenePicture[] => [
+  ...new Map(pictures.map((picture) => [picture.file, picture])).values(),
+];
 
 /**
  * The pictures of the scene for these data, each file once. While a play names a described movement,
@@ -69,10 +76,7 @@ export function picturesOfScene(
             Object.values(held).flatMap((id) => things[id]?.picture ?? []),
           ),
         ];
-  const byFile = new Map(
-    [...SHEET_PICTURES, ...described].map((picture) => [picture.file, picture]),
-  );
-  return [...byFile.values()];
+  return onceByFile([...SHEET_PICTURES, ...described]);
 }
 
 /** Every picture the scene loads; the drawings page is held to show each of them (D-600). */

@@ -4,12 +4,7 @@
  * lists them, and the trial's last. It knows no movement, doing or thing by name. Nothing runs when the
  * module is imported.
  */
-import type {
-  Figure,
-  LegsPosture,
-  PictureCell,
-  Things,
-} from "../sim/data/figures.js";
+import type { Figure, LegsPosture, Things } from "../sim/data/figures.js";
 import type {
   DescribedMovement,
   Movements,
@@ -27,6 +22,7 @@ import type {
   PlayedBy,
   PlayedMovement,
 } from "../view/scene-movement.js";
+import { onceByFile, partPictures } from "../view/scene-pictures.js";
 import { spriteOf } from "../view/scene-sprite.js";
 
 /**
@@ -81,18 +77,6 @@ const PHASE_WORDS = { way: "w drodze", place: "na miejscu" } as const;
 
 /** The key of the trial's movement in the data, which no movement of the data can take. */
 const TRIAL_ID = "drawings-page-trial";
-
-/** The pictures of every drawing of every part a figure draws apart, the torso's among them. */
-const partPictures = ({ torso, parts }: Figure) => [
-  ...new Map(
-    [
-      ...Object.values<readonly PictureCell[]>(torso).flat(),
-      ...Object.values(parts).flatMap((drawings) =>
-        drawings === null ? [] : Object.values<PictureCell>(drawings),
-      ),
-    ].map(({ picture }) => [picture.file, picture]),
-  ).values(),
-];
 
 /**
  * The names of the doings that share a row, each once: with the target's name where a target's row made
@@ -171,7 +155,7 @@ function presentCell(
       ],
     },
     loads: [
-      ...partPictures(figure).map((picture) => load(picture)),
+      ...onceByFile(partPictures([figure])).map((picture) => load(picture)),
       ...Object.values(held).flatMap((id) => {
         const picture = things[id]?.picture;
         if (picture === undefined) return [];
@@ -194,7 +178,7 @@ export function movementRows(
 ): MovementRow[] {
   if (!Object.hasOwn(data.figures, character)) return [];
   const figure = data.figures[character];
-  const missing = partPictures(figure).map((picture) => picture.file);
+  const missing = onceByFile(partPictures([figure])).map(({ file }) => file);
   const row = (
     key: string,
     label: string,

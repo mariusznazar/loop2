@@ -86,6 +86,11 @@ export type PlayedMovement = {
   by: PlayedBy[];
 };
 
+/** How long all images of a described movement take, in milliseconds (D-710). */
+export function movementLength({ images, beatMs }: DescribedMovement): number {
+  return images.reduce((sum, image) => sum + (image.beats ?? 1) * beatMs, 0);
+}
+
 /**
  * The image of a movement `passedMs` after its start, given `givenMs` for it, or the image of its own
  * length where `givenMs` is null. A null `passedMs` is the image under reduced motion (D-317). Less
@@ -100,10 +105,7 @@ export function movementImage(
   const { images, beatMs, repeats, still } = movement;
   if (passedMs === null) return images[still];
   const last = images[images.length - 1];
-  const length = images.reduce(
-    (sum, image) => sum + (image.beats ?? 1) * beatMs,
-    0,
-  );
+  const length = movementLength(movement);
   const shortened = givenMs !== null && givenMs < length;
   if (shortened && givenMs <= 0) return last;
   // Multiplied before divided, so a boundary between two images stays exact.

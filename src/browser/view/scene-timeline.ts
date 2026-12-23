@@ -10,6 +10,8 @@
 import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
+import type { Figure, Things } from "../sim/data/figures.js";
+import type { MovementImage } from "../sim/data/movements.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
 import { figureLayers } from "./scene-figure.js";
@@ -24,7 +26,7 @@ import {
   movementNow,
   WALK_MS,
 } from "./scene-movement.js";
-import type { MovementData } from "./scene-movement.js";
+import type { HeldThings, MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { spriteOf } from "./scene-sprite.js";
 import type {
@@ -512,6 +514,23 @@ function fallenThing(
 }
 
 /**
+ * A figure in one image of a described movement, standing where `place` says, its `y` the line it
+ * stands on. Throws where the figure lacks a drawing of the image, which the caller has ruled out.
+ */
+export function sceneFigure(
+  figure: Figure,
+  image: MovementImage,
+  held: HeldThings,
+  things: Things,
+  place: Pick<SceneFigure, "x" | "y" | "faces">,
+): SceneFigure {
+  const layers = figureLayers(figure, image, held, things, place.faces);
+  if (layers === null) throw new Error("the figure cannot draw the movement");
+  const { frame, sink } = figure;
+  return { ...place, ...frame, sink, layers };
+}
+
+/**
  * The character in the movement the data give its doing, on the way or at the place. The frames of a
  * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
  * they never jump, and the sheets face right. A described movement counts from a start of its own.
@@ -547,11 +566,7 @@ function characterThing(
   }
   const passed = instant.reducedMotion ? null : sinceStart(start, instant);
   const image = movementImage(movement, passed, givenMs);
-  const layers = figureLayers(mage.figure, image, held, data.things, faces);
-  if (layers === null)
-    throw new Error("a movement was chosen that the figure cannot draw");
-  const { frame, sink } = mage.figure;
-  return { ...place, ...frame, sink, layers };
+  return sceneFigure(mage.figure, image, held, data.things, place);
 }
 
 /** Where the badge stands: over the middle of the character, clear of its head. */

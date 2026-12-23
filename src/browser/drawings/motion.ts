@@ -9,7 +9,7 @@
  * Nothing runs when the module is imported.
  */
 import type { DescribedMovement } from "../sim/data/movements.js";
-import { movementImage } from "../view/scene-movement.js";
+import { movementImage, movementLength } from "../view/scene-movement.js";
 import { FRAME_MS } from "../view/scene-timeline.js";
 import type { DrawingCell, DrawingRow } from "./drawings-list.js";
 
@@ -49,15 +49,11 @@ function imageAt(
   time: number,
   reducedMotion: boolean,
 ): number {
-  const { images, beatMs, repeats } = movement;
+  const { images, repeats } = movement;
   let clock: number | null = null;
   if (!reducedMotion) {
-    const length = images.reduce(
-      (sum, image) => sum + (image.beats ?? 1) * beatMs,
-      0,
-    );
     clock = Math.max(0, time);
-    if (!repeats) clock %= length + DEATH_REST_MS;
+    if (!repeats) clock %= movementLength(movement) + DEATH_REST_MS;
   }
   return images.indexOf(movementImage(movement, clock));
 }
