@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { StartAnewWindow } from "../../dist/browser/view/start-anew-window.js";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 /** Draws the window on the page of a case; `calls` collects what it hands its caller. */
 async function drawn(doc, { copyUnsaved = false } = {}) {
@@ -270,6 +271,68 @@ test("the dialog is named by its title, takes the focus, closes by Escape and by
     );
     await press(buttonNamed(view.host, "Wróć"));
     assert.deepEqual(view.calls, [["back"], ["back"]]);
+    await view.unmount();
+  });
+});
+
+// Catches a title, a sentence of what vanishes or a button that scrolls away with the fields, and a field or the note
+// left outside the part that scrolls, where the window would again be taller than the screen.
+test("the fields and the note stand in the one part that scrolls, and the title, the red sentences and the buttons outside it", async () => {
+  await withPage(async ({ document: doc }) => {
+    const style = doc.createElement("style");
+    style.textContent = gameStylesheetText();
+    doc.head.append(style);
+    const view = await drawn(doc);
+    await tick(boxNamed(view.host, "Odkrycia"));
+    const dialog = view.host.querySelector("[role=dialog]");
+    const scrolling = [...dialog.querySelectorAll("*")].filter(
+      (element) =>
+        doc.defaultView.getComputedStyle(element).overflowY === "auto",
+    );
+    assert.equal(scrolling.length, 1, "one part scrolls");
+    const [body] = scrolling;
+    assert.equal(
+      body.querySelectorAll("input[type=checkbox]").length,
+      6,
+      "every field scrolls",
+    );
+    assert.ok(body.querySelector(".start-anew-note"), "the note scrolls");
+    for (const staying of [
+      dialog.querySelector("h2"),
+      dialog.querySelector(".start-anew-consequence"),
+      buttonNamed(dialog, "Zacznij od nowa"),
+      buttonNamed(dialog, "Wróć"),
+    ])
+      assert.equal(body.contains(staying), false, staying.textContent);
+    await view.unmount();
+  });
+});
+
+// Catches a window with no limit of its height, or one limited to more than the screen, in either layout.
+test("the window is no higher than the screen less 8 px at each edge, on the phone the screen under the browser's bars", () => {
+  const heights = [
+    ...gameStylesheetText().matchAll(
+      /\.start-anew \{[^}]*?max-height: ([^;]+);/g,
+    ),
+  ].map((match) => match[1]);
+  assert.deepEqual(heights, [
+    "calc(100vh - 2 * var(--space-s))",
+    "calc(100svh - 2 * var(--space-s))",
+  ]);
+});
+
+// Catches a window that opens partly out of the screen, or that grows out of it when a tick adds a sentence, so that
+// the player has to scroll to its buttons.
+test("the window is brought whole into the screen when it opens and after each change of the fields", async () => {
+  await withPage(async ({ window, document: doc }) => {
+    const scrolled = [];
+    window.Element.prototype.scrollIntoView = function scrollIntoView(options) {
+      scrolled.push([this.getAttribute("role"), options]);
+    };
+    const view = await drawn(doc);
+    assert.deepEqual(scrolled, [["dialog", { block: "nearest" }]]);
+    await tick(boxNamed(view.host, "Mapy"));
+    assert.deepEqual(scrolled.slice(1), [["dialog", { block: "nearest" }]]);
     await view.unmount();
   });
 });
