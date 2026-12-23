@@ -4,6 +4,7 @@
  * variants the command wrote beside the page and puts the page into the body, drawn with what the
  * browser gives. Beyond this directory the page imports only modules the game itself uses.
  */
+import { loadPicture } from "../view/scene-pictures.js";
 import { openStage } from "../view/stage.js";
 import { drawingSurroundings } from "./drawing-unit.js";
 import { createDrawingsPage } from "./drawings-page.js";
@@ -26,12 +27,7 @@ const page = createDrawingsPage(
     ...drawingSurroundings(window),
     createCanvas: () => document.createElement("canvas"),
     openStage,
-    async loadPicture(address) {
-      const picture = document.createElement("img");
-      picture.src = address;
-      await picture.decode();
-      return picture;
-    },
+    loadPicture,
   },
   GAME_DRAWINGS,
   await readVariants(),
