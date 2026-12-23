@@ -3,7 +3,7 @@
  * `accent` (D-499): its heading, a tile for each character of the team in the order of D-54 with its picture,
  * name and line and the round mark of the pick (D-505, D-217), then for the character picked the list „Program”
  * with the judging remembered beside it (D-170, D-440), „Wejdzie: …” (D-180), the warnings of what the entry
- * loses (D-188), the main button „Wejdź jako {imię} →” (D-274) with the sentence of a manual map run that waits
+ * loses (D-188) and of a thing of the order the character could never make (D-327), the main button „Wejdź jako {imię} →” (D-274) with the sentence of a manual map run that waits
  * under it (D-287), and under them, in one row, the line of the practice of the map (D-489), „Oceń na 12
  * ziarnach” (D-274, D-439) and, at a character that completed the map itself, „Puść w pętlę” (D-490, D-243),
  * whose result unfolds under the row (D-329), in an area of its own that is the card's last (D-504). Where no
@@ -46,6 +46,7 @@ import {
 import { JudgingMarkLine, JudgingResult } from "./judging-result.js";
 import { screenAddress } from "./screen-address.js";
 import {
+  cannotMakeSentence,
   emptyTeamSentence,
   enterActive,
   enterText,
@@ -181,7 +182,8 @@ function Tile({
 
 /**
  * The list „Program” of the picked character with the judging remembered beside it, then „Wejdzie: …” and,
- * a line for each thing the entry loses (D-170, D-440, D-180, D-188). The hint over the list is the screen's.
+ * a line for each thing the entry loses and one for a thing of the order the character could never make
+ * (D-170, D-440, D-180, D-188, D-327). The hint over the list is the screen's.
  */
 function PickedLines({
   props,
@@ -196,7 +198,11 @@ function PickedLines({
   const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
   const height = backpackCap(character);
-  const warnings = tripWarnings(plan, height, map);
+  const unmakeable = cannotMakeSentence(character.archetypeId, mapId);
+  const warnings = [
+    ...tripWarnings(plan, height, map),
+    ...(unmakeable === null ? [] : [unmakeable]),
+  ];
   const triple = { characterId: character.id, programId: program.id, mapId };
   const mark = markOfRecord(state, triple, props.readRecord(triple));
   return (
