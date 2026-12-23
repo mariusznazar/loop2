@@ -50,6 +50,7 @@ import {
   pageSurroundings,
   type SceneHost,
 } from "./scene-host.js";
+import { loadPicture } from "./scene-pictures.js";
 import { openStage } from "./stage.js";
 import { readResetToken, type ResetEnding } from "./password-reset.js";
 
@@ -418,12 +419,7 @@ function pageSceneHost(): SceneHost {
     ...pageSurroundings(window),
     createCanvas: () => document.createElement("canvas"),
     openStage,
-    async loadPicture(href) {
-      const picture = document.createElement("img");
-      picture.src = href;
-      await picture.decode();
-      return picture;
-    },
+    loadPicture,
     later(run, ms) {
       setTimeout(run, ms);
     },
