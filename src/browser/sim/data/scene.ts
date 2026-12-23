@@ -350,7 +350,7 @@ export const SCENE_MOMENTS = {
  * The prop of each resource, one of its own (D-720). The scene shows those of the map's resources, and
  * every one has a place that no other takes, also of resources no map holds together today, so that a
  * new map is a change of data alone (D-18). From the left they are the fibre, the moss, the sticks and
- * the stone, then the fire, the waiting mage, the mushroom, the herb and the berry bush: the stone
+ * the stone, then the fire, the waiting mage, the herb, the mushroom and the berry bush: the stone
  * stands where the mage at the fire covers it, since few maps hold it, and the mage gathering the
  * mushroom or the herb stands between the two and hides neither whole.
  */
@@ -387,15 +387,15 @@ export const SCENE_PROPS = {
   },
   mushroom: {
     picture: { file: "mushrooms.png", width: 16, height: 16, frames: 1 },
-    place: { x: 192, y: 132 },
-    mageAt: 187,
-    mageFaces: "left",
+    place: { x: 233, y: 132 },
+    mageAt: 191,
+    mageFaces: "right",
   },
   herb: {
     picture: { file: "herb.png", width: 16, height: 19, frames: 1 },
-    place: { x: 233, y: 130 },
-    mageAt: 191,
-    mageFaces: "right",
+    place: { x: 192, y: 130 },
+    mageAt: 187,
+    mageFaces: "left",
   },
 } as const satisfies Record<ResourceId, ScenePropSpot>;
 

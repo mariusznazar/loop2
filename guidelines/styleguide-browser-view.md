@@ -1622,14 +1622,17 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
 Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`,
 a obok nich w grze stoją w tym stylu rzemieślnik
-(`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`)
+(`assets/sprites/craftsman-*.png`), niedźwiedź (`assets/sprites/bear-*.png`,
+z krawędzią ciemniejszą niż u wilka, w większości prawie czarną)
 i lis (`assets/sprites/fox-*.png`). Postacie różnią się od siebie sylwetką,
 a nie samym kolorem, i tak samo zwierzęta, także na późniejszych rysunkach.
 Materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
-`node scripts/mage-sprites.mjs`. Liczby i kolory niżej odczytano z tych dwóch
-rysunków, liczby w pikselach obrazka z pierwszej klatki stania. Piksel jest
-w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze styl stąd,
-a nie odgaduje go z obrazka.
+`node scripts/mage-sprites.mjs`; materiały rzemieślnika stoją w
+`assets/sprite-sources/craftsman/`, a jego arkusze składa
+`node scripts/craftsman-sprites.mjs`. Liczby i kolory niżej odczytano
+z rysunków maga i wilka, liczby w pikselach obrazka z pierwszej klatki stania.
+Piksel jest w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze
+styl stąd, a nie odgaduje go z obrazka.
 
 Mag:
 
