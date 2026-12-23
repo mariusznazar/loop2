@@ -791,6 +791,7 @@ test("a tool kept piece by piece with no use, a fractional or text number, or a 
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const refused = [
     ["uses 0", axe(4, 0, 0)],
+    ["shortening below 0", axe(-1, 30, 0)],
     ["shortening fractional", axe(1.5, 30, 0)],
     ["uses fractional", axe(4, 30.5, 0)],
     ["shortening text", axe("4", 30, 0)],
@@ -895,6 +896,7 @@ test("a toporek with the numbers of another kind, a number outside its bounds or
       },
     ],
     ["uses 0", toporek(4, 0, 0)],
+    ["shortening below 0", toporek(-1, 30, 0)],
     ["shortening fractional", toporek(1.5, 30, 0)],
     ["uses text", toporek(4, "30", 0)],
     ["uses beyond the safe integers", toporek(4, 2 ** 53, 0)],
