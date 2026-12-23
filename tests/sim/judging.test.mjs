@@ -266,8 +266,8 @@ test("the same judging twice gives the same twelve lines, whatever the last seed
 });
 
 test("the take list is cut by the chest, the height of the backpack and the map's entry, none of it leaves the chest, and all twelve runs start with the same", () => {
-  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
-  // decision: D-179 "Reality cuts the trip plan down and never up: what the chest lacks does not go into the backpack, what the backpack lacks does not come back, and where items compete for one budget — the backpack, the map's cap, the free room in the chest — as many go in from the top of the list as fit"
+  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap and its list of items that do not go in (D-187), all twelve starting with the same equipment, and nothing leaves the chest."
+  // decision: D-179 "Reality cuts the trip plan down and never up: what the chest lacks does not go into the backpack, what the map's list keeps out (D-187) does not either, what the backpack lacks does not come back, and where items compete for one budget — the backpack, the map's cap, the free room in the chest — as many go in from the top of the list as fit"
   const eaterWith = (chest) => game(EATER, chest);
   const none = judgeOnSeeds(eaterWith({}), asked("forest"));
   const four = judgeOnSeeds(eaterWith({ berry: 4 }), asked("forest"));
@@ -323,7 +323,7 @@ test("the take list is cut by the chest, the height of the backpack and the map'
 });
 
 test("a judging packs its trip plan up to the height of the judged character's backpack, the item worn on „Plecy” raising it", () => {
-  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap, all twelve starting with the same equipment, and nothing leaves the chest."
+  // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap and its list of items that do not go in (D-187), all twelve starting with the same equipment, and nothing leaves the chest."
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);

@@ -976,7 +976,7 @@ An action shortened by bought branches or by a tool lasts at least one game minu
 
 ## trip-transfer
 
-At each map-run start equipment is removed from the chest in take-list order up to stock, the backpack's height (D-64) and entry cap, and at completion items are deposited once from the entry-bound bring snapshot in its order up to backpack stock, the backpack's height, exit cap and free chest room.
+At each map-run start equipment is removed from the chest in take-list order, passing over each item the map's list keeps out (D-187), up to stock, the backpack's height (D-64) and entry cap, and at completion items are deposited once from the entry-bound bring snapshot in its order up to backpack stock, the backpack's height, exit cap and free chest room.
 
 - **Method:** test
 - **Rests on:** none
@@ -996,7 +996,7 @@ Death, the player's ending or restarting of an unfinished map run, or the player
 
 ## trip-plan-progress
 
-Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks and program-rule firing counts as they stood.
+Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks, count of pieces made on the map (D-136) and program-rule firing counts as they stood.
 
 - **Method:** test
 - **Rests on:** none

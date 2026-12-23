@@ -477,7 +477,7 @@ test("a map with no attacker has no creature in „Co tu jest”", async () => {
 // column. Catches „Odbiera” on a map that takes nothing, a cap that is no line (a cap of 0 counts), a
 // suppressed skill left out, the lines in a role other than warning, and the part inside the pair.
 test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with a cap of nothing, and on Martwa strefa with each suppressed skill, each line in warning, and on no map that takes nothing", async () => {
-  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
+  // decision: D-327 "On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   // decision: D-327 "„Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data."
   await withPage(async (page) => {
     const screen = await mountPage(page, propsOf("forestEdge"));
@@ -512,7 +512,7 @@ test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with 
 // D-327: the entry cap and the exit cap each stand in their own line before the suppressed skills. The
 // case gives one map both caps for its length and restores the data.
 test("a map with both caps and a suppressed skill reads the entry cap, the exit cap and then the skill", async () => {
-  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
+  // decision: D-327 "On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   const copy = structuredClone(MAPS.deadZone);
   try {
     MAPS.deadZone.carryIn = 5;
