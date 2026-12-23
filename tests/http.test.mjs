@@ -3,7 +3,15 @@ import { after, before, test } from "node:test";
 import { ServerResponse, request } from "node:http";
 import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import fs from "node:fs";
-import { mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  rm,
+  rmdir,
+  stat,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -170,6 +178,56 @@ test("ordinary missing routes and files do not become the home page or API", asy
     assert.equal(response.status, 404, path);
     assert.doesNotMatch(response.headers["content-type"], /application\/json/);
     assert.notEqual(response.body, expectedHtml);
+  }
+});
+
+test("a browser may keep a file of the game and asks whether it is current, but keeps neither the page nor any other answer", async (t) => {
+  // decision: D-660 "The browser may keep every file of the game but its page, `index.html`, and asks the server at each use whether the file it keeps is current"
+  // decision: D-660 "The page, also under `/`, every answer under `/api/` and every other answer with `no-store`, such as a 404 or a redirect, keep `Cache-Control: no-store`"
+  // Faults: `no-store` on a file of the game; a file kept for a time without
+  // asking; the page kept; a changed file answered 304; a shared cache let in.
+  const f = await accountFixture(t);
+  const script = new URL("../dist/public/main.js", import.meta.url);
+  const { atime, mtime } = await stat(script);
+  t.after(() => utimes(script, atime, mtime));
+  // With the metadata of the proxy, as a player asks, and without it.
+  for (const [label, ask] of [
+    [
+      "through the proxy",
+      (path, extra) => f.send(path, { headers: { ...proxyHeaders, ...extra } }),
+    ],
+    ["without proxy metadata", (path, extra) => send(path, { headers: extra })],
+  ]) {
+    await utimes(script, atime, mtime);
+    const first = await ask("/main.js");
+    assert.equal(first.status, 200, label);
+    assert.equal(first.headers["cache-control"], "private, no-cache", label);
+    const validator = first.headers.etag;
+    assert.ok(validator, `${label}: a validator`);
+    const again = await ask("/main.js", { "If-None-Match": validator });
+    assert.equal(again.status, 304, `${label}: unchanged`);
+    assert.equal(again.body, "", `${label}: no body`);
+    assert.equal(again.headers["cache-control"], "private, no-cache", label);
+    // A file written anew, as a deployment writes it.
+    const later = new Date(mtime.getTime() + 60_000);
+    await utimes(script, atime, later);
+    const changed = await ask("/main.js", { "If-None-Match": validator });
+    assert.equal(changed.status, 200, `${label}: changed`);
+    assert.equal(changed.body, expectedScript, label);
+    for (const path of ["/", "/index.html"]) {
+      const page = await ask(path);
+      assert.equal(page.status, 200, `${label} ${path}`);
+      assert.equal(
+        page.headers["cache-control"],
+        "no-store",
+        `${label} ${path}`,
+      );
+    }
+  }
+  for (const path of ["/missing.js", "/api/missing"]) {
+    const missing = await f.send(path, { headers: proxyHeaders });
+    assert.equal(missing.status, 404, path);
+    assert.equal(missing.headers["cache-control"], "no-store", path);
   }
 });
 
@@ -2192,8 +2250,17 @@ function confirm(f, fields, options = {}) {
   return post(f, "/api/email-confirmation", fields, options);
 }
 
+// A client address no other request of the run has used, so that the limit of
+// message requests of one address (D-223) stays out of a case about another rule.
+let messageAddresses = 0;
+function freshAddress() {
+  messageAddresses += 1;
+  return `10.20.${Math.floor(messageAddresses / 250)}.${(messageAddresses % 250) + 1}`;
+}
+
 function resend(f, cookie, fields = {}, options = {}) {
   return post(f, "/api/email-confirmation-message", fields, {
+    address: freshAddress(),
     ...options,
     cookie,
   });
@@ -2798,7 +2865,15 @@ const invalidEmail = {
 };
 
 function askReset(f, email, options = {}) {
-  return post(f, resetMessagePath, { email }, options);
+  return post(
+    f,
+    resetMessagePath,
+    { email },
+    {
+      address: freshAddress(),
+      ...options,
+    },
+  );
 }
 
 // The configured public origin, `/#reset-password=` and 43 base64url
@@ -2952,7 +3027,7 @@ test(
   async (t) => {
     // invariant: password-reset-verified-email
     // decision: D-222 "Every request for a password-reset link whose address is well formed under D-99 gets one and the same answer, which leaves before any work on an account and without waiting for the mail server, so neither its content nor its time tells what became of the request"
-    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105, and a failure of that work shows only in the server's log"
+    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105 and of D-223, and a failure of that work shows only in the server's log"
     // decision: D-105 "Above either limit no message is sent and the player is told to try later, by the sentence of D-157 for a confirmation message and, for a password-reset message, by the ending of the one answer of D-222"
     // Faults: a different status or body for one account state; a message to
     // an unconfirmed, unknown or blocked account or above a limit.
@@ -3024,7 +3099,7 @@ test(
   { timeout: 20000 },
   async (t) => {
     // invariant: password-reset-verified-email
-    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105, and a failure of that work shows only in the server's log"
+    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105 and of D-223, and a failure of that work shows only in the server's log"
     // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
     // Faults: the work after the answer rejecting and ending the process; the
     // address or the error's text written to the log; the answer changing.
@@ -3213,7 +3288,6 @@ test(
   async (t) => {
     // invariant: account-message-limits
     // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105"
-    // decision: D-223 "A request for a password-reset link has no limit of its own per client address, and only the limits of D-105 bound it"
     // Faults: reset messages outside the count; a limit checked after the
     // message is handed on; a limit for reset messages of its own.
     const f = await accountFixture(t);
@@ -3279,12 +3353,110 @@ test(
 );
 
 test(
+  "one client address has five requests for a link in an hour, and the sixth gets the same answer with no work on the account",
+  { timeout: 30000 },
+  async (t) => {
+    // decision: D-223 "The server takes from one client address at most five requests for an account message in a rolling hour"
+    // decision: D-223 "Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing"
+    // Faults: no limit; an answer of its own above the limit; the account
+    // looked up, a link recorded or a message handed on above it; a refused
+    // request taking a place; an address without an account not counted; a
+    // line in the log for the refusal.
+    const f = await accountFixture(t);
+    const logged = captureLog(t);
+    const address = "192.0.2.51";
+    const emails = [1, 2, 3, 4].map((n) => `limit-${n}@example.test`);
+    for (const email of emails) confirmedAccount(f, email);
+    const sixth = confirmedAccount(f, "limit-6@example.test");
+    let reference;
+    for (const email of [...emails, "nobody@example.test"]) {
+      reference = shapeOf(await askReset(f, email, { address }));
+      assert.equal(reference.status, 204);
+    }
+    await waitFor(() => f.mailer.messages.length === 4, "four messages");
+    let lookups = 0;
+    f.hooks.beforeFind = () => (lookups += 1);
+    const refused = await askReset(f, sixth.email, { address });
+    assert.deepEqual(
+      shapeOf(refused),
+      reference,
+      "the answer of every request",
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(lookups, 0, "no account looked up");
+    f.hooks.beforeFind = null;
+    assert.equal(resetLinks(f, sixth.id).length, 0, "no link recorded");
+    assert.equal(f.mailer.messages.length, 4, "no message handed on");
+    assert.deepEqual(failureLines(logged), [], "no line for the refusal");
+    // Another address still has its own five.
+    assert.equal(
+      (await askReset(f, sixth.email, { address: "192.0.2.52" })).status,
+      204,
+    );
+    await waitFor(() => f.mailer.messages.length === 5, "another address");
+    // An hour after the first five, the address asks again: the refused
+    // request of the same hour held no place.
+    f.clock.time += hour;
+    for (let index = 0; index < 5; index += 1)
+      await askReset(f, "nobody@example.test", { address });
+    assert.equal(f.policy.admitMessageRequest(address), false, "five again");
+  },
+);
+
+test(
+  "„Wyślij ponownie” shares the limit of its client address with requests for a link, and the message of a registration does not count",
+  { timeout: 30000 },
+  async (t) => {
+    // decision: D-223 "The server takes from one client address at most five requests for an account message in a rolling hour"
+    // decision: D-223 "Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing, while „Wyślij ponownie” gets the outcome of a limit of D-105"
+    // Faults: a count of its own for either route; the registration's message
+    // counted; a resend of a confirmed address counted; a message handed on
+    // above the limit.
+    const f = await accountFixture(t);
+    const address = "192.0.2.61";
+    const created = await register(f, "shared@example.test", { address });
+    const cookie = issuedSession(created, "registration").cookie;
+    for (let index = 0; index < 3; index += 1)
+      await askReset(f, "nobody@example.test", { address });
+    for (let index = 0; index < 2; index += 1)
+      assert.equal(
+        outcomeOf(await resend(f, cookie, {}, { address }), 200, "within"),
+        "sent",
+      );
+    const handed = f.mailer.messages.length;
+    const links = linkCount(f);
+    const above = await resend(f, cookie, {}, { address });
+    assert.deepEqual(JSON.parse(above.body), {
+      confirmationMessage: "limited",
+    });
+    assert.equal(above.status, 200);
+    assert.equal(f.mailer.messages.length, handed, "nothing handed on");
+    assert.equal(linkCount(f), links, "nothing recorded");
+    assert.equal(f.policy.admitMessageRequest(address), false);
+  },
+);
+
+test("the limit of message requests counts in a table of client addresses that refuses a new one when full", () => {
+  // decision: D-223 "The client address is the one the account limit of D-102 counts, the count lives in the process's memory within the bounds of D-103, in the table of client addresses that logins and registrations share, and a request that this table, full, cannot track is treated as above the limit"
+  // Faults: a full table that admits an untracked address or evicts one.
+  const { clock, policy } = clockedPolicy({ keyCapacity: 1 });
+  assert.equal(policy.admitMessageRequest("192.0.2.1"), true);
+  assert.equal(policy.admitMessageRequest("192.0.2.2"), false);
+  for (let index = 0; index < 4; index += 1)
+    assert.equal(policy.admitMessageRequest("192.0.2.1"), true);
+  assert.equal(policy.admitMessageRequest("192.0.2.1"), false);
+  clock.time += 60 * minute;
+  assert.equal(policy.admitMessageRequest("192.0.2.2"), true);
+});
+
+test(
   "no answer and no line of the server's log holds a reset link's token or the address asked for",
   { timeout: 20000 },
   async (t) => {
     // invariant: password-reset-verified-email
     // decision: D-109 "Credential success regenerates and persists the session before success is returned, logout awaits destruction, and account responses are not cacheable and expose no password hash, session identifier, link token, secret, database error or stack"
-    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105, and a failure of that work shows only in the server's log"
+    // decision: D-222 "Only after the answer does the server record and send a link, and only for an account with a confirmed address that is not blocked and within the limits of D-105 and of D-223, and a failure of that work shows only in the server's log"
     // decision: D-252 "Loop2 adopts all six rules on failures and logs of the coding template of its pinned the-way and departs from none of them"
     // Faults: a token or link echoed in an answer; the link, the message, the
     // address or an error holding them written to the log.

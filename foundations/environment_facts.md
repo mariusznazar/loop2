@@ -594,7 +594,7 @@ Compose mounts a service's short-syntax secret read-only under `/run/secrets/`, 
 
 ## mikrus-tunnel-outbound-tcp
 
-The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844; this observation establishes neither UDP nor container connectivity.
+The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844.
 
 - **Source:** reading: `timeout 8 curl -4 -v --connect-timeout 5 -o /dev/null telnet://region1.v2.argotunnel.com:7844` on the test server's host, curl, whose version no reading the skill allows prints — "*   Trying 198.41.192.167:7844..." · "* Connected to region1.v2.argotunnel.com (198.41.192.167) port 7844 (#0)"; run 2026-11-14
 
@@ -1272,7 +1272,7 @@ The Firefox and WebKit releases that Playwright holds on the author's computer, 
 
 ## local-storage-lasting
 
-The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans the windows of a site and lasts beyond the current session.
+The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans multiple windows and lasts beyond the current session.
 
 - **Source:** https://html.spec.whatwg.org/commit-snapshots/0e292f402d0c3dd17fe00c1bb2ef3a3c94cd8bce/ § 12.1 Introduction — "The second storage mechanism is designed for storage that spans multiple windows, and lasts beyond the current session." · "The localStorage getter is used to access a page's local storage area."; read 2026-11-21
 

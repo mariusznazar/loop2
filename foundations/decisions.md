@@ -1934,7 +1934,7 @@ Players reach loop2 at `https://loop2.mariusznazar.com/` through an encrypted re
   - violates: a connector left to choose its protocol or IP version itself; a connector service with no memory limit; a locally managed tunnel run from a configuration file of its own; a proxied AAAA record, Origin Rule or Configuration Rule kept for loop2 beside the tunnel's hostname
 - **Origin:** none
 
-*Rationale:* The tunnel encrypts traffic across the public network without adding certificate handling to the application, and keeping its connector in the product's deployment makes its version and resource boundary reviewable. The application depends on a working connector and its credential; replacing it during deployment adds a short interruption. HTTP/2 uses the observed TCP route; container connectivity still needs observation on the host. The memory bounds were looked at once, on 2026-11-14, three hours after a deployment: the application used 77.07MiB of its limit of 512MiB and the connector 23.2MiB of 256MiB, one sample and no peak. That nothing in Cloudflare bypasses the tunnel is a remark of the operator's check of the Cloudflare panel on 2026-11-14, as the operator gave it: in the DNS of the zone `mariusznazar.com`, `loop2` has one record, a proxied CNAME to `<tunnel UUID>.cfargotunnel.com`, and no AAAA or A record; the zone has no Origin Rule and no Configuration Rule; the route published in the tunnel sends `loop2.mariusznazar.com` to `http://app:3000`. The hostname remains independent of the hosting provider.
+*Rationale:* The tunnel encrypts traffic across the public network without adding certificate handling to the application, and keeping its connector in the product's deployment makes its version and resource boundary reviewable. The application depends on a working connector and its credential; replacing it during deployment adds a short interruption. HTTP/2 uses the observed TCP route; the container that connects the game to Cloudflare was seen on the server on 2026-11-14 in the state „healthy”, which its health check gives only with an active connection. The memory bounds were looked at once, on 2026-11-14, three hours after a deployment: the application used 77.07MiB of its limit of 512MiB and the connector 23.2MiB of 256MiB, one sample and no peak. That nothing in Cloudflare bypasses the tunnel is a remark of the operator's check of the Cloudflare panel on 2026-11-14, as the operator gave it: in the DNS of the zone `mariusznazar.com`, `loop2` has one record, a proxied CNAME to `<tunnel UUID>.cfargotunnel.com`, and no AAAA or A record; the zone has no Origin Rule and no Configuration Rule; the route published in the tunnel sends `loop2.mariusznazar.com` to `http://app:3000`. The hostname remains independent of the hosting provider.
 *Rejected:* A manually installed host connector — its version and updates would sit outside the product's deployment, although it would avoid restarting the tunnel with the application; Origin CA and Full (strict) in the game server — adds TLS handling or another server process and still needs a separate, unverified restriction on direct port access; a new Mikrus subdomain — ties the address to the provider; replacing the old game's public address — breaks the separate public address D-08 gives loop2; automatic QUIC selection — adds an unverified UDP route and fallback delay.
 
 
@@ -2345,8 +2345,8 @@ How the database is backed up, where the copies go, and what a checked restore m
 
 A completed, consistent backup of the account and save database is stored outside the game server
 host, so the accounts and saved game states can be restored to the latest retained backup after
-that host is lost. Mikrus Strych is the destination when it passes a capacity and restore check
-with the planned retained backups; otherwise another device outside the game server host is used.
+that host is lost. Mikrus Strych is the destination; when backups stop fitting there or a restore
+from it fails, another device outside the game server host is used.
 
 - **Scope:** account-server, deployment, agent-workflow
 - **Based on:** sqlite-online-backup · loop2-backup-log-nightly-sends · Docker volumes persist beyond a container but reside on a Docker host (https://docs.docker.com/engine/storage/volumes/, read 2026-10-04) · https://wiki.mikr.us/strych_backupy/ (archived: https://web.archive.org/web/20260921154829/https://wiki.mikr.us/strych_backupy/, 2026-09-21) § Strych (backupy) — "Strych to współdzielony serwer backupowy, na którym każdy z użytkowników posiada 200MB przestrzeni do przechowywania własnych plików. Aby uzyskać do niego dostęp, wystarczy o niego poprosić przez panel, klikając odpowiednią opcję w sekcji “Backup”."; read 2026-10-31 · NCSC guidance on separated and restorable backups (https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks, read 2026-10-04)
@@ -2356,18 +2356,17 @@ with the planned retained backups; otherwise another device outside the game ser
   database; only a backup whose command and encryption ended well sent, by `rsync` to Mikrus
   Strych; a backup made by the backup command giving back an account's login and saved game state
   in a fresh container. An agent compares a change with the part no test holds:
-  - complies: tested retained backups fit and restore from Strych, so the deployment uses Strych;
-    they do not fit, so the deployment uses another device outside the game server host
-  - violates: Strych passes the checks but another location is chosen without review; Strych fails
-    and the only remaining backup is on the game server host
+  - complies: the deployment keeping its backups on Strych while they fit there and restore;
+    moving them to another device outside the game server host once they stop fitting or a restore
+    from Strych fails
+  - violates: another destination chosen while the backups fit on Strych and restore; the only
+    backup left on the game server host after a restore from Strych failed
 - **Origin:** none
 
 *Rationale:* a second file on the game server protects against some mistakes but disappears with
 the host. Keeping a consistent backup elsewhere preserves the possibility of restoring accounts and
-progress after that loss. Strych may meet this boundary within the existing Mikrus arrangement;
-its activation, capacity for real saved games and restore path need a practical check. Another device
-can serve the same boundary if Strych does not. The choice is to be looked at again when backups
-stop fitting at their destination or a restore from outside the game server fails. That a backup
+progress after that loss. Strych meets this boundary within the existing Mikrus arrangement, and
+another device can serve the same boundary where Strych does not. That a backup
 stands outside the game server host is read from the log the backup script writes: on each of the
 14 nights from 2026-11-01 to 2026-11-14 it shows a backup made and a line that the send ended, read
 on 2026-11-14. That line is what the script writes after its send; it does not show that the file
@@ -2399,16 +2398,16 @@ command deletes one, and nothing reads the destination's list of files.
 *Rationale:* a player loses at most a day of play, and a fault noticed after a week has no clean
 backup. Each backup takes its full size, since the database changes between backups. While a send
 runs, the new file stands beside the old one, so eight backups stand at the destination for its
-length and the limit on Strych is 25 MB for each backup, about 385 accounts at the full limit of
-D-104; a night whose eighth backup does not fit fails and leaves the old file in place. A failed
+length and the limit on Strych is 25 MB for each backup, about 190 accounts at the full limit of
+D-104, each with its current and its previous save; a night whose eighth backup does not fit fails and leaves the old file in place. A failed
 night keeps the older backup in its weekday file, so seven still stand, one of them then fourteen
 days old, and the failure reaches the operator by D-233. Fixed names mean a shared server supplies no
 name that any command acts on, and replacing a file needs no deletion, which Strych's documentation
 does not describe. Which backup is the newest shows in the file's time.
-*Rejected:* a backup each night with 14 kept — the same loss and two weeks of history, at about 220
-accounts at the full limit; a backup every 6 hours with 28 kept — at most 6 hours lost, at about 110
+*Rejected:* a backup each night with 14 kept — the same loss and two weeks of history, at about 100
+accounts at the full limit; a backup every 6 hours with 28 kept — at most 6 hours lost, at about 50
 accounts at the full limit, while Strych's documentation advises rarer backups, best at night; a
-backup each night with 3 kept — about 1000 accounts at the full limit, but only three days of
+backup each night with 3 kept — about 380 accounts at the full limit, but only three days of
 history, so a fault noticed after a weekend may have no clean backup; dated names, then deleting
 what a listing of the destination shows as old — takes names from a shared server's answer into a
 deleting command, and deletion on Strych is undocumented and untried; `rsync --delete` with a name
@@ -2962,11 +2961,14 @@ In the private Cloudflare Tunnel topology of D-10, account requests require exac
 
 Production requires valid `LOOP2_DATABASE_PATH`, `LOOP2_SESSION_SECRET_FILE`, `LOOP2_PUBLIC_ORIGIN`, `LOOP2_PROXY_MODE`, `LOOP2_MAIL_FROM`, `LOOP2_SMTP_HOST`, `LOOP2_SMTP_PORT`, `LOOP2_SMTP_USER` and `LOOP2_SMTP_PASSWORD_FILE`, and every partial or invalid explicit configuration refuses before listening; wholly unconfigured non-production may serve public files with JSON 503 from known account routes, without anonymous gameplay or generated-secret, in-memory-database or MemoryStore fallback. The configured origin is HTTPS without credentials, non-root path, query or fragment; the signing file is at most 16 KiB of UTF-8 JSON containing a nonempty array of distinct base64url strings, each encoding exactly 32 random bytes with the newest first; the sender is one address of printable ASCII with exactly one `@` and no whitespace or address delimiter, the SMTP host at most 253 characters of labels of ASCII letters, digits and hyphens joined by dots, the port a decimal integer from 1 to 65535, the login text of at most 254 characters without whitespace or control character, and the password file a regular file of at most 1 KiB of UTF-8 that decodes to a password with no control character that is nonempty once every U+FEFF is taken out, so an empty file, a file of byte-order marks and nothing else and a trailing newline are refused while a byte-order mark followed by other characters is accepted with the mark dropped by the decoder, read once; unreadable or invalid settings report their setting or path rather than contents, and startup does not contact the mail service. After configuration and required resources validate, a start with neither listen variable set retains `127.0.0.1:3000` and the existing occupied-address error, and startup failure or shutdown disposes opened resources.
 
+In production the only proxy mode allowed is `cloudflare-tunnel`.
+
 - **Scope:** account-server, deployment, build-tools
 - **Based on:** session-secret-rotation
 - **Relations:** derives from D-13 · derives from D-107 · derives from D-153
 - **Verification:** invariants: account-server-default-address · account-server-occupied-address · account-startup-configuration.
-  tests: wholly unconfigured non-production answering every known account route with JSON 503; the
+  tests: wholly unconfigured non-production answering every known account route with JSON 503; a
+  production start with another proxy mode refused; the
   configured origin, the signing file, the sender, the SMTP host, port and login and the password
   file each refused in its invalid forms, a byte-order mark followed by a password accepted with the
   mark dropped and a password file of 1 KiB read whole; every refusal naming its setting or path and
@@ -3019,13 +3021,13 @@ An account with the owner role (D-410) also blocks and unblocks a player account
   - violates: a skill instruction in which an agent runs the command through the `mikrus` MCP server; a block that marks the account in one transaction and deletes its sessions or stops its links in another
 - **Origin:** none
 
-*Rationale:* the operator already reaches the server through SSH, so a command in the container adds no new way into the server, and it reports its outcome where the operator typed it; the command opens the database beside the running server, waiting at most the bounded busy timeout for its write. The owner panel adds one more way in, five routes inside the trust boundary of the account server, answered only to a session of an account with the owner role. The risk is that whoever takes over such a session blocks every player and reads the list of addresses; it is accepted while the server holds five accounts, all the human's (D-12), and it is to be judged again when the game opens to others. The panel refuses to block an account with the owner role inside the transaction of the block, so a role given between a check and the block cannot be missed and an account with the owner role cannot lock itself out of the panel by a block; the command has no such refusal and stays the way to block an account with the owner role, and the way left when the panel does not work or the account of its owner is blocked. Deleting the sessions and stopping the emailed links at the block, as logout deletes one session, leaves nothing that unblocking could bring back. The same holds for the emailed links of the account,
+*Rationale:* the operator already reaches the server through SSH, so a command in the container adds no new way into the server, and it reports its outcome where the operator typed it; the command opens the database beside the running server, waiting at most the bounded busy timeout for its write. The owner panel adds one more way in, five routes inside the trust boundary of the account server, answered only to a session of an account with the owner role. The risk is that whoever takes over such a session blocks every player and reads the list of addresses; it is accepted also with players other than the operator, one person besides him as of 2026-12-23 (D-12); the day advisor accepted it, and the operator has not confirmed that. The way for later is that the panel asks for the password again. The panel refuses to block an account with the owner role inside the transaction of the block, so a role given between a check and the block cannot be missed and an account with the owner role cannot lock itself out of the panel by a block; the command has no such refusal and stays the way to block an account with the owner role, and the way left when the panel does not work or the account of its owner is blocked. Deleting the sessions and stopping the emailed links at the block, as logout deletes one session, leaves nothing that unblocking could bring back. The same holds for the emailed links of the account,
 the confirmation of the address and the reset of the password: a link that kept working under a block
 would change the state of a blocked account, and a blocked player could set a new password with it.
 Accepted with it: after an unblock the player signs in and asks for a new link with „Wyślij ponownie”,
 and a blocked player learns nothing of the reason from a link that no longer works, but learns it at
 the login (D-139).
-*Rejected:* a panel that only lists the accounts, with the block and the unblock left to the command — the two roles and the test of a refusal stand, but the aim of doing it in the game and not through SSH is lost; no panel and no change — the project does not meet the requirement of two roles; the panel blocking any account, as the command does, an account with the owner role and the caller's own included — an owner who blocks the own account loses the session and the panel, and SSH is the rescue; the commands removed as doubled by the panel — less code, but when the panel fails only a hand edit of the database file is left, which this decision rejects; changing the database file by hand with an SQLite tool — skips the normalization of the address, the deletion of the sessions and the schema check; a block that cannot be undone — the operator could not take back a mistaken block; marking the sessions invalid instead of deleting them — every read and renewal has to check the mark, and unblocking must never clear it; an operator-only HTTP route reached from inside the container — has to prove that the tunnel cannot reach it, and needs a secret or an address check; a signal or a file the running server watches — a new channel into the server with no outcome to report; emailed links that work in spite of the block — the blocked account changes state anyway, and with a reset link a blocked player sets a new password; emailed links that do not work during the block but work again after the unblock if they have not expired — inconsistent with the sessions, and a reset link intercepted before the block works the moment the account is unblocked.
+*Rejected:* a panel that only lists the accounts, with the block and the unblock left to the command — the two roles and the test of a refusal stand, but the aim of doing it in the game and not through SSH is lost; no panel and no change — the project does not meet the requirement of two roles; the panel blocking any account, as the command does, an account with the owner role and the caller's own included — an owner who blocks the own account loses the session and the panel, and SSH is the rescue; the commands removed as doubled by the panel — less code, but when the panel fails only a hand edit of the database file is left, which this decision rejects; changing the database file by hand with an SQLite tool — skips the normalization of the address, the deletion of the sessions and the schema check; a block that cannot be undone — the operator could not take back a mistaken block; marking the sessions invalid instead of deleting them — every read and renewal has to check the mark, and unblocking must never clear it; an operator-only HTTP route reached from inside the container — has to prove that the tunnel cannot reach it, and needs a secret or an address check; a signal or a file the running server watches — a new channel into the server with no outcome to report; emailed links that work in spite of the block — the blocked account changes state anyway, and with a reset link a blocked player sets a new password; emailed links that do not work during the block but work again after the unblock if they have not expired — inconsistent with the sessions, and a reset link intercepted before the block works the moment the account is unblocked; the panel asking for the password again after a while, such as 15 minutes — a new window, a new path on the server and a change of several decisions, the way for later; blocking by the command on the server alone — removes a function made on purpose, and the players' addresses stay visible in the panel.
 
 ### D-138 — How is a player's login kept between requests?
 
@@ -3473,7 +3475,7 @@ The account server sends at most 30 account messages per hour in total and at mo
     two hourly limits would let through
 - **Origin:** none
 
-*Rationale:* Hourly limits bound a burst while retaining a simple sending rule; they can exhaust the provider's monthly allowance and prevent recovery messages until delivery becomes available again. The chosen policy accepts that risk rather than reserving a monthly balance, and accepts through D-223 that the hourly limit too can be exhausted by requests for password-reset links. A player above a limit reads in the one answer only its condition and its ending, because a sentence of its own would tell anyone that the address has a confirmed account.
+*Rationale:* Hourly limits bound a burst while retaining a simple sending rule; they can exhaust the provider's monthly allowance and prevent recovery messages until delivery becomes available again. The chosen policy accepts that risk rather than reserving a monthly balance, and accepts that requests for account messages can exhaust the hourly limit too, which D-223 bounds for one client address. A player above a limit reads in the one answer only its condition and its ending, because a sentence of its own would tell anyone that the address has a confirmed account.
 *Rejected:* A persistent monthly cap below the provider allowance — adds a shared balance and restricts sends earlier; unrestricted sending — lets a burst consume delivery capacity; a sentence of its own for a request above a limit, „Za dużo wiadomości. Spróbuj ponownie za godzinę.” — a fourth request in an hour shows anyone that the address has an account with a confirmed address, the gain being that this decision stays as it was and the player knows not to wait.
 
 ### D-152 — How does a player sign in and reset a forgotten password?
@@ -3669,8 +3671,8 @@ colour (D-279) and never in `positive`, and the form stays with its address fiel
 „Podaj adres e-mail w postaci nazwa@domena.” under the field and nothing is sent: the form holds
 that condition, and so does the server, which refuses such an address with that sentence. Only after
 the answer does the server record and send a link, and only for an account with a confirmed address
-that is not blocked and within the limits of D-105, and a failure of that work shows only in the
-server's log.
+that is not blocked and within the limits of D-105 and of D-223, and a failure of that work shows only
+in the server's log.
 
 - **Scope:** account-server, browser-view
 - **Based on:** https://raw.githubusercontent.com/OWASP/CheatSheetSeries/995524d4a18e64672c80c8e13869d29ef850bd43/cheatsheets/Forgot_Password_Cheat_Sheet.md § Forgot Password Request — "Return a consistent message for both existent and non-existent accounts." · "Ensure that responses return in a consistent amount of time to prevent an attacker enumerating which accounts exist."; read 2026-10-30
@@ -3683,7 +3685,7 @@ server's log.
   and „Wróć do logowania” staying;
   an address not written as name@domain refused with its sentence under the field by the form,
   which sends nothing, and with that sentence by the server; a link recorded and sent only after
-  the answer, only for a confirmed account that is not blocked and within the limits of D-105, and
+  the answer, only for a confirmed account that is not blocked and within the limits of D-105 and D-223, and
   a failure of the lookup, of the recording or of the sending showing only as a line of the
   server's log, the process going on. An agent compares a change with the part no test holds:
   - complies: the sentence under the form in `text`, with a bar at its left in the colour of the
@@ -3734,36 +3736,20 @@ own — a sixth signal colour, a new decision, a value to find, new contrast thr
 green — it would betray nothing of the account, but it would claim that the message left; orange — it
 would say that something failed.
 
-### D-223 — Does a request for a password-reset link have a limit of its own per client address?
+### D-223 — Does a request for an account message have a limit of its own per client address?
 
-A request for a password-reset link has no limit of its own per client address, and only the limits
-of D-105 bound it. This holds while only the operator has accounts, and the decision is reviewed before
-the game's address is given to other players, if abuse has become real.
+The server takes from one client address at most five requests for an account message in a rolling hour, requests for a password-reset link and „Wyślij ponownie” counted together. Every request for a link whose address is well formed counts, also for an address with no account, and so does every „Wyślij ponownie” of a signed-in player whose address is not confirmed, while the message of a registration does not count and a request that this limit refuses takes no place.
+
+Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing, while „Wyślij ponownie” gets the outcome of a limit of D-105, with its sentence of D-157. The client address is the one the account limit of D-102 counts, the count lives in the process's memory within the bounds of D-103, in the table of client addresses that logins and registrations share, and a request that this table, full, cannot track is treated as above the limit. A refusal by this limit writes no line of its own, and the limits of D-105 stay.
 
 - **Scope:** account-server
 - **Based on:** https://raw.githubusercontent.com/OWASP/CheatSheetSeries/995524d4a18e64672c80c8e13869d29ef850bd43/cheatsheets/Forgot_Password_Cheat_Sheet.md § Forgot Password Request — "Implement protections against excessive automated submissions such as rate-limiting on a per-account basis"; read 2026-10-30
-- **Relations:** derives from D-105 · derives from D-222
-- **Verification:** tests: ten requests for a link from one client address within an hour, each
-  answered and handed on as far as the two limits of D-105 allow and no further. An agent compares
-  a change with the part no test holds:
-  - complies: a request for a link going through the two limits of D-105 and no other count,
-    however many requests one client address sends in an hour; this decision looked at again before
-    the game's address is given to players other than the operator, once abuse has become real
-  - violates: a counter of requests per client address added beside those limits while this
-    decision stands, also one that lets ten or more requests an hour through
+- **Relations:** derives from D-102 · derives from D-103 · derives from D-105 · derives from D-157 · derives from D-222
+- **Verification:** tests: five requests of one client address within an hour admitted and the sixth refused, requests for a link and „Wyślij ponownie” counted together; a refused request for a link answered as every other, with no account looked up, no link recorded, no message and no line of the log; a refused „Wyślij ponownie” answered as a limit; the message of a registration not counted; a refused request taking no place; a new address refused while the table is full; another address keeping its own count.
 - **Origin:** none
 
-*Rationale:* accounts belong to the operator alone for now, so a limit of its own would guard against
-nobody yet; the operator counted on 2026-11-13, with a read-only command in the `loop2` container, 5
-accounts on the server, all the operator's and none of another person. Accepted with it, as no other entry accepts it, since D-105 accepts only the exhaustion
-of the provider's monthly allowance and not that of an hourly ceiling: whoever knows ten confirmed
-addresses exhausts the 30 messages within an hour, and for that hour nobody gets a message, a new player's
-confirmation included; and the same person can stop another player's waiting link three times an hour
-(D-155).
-*Rejected:* a limit of its own, for example five requests from a client address per hour, counted in
-memory as D-102 and D-103 count — a new counter, changes of D-102, D-103 and `account-attempt-limits`,
-a limit to show without spoiling the one answer of D-222, and an attack from many client addresses
-gets through anyway.
+*Rationale:* the people who play are the operator and one person besides him, as of 2026-12-23. The limit of five keeps one client address from spending the whole hourly ceiling of D-105, which whoever knows enough confirmed addresses, or a signed-in player pressing „Wyślij ponownie”, could otherwise do alone. Accepted with it: an attack from many client addresses gets through anyway; players behind one address share the five; and one person can still stop another player's waiting link three times an hour (D-155).
+*Rejected:* a limit for requests for a link alone — the way through „Wyślij ponownie” stays open; no limit of its own, with the risk recorded — one person can keep the ceiling of messages spent, and no player gets a message.
 
 ### D-224 — What form does a password-reset link take?
 
@@ -4523,7 +4509,7 @@ Where an error that no code of the game handled came first (D-323), a reset that
 - **Verification:** invariants: previous-save-slot. tests: the control only for an account with the privilege, and the click that opens its window sending and changing nothing; the control disabled and „Wyloguj” not pressable while the reset waits; the server reading the block, the privilege and the saved game state in the transaction of the move, leaving the account with no saved game state and answering 204 also when nothing moved; on 204 a new game on revision 0 with its sentence above it and no save sent at once, and a later save on another revision refused; a reset that succeeds after an error nothing handled leaving the waiting screen with the sentence of the failure alone, with no game, no saving and nothing sent; a conflict and a missing session answered to the saver of the game a reset built, while the logout of the old game still waits, acting at once, the conflict reloading the game and the missing session showing the forms; „Odkrycia” ticking and locking „Postacie” and the window saying why; the window naming before the confirmation both the way back and the replacement of the previous save; „Skrzynka” alone leaving the map run and its backpack; „Mapy” with „Skrzynka” leaving nothing of the backpacks in the chest; a reset of a part sending two saves, the second marked, and no `POST /api/saved-game-reset`; a reset of the whole game sending that request only after a save that succeeded, and nothing reset after one that failed; the sentence of a reset of a part naming the kept program, and what does not fit in the chest standing in a notice of its own.
 - **Origin:** none
 
-*Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset; a reset whose answer is lost shows its failure sentence and heals itself, the next save being refused as a conflict and the page loading the server's none.
+*Rationale:* a player who wants to start again seldom wants to lose everything, so one window lets the player tick what goes, and the characters, the chest, the maps, the discoveries and the programs each go apart. „Odkrycia” takes the characters with it because a character holds an archetype and branches that the saved game state takes only where the Understanding knows them. The present game goes to the previous save, so that a reset can be taken back, and the window says that a previous save already there is replaced, since the player cannot see it and would not otherwise know. The page saves the present game first, so that the previous save holds the game as it stood at the confirmation. „Wszystko” keeps its own route, which holds the privilege on the server and writes the event of a reset (D-252), while a reset of a part is a game the browser makes and the server only stores (D-07). D-209 stays as it is: after the reset the account has no saved game state, so a save based on 0 is accepted and gets revision 1 and any other basis is refused, and the reset names no basis itself, since the player confirmed the act and from a stale card it moves what the server holds, which still lands in the previous save. After an error nothing handled the page builds no game (D-323), so a reset that succeeds leaves none: the game that stood would keep its clock and its saving over a waiting screen, and a save of it on the basis 0 would be accepted over the start the player asked for. The saver of the game a reset built is that game's own, so its outcomes are held neither with those of the old game nor until the old game's logout answers; held, a conflict of the new game would never reload it and a missing session would never show the forms. Accepted with it, all in the account of the player who has the privilege: a reset fails where the present game cannot be saved; a card open across the reset gets the refusal of D-209, loads the server's saved game state, which is none, and builds a new game with the sentence of D-209, which then reads imprecisely; a card whose basis is 0, or equals a revision that the saves of the new game have since reached, is accepted over the new game, which is then lost, never the previous save; a tab of an older version after the reset passes D-210, which compares with a stored saved game state that is none, and the next move into the previous save may replace the document the reset put there, in a rare sequence of an older tab open across a deployment and a reset.
 *Rejected:* the reset as a command of the operator, like the block — every reset is an SSH session and a `docker exec`; everything but the programs erased by a reset of its own — the window gives that choice as one of its scopes; a reset of the characters alone, the chest, the discoveries and the maps staying for good — one of the scopes of the window too; for the save before every reset, for the marked save of a reset of a part and for what each scope keeps, what was weighed is unknown; the revision continuing from that of the previous save after a reset — it closes the case of a card whose basis equals a revision the new game has reached, with one more read in the save write, but it changes D-209, which this decision keeps, couples two tables and calls for a sentence of its own.
 
 ### D-544 — How does an account with the privilege bring its previous save back?
@@ -15214,3 +15200,33 @@ When a step of a first visit or of the first map run stands at its element, the 
 | D-403 | withdrawn: its refusal of a saved game state whose Understanding lacks „Zawsze” or „Eksploruj” stands in D-213 with its reason and its rejected ways, and what the reader adds to such a state stands in D-548; the saved game states it was written for are of a version the game no longer reads | D-213 |
 | D-511 | withdrawn: the lines of a bracket of a condition it gave a role are gone, since a bracket now stands as a frame on a lighter background of its own with a dashed edge in the role of the frame of a bracket (D-40), and the row of a rule and the header of a group show it in round brackets (D-288), so the area in which it narrowed D-40 is gone with them | D-288 |
 | D-517 | withdrawn: what it gave the hints of the column of the program while the editing of a rule or a rule group stands is given more widely by D-525, which holds every step of a later moment and the first play of the animation of the pick while its element is hidden, the editing of a rule among the places that hide it, and the second place of the step on the campfire stands in D-482 | D-525 · D-482 |
+
+### D-660 — How does the browser keep the files of the game?
+
+The browser may keep every file of the game but its page, `index.html`, and asks the server at each use whether the file it keeps is current, getting 304 with no body where it is. Such a file goes with `Cache-Control: private, no-cache` and the validator `ETag` that Express makes from the file's size and time. The page, also under `/`, every answer under `/api/` and every other answer with `no-store`, such as a 404 or a redirect, keep `Cache-Control: no-store`.
+
+- **Scope:** account-server, browser-view
+- **Based on:** https://developers.cloudflare.com/cache/concepts/cache-control/ § Conditions — "If origin returns `private` in `Cache-Control` then preserve it."; read 2026-12-23
+- **Relations:** derives from D-10
+- **Verification:** tests: a file of the game, asked for with and without the metadata of the proxy, sent with `private, no-cache` and a validator, a repeated request with that validator answered 304 with no body, and after the file is written anew answered 200 with the new content; the page under `/` and under `/index.html`, and a missing file, sent with `no-store`.
+- **Origin:** none
+
+*Rationale:* a file kept and asked about costs one short request at an open and no download while nothing changed, and a change on the server reaches the player at the next open. A deployment that builds the game anew gives its files new times, so the player then downloads all of them once, which is accepted. `private` keeps out of shared caches, the one in front of the server included, an answer that carries the player's session cookie (D-101).
+*Rejected:* names of files that depend on their content, each file then kept without asking — changes how the game is built, and gains about one short request for each file at an open; a time for which the browser uses a file without asking — after a change on the server the player runs the former file until that time ends; a validator made from the content — an unchanged file would answer 304 also after a deployment, for more code and tests on the server; no change — every open downloads the whole game.
+
+### D-661 — What does the game do when the outcome of a reset of the whole game is unknown?
+
+Where the answer to `POST /api/saved-game-reset` is lost or does not say what happened, the page at once asks the server for the save, as for a save of unknown outcome (D-209). With no save the reset succeeded, and the page goes on as after a 204. Where the server still holds a save, or the save cannot be fetched, the sentence of a failed reset shows, the game goes on and it remembers that it does not know the outcome, until the server accepts its next save.
+
+Where the server then refuses a save of such a game and holds no save at all, the page puts the new game of such an account in its place, without the sentence of another browser, under „Gra jednak zaczęła się od nowa. To, co zdarzyło się po komunikacie, że się nie udało, przepadło. Poprzednią grę przywróci „Przywróć poprzedni zapis” na ekranie Programy.”, which stands until closed as D-286 gives. The save before a logout ends the logout as D-97 gives, and after a save before a repeated „Zacznij od nowa” or „Przywróć poprzedni zapis” the repeated act is not carried out. A save of another browser still wins as D-209 gives.
+
+A missing session leads where it leads for any request.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-402 · derives from D-286 · narrows D-209
+- **Verification:** tests: a reset answered with a server error or with nothing asking for the save at once; with none the new game with its sentence and no save sent at once; with a save, or with no answer to that question, the failed sentence and the game going on; a later refused save with no save on the server bringing the new game under its sentence, without that of another browser, standing until closed; a save of another browser still winning; a refused save after an accepted one taken as before; the save before a logout ending the logout as after any refusal; the save before a repeated reset bringing the new game with no second request for a reset; the unknown outcome kept through an ended session for the same account.
+- **Origin:** none
+
+*Rationale:* the page saves the game right before a reset, so no save at all means that the server moved it. A lost answer, an error page of the tunnel or a failing server leave the page not knowing, and the server may carry the reset out even after the page asked, so the page keeps remembering that it does not know. What the player did after the failed sentence is lost with the game it was done in, and the new sentence says so.
+*Rejected:* the old game going on and saved on the server — the reset has to be repeated, and a reset made meanwhile in another browser would be undone too; remembering the unknown outcome only where the save could not be fetched — where the server carries the reset out a moment later, the untrue sentence of another browser remains; no change — that untrue sentence, with the same loss.

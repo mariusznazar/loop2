@@ -38,6 +38,7 @@ import {
   bodyText,
   confirmReset,
   savePresent,
+  loaded,
 } from "./reset-page.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
@@ -323,8 +324,10 @@ test("a confirmed reset saves the present game, then asks for the reset, and „
     assert.deepEqual(page.log.slice(3), ["resetSavedGame"]);
     assert.equal(pageButton(RESET_TEXT).disabled, true);
     assert.equal(pageButton("Wyloguj").disabled, true);
-    // The failure gives „Wyloguj” back.
+    // The failure gives „Wyloguj” back, once the save says that nothing moved.
     await page.answer("resetSavedGame", SERVER_ERROR);
+    assert.equal(pageButton("Wyloguj").disabled, true, "the save is asked for");
+    await page.answer("loadSavedGame", loaded(4));
     assert.equal(pageButton("Wyloguj").disabled, false);
     assert.equal(pageButton(RESET_TEXT).disabled, false);
   });
@@ -407,6 +410,8 @@ for (const { name, answer, line } of FAILED_RESETS) {
       await confirmReset();
       await savePresent(page);
       await page.answer("resetSavedGame", answer);
+      // A 403 says what happened; any other failure asks for the save (D-661).
+      if (answer !== FORBIDDEN) await page.answer("loadSavedGame", loaded(4));
       assert.deepEqual(resetLines(), [line]);
       assert.deepEqual(programNames(), ["Program", "Program 2"]);
       assert.equal(pageButton(RESET_TEXT).disabled, false);

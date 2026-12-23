@@ -126,9 +126,12 @@ export async function startedPage(options = {}) {
     resetSavedGame: hold("resetSavedGame"),
     saveGame: hold("saveGame"),
     logout: hold("logout"),
+    login: hold("login"),
     reportBrowserFailure: () => Promise.resolve({ ok: true, value: null }),
   };
+  const address = fakeAddress(PROGRAMS);
   const page = {
+    address,
     log,
     named: (name) => calls.filter((entry) => entry.name === name),
     async answer(name, result) {
@@ -139,9 +142,7 @@ export async function startedPage(options = {}) {
       await settle();
     },
   };
-  await inAct(() =>
-    startApp(pageDocument().body, client, fakeAddress(PROGRAMS)),
-  );
+  await inAct(() => startApp(pageDocument().body, client, address));
   await settle();
   await page.answer("currentAccount", {
     ok: true,
@@ -176,6 +177,15 @@ export const pageNotices = () =>
     (element) => [element.className, element.textContent],
   );
 export const bodyText = () => pageDocument().body.textContent;
+
+/** The server's answer to a load: the save of `twoPrograms` at `revision`, or none for null. */
+export const loaded = (revision) => ({
+  ok: true,
+  value:
+    revision === null
+      ? null
+      : { ...savedGame(withSaveTime(twoPrograms(), CLOCK_MS)), revision },
+});
 
 /** The player opens the window, ticks „Wszystko” and confirms it. */
 export async function confirmReset() {
