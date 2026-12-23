@@ -274,6 +274,23 @@ class DrawingsPageBuild(unittest.TestCase):
             main.write('import "./invariant_check_drawings_own_picture.js";\n')
         self.assert_build_refused_naming(copy, "src/browser/drawings/loop2-probe.png")
 
+    def test_a_picture_of_the_page_imported_in_other_letter_case_does_not_pass_the_build(self):
+        # invariant: application-build-drawings
+        # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."
+        copy = self.fresh_copy()
+        write(copy, OWN_PICTURES + "loop2-probe.png", PICTURE)
+        probe = PROBE_IMPORTS_OWN_PICTURE.replace("/drawings/", "/Drawings/")
+        write_text(copy, PROBE_OWN_PICTURE, probe)
+        with open(copy.file("src/browser/main.ts"), "a", encoding="utf-8", newline="\n") as main:
+            main.write('import "./invariant_check_drawings_own_picture.js";\n')
+        # A file system that tells cases apart finds no such file, so the bundler itself refuses
+        # there; one that does not finds the picture, and the build's own check has to.
+        code, output = copy.npm("run", "build")
+        self.assertNotEqual(code, 0, output[-2000:])
+        self.assertIn("src/browser/Drawings/loop2-probe.png", output)
+        public = support.files_under("dist/public", copy.path)
+        self.assertEqual(public, [])
+
     def test_a_picture_of_the_page_nobody_imports_stays_out_of_the_build(self):
         # invariant: application-build-drawings
         # decision: D-600 "A copy of it reaches the human's own lab on the web only when the human asks for it or consents, and nothing `npm run build` writes holds the page or a variant of a drawing."

@@ -105,8 +105,10 @@ if (!checkOnly) {
   // A variant of a drawing stays out of the game until the human chooses it (D-601), and a file of
   // the drawings page stays out of it too (D-600), so the bundle must not take one in, whatever the
   // code imports. The compiled modules of the page are stopped above; a picture is not compiled.
+  // The case of letters does not count, since a file system that does not tell cases apart takes an
+  // import written in another.
   const keptOut = Object.keys(metafile.inputs).filter((input) =>
-    /^(assets\/sprite-variants|src\/browser\/drawings)\//.test(
+    /^(assets\/sprite-variants|src\/browser\/drawings)\//i.test(
       input.replaceAll("\\", "/"),
     ),
   );
