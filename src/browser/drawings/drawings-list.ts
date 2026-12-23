@@ -7,6 +7,9 @@
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
+import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
+import { ITEMS } from "../sim/data/items.js";
+import { DOING_KINDS } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import {
   SCENE,
@@ -24,10 +27,13 @@ import type {
 } from "../sim/data/scene.js";
 import { SCENE_LANDSCAPES } from "../sim/data/scene-landscape.js";
 import type { SceneLandscape } from "../sim/data/scene-landscape.js";
+import { GAME_MOVEMENTS } from "../view/scene-movement.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-timeline.js";
 import type { StageLandscape } from "../view/stage.js";
+import { movementRows } from "./movement-rows.js";
+import type { MovementDrawing, MovementRowsData } from "./movement-rows.js";
 
 export type DrawingKind = "characters" | "creatures" | "things" | "landscapes";
 
@@ -53,7 +59,7 @@ type Sheets = Readonly<Record<string, ScenePicture>>;
 type Named = Readonly<Record<string, { name: string }>>;
 
 /** The data the scene draws from and the names it gives what it draws. */
-export type DrawingsData = {
+export type DrawingsData = Omit<MovementRowsData, "names"> & {
   characters: Readonly<Record<string, Sheets>>;
   creatures: Readonly<Record<string, Sheets>>;
   sinks: Readonly<Record<string, number>>;
@@ -65,6 +71,8 @@ export type DrawingsData = {
     characters: Named;
     creatures: Named;
     resources: Named;
+    items: Named;
+    doings: Named;
     campfire: { name: string; extinguished: { name: string } };
   };
 };
@@ -77,10 +85,14 @@ export const GAME_DRAWINGS: DrawingsData = {
   fire: SCENE_FIRE,
   dust: SCENE_DUST,
   landscapes: SCENE_LANDSCAPES,
+  ...GAME_MOVEMENTS,
+  figures: ARCHETYPE_FIGURES,
   names: {
     characters: ARCHETYPES,
     creatures: CREATURES,
     resources: RESOURCES,
+    items: ITEMS,
+    doings: DOING_KINDS,
     campfire: CAMPFIRE,
   },
 };
@@ -108,14 +120,15 @@ export type PictureLoad = { href: string; address: string };
 /** A drawing under its label, or the gap a variant leaves, naming the files that are missing. */
 export type DrawingCell = { label: string } & (
   | {
-      drawing: SpriteDrawing | LandscapeDrawing;
+      drawing: SpriteDrawing | LandscapeDrawing | MovementDrawing;
       loads: readonly PictureLoad[];
     }
   | { missing: readonly string[] }
 );
 
 /**
- * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
+ * One motion of a figure, one described movement of a character, one state of a thing or one
+ * background: the present drawing first. `kind` is
  * the kind of the group it belongs to, since a creature and a character share their motions' names and
  * not their tempos (D-600, spec decision 6).
  */
@@ -164,6 +177,25 @@ const own = <Value>(
   key: string,
 ): Value | undefined => (Object.hasOwn(record, key) ? record[key] : undefined);
 
+/** What the sheets and the figures of a row cover: each from its left edge and the line it ends on. */
+function boxesOf({ cells }: DrawingRow) {
+  return cells.flatMap((cell) => {
+    if (!("drawing" in cell)) return [];
+    const { drawing } = cell;
+    if (drawing.kind === "sprite") {
+      const { x, y, picture } = drawing;
+      return [{ x, y, width: picture.width, height: picture.height }];
+    }
+    if (drawing.kind === "movement")
+      return drawing.stands.map(({ x, y }) => ({
+        x,
+        y,
+        ...drawing.figure.frame,
+      }));
+    return [];
+  });
+}
+
 /**
  * The crop of a group around the middle of its drawing: 160 × 104 down to the frame's lower edge,
  * grown where a drawing with its margin does not fit, and moved only as far as the frame's edge asks.
@@ -171,15 +203,13 @@ const own = <Value>(
 function cropOf(middle: number, rows: readonly DrawingRow[]): Crop {
   let half = CROP.width / 2;
   let top = SCENE.height - CROP.height;
-  for (const cell of rows.flatMap((row) => row.cells)) {
-    if (!("drawing" in cell) || cell.drawing.kind !== "sprite") continue;
-    const { x, y, picture } = cell.drawing;
+  for (const { x, y, width, height } of rows.flatMap(boxesOf)) {
     half = Math.max(
       half,
       Math.ceil(middle - (x - CROP.margin)),
-      Math.ceil(x + picture.width + CROP.margin - middle),
+      Math.ceil(x + width + CROP.margin - middle),
     );
-    top = Math.max(0, Math.min(top, y - picture.height - CROP.margin));
+    top = Math.max(0, Math.min(top, y - height - CROP.margin));
   }
   const width = Math.min(SCENE.width, 2 * half);
   const x = Math.min(
@@ -259,7 +289,10 @@ function cellsOf(
   ];
 }
 
-/** A character or a creature: a row for each motion of its present sheets. */
+/**
+ * A character or a creature: a row for each motion of its present sheets, and for a character the
+ * rows of the described movements after them.
+ */
 function figureGroup(
   kind: "characters" | "creatures",
   identifier: string,
@@ -274,17 +307,29 @@ function figureGroup(
       : variant === null
         ? (own(data.sinks, identifier) ?? 0)
         : (variant.sink ?? 0);
-  const rows = Object.entries(sheets).map(([motion, picture]) => ({
-    kind,
-    key: motion,
-    label: own(MOTION_LABELS, motion) ?? motion,
-    cells: cellsOf(picture, found, motion, (variant) => ({
-      middle: MIDDLE,
-      line: SCENE.groundLine + sink(variant),
-      // The death of a character is grey; the fallen creature is not, as in the scene.
-      grey: kind === "characters" && motion === "death",
-    })),
-  }));
+  const sheetRows: DrawingRow[] = Object.entries(sheets).map(
+    ([motion, picture]) => ({
+      kind,
+      key: motion,
+      label: own(MOTION_LABELS, motion) ?? motion,
+      cells: cellsOf(picture, found, motion, (variant) => ({
+        middle: MIDDLE,
+        line: SCENE.groundLine + sink(variant),
+        // The death of a character is grey; the fallen creature is not, as in the scene.
+        grey: kind === "characters" && motion === "death",
+      })),
+    }),
+  );
+  const labels = found.map((variant) => variant.label);
+  const stands = { middle: MIDDLE, line: SCENE.groundLine };
+  const described =
+    kind === "characters"
+      ? movementRows(data, identifier, labels, stands).map((row) => ({
+          kind,
+          ...row,
+        }))
+      : [];
+  const rows = [...sheetRows, ...described];
   return {
     kind,
     identifier,
