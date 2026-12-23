@@ -1,9 +1,9 @@
 import type { Account, AccountClient, AccountFailure } from "../account-api.js";
 import { newGame } from "../sim/game.js";
-import type { SavedGameRefusal } from "../sim/saved-game.js";
 import type { GameState } from "../sim/types.js";
 import type { GameView, ScreenPlace } from "./game-view.js";
 import type { Logout, PageMemory, PagePlaces } from "./page-places.js";
+import { standsUntilClosed, type LossSentence } from "./page-sentences.js";
 import {
   GAME_STARTS_ANEW,
   RESET_FAILED,
@@ -26,14 +26,15 @@ export function signedOut(failure: AccountFailure): boolean {
 }
 
 /**
- * What a game is built from: its state, the revision it is based on, and a refused save. A kept
- * state carries the mark of the first save after a refused load while that mark is still pending
- * (D-206, D-211), so a game built from it is marked too.
+ * What a game is built from: its state, the revision it is based on, and what it tells of a save
+ * the load refused. A kept state carries the mark of the first save after a refused load while that
+ * mark is still pending (D-206, D-211), so a game built from it is marked too.
  */
 export type GameStart = {
   readonly state: GameState;
   readonly revision: number;
-  readonly refused: SavedGameRefusal | null;
+  /** The notice of a carried game or the sentence of a discarded save; none for a loaded or new one. */
+  readonly notice: LossSentence | null;
   readonly afterRefusedLoad?: boolean;
 };
 
@@ -67,14 +68,16 @@ export function onPlace(
 ): void {
   const current = places.gameOf(view);
   if (current === null) return;
-  // At a change of screen the sentences above the first screen leave (D-286).
+  // At a change of screen the sentences above the first screen leave, but those of a loss (D-286).
   const changed =
     current.place !== null &&
     screenAddress(current.place.screen) !== screenAddress(next.screen);
   places.change({
     ...current,
     place: next,
-    notices: changed ? [] : current.notices,
+    notices: changed
+      ? current.notices.filter(standsUntilClosed)
+      : current.notices,
   });
 }
 
@@ -189,7 +192,7 @@ export function resetGame(page: GameActsPage): void {
       memory.entry = "address";
       calls.showGame(
         owner,
-        { state: newGame(Date.now()), revision: 0, refused: null },
+        { state: newGame(Date.now()), revision: 0, notice: null },
         false,
       );
       return;

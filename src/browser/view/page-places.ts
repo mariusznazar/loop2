@@ -17,6 +17,7 @@ import {
   createPageSentences,
   type PageSentenceValue,
 } from "./page-sentences.js";
+import { focusContainer } from "./screen-registry.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { createWaitingScreen, type Waiting } from "./waiting-screen.js";
 
@@ -58,7 +59,10 @@ export type GamePage = {
   readonly account: Account;
   /** Where the player is in the game, as the game last told; none before it tells. */
   readonly place: ScreenPlace | null;
-  /** The page's sentences above the game's first screen; they leave at its first change of screen. */
+  /**
+   * The page's sentences above the game. They leave at its first change of screen, but the sentence
+   * of a loss, which stands above every screen until the player closes it (D-286).
+   */
   readonly notices: readonly PageSentenceValue[];
   /** The outcome of a registration's first message, which the bar starts its menu with. */
   readonly message: ConfirmationMessage | null;
@@ -216,7 +220,10 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
 
   // The page's sentences above the game, in a root of their own that stands in `main` before the
   // game's element; they stand only in a game, where the state holds them.
-  const sentences = createPageSentences({ sentences: NO_SENTENCES });
+  const sentences = createPageSentences({
+    sentences: NO_SENTENCES,
+    onClose: closeSentence,
+  });
 
   // The waiting screen: what the page says while it asks, and the warning with its retry.
   const waitingScreen = createWaitingScreen({
@@ -303,6 +310,22 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
     // The button waited disabled, which took the focus, so each refusal moves it back.
     if (next.kind === "checking" && next.waiting.kind === "refused")
       waitingScreen.focusRetry();
+  }
+
+  /**
+   * „Zamknij” of a sentence: it alone leaves. The focus goes to the screen that shows before the
+   * button leaves, so that it does not fall to the page.
+   */
+  function closeSentence(closed: PageSentenceValue): void {
+    if (state.kind !== "game") return;
+    const screen = state.view.element.querySelector<HTMLElement>(
+      ':scope > [tabindex="-1"]:not([hidden])',
+    );
+    if (screen !== null) focusContainer(screen);
+    change({
+      ...state,
+      notices: state.notices.filter((notice) => notice !== closed),
+    });
   }
 
   function change(next: PageState): void {

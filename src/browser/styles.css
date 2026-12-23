@@ -210,10 +210,30 @@ header .failure-line {
   color: var(--warning);
 }
 
-/* A sentence of the page above the new game, of a saved game state that did not load, in `warning` (D-39). */
-.page-notice {
+/*
+ * A sentence of the page of a loss, above every screen until closed (D-286): the notice of a carried
+ * game or the sentence of a saved game state that did not load, in `warning` (D-39), with its button
+ * „Zamknij” under it. The names in it, which the player typed, break in their row.
+ */
+.page-loss {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
   margin: 0 0 var(--space-m);
+}
+
+.page-loss > .button {
+  align-self: flex-start;
+}
+
+.page-notice {
+  margin: 0;
   color: var(--warning);
+  overflow-wrap: anywhere;
+}
+
+.page-notice-sentence {
+  margin: 0;
 }
 
 /*
