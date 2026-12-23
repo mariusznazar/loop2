@@ -276,3 +276,152 @@ test("a turn of „Podmuch” or „Zawierucha” loads back with no damage, and
       );
   }
 });
+
+/**
+ * The fight with the wolf of a mage who casts „Żar” and „Szron” and then kicks, saved: both effects
+ * take turns and end, and the fire beats the wolf before its action.
+ */
+function burningDocument() {
+  const { state, program } = playing({ kinds: ["ember", "frost", "kick"] });
+  return documentOf(state, program, true);
+}
+
+/** `document` with `change` made to the turns of its fight. */
+const changedTurns = (document, change) =>
+  changed(document, (game) => change(fought(game).exchanges, fought(game)));
+
+// invariant: save-version
+// Catches a load that refuses or changes the record of a fight in which „Żar” and „Szron” acted, the game's
+// own fire death with no action of either side among its turns (D-213, D-386); and one that refuses a turn of
+// an effect only because today's data would not give it.
+test("a fight with turns of burning and slowing, the fire beating the wolf, loads back as it was saved", () => {
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
+  const document = burningDocument();
+  const turns = fought(document.game).exchanges;
+  assert.equal(
+    turns.some((turn) => turn.creatureEffects?.slow?.takesTurn === true),
+    true,
+    "precondition: slowing took a turn",
+  );
+  assert.deepEqual(
+    turns.filter((turn) => turn.creatureEffects?.burn?.ends === true).length,
+    1,
+    "precondition: the burning ended once",
+  );
+  assert.deepEqual(
+    turns.filter((turn) => turn.creatureEffects?.slow?.ends === true).length,
+    1,
+    "precondition: the slowing ended once",
+  );
+  assert.deepEqual(
+    turns.at(-1),
+    {
+      creatureAction: null,
+      characterAction: null,
+      creatureEffects: {
+        burn: { damage: 3, creatureHealth: 0, ends: false },
+      },
+    },
+    "precondition: the fire beat the wolf",
+  );
+  assertLoads("the fight", document);
+  // Numbers and turns no data of today gives: the load compares none of them.
+  assertLoads(
+    "a burning of 1000 health, a turn of slowing with no cast before it",
+    changedTurns(document, (exchanges) => {
+      exchanges[1].creatureEffects.burn.damage = 1000;
+      exchanges[0].creatureEffects = {
+        slow: { takesTurn: false, ends: true },
+      };
+    }),
+  );
+  // Acting first, the character may or may not have had an action in the turn the fire beat the
+  // creature.
+  for (const [name, at] of [
+    ["with an action", 2],
+    ["with no action", -1],
+  ])
+    assertLoads(
+      `the fire death of a character acting first, ${name}`,
+      changedTurns(document, (exchanges, result) => {
+        result.characterFirst = true;
+        exchanges.at(-1).characterAction = exchanges.at(at).characterAction;
+      }),
+    );
+});
+
+// invariant: save-version
+// Catches a load that admits a turn of effects badly built: an empty, foreign or missing key, a value of a
+// wrong type, a turn slowing took that is no lost turn, and a turn with no part of the creature that neither
+// the character's ending of the fight nor the fire explains (D-213).
+test("a badly built turn of burning or slowing is refused", () => {
+  // decision: D-213 "The agreement of fields of the same document with each other that reads no game data belongs to the build of the document, and a document whose fields disagree so is refused."
+  const document = burningDocument();
+  const turns = fought(document.game).exchanges;
+  // The turn slowing took, the turn the fire beat the wolf, and a turn with a strike of the wolf.
+  const taken = turns.findIndex((t) => t.creatureEffects?.slow?.takesTurn);
+  const last = turns.length - 1;
+  const effects = (at) => (exchanges) => exchanges[at].creatureEffects;
+  const inEffects = (at, change) => (exchanges) =>
+    change(effects(at)(exchanges));
+  const crafted = {
+    "no effect": inEffects(last, (held) => delete held.burn),
+    "a foreign effect": inEffects(taken, (held) => (held.stun = {})),
+    "a foreign key of burn": inEffects(taken, (held) => (held.burn.turns = 1)),
+    "a missing key of burn": inEffects(taken, (held) => delete held.burn.ends),
+    "a negative damage": inEffects(taken, (held) => (held.burn.damage = -1)),
+    "a health of a text": inEffects(
+      taken,
+      (held) => (held.burn.creatureHealth = "3"),
+    ),
+    "an end of burning of a number": inEffects(
+      taken,
+      (held) => (held.burn.ends = 0),
+    ),
+    "a foreign key of slow": inEffects(taken, (held) => (held.slow.turns = 1)),
+    "a missing key of slow": inEffects(
+      taken,
+      (held) => delete held.slow.takesTurn,
+    ),
+    "a turn taken of a number": inEffects(
+      taken,
+      (held) => (held.slow.takesTurn = 1),
+    ),
+    "an end of slowing of null": inEffects(
+      taken,
+      (held) => (held.slow.ends = null),
+    ),
+    "effects of null": (exchanges) => (exchanges[taken].creatureEffects = null),
+    "effects of a list": (exchanges) => (exchanges[taken].creatureEffects = []),
+    "a foreign key of a turn": (exchanges) => (exchanges[taken].fire = true),
+    "a turn slowing took with a strike": (exchanges) =>
+      (exchanges[taken].creatureAction = exchanges[0].creatureAction),
+    "no part of the creature with health left by the fire": inEffects(
+      last,
+      (held) => (held.burn.creatureHealth = 1),
+    ),
+    "no part of the creature where the fire ends": inEffects(
+      last,
+      (held) => (held.burn.ends = true),
+    ),
+    "no part of the creature with slowing": inEffects(
+      last,
+      (held) => (held.slow = { takesTurn: false, ends: false }),
+    ),
+    "no part of the creature with no effect": (exchanges) =>
+      delete exchanges[last].creatureEffects,
+    "no part of the creature with the character's action after it": (
+      exchanges,
+    ) => (exchanges[last].characterAction = exchanges[2].characterAction),
+    "no part of the creature before the last turn": (exchanges) =>
+      exchanges.push(structuredClone(exchanges[0])),
+    "no part of the creature in a fight it did not lose": (_, result) =>
+      (result.outcome = "creatureDeparted"),
+  };
+  for (const [name, change] of Object.entries(crafted))
+    assert.deepEqual(
+      loadSavedGame(changedTurns(document, change)),
+      { ok: false, reason: "shape" },
+      name,
+    );
+});
