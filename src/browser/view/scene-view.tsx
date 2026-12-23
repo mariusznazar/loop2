@@ -24,8 +24,8 @@ import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { SceneElements, SceneHost } from "./scene-host.js";
-import { sceneDrawing } from "./scene-picture.js";
-import type { SceneBadge } from "./scene-picture.js";
+import { sceneDrawing, standingOf } from "./scene-picture.js";
+import type { SceneBadge, SceneDrawing } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";
 
 export type SceneViewProps = {
@@ -178,6 +178,19 @@ function useMapRunStarts(events: readonly GameEvent[]): number {
 }
 
 /**
+ * The description of the scene for one render; null where the scene's code cannot give it, since its
+ * error must not reach React, which would take the whole screen down (D-551). The host reads the same
+ * state in the layout effect under its guard, so the fault ends there in `scene-error` with its line.
+ */
+function drawingOf(state: GameState): SceneDrawing | null {
+  try {
+    return sceneDrawing(state);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The scene. The canvas is drawn by the host in its place before the host says `drawn`, so the still
  * picture goes only where the scene stands already; no page element is drawn in any other condition.
  */
@@ -200,15 +213,18 @@ export function SceneView({
     host.read(state, events);
   }, [host, state, events]);
 
-  const drawing = sceneDrawing(state);
-  if (drawing === null) return null;
-  const drawn = condition === "drawn";
+  const { run } = state;
+  if (run === null) return null;
+  const standing = standingOf(state, run);
+  // The drawing only where the canvas shows the scene of this state.
+  const drawing = condition === "drawn" ? drawingOf(state) : null;
+  const drawn = drawing !== null;
   return (
     <>
       <div
         className="scene scene-view"
         aria-hidden="true"
-        data-standing={drawing.standing}
+        data-standing={standing}
       >
         {drawn ? null : (
           <img
@@ -221,10 +237,10 @@ export function SceneView({
         )}
         <div
           className="scene-picture"
-          data-paused={drawn && drawing.standing === "paused" ? "" : undefined}
+          data-paused={drawn && standing === "paused" ? "" : undefined}
         >
           <div ref={attach} className="scene-canvas-place" />
-          {drawn && elements !== null ? (
+          {drawing !== null && elements !== null ? (
             <PageElements
               elements={elements}
               badge={drawing.badge}

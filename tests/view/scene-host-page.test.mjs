@@ -35,6 +35,7 @@ import {
 } from "../../dist/browser/view/run-screen.js";
 import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
 import { createSceneHost } from "../../dist/browser/view/scene-host.js";
+import { SCENE_FIRE } from "../../dist/browser/sim/data/scene.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -114,6 +115,30 @@ function hostWithoutWebgl() {
     openStage: () => assert.fail("no stage is opened with no context"),
     readLook: () => assert.fail("no look is read with no stage"),
     loadPicture: () => new Promise(() => undefined),
+    later: () => {},
+    now: () => 0,
+    requestFrame: () => 0,
+    cancelFrame: () => {},
+    reducedMotion: still(false),
+    tabInFront: still(true),
+    density: still(1),
+    sizeOf: () => ({ width: 672, height: 304 }),
+    watchPlace: () => () => {},
+  });
+}
+
+/** The real host over a drawing side that draws nothing and never fails, its pictures at hand. */
+function drawingHost() {
+  const still = (value) => ({ value: () => value, watch: () => () => {} });
+  return createSceneHost({
+    createCanvas() {
+      const canvas = pageDocument().createElement("canvas");
+      canvas.getContext = () => ({});
+      return canvas;
+    },
+    openStage: () => ({ draw() {}, release() {} }),
+    readLook: () => null,
+    loadPicture: (href) => Promise.resolve(href),
     later: () => {},
     now: () => 0,
     requestFrame: () => 0,
@@ -269,6 +294,48 @@ test("a death opens the window where the scene is not drawn, once the screen has
       await take(death(held.state));
       assert.equal(windowStands(), true);
       assert.deepEqual(lines, [NOT_DRAWN]);
+      await inAct(() => screen.dispose());
+    });
+  }));
+
+test("a fault of the scene's own code on the run screen leaves the screen standing, the still picture and the sentence in the place of the scene", () =>
+  // decision: D-551 "An error in the scene's own code ends the same way and leaves the rest of the screen working, and the scene is tried again only at the next entry to the screen of a map run."
+  onPage(async () => {
+    await keepingLines(async (lines) => {
+      const host = drawingHost();
+      const { screen, held, take } = await screenOf(host);
+      await inAct(async () => {
+        host.enter();
+        await settle();
+      });
+      assert.equal(host.snapshot().condition, "drawn", "precondition");
+      const parts = screen.element.childElementCount;
+      const { run } = held.state;
+      const withFire = {
+        ...held.state,
+        run: {
+          ...run,
+          campfires: [{ at: run.character.at, minutesLeft: 60 }],
+        },
+      };
+      // The description of a state with a campfire on the tile cannot be computed.
+      const { place } = SCENE_FIRE;
+      SCENE_FIRE.place = undefined;
+      try {
+        await take({ state: withFire, events: [] });
+      } finally {
+        SCENE_FIRE.place = place;
+      }
+      assert.equal(host.snapshot().condition, "not-drawn");
+      assert.equal(screen.element.childElementCount, parts);
+      const [scene] = byClass(screen.element, "scene-view");
+      assert.equal(scene.getAttribute("data-standing"), "going");
+      assert.equal(byClass(scene, "scene-still").length, 1);
+      assert.equal(scene.querySelectorAll("canvas").length, 0);
+      assert.equal(byClass(screen.element, "scene-note").length, 1);
+      assert.deepEqual(lines, [
+        "scene-not-drawn kind=TypeError code=scene-error place=view/scene-host.createSceneHost",
+      ]);
       await inAct(() => screen.dispose());
     });
   }));
