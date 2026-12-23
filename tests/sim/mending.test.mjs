@@ -90,14 +90,14 @@ const endingNext = (run, action) => ({
 
 const step = (run) => stepMinute(run, forest, IDLE);
 
-test("„Naostrz — {narzędzie}” stands right after „Napraw” in the group Wytwarzanie, 10 minutes, with the icon of „Napraw”", () => {
+test("„Naostrz — {narzędzie}” stands right after „Napraw” in the group Wytwarzanie, 10 minutes, with the icon stone-wheel", () => {
   const ids = Object.keys(ACTIONS);
   assert.equal(ids[ids.indexOf("repair") + 1], "sharpen");
   const def = ACTIONS.sharpen;
   assert.equal(def.label, "Naostrz");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, ACTIONS.repair.icon);
+  assert.equal(def.icon, "stone-wheel");
   assert.equal(
     def.description,
     "Ostrzy toporek w kieszeni pasa, oddając mu część zużycia.",
@@ -287,14 +287,14 @@ function wearing({
   };
 }
 
-test("„Załataj — {ubranie}” stands right after „Naostrz” in the group Wytwarzanie, 10 minutes, with the icon of „Napraw”", () => {
+test("„Załataj — {ubranie}” stands right after „Naostrz” in the group Wytwarzanie, 10 minutes, with the icon sewing-needle", () => {
   const ids = Object.keys(ACTIONS);
   assert.equal(ids[ids.indexOf("sharpen") + 1], "patch");
   const def = ACTIONS.patch;
   assert.equal(def.label, "Załataj");
   assert.equal(def.group, ACTIONS.repair.group);
   assert.equal(def.minutes, 10);
-  assert.equal(def.icon, ACTIONS.repair.icon);
+  assert.equal(def.icon, "sewing-needle");
   assert.equal(
     def.description,
     "Łata noszone ubranie, oddając mu część zużycia.",

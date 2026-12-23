@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.browser.json",
+  "compilerOptions": {
+    "outDir": "dist/drawings/staging"
+  },
+  "include": ["src/browser/drawings/*.ts", "src/browser/drawings/*.tsx"],
+  "exclude": []
+}

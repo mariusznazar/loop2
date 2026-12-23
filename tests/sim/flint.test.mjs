@@ -95,7 +95,7 @@ const endingNext = (run, action) => ({
 
 const step = (run) => stepMinute(run, forest, IDLE);
 
-test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal” in the group Ogień, 5 minutes each, with the icon of „Zapal”", () => {
+test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal” in the group Ogień, 5 minutes each, with the icon sparkles", () => {
   const ids = Object.keys(ACTIONS);
   const after = ids.indexOf("lightItem");
   assert.deepEqual(ids.slice(after + 1, after + 3), [
@@ -119,7 +119,7 @@ test("„Skrzesaj — ognisko” and „Skrzesaj” stand right after „Zapal�
     assert.equal(def.description, description);
     assert.equal(def.group, "fire");
     assert.equal(def.minutes, 5);
-    assert.equal(def.icon, ACTIONS.lightItem.icon);
+    assert.equal(def.icon, "sparkles");
     assert.equal(def.natureEnergy, undefined);
   }
 });

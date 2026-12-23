@@ -15,7 +15,7 @@ Reading of "imports", by the code of a file and never by its strings or comments
   that starts with `.` is matched to a file git lists against the importing file's directory, by its
   own name, by its source with `.js`, `.mjs` or `.cjs` read as `.ts`/`.tsx`, `.mts` or `.cts`, by
   adding an extension, and by `index`; an import of a built file `dist/browser/...`,
-  `dist/server/...` or `dist/kitchen-sink/...` (which git does not list) is matched to its source
+  `dist/server/...`, `dist/kitchen-sink/...` or `dist/drawings/...` (which git does not list) is matched to its source
   under `src/`. A package or a `node:` specifier is no file of any part;
 - Python (`.py`): `import` and `from ... import` statements anywhere in the file, found with `ast`.
   A module name is searched in the importing file's directory, in the repository's root and in each
@@ -64,6 +64,7 @@ BUILT_FROM = (
     ("dist/browser/", "src/browser/"),
     ("dist/server/", "src/server/"),
     ("dist/kitchen-sink/", "src/browser/"),
+    ("dist/drawings/", "src/browser/drawings/"),
 )
 # A word after which a `/` starts a regular expression and not a division.
 REGEX_AFTER_WORDS = {
@@ -622,6 +623,7 @@ CONTROL_PARTS = (
     ("src/core/", "core"),
     ("tests/core/", "core"),
     ("src/browser/view/", "view"),
+    ("src/browser/drawings/", "view"),
     ("src/view/", "view"),
     ("tests/view/", "view"),
     ("src/server/", "tools"),
@@ -716,6 +718,15 @@ class ReadingOfImports(unittest.TestCase):
                 "the part core does not list the part tools in Depends on",
             ],
         )
+
+    def test_control_a_file_built_into_the_drawings_folder_is_matched_to_its_source(self):
+        # invariant: cross-part-imports
+        # decision: D-351 "A relative import that the test cannot match to a file git tracks fails it, with the file and the line, an import of a built file under `dist/` is matched to its source under `src/`"
+        sources = {
+            "tests/view/built.test.mjs": "import { list } from '../../dist/drawings/drawings-list.js';\n",
+            "src/browser/drawings/drawings-list.ts": "export const list = [];\n",
+        }
+        self.assertEqual(control_failures(sources), [])
 
     def test_control_a_relative_import_matching_no_file_fails_with_file_and_line(self):
         # invariant: cross-part-imports

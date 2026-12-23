@@ -381,3 +381,34 @@ test("the tab that stands at an entering is the first in the bar's order where s
   );
   assert.equal(entryTab([]), "actions");
 });
+
+// Catches the flint and the flint's two actions left out of the mark of new things, which a new thing gets
+// from its place beyond the count, as the campfire does, with no kind of its own.
+test("the flint and the two actions of the flint are new where they lie beyond the count, as every new thing is", () => {
+  // decision: D-531 "A discovery adds a thing after the last thing of its kind in the Understanding, and nothing else changes the order of the things of a kind there"
+  // decision: D-531 "Through the whole visit the screen shows as new each thing that lies beyond the counts the game state held before that entering"
+  const [actions, items] = knownTabs(
+    understanding({
+      actions: ["wander", "explore", "flintCampfire", "flintItem"],
+      items: ["stick", "campfire", "flint"],
+    }),
+    seen({ actions: 2, items: 2 }),
+  );
+  assert.deepEqual(
+    actions.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["wander", false],
+      ["explore", false],
+      ["flintCampfire", true],
+      ["flintItem", true],
+    ],
+  );
+  assert.deepEqual(
+    items.things.map(({ key, isNew }) => [key, isNew]),
+    [
+      ["stick", false],
+      ["campfire", false],
+      ["flint", true],
+    ],
+  );
+});

@@ -630,7 +630,7 @@ Compose mounts a service's short-syntax secret read-only under `/run/secrets/`, 
 
 ## mikrus-tunnel-outbound-tcp
 
-The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844; this observation establishes neither UDP nor container connectivity.
+The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844.
 
 - **Source:** reading: `timeout 8 curl -4 -v --connect-timeout 5 -o /dev/null telnet://region1.v2.argotunnel.com:7844` on the test server's host, curl, whose version no reading the skill allows prints — "*   Trying 198.41.192.167:7844..." · "* Connected to region1.v2.argotunnel.com (198.41.192.167) port 7844 (#0)"; run 2026-11-14
 
@@ -1125,12 +1125,6 @@ The page of the pack Smoke & Fire Animated Particle [16x16] on OpenGameArt gives
 
 - **Source:** https://opengameart.org/content/smoke-fire-animated-particle-16x16 (archived: https://web.archive.org/web/20260929142553/https://opengameart.org/content/smoke-fire-animated-particle-16x16, 2026-09-29) § author — "KnoblePersona" · § License(s) — "CC-BY 3.0", a link to http://creativecommons.org/licenses/by/3.0/; read 2026-11-14
 
-## lpc-wolf-licence
-
-The page of the pack [LPC] Wolf Animation on OpenGameArt gives William.Thompsonj as its author and Redshrike as a collaborator, offers the pack under the licences CC-BY 4.0, CC-BY 3.0, GPL 3.0, GPL 2.0 and OGA-BY 3.0, the name of the licence CC-BY 3.0 linking to the Creative Commons Attribution 3.0 licence at http://creativecommons.org/licenses/by/3.0/, and asks for a credit to Stephen "Redshrike" Challener as graphic artist and to William.Thompsonj as contributor, with a link back to the page or to the OpenGameArt homepage if reasonable.
-
-- **Source:** https://opengameart.org/content/lpc-wolf-animation (archived: https://web.archive.org/web/20261030052334/https://opengameart.org/content/lpc-wolf-animation, 2026-10-30) § Author — "William.Thompsonj" · § Collaborators — "Redshrike" · § License(s) — "CC-BY 4.0" · "CC-BY 3.0", a link to http://creativecommons.org/licenses/by/3.0/ · "GPL 3.0" · "GPL 2.0" · "OGA-BY 3.0" · § Attribution Instructions — "Attribute Stephen "Redshrike" Challener as graphic artist and William.Thompsonj as contributor. If reasonable link back to this page or the OGA homepage."; read 2026-11-14
-
 ## lpc-bears-deer-lions-licence
 
 The page of the pack [LPC] bears, deer, lions and more on OpenGameArt gives tapatilorenzo as its author, offers the pack under the licence CC-BY 4.0, the name of the licence linking to the Creative Commons Attribution 4.0 licence at https://creativecommons.org/licenses/by/4.0/, lists among its sprites bears of 64 × 64 pixels, grizzly, black and polar, and foxes of 64 × 64 pixels, red and arctic, in rows of walk animation, and says in its notice that the pack is adapted from work by Sevarihk — the shiba dog, shark, giant rat, walking mushroom and underwater tile sprites — under CC-BY 4.0, while saying that any work not derived from his may be used explicitly under CC0, no attribution required.
@@ -1299,6 +1293,12 @@ Random-bytes 1.0.0's synchronous function returns the bytes that the function `r
 
 - **Source:** https://registry.npmjs.org/random-bytes/-/random-bytes-1.0.0.tgz § package/index.js, crypto — "var crypto = require('crypto')" · § randomBytesSync — "for (var i = 0; i < generateAttempts; i++) {" · "return crypto.randomBytes(size)" · "throw err"; read 2026-11-17
 
+## playwright-browser-version-match
+
+Each version of Playwright needs specific versions of browser binaries, which its command line installs.
+
+- **Source:** https://raw.githubusercontent.com/microsoft/playwright/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/docs/src/browsers.md § Introduction — "Each version of Playwright needs specific versions of browser binaries to operate. You will need to use the Playwright CLI to install these browsers."; read 2026-12-23
+
 ## playwright-firefox-webkit-releases
 
 The Firefox and WebKit releases that Playwright holds on the author's computer, 1532 and 2311, are older than the releases, 1553 and 2368, that Playwright CLI 0.1.22 expects.
@@ -1308,7 +1308,7 @@ The Firefox and WebKit releases that Playwright holds on the author's computer, 
 
 ## local-storage-lasting
 
-The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans the windows of a site and lasts beyond the current session.
+The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans multiple windows and lasts beyond the current session.
 
 - **Source:** https://html.spec.whatwg.org/commit-snapshots/0e292f402d0c3dd17fe00c1bb2ef3a3c94cd8bce/ § 12.1 Introduction — "The second storage mechanism is designed for storage that spans multiple windows, and lasts beyond the current session." · "The localStorage getter is used to access a page's local storage area."; read 2026-11-21
 
@@ -1348,6 +1348,24 @@ three.js 0.187.0 is offered under the MIT License, which requires its copyright 
 
 - **Source:** https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/LICENSE § heading — "The MIT License" · § the condition — "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."; read 2026-12-23
 
+## send-file-entity-tag
+
+`send` sets the `ETag` of a file it serves to what the `etag` package makes of the file's stats, unless the option for it is off or the response already holds an `ETag`.
+
+- **Source:** https://raw.githubusercontent.com/pillarjs/send/096a6148bea0b82ca974fe0016e6eac280869249/index.js § SendStream.prototype.setHeader — "if (this._etag && !res.getHeader('ETag')) {" · "var val = etag(stat)" · "res.setHeader('ETag', val)"; read 2026-12-23
+
+## etag-file-entity-tag
+
+The `etag` package makes the entity tag of a file's stats from the file's size and modification time.
+
+- **Source:** https://raw.githubusercontent.com/jshttp/etag/9b1e3e41df31cda4080833c187120b91a7ce8327/index.js § stattag — “var mtime = stat.mtime.getTime().toString(16)” · “var size = stat.size.toString(16)” · “return '"' + size + '-' + mtime + '"'”; read 2026-12-23
+
+## cloudflare-origin-cache-control
+
+With Origin Cache Control enabled, as it is on every Free, Pro and Business plan, Cloudflare preserves an origin's `private` in `Cache-Control` where a Browser Cache TTL is set.
+
+- **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
@@ -1366,3 +1384,4 @@ three.js 0.187.0 is offered under the MIT License, which requires its copyright 
 | playwright-cli-sessions-per-workspace | withdrawn: no decision is based on it and no invariant rests on it | playwright-cli-session-separation |
 | git-path-patterns | withdrawn: no decision is based on it and no invariant rests on it | none |
 | game-icons-sharp-axe-title | withdrawn: the icon was not picked for Naostrz, as it reads as the hatchet item | game-icons-stone-wheel-title |
+| lpc-wolf-licence | withdrawn: no decision is based on it and no invariant rests on it | none |

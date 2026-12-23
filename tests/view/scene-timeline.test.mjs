@@ -58,19 +58,20 @@ const walkingToEdge = () => sceneOf(doing(STICKS)).read(1000, doing(EXPLORE));
 // --- what always stands, and the fire --------------------------------------------------------------
 
 test("the props stand at their places, still, under the character, and no fire where none stands", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const scene = sceneOf(doing(EXPLORE));
   for (const ms of [0, 1000]) {
     const { things } = scene.at(ms);
     assert.deepEqual(
-      things.slice(0, 3).map((prop) => [...image(prop), prop.x, prop.y]),
+      things.slice(0, 4).map((prop) => [...image(prop), prop.x, prop.y]),
       [
         ["sticks.png", 0, 80, 132],
         ["berry-bush.png", 0, 252, 122],
         ["moss.png", 0, 40, 128],
+        ["dry-grass.png", 0, 17, 126],
       ],
     );
-    assert.deepEqual(things.slice(3), [characterOf(scene.at(ms))]);
+    assert.deepEqual(things.slice(4), [characterOf(scene.at(ms))]);
     assert.ok(things.every((thing) => !thing.grey));
     assert.ok(things.every((thing) => !thing.mirrored));
   }
@@ -86,14 +87,14 @@ test("a thing carries the size and the number of frames of its picture", () => {
 });
 
 test("the fire stands between the props and the character, only where a campfire stands on the tile", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const elsewhere = doing(STICKS, {
     campfires: [{ at: { q: 99, r: 99 }, minutesLeft: 5 }],
   });
   assert.equal(fireOf(sceneOf(elsewhere).at(0)), undefined);
   const shown = sceneOf(withFire(42)).at(0);
-  assert.equal(shown.things.indexOf(fireOf(shown)), 3);
-  assert.equal(shown.things.indexOf(characterOf(shown)), 4);
+  assert.equal(shown.things.indexOf(fireOf(shown)), 4);
+  assert.equal(shown.things.indexOf(characterOf(shown)), 5);
   assert.deepEqual([fireOf(shown).x, fireOf(shown).y], [124, 132]);
 });
 
@@ -107,7 +108,7 @@ test("a burning fire changes its frame every 160 ms and begins again after its f
 });
 
 test("an extinguished fire is the full flame's picture, grey and still; a burning one is in colour", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   // decision: D-373 "An extinguished campfire stays as D-316 gives it"
   const out = sceneOf(withFire(0));
   for (const ms of [0, 160, 500]) {
@@ -138,6 +139,7 @@ test("at a first draw the character stands at once where its activity leads it",
     [doing(STICKS), 42],
     [doing(BERRY), 224],
     [doing(MOSS), 32],
+    [doing(FIBER), 14],
     [doing({ kind: "craftCampfire" }), 80],
     [doing(EXPLORE), 275],
     [waiting(), 144],
@@ -165,6 +167,30 @@ test("the craftsman shows its own pictures", () => {
   scene.read(1000, asCraftsman(doing(EXPLORE)));
   assert.equal(fileOf(scene.character(1000)), "craftsman-run.png");
   assert.equal(fileOf(scene.character(1640)), "craftsman-idle.png");
+});
+
+test("the craftsman falls in the frames of its own death sheet, 160 ms each, and lies grey on the last", () => {
+  // decision: D-540 "The scene shows the character of the map run by the frames of its archetype"
+  // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
+  // The craftsman's death sheet has 8 frames (D-540, the data of the scene): frame n from 160 n ms, the last one kept.
+  const dying = asCraftsman(
+    withRun(doing(STICKS), { death: { minute: 4, cause: "cold" } }),
+  );
+  const died = { kind: "characterDied", minute: 4, cause: "cold" };
+  const scene = sceneOf(asCraftsman(doing(STICKS))).read(
+    1000,
+    dying,
+    [died],
+    500,
+  );
+  const fallen = (ms) => {
+    const character = characterOf(scene.at(1000, 500 + ms));
+    return [...image(character), character.grey];
+  };
+  assert.deepEqual(
+    [0, 159, 160, 480, 800, 1120, 9000].map(fallen),
+    [0, 0, 1, 3, 5, 7, 7].map((frame) => ["craftsman-death.png", frame, true]),
+  );
 });
 
 test("a walk goes evenly from where the character stands to its place in 640 ms, not rounded to pixels", () => {
@@ -224,13 +250,11 @@ test("a target changed on the way turns the character from the place it has reac
 });
 
 test("an action that leads nowhere, a fight, a death and a completion stop the character where the walk has brought it", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   // decision: D-319 "A target that changes on the way turns the mage from the place it has reached"
   const states = {
     eating: doing(EAT),
     "lighting a stick": doing({ kind: "lightItem", item: "stick" }),
-    "gathering fibre": doing(FIBER),
-    "patrolling for fibre": doing({ kind: "patrol", resource: "fiber" }),
     fight: withRun(sent(), { current: null }),
     death: doing(EXPLORE, { death: { minute: 4, cause: "cold" } }),
     completion: doing(EXPLORE, { completion: { minute: 4 } }),
@@ -245,7 +269,7 @@ test("an action that leads nowhere, a fight, a death and a completion stop the c
 });
 
 test("the character stays where it stands at „Otul”, „Wyczuj — stick” and „Odnów — club”, with no walk", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   for (const action of [
     { kind: "wrap" },
     { kind: "sense", resource: "stick" },
@@ -261,7 +285,7 @@ test("the character stays where it stands at „Otul”, „Wyczuj — stick” 
 });
 
 test("where the activity leads nowhere the character keeps the place it stands at", () => {
-  // decision: D-318 "With every other action, and in a fight, the character stays where it stands."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const scene = sceneOf(doing(BERRY));
   for (const [ms, state] of [
     [1000, doing(EAT)],
@@ -310,7 +334,7 @@ test("a creature that attacks after the walk has ended turns the character to it
 
 // --- the character bending -------------------------------------------------------------------------
 
-test("the gathering character bends in a loop at the beat of the frames, fibre included, and at nothing else", () => {
+test("the gathering character bends in a loop at the beat of the frames, and at nothing else", () => {
   // decision: D-364 "While the mage gathers"
   // decision: D-364 "Bending is a continuing occupation of the character"
   // decision: D-317 "What the character does through an action"
@@ -333,13 +357,13 @@ test("the gathering character bends in a loop at the beat of the frames, fibre i
 });
 
 test("the character bends only from the end of its walk", () => {
-  // decision: D-364 "While the mage gathers, with „Zbierz” or „Obchód”, fibre included, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end"
+  // decision: D-364 "While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end"
   const scene = sceneOf(doing(EXPLORE)).read(1000, doing(STICKS));
   assert.equal(fileOf(scene.character(1639)), "mage-run.png");
   assert.equal(fileOf(scene.character(1640)), "mage-bend.png");
 });
 
-test("the bending character faces its prop whatever way it walked, and at fibre as it stood", () => {
+test("the bending character faces its prop whatever way it walked", () => {
   // decision: D-364 "It faces the prop of what it gathers"
   const bends = (from, to) => {
     const scene = sceneOf(doing(from)).read(1000, doing(to));
@@ -351,12 +375,6 @@ test("the bending character faces its prop whatever way it walked, and at fibre 
   assert.deepEqual(bends(STICKS, BERRY), ["right", "right", false]);
   const placed = sceneOf(doing(MOSS)).character(0);
   assert.deepEqual([placed.faces, placed.mirrored], ["left", true]);
-
-  const cameLeft = sceneOf(doing(EXPLORE))
-    .read(1000, waiting())
-    .read(2000, doing(FIBER));
-  assert.equal(cameLeft.character(2000).faces, "left");
-  assert.equal(sceneOf(doing(FIBER)).character(0).faces, "right");
 });
 
 // --- stops, the badge and reduced motion -----------------------------------------------------------

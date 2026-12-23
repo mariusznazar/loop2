@@ -507,7 +507,12 @@ export const HINTS = {
     secondPlace: {
       kind: "ruleEditing",
       element: "ruleActionPick",
-      actions: ["craftCampfire", "lightCampfire", "feedCampfire"],
+      actions: [
+        "craftCampfire",
+        "lightCampfire",
+        "flintCampfire",
+        "feedCampfire",
+      ],
     },
   },
   copyChange: later(

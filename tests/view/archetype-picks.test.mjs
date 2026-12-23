@@ -13,6 +13,7 @@ import {
   actionPickGroups,
   actionTargetStep,
 } from "../../dist/browser/view/rule-picks.js";
+import { actionOutsideReason } from "../../dist/browser/sim/understanding.js";
 import {
   offeredResources,
   switchItems,
@@ -200,4 +201,40 @@ test("outside a map run, with an Understanding that holds only the craftsman, th
   };
   const cell = actionCell(state, "wrap");
   assert.ok(cell === undefined || cell.greyed, "„Otul” is not open");
+});
+
+test("in a map run of a mage the craftsman's actions stand greyed whole with „robi to rzemieślnik”, before the craftsman is met", () => {
+  // The Understanding holds the five actions with the mage alone held: the craftsman's cells stay in the
+  // pick, greyed with the craftsman's word, as the craftsman teaches them (D-289, D-310).
+  // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”"
+  const understanding = {
+    ...fullUnderstanding(),
+    archetypes: ["elementalMage"],
+  };
+  const state = inForestWith("elementalMage", understanding);
+  for (const kind of [
+    "flintCampfire",
+    "flintItem",
+    "repair",
+    "sharpen",
+    "patch",
+  ]) {
+    const cell = actionCell(state, kind);
+    assert.ok(cell, `the cell of ${kind} stands in the pick`);
+    assert.equal(cell.greyed, true, `${kind} is greyed`);
+    assert.equal(cell.reason, "robi to rzemieślnik", kind);
+  }
+});
+
+test("a rule of a mage with the craftsman's „Napraw” reads „robi to rzemieślnik” as the cell does", () => {
+  // decision: D-289 "In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”"
+  const understanding = {
+    ...fullUnderstanding(),
+    archetypes: ["elementalMage"],
+  };
+  const state = inForestWith("elementalMage", understanding);
+  assert.equal(
+    actionOutsideReason(state, { kind: "repair" }),
+    "robi to rzemieślnik",
+  );
 });

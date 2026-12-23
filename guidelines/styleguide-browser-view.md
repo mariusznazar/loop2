@@ -840,6 +840,49 @@ importuje tylko moduły, których używa gra; kod potrzebny tylko jej zostaje
 w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 `src/browser/view/`, gdzie trafiłby do wyniku `npm run build`.
 
+### The drawings page
+
+- **Decision:** D-600 · D-601 · D-45
+- **Invariant:** application-build-drawings
+- **Good:** Strona rysunków na górze z wyborem mapy i przełącznikiem passy, a pod nimi wiersze, za którymi idzie wybór; każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło w dwukrotnej wielkości tylko w układzie komputera; rysuje go kod sceny.
+- **Bad:** Strona rysunków z ikoną lecącą po zbieraniu albo plakietką odkrycia; rysunek rekwizytu, który gra pokazuje, a strona go nie ma; rysunek na stronie narysowany osobnym kodem, który wygląda inaczej niż w grze.
+
+Strona rysunków (`src/browser/drawings/`, D-600) otwiera się na komputerze dewelopera
+osobną komendą `npm run drawings`; nic, co pisze `npm run build`, jej ani żadnego
+wariantu rysunku nie zawiera. Pokazuje:
+
+- na górze wybór mapy, za którym idą wszystkie wiersze poza tłami, i przełącznik passy:
+  „0”, na którym strona się otwiera, albo wartość, której wymaga mapa
+  (`SCENE_TINT.requiredShare`);
+- każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
+  wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
+- wiersz tła idzie za passą, nie za mapą;
+- wiersz z jedną komórką może stać obok drugiego;
+- lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
+  słowem, że brakuje; bez rysunku;
+- na dole podziękowania z `PACK_CREDITS` w formie, jaką daje gra, i odnośnik do tekstu
+  licencji three.js; podpisów ikon nie ma, bo ikon nie ma.
+
+Na stronie nie ma ikon interfejsu, które scena wyświetla (lecącej ikony po zbieraniu,
+plakietki odkrycia i plakietki nad głową), szronu, poświaty, drobinek światła ani
+pełnego złota rozwiązanej mapy. Nie ma też nieruchomego obrazka lasu. Powód: strona
+pokazuje rysunki sceny, a ikony interfejsu mają własne wielkości i nie są rysunkami sceny.
+
+Rysunki strony rysuje kod sceny (`openStage` z `src/browser/view/stage.ts`), więc wariant
+wygląda na stronie tak jak w grze. Gdy kontekstu rysowania nie da się uzyskać, stage nie
+może się otworzyć, zawodzi albo traci kontekst, albo obrazek się nie wczytuje, wszystkie
+rysunki znikają, a stoi jedno zdanie po polsku, że rysunków nie da się teraz pokazać;
+po odzyskaniu kontekstu wracają.
+
+Zmiana, która wprowadza nowy rodzaj rysunku sceny, dokłada go na stronę w tej samej
+zmianie (D-600). Warianty rysunku stoją w `assets/sprite-variants/`, poza
+`assets/sprites/`, aż człowiek wybierze (D-601); strona pokazuje to, co stoi w grze,
+i wybory, które jeszcze są otwarte.
+
+Strona jest w Reakcie jak strona wszystkich stanów. Poza `src/browser/drawings/` importuje
+tylko moduły, których używa gra (reguła _Strona wszystkich stanów z Reactem_ w
+`guidelines/coding-browser-module.md`).
+
 ### Sections of screens
 
 - **Decision:** D-38
@@ -853,10 +896,10 @@ Zmiana, która daje drugiemu ekranowi regułę z takiej listy, przenosi ją w te
 
 ### A stylesheet of its own for each screen and each shared part
 
-- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396
+- **Decision:** D-421 · D-408 · D-28 · D-282 · D-396 · D-600
 - **Invariant:** none
 - **Good:** Nowy ekran z plikiem `.css` leżącym wprost w `src/browser/` i z własnym `<link>` w `src/browser/index.html`; reguły części, której używają dwa ekrany, w pliku tej części, a nie w arkuszu jednego z nich.
-- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/`; strona wszystkich stanów z `<link>` do arkusza ekranu.
+- **Bad:** Reguły nowego ekranu dopisane na końcu `src/browser/styles.css` albo do arkusza innego ekranu; arkusz ekranu w podkatalogu `src/browser/` poza arkuszami stron pomocniczych `src/browser/kitchen-sink/` i `src/browser/drawings/` (D-600); strona wszystkich stanów z `<link>` do arkusza ekranu.
 
 Każdy ekran i każda część, której używa kilka ekranów, ma własny arkusz: plik
 `.css` leżący wprost w `src/browser/`, nie w podkatalogu, i własny znacznik
@@ -870,6 +913,13 @@ ani w arkuszu innego ekranu; gdy tej samej reguły potrzebują dwa ekrany, czę�
 wspólna dostaje własny plik, żaden ekran nie czyta arkusza drugiego. Arkusz
 ekranu nie ustawia `outline` i nie powtarza reguły `:focus-visible` (reguła
 Visible focus).
+
+Strona rysunków (D-600) ma własny arkusz `src/browser/drawings/drawings.css`, leżący
+obok swojej strony, tak jak arkusz strony wszystkich stanów
+(`src/browser/kitchen-sink/kitchen-sink.css`), a nie w `src/browser/`. Strona czyta go
+po `src/browser/tokens.css` i `src/browser/styles.css`; jej `src/browser/drawings/index.html`
+linkuje te trzy i nic więcej, a arkusz nie ustawia `outline` ani nie powtarza
+`:focus-visible`.
 
 `src/browser/styles.css` trzyma to, co wspólne: reguły podstawowe, jedyną
 regułę `:focus-visible`, pasek menu, wiersze zdań, wspólne kontrolki, kartę
@@ -975,13 +1025,13 @@ jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta 
 
 ### Nothing scrolls to the side in the phone layout, and no text crosses its frame
 
-- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-331
+- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-331 · D-600
 - **Invariant:** none
 - **Good:** Tabela odkrytych kafelków i lista kont ułożone tak, że mieszczą się w szerokości ramki przy obszarze strony 360 px: tekst zawija się w swojej kolumnie albo kolumny stają jedna pod drugą; napis komórki wyboru czynności łamie się w komórce; polana pasa obozu przycięta po bokach ramką pasa, która niczego nie przewija; pasek zakładek szerszy od swojej ramki, przewijany w niej w bok, gdy strona się nie przewija; pas krainy na ekranie Mapy z większą liczbą kółek, niż mieści jego ramka, przewijany w niej przeciągnięciem, gdy strona się nie przewija.
 - **Bad:** Ramka, w której tabelę przeciąga się palcem w bok; napis wychodzący poza ramkę komórki albo przycisku; ekran szerszy od okna, który przewija stronę w bok; ramka z paskiem przewijania w poziomie, dodanym po to, żeby za szeroka treść się zmieściła; pas krainy, który zamiast przewijać się w swojej ramce rozszerza stronę.
 
 W układzie telefonu każdy ekran mieści się w szerokości okna i nic nie przewija się w bok: ani
-strona, ani ramka, w której stoi tabela, lista albo okno (D-396). Wyjątki są dwa: pasek
+strona, ani ramka, w której stoi tabela, lista albo okno (D-396). Wyjątki są trzy, a trzeci, tylko dla strony rysunków, stoi niżej: pasek
 zakładek szerszy od swojej ramki i pas krainy na ekranie Mapy, dłuższy od swojego obszaru:
 każdy przewija się w bok w swojej ramce, a strona zachowuje szerokość
 okna (D-276, D-331, D-396; reguły States of shared controls i The screen Mapy). Żaden napis nie wychodzi poza ramkę,
@@ -993,13 +1043,16 @@ Tekst, który wpisał gracz, łamie się w swoim wierszu (reguła A name typed b
 its row). Przycięcie obrazka ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o
 ile niczego, z czym gracz działa, nie chowa (D-349, D-389).
 
-Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px strona się nie
-przewija w bok, a listy `contentWiderThanItsBox` i `outsideTheWindow` są puste. Pozycja na liście
-jest znakiem, nie wyrokiem: obrazek sceny albo przycięty element może się na niej pokazać, a to, czy
-napis wychodzi poza ramkę, rozstrzyga zrzut. Pasek zakładek, który przewija się w bok, i pas krainy
-na ekranie Mapy mogą stać na pierwszej z tych list i są zgodne z regułą, o ile przewijają się
-w swojej ramce, a strona zachowuje szerokość okna. Przegląd zmiany czyta każdy zmieniony ekran w tym
-pomiarze.
+Trzeci wyjątek, tylko dla strony rysunków (`src/browser/drawings/`, D-600): wiersz komórek, który
+jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek dotyczy tylko
+tej strony, nie innego ekranu ani części.
+
+Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px
+`scrollsToTheSide` mówi `false`, a listy `framesThatScrollToTheSide` i `textOverItsFrame` są puste.
+Pasek zakładek, który przewija się w bok, i pas krainy na ekranie Mapy mogą stać na pierwszej
+z tych list i są zgodne z regułą, o ile przewijają się w swojej ramce, a strona zachowuje szerokość
+okna. Stałe testy z `tests/browser/` czytają ten pomiar na każdym ekranie z każdą jego zakładką,
+w jednym stanie gry (D-691); przegląd zmiany czyta go w pozostałych stanach zmienionego ekranu.
 
 ### Everything is done by touch, and every control holds the touch target
 
@@ -1053,14 +1106,14 @@ układu komputera zostają takie, jakie są.
   chybione dotknięcie niczego nie przesuwa ani nie usuwa (D-288).
 
 Przegląd zmiany czyta każdą kontrolkę zmienionego ekranu wobec minimum, w pomiarze z
-`.claude/skills/loop2-play/SKILL.md` (lista `controlsSmallerThan48`), i każdą czynność wobec
+`.claude/skills/loop2-play/SKILL.md` (lista `touchAreasSmallerThan48`), i każdą czynność wobec
 pytania, czy da się ją zrobić samym dotykiem.
 
 ### A change is checked in both layouts
 
 - **Decision:** D-396 · D-331 · D-504
 - **Invariant:** none
-- **Good:** Zmiana ekranu Wiedza sprawdzona w Chromium przy obszarze strony 1280 × 720 px, bez dotyku, a potem przy 360 px w oknie wyższym niż szerokie, z dotykiem, z pomiarem, który nie zgłasza przewijania w bok, napisu poza ramką ani kontrolki mniejszej niż minimum; ekran Mapy sprawdzony tak samo, z pasem krainy, który pomiar może wymienić na liście treści szerszej od ramki, bo przewija się w swojej ramce, a strona zachowuje szerokość okna; usterka widziana przy 1100 px sprawdzona przy 1100 px.
+- **Good:** Zmiana ekranu Wiedza sprawdzona w Chromium przy obszarze strony 1280 × 720 px, bez dotyku, a potem przy 360 px w oknie wyższym niż szerokie, z dotykiem, z pomiarem, który nie zgłasza przewijania w bok, napisu poza ramką ani kontrolki mniejszej niż minimum; ekran Mapy sprawdzony tak samo, z pasem krainy, który pomiar może wymienić na liście ramek przewijanych w bok, bo przewija się w swojej ramce, a strona zachowuje szerokość okna; usterka widziana przy 1100 px sprawdzona przy 1100 px.
 - **Bad:** Sprawdzenie przy rozdzielczości ekranu 1280 × 720 px; układ telefonu sprawdzany kliknięciem myszy; ekran zaprojektowany dla komputera, z układem telefonu dopisanym w osobnym zadaniu; reguła układu telefonu uznana za sprawdzoną, bo test jest zielony.
 
 Ekran projektuje się od razu w obu układach: zmiana, która dodaje albo zmienia ekran, dostaje
@@ -1559,6 +1612,76 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 
+### The style of the mage and of the wolf
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** Rzemieślnik w proporcjach maga, z krawędzią w ciemnym odcieniu obejmowanego materiału i trzema odcieniami nad nim; niedźwiedź i lis z kudłatym futrem w czterech albo więcej odcieniach, bez czarnej linii wokół figury.
+- **Bad:** Rzemieślnik z czarnym konturem wszędzie tym samym kolorem albo o płaskich plamach w dwóch odcieniach; lis narysowany jak mag, z kilkoma gładkimi płaszczyznami; wilk przyciemniony albo obwiedziony po to, żeby odcinał się od śniegu.
+
+Rzemieślnika rysuje się w stylu maga, a niedźwiedzia i lisa w stylu wilka.
+Wzorem są arkusze `assets/sprites/mage-*.png` i `assets/sprites/wolf-*.png`;
+materiały maga stoją w `assets/sprite-sources/mage/`, a arkusze składa z nich
+`node scripts/mage-sprites.mjs`. Liczby i kolory niżej odczytano z tych dwóch
+rysunków, liczby w pikselach obrazka z pierwszej klatki stania. Piksel jest
+w pełni kryjący albo przezroczysty. Powód: następny rysunek bierze styl stąd,
+a nie odgaduje go z obrazka.
+
+Mag:
+
+- Proporcje: figura ma 22 px szerokości i 34 px wysokości, smukła, z małą
+  głową i długimi kończynami. Kapelusz zajmuje górne 11 px, a jego rondo całą
+  szerokość figury; spod ronda widać twarz szeroką na około 6 px, z długą
+  brodą na piersi. Tułów ma około 13 px szerokości, ręce sięgają od barku
+  około 14 px, za pas, a nogi pod pasem mają 9 px.
+- Kontur: jeden piksel dookoła całej figury, w ciemnym odcieniu materiału,
+  który obejmuje: inny przy czerwieni, skórze, złocie i włosach, nigdy jedna
+  czerń.
+- Odcienie: materiał ma najciemniejszy kolor, na krawędzi i w najgłębszym
+  cieniu, a nad nim trzy odcienie; klejnot ma trzy odcienie bez krawędzi.
+- Szczegół: duże płaszczyzny i kilka akcentów — złota opaska kapelusza
+  z niebieskim klejnotem, złoty brzeg szaty, pas z klamrą.
+- Paleta, od najciemniejszego, razem 33 kolory:
+
+  | Materiał             | Kolory                                  |
+  | -------------------- | --------------------------------------- |
+  | czerwone sukno       | `#4a1424` `#7a1f33` `#a82f41` `#cc4a52` |
+  | spód ronda kapelusza | `#54202a`                               |
+  | złoto                | `#6e4a1c` `#a97830` `#d6a644` `#f2d070` |
+  | fioletowa tkanina    | `#241a30` `#33253f` `#463455` `#5e486e` |
+  | szare spodnie        | `#2e2838` `#4d4658` `#6b6278` `#8a8096` |
+  | skóra ciała          | `#6b3f33` `#b97f62` `#dba583` `#f0c6a4` |
+  | włosy i broda        | `#1f1a24` `#2f2833` `#453a48` `#64566a` |
+  | buty                 | `#2a1a17` `#412a24` `#5b3c31` `#785244` |
+  | klejnot              | `#2f86b4` `#6fd3ee` `#d8f6ff`           |
+  | oczy                 | `#2b1c24`                               |
+
+Wilk:
+
+- Proporcje: figura ma 62 px szerokości i 32 px wysokości, czyli stoi prawie
+  tak wysoko jak mag i jest prawie trzy razy szersza. Budowa pośrednia między
+  krępą a smukłą, poszerzona futrem: kudłata grzywa na karku i barkach, grzbiet
+  za nią około 22 px nad łapami, pysk wysunięty około 9 px przed oko, nogi
+  wolne pod brzuchem na około 9 px, puszysty ogon na około ćwierć długości.
+- Kontur: nie ma osobnej linii. Piksel na krawędzi bierze najciemniejszy odcień
+  własnego materiału: kremowy `#83735f`, szary `#2c2930`, `#332f38` albo
+  `#443e42`. Żaden z tych czterech kolorów nie stoi wewnątrz figury.
+- Odcienie: cztery albo więcej na materiał, ułożone w nieregularne kępki, które
+  dają fakturę futra; brzeg futra na piersi i brzuchu jest postrzępiony.
+- Wilka nie przyciemnia się i nie dostaje on konturu po to, żeby odcinał się od
+  śniegu.
+- Paleta, od najciemniejszego, razem 28 kolorów:
+
+  | Materiał                 | Kolory                                                                                                                            |
+  | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+  | krawędź szarej sierści   | `#2c2930` `#332f38` `#443e42`                                                                                                     |
+  | szara i płowa sierść     | `#37333a` `#38343a` `#443e47` `#443f45` `#4a4450` `#524b4f` `#5a5254` `#5b535a` `#726864` `#7b7274` `#968a80` `#a79c94` `#b9ad9d` |
+  | krawędź kremowej sierści | `#83735f`                                                                                                                         |
+  | kremowa sierść i zęby    | `#ab9a81` `#cdbea3` `#e6dbc5` `#f7f1e2` `#fbf7ea`                                                                                 |
+  | nos i linia pyska        | `#1b191d` `#262329`                                                                                                               |
+  | wnętrze paszczy          | `#5a1f27` `#8e2f39` `#c05a5c`                                                                                                     |
+  | oko                      | `#f0a828`                                                                                                                         |
+
 ### The screen Siedziba
 
 - **Decision:** D-502 · D-389 · D-503 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
@@ -1736,7 +1859,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Nieruchomy obrazek lasu stoi w miejscu sceny, dopóki płótno jej nie rysuje, i pauza go nie szarzy; gdy sceny nie da się narysować, pod nim, w osobnym wierszu miejsca sceny, stoi „Nie da się teraz pokazać animacji, ale gra działa dalej.” w `text-secondary` na `panel`, poza częścią ukrytą przed czytnikiem. Powód: obrazek jest ozdobą (D-321), a zdanie czytnik ma przeczytać (D-551, D-552).
 - Szarość pauzy to jeden filtr CSS na elemencie, który trzyma płótno i elementy strony, więc obejmuje plakietkę nad głową; szarość martwego maga i wygasłego ogniska płótno nakłada na same ich obrazki, przed światłem. Powód: pauza zatrzymuje całą scenę, a śmierć i wygaśnięcie dotyczą jednej rzeczy (D-316, D-322).
 - Schylenie zbierającego maga stoi w osobnym arkuszu, którego pierwsza klatka to pełne schylenie. Powód: na niej mag stoi pod ograniczeniem ruchu (D-317).
-- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
+- Arkusze i położenie stworzenia scena bierze z jego identyfikatora w danych i obniża klatkę o `SCENE_FIGHT.sink`; do postawienia na ziemi żadnego piksela nie dorysowuje się, a kłąb szamotaniny to plik kurzu chybienia. Powód: łapy niedźwiedzia i lisa stoją nad dołem klatki.
 - Efekt chwili, w której czas stoi, liczy się z czasu tej chwili, a ostatni obraz to ten sam opis bez efektu; chwilę czyta się ze zdarzeń wywołania (D-04), a o końcu efektu gospodarz sceny mówi ekranowi po zegarze, bez rysowania klatek. Powód: scena narysowana od nowa i pod ograniczeniem ruchu stoi od razu na ostatnim obrazie.
 - Karty wiersza ciała stoją w parach, temperatura z sytością i zdrowie z energią natury: w komputerze w jednej linii po równo, w telefonie dwie linie po dwie. U postaci bez energii natury karty są trzy: w komputerze w jednej linii po równo, w telefonie temperatura z sytością w parze, a zdrowie samo pod nimi, na całą szerokość wiersza; każda para bierze tyle szerokości, ile ma kart. Powód: tak rysuje makieta; zdrowie samo w parze połowy wiersza nie bierze (D-178, D-509).
 - Strefy skali temperatury rozdziela przerwa `--frame-width`, a kreska ma jasny środek `--bar-width` między bokami `--frame-width`; liczby skali stoją w `temperatureZones`. Powód: cała ciemna kreska wyglądałaby jak jeszcze jedna przerwa (D-509).
@@ -1796,3 +1919,4 @@ wszystkich stanów. To przykład, nie reguła.
 - `src/browser/tokens.css`
 - `src/browser/view/controls/`
 - `src/browser/kitchen-sink/index.html`
+- `src/browser/drawings/index.html`

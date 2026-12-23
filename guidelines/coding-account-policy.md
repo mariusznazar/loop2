@@ -26,7 +26,10 @@ Czytaj również ogólne wytyczne kodowania.
 
 Reguła dotyczy prób logowania i zakładania konta. Trasa ustawiania hasła
 odnośnikiem nie przyjmuje próby: przed pracą hasła sprawdza, czy odnośnik
-działa, a haszuje przez samą bramkę haseł (D-226).
+działa, a haszuje przez samą bramkę haseł (D-226). Prośba o wiadomość konta
+niczego nie rezerwuje: liczy się od razu w progu swojego adresu klienta, bo
+między sprawdzeniem a zapisem nie ma pracy, a odrzucona nie zajmuje miejsca
+(D-223).
 
 Dopuszczenie próby rezerwuje jej miejsce w progach adresu e-mail i adresu
 klienta, zanim zacznie się praca hasła, a rezerwacje liczą się do progu razem
@@ -67,9 +70,9 @@ wywołaniem tych funkcji.
 Testy przekazują własny zegar przez opcję konstruktora i przesuwają go, zamiast
 czekać 15 minut albo godzinę. Pojemność tablic też jest opcją, żeby test mógł
 zapełnić tablicę kilkoma kluczami, i próg zgłoszeń awarii przeglądarki w ciągu
-godziny, żeby test mógł go wyczerpać kilkoma żądaniami. Progi prób logowania
-i zakładania kont oraz okna czasu opcjami nie są, więc testy tych limitów
-sprawdzają ich prawdziwe wartości.
+godziny, żeby test mógł go wyczerpać kilkoma żądaniami. Progi prób logowania,
+zakładania kont i próśb o wiadomość konta oraz okna czasu opcjami nie są, więc
+testy tych limitów sprawdzają ich prawdziwe wartości.
 
 ## Where in code
 

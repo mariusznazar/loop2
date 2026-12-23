@@ -1,23 +1,18 @@
 /**
- * Gathering in the scene of a map run: which prop belongs to which resource, the bending of the mage
- * and its side, and the effect of a gathering's end. Pure; nothing runs when the module is imported.
+ * Gathering in the scene of a map run: the bending of the mage and its side, and the effect of a
+ * gathering's end. Pure; nothing runs when the module is imported.
  */
 import { RESOURCES } from "../sim/data/resources.js";
-import type { ResourceId } from "../sim/data/resources.js";
 import {
   SCENE,
   SCENE_DUST,
   SCENE_EFFECTS,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
-import type { ScenePropSpot, SceneSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameMapRun, GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
-
-/** The prop of each resource that has one in the scene. */
-export const PROPS: Partial<Record<ResourceId, ScenePropSpot>> = SCENE_PROPS;
 
 /**
  * Whether the mage bends: it gathers, with „Zbierz” or „Obchód”, the whole action through, where the
@@ -36,36 +31,43 @@ export function bendingOf(run: GameMapRun): boolean {
   return kind === "gather" || kind === "patrol";
 }
 
-/** The way the mage faces while it bends: toward the prop of the resource it gathers, if it has one. */
+/** The way the mage faces while it bends: toward the prop of the resource it gathers. */
 export function bendFacingOf(run: GameMapRun): "right" | "left" | null {
   if (!bendingOf(run)) return null;
   const activity = run.current?.activity;
   if (activity === undefined || activity.kind !== "rule") return null;
   const { action } = activity;
   if (action.kind !== "gather" && action.kind !== "patrol") return null;
-  return PROPS[action.resource]?.mageFaces ?? null;
+  return SCENE_PROPS[action.resource].mageFaces;
 }
 
 /**
  * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
- * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484).
+ * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484; mending
+ * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
+ * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
   "lightCampfire",
+  "flintCampfire",
   "lightItem",
+  "flintItem",
   "feedCampfire",
   "eat",
   "craft",
   "tend",
   "equip",
   "drop",
+  "repair",
+  "sharpen",
+  "patch",
 ]);
 
 /**
  * The effect of the end of a gathering, an effect of an ordinary event (D-317): the icon of the
- * resource gathered flying from the prop, or from the mage's feet where the resource has none, to the
- * mage's body, or the cloud of dust of a miss, standing at the prop or at the feet.
+ * resource gathered flying from its prop to the mage's body, or the cloud of dust of a miss, standing at
+ * the prop.
  */
 export type SceneEffect =
   | { kind: "flight"; href: string; from: ScenePoint; to: ScenePoint }
@@ -112,34 +114,21 @@ export function sceneEffect(
   const gained =
     run.character.backpack[resource] > was.character.backpack[resource];
   if (!gained && kind === "patrol") return null;
-  const prop: SceneSpot | undefined = PROPS[resource];
-  const feet = {
-    x: mageX + SCENE_EFFECTS.feet.x,
-    y: SCENE.groundLine - SCENE_EFFECTS.feet.up,
-  };
-  if (!gained) {
-    const middle =
-      prop === undefined ? feet.x : prop.place.x + prop.picture.width / 2;
-    const sink = SCENE_EFFECTS.dustSink;
+  const { place, picture } = SCENE_PROPS[resource];
+  const middle = place.x + picture.width / 2;
+  if (!gained)
     return {
       kind: "dust",
       sprite: {
         ...spriteOf(SCENE_DUST),
         x: middle - SCENE_DUST.width / 2,
-        y: (prop === undefined ? SCENE.groundLine : prop.place.y) + sink,
+        y: place.y + SCENE_EFFECTS.dustSink,
       },
     };
-  }
   return {
     kind: "flight",
     href: `/icons/${RESOURCES[resource].icon}.svg`,
-    from:
-      prop === undefined
-        ? feet
-        : {
-            x: prop.place.x + prop.picture.width / 2,
-            y: prop.place.y - prop.picture.height / 2,
-          },
+    from: { x: middle, y: place.y - picture.height / 2 },
     to: {
       x: mageX + SCENE_EFFECTS.body.x,
       y: SCENE.groundLine - SCENE_EFFECTS.body.up,

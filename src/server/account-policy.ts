@@ -8,6 +8,10 @@ const addressFailureLimit = 20;
 const addressFailureWindow = 15 * minute;
 const registrationLimit = 5;
 const registrationWindow = 60 * minute;
+// Requests for an account message from one client address, those for a
+// password-reset link and for another confirmation message together (D-223).
+const messageRequestLimit = 5;
+const messageRequestWindow = 60 * minute;
 const defaultBrowserReportLimit = 30;
 const browserReportWindow = 60 * minute;
 const defaultKeyCapacity = 10_000;
@@ -137,6 +141,7 @@ interface AddressHistory {
   reserved: number;
   registrations: number[];
   registrationsReserved: number;
+  messageRequests: number[];
 }
 
 // An admitted attempt holds its reservation until exactly one settlement,
@@ -328,6 +333,21 @@ export class AccountPolicy {
     };
   }
 
+  // Counts a request for an account message from one client address and says
+  // whether it is within the limit (D-223). A request is counted at once,
+  // since no work stands between the check and the count. A refused one takes
+  // no place, and an address the full table cannot track is refused (D-103).
+  admitMessageRequest(address: string): boolean {
+    const now = this.now();
+    let byAddress = this.currentAddress(address, now);
+    if (byAddress && byAddress.messageRequests.length >= messageRequestLimit)
+      return false;
+    if (!byAddress && !this.room(this.addresses, now)) return false;
+    byAddress ??= this.track(this.addresses, address, newAddress());
+    byAddress.messageRequests.push(now);
+    return true;
+  }
+
   // One count for the whole server, whoever sends: at most the limit of
   // reports in a rolling hour, in memory, so the log and the failure watcher
   // belong to no single sender. A refused request is not counted. The first
@@ -364,6 +384,11 @@ export class AccountPolicy {
     if (!entry) return undefined;
     entry.failures = recent(entry.failures, now, addressFailureWindow);
     entry.registrations = recent(entry.registrations, now, registrationWindow);
+    entry.messageRequests = recent(
+      entry.messageRequests,
+      now,
+      messageRequestWindow,
+    );
     return entry;
   }
 
@@ -399,6 +424,7 @@ function newAddress(): AddressHistory {
     reserved: 0,
     registrations: [],
     registrationsReserved: 0,
+    messageRequests: [],
   };
 }
 
@@ -413,6 +439,7 @@ function live(entry: EmailHistory | AddressHistory, now: number): boolean {
   return (
     entry.registrationsReserved > 0 ||
     recent(entry.failures, now, addressFailureWindow).length > 0 ||
-    recent(entry.registrations, now, registrationWindow).length > 0
+    recent(entry.registrations, now, registrationWindow).length > 0 ||
+    recent(entry.messageRequests, now, messageRequestWindow).length > 0
   );
 }
