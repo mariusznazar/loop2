@@ -400,8 +400,9 @@ test("the view shows no level, practice, points or „Kup” and changes no game
 });
 
 // Catches a bar of tabs with no layer above the tiles that scroll under it, which are positioned and so
-// would paint over a bar that has none.
-test("the bar of tabs of Wiedza lies over the tiles scrolled under it, in both layouts", async () => {
+// would paint over a bar that has none; and a bar whose layer also covers the open menu „Konto”, which
+// hangs over it.
+test("the bar of tabs of Wiedza lies over the tiles scrolled under it and under the menu „Konto”, in both layouts", async () => {
   await withPage(async (page) => {
     await mount(page, stateKnowing({ items: [ITEM_A] }), noCounts);
     const bar = page.root.querySelector(".knowledge-view .tab-bar");
@@ -409,13 +410,18 @@ test("the bar of tabs of Wiedza lies over the tiles scrolled under it, in both l
     const style = document.createElement("style");
     style.textContent = gameStylesheetText();
     document.head.append(style);
-    const layers = [...style.sheet.cssRules]
-      .filter(
-        (rule) =>
-          rule.selectorText !== undefined && bar.matches(rule.selectorText),
-      )
-      .map((rule) => rule.style.getPropertyValue("z-index"))
-      .filter((value) => value !== "");
-    assert.deepEqual(layers, ["1"]);
+    const menu = document.createElement("div");
+    menu.className = "account-menu-block";
+    const layersOf = (element) =>
+      [...style.sheet.cssRules]
+        .filter(
+          (rule) =>
+            rule.selectorText !== undefined &&
+            element.matches(rule.selectorText),
+        )
+        .map((rule) => rule.style.getPropertyValue("z-index"))
+        .filter((value) => value !== "");
+    assert.deepEqual(layersOf(bar), ["1"]);
+    assert.deepEqual(layersOf(menu), ["2"]);
   });
 });
