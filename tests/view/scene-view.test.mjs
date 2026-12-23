@@ -38,8 +38,8 @@ const one = (parent, selector) => {
 const none = (parent, selector) =>
   assert.equal(parent.querySelectorAll(selector).length, 0, `no ${selector}`);
 
-/** The filter the game's stylesheets give an element; "" where they give none. */
-function filterOf(element) {
+/** A property of an element as the game's stylesheets, laid on its page, give it. */
+function computed(element, property) {
   const { document, getComputedStyle } = element.ownerDocument.defaultView;
   if (!document.querySelector("style[data-test-styles]")) {
     const style = document.createElement("style");
@@ -47,7 +47,12 @@ function filterOf(element) {
     style.textContent = STYLES;
     document.head.append(style);
   }
-  const filter = getComputedStyle(element).getPropertyValue("filter");
+  return getComputedStyle(element).getPropertyValue(property);
+}
+
+/** The filter the game's stylesheets give an element; "" where they give none. */
+function filterOf(element) {
+  const filter = computed(element, "filter");
   return filter === "none" ? "" : filter;
 }
 
@@ -227,6 +232,7 @@ test("no badge while waiting, in combat, after a death and after a completion", 
 // pixels; the carrier is as wide as the frame, so its middle stands at the badge's point.
 test("the page elements stand at the places of the frame last drawn, as percentages: the flying icon, the plaques, then the badge", async () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
+  // decision: D-365 "The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320)."
   await withPage(async (page) => {
     const fake = fakeHost("drawn", {
       badge: { x: 84, y: 76 },
@@ -256,6 +262,10 @@ test("the page elements stand at the places of the frame last drawn, as percenta
       ["scene-discovery-plaque", "20%", "20%", "1", 'url("/icons/c.svg")'],
       ["scene-badge-carrier", "-25%", "50%", "", 'url("/icons/grab.svg")'],
     ]);
+    assert.equal(
+      computed(one(scene(), ".scene-flight-plaque .icon-mask"), "color"),
+      "var(--text-strong)",
+    );
 
     await fake.show({ badge: { x: 252, y: 76 }, flight: null, plaques: [] });
     assert.deepEqual(read(), [
@@ -298,6 +308,7 @@ test("a new action's bar is a bar of its own, after „Restart” too, and one a
 // Catches a pause that leaves the canvas or a page element in colour, or a grey on any other stop.
 test("the player's pause greys the canvas and the page elements by one filter, and no other stop greys them", async () => {
   // decision: D-322 "While the player's pause holds a map run"
+  // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote, the discoveries of one game minute in one band, with „Wznów”, whose „Wznów” goes on as the „Wznów” of the header does, and it stands until the player goes on, the scene keeping its colours"
   await withPage(async (page) => {
     for (const [standing, make] of Object.entries(STANDINGS)) {
       const fake = fakeHost();

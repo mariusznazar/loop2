@@ -243,6 +243,22 @@ test("an action that leads nowhere, a fight, a death and a completion stop the c
   }
 });
 
+test("the character stays where it stands at „Otul”, „Wyczuj — stick” and „Odnów — club”, with no walk", () => {
+  // decision: D-318 "Where its action leads nowhere — „Zbierz” and „Obchód” with fibre, mushrooms or herbs as the target, „Zapal” and „Zjedz” with an item as the target, „Wytwórz” and „Opatrz” with an item as the target, „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}”, and a fight — the mage stays where it stands."
+  for (const action of [
+    { kind: "wrap" },
+    { kind: "sense", resource: "stick" },
+    { kind: "renew", item: "club" },
+  ]) {
+    const scene = sceneOf(doing(STICKS)).read(1000, doing(action));
+    for (const ms of [1000, 3000]) {
+      const figure = scene.character(ms);
+      assert.equal(figure.x, AT_STICKS, action.kind);
+      assert.notEqual(fileOf(figure), "mage-run.png", action.kind);
+    }
+  }
+});
+
 test("where the activity leads nowhere the character keeps the place it stands at", () => {
   // decision: D-318 "Where its action leads nowhere"
   const scene = sceneOf(doing(BERRY));

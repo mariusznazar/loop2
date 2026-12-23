@@ -632,7 +632,7 @@ test("without a map run the world area and the table draw nothing", async () => 
 
 /**
  * A property of an element as the game's stylesheets, laid on its page, give it, as `computed` of
- * `scene.test.mjs` does: the page is the test's own jsdom page, whose first import started the
+ * `scene-view.test.mjs` does: the page is the test's own jsdom page, whose first import started the
  * memory limit.
  */
 function computed(element, property) {
