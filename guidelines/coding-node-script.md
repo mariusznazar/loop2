@@ -83,7 +83,9 @@ Strażnik uruchomienia wprost, klasa `UsageError`, pętla po parach nazwa
 i wartość z trzema odmowami oraz wypisanie powodu z linią `usage:` stoją
 w każdym poleceniu osobno: rama ma być widoczna w pliku, który się czyta,
 a import wspólnego modułu niczego by w niej nie skrócił na tyle, żeby to
-opłacić.
+opłacić. Tak samo w poleceniu bez argumentów stoją osobno funkcja
+`readArguments`, która odrzuca każdy argument, i blok na końcu pliku, który
+odmowę zamienia w kod 2, a błąd pracy w kod 1.
 
 ### Argument, który może być sekretem
 
