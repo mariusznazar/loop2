@@ -7,7 +7,7 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
-import { SCENE, SCENE_EFFECTS } from "../sim/data/scene.js";
+import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
@@ -16,6 +16,7 @@ import { creatureStands, tintReturned, walkEnded } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import type { SceneDrawing } from "./scene-picture.js";
+import { spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
   ScenePoint,
@@ -43,17 +44,6 @@ const SPECK_MS = 1800;
 /** How long the tint takes to return to a cooler one after a loss of the streak, in milliseconds (D-316). */
 const TINT_RETURN_MS = 2000;
 
-/**
- * The boxes of the glow of Otulina in the character's frame: how many columns from its left edge the box
- * begins, for a character facing right and left, how far under the line it stands on it ends, and its
- * size. The standing box reaches 13 pixels beyond the sides of the standing figure and 12 over and under
- * it; the lying one the same round the last frame of the death sheet, where the character lies.
- */
-const GLOW = {
-  standing: { right: 7, left: 6, under: 12, width: 51, height: 56 },
-  lying: { right: 9, left: -13, under: 12, width: 68, height: 40 },
-} as const;
-
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
 
@@ -61,9 +51,15 @@ const BADGE_LIFT = 0.56;
 export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
+ * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
+ * the snow and have embers, or dust, which throws no shadow. Only the timeline sets it, from the data.
+ */
+export type SceneMark = "full-flame" | "small-flame" | "dust";
+
+/**
  * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
  * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
- * whether its picture has to be turned over for that.
+ * whether its picture has to be turned over for that. `mark` is set on a flame and on dust only.
  */
 export type SceneThing = {
   picture: SceneSprite;
@@ -74,6 +70,7 @@ export type SceneThing = {
   faces: Facing;
   mirrored: boolean;
   grey: boolean;
+  mark?: SceneMark;
 };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
@@ -263,10 +260,12 @@ function fireThings(
 ): SceneThing[] {
   const { fire } = drawing;
   if (fire === null) return [];
+  const small = fire.href === spriteOf(SCENE_FIRE.low.picture).href;
   return [
     thingOf(fire, {
       frame: fire.burning ? loopFrame(fire, 0, instant) : 0,
       grey: !fire.burning,
+      mark: small ? "small-flame" : "full-flame",
     }),
   ];
 }
@@ -277,7 +276,7 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
   const share = effectShare(start, instant);
   if (shown?.kind !== "dust" || share === null) return [];
   const frame = onceFrame(shown.sprite, share, instant);
-  return [thingOf(shown.sprite, { frame })];
+  return [thingOf(shown.sprite, { frame, mark: "dust" })];
 }
 
 /**
@@ -355,7 +354,12 @@ function creatureThings(
   return {
     creature: [standingThing],
     cloud: creature.scuffling
-      ? [thingOf(cloud, { frame: loopFrame(cloud, since, instant) })]
+      ? [
+          thingOf(cloud, {
+            frame: loopFrame(cloud, since, instant),
+            mark: "dust",
+          }),
+        ]
       : [],
   };
 }
@@ -579,13 +583,14 @@ function tintAt(memory: SceneMemory, instant: SceneInstant): number {
  * state of the scene, so it stands at every stop, and no effect that runs out (D-317).
  */
 function glowOf(
+  drawing: SceneDrawing,
   memory: SceneMemory,
   character: SceneThing,
   lying: boolean,
 ): SceneGlow | null {
   const { run } = memory.lastState;
   if (run === null || wrapLeft(run) === null) return null;
-  const box = lying ? GLOW.lying : GLOW.standing;
+  const box = lying ? drawing.mage.glow.lying : drawing.mage.glow.standing;
   return {
     x: character.x + box[character.faces],
     y: character.y + box.under,
@@ -650,7 +655,7 @@ export function sceneAt(
       cold: coldOf(drawing, moment.passed),
       frost: drawing.frost,
     },
-    glow: glowOf(memory, character, dead),
+    glow: glowOf(drawing, memory, character, dead),
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),

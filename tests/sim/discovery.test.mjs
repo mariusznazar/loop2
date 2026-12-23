@@ -943,7 +943,6 @@ test("a finished Skrzesaj with no flint in the backpack, or with no stick for a 
 
 test("after the first finished Skrzesaj, a finished Zapal brings the condition on nature energy alone, with „Zasil” already known", () => {
   // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
-  // decision: D-121 "The first finished „Zapal”, of a campfire or of a thing to light, brings „Zasil” and the condition „Energia natury poniżej”"
   const known = completeUnderstanding({
     actions: ["explore", "feedCampfire"],
     conditions: ["always"],

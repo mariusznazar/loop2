@@ -46,10 +46,10 @@ export type PackCredit = {
 
 /**
  * The packs of the scene's pictures that ask for a credit: the cloud of dust of a miss and of a scuffle
- * is from the first, the wolf from the second, the bear and the fox from the third. The wolf's, the bear's
- * and the fox's files are frames cut from the pack's sheets, their pixels moved unchanged, none mirrored,
- * except the fox's death frames, which are turned upside down; the bear's standing figure is one frame of
- * its walk, and the fox's standing and running frames are those of its walk row.
+ * is from the first, the bear and the fox from the second. The bear's and the fox's files are frames cut
+ * from the pack's sheets, their pixels moved unchanged, none mirrored, except the fox's death frames,
+ * which are turned upside down; the bear's standing figure is one frame of its walk, and the fox's
+ * standing and running frames are those of its walk row.
  */
 export const PACK_CREDITS: readonly PackCredit[] = [
   {
@@ -62,17 +62,6 @@ export const PACK_CREDITS: readonly PackCredit[] = [
     licenceName: "CC BY 3.0",
     licenceUrl: "http://creativecommons.org/licenses/by/3.0/",
     changes: "zmienione (przekolorowane)",
-  },
-  {
-    name: "Wilk",
-    title: "[LPC] Wolf Animation",
-    author:
-      "Stephen „Redshrike” Challener (grafika), William.Thompsonj (współtwórca)",
-    sourceSite: "opengameart.org",
-    sourceUrl: "https://opengameart.org/content/lpc-wolf-animation",
-    licenceName: "CC BY 3.0",
-    licenceUrl: "http://creativecommons.org/licenses/by/3.0/",
-    changes: "zmienione (wycięte klatki)",
   },
   {
     name: "Niedźwiedź i lis",

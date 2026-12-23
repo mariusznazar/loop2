@@ -1,17 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readdir,
-  realpath,
-  rename,
-  rm,
-  stat,
-  writeFile,
-} from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { mkdir, readdir, rename, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -20,6 +8,7 @@ import {
   coloursOf,
   crop,
   opaqueBox,
+  pixelAt,
   readPicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
 import {
@@ -29,6 +18,12 @@ import {
   joinSheet,
   readArguments,
 } from "../scripts/craftsman-sprites.mjs";
+import {
+  assertUsage,
+  copyFromRepository,
+  runScript,
+  scratchDirectory,
+} from "./node-script-support.mjs";
 
 const script = fileURLToPath(
   new URL("../scripts/craftsman-sprites.mjs", import.meta.url),
@@ -66,30 +61,6 @@ function paintPicture(frames, paint) {
   for (let y = 0; y < FRAME; y++)
     for (let x = 0; x < width; x++) data.set(paint(x, y), (y * width + x) * 4);
   return { width, height: FRAME, data };
-}
-
-// The pixel at (x, y) of a picture, read by its row and column alone.
-function pixelAt(picture, x, y) {
-  const at = (y * picture.width + x) * 4;
-  return [...picture.data.subarray(at, at + 4)];
-}
-
-function run(args, command = script) {
-  const result = spawnSync(process.execPath, [command, ...args], {
-    encoding: "utf8",
-    timeout: 60000,
-  });
-  assert.equal(result.error, undefined, result.error?.message);
-  return result;
-}
-
-function assertUsage(result) {
-  assert.equal(result.status, 2, result.stderr);
-  assert.equal(result.stdout, "");
-  assert.ok(
-    result.stderr.split("\n").some((line) => line.startsWith("usage:")),
-    result.stderr,
-  );
 }
 
 async function listing() {
@@ -132,10 +103,10 @@ function figureBoxes(name, frames) {
 }
 
 test("each colour of the outfit layers is held by a picture of the packs", async () => {
-  // decision: D-271 "The craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs."
+  // decision: D-271 "Until the human chooses the craftsman's own drawing, the craftsman of the scene is the base character of Pixel Crawler in its sheets of standing, running, gathering and dying, with an outfit drawn by hand as a layer of its own over each frame, in colours of the palettes of the packs"
   const packColours = new Set();
   for (const name of await readdir(sprites))
-    if (name.endsWith(".png") && !name.startsWith("craftsman-"))
+    if (name.endsWith(".png") && !/^(craftsman|mage|wolf)-/.test(name))
       for (const colour of coloursOf(readPicture(join(sprites, name))).keys())
         packColours.add(colour);
   for (const name of ["idle", "run", "bend", "death"]) {
@@ -289,21 +260,12 @@ test("the argument is at most one directory: more than one is a usage error", ()
 // A repository of its own with the script, the picture code it uses, the committed inputs and no
 // finished sprite, so that a run that joins writes nothing into this repository.
 async function scratchRepository(t) {
-  // The real path: the script runs only when the path it was called by is its own module's.
-  const root = await realpath(
-    await mkdtemp(join(tmpdir(), "loop2-craftsman-")),
-  );
-  t.after(() => rm(root, { recursive: true, force: true }));
-  for (const path of [
+  const root = scratchDirectory(t);
+  copyFromRepository(root, [
     "scripts/craftsman-sprites.mjs",
     ".claude/skills/loop2-scene-art",
     "assets/sprite-sources/craftsman",
-  ])
-    await cp(
-      fileURLToPath(new URL(`../${path}`, import.meta.url)),
-      join(root, path),
-      { recursive: true },
-    );
+  ]);
   await mkdir(join(root, "assets", "sprites"));
   return root;
 }
@@ -329,7 +291,7 @@ function assertCommittedSheets(root) {
 test("with no argument the script joins the committed strips and layers into the committed sheets", async (t) => {
   // decision: D-539 "That script is run by hand before the commit, never by the build, and joins the body and the outfit into the finished files of `assets/sprites/`"
   const root = await scratchRepository(t);
-  const result = run([], join(root, "scripts", "craftsman-sprites.mjs"));
+  const result = runScript(join(root, "scripts", "craftsman-sprites.mjs"), []);
   assert.equal(result.status, 0, result.stderr);
   assertCommittedSheets(root);
 });
@@ -343,31 +305,31 @@ test("a directory named to the script is where it reads the body strips", async 
       join(root, "assets", "sprite-sources", "craftsman", `body-${name}.png`),
       join(named, `body-${name}.png`),
     );
-  const result = run([named], join(root, "scripts", "craftsman-sprites.mjs"));
+  const result = runScript(join(root, "scripts", "craftsman-sprites.mjs"), [
+    named,
+  ]);
   assert.equal(result.status, 0, result.stderr);
   assertCommittedSheets(root);
 });
 
 test("the command with two arguments refuses with a usage line and writes no sprite", async () => {
   const before = await listing();
-  assertUsage(run(["one", "two"]));
+  assertUsage(runScript(script, ["one", "two"]));
   assert.deepEqual(await listing(), before);
 });
 
 test("the command with a directory that does not exist refuses with a usage line", async (t) => {
   const before = await listing();
-  const directory = await mkdtemp(join(tmpdir(), "loop2-craftsman-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  assertUsage(run([join(directory, "missing")]));
+  const directory = scratchDirectory(t);
+  assertUsage(runScript(script, [join(directory, "missing")]));
   assert.deepEqual(await listing(), before);
 });
 
 test("the command with a directory lacking one body strip refuses with a usage line", async (t) => {
   const before = await listing();
-  const directory = await mkdtemp(join(tmpdir(), "loop2-craftsman-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
+  const directory = scratchDirectory(t);
   for (const name of ["body-idle.png", "body-run.png", "body-bend.png"])
     await writeFile(join(directory, name), "");
-  assertUsage(run([directory]));
+  assertUsage(runScript(script, [directory]));
   assert.deepEqual(await listing(), before);
 });

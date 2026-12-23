@@ -829,6 +829,8 @@ test(
     // decision: D-101 "A session expires 30 days after its last request and every request with a valid session, static-file requests included, renews the server expiry and cookie"
     // decision: D-104 "The session cookie uses SameSite=Strict"
     // Faults: middleware after static files, reversed secrets, resave=true, public cache.
+    // A file of the game that carries a renewed cookie stays out of shared
+    // caches by `private` (D-660).
     const f = await fixture(t);
     const id = "synthetic-old-session";
     const originalData = seed(f, id);
@@ -854,7 +856,7 @@ test(
         `missing cookie attribute ${attribute}`,
       );
     assert.ok(!/; Domain=/i.test(issued), "host cookie must omit Domain");
-    assert.equal(response.headers["cache-control"], "no-store");
+    assert.equal(response.headers["cache-control"], "private, no-cache");
     const row = f.runtime.database.readSession(id);
     assert.equal(
       row.data,

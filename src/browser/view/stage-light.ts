@@ -19,13 +19,11 @@ import type {
   WebGLRenderer,
 } from "three";
 import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
-import { SCENE_FOREST } from "../sim/data/scene-landscape.js";
 import { depthOfLine } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
-import { spriteOf } from "./scene-sprite.js";
 import type { SceneShown, SceneThing } from "./scene-timeline.js";
 import { groundPlace } from "./stage-camera.js";
-import type { StageParts } from "./stage.js";
+import type { StageLandscape, StageParts } from "./stage.js";
 
 /** The length the strengths of the fire and of the fog are told for, in pixels of the scene. */
 const STRENGTH_LENGTH = 16;
@@ -47,9 +45,6 @@ const SHADOW = { width: 2048, height: 1024, radius: 2 };
  * has no hard middle. From `range` on there is none of it.
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
-
-const FULL_FLAME = spriteOf(SCENE_FIRE.picture).href;
-const SMALL_FLAME = spriteOf(SCENE_FIRE.low.picture).href;
 
 /** The farthest line of the ground on which a prop or the fire stands. */
 const FARTHEST_THING_LINE = Math.min(
@@ -108,8 +103,11 @@ export function drawShadows(renderer: WebGLRenderer): void {
 }
 
 /** Fits the picture of the shadows to the ground in the frame, from the farthest tree to the lower edge. */
-function fitShadows(sun: DirectionalLight): void {
-  const far = Math.min(...SCENE_FOREST.map(({ y }) => y));
+function fitShadows(
+  sun: DirectionalLight,
+  trees: StageLandscape["trees"],
+): void {
+  const far = Math.min(...trees.map(({ y }) => y));
   const corners = [far, SCENE.height].flatMap((line) =>
     [0, SCENE.width].map((x) => groundPlace(x, line).position),
   );
@@ -128,14 +126,17 @@ function fitShadows(sun: DirectionalLight): void {
 }
 
 /** The sun, whose light alone the shadows take away. */
-function sunOf({ daylightSide, shadowStrength }: SceneLook): DirectionalLight {
+function sunOf(
+  { daylightSide, shadowStrength }: SceneLook,
+  trees: StageLandscape["trees"],
+): DirectionalLight {
   const sun = new DirectionalLight(daylightSide.colour, daylightSide.strength);
   sun.position.copy(SUN).multiplyScalar(SUN_DISTANCE);
   sun.castShadow = true;
   sun.shadow.intensity = shadowStrength;
   sun.shadow.mapSize.set(SHADOW.width, SHADOW.height);
   sun.shadow.radius = SHADOW.radius;
-  fitShadows(sun);
+  fitShadows(sun, trees);
   return sun;
 }
 
@@ -150,23 +151,23 @@ function fogOf({ sky, fogStrength }: SceneLook): Fog {
 
 /** The share of the full light of the fire that a thing gives: none, unless it is the burning campfire. */
 function flameShare(
-  { picture, grey }: SceneThing,
+  { mark, grey }: SceneThing,
   { firelight }: SceneLook,
 ): number {
   if (grey) return 0;
-  if (picture.href === FULL_FLAME) return 1;
-  return picture.href === SMALL_FLAME ? firelight.smallShare : 0;
+  if (mark === "full-flame") return 1;
+  return mark === "small-flame" ? firelight.smallShare : 0;
 }
 
 /** Puts the light and the fog into the scene; no fire burns until the first `show`. */
 export function addLight(
   scene: Scene,
-  { look }: Pick<StageParts, "look">,
+  { look, landscape }: Pick<StageParts, "look" | "landscape">,
 ): StageLight {
   const { daylightAbove, firelight } = look;
   // The snow throws the light of the sky back, so it comes from all sides alike.
   const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
-  const sun = sunOf(look);
+  const sun = sunOf(look, landscape.trees);
   const fire = new PointLight(
     firelight.colour,
     0,

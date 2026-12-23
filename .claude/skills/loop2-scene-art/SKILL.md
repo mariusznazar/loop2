@@ -1,6 +1,6 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or taken from a new pack - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
 ---
 
 # loop2-scene-art
@@ -17,7 +17,9 @@ stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
 judges the colour of an effect against its prop and whether another element covers it, no threshold
 decides, and the merge does not wait for the human; only the human changes the colour of the cold
-layer) and the section "The screen of a map run" of `guidelines/styleguide-browser-view.md`.
+layer) and the sections "The screen of a map run" and "The style of the mage and of the wolf" of
+`guidelines/styleguide-browser-view.md`. The second gives the style of a new drawing, in which the
+craftsman follows the mage and the bear and the fox follow the wolf.
 
 The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
 the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
@@ -72,21 +74,10 @@ A task goes through as many steps as its picture needs; most stop at the second.
    node .claude/skills/loop2-scene-art/grid.mjs to-png .runs/<name>/frame.txt <out.png> --reference <the grid before the edit>
    ```
 
-5. **A new pack.** D-271 names the packs the pictures of the game come from, and a picture of another
-   pack is a violation of it, so the change that brings a pack in also writes, each through its
-   project skill of the-way:
-   - the change of D-271 that names the pack and what its pictures are for (`the-way-record-decision`);
-   - the fact of the pack's licence in `foundations/environment_facts.md`: the author, the licence and
-     the passage of its page, quoted, with the date it was read, as `lpc-wolf-licence` is
-     (`the-way-record-environment-fact`);
-   - where the licence asks for a credit, a line in the game's credits, `PACK_CREDITS` in
-     `src/browser/view/credits.ts`, that names what the pack is for, its title, author, page with a
-     link, licence with a link and how the files of the game differ from the source; the invariant
-     `sprite-credits` asks for it and then rests on the fact of that licence (`the-way-record-invariant`);
-   - a row in the table "External context" of `foundations/part_map.md`, `them → us`, `untrusted`
-     (`the-way-update-part-map`).
-
-   Before the pack is proposed, make the first check below: its scale against Pixel Crawler's.
+5. **The game's own drawing.** A picture of the game is its own drawing and no further pack comes in
+   (D-271): the packs the game already uses stay until the human chooses the own drawing that takes
+   the place of their picture. A variant waits for that choice in `assets/sprite-variants/` (D-601),
+   as its `README.md` gives.
 
 ## The three checks
 
@@ -96,9 +87,9 @@ afterwards (D-415). A check sets no threshold: a threshold binds only where a de
 gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
-1. **The scale of a new pack against Pixel Crawler.** Measure the figure each frame draws, the new
-   one and the mage's, and set the numbers side by side; `#<w>` after a file name is the width of
-   its frames:
+1. **The scale of a new drawing against the mage or the wolf.** Measure the figure each frame draws,
+   the new one and the mage's or the wolf's, and set the numbers side by side; `#<w>` after a file
+   name is the width of its frames:
 
    ```sh
    node .claude/skills/loop2-scene-art/sheet-frames.mjs measure assets/sprites/mage-idle.png#64 <new-frame-file>#<w>
@@ -165,6 +156,77 @@ into a decision, a test or a rule of style.
    its y the cell's top, which is its bottom edge less the frame's height, plus T. The box differs
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
+
+## The frames of the mage
+
+A frame of the mage is changed in its materials, `assets/sprite-sources/mage/`, and joined by the
+script, never in the finished file, so the steps above write no `assets/sprites/mage-*.png`.
+
+```sh
+node scripts/mage-sprites.mjs
+```
+
+## Variants of a drawing
+
+A variant is another version of a thing the scene already draws (D-601). Variants wait in
+`assets/sprite-variants/`, outside `assets/sprites/`, so the build of the game never takes them. The
+place and the rules stand in `assets/sprite-variants/README.md`; the script that reads them is
+`scripts/drawing-variants.mjs`, and the page that shows them is opened as follows.
+
+To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<label>/`:
+
+- `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
+- `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
+  key of a prop or a character or creature, the key of a landscape. A prop whose key is `campfire` or
+  `dust` stops `npm run drawings`.
+- `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
+  digits and hyphens. It never changes, even when more variants come. A removed label is not given
+  again while the choice is open. To see the labels of past variants, use the history of git, for
+  example `git log --all --oneline -- assets/sprite-variants/` or
+  `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
+- Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
+  campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
+  file per tree key: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
+  and `saplingSnow`.
+- The description file variant.json has at most two keys, `frames` and `sink`. A character and a
+  creature need it; for a thing it is optional, and a landscape's trees have one frame each, so its
+  description gives no frames:
+
+  ```json
+  { "frames": { "idle": 4, "run": 6 }, "sink": 2 }
+  ```
+
+  `frames` gives the number of frames of each file that has more than one; a file it does not name has
+  one frame. A frame's width is the picture's width divided by its frames, so the frames must divide
+  the width, and the number must not be larger than the width. A character or a creature gives the
+  frames of every motion it has. `sink` belongs to a creature only: the number of scene pixel rows from
+  the ground line down to the frame's lower edge; left out, it is 0. A `frames` entry for a file that is
+  not in the folder stops `npm run drawings`.
+
+A file that is missing is a gap, not an error. The page then shows the label in the place of the
+drawing with the words "Brakuje:" and the names of the missing files, and never the present drawing in
+its place. The rest of the page still works. Extinguished is drawn from `full.png` in grey, as in the
+game, so the campfire's extinguished version is a gap exactly when `full.png` is missing. A landscape
+variant is a gap as a whole while one of its trees is missing. A file the script cannot read, a name it
+does not know, or any other file in the folder stops `npm run drawings` and names that file; a stray name is
+refused, not skipped, so a misspelt motion does not show up as a gap.
+
+To look at the variants, run `npm run drawings`. It builds `dist/drawings/`, serves it on 127.0.0.1
+under `/rysunki/`, prints the address and opens it in the default browser. Stop it with Ctrl+C.
+`npm run drawings -- --build-only` only builds the folder. Nothing that `npm run build` writes holds the
+page or a variant, and the page is not copied anywhere on its own.
+
+After Mariusz chooses one variant, the change that brings the chosen drawing into the game also removes
+the other variants of that drawing from the repository, in the same change. Until he chooses, all
+variants stay, including when he asks for more. If none of them convinces him, the present drawing stays
+in the game and the variants stay until he says that he wants none; then the change that makes that
+decision removes them. A rejected version is found again in the history of git.
+
+A copy of the page for the lab (`lab.mariusznazar.com`) is made only when Mariusz asks for it or agrees
+to it. No task cycle makes it on its own.
+
+Known limit: the shader recognises an ember by its strong red. An ember of a variant in another colour
+does not glow, on the page as in the game.
 
 ## The still picture of the forest
 
