@@ -795,18 +795,14 @@ export const slopeStoneKeeper = program({
 
 /**
  * For Las — jar: the settling program with a group "Walka" that puts the club on before it strikes
- * with it, strikes with a stick where it holds no club, and kicks where it holds neither. It makes the
- * rope from the fibre of the map and the club from the stone it carries in, a stick and the rope: it
- * gathers fibre away from its campfire while it stands warm, above 36.6 degrees, walks from the
- * campfire to fibre it knows, and makes a club while it holds none in the backpack, so a second stone
- * gives a spare. It takes two stones, eight sticks and five berries from the chest. Of the maps that
- * stand before Las — jar in the game maps' data, Zbocze alone lays stone, so only its runs can bring
- * stone to the check of the map; whether they do is not measured, and without stone the program makes
- * no club and fights with sticks.
+ * with it, strikes with a stick where it holds no club, and kicks where it holds neither. It takes two
+ * clubs, eight sticks and five berries from the chest, and makes nothing: it gathers fibre away from its
+ * campfire while it stands warm, above 36.6 degrees, and walks from the campfire to fibre it knows, and
+ * the fibre it brings out is for the maps after it. Where the chest holds no club, it fights with sticks.
  */
 export const ravineClub = program({
   take: [
-    ["stone", 2],
+    ["club", 2],
     ["stick", 8],
     ["berry", 5],
   ],
@@ -846,13 +842,6 @@ export const ravineClub = program({
       rules: [
         [always, lightFire],
         [itemBelow("stick", 2), gather("stick")],
-      ],
-    },
-    {
-      name: "Narzędzia",
-      rules: [
-        [itemBelow("club", 1), craft("club")],
-        [itemBelow("rope", 1), craft("rope")],
       ],
     },
     {
@@ -925,17 +914,17 @@ export const forestDeepSparkBest = program({
 /**
  * For Martwa strefa, which lays no stone and lights no fire: the program that fights with a club and
  * dresses with bandages, set against the programs without them on that map (D-428). It is
- * `deadZoneNoFire` with the club: it takes two stones from the chest and makes the club from a stone,
- * a stick and a rope, the rope from the fibre of the map. The groups of combat and dressing are those of
- * `forestBandages`, with the strike with the club first. It makes a bandage from the moss of the map
- * while it holds fewer than two, and dresses below 70 health. What takes time from survival, which is
- * dressing outside a fight, making a bandage and making the club, with the gathering for both, stands
- * below every group of `deadZoneNoFire`; in a fight, where the thing is itself survival, the pressure
- * of a bandage and the club stand above the strikes of that program. Its thresholds are written once
- * and are not tuned to a result.
+ * `deadZoneNoFire` with the club: it takes two clubs from the chest and strikes with the first, the
+ * group of combat having the strike with the club first. The groups of combat and dressing are those of
+ * `forestBandages`. It makes a bandage from the moss of the map while it holds fewer than two, and
+ * dresses below 70 health. What takes time from survival, which is dressing outside a fight and making
+ * a bandage, with the gathering of moss for it, stands below every group of `deadZoneNoFire`; in a
+ * fight, where the thing is itself survival, the pressure of a bandage and the club stand above the
+ * strikes of that program. Its fibre it gathers and brings out, and makes no rope. Its thresholds are
+ * written once and are not tuned to a result.
  */
 export const deadZoneClubAndBandages = program({
-  take: [["stone", 2]],
+  take: [["club", 2]],
   bring: ALL_OUT,
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(60), eat]] },
@@ -973,8 +962,6 @@ export const deadZoneClubAndBandages = program({
     {
       name: "Narzędzia",
       rules: [
-        [itemBelow("club", 1), craft("club")],
-        [itemBelow("rope", 1), craft("rope")],
         [itemBelow("fiber", 3), gather("fiber")],
         [itemBelow("fiber", 3), walkTo("fiber")],
       ],
@@ -983,18 +970,15 @@ export const deadZoneClubAndBandages = program({
 });
 
 /**
- * For Zbocze, which lays stone: the program of `slopeStoneKeeper` that makes a toporek and gathers
- * sticks with it. Its group "Pas", under the group of combat, puts the toporek on with „Załóż —
+ * For Zbocze, which lays stone: the program of `slopeStoneKeeper` that takes a toporek from the chest and
+ * gathers sticks with it. Its group "Pas", under the group of combat, puts the toporek on with „Załóż —
  * Toporek”: into the first empty pocket while no pocket holds one, and refused otherwise, so a spare
- * waits in the backpack. The group "Narzędzia" makes the rope from the fibre the chest holds, since
- * Zbocze lays none, and then the toporek from a stone, a stick and the rope. It takes three fibres,
- * eight sticks and four berries from the chest; the backpack holds fifteen pieces, so the fibres and
- * the sticks come first and the berries give way. Its thresholds are those of `slopeStoneKeeper`,
- * written once and not tuned to a result.
+ * waits in the backpack. It makes nothing. It takes one toporek, eight sticks and four berries from the
+ * chest. Its thresholds are those of `slopeStoneKeeper`, written once and not tuned to a result.
  */
 export const slopeToporekKeeper = program({
   take: [
-    ["fiber", 3],
+    ["stoneHatchet", 1],
     ["stick", 8],
     ["berry", 4],
   ],
@@ -1021,13 +1005,6 @@ export const slopeToporekKeeper = program({
       rules: [
         [itemBelow("berry", 1), gather("berry")],
         [itemBelow("berry", 1), walkTo("berry")],
-      ],
-    },
-    {
-      name: "Narzędzia",
-      rules: [
-        [itemBelow("rope", 1), craft("rope")],
-        [itemBelow("stoneHatchet", 1), craft("stoneHatchet")],
       ],
     },
     {
@@ -1190,19 +1167,19 @@ export const wastelandDenGust = program({
 });
 
 /**
- * For Las — wyręb: the program that makes „nosidło ze skóry” and „kaftan ze skóry” from the hides of
- * the wolves it beats and brings them out, so that the maps after it can wear them. It lives with
- * „Otul” and no campfire and fights as `wastelandDenFight` does. It makes the rope of the carrier from
- * the fibre of the map and throws out the fangs of the wolves, which keeps room in the backpack. It
- * takes eight berries and two sticks, gathers up to as many of each and up to three fibres, and wears
- * neither of what it makes.
+ * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
+ * carrier and two for the tunic that the maps after it wear. It makes neither; the balance instrument
+ * makes both from these hides (D-477). It lives with „Otul” and no campfire
+ * and fights as `wastelandDenFight` does. It throws out the fangs of the wolves, which keeps room in the
+ * backpack. It takes eight berries and two sticks, gathers up to as many of each and up to three fibres,
+ * and wears nothing.
  */
 export const forestClearcutMaker = program({
   take: [
     ["berry", 8],
     ["stick", 2],
   ],
-  bring: [["hideCarrier", 1], ["leatherTunic", 1], ...ALL_OUT],
+  bring: [["wolfHide", 4], ...ALL_OUT],
   groups: clearcutMakerGroups(),
 });
 
@@ -1218,19 +1195,6 @@ function clearcutMakerGroups({ bandages = false } = {}) {
       name: "Otul",
       when: temperatureBelow(36.5),
       rules: [[always, wrap]],
-    },
-    {
-      name: "Nosidło",
-      when: itemBelow("hideCarrier", 1),
-      rules: [
-        [always, craft("hideCarrier")],
-        [itemBelow("rope", 1), craft("rope")],
-      ],
-    },
-    {
-      name: "Kaftan",
-      when: itemBelow("leatherTunic", 1),
-      rules: [[always, craft("leatherTunic")]],
     },
     { name: "Łup", rules: [[always, drop("wolfFang")]] },
     ...(bandages ? [DRESSING, MAKING_BANDAGES] : []),
@@ -1253,16 +1217,16 @@ function clearcutMakerGroups({ bandages = false } = {}) {
 /**
  * For Las — wyręb II: `forestClearcutMaker` that dresses below 70 health with a bandage and, while it
  * holds none, makes one from the moss of the map, gathering the moss and walking to moss it knows. It
- * brings up to three bandages out. Its dressing and its making of bandages grow „Opatrywanie małych
- * ran”, whose practice the balance instrument pays into the character of the maps after it, and its
- * bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
+ * brings four wolf hides and up to three bandages out. Its dressing and its making of bandages grow
+ * „Opatrywanie małych ran”, whose practice the balance instrument pays into the character of the maps
+ * after it, and its bandages reach the pockets of the program of Las — matecznik through the stock (D-438).
  */
 export const forestClearcut2Bandages = program({
   take: [
     ["berry", 8],
     ["stick", 2],
   ],
-  bring: [["hideCarrier", 1], ["leatherTunic", 1], ["bandage", 3], ...ALL_OUT],
+  bring: [["wolfHide", 4], ["bandage", 3], ...ALL_OUT],
   groups: clearcutMakerGroups({ bandages: true }),
 });
 
@@ -1271,9 +1235,8 @@ export const forestClearcut2Bandages = program({
  * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, and gathers
  * stone up to ten, keeping them to the end. While it holds fewer than ten stones it throws the loot of
  * a wolf out with „Wyrzuć — skóra wilka” and „Wyrzuć — kieł wilka”, so that the loot leaves room for
- * the stones. While it holds no club it makes one, the rope for it from the fibre the chest holds,
- * since Zbocze lays none, and brings the club out for the maps after it. It takes three fibres, five
- * berries and two sticks, keeps five berries and brings the club and stone out.
+ * the stones. It makes nothing and brings no club out. It takes five berries and two sticks from the
+ * chest, keeps five berries and brings stone out.
  */
 export const slopeStoneCarrier = stoneCarrier();
 
@@ -1285,15 +1248,11 @@ export const slopeStoneCarrier = stoneCarrier();
 function stoneCarrier({ bandages = 0 } = {}) {
   return program({
     take: [
-      ["fiber", 3],
       ["berry", 5],
       ["stick", 2],
       ...(bandages > 0 ? [["bandage", bandages]] : []),
     ],
-    bring: [
-      ["club", 1],
-      ["stone", 15],
-    ],
+    bring: [["stone", 15]],
     groups: [
       { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
       { name: "Walka", rules: SPARK_FIGHT },
@@ -1309,14 +1268,6 @@ function stoneCarrier({ bandages = 0 } = {}) {
         rules: [
           [always, drop("wolfHide")],
           [always, drop("wolfFang")],
-        ],
-      },
-      {
-        name: "Tłuk",
-        when: itemBelow("club", 1),
-        rules: [
-          [always, craft("club")],
-          [itemBelow("rope", 1), craft("rope")],
         ],
       },
       {
@@ -1407,8 +1358,8 @@ export const slopeRidgeTunic = ridgeProgram();
  * while it holds none. The bandages of its pockets come to its stock from the runs of the program of
  * Las — wyręb II, which brings them out. It lives with „Otul” and no
  * campfire, and keeps eight berries and two sticks. Its list of what it takes names one stone, which
- * the entry cap keeps out of Las — matecznik. The club it wears comes to its stock from a fed attempt
- * of Zbocze, whose runs make it of the fibre their supplier brings, since no map lays the club
+ * the entry cap keeps out of Las — matecznik. The club it wears is made by no program: the balance
+ * instrument makes it from the ingredients of the stock, by the recipes, since no map lays the club
  * (D-477).
  */
 export const forestLairClub = program({

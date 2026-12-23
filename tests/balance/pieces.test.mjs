@@ -117,7 +117,7 @@ test("a club in the main hand is struck with as a piece: it wears by the blows s
     program: ravineClub,
     seeds,
     gear,
-    chest: { stone: 2, stick: 8, berry: 5 },
+    chest: { club: 2, stick: 8, berry: 5 },
   });
   const struck = results.filter(
     (result) =>

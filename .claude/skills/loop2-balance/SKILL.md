@@ -260,7 +260,7 @@ The stock of a take list may also be fed (D-477). The one-map runs above come fi
 complete one with the fewest runs, as before. Only where no one map completes the list, a candidate
 whose map lays, at a density above 0, an item of the list that the nearest one-map attempt holds fewer
 of than the list asks, or whose best program makes and brings out such an item that no map lays at a
-density above 0 (the club of Zbocze), and whose own best program took its stock from a map (its supplier), gets one
+density above 0 (the bandage of Las — wyręb II), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
 to what the candidate's own stock held of each item its best program takes. The candidate's best
 program then runs, and at the end the supplier fills the chest with the rest of the list's items, up
@@ -268,9 +268,9 @@ to the count the list asks. Each of these fills and runs is at most 100 runs; th
 and of the supplier count together in the attempt's runs. A supplier is never fed itself, so an attempt
 is one level deep. Runs of a fed attempt pay no practice and their deaths are not settled, as in the
 one-map attempts. The attempt replaces the stock only where it is strictly better: complete first, then
-fewer runs, else more pieces of the list. This is how the club, which no map lays, reaches a take list
-that asks for it: Zbocze's own best program makes it of the stone of Zbocze, the one map that lays
-stone, and of a rope whose fibre Zbocze does not lay and its supplier brings. A best program of Zbocze
+fewer runs, else more pieces of the list. This is how the bandage, which no map lays, reaches a take list
+that asks for it: the best program of Las — wyręb II makes it of the moss of its map and brings it out,
+and its supplier fills the chest with the berries and sticks that program takes. A best program of Zbocze
 that cannot live through its runs from an empty chest brings the stone out the same way, in runs the
 sticks and berries of its supplier keep alive.
 
@@ -428,7 +428,7 @@ with the agent (D-428, D-429).
 ## Changes that need a full measurement before the merge
 
 A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a
+D-495, D-496, D-497, D-498, D-562), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a
 character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`, needs
 before its merge one full run of `progression`, as a new rung does above, in which every map passes
 every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
