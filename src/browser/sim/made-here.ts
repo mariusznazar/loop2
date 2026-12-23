@@ -1,9 +1,10 @@
 // What is made here: the items a map asks to be made on it (D-136), the pieces and the numbers that
-// count as made in a map run, and what making and losing pieces do to them.
+// count as made in a map run, what making and losing pieces do to them, and what is left when the
+// count ends.
 import type { ItemId } from "./data/items.js";
 import type { MapDef } from "./data/maps.js";
-import { keptPieceByPiece, type Piece } from "./pieces.js";
-import type { MapRun, RunCharacter } from "./types.js";
+import { keptPieceByPiece, withoutMadeMark, type Piece } from "./pieces.js";
+import type { GearPieces, MapRun, RunCharacter } from "./types.js";
 
 /** The items `map` asks to be made on it; none for a map that is no order. */
 export function askedItems(map: MapDef): readonly ItemId[] {
@@ -26,6 +27,28 @@ export function countMadeHere(
   ];
   return carried.filter((piece) => piece?.kind === item && piece.madeHere)
     .length;
+}
+
+/**
+ * The run with nothing counted as made here (D-131): the pieces of its backpack and gear stay and
+ * lose their mark, and its counts are empty. The run given is not changed.
+ */
+export function nothingCounted<Run extends MapRun>(run: Run): Run {
+  const { character } = run;
+  return {
+    ...run,
+    character: {
+      ...character,
+      backpackPieces: character.backpackPieces.map(withoutMadeMark),
+      gearPieces: Object.fromEntries(
+        Object.entries(character.gearPieces).map(([slot, piece]) => [
+          slot,
+          piece && withoutMadeMark(piece),
+        ]),
+      ) as GearPieces,
+    },
+    madeHereCounts: {},
+  };
 }
 
 /**

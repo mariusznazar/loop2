@@ -41,6 +41,13 @@ export type Piece = {
   madeHere?: true;
 };
 
+/** A copy of `piece` without the mark of a piece made here (D-136); the piece given is not changed. */
+export function withoutMadeMark(piece: Piece): Piece {
+  const unmarked = { ...piece };
+  delete unmarked.madeHere;
+  return unmarked;
+}
+
 /**
  * The properties of a row that give a kind kept piece by piece its numbers, of which its row holds
  * one: the names of those numbers in the order they are drawn, and the one among them that the wear

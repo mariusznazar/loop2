@@ -31,6 +31,7 @@ import { backpackCount } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import {
   clipTrip,
@@ -170,9 +171,17 @@ test("editing or discarding only a trip plan preserves solving progress and rule
     tripPlan: state.run.copy.program.tripPlan,
   }).state;
   state = saveCopyIntoProgram(state).state;
+  // A made hatchet in the backpack and two made cords, which the trip plan leaves counted (D-131).
+  const hatchet = { ...pieceOfKind("stoneHatchet"), madeHere: true };
   state = {
     ...state,
-    run: { ...state.run, streak: 123, defeatedAttacks: 2 },
+    run: {
+      ...state.run,
+      streak: 123,
+      defeatedAttacks: 2,
+      madeHereCounts: { rope: 2 },
+      character: { ...state.run.character, backpackPieces: [hatchet] },
+    },
     ruleCounts: { 1: 4 },
   };
   const changed = setProgram(state, {
@@ -182,6 +191,8 @@ test("editing or discarding only a trip plan preserves solving progress and rule
   assert.equal(changed.run.streak, 123);
   assert.equal(changed.run.defeatedAttacks, 2);
   assert.deepEqual(changed.ruleCounts, { 1: 4 });
+  assert.deepEqual(changed.run.madeHereCounts, { rope: 2 });
+  assert.deepEqual(changed.run.character.backpackPieces, [hatchet]);
   assert.equal(copyHasUnsavedChanges(changed), true);
   assert.deepEqual(changed.run.bringPlan, [
     entry("berry", 9),
@@ -191,6 +202,8 @@ test("editing or discarding only a trip plan preserves solving progress and rule
   assert.equal(discarded.run.streak, 123);
   assert.equal(discarded.run.defeatedAttacks, 2);
   assert.deepEqual(discarded.ruleCounts, { 1: 4 });
+  assert.deepEqual(discarded.run.madeHereCounts, { rope: 2 });
+  assert.deepEqual(discarded.run.character.backpackPieces, [hatchet]);
   assert.equal(copyHasUnsavedChanges(discarded), false);
 });
 test("completion deposits the frozen list once, and end never deposits again", () => {
