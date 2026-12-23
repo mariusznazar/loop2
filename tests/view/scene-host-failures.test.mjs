@@ -66,6 +66,11 @@ function setUp(t) {
     openStage(parts) {
       if (faults.open) throw faults.open;
       if (faults.noStage) return null;
+      // As the real stage answers a context lost before it was opened.
+      if (faults.lostAtOpen) {
+        parts.onLost();
+        return null;
+      }
       let drawing = false;
       const stage = {
         parts,
@@ -292,6 +297,60 @@ test("a context still lost at the next entry gives way to a new canvas, the old 
   assert.deepEqual(bench.place.children, [bench.canvases[1]]);
   assert.equal(bench.stages.length, 2);
 });
+
+/** What the browser dispatches on a canvas; the loss is one it lets the page prevent. */
+function tell(canvas, type) {
+  const event = new Event(type, { cancelable: true });
+  canvas.dispatchEvent(event);
+  return event;
+}
+
+test("a context lost while the pictures load, with no stage to hear it, comes back by itself", async (t) => {
+  // decision: D-551 "Once the browser can draw the scene again, the scene comes back by itself at the current moment of the map run."
+  const bench = setUp(t);
+  bench.enter();
+  bench.host.read(doing(STICKS), []);
+  // Without this the browser never restores a context.
+  assert.equal(
+    tell(bench.canvases[0], "webglcontextlost").defaultPrevented,
+    true,
+  );
+  assert.equal(bench.condition(), "not-drawn");
+  await bench.arrive();
+  assert.equal(bench.stages.length, 0);
+  tell(bench.canvases[0], "webglcontextrestored");
+  assert.equal(bench.condition(), "drawn");
+  assert.equal(bench.drawn().length, 1);
+  assert.deepEqual(bench.lines, [lineOf("context-lost")]);
+});
+
+test("a context found lost as the stage is opened comes back by itself", async (t) => {
+  const bench = setUp(t);
+  bench.faults.lostAtOpen = true;
+  bench.enter();
+  bench.host.read(doing(STICKS), []);
+  await bench.arrive();
+  assert.equal(bench.condition(), "not-drawn");
+  delete bench.faults.lostAtOpen;
+  tell(bench.canvases[0], "webglcontextrestored");
+  assert.equal(bench.condition(), "drawn");
+  assert.deepEqual(bench.lines, [lineOf("context-lost")]);
+});
+
+for (const [name, after] of [
+  ["restored", ["webglcontextlost", "webglcontextrestored"]],
+  ["still lost", ["webglcontextlost"]],
+])
+  test(`a context lost after a fault of the scene and ${name} does not keep the next entry from drawing`, async (t) => {
+    const bench = await standing(t, doing(STICKS));
+    bench.stage().parts.onFailed(new TypeError());
+    for (const type of after) tell(bench.canvases[0], type);
+    // The fault of the scene holds until the next entry, whatever the context does.
+    assert.equal(bench.condition(), "not-drawn");
+    bench.again();
+    assert.equal(bench.condition(), "drawn");
+    assert.equal(bench.canvases.length, name === "still lost" ? 2 : 1);
+  });
 
 // --- a fault of the scene's own code ---------------------------------------------------------------
 

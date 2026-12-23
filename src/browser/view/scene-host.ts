@@ -224,7 +224,10 @@ function createSight(
       if (now) watch();
     },
     setCovered(now: boolean) {
+      if (now === covered) return;
       covered = now;
+      // Watched anew once uncovered, so that a frame is drawn at once, before the observer speaks.
+      if (!now) watch();
     },
     setPlace(now: HTMLElement | null) {
       place = now;
@@ -321,7 +324,7 @@ function createDrawing(
     }
   }
 
-  /** What the browser reports of the context while the stage stands. */
+  /** A loss and a return of the context, as the stage reports them or the canvas with no stage. */
   const lost = () => {
     hold("context-lost");
     changed();
@@ -330,6 +333,21 @@ function createDrawing(
     causes.delete("context-lost");
     changed();
   };
+
+  /**
+   * The stage hears its context while it stands. With none, while the pictures load or after a fault of
+   * the scene, the host hears the canvas, so that the scene still comes back by itself (D-551).
+   */
+  function listen(made: HTMLCanvasElement): void {
+    made.addEventListener("webglcontextlost", (event) => {
+      // The browser restores only a context whose loss the page has prevented.
+      event.preventDefault();
+      if (made === canvas && stage === null) lost();
+    });
+    made.addEventListener("webglcontextrestored", () => {
+      if (made === canvas && stage === null) regained();
+    });
+  }
 
   return {
     canvas: () => canvas,
@@ -347,7 +365,10 @@ function createDrawing(
     },
     /** Asks for the context first, so that a browser that has none is known before the pictures come. */
     prepare() {
-      canvas ??= deps.createCanvas();
+      if (canvas === null) {
+        canvas = deps.createCanvas();
+        listen(canvas);
+      }
       context ??= canvas.getContext("webgl2", STAGE_CONTEXT);
       if (context === null) hold("webgl-unavailable");
       set.load();
@@ -367,7 +388,9 @@ function createDrawing(
         });
         return stage;
       });
-      if (opened !== null && opened.value === null) hold("webgl-unavailable");
+      // A stage that found its context lost has told so, which is the whole cause.
+      const refused = opened !== null && opened.value === null;
+      if (refused && !causes.has("context-lost")) hold("webgl-unavailable");
     },
     /** Gives the stage up for an error of the scene's code. */
     fail(error: unknown) {

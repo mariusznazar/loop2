@@ -770,3 +770,18 @@ test("the place is told as in the window or outside it by the last word of the b
   end();
   assert.deepEqual([sizes.seen, places.seen], [[], []]);
 });
+
+// Catches a scene that waits for the observer's word after the window over it has gone, so the frame
+// drawn before the window stays in sight, and one watched anew at every repeat of the word.
+test("a scene uncovered after the window is drawn at once, though told to be outside while covered", async () => {
+  const bench = await standing(paused(doing(STICKS)));
+  bench.host.cover(true);
+  bench.scroll(false);
+  bench.host.read(paused(doing(EXPLORE)), []);
+  assert.deepEqual(bench.drawn(), []);
+  bench.host.cover(false);
+  assert.equal(bench.drawn().length, 1);
+  bench.scroll(false);
+  bench.host.cover(false);
+  assert.deepEqual(bench.drawn(), []);
+});
