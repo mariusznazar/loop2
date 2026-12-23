@@ -1,0 +1,67 @@
+// The sentences of the notice above a carried game (D-96): what the carrying did, as the player reads
+// it. The view makes them from the report the carrying gives (`carriedSave` in `../sim/carried-save.js`)
+// and keeps only the sentences with something to say; the names are plain text of the document, so the
+// view shows them as text and nothing here marks them up. Plain functions that draw nothing.
+import type { CarryingLoss, CarryingReport } from "../sim/carried-save.js";
+
+const NEW_VERSION =
+  "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
+const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.";
+const OUTINGS_ENDED = "Trwające wyprawy i pętle zostały zakończone.";
+
+/** A kept copy of a manual map run has no words of its own in the decision; these are the wording of this notice. */
+const KEPT_PROGRAM = (name: string) =>
+  `Niezapisane zmiany z wyprawy zapisano jako program „${name}”.`;
+
+/** A loss with the character or the skill it belongs to, where it has one. */
+function withOwner(name: string, of: string | undefined): string {
+  return of === undefined ? name : `${name} (${of})`;
+}
+
+/** One lost thing as the „Przepadło” sentence names it; a part by the name of its place on the screen. */
+function lostName(loss: CarryingLoss): string {
+  switch (loss.kind) {
+    case "character":
+      return `postać ${loss.name}`;
+    case "skill":
+      return `umiejętność ${withOwner(loss.name, loss.of)}`;
+    case "branch":
+      return `gałąź ${withOwner(loss.name, loss.of)}`;
+    case "item":
+      return `${loss.name} × ${loss.count}`;
+    case "map":
+      return `mapa ${loss.name}`;
+    case "discovery":
+      return `odkrycie ${loss.name}`;
+    case "program":
+      return `program ${loss.name}`;
+    case "part":
+      return `część ${loss.name}, której nie dało się odczytać`;
+  }
+}
+
+/**
+ * The sentences of the notice in their order: the first one of the kind of the carrying, then only the
+ * sentences that are true of the report. A report with nothing lost gives the first sentence alone.
+ */
+export function carriedNotice(report: CarryingReport): string[] {
+  const sentences = [report.rescued ? RESCUED : NEW_VERSION];
+  if (report.outingEnded) sentences.push(OUTINGS_ENDED);
+  if (report.emptiedTrees.length > 0)
+    sentences.push(
+      `Drzewa z oddanymi punktami: ${report.emptiedTrees
+        .map(
+          ({ skillName, characterName }) => `${skillName} (${characterName})`,
+        )
+        .join(", ")}.`,
+    );
+  if (report.lost.length > 0)
+    sentences.push(`Przepadło: ${report.lost.map(lostName).join(", ")}.`);
+  if (report.programsWithGone.length > 0)
+    sentences.push(
+      `Programy z elementami, które nie działają w tej wersji: ${report.programsWithGone.join(", ")}.`,
+    );
+  if (report.keptProgram !== null)
+    sentences.push(KEPT_PROGRAM(report.keptProgram));
+  return sentences;
+}
