@@ -115,6 +115,7 @@ const REGISTER = {
     "furTunic",
     "hideShield",
     "stoneHatchet",
+    "flint",
     "hideCarrier",
   ],
   skills: [

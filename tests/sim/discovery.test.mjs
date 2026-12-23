@@ -544,9 +544,9 @@ const ROWS = [
     actions: ["craft", "repair"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stone brings the club, and the stone knife and the spear of the data with it;
-    // it brings the hatchet as well. The making of the weapons grows the tree of weapons, the hatchet's
-    // making the tree of tools (D-479).
-    items: ["club", "stoneKnife", "spear", "stoneHatchet"],
+    // it brings the hatchet and the flint as well, in the order of the data. The making of the weapons
+    // grows the tree of weapons, the hatchet's making the tree of tools (D-479).
+    items: ["club", "stoneKnife", "spear", "stoneHatchet", "flint"],
     trees: ["weaponCrafting", "toolCrafting"],
     creatures: [],
     archetypes: [],
