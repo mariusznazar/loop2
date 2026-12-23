@@ -17,6 +17,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
 import {
+  pixelAt,
   readPicture,
   writePicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
@@ -102,11 +103,6 @@ function figure(drawings, ...frames) {
       })),
     },
   };
-}
-
-function pixelAt(picture, x, y) {
-  const at = (y * picture.width + x) * 4;
-  return [...picture.data.subarray(at, at + 4)];
 }
 
 // Each part is a run of pixels to the right of its point, the part furthest back the longest, so the
