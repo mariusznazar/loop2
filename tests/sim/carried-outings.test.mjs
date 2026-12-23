@@ -104,7 +104,6 @@ test("a run whose map is unknown still gives its backpack", () => {
     readTeam(),
     readPrograms(),
   );
-  assert.equal(outings.run.mapId, null);
   assert.equal(outings.run.backpack.counts.stone, 3);
   assert.equal(outings.run.characterId, 1);
 });
@@ -451,4 +450,19 @@ test("an outing whose end cannot be read names what it held as lost, gear and ba
   assert.deepEqual(named("stone"), [
     { kind: "item", name: ITEMS.stone.name, of: "Ola", count: 2 },
   ]);
+});
+
+test("a run whose end cannot be read names as lost no gear its character still wears", () => {
+  const gear = { ...emptyGear(), mainHand: "club" };
+  const gearPieces = { ...emptyGear(), mainHand: club() };
+  const outings = carriedOutings(
+    without(run({ character: { ...run().character, gear, gearPieces } }), [
+      "death",
+      "completion",
+    ]),
+    {},
+    readTeam([character({ gear, gearPieces })]),
+    readPrograms(),
+  );
+  assert.deepEqual(outings.lost, []);
 });

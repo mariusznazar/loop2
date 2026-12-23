@@ -181,7 +181,7 @@ test("before the confirmation the window says what vanishes, and the lines for t
 
 // Catches a warning of a loss that does not happen, and one that promises a chest the reset never fills.
 test("the lines for the copy and the chest follow whether the run ends and whether the backpack goes with the characters", async () => {
-  // decision: D-402 "„Programy” leaves one empty program, the map run and the loops going on with their copies."
+  // decision: D-402 "„Postacie” takes the characters with their practice, branches, gear and loops and the manual map run with its backpack, and brings the resurrection back in full; „Skrzynka” empties the chest and leaves worn gear, the map run and the loops; „Mapy” leaves open the maps a new game opens, makes the characters forget which maps they completed and closes the map run and the loops as D-546 gives; „Odkrycia” brings the Understanding back to that of a new game; „Programy” leaves one empty program, the map run and the loops going on with their copies."
   await withPage(async ({ document: doc }) => {
     const view = await drawn(doc, { copyUnsaved: true });
     const text = () => view.host.textContent;
@@ -203,6 +203,18 @@ test("the lines for the copy and the chest follow whether the run ends and wheth
     assert.ok(
       !text().includes(overflow),
       "with Postacie the whole backpack goes",
+    );
+    await view.unmount();
+  });
+});
+
+test("the line of „Mapy” says that a first completion gives practice again", async () => {
+  await withPage(async ({ document: doc }) => {
+    const view = await drawn(doc);
+    assert.ok(
+      view.host.textContent.includes(
+        "postacie zapominają, które mapy przeszły, więc pierwsze przejście znów daje wprawę.",
+      ),
     );
     await view.unmount();
   });

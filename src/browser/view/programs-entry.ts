@@ -36,7 +36,7 @@ export type ProgramsEntryOptions = {
   readonly folding: Folding;
   /** The page's act of a confirmed „Zacznij od nowa” (D-402); left out, the game shows no reset control. */
   readonly onReset?: (scope: ResetScope) => void;
-  /** The page's act of a confirmed restore of the previous save (D-544); the screen draws no control for it. */
+  /** The page's act of a confirmed restore of the previous save (D-544); left out, the game shows no restore control. */
   readonly onRestore?: () => void;
 };
 
@@ -227,8 +227,7 @@ export function createProgramsEntry(
           if (active && section.contains(active))
             (active as HTMLElement).blur();
         },
-        // Only an entering of Programy asks about the previous save; a change of program on it does
-        // not.
+        // The confirmations close when the player leaves Programy, not at a change of program on it.
         placed(screen) {
           const onPrograms =
             screen.kind === "programs" || screen.kind === "program";

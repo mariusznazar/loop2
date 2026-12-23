@@ -35,7 +35,7 @@ export const START_ANEW_FIELDS: readonly StartAnewField[] = [
     key: "maps",
     label: "Mapy",
     explanation:
-      "Zostają otwarte tylko mapy początku gry, a postacie zapominają, które mapy przeszły. Trwająca wyprawa i pętle kończą się.",
+      "Zostają otwarte tylko mapy początku gry, a postacie zapominają, które mapy przeszły, więc pierwsze przejście znów daje wprawę. Trwająca wyprawa i pętle kończą się.",
   },
   {
     key: "discoveries",

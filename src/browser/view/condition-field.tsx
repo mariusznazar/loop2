@@ -32,7 +32,7 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { CONNECTIVES, type ConnectiveId } from "../sim/data/conditions.js";
 import type { JoinedMark } from "../sim/program.js";
 import { sameData } from "../sim/programs.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import { isGonePart, goneWords } from "../sim/gone-parts.js";
 import type {
   Condition,
   GonePart,
@@ -58,7 +58,7 @@ import {
   ReactMoreMenu,
 } from "./controls/react-more-menu.js";
 import { FIELD_LABELS } from "./rule-pick.js";
-import { conditionSentence, goneWords } from "./rule-sentence.js";
+import { conditionSentence } from "./rule-sentence.js";
 
 /**
  * Whether a part is a row of the field: a condition of the closed list, or a gone part (D-547), which
@@ -754,7 +754,10 @@ function ConditionList({
           {...shared}
         />
       ))}
-      <ConditionAdds path={path} acts={shared.acts} />
+      {/* A condition gone as a whole is no list, so nothing can be added to it (D-547). */}
+      {isGonePart(list) ? null : (
+        <ConditionAdds path={path} acts={shared.acts} />
+      )}
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import { isGonePart, goneWords } from "../sim/gone-parts.js";
 import { actionTarget } from "../sim/skills.js";
 import type { Action, Condition, GameState, GonePart } from "../sim/types.js";
 import { IconMask, ReactButton } from "./controls/react-button.js";
@@ -33,7 +33,7 @@ import {
   conditionTargetPick,
   type RulePickCell,
 } from "./rule-picks.js";
-import { actionSentence, goneWords, namesResource } from "./rule-sentence.js";
+import { actionSentence, namesResource } from "./rule-sentence.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */

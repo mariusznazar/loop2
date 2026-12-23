@@ -522,3 +522,37 @@ test("pieces the chest counts and its list of pieces lacks are named with their 
   assert.deepEqual(read.team.chest.pieces, { club: 1 });
   assert.deepEqual(read.lost, [{ kind: "item", name: "tłuk", count: 2 }]);
 });
+
+test("a lost character with no readable name and no readable archetype is named as a character", () => {
+  const read = carriedTeam(
+    team([character({ name: 7, archetypeId: 7 })]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(
+    read.lost.map(({ kind, name }) => [kind, name]),
+    [["character", "bez czytelnej nazwy"]],
+  );
+});
+
+test("a gear item the game lacks is named as lost", () => {
+  const read = carriedTeam(
+    team([character({ gear: { ...emptyGear(), mainHand: "oldSword" } })]),
+    2,
+    NOW,
+  );
+  assert.deepEqual(
+    read.lost.map(({ kind, name }) => [kind, name]),
+    [["item", "oldSword"]],
+  );
+  assert.equal(read.team.characters[0].gear.mainHand, null);
+});
+
+test("a count of spent resurrections nobody can read is named as an unread part", () => {
+  const read = carriedTeam(
+    team([character()], { resurrectionUsesSpent: "one" }),
+    2,
+    NOW,
+  );
+  assert.ok(read.unread.includes("resurrection"));
+});

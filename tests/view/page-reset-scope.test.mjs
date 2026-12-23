@@ -256,7 +256,7 @@ test("a reset that keeps the copy of the closed map run as a program names that 
 
 // Catches a loss the reset computes and the player never reads.
 test("a reset of „Mapy” names what does not fit in the chest in its sentence", async () => {
-  // decision: D-546 "what does not fit is lost and named"
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386)."
   const state = orphanedRun();
   const full = {
     ...state,
@@ -348,5 +348,38 @@ test("a reset confirmed while the save before a logout waits sends nothing and s
     await page.reset({ ...NONE, chest: true });
     assert.deepEqual(page.log, []);
     assert.deepEqual(resetLines(), [RESET_FAILED]);
+  });
+});
+
+// Catches a game left standing when the session ends, whose kept state then lacks the time the
+// request took.
+test("a whole reset answered with no session lets the game go on before it keeps its state", async () => {
+  await onGame(orphanedRun(), async (page) => {
+    let now = 1_000;
+    mock.method(performance, "now", () => now);
+    let kept = null;
+    page.page.calls.expire = () => {
+      kept = page.places.shown().view.keep().document.game;
+    };
+    await page.reset({
+      characters: true,
+      chest: true,
+      maps: true,
+      discoveries: true,
+      programs: true,
+    });
+    const [present] = page.args("saveGame");
+    await page.answer("saveGame", SAVED);
+    now += 5_000;
+    await page.answer("resetSavedGame", {
+      ok: false,
+      failure: {
+        kind: "refused",
+        status: 401,
+        code: "unauthenticated",
+        message: "Odmowa.",
+      },
+    });
+    assert.ok(JSON.stringify(kept.run) !== JSON.stringify(present.game.run));
   });
 });

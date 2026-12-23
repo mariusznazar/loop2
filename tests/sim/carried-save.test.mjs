@@ -311,6 +311,36 @@ test("a run that ended with its end settled names no gear a second time and give
   assert.equal(byName(state, "Ala").gear.secondHand, "hideShield");
 });
 
+test("a death or a completion already settled spends and returns no use of the resurrection again", () => {
+  for (const [end, settlement] of [
+    ["death", "deathSettlement"],
+    ["completion", "completionSettlement"],
+  ]) {
+    const { state } = fromRun((game) => {
+      game.loops = {};
+      game.team.resurrectionUsesSpent = 2;
+      game.run[end] = { minute: 212 };
+      game.run[settlement] = { kind: "noPractice" };
+    });
+    assert.equal(state.team.resurrectionUsesSpent, 2, end);
+  }
+});
+
+test("a last used program and a counter above the numbers in use are kept, and a manual run alone tells of its end", () => {
+  const home = fromHome((game) => {
+    game.lastUsedPrograms = { 1: 1 };
+    game.nextCharacterId = 9;
+    game.nextProgramId = 12;
+  }).state;
+  assert.deepEqual(home.lastUsedPrograms, { 1: 1 });
+  assert.equal(home.nextCharacterId, 9);
+  assert.equal(home.nextProgramId, 12);
+  const manual = fromRun((game) => {
+    game.loops = {};
+  });
+  assert.equal(manual.report.outingEnded, true);
+});
+
 test("a lost character's gear reaches the chest once, from its loop, with the loop's backpack and no practice", () => {
   // decision: D-546 "An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice"
   const { state, report } = fromLoop((game) => {
@@ -443,10 +473,10 @@ test("a run whose end cannot be read names what it held with the counts, none of
     delete game.run.death;
   });
   assert.equal(state.team.chest.pieces.stick, 2);
-  // Ten of the backpack and one of the hand.
+  // Ten of the backpack; the stick in the hand stays with the character.
   assert.deepEqual(
     lossesOf(report, "item").find(({ name }) => name === ITEMS.stick.name),
-    { kind: "item", name: ITEMS.stick.name, count: 11 },
+    { kind: "item", name: ITEMS.stick.name, count: 10 },
   );
   assert.equal(report.outingEnded, true);
 });

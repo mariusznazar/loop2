@@ -43,8 +43,6 @@ export type CarriedPrograms = {
   nextProgramId: ProgramId;
   /** The names of the programs that could not be kept. */
   lost: string[];
-  /** The names of the programs that hold a gone part. */
-  withGone: string[];
   /** The numbers the document gave that a program still holds; every other number is new. */
   documentNumbers: ReadonlySet<ProgramId>;
   /** False where the document holds no list of programs to read. */
@@ -382,7 +380,6 @@ export function carriedPrograms(
     programs,
     nextProgramId: next,
     lost,
-    withGone: namesWithGone(programs),
     documentNumbers: stayed,
     listRead: items !== undefined,
   };

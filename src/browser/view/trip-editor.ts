@@ -7,7 +7,7 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { isGonePart, workingEntries } from "../sim/gone-parts.js";
 import type { NumberReading } from "./controls/react-number-field.js";
 import type { SelectOption } from "./controls/react-select-list.js";
-import { goneWords } from "./rule-sentence.js";
+import { goneWords } from "../sim/gone-parts.js";
 
 /** A position of a trip list: an item with its count, or a gone thing with the count it asked for (D-547). */
 export type TripPosition = TripEntry | GoneEntry;

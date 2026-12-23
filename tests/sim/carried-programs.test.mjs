@@ -2,7 +2,10 @@
 // it reckons with: it throws for no value, and the strict load accepts the programs it gives.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carriedPrograms } from "../../dist/browser/sim/carried-programs.js";
+import {
+  carriedPrograms,
+  namesWithGone,
+} from "../../dist/browser/sim/carried-programs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import {
@@ -16,6 +19,7 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { newGame, withSaveTime } from "../../dist/browser/sim/game.js";
 import {
+  identity,
   loadSavedGame,
   orNothing,
   savedGame,
@@ -120,7 +124,7 @@ test("a rule with an action of a kind the data lack keeps its place under „{ki
     },
   ]);
   assert.deepEqual(carried.lost, []);
-  assert.deepEqual(carried.withGone, ["Las"]);
+  assert.deepEqual(namesWithGone(carried.programs), ["Las"]);
   assert.equal(carried.listRead, true);
 });
 
@@ -210,7 +214,7 @@ test("a gone trip position keeps its count, and two of one name in a list become
     ],
     bring: [{ gone: "anvil", count: MAX }],
   });
-  assert.deepEqual(carried.withGone, ["Las"]);
+  assert.deepEqual(namesWithGone(carried.programs), ["Las"]);
   assert.equal(loaded(carried).ok, true);
 });
 
@@ -419,5 +423,58 @@ test("a check run for a reader gives nothing where it refuses and lets every oth
   assert.equal(
     orNothing(() => 5),
     5,
+  );
+});
+
+test("a stored gone action passes unchanged, and two gone positions of different names stay two", () => {
+  assert.deepEqual(carriedAction({ gone: "Stara" }), { gone: "Stara" });
+  const carried = carriedOne(
+    program({
+      take: [
+        { gone: "topór", count: 1 },
+        { gone: "kilof", count: 2 },
+      ],
+    }),
+  );
+  assert.deepEqual(carried.programs[0].program.tripPlan.take, [
+    { gone: "topór", count: 1 },
+    { gone: "kilof", count: 2 },
+  ]);
+});
+
+test("a removed condition with a target keeps the target in its name", () => {
+  assert.deepEqual(carriedCondition({ kind: "wetAbove", item: "stick" }), {
+    gone: "Mokro powyżej · Patyk",
+  });
+});
+
+test("a program with no gone part is not named among those with one", () => {
+  const carried = carriedPrograms([entry(1, "Las")], 2, FORMER);
+  assert.deepEqual(namesWithGone(carried.programs), []);
+});
+
+test("a fault of the code while a program is read passes through the reader", () => {
+  const fault = new TypeError("a fault of the code");
+  const source = {
+    today: FORMER.today,
+    get former() {
+      throw fault;
+    },
+  };
+  assert.throws(
+    () =>
+      carriedPrograms(
+        [entry(1, "Las", program({ rules: [rule(1, { kind: "dig" })] }))],
+        2,
+        source,
+      ),
+    (error) => error === fault,
+  );
+});
+
+test("a check run for a reader gives nothing where it refuses", () => {
+  assert.equal(
+    orNothing(() => identity(0)),
+    undefined,
   );
 });

@@ -250,3 +250,10 @@ test("the condition of a group that is gone stands as its line, with the name fi
     assert.ok(labelsIn(page.root).includes("Nazwa grupy"));
   });
 });
+
+test("a condition that is gone as a whole has no „+ warunek” and no „+ nawias”, which could add nothing", async () => {
+  await withPage(async (page) => {
+    await mountPanel(page, programWith({ condition: GONE_CONDITION }));
+    assert.equal(panelOf(page.root).querySelector(".condition-adds"), null);
+  });
+});

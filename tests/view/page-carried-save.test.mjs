@@ -192,3 +192,22 @@ test("the sentence of a discarded save stands through a change of screen and lea
     assert.deepEqual(byClass(root, "page-loss"), []);
   });
 });
+
+test("„Zamknij” above the first screen takes the notice and leaves the confirmation sentence", async () => {
+  // decision: D-286 "A sentence that says what the player has lost or has to fix — the notice of a carried game and the sentence of a discarded saved game state (D-96) — stands instead above every screen, through each change of screen, until the player closes it with a button of its own, or until the game it stands above is no longer on the page."
+  await onPage(async ({ root }) => {
+    const held = heldClient();
+    // A token of its own: the page never sends one it has spent again.
+    await startPage(held, fakeAddress(`${LINK}-first-screen`));
+    await held.answer("confirmEmail", CONFIRMED);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", {
+      ok: true,
+      value: { ...DOCUMENT_OF_24, revision: 7 },
+    });
+    await press(buttonNamed(mainOf(root), "Zamknij"));
+    await settle();
+    assert.deepEqual(carriedParagraphs(root), []);
+    assert.deepEqual(noticeTexts(root), [CONFIRMATION]);
+  });
+});

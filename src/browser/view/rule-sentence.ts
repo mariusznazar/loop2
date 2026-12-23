@@ -25,9 +25,6 @@ import { goneWords, isGonePart } from "../sim/gone-parts.js";
 import { actionName, conditionName, targetName } from "../sim/element-words.js";
 import { namesItem } from "./item-target-pick.js";
 
-// The words of a gone part are written once, in the simulation; the rows of the view read them here.
-export { goneWords };
-
 type ActionKind = Action["kind"];
 
 /**

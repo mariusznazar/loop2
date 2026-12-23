@@ -1,10 +1,11 @@
 // The reader of the outings of an old saved document (D-546): the manual map run and the earning loops
 // that carrying or a reset closes, read as far as their data allow. Each outing gives whose it is, the
-// gear and wear on its character, its backpack with its pieces, and for a manual run its map and how it
+// gear and wear on its character, its backpack with its pieces, and for a manual run how it
 // ended; a loop gives the practice waiting in it and of its run going on; the manual run gives its copy
 // of the program with the base. A character the team no longer lists gives its gear as a pile and no
 // practice. It throws for no value of a document.
 import { addedUpTo } from "./carried-numbers.js";
+import { gearSlots } from "./character.js";
 import type { CarriedPrograms } from "./carried-programs.js";
 import { carriedPrograms } from "./carried-programs.js";
 import {
@@ -14,7 +15,6 @@ import {
 } from "./carried-team.js";
 import type { Goods } from "./closed-outings.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
 import { isPlainObject, ownField } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
@@ -51,7 +51,6 @@ export type Holding = {
 /** The manual map run as the closing reads it; `characterId` is null where the team no longer lists it. */
 export type CarriedRun = {
   characterId: CharacterId | null;
-  mapId: MapId | null;
   /** Null only while the run goes on. */
   end: OutingEnd | null;
   /**
@@ -237,13 +236,6 @@ function summedPractice(
   return sum;
 }
 
-/** The map of a manual run under today's identifier, or none where it is gone or unreadable. */
-function mapOf(value: unknown, source?: FormerSource): MapId | null {
-  if (typeof value !== "string") return null;
-  const answer = formerIdentifier("maps", value, source);
-  return answer.kind === "today" ? (answer.id as MapId) : null;
-}
-
 /** One program read as the program reader reads a list element, or undefined where it is lost. */
 function programOf(value: unknown, source?: FormerSource): Program | undefined {
   const read = carriedPrograms(
@@ -299,7 +291,6 @@ function manualRun(
   return {
     run: {
       characterId: outing.characterId,
-      mapId: mapOf(ownField(value, "mapId"), source),
       end,
       holding: outing.holding,
       backpack: outing.backpack,
@@ -312,23 +303,26 @@ function manualRun(
 }
 
 /**
- * The items an outing holds on its character, in its pile and in its backpack, one name per kind with
- * its count.
- * An unreadable end gives none of them back, so they are named as lost for the notice to say so.
+ * The items an outing holds that its character does not wear, in its pile and in its backpack, one
+ * name per kind with its count. An unreadable end gives none of them back, so they are named as lost.
  */
 function heldNames(outing: OutingRead, team: CarriedTeam): LostThing[] {
   const kinds = new Map<ItemId, number>();
   const hold = (item: ItemId, amount: number) => {
     if (amount > 0) kinds.set(item, addedUpTo(kinds.get(item) ?? 0, amount));
   };
-  for (const item of Object.values(outing.holding.onCharacter?.gear ?? {}))
-    if (item !== null) hold(item, 1);
+  const owner = team.team.characters.find(
+    (held) => held.id === outing.characterId,
+  );
+  const gear = outing.holding.onCharacter?.gear;
+  for (const slot of gearSlots()) {
+    const item = gear?.[slot] ?? null;
+    if (item !== null && owner?.gear[slot] !== item) hold(item, 1);
+  }
   for (const goods of [outing.holding.pile, outing.backpack])
     for (const [item, amount] of Object.entries(goods.counts))
       hold(item as ItemId, amount ?? 0);
-  const of = team.team.characters.find(
-    (held) => held.id === outing.characterId,
-  )?.name;
+  const of = owner?.name;
   return [...kinds].map(([item, count]) => ({
     kind: "item",
     name: ITEMS[item].name,

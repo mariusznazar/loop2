@@ -135,6 +135,10 @@ wersja od 24 w górę jest przenoszona przez czytnik, a starsza odrzucana jako i
 wersja. Każda wersja od 24 ma taki dokument w `tests/sim/carried-versions.test.mjs`,
 a jego pola, każde z osobna, sprawdza `tests/sim/carried-fields.test.mjs`. Przegląd
 sprawdza tę parę. Test nie podnosi wersji sam: podniesienie jest decyzją autora zmiany.
+Dokument w teście wolno przepisać bez podniesienia wersji tylko wtedy, gdy
+żaden zapis stanu gry bieżącej wersji nie istnieje nigdzie, bo zmiana jeszcze
+nie trafiła na żaden serwer; komentarz nad dokumentem w teście mówi o tym
+wyjątku.
 
 Co robi autor zmiany kształtu zapisu:
 
@@ -153,10 +157,6 @@ Co robi autor zmiany kształtu zapisu:
 5. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
    przy najbliższej zmianie wersji, czy kupione stopnie da się dalej mieć. Do tego
    czasu drzewo zostaje takie, jakie jest.
-   Dokument w teście wolno przepisać bez podniesienia wersji tylko wtedy, gdy
-   żaden zapis stanu gry bieżącej wersji nie istnieje nigdzie, bo zmiana jeszcze
-   nie trafiła na żaden serwer; komentarz nad dokumentem w teście mówi o tym
-   wyjątku.
 
 Wobec danych gry wczytanie czyta tylko to, co należy do budowy dokumentu:
 identyfikatory map, zasobów, przedmiotów, stworzeń, rodzajów działań

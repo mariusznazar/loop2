@@ -210,6 +210,8 @@ test("a restore saves the present game, fetches the previous save and saves it m
   // decision: D-204 "The body of the first save after a refused load, after the carrying that follows one (D-206, D-213), after a restore (D-544) and after a reset of a part of the game (D-402) holds as well the field `afterRefusedLoad` with the value `true`"
   // decision: D-207 "It saves at once as well after the carrying of a saved game state (D-206, D-213), a restore (D-544) and a reset of a part of the game (D-402)."
   // decision: D-04 "A carried game (D-206) takes the moment of its carrying, and a restored game, whether carried or strictly loaded, the moment of its restore (D-544)."
+  // decision: D-399 "An accepted save so marked — the first after a refused load, a carried game included (D-206, D-213), after a restore (D-544) or after a reset of a part of the game (D-402) — moves the stored saved game state into the previous save whatever the version of either, in the transaction that writes the save, the server knowing the save by its mark alone and reading nothing of the game."
+  // decision: D-441 "The browser keeps the judging each character, program and map last had (D-440) in its lasting storage (`localStorage`), one value under a key of its own for each such triple, the key naming the version of the stored form, the signed-in account by its identifier, the game by the moment it was made, carried or restored (D-04), the character, the program and the map, and the value holding the kind of each of the twelve results, the equipment the judging took, and the content revision of the program (D-442) and the generation number of the character in the game state the judging read."
   await onGame(async (page) => {
     await page.restore();
     assert.deepEqual(page.log, ["saveGame"]);
@@ -340,5 +342,19 @@ test("a session ended at the fetch goes the way of a save with no session", asyn
     });
     assert.deepEqual(page.outcomes, ["expired"]);
     assert.equal(page.shows.length, 0);
+  });
+});
+
+// Catches a late answer that builds the restored game over whatever the page shows by then.
+test("a previous save that arrives after the game left the page builds nothing", async () => {
+  await onGame(async (page) => {
+    await page.restore();
+    await page.answer("saveGame", SAVED);
+    await inAct(() =>
+      page.places.change({ kind: "checking", waiting: { kind: "stopped" } }),
+    );
+    await page.answer("loadPreviousSavedGame", found(formerSave()));
+    assert.equal(page.shows.length, 0);
+    assert.deepEqual(page.log, ["saveGame", "loadPreviousSavedGame"]);
   });
 });

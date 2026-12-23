@@ -35,7 +35,7 @@ export type ProgramListProps = {
   programs: readonly SavedProgram[];
   /** The program the page gives marked, the one its address names; null marks none. */
   chosenId: ProgramId | null;
-  /** The reset of the game; left out or null, the list draws none of the saved game's controls. */
+  /** The reset of the game; left out or null, the list draws no reset control. */
   reset?: ResetView | null;
   /** The restore of the previous save (D-544); left out or null, the list draws no restore control. */
   restore?: RestoreView | null;

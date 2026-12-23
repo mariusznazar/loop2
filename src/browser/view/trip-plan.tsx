@@ -21,7 +21,7 @@ import type { Program, TripPlan } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
 import { ReactSelectList } from "./controls/react-select-list.js";
-import { goneWords } from "./rule-sentence.js";
+import { goneWords } from "../sim/gone-parts.js";
 import {
   positionChoices,
   readTripCount,

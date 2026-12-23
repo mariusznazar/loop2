@@ -26,9 +26,10 @@ import type { KeptGame } from "./state-store.js";
 
 /**
  * The acts of the start page that put another game in the place of the standing one: the reset of
- * the game, whole or in part (D-402), and the restore of the previous save (D-544). Each saves the present game first and holds it still until the
- * act ends (D-207), so that the previous save the server keeps holds the game as it stood. Like
- * `page-game-acts.ts` the functions receive the page as a parameter and import nothing of `app.ts`.
+ * the game, whole or in part (D-402), and the restore of the previous save (D-544). Each saves the
+ * present game first and holds it still until the act ends (D-207), so that the previous save the
+ * server keeps holds the game as it stood. Like `page-game-acts.ts` the functions receive the page as
+ * a parameter and import nothing of `app.ts`.
  */
 
 /** The present game, saved and held still, with the state and revision the save was given. */
@@ -114,6 +115,8 @@ function refused(
   control: Control,
 ): void {
   if (signedOut(failure)) {
+    // The state the page keeps for a new sign-in holds the time the request took (D-207).
+    view.goOn();
     page.calls.expire();
     return;
   }

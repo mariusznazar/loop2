@@ -93,6 +93,9 @@ type NamedCatalogue = keyof typeof NAMES;
 /** The name for a thing whose value the reader cannot read at all. */
 const UNREADABLE = "nieczytelny przedmiot";
 
+/** What names a character with no readable name or archetype, after the word „postać”. */
+const UNREADABLE_CHARACTER = "bez czytelnej nazwy";
+
 /** The name for a completed map, or a list of them, the reader cannot read at all. */
 const UNREADABLE_MAP = "nieczytelna mapa";
 
@@ -463,7 +466,7 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
       name ??
       (archetype !== undefined && "gone" in archetype
         ? archetype.gone
-        : UNREADABLE);
+        : UNREADABLE_CHARACTER);
     const gear = gearOfLost(raw, source);
     return {
       ok: false,
