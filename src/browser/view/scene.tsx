@@ -85,16 +85,13 @@ import { SceneArchetypeFigure } from "./scene-archetype-figure.js";
 import { sceneDrawing, scuffleCloud } from "./scene-picture.js";
 import { boxOf, percent, Sheet } from "./scene-sheet.js";
 import { SceneOtulina } from "./scene-otulina.js";
-import type {
-  CreaturePlace,
-  SceneCreature,
-  SceneCreatureEffect,
-  SceneDrawing,
-  SceneEffect,
-  SceneMoment,
-  SceneSprite,
-  ScenePlacedSprite,
-} from "./scene-picture.js";
+import type { CreaturePlace, SceneDrawing } from "./scene-picture.js";
+import type { SceneSprite, ScenePlacedSprite } from "./scene-sprite.js";
+
+type SceneCreature = NonNullable<SceneDrawing["creature"]>;
+type SceneMoment = NonNullable<SceneDrawing["moment"]>;
+type SceneEffect = NonNullable<SceneMemory["effects"]["shown"]>;
+type SceneCreatureEffect = NonNullable<SceneMemory["creatureEffects"]["shown"]>;
 
 export type SceneProps = {
   /** The game state the scene draws; it draws nothing while the state holds no map run. */

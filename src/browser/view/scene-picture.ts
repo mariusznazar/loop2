@@ -40,28 +40,17 @@ import type {
 } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
-
-/** How the scene stands: going, stopped by the player's pause, at a discovery, after a death or after a completion. */
-export type SceneStanding =
-  "going" | "paused" | "discovery" | "dead" | "completed";
-
-/** A picture as the view draws it: its URL and the size and the frames of one frame. */
-export type SceneSprite = {
-  href: string;
-  width: number;
-  height: number;
-  frames: number;
-};
-
-/** A sprite placed in the scene: its left edge and the line it stands on, in the scene's pixels. */
-export type ScenePlacedSprite = SceneSprite & { x: number; y: number };
+import { placedOf, spriteOf } from "./scene-sprite.js";
+import type {
+  ScenePlacedSprite,
+  ScenePoint,
+  SceneSprite,
+  SceneStanding,
+} from "./scene-sprite.js";
 
 /** Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. */
 export type MageGoal =
   { kind: "stays" } | { kind: "at"; place: { x: number; y: number } };
-
-/** A point of the scene, in its pixels. */
-export type ScenePoint = { x: number; y: number };
 
 /** An icon of what a discovery revealed on its plaque: where the plaque stands and where it comes out of the forest. */
 export type ScenePlaque = {
@@ -171,19 +160,6 @@ const MAGES: Record<
   }
 > = SCENE_MAGES;
 const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
-
-function spriteOf(picture: ScenePicture): SceneSprite {
-  return {
-    href: `/sprites/${picture.file}`,
-    width: picture.width,
-    height: picture.height,
-    frames: picture.frames,
-  };
-}
-
-function placedOf(spot: SceneSpot): ScenePlacedSprite {
-  return { ...spriteOf(spot.picture), x: spot.place.x, y: spot.place.y };
-}
 
 /** The mage's place on the ground line, at the left edge given. */
 function at(x: number): MageGoal {

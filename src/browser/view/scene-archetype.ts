@@ -7,7 +7,8 @@
  */
 import { SCENE, SCENE_FIGHT } from "../sim/data/scene.js";
 import { creaturePlace } from "./scene-picture.js";
-import type { SceneDrawing, ScenePlacedSprite } from "./scene-picture.js";
+import type { SceneDrawing } from "./scene-picture.js";
+import type { ScenePlacedSprite } from "./scene-sprite.js";
 
 type Side = "right" | "left";
 

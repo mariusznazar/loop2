@@ -3,7 +3,7 @@
  * screens that show a figure by its frames draw with. Nothing runs when the module is imported.
  */
 import type { AnimationEvent, CSSProperties } from "react";
-import type { SceneSprite, ScenePlacedSprite } from "./scene-picture.js";
+import type { SceneSprite, ScenePlacedSprite } from "./scene-sprite.js";
 
 /** A part of a whole as a percentage with four decimals, which is finer than a pixel at any scale. */
 export function percent(part: number, whole: number): string {
