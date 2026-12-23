@@ -1255,9 +1255,9 @@ const ENTRY = (item, count) => ({ item, count });
 const RULE = (action) => ({ condition: ALWAYS, action });
 
 /**
- * A game that knows everything, with Ala, Skraj lasu and Las solved, Ala holding enough practice in
- * the tree of simple tools to repair clubs, the first program holding the trip plan given, and the
- * chest holding what `chest` counts and `chestPieces` lists.
+ * A game that knows everything, with Ala, a craftsman, Skraj lasu and Las solved, Ala holding enough
+ * practice in the tree of weapon making („Wytwarzanie broni”) to repair clubs, the first program holding
+ * the trip plan given, and the chest holding what `chest` counts and `chestPieces` lists.
  */
 function gameWith({
   rules,
@@ -1266,7 +1266,7 @@ function gameWith({
   chest = {},
   chestPieces = [],
 }) {
-  const created = createCharacter(newKnowingGame(), "Ala").state;
+  const created = createCharacter(newKnowingGame(), "Ala", "craftsman").state;
   const state = editProgram(created, 1, {
     ...programFromRules(...rules),
     tripPlan: { take, bring },
@@ -1282,7 +1282,7 @@ function gameWith({
         ...character,
         skills: {
           ...character.skills,
-          toolmaking: { practice: 35, ranks: { repair: 1 } },
+          weaponCrafting: { practice: 35, ranks: { repair: 1 } },
         },
       })),
     },
