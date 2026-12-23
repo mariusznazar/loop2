@@ -67,15 +67,14 @@ export async function checkSpriteFiles(root) {
 // Copies the pictures of the game, the PNG files directly in assets/sprites/, into sprites/ of
 // `out`. The builds of the application and of the drawings page call it, each after
 // checkSpriteFiles; the kitchen-sink page takes no sprite. Only `.png` files go: a sprite file
-// holds pixels alone.
+// holds pixels alone. The paths are joined as the check joins them, so the file copied is the very
+// one it read.
 export async function copySpriteFiles(root, out) {
-  const spritesOut = new URL("sprites/", out);
-  await mkdir(spritesOut, { recursive: true });
-  for (const name of await readdir(new URL("assets/sprites/", root))) {
+  const source = fileURLToPath(new URL("assets/sprites/", root));
+  const target = fileURLToPath(new URL("sprites/", out));
+  await mkdir(target, { recursive: true });
+  for (const name of await readdir(source)) {
     if (name.endsWith(".png"))
-      await copyFile(
-        new URL(`assets/sprites/${name}`, root),
-        new URL(name, spritesOut),
-      );
+      await copyFile(join(source, name), join(target, name));
   }
 }
