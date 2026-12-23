@@ -116,7 +116,7 @@ test("a later reading of the same gathering does not start its effect over", () 
 
 test("„Obchód” sends one icon for its whole result, and one that brought nothing shows no effect", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // decision: D-365 "A resource with no prop sends it from under the mage's feet"
+  // decision: D-365 "„Obchód” sends one icon for its whole result"
   const hit = gathered(PATROL, { before: 0, after: 7 });
   assert.equal(flightAt(hit, 1000).href, "/icons/wood-stick.svg");
   assert.deepEqual(dustOf(hit.at(1000)), []);
@@ -125,13 +125,13 @@ test("„Obchód” sends one icon for its whole result, and one that brought no
   assert.deepEqual(dustOf(none.at(1000)), []);
 });
 
-test("the fibre's icon flies up from under the mage's feet, where it has no prop", () => {
-  // decision: D-365 "A resource with no prop sends it from under the mage's feet"
-  // The mage stands in the clearing at 144, its body at 176; the feet are 3 above the line 136.
+test("the fibre's icon flies from its prop, to the right, where the mage stands on that side of it", () => {
+  // decision: D-365 "When a gathering ends with a piece more in the backpack"
+  // The middle of the fibre is 26 and 115; the mage's frame at 14 puts its body at 46.
   const scene = gathered(FIBER, { before: 0, after: 1 });
   const at = flightAt(scene, 1000);
-  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 176, 133]);
-  assert.equal(flightAt(scene, 1150).x, 176, "straight up");
+  assert.deepEqual([at.href, at.x, at.y], ["/icons/flax.svg", 26, 115]);
+  assert.equal(flightAt(scene, 1150).x, 36, "half way to the mage");
 });
 
 test("„Zbierz” that ends with no new piece puts a cloud of dust at the prop, its frames run once", () => {
@@ -147,11 +147,11 @@ test("„Zbierz” that ends with no new piece puts a cloud of dust at the prop,
   );
 });
 
-test("a missed „Zbierz” of the fibre puts the cloud under the mage's feet", () => {
+test("a missed „Zbierz” of the fibre puts the cloud at the fibre", () => {
   // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
   const scene = gathered(FIBER, { before: 0, after: 0 });
   const [dust] = dustOf(scene.at(1000));
-  assert.deepEqual([dust.x, dust.y], [168, 138]);
+  assert.deepEqual([dust.x, dust.y], [18, 128]);
 });
 
 test("no effect without exactly one end of a gathering in a reading that has a previous reading", () => {
@@ -218,7 +218,7 @@ test("an effect stands at the mage that gathered, though the next action walks e
   // decision: D-366 "When „Zbierz” ends with no piece more in the backpack"
   const next = (action, before, after, goal = EXPLORE) =>
     gathered(action, { before, after, next: goal });
-  // The mage's frame at 42, 224 and 144: the icon starts 0.999 of the way from the mage it lands at.
+  // The mage's frame at 42, 224 and 14: the icon starts 0.999 of the way from the mage it lands at.
   near(flightAt(next(STICKS, 0, 1), 1299.9).x, 74, "lands at the sticks' mage");
   near(
     flightAt(next(BERRY, 0, 1, STICKS), 1299.9).x,
@@ -226,9 +226,9 @@ test("an effect stands at the mage that gathered, though the next action walks e
     "lands at the bush's mage",
   );
   const fibre = next(FIBER, 0, 1);
-  near(flightAt(fibre, 1000).x, 176, "starts under its feet");
-  near(flightAt(fibre, 1299.9).x, 176, "lands at the mage of the clearing");
-  assert.equal(dustOf(next(FIBER, 0, 0).at(1000))[0].x, 168);
+  near(flightAt(fibre, 1000).x, 26, "starts at the fibre");
+  near(flightAt(fibre, 1299.9).x, 46, "lands at the fibre's mage");
+  assert.equal(dustOf(next(FIBER, 0, 0).at(1000))[0].x, 18);
   assert.equal(dustOf(next(STICKS, 1, 1).at(1000))[0].x, 83);
 });
 
@@ -507,7 +507,7 @@ test("the mage keeps the way it turned after the fight, and stands between the w
   assert.equal(characterOf(scene.at(2000)).faces, "left", "kept");
   scene.read(3000, inCombat(), [ATTACK]);
   const { things } = scene.at(3500);
-  assert.deepEqual(things.slice(3).map(fileOf), [
+  assert.deepEqual(things.slice(-3).map(fileOf), [
     "wolf-bite.png",
     "mage-idle.png",
     "dust.png",
@@ -535,7 +535,7 @@ test("a reading that carries the attack together with the end of a gathering sho
 // --- the order of the things -----------------------------------------------------------------------
 
 test("the things are ordered from the props up: fire, dust, creature, met figure, the character, cloud", () => {
-  // decision: D-316 "Sticks, the berry bush and moss always stand in the scene"
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const fight = withRun(carrying(inCombat(), "stick", 2), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
   });
@@ -553,6 +553,7 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     "sticks.png",
     "berry-bush.png",
     "moss.png",
+    "dry-grass.png",
     "fire.png",
     "dust.png",
     "wolf-bite.png",
