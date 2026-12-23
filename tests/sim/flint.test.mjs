@@ -265,3 +265,35 @@ test("the check of a program accepts both actions", () => {
   ).state;
   assert.deepEqual(checkProgram(program, sent.run), program);
 });
+
+// The tree of lighting a fire with a flint (D-562): a character that bought its branches of the tree
+// by hand, with the level of 5 that the last of them needs (D-496).
+const withRanks = (ranks) => ({
+  fireStriking: { practice: 30, ranks },
+});
+
+test("„Wprawne krzesanie” takes 1 minute off each finished lighting for each rank, and „Zapal” none", () => {
+  const skills = withRanks({ quickFlint: 2 });
+  assert.equal(actionMinutes(5, "flintCampfire", skills), 3);
+  assert.equal(actionMinutes(5, "flintItem", skills, stick), 3);
+  assert.equal(actionMinutes(5, "lightCampfire", skills), 5);
+  assert.equal(
+    actionMinutes(5, "flintCampfire", withRanks({ quickFlint: 3 })),
+    2,
+  );
+});
+
+test("„Sucha hubka” lights the campfire with no sticks, and „Zapal — ognisko” keeps its two", () => {
+  const dry = withRanks({ dryTinder: 1 });
+  assert.deepEqual(actionPrice("flintCampfire", dry).pieces, []);
+  assert.deepEqual(actionPrice("lightCampfire", dry).pieces, [
+    { item: "stick", count: 2 },
+  ]);
+  const bare = at({ sticks: 0, campfires: unlit() });
+  const start = { ...bare, character: { ...bare.character, skills: dry } };
+  assert.equal(actionRefusal(start, CAMP), null);
+  const lit = step(endingNext(start, CAMP)).run;
+  assert.equal(lit.campfires[0].minutesLeft, 60);
+  assert.equal(lit.character.backpackPieces[0].wear, 1);
+  assert.notEqual(actionRefusal(start, { kind: "lightCampfire" }), null);
+});

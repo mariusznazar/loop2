@@ -10,6 +10,7 @@ import { sameHex } from "./hex.js";
 import {
   campfireLightCount,
   equipped,
+  flintLightCount,
   natureEnergyCost,
   repaired,
 } from "./program.js";
@@ -140,7 +141,10 @@ function landUse<T extends Landing>(
     case "lightCampfire":
     case "flintCampfire": {
       const { item } = CAMPFIRE.light;
-      const count = campfireLightCount(skills);
+      const count =
+        action.kind === "flintCampfire"
+          ? flintLightCount(skills)
+          : campfireLightCount(skills);
       if (!here || here.minutesLeft > 0 || backpack[item] < count) return state;
       const paid = toolUsed(using(item, count), action);
       if (paid === null) return state;

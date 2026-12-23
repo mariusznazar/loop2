@@ -125,6 +125,14 @@ export function campfireLightCount(skills: CharacterSkills): number {
   return skillBonus(skills, "cleanFlame") > 0 ? 0 : CAMPFIRE.light.count;
 }
 
+/**
+ * The sticks „Skrzesaj — ognisko” uses up: the data's count, none for a character with the bought
+ * branch „Sucha hubka” (D-562). „Zapal — ognisko” keeps its count whatever the flint branches.
+ */
+export function flintLightCount(skills: CharacterSkills): number {
+  return skillBonus(skills, "cleanFlint") > 0 ? 0 : CAMPFIRE.light.count;
+}
+
 /** What carrying out an action takes from the backpack and from the nature energy. */
 export type ActionPrice = {
   /** The pieces it uses up, in the order they leave the backpack; none where it uses none. */
@@ -167,10 +175,15 @@ export function actionPrice(
       pieces.push(CAMPFIRE.craft);
       break;
     case "lightCampfire":
-    case "flintCampfire":
       pieces.push({
         item: CAMPFIRE.light.item,
         count: campfireLightCount(skills),
+      });
+      break;
+    case "flintCampfire":
+      pieces.push({
+        item: CAMPFIRE.light.item,
+        count: flintLightCount(skills),
       });
       break;
     case "craft":
@@ -666,10 +679,11 @@ function worldRefusal(run: RunView, action: Action): string | null {
       const campfire = campfireHere(run);
       if (campfire === undefined) return "tu nie stoi ognisko";
       if (campfire.minutesLeft > 0) return "ognisko już płonie";
-      return holds(backpack, {
-        item: CAMPFIRE.light.item,
-        count: campfireLightCount(run.character.skills),
-      })
+      const count =
+        action.kind === "flintCampfire"
+          ? flintLightCount(run.character.skills)
+          : campfireLightCount(run.character.skills);
+      return holds(backpack, { item: CAMPFIRE.light.item, count })
         ? lackingTool(run.character, action)
         : lacking(backpack, CAMPFIRE.light);
     }

@@ -24,6 +24,10 @@ export const MINUTES_BY_ACTION = {
   sense: 0,
   renew: 0,
   drop: 3,
+  flintCampfire: 0,
+  flintItem: 0,
+  sharpen: 0,
+  patch: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -388,6 +392,7 @@ export const DOCUMENT = {
             weaponCrafting: { practice: 5, ranks: { strongBinding: 1 } },
             toolCrafting: { practice: 0, ranks: {} },
             clothingCrafting: { practice: 0, ranks: {} },
+            fireStriking: { practice: 0, ranks: {} },
           },
           generation: 3,
           gear: {
@@ -1105,6 +1110,10 @@ export const DOCUMENT = {
         sense: 0,
         renew: 0,
         drop: 3,
+        flintCampfire: 0,
+        flintItem: 0,
+        sharpen: 0,
+        patch: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },

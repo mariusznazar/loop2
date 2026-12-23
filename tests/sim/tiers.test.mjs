@@ -108,6 +108,11 @@ const TIERS = {
     ["patching", 5],
     ["strongShield", 6],
   ],
+  fireStriking: [
+    ["quickFlint", 1],
+    ["slowFlint", 3],
+    ["dryTinder", 5],
+  ],
   wrapSpell: [
     ["longerWrap", 1],
     ["cheaperWrap", 2],

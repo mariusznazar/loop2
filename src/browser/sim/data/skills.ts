@@ -131,6 +131,13 @@ const skills = {
     ],
     thresholds: [3, 8, 15, 25, 40, 60, 85, 115, 150, 190],
   },
+  // The craftsman's tree of lighting a fire with a flint, after its trees of making and before the
+  // spell trees, which the mage alone holds (D-560, D-562).
+  fireStriking: {
+    name: "Krzesanie ognia",
+    grownBy: [{ action: "flintCampfire" }, { action: "flintItem" }],
+    thresholds: [2, 6, 14, 30, 60],
+  },
   // The six spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
@@ -192,6 +199,10 @@ export type BranchEffect =
    * the starting satiety (D-379).
    */
   | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Gives a finished „Skrzesaj” a chance, `amount` for each rank, that it takes no use of the flint
+   * (D-562); the draw of that chance has its own generator (D-22).
+   */
   | {
       kind:
         | "gatherChance"
@@ -200,7 +211,8 @@ export type BranchEffect =
         | "reduction"
         | "healing"
         | "healthRegain"
-        | "bindingBlows";
+        | "bindingBlows"
+        | "flintSpare";
       amount: number;
     }
   /**
@@ -224,7 +236,8 @@ export type BranchEffect =
       amount: number;
     }
   | { kind: "lastingWrap"; blows: number }
-  | { kind: "cleanFlame" | "scout" | "firstStrike" }
+  /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
+  | { kind: "cleanFlame" | "cleanFlint" | "scout" | "firstStrike" }
   | { kind: "action"; action: ActionId };
 
 /**
@@ -684,6 +697,38 @@ export const BRANCHES = {
     // The clothing draws no blows, so the raise reaches the shield alone.
     effect: { kind: "pieceNumber", number: "blows", amount: 5 },
     preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
+  },
+  // The branches of the tree of lighting a fire with a flint (D-496, D-562).
+  quickFlint: {
+    skill: "fireStriking",
+    tier: 1,
+    name: "Wprawne krzesanie",
+    description: "Krótsze krzesanie ognia",
+    costs: [1, 1, 1],
+    effect: {
+      kind: "duration",
+      actions: ["flintCampfire", "flintItem"],
+      amount: 1,
+    },
+    // A lighting takes at least `MINIMUM_ACTION_MINUTES`, so the ranks may take off less than they give.
+    preview: { base: 0, step: 1, unit: "min skrócenia", atMost: true },
+  },
+  slowFlint: {
+    skill: "fireStriking",
+    tier: 3,
+    name: "Oszczędne krzesanie",
+    description: "Krzesiwo zużywa się wolniej",
+    costs: [1, 1],
+    effect: { kind: "flintSpare", amount: 0.25 },
+    preview: { base: 0, step: 25, unit: "% szansy" },
+  },
+  dryTinder: {
+    skill: "fireStriking",
+    tier: 5,
+    name: "Sucha hubka",
+    description: "Rozpala ognisko krzesiwem bez zużywania patyków",
+    costs: [3],
+    effect: { kind: "cleanFlint" },
   },
   // The branches of the spell trees after „Płomyk”, tree by tree in the order of the spells' data and within a tree
   // by tier (D-496). The numbers of the preview are the numbers the player sees before the purchase; the

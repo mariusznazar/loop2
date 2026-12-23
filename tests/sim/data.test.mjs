@@ -824,6 +824,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["craftCampfire", "fire"],
       ["lightCampfire", "fire"],
       ["lightItem", "fire"],
+      ["flintCampfire", "fire"],
+      ["flintItem", "fire"],
       ["feedCampfire", "fire"],
       ["eat", "foodAndCombat"],
       ["tend", "foodAndCombat"],
@@ -837,6 +839,8 @@ test("each action names its group and each condition its group in the pick", () 
       ["equip", "foodAndCombat"],
       ["craft", "crafting"],
       ["repair", "crafting"],
+      ["sharpen", "crafting"],
+      ["patch", "crafting"],
       ["wrap", "spells"],
       ["sense", "spells"],
       ["renew", "spells"],
@@ -1621,6 +1625,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "craft", item: "rope" },
           { action: "craft", item: "stoneHatchet" },
+          { action: "sharpen", item: "stoneHatchet" },
           { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
         ],
@@ -1634,7 +1639,16 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "leatherTunic" },
           { action: "craft", item: "furTunic" },
           { action: "craft", item: "hideShield" },
+          { action: "patch", item: "fiberCap" },
+          { action: "patch", item: "fiberTunic" },
+          { action: "patch", item: "fiberLeggings" },
+          { action: "patch", item: "leatherTunic" },
+          { action: "patch", item: "furTunic" },
         ],
+      ],
+      [
+        "Krzesanie ognia",
+        [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
       [
         "Rzucanie czaru Płomyk",
@@ -1693,7 +1707,7 @@ test("the trees stand in three groups read from the archetypes: the shared, the 
   );
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 1),
-    ["weaponCrafting", "toolCrafting", "clothingCrafting"],
+    ["weaponCrafting", "toolCrafting", "clothingCrafting", "fireStriking"],
   );
 });
 
@@ -1715,7 +1729,7 @@ test("the elemental mage holds the shared trees and the six spell trees", () => 
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 17);
+  assert.equal(Object.keys(SKILLS).length, 18);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -1936,6 +1950,27 @@ const ROWS = [
     // D-150: „Zawierucha” is discovered with the tree of „Podmuch”, the tree whose branch opens it.
     event: { kind: "treeDiscovered", skill: "gustSpell" },
     actions: ["gale"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-560: the first flint made brings „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”.
+    event: { kind: "crafted", item: "flint" },
+    actions: ["flintCampfire", "flintItem"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Naostrz”, which a branch of the tree of tools opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "toolCrafting" },
+    actions: ["sharpen"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-195: „Załataj”, which a branch of the tree of clothing opens, is discovered with its tree.
+    event: { kind: "treeDiscovered", skill: "clothingCrafting" },
+    actions: ["patch"],
     conditions: [],
     items: [],
   },
