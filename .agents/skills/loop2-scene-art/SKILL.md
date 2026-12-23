@@ -1,6 +1,6 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or taken from a new pack - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text, drawn for the game or taken from a new pack - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture or an effect of the scene.
 ---
 
 # loop2-scene-art
@@ -87,6 +87,27 @@ A task goes through as many steps as its picture needs; most stop at the second.
      (`the-way-update-part-map`).
 
    Before the pack is proposed, make the first check below: its scale against Pixel Crawler's.
+
+6. **A thing the game draws itself.** A thing with no picture in the scene, such as the prop of a new
+   resource, the maker of the change draws, in the spirit of the pictures of Pixel Crawler and traced from
+   no picture of a pack (D-271); the merge does not wait for the human (D-415). It is written as a grid
+   from nothing, one letter to a pixel, and `grid.mjs to-png` of step 4 makes it a PNG:
+
+   ```sh
+   node .claude/skills/loop2-scene-art/grid.mjs to-png .runs/<name>/<thing>.txt assets/sprites/<thing>.png
+   ```
+
+   - Look first at the things that stand beside it: `grid.mjs to-grid` of `moss.png`, `sticks.png` or
+     `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 32, a dark outline of one pixel
+     and four to six colours.
+   - Give it a shape no other thing has, not a colour alone, and draw no light of a fire and no shadow on
+     the snow, which the scene lays (D-315).
+   - Look at it on the snow at both sizes of the scene, `preview.mjs` with `--scale 1` and `--scale 2`,
+     with the cloud of dust beside it, and make the second and third checks below.
+   - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place;
+     `tests/view/scene-props.test.mjs` holds where it may stand and that no other resource has its
+     picture. The file enters point 2 of the list of `README.md` and `PACK_OF_SPRITE` in
+     `tests/view/icons.test.mjs`, under the game's own drawings.
 
 ## The three checks
 

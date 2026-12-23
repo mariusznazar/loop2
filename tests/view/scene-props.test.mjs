@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
+import {
+  SCENE,
+  SCENE_FIGHT,
+  SCENE_FIRE,
+  SCENE_PROPS,
+} from "../../dist/browser/sim/data/scene.js";
+import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
+import {
+  newKnowingGame,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
+import { decodePng } from "./png-pixels.mjs";
+
+// The limits of the task that gave each resource a prop, in the pixels of the 336 × 152 frame.
+const FROST = 16;
+const FARTHEST_LINE = 122;
+const MAGE_LINE = 136;
+const CREATURE_WIDTH = 64;
+// The figure of the mage: 25 columns of its 64-pixel frame, 20 to 44 where it faces right and their
+// mirror, 19 to 43, where it faces left, and 32 rows over the line it stands on.
+const FIGURE = {
+  right: { from: 20, to: 45 },
+  left: { from: 19, to: 44 },
+  height: 32,
+};
+
+const boxOf = ({ picture, place }) => ({
+  left: place.x,
+  right: place.x + picture.width,
+  top: place.y - picture.height,
+  bottom: place.y,
+});
+
+const figureAt = (mageAt, faces) => ({
+  left: mageAt + FIGURE[faces].from,
+  right: mageAt + FIGURE[faces].to,
+  top: MAGE_LINE - FIGURE.height,
+  bottom: MAGE_LINE,
+});
+
+const overlap = (a, b) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+const props = Object.entries(SCENE_PROPS);
+
+// invariant: scene-picture-coverage
+test("every resource of the data has a prop of its own, whose picture is no other resource's, in its file and in its pixels", () => {
+  for (const resource of Object.keys(RESOURCES))
+    assert.ok(
+      Object.hasOwn(SCENE_PROPS, resource),
+      `the resource ${resource} has no prop in SCENE_PROPS`,
+    );
+  const seen = new Map();
+  for (const [resource, { picture }] of props) {
+    const { width, height, pixels } = decodePng(picture.file);
+    // A file copied under another name is the same picture too.
+    for (const key of [picture.file, JSON.stringify([width, height, pixels])]) {
+      assert.equal(
+        seen.get(key),
+        undefined,
+        `${resource} stands in the same picture as ${seen.get(key)}`,
+      );
+      seen.set(key, resource);
+    }
+  }
+});
+
+test("the size of each prop in the data is the size of its file, one still frame", () => {
+  for (const [resource, { picture }] of props) {
+    const { width, height } = decodePng(picture.file);
+    assert.deepEqual(
+      [picture.width, picture.height, picture.frames],
+      [width, height, 1],
+      resource,
+    );
+  }
+});
+
+test("no two props touch, also of resources no map holds together, and none touches the fire or the waiting mage", () => {
+  const boxes = [
+    ...props.map(([resource, spot]) => [resource, boxOf(spot)]),
+    ["fire", boxOf(SCENE_FIRE)],
+  ];
+  boxes.forEach(([name, box], i) => {
+    for (const [other, otherBox] of boxes.slice(i + 1))
+      assert.ok(!overlap(box, otherBox), `${name} over ${other}`);
+    // The waiting mage keeps the way it walked in, so both ways count.
+    for (const faces of ["left", "right"])
+      assert.ok(
+        !overlap(box, figureAt(SCENE.clearingX, faces)),
+        `${name} over the waiting mage`,
+      );
+  });
+});
+
+test("every prop stands between the line of the berry bush and the mage's line, clear of the frost at the sides", () => {
+  for (const [resource, spot] of props) {
+    const { left, right, bottom } = boxOf(spot);
+    assert.ok(
+      bottom >= FARTHEST_LINE && bottom <= MAGE_LINE,
+      `${resource}: line ${bottom}`,
+    );
+    assert.ok(
+      left >= FROST && right <= SCENE.width - FROST,
+      `${resource}: columns ${left} to ${right - 1}`,
+    );
+  }
+});
+
+test("the mage at a prop reaches it and leaves a part of it seen, and a creature fits in the frame on the mage's right", () => {
+  for (const [resource, spot] of props) {
+    const prop = boxOf(spot);
+    const figure = figureAt(spot.mageAt, spot.mageFaces);
+    const between =
+      spot.mageFaces === "right"
+        ? prop.left - figure.right
+        : figure.left - prop.right;
+    assert.ok(between <= 0, `${resource}: ${between} px short of it`);
+    assert.ok(
+      figure.left > prop.left || figure.right < prop.right,
+      `${resource}: hidden whole`,
+    );
+    const creatureRight =
+      spot.mageAt + FIGURE.right.to + SCENE_FIGHT.gap + CREATURE_WIDTH;
+    assert.ok(creatureRight <= SCENE.width, `${resource}: ${creatureRight}`);
+  }
+});
+
+test("the scene of each map shows the props of the resources the map holds and no others, each at its place", () => {
+  // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
+  const sent = send(
+    createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  for (const [mapId, map] of Object.entries(MAPS)) {
+    const drawing = sceneDrawing({ ...sent, run: { ...sent.run, mapId } });
+    assert.deepEqual(
+      drawing.props.map(({ resource }) => resource).sort(),
+      map.resources.map(({ id }) => id).sort(),
+      mapId,
+    );
+    for (const { resource, x, y, href } of drawing.props) {
+      const { place, picture } = SCENE_PROPS[resource];
+      assert.deepEqual(
+        [x, y, href],
+        [place.x, place.y, `/sprites/${picture.file}`],
+        `${mapId}: ${resource}`,
+      );
+    }
+  }
+});
