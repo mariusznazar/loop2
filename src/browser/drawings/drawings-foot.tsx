@@ -4,10 +4,33 @@
  * the licence of three.js, which the build writes beside the page as `three-LICENSE.txt`. The icons
  * are not credited here: the page draws no icon. Nothing runs when the module is imported.
  */
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { PACK_CREDITS } from "../view/credits.js";
 
 /** The name of the file of the three.js licence that `scripts/static-files.mjs` writes beside the page. */
 const THREE_LICENCE_FILE = "three-LICENSE.txt";
+
+/**
+ * The page in place of the drawings when the list of variants cannot be read: one sentence, then the
+ * foot, so the page is not blank. Nothing else of the page is drawn.
+ */
+export function createNoVariantsPage(): HTMLElement {
+  const element = document.createElement("main");
+  element.className = "app-main drawings-page";
+  const root = createRoot(element);
+  flushSync(() => {
+    root.render(
+      <>
+        <p className="drawings-cannot" role="status">
+          Nie udało się wczytać listy rysunków.
+        </p>
+        <DrawingsFoot />
+      </>,
+    );
+  });
+  return element;
+}
 
 export function DrawingsFoot() {
   return (
