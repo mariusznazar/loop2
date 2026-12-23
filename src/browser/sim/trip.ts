@@ -1,6 +1,7 @@
 import { backpackCap, newBackpack } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
+import { workingEntries } from "./gone-parts.js";
 import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
 import type {
   Backpack,
@@ -54,7 +55,7 @@ export function sendTake(
   map: MapDef,
 ): TripEntry[] {
   return clipTrip(
-    plan.take,
+    workingEntries(plan.take),
     chest.pieces,
     Math.min(height, map.carryIn ?? Infinity),
   );
@@ -133,7 +134,10 @@ export function tripLoot(
   );
 }
 
-/** A map-specific warning ignores stock: the map, rather than the backpack, cuts this plan. */
+/**
+ * A map-specific warning ignores stock: the map, rather than the backpack, cuts this plan. A gone
+ * position asks for nothing (D-547).
+ */
 export function tripEntryCut(
   plan: TripPlan,
   height: number,
@@ -144,7 +148,7 @@ export function tripEntryCut(
     map.carryIn <
       Math.min(
         height,
-        plan.take.reduce((sum, entry) => sum + entry.count, 0),
+        workingEntries(plan.take).reduce((sum, entry) => sum + entry.count, 0),
       )
   );
 }

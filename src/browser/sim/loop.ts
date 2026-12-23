@@ -11,6 +11,7 @@ import { requireSafeMoment } from "./safe-moment.js";
 import { newMapRun, stepMinute, type GameEvent } from "./run.js";
 import { paidPractice, sumPractice } from "./skills.js";
 import { teamAtRunEnd } from "./gear.js";
+import { workingEntries } from "./gone-parts.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import type {
   AwayReportLine,
@@ -373,7 +374,7 @@ function takeEnd(
       run.character.backpackPieces,
       tripLoot(
         {
-          bringPlan: loop.program.tripPlan.bring,
+          bringPlan: workingEntries(loop.program.tripPlan.bring),
           character: run.character,
         },
         chest,

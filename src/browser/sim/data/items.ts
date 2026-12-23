@@ -612,16 +612,3 @@ export type CountedWeaponId = Exclude<WeaponId, PieceKind>;
 
 /** The items of the game: everything the backpack can hold, whether or not some map lays it on a tile. */
 export const ITEMS: Record<ItemId, ItemDef> = ITEM_ROWS;
-
-/**
- * The item each former kind of action stood for by its kind alone, by that kind: the target of the
- * verb that took its place, where the reader of a previous save's programs translates it (D-401). A
- * kind whose name the verb keeps, such as `eat`, stands here too. A change that rewrites a kind of
- * action adds its entry here.
- */
-export const FORMER_ACTION_ITEMS = {
-  strikeWithStick: "stick",
-  eat: "berry",
-  feedCampfire: "stick",
-  lightItem: "stick",
-} as const satisfies Record<string, ItemId>;

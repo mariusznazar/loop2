@@ -13,9 +13,18 @@ Czytaj również ogólne wytyczne kodowania.
 
 ## Files of this kind
 
-| File | Status | Decision |
-|---|---|---|
-| `src/browser/sim/saved-game.ts` | exemplar | D-213 |
+| File                                         | Status   | Decision |
+| -------------------------------------------- | -------- | -------- |
+| `src/browser/sim/saved-game.ts`              | exemplar | D-213    |
+| `src/browser/sim/carried-save.ts`            | reader   | D-206    |
+| `src/browser/sim/carried-team.ts`            | reader   | D-206    |
+| `src/browser/sim/carried-programs.ts`        | reader   | D-206    |
+| `src/browser/sim/carried-outings.ts`         | reader   | D-546    |
+| `src/browser/sim/carried-trees.ts`           | reader   | D-545    |
+| `src/browser/sim/carried-numbers.ts`         | reader   | D-206    |
+| `src/browser/sim/closed-outings.ts`          | reader   | D-546    |
+| `src/browser/sim/completed-understanding.ts` | reader   | D-206    |
+| `src/browser/sim/kept-copy.ts`               | reader   | D-546    |
 
 ## Rules
 
@@ -69,7 +78,7 @@ export function copyDocument(document: { items: number[] }): { items: number[] }
 
 ### Odmowa zamiast wyjątku
 
-- **Decision:** D-213 · D-206 · D-386 · D-403
+- **Decision:** D-213 · D-206 · D-386
 - **Invariant:** save-version
 - **Good:** Dokument bieżącej wersji z obcym kluczem dostaje odmowę z powodem `shape`, dokument innej wersji powód `version`, a dobrze zbudowany dokument ze skrzynią ponad pojemnością z danych wczytuje się taki, jaki jest.
 - **Bad:** Wczytanie rzuca wyjątek na nieoczekiwanym kształcie, uzupełnia brakujący klucz, zamiast odmówić, odpowiada odmową na błąd własnego kodu albo odmawia dobrze zbudowanemu dokumentowi za liczbę ponad limitem z danych lub przycina ją do limitu.
@@ -95,7 +104,7 @@ zgadzają, dostaje `shape`, także wtedy, gdy ich zgodność zapisuje regułę g
 dzisiejszych reguł i danych gry, wczytanie wczytuje taki, jaki jest: niczego nie
 przycina i niczego nie naprawia, bo limitów balansu pilnuje symulacja w chwili
 ruchu (D-386). Jedynym wyjątkiem jest odmowa stanu, w którym gra nie może iść
-dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-403)
+dalej, dziś Zrozumienia bez „Zawsze” i „Eksploruj” (D-213)
 oraz Zrozumienia bez żadnego archetypu; kolejny taki
 wyjątek wymaga zmiany D-213, nie osądu autora zmiany. Brakujących kluczy nie
 uzupełniaj. Przy błędzie nie zwracaj części stanu.
@@ -121,13 +130,33 @@ wypełnia każdą gałąź opcjonalną, sprawdza, że dokument wczytuje się w o
 stan gry, i że stała jest równa wersji zapisanej obok. Zmiana kształtu każe
 ścisłemu wczytaniu odmówić temu dokumentowi, więc test czerwienieje. Dokument
 w teście przepisz tylko razem z podniesieniem wersji, a wersję, która przestaje
-być bieżąca, trzyma w teście jej mały dokument, odrzucany jako inna wersja,
-cokolwiek niesie jego gra; każda poprzednia wersja ma taki dokument. Przegląd
+być bieżąca, trzyma w teście jej dokument w całości, z tym, co ma z niego zostać:
+wersja od 24 w górę jest przenoszona przez czytnik, a starsza odrzucana jako inna
+wersja. Każda wersja od 24 ma taki dokument w `tests/sim/carried-versions.test.mjs`,
+a jego pola, każde z osobna, sprawdza `tests/sim/carried-fields.test.mjs`. Przegląd
 sprawdza tę parę. Test nie podnosi wersji sam: podniesienie jest decyzją autora zmiany.
 Dokument w teście wolno przepisać bez podniesienia wersji tylko wtedy, gdy
 żaden zapis stanu gry bieżącej wersji nie istnieje nigdzie, bo zmiana jeszcze
 nie trafiła na żaden serwer; komentarz nad dokumentem w teście mówi o tym
 wyjątku.
+
+Co robi autor zmiany kształtu zapisu:
+
+1. Podnosi wersję zapisu o jeden i dopisuje nowe pole do pełnego zapisu bieżącej
+   wersji w teście (`tests/sim/saved-game.test.mjs`).
+2. Mówi, co czytnik robi z nowym polem: przenosi je (i jaką wartość dostaje zapis,
+   który go nie ma) albo wymienia je jako pomijane. Bez tego test pól
+   (`tests/sim/carried-fields.test.mjs`) nie przechodzi.
+3. Gdy usuwa z danych gry czynność, warunek, przedmiot, umiejętność, gałąź, mapę,
+   stworzenie albo archetyp, dopisuje w `src/browser/sim/data/former-names.ts` jeden
+   wiersz z jej starą nazwą. Gdy ją przemianowuje, dopisuje jeden wiersz „stare →
+   nowe”. Każdy nowy identyfikator dopisuje w rejestrze w
+   `tests/sim/former-names.test.mjs`.
+4. Zapis wersji, która przestaje być bieżąca, zostawia w `tests/sim/carried-versions.test.mjs`
+   w całości, z tym, co ma z niego zostać.
+5. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
+   przy najbliższej zmianie wersji, czy kupione stopnie da się dalej mieć. Do tego
+   czasu drzewo zostaje takie, jakie jest.
 
 Wobec danych gry wczytanie czyta tylko to, co należy do budowy dokumentu:
 identyfikatory map, zasobów, przedmiotów, stworzeń, rodzajów działań
@@ -160,10 +189,12 @@ usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuj
 grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
 bieżącej wersji, chyba że zmienia to, co według akapitu wyżej wczytanie czyta
 z danych: dokument bieżącej wersji, który po takiej zmianie przestaje się z tym
-zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — jest
-odrzucany jako uszkodzony
-(powód `shape`, zdanie „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od
-nowa.”), nie jako inna wersja.
+zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — dostaje
+odmowę z powodem `shape` i trafia do czytnika z D-206, który przenosi z niego to,
+co rozumie, a resztę wymienia graczowi (zdanie „Zapis był uszkodzony. Gra wczytała
+z niego to, co się dało.”). Identyfikator, który dane zastąpiły albo usunęły,
+czyta czytnik przez wpis w `src/browser/sim/data/former-names.ts` (D-549), więc
+taki dokument nie jest odrzucany jako inna wersja ani jako uszkodzony.
 
 ## Examples
 

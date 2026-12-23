@@ -4,7 +4,7 @@
  * blocked state, its previous-save privilege and its role, and the four buttons of D-411 — „Zablokuj”
  * (not at an account with the owner role), „Odblokuj”, „Nadaj uprawnienie do poprzedniego zapisu” and
  * „Odbierz uprawnienie do poprzedniego zapisu”. „Zablokuj” opens a confirmation under its row, as
- * „Zacznij od zera” does on Programy (D-402); the other three act at once. Of each pair of buttons the
+ * „Zacznij od nowa” does on Programy (D-402); the other three act at once. Of each pair of buttons the
  * one that makes no sense for the row's state is disabled. While an answer is awaited every button of
  * the list is disabled and keeps its text (D-44), and the commit that brings the answer gives focus
  * back to the control the player started from, or to its counterpart where the answer made that
@@ -31,7 +31,7 @@
  * privilege; `accounts-role` the role; `accounts-actions` the four buttons; `accounts-confirm` the
  * confirmation of „Zablokuj”; `accounts-confirm-text` its sentence of effects.
  *
- * The confirmation's „Wróć” is the plain button of D-44, as in the confirmation of „Zacznij od zera”
+ * The confirmation's „Wróć” is the plain button of D-44, as in the confirmation of „Zacznij od nowa”
  * (`program-list.tsx`): the confirmation is no form, so the secondary action of D-275 does not apply.
  */
 import { useLayoutEffect, useRef } from "react";

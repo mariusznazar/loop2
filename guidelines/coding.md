@@ -11,22 +11,22 @@ Wytyczne przyjmują szablony przypiętego the-way zgodnie z D-28.
 
 ## Kinds of code
 
-| Kind | File | When to read |
-|---|---|---|
-| content-data | `guidelines/coding-content-data.md` | Przed dodaniem lub zmianą pliku danych treści gry w simulation. |
-| simulation-module | `guidelines/coding-simulation-module.md` | Przed dodaniem lub zmianą modułu simulation poza danymi treści gry i plikiem zapisu gry. |
-| saved-game | `guidelines/coding-saved-game.md` | Przed dodaniem lub zmianą pliku simulation, który zamienia stan gry na dokument zapisu albo dokument pobrany z serwera lub zachowany w pamięci strony po zapisie, który nie zastał sesji, na stan gry lub odmowę. |
-| browser-module | `guidelines/coding-browser-module.md` | Przed dodaniem lub zmianą modułu browser-view w katalogu widoku. |
-| http-application | `guidelines/coding-http-application.md` | Przed dodaniem lub zmianą pliku składającego aplikację HTTP w account-server. |
-| password-hashing | `guidelines/coding-password-hashing.md` | Przed dodaniem lub zmianą pliku wykonującego haszowanie albo sprawdzanie haseł. |
-| database-access | `guidelines/coding-database-access.md` | Przed dodaniem lub zmianą pliku dostępu do bazy danych. |
-| session-store | `guidelines/coding-session-store.md` | Przed dodaniem lub zmianą magazynu sesji biblioteki. |
-| account-policy | `guidelines/coding-account-policy.md` | Przed dodaniem lub zmianą pliku sprawdzania danych logowania i rejestracji albo dopuszczania prób. |
-| browser-api-client | `guidelines/coding-browser-api-client.md` | Przed dodaniem lub zmianą pliku klienta API serwera w przeglądarce. |
-| mail-sending | `guidelines/coding-mail-sending.md` | Przed dodaniem lub zmianą pliku wysyłki poczty w account-server. |
-| balance-instrument | `guidelines/coding-balance-instrument.md` | Przed dodaniem lub zmianą pliku kodu przyrządu balansu w `balance/`. |
-| node-script | `guidelines/coding-node-script.md` | Przed dodaniem lub zmianą pliku `.mjs` leżącego wprost w `scripts/`. |
-| python-script | `guidelines/coding-python-script.md` | Przed dodaniem lub zmianą skryptu w Pythonie w `scripts/`. |
+| Kind               | File                                      | When to read                                                                                                                                                                                                      |
+| ------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| content-data       | `guidelines/coding-content-data.md`       | Przed dodaniem lub zmianą pliku danych treści gry w simulation.                                                                                                                                                   |
+| simulation-module  | `guidelines/coding-simulation-module.md`  | Przed dodaniem lub zmianą modułu simulation poza danymi treści gry i plikiem zapisu gry.                                                                                                                          |
+| saved-game         | `guidelines/coding-saved-game.md`         | Przed dodaniem lub zmianą pliku simulation, który zamienia stan gry na dokument zapisu albo dokument pobrany z serwera lub zachowany w pamięci strony po zapisie, który nie zastał sesji, na stan gry lub odmowę. |
+| browser-module     | `guidelines/coding-browser-module.md`     | Przed dodaniem lub zmianą modułu browser-view w katalogu widoku.                                                                                                                                                  |
+| http-application   | `guidelines/coding-http-application.md`   | Przed dodaniem lub zmianą pliku składającego aplikację HTTP w account-server.                                                                                                                                     |
+| password-hashing   | `guidelines/coding-password-hashing.md`   | Przed dodaniem lub zmianą pliku wykonującego haszowanie albo sprawdzanie haseł.                                                                                                                                   |
+| database-access    | `guidelines/coding-database-access.md`    | Przed dodaniem lub zmianą pliku dostępu do bazy danych.                                                                                                                                                           |
+| session-store      | `guidelines/coding-session-store.md`      | Przed dodaniem lub zmianą magazynu sesji biblioteki.                                                                                                                                                              |
+| account-policy     | `guidelines/coding-account-policy.md`     | Przed dodaniem lub zmianą pliku sprawdzania danych logowania i rejestracji albo dopuszczania prób.                                                                                                                |
+| browser-api-client | `guidelines/coding-browser-api-client.md` | Przed dodaniem lub zmianą pliku klienta API serwera w przeglądarce.                                                                                                                                               |
+| mail-sending       | `guidelines/coding-mail-sending.md`       | Przed dodaniem lub zmianą pliku wysyłki poczty w account-server.                                                                                                                                                  |
+| balance-instrument | `guidelines/coding-balance-instrument.md` | Przed dodaniem lub zmianą pliku kodu przyrządu balansu w `balance/`.                                                                                                                                              |
+| node-script        | `guidelines/coding-node-script.md`        | Przed dodaniem lub zmianą pliku `.mjs` leżącego wprost w `scripts/`.                                                                                                                                              |
+| python-script      | `guidelines/coding-python-script.md`      | Przed dodaniem lub zmianą skryptu w Pythonie w `scripts/`.                                                                                                                                                        |
 
 ## Rules
 
@@ -273,7 +273,7 @@ Zdarzenia biznesowe:
 - wiadomość wysłana (`message-sent`);
 - adres potwierdzony (`email-confirmed`);
 - hasło ustawione odnośnikiem (`password-set`);
-- poprzedni zapis odłożony przez reset gry (`saved-game-reset`);
+- poprzedni zapis odłożony przez reset całej gry (`saved-game-reset`); reset części gry i przywrócenie poprzedniego zapisu nie zapisują żadnego zdarzenia, bo serwer widzi tylko zapis z oznaczeniem i nie odróżni ich od innego;
 - konto zablokowane (`account-blocked`);
 - konto odblokowane (`account-unblocked`);
 - uprawnienie do poprzedniego zapisu nadane (`account-previous-save-granted`);
@@ -359,18 +359,18 @@ w starym miejscu odpowiedź za kod, który leży gdzie indziej.
 
 - **Decision:** none
 - **Invariant:** none
-- **Good:** Czytnik poprzednich programów sprawdza klucze, listy i własne wartości dokumentu funkcjami z `src/browser/sim/document-checks.ts` i sam odpowiada na ich wynik pominięciem pozycji.
-- **Bad:** Plik czyta dokument spoza programu — zapis gry, poprzednie programy, odpowiedź serwera — własną kopią funkcji sprawdzającej klucze, typ obiektu, własne wartości albo luki w liście.
+- **Good:** Czytnik zapisów poprzednich wersji (`src/browser/sim/carried-save.ts` i pliki, które czyta) sprawdza klucze, listy i własne wartości dokumentu funkcjami z `src/browser/sim/document-checks.ts` i sam odpowiada na ich wynik pominięciem pozycji albo wymienieniem jej graczowi.
+- **Bad:** Plik czyta dokument spoza programu — zapis gry, zapis poprzedniej wersji, odpowiedź serwera — własną kopią funkcji sprawdzającej klucze, typ obiektu, własne wartości albo luki w liście.
 
 Każdy kod, który czyta dokument przychodzący spoza programu — dziś zapis gry,
-poprzednie programy i odpowiedzi serwera kont — sprawdza go wspólnymi funkcjami
+zapis poprzedniej wersji czytany przez czytnik i odpowiedzi serwera kont — sprawdza go wspólnymi funkcjami
 sprawdzającymi z `src/browser/sim/document-checks.ts`, a nie kopią własną:
 `isPlainObject`, `ownData`, `hasExactKeys` i `listWithoutHoles`. Zwracają wartość,
 `undefined` albo wynik logiczny (`isPlainObject` i `hasExactKeys`), nigdy nie
 rzucają, a własne klucze czytają przez `Reflect.ownKeys`, więc klucz dziedziczony
 się nie liczy, a własny `__proto__` tak. Odpowiedź na porażkę zostaje po stronie
 wywołującego: `src/browser/sim/saved-game.ts` odmawia,
-`src/browser/sim/previous-programs.ts` pomija pozycję, a
+`src/browser/sim/carried-programs.ts` pomija pozycję albo ją wymienia, a
 `src/browser/account-api.ts` oddaje `null` jako odpowiedź, której nie rozumie.
 Nie pisz w czytniku funkcji, która powtarza którąś ze wspólnych; gdy czytnik
 potrzebuje sprawdzenia, którego wspólne funkcje nie dają w całości — na przykład

@@ -133,7 +133,7 @@ function sameScreen(one: Screen, other: Screen): boolean {
  * the focus a script moves after a reload or a click as visible and draws the ring round the whole
  * screen.
  */
-function focusContainer(container: HTMLElement): void {
+export function focusContainer(container: HTMLElement): void {
   const fromKeyboard =
     document.activeElement?.matches(":focus-visible") === true;
   container.focus({ preventScroll: true, focusVisible: fromKeyboard });

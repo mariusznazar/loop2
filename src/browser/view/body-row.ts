@@ -8,6 +8,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
+import { tenths } from "../sim/element-words.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { Body, MapRun, RunCharacter } from "../sim/types.js";
@@ -18,16 +19,6 @@ import {
   type Worn,
   wornInsulation,
 } from "../sim/worn.js";
-
-/**
- * A number cut down to tenths, with a decimal comma: 36.976 as „36,9”. The body row writes the
- * temperature so, and the sentence of a rule the number of a condition that takes tenths.
- */
-export function tenths(value: number): string {
-  // The body's numbers keep six decimal places, so value * 10 lies far from a whole number
-  // unless the value is one tenth exactly, and the cut never falls a tenth short.
-  return (Math.floor(value * 10) / 10).toFixed(1).replace(".", ",");
-}
 
 /**
  * A number cut down to a whole number, the way the body row writes health and nature energy: 71.1

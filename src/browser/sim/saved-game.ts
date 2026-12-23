@@ -14,7 +14,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import { fitsSlot, gearSlots } from "./character.js";
-import { GEAR_SLOTS } from "./data/gear.js";
+import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { HINTS } from "./data/hints.js";
 import {
   hasExactKeys,
@@ -106,7 +106,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 25;
+export const SAVED_GAME_VERSION = 26;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -136,6 +136,19 @@ class Refused extends Error {}
 /** Stops the reading of a document it does not admit; the load catches it and refuses. */
 function refuse(): never {
   throw new Refused("saved game: not admitted");
+}
+
+/**
+ * Runs one of this file's checks for a reader of its own: what the check gives, or nothing where it
+ * refuses. Every other error is a fault of the code and passes through (D-213).
+ */
+export function orNothing<T>(check: () => T): T | undefined {
+  try {
+    return check();
+  } catch (error) {
+    if (error instanceof Refused) return undefined;
+    throw error;
+  }
 }
 
 /** An object made by an object literal or JSON.parse: neither a list nor of another prototype. */
@@ -197,19 +210,19 @@ function finite(value: unknown, min = -Infinity): number {
 }
 
 /** A safe integer, such as a coordinate, from `min` up. */
-function integer(value: unknown, min = -Infinity): number {
+export function integer(value: unknown, min = -Infinity): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < min)
     refuse();
   return value;
 }
 
 /** A count or a game minute: a safe integer from 0 up. */
-function count(value: unknown): number {
+export function count(value: unknown): number {
   return integer(value, 0);
 }
 
 /** An identity: a safe integer from 1 up. */
-function identity(value: unknown): number {
+export function identity(value: unknown): number {
   return integer(value, 1);
 }
 
@@ -247,7 +260,7 @@ function uniqueOf<K extends string>(
 }
 
 /** A name as the game gives one: no white space around it, not empty. */
-function givenName(value: unknown): string {
+export function givenName(value: unknown): string {
   const named = text(value);
   if (characterName(named) !== named) refuse();
   return named;
@@ -275,7 +288,8 @@ const RESOURCES_OF_ANY_MAP = allowedResources(null);
 /**
  * A program the program check admits as it stands, its conditions read as stored, by type and
  * identifier and not against today's range, step and fitting of the data (D-213), with its trip
- * counts safe integers from 1 up (D-181) and no key besides those the check builds.
+ * counts safe integers from 1 up (D-181) and no key besides those the check builds. A well-formed
+ * gone part (D-547) is admitted here and nowhere else in the document.
  */
 function program(value: unknown): Program {
   try {
@@ -419,6 +433,21 @@ function practice(value: unknown): Practice {
   return held;
 }
 
+/** The entry of the skill `id`: its practice and the ranks of the branches of its own tree. */
+export function skillEntry(
+  value: unknown,
+  id: SkillId,
+): NonNullable<CharacterSkills[SkillId]> {
+  const read = fields(value, ["practice", "ranks"]);
+  const ranks: Partial<Record<BranchId, number>> = {};
+  for (const [key, rank] of entries(read.ranks)) {
+    const branch = oneOf(key, BRANCHES);
+    if (BRANCHES[branch].skill !== id) refuse();
+    ranks[branch] = identity(rank);
+  }
+  return { practice: count(read.practice), ranks };
+}
+
 /**
  * A character's skills (D-191): each with its practice and the ranks of the branches of its own
  * tree, a key that names a branch of another tree being no branch of this one, and a rank only in a
@@ -434,14 +463,9 @@ function characterSkills(
   const skills: CharacterSkills = {};
   for (const [key, entry] of entries(value)) {
     const id = oneOf(key, SKILLS);
-    const read = fields(entry, ["practice", "ranks"]);
-    const ranks: Partial<Record<BranchId, number>> = {};
-    for (const [branchKey, rank] of entries(read.ranks)) {
-      const branch = oneOf(branchKey, BRANCHES);
-      if (BRANCHES[branch].skill !== id || !trees.includes(id)) refuse();
-      ranks[branch] = identity(rank);
-    }
-    skills[id] = { practice: count(read.practice), ranks };
+    const held = skillEntry(entry, id);
+    if (Object.keys(held.ranks).length > 0 && !trees.includes(id)) refuse();
+    skills[id] = held;
   }
   return skills;
 }
@@ -666,6 +690,14 @@ function backpack(value: unknown): Backpack {
 
 const SLOTS = gearSlots();
 
+/** What the slot of a gear holds: none, or one item that fits the slot's place. */
+export function gearSlot(value: unknown, slot: GearSlot): ItemId | null {
+  if (value === null) return null;
+  const item = oneOf(value, ITEMS);
+  if (!fitsSlot(item, slot)) refuse();
+  return item;
+}
+
 /**
  * A gear (D-456): each slot of the data present and no other, each holding none or one item that
  * fits the slot's place, since the simulation reads the item of a slot as the kind that slot holds —
@@ -674,15 +706,7 @@ const SLOTS = gearSlots();
 function gear(value: unknown): Gear {
   const read = fields(value, SLOTS);
   const held = {} as Gear;
-  for (const slot of SLOTS) {
-    if (read[slot] === null) {
-      held[slot] = null;
-      continue;
-    }
-    const item = oneOf(read[slot], ITEMS);
-    if (!fitsSlot(item, slot)) refuse();
-    held[slot] = item;
-  }
+  for (const slot of SLOTS) held[slot] = gearSlot(read[slot], slot);
   return held;
 }
 
@@ -710,7 +734,7 @@ const PIECE_NUMBER_BOUNDS: Record<
  * its kind names, each within its bounds, and its wear, from 0 and below the number it breaks at
  * (`wearLimit`).
  */
-function piece(value: unknown): Piece {
+export function piece(value: unknown): Piece {
   const read = fields(value, ["kind", "numbers", "wear"]);
   const kind = oneOf(read.kind, ITEMS);
   if (!keptPieceByPiece(kind)) refuse();
@@ -793,7 +817,7 @@ function agreeGearWithPieces(items: Gear, held: GearPieces): void {
  * of it is a key the document may not hold. A count at the blows of the data or above loads as it
  * stands: the next blow breaks the weapon (D-386).
  */
-function wear(value: unknown): Wear {
+export function wear(value: unknown): Wear {
   const weapons = countedWeaponItems();
   const read = fields(value, weapons);
   const lost = {} as Wear;
@@ -1678,7 +1702,7 @@ function knowledgeSeen(value: unknown, known: Understanding): KnowledgeSeen {
  * whose Understanding lacks the condition „Zawsze” or the action „Eksploruj”, which a new game's
  * holds (D-118), is refused though well formed, since in its game no character would ever explore;
  * so is one whose Understanding holds no archetype, since in its game no character can be created.
- * These are the states the load refuses because the game cannot go on (D-403, D-213).
+ * These are the states the load refuses because the game cannot go on (D-213).
  */
 function game(value: unknown): GameState {
   const read = fields(value, GAME_KEYS);

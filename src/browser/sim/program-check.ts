@@ -2,12 +2,15 @@ import { itemTargets, type ItemAction } from "./action-targets.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS, type MapDef } from "./data/maps.js";
 import { CONNECTIVES, type ConnectiveId } from "./data/conditions.js";
+import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { conditionNumber, fittedPlaces, onStep } from "./program.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import type {
   Action,
   Condition,
   ConditionList,
+  GoneEntry,
+  GonePart,
   JoinedCondition,
   MapRun,
   Program,
@@ -263,15 +266,36 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
  */
 export const CONDITION_DEPTH_BOUND = 100;
 
+/** The most characters of the former name a gone part holds (D-547). */
+export const GONE_NAME_BOUND = 100;
+
+/** Whether a value is meant as a gone part (D-547): it has a field `gone` of its own. */
+function meantAsGone(value: unknown): boolean {
+  return isObject(value) && Object.hasOwn(value, "gone");
+}
+
+/** A gone part built from its name alone, the name kept as it stands. */
+function checkGonePart(value: unknown): GonePart {
+  const gone = isObject(value) ? value.gone : undefined;
+  if (
+    typeof gone !== "string" ||
+    gone.trim() === "" ||
+    gone.length > GONE_NAME_BOUND
+  )
+    throw new ProgramCheckError("program: a gone part has no name it can hold");
+  return { gone };
+}
+
 /**
- * A condition of the closed list or a list of conditions, `depth` being how deep a list stands there.
- * A value with no `kind` is read as a list.
+ * A condition of the closed list, a list of conditions or a gone part, `depth` being how deep a list
+ * stands there. A value with no `kind` and no `gone` is read as a list.
  */
 function checkPart(
   value: unknown,
   reading: ConditionReading,
   depth: number,
 ): JoinedCondition {
+  if (meantAsGone(value)) return checkGonePart(value);
   return isObject(value) && !("kind" in value)
     ? checkConditionList(value, reading, depth)
     : checkCondition(value, reading);
@@ -327,13 +351,19 @@ function checkTopCondition(
  * A copy of the condition of a program rule or rule group, of one condition of the closed list or
  * of several (D-491); throws `ProgramCheckError` on any other value. It brings nothing to another
  * form: a list at the top of one condition of the closed list is refused, and every other list
- * stays as it stands.
+ * stays as it stands. It takes no gone part, having no program before the edit to hold one.
  */
 export function checkJoinedCondition(
   value: unknown,
   run: MapRun | null,
 ): JoinedCondition {
-  return checkTopCondition(value, editorReading(allowedResources(run), null));
+  const condition = checkTopCondition(
+    value,
+    editorReading(allowedResources(run), null),
+  );
+  if (goneInCondition(condition).length > 0)
+    throw new ProgramCheckError("program: a gone part is added to a condition");
+  return condition;
 }
 
 export function checkAction(
@@ -423,17 +453,24 @@ function uniqueIdentity(
   return id;
 }
 
-/** A trip list: items of the data, each once, each count a safe integer from 1 up (D-181). */
-function checkTripList(value: unknown): TripEntry[] {
+/**
+ * A trip list: items of the data and gone parts, each item and each gone name once, each count a
+ * safe integer from 1 up (D-181).
+ */
+function checkTripList(value: unknown): (TripEntry | GoneEntry)[] {
   if (!Array.isArray(value))
     throw new ProgramCheckError("program: no trip list");
-  const seen = new Set<ItemId>();
+  const seen = new Set<string>();
   return value.map((entry: unknown) => {
     if (!isObject(entry)) throw new ProgramCheckError("program: no trip entry");
-    const item = checkItem(entry.item);
+    const named = meantAsGone(entry)
+      ? checkGonePart(entry)
+      : { item: checkItem(entry.item) };
+    // No item's identifier holds a space, so no gone name is taken for an item.
+    const key = "item" in named ? named.item : `gone ${named.gone}`;
     const count = entry.count;
     if (
-      seen.has(item) ||
+      seen.has(key) ||
       typeof count !== "number" ||
       !Number.isSafeInteger(count) ||
       count < 1
@@ -441,26 +478,56 @@ function checkTripList(value: unknown): TripEntry[] {
       throw new ProgramCheckError(
         "program: duplicate trip item or invalid count",
       );
-    seen.add(item);
-    return { item, count };
+    seen.add(key);
+    return { ...named, count };
   });
 }
 
 /**
+ * Throws where `program` holds more gone parts of one name in one kind of place (action, condition,
+ * „Zabierz”, „Wynieś”) than `previous`, the program before the edit, held: an edit moves them and
+ * removes them, and adds, doubles and renames none (D-547).
+ */
+function refuseAddedGoneParts(
+  program: Program,
+  previous: Program | null,
+): void {
+  const before = previous ? goneParts(previous) : null;
+  const after = goneParts(program);
+  for (const place of Object.keys(after) as (keyof GonePlaces)[]) {
+    const unused = [...(before?.[place] ?? [])];
+    for (const name of after[place]) {
+      const at = unused.indexOf(name);
+      if (at < 0)
+        throw new ProgramCheckError(
+          `program: a gone part is added in the place of ${place}`,
+        );
+      unused.splice(at, 1);
+    }
+  }
+}
+
+/**
  * A copy of the program built from the closed list; throws on anything outside it. `previous`, the
- * program an edit replaces, lets the conditions the edit left as they were stand as stored.
+ * program an edit replaces, lets the conditions the edit left as they were stand as stored, and
+ * gives the gone parts the edit may keep.
  */
 export function checkProgram(
   value: unknown,
   run: MapRun | null,
   previous: Program | null = null,
 ): Program {
-  return checkProgramBy(value, editorReading(allowedResources(run), previous));
+  const checked = checkProgramBy(
+    value,
+    editorReading(allowedResources(run), previous),
+  );
+  refuseAddedGoneParts(checked, previous);
+  return checked;
 }
 
 /**
  * A program of a saved game state, read as `checkProgram` reads one without a map run, but every
- * condition read as stored (D-213).
+ * condition read as stored (D-213) and every well-formed gone part taken as it stands.
  */
 export function checkStoredProgram(value: unknown): Program {
   return checkProgramBy(value, storedReading(allowedResources(null)));
@@ -494,7 +561,9 @@ function checkProgramBy(value: unknown, reading: ConditionReading): Program {
       return {
         id: uniqueIdentity(rule.id, nextRuleId, ruleIds),
         condition: checkTopCondition(rule.condition, reading),
-        action: checkAction(rule.action, reading.resources),
+        action: meantAsGone(rule.action)
+          ? checkGonePart(rule.action)
+          : checkAction(rule.action, reading.resources),
       };
     });
     return { id, name: group.name, condition, rules };

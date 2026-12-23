@@ -50,7 +50,6 @@ import {
   NO_SESSION,
   noticeOf,
   noticeTexts,
-  OLDER_VERSION,
   onPage,
   openMenu,
   OTHER_VERSION,
@@ -219,7 +218,7 @@ const LOAD_FAILED = "Nie udało się wczytać gry. Spróbuj ponownie.";
 // retry saves nothing is D-207's: nothing the player did changed.
 test("an error of the code in the load of a downloaded save keeps the save, builds no game, and the retry loads it", async () => {
   // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry."
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`"
   // decision: D-213 "An error of its own code is no refusal: it leaves the load as a thrown error, which the browser view writes to the console without its text, and the saved game state on the server and the unsaved game state in the page's memory stay as they stand, while the player gets the sentence of D-96"
   await onPage(async ({ root, intervals }) => {
     const held = heldClient();
@@ -262,7 +261,7 @@ test("an error of the code in the load of a downloaded save keeps the save, buil
 test("an error of the code in the load of the kept state keeps it for the retry, and only then is it sent", async () => {
   // decision: D-211 "After a sign-in to the same account the game sends that state and goes on from it, a manual map run in it coming back as D-96 and D-212 give; after a sign-in to another account the state is dropped and the game loads that account's saved game state"
   // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry."
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`"
   // decision: D-213 "An error of its own code is no refusal: it leaves the load as a thrown error, which the browser view writes to the console without its text, and the saved game state on the server and the unsaved game state in the page's memory stay as they stand, while the player gets the sentence of D-96"
   await onPage(async ({ root }) => {
     const held = heldClient();
@@ -971,35 +970,30 @@ test("a failed or uncertain answer for the saved game state shows the warning wi
   });
 });
 
-// D-96, D-206. Catches a refused save loaded in part, the sentence of another version
-// for a damaged save, the sentence missing or under the confirmation notice, and the refused save
-// left on the server to come back at the next sign-in.
-test("a refused save starts a new game with its one-time sentence above it, after a confirmation notice, and saves the new game at once on the server's revision", async () => {
+// D-96, D-206. Catches a discarded save loaded, the sentence of another version for a save with no
+// version or game to read, the sentence missing or under the confirmation notice, and the discarded
+// save left on the server to come back at the next sign-in.
+test("a discarded save starts a new game with its one-time sentence above it, after a confirmation notice, and saves the new game at once on the server's revision", async () => {
   // decision: D-156 "The game page the link opens sends the token to the account server in a request meeting D-104, also without a session, and shows „Potwierdzanie adresu…” in `text-secondary`, then „Adres e-mail potwierdzony.” in `positive`, „Odnośnik jest nieważny albo wygasł.” in `warning`, or, when the request gets neither answer, the account client's sentence of its failure in `warning` with the token kept in the page's address for a reload, above the account forms for a signed-out player and above the game for a signed-in one"
   // decision: D-208 "A save of the game state that succeeds shows nothing"
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać."
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for the first two and „Zapis był uszkodzony i nie dał się wczytać."
-  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards — of another version, naming an archetype missing from the data or of a shape the game does not admit — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for the first two and „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.” for the last."
-  // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew"
-  // decision: D-206 "A saved game state whose character names an archetype missing from the data is also discarded whole"
+  // decision: D-96 "The browser constructs the game only after the server confirms the session and then answers with the account's saved game state or that it has none, and an unavailable or uncertain answer to either request shows a warning and retry rather than an anonymous game or a new one, as does a load that meets an error of the code (D-213), which discards nothing, with „Nie udało się wczytać gry. Spróbuj ponownie.” in `warning`; a saved game state that the game discards whole (D-206) — of a version it does not carry, or with no version or no game it can read — starts a new game, above which stands once, in `warning`, „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for the first and „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.” for the others."
+  // decision: D-206 "The game discards a saved game state of any other version, or one whose version or whose game cannot be read, loading none of it as a game, and starts the player anew"
   // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
-  const foreign = plain(withCharacter());
-  foreign.team.characters[0].archetypeId = "nieznany";
   for (const [name, save, sentence] of [
-    // D-206: a version older than the current one is another version.
     [
-      "another version",
-      saveOf(withCharacter(), 7, OLDER_VERSION),
+      "a version older than the first carried",
+      saveOf(withCharacter(), 7, 23),
       OTHER_VERSION,
     ],
     [
-      "an archetype absent from the data",
-      { ok: true, value: { version: VERSION, revision: 7, game: foreign } },
+      "a version above the current one",
+      saveOf(withCharacter(), 7, VERSION + 1),
       OTHER_VERSION,
     ],
+    ["no version", { ok: true, value: { revision: 7, game: {} } }, DAMAGED],
     [
-      "a bad shape",
-      { ok: true, value: { version: VERSION, revision: 7, game: {} } },
+      "a game that is no object",
+      { ok: true, value: { version: VERSION - 1, revision: 7, game: 5 } },
       DAMAGED,
     ],
   ]) {
@@ -1096,7 +1090,7 @@ test("a conflict drops the game, asks for the server's save and builds from it w
   // decision: D-209 "The browser whose save it refuses so drops its unsaved game state, loads the server's saved game state — a manual map run that went on coming back paused (D-212) — shows „Gra została zapisana w innej przeglądarce. Wczytano ten zapis.” in `warning` on the header line of D-208 until its first successful save, and plays on from the loaded state, saving as D-207 gives"
   // decision: D-208 "A save of the game state that succeeds shows nothing"
   // decision: D-212 "A manual map run of a loaded saved game state that goes on comes back at the game minute of the save, paused, with the pace of the save, and the player resumes it with „Wznów”"
-  // decision: D-206 "The game discards a saved game state of any other version, loading none of it as a game, and starts the player anew"
+  // decision: D-206 "The game discards a saved game state of any other version, or one whose version or whose game cannot be read, loading none of it as a game, and starts the player anew"
   // decision: D-206 "The browser marks the first save after every refused load — of another version, of an archetype missing from the data or of a shape the game does not admit — whether the load read a saved game state the server sent or the unsaved game state kept in the page's memory (D-211), and the server knows that save by its mark, not by its version, reading nothing of the game."
   await onPage(async ({ root, intervals }) => {
     const held = heldClient();
@@ -1140,11 +1134,8 @@ test("a conflict drops the game, asks for the server's save and builds from it w
     await press(buttonNamed(root, "4×"));
     await settle();
     await held.answer("saveGame", { kind: "conflict" });
-    // D-206: a version older than the current one is another version.
-    await held.answer(
-      "loadSavedGame",
-      saveOf(withCharacter(), 6, OLDER_VERSION),
-    );
+    // D-206: a version older than the first carried one is discarded.
+    await held.answer("loadSavedGame", saveOf(withCharacter(), 6, 23));
     assert.deepEqual(pageNotices(root), [OTHER_VERSION]);
     assert.equal(saveLine(root), null);
     assert.deepEqual(argsOf(held, "saveGame"), [

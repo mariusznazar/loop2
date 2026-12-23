@@ -19,6 +19,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
+| `src/browser/sim/data/former-names.ts` | copy | D-549 |
 | `src/browser/sim/data/creatures.ts` | copy | — |
 | `src/browser/sim/data/gear.ts` | copy | — |
 | `src/browser/sim/data/hints.ts` | copy | — |
@@ -29,6 +30,15 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/scene.ts` | copy | — |
 | `src/browser/sim/data/skills.ts` | copy | — |
 | `src/browser/sim/data/traits.ts` | copy | — |
+
+`former-names.ts` (D-549) to tabela dawnych nazw: dla każdego katalogu danych, w którym
+zniknął identyfikator, autor dopisuje jeden wiersz z tym identyfikatorem jako kluczem.
+Wiersz `removed` podaje nazwę, jaką gracz znał dla usuniętego elementu (dla czynności
+albo warunku samą etykietę), a wiersz `became` podaje identyfikator, który zajął jego
+miejsce. Przy zmianie nazwy identyfikatora dopisuje się wiersz „stare → nowe”. Każdy
+identyfikator nowego elementu dopisuje się do rejestru w `tests/sim/former-names.test.mjs`
+w tej samej zmianie, a usunięty zostaje w rejestrze, bo rejestr trzyma wszystko, co katalog
+miał od wersji 24. Tabele są puste, bo od wersji 24 zapisu nic nie zniknęło z danych.
 
 ## Rules
 

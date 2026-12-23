@@ -1,13 +1,12 @@
 /**
- * The entry of the screen Programy in the registry of screens (D-166, D-280, D-281, D-401, D-402):
+ * The entry of the screen Programy in the registry of screens (D-166, D-280, D-281, D-402):
  * the list of programs beside a program panel that shows the saved program the address names, never
  * the copy (D-166), and with no number the program the copy belonged to after „Zakończ” (D-173).
- * Built once and hidden while another screen shows. The entry holds the memories of the screen: the
- * pull of the previous save (`programs-pull.ts`) and the reset of the game (`programs-reset.ts`).
- * Nothing here runs when the module is imported.
+ * Built once and hidden while another screen shows. The entry holds the memory of the screen's reset
+ * of the game (`programs-reset.ts`). Nothing here runs when the module is imported.
  */
-import type { AccountClient } from "../account-api.js";
 import {
+  copyHasUnsavedChanges,
   copyProgram,
   createProgram,
   deleteProgram,
@@ -15,15 +14,16 @@ import {
   renameProgram,
 } from "../sim/programs.js";
 import type { GameResult } from "../sim/game.js";
+import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState, ProgramId } from "../sim/types.js";
-import { createProgramList, type PullView } from "./program-list.js";
+import { createProgramList } from "./program-list.js";
 import {
   createProgramPanel,
   type Folding,
   type ProgramPanelControls,
 } from "./program-panel.js";
-import { createProgramPull } from "./programs-pull.js";
 import { createProgramReset, type ResetState } from "./programs-reset.js";
+import { createProgramRestore, type RestoreState } from "./programs-restore.js";
 import { resolveScreen, screenAddress } from "./screen-address.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
@@ -34,19 +34,17 @@ export type ProgramsEntryOptions = {
   readonly acts: ProgramPanelControls;
   /** The memory of the folding of rule groups, shared with Przejście (D-295). */
   readonly folding: Folding;
-  /** The client the pull of the previous save fetches through. */
-  readonly client: Pick<AccountClient, "loadPreviousSavedGame">;
-  /** Whether the account holds the previous-save privilege (D-400); where it does not, nothing is asked. */
-  readonly previousSaveAllowed: boolean;
-  /** The page's act of a confirmed „Zacznij od zera” (D-402); left out, the game shows no reset control. */
-  readonly onReset?: () => void;
-  /** No session: the page keeps the game state for a sign-in to the same account (D-211). */
-  readonly onSignedOut: () => void;
+  /** The page's act of a confirmed „Zacznij od nowa” (D-402); left out, the game shows no reset control. */
+  readonly onReset?: (scope: ResetScope) => void;
+  /** The page's act of a confirmed restore of the previous save (D-544); left out, the game shows no restore control. */
+  readonly onRestore?: () => void;
 };
 
 export type ProgramsEntry = ScreenEntry & {
   /** Sets what the reset control shows (D-402); the page calls it from the game's `setReset`. */
   setReset(next: { waiting: boolean; sentence: string | null }): void;
+  /** Sets what the restore control shows (D-544); the page calls it from the game's `setRestore`. */
+  setRestore(next: { waiting: boolean; sentence: string | null }): void;
 };
 
 /** Makes the entry of Programy. */
@@ -55,11 +53,13 @@ export function createProgramsEntry(
 ): ProgramsEntry {
   const { store } = options;
   let setReset: ProgramsEntry["setReset"] = () => undefined;
+  let setRestore: ProgramsEntry["setRestore"] = () => undefined;
 
   return {
     kinds: ["programs", "program"],
     lives: "always",
     setReset: (next) => setReset(next),
+    setRestore: (next) => setRestore(next),
     build(port) {
       /** Whether Programy was shown when `placed` last ran, so that only an entering asks. */
       let onProgramsScreen = false;
@@ -68,8 +68,9 @@ export function createProgramsEntry(
       let drawn: {
         programs: GameState["programs"];
         chosenId: ProgramId;
-        pull: PullView;
         reset: ResetState;
+        restore: RestoreState;
+        copyUnsaved: boolean;
       } | null = null;
 
       /**
@@ -109,56 +110,48 @@ export function createProgramsEntry(
         const state = store.get();
         const chosenId = programShownOn(port.current());
         panel.showProgram(chosenId);
-        const pullView = pull.view();
         const resetState = reset.state();
+        const restoreState = restore.state();
+        const copyUnsaved = copyHasUnsavedChanges(state);
         if (
           drawn?.programs === state.programs &&
           drawn.chosenId === chosenId &&
-          drawn.pull === pullView &&
-          drawn.reset === resetState
+          drawn.reset === resetState &&
+          drawn.restore === restoreState &&
+          drawn.copyUnsaved === copyUnsaved
         )
           return;
         drawn = {
           programs: state.programs,
           chosenId,
-          pull: pullView,
           reset: resetState,
+          restore: restoreState,
+          copyUnsaved,
         };
         list.update({
           programs: state.programs,
           chosenId,
-          pull: pullView,
-          reset: reset.view(),
+          reset: reset.view(copyUnsaved, restoreState.waiting),
+          restore: restore.view(resetState.waiting),
         });
       }
 
-      // The pull of the previous save and the reset control hold their own memories (D-401, D-402);
-      // each change of either draws the list anew.
-      const pull = createProgramPull({
-        store,
-        client: options.client,
-        previousSaveAllowed: options.previousSaveAllowed,
-        onSignedOut: options.onSignedOut,
-        disposed: () => disposed,
-        onChange: drawPrograms,
-      });
+      // The reset control holds its own memory (D-402); each change of it draws the list anew.
       const reset = createProgramReset({
         store,
-        previousSaveAllowed: options.previousSaveAllowed,
         onReset: options.onReset,
         disposed: () => disposed,
         onChange: drawPrograms,
       });
       setReset = reset.set;
-
-      /**
-       * The player left Programy: what is open of the pull is dropped and its answer will be
-       * ignored, and the confirmation of the reset closes (D-402).
-       */
-      function leavePrograms(): void {
-        pull.leave();
-        reset.leave();
-      }
+      // The restore control holds its own memory (D-544), drawn the same way.
+      const restore = createProgramRestore({
+        store,
+        onRestore: options.onRestore,
+        disposed: () => disposed,
+        onChange: drawPrograms,
+      });
+      setRestore = restore.set;
 
       const section = document.createElement("section");
       // The two areas are cards of a dense place, set apart by the gap of the cards (styles.css).
@@ -173,12 +166,21 @@ export function createProgramsEntry(
       panel.element.classList.add("screen-area", "card");
       // The list of programs on Programy. A pick is a link to the program's address, which the
       // address listener turns into the screen; the list's acts go to the simulation (D-166, D-167,
-      // D-169).
+      // D-169), and the saved game's acts to the reset (D-402).
       const list = createProgramList({
-        onPull: pull.pullPrevious,
-        onResetAsk: reset.ask,
-        onResetConfirm: reset.confirm,
-        onResetWithdraw: reset.withdraw,
+        // Only one of the two questions stands open at a time: each ask waits for the other to close.
+        savedGame: {
+          onResetAsk: () => {
+            if (!restore.state().open) reset.ask();
+          },
+          onResetConfirm: reset.confirm,
+          onResetWithdraw: reset.withdraw,
+          onRestoreAsk: () => {
+            if (!reset.state().open) restore.ask();
+          },
+          onRestoreConfirm: restore.confirm,
+          onRestoreWithdraw: restore.withdraw,
+        },
         onCreate() {
           addAndOpen((state) => createProgram(state));
         },
@@ -204,8 +206,11 @@ export function createProgramsEntry(
         props: {
           programs: store.get().programs,
           chosenId: null,
-          pull: pull.view(),
-          reset: reset.view(),
+          reset: reset.view(
+            copyHasUnsavedChanges(store.get()),
+            restore.state().waiting,
+          ),
+          restore: restore.view(reset.state().waiting),
         },
       });
       list.element.classList.add("screen-area", "card");
@@ -222,13 +227,15 @@ export function createProgramsEntry(
           if (active && section.contains(active))
             (active as HTMLElement).blur();
         },
-        // Only an entering of Programy asks about the previous save; a change of program on it does
-        // not.
+        // The confirmations close when the player leaves Programy, not at a change of program on it.
         placed(screen) {
           const onPrograms =
             screen.kind === "programs" || screen.kind === "program";
-          if (onPrograms && !onProgramsScreen) pull.ask();
-          else if (!onPrograms && onProgramsScreen) leavePrograms();
+          // The player left Programy: the confirmation of the reset closes (D-402).
+          if (!onPrograms && onProgramsScreen) {
+            reset.leave();
+            restore.leave();
+          }
           onProgramsScreen = onPrograms;
           drawPrograms();
         },

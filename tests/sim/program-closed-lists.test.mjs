@@ -199,7 +199,7 @@ const VALID = programWithRules([
 
 // Kinds no data file lists: made-up kinds, letter-case variants, names every JavaScript object
 // answers to, the other list's kinds, the empty string, and kinds that are no string. The former
-// strike, `strikeWithStick`, is one: only the reader of a previous save's programs translates it.
+// strike, `strikeWithStick`, is one.
 const MISSING = Symbol("a kind that is not there");
 const UNLISTED_CONDITION_KINDS = [
   "never",

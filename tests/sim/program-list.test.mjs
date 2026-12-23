@@ -93,7 +93,7 @@ test("a second created program is named „Program 2” and takes the number 2",
 });
 
 test("a created program holds the empty group „Program” under „Zawsze”, at the end, and takes the next number", () => {
-  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń” and, to an account with the previous-save privilege while its previous save exists, „Wciągnij programy z poprzedniego zapisu” (D-401), and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
+  // decision: D-167 "The list of programs offers „Nowy program”, „Kopiuj”, „Zmień nazwę” and „Usuń”, and a new program holds one empty rule group named „Program”, whose condition is „Zawsze”"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   // decision: D-169 "The program of a new game is named „Program”, and a new program „Program 2”, „Program 3” and on, by the first free number"
   const { state, events } = createProgram(team());
@@ -452,7 +452,7 @@ const pulled = (...names) =>
   names.map((name) => ({ name, program: WANDERING }));
 
 test("pulled programs are appended at the end of the list in order, numbered from the next number, which rises by their count", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
   const state = appendPrograms(team(), [
     { name: "Dom", program: WANDERING },
@@ -474,7 +474,7 @@ test("pulled programs are appended at the end of the list in order, numbered fro
 });
 
 test("a pulled name taken on the list takes the next free number, and the next one Las (3) while Las (2) stands", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("Las", "Las"));
   assert.deepEqual(
     state.programs.slice(3).map(({ id, name }) => [id, name]),
@@ -487,7 +487,7 @@ test("a pulled name taken on the list takes the next free number, and the next o
 });
 
 test("a pulled name is numbered against the programs appended before it, and a name ending in (2) gets another (2)", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("Las", "Las", "Las (2)"));
   assert.deepEqual(
     state.programs.slice(3).map(({ name }) => name),
@@ -496,7 +496,7 @@ test("a pulled name is numbered against the programs appended before it, and a n
 });
 
 test("a pulled name is taken regardless of letter case, and the number keeps the name's own letters", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   const state = appendPrograms(team(), pulled("las", "NOC", "Noc (2)"));
   assert.deepEqual(
     state.programs.slice(3).map(({ name }) => name),
@@ -534,7 +534,7 @@ test("an append changes nothing of the game state but the programs and the count
 // expectation comes from D-386: the game never writes a saved game state its own load
 // discards.
 test("the game state after an append is saved and loaded again whole, names taken in another letter case, with Polish letters, an emoji and 5000 characters among them", () => {
-  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program that the pull of D-401 appends keeps its name where the list holds no program of that name, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free, counting the programs the same pull appended before it"
+  // decision: D-169 "A program's name is the typed text trimmed of the white space at its start and end, and it is not empty; the game takes no name another program bears, comparing names regardless of letter case, and sets no limit to a name's length; a program carried from a saved game state (D-206) keeps its name where no program carried before it bears it, and otherwise takes the name, a space and „(n)” for the smallest n from 2 that makes the name free."
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
   const long = "x".repeat(5000);
   const state = appendPrograms(
@@ -574,7 +574,7 @@ test("the append changes nothing passed to it", () => {
 test("„Kopiuj” appends at the end of the list a program with the saved content of the program copied, the next number, the content revision 0 and the name with „(2)”", () => {
   // decision: D-167 "„Kopiuj” appends to the end of the list a new program holding the saved content of the program picked on the list"
   // decision: D-165 "Each program of the player carries a number the game gives it when the program is created, one more than the number the game state gave last"
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401)"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved or kept as a new program (D-546) and a program carried from a saved game state (D-206)"
   const before = pickProgram(
     team({
       programs: [

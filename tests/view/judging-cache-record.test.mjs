@@ -145,7 +145,7 @@ const keysOfStorage = (storage) => [...storage.held.keys()].sort();
 // What is remembered, and where
 
 test("an offered number is stored as one value of its own, under a key of its own version, with the creature's numbers, and read again by a cache opened anew", () => {
-  // decision: D-441 "Beside the judgings the browser keeps the record of D-440 in its lasting storage, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
+  // decision: D-441 "Beside the judgings the browser keeps there the record of D-440, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
   const storage = mapStorage();
   open(storage).offerRecord(MAP, BEAR, 24);
   assert.deepEqual([...storage.held.keys()], [KEY]);
@@ -159,7 +159,7 @@ test("an offered number is stored as one value of its own, under a key of its ow
 });
 
 test("a value written by hand in the stored form is read, and the edges of the number are admitted", () => {
-  // decision: D-441 "Beside the judgings the browser keeps the record of D-440 in its lasting storage, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
+  // decision: D-441 "Beside the judgings the browser keeps there the record of D-440, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
   const top = Number.MAX_SAFE_INTEGER;
   const cache = open(
     mapStorage({
@@ -351,7 +351,7 @@ test("a record of another account, of another game of the account or under a key
 
 test("an account whose identifier holds the separator of a key shares no record with another account", () => {
   // invariant: judging-cache-reading
-  // decision: D-441 "Beside the judgings the browser keeps the record of D-440 in its lasting storage, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
+  // decision: D-441 "Beside the judgings the browser keeps there the record of D-440, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
   const storage = mapStorage();
   const odd = open(storage, { accountId: "a|999" });
   const percent = open(storage, { accountId: "a%7C999" });
@@ -507,7 +507,7 @@ const BAD_OFFERS = [
 for (const [name, creature, damage] of BAD_OFFERS) {
   test(`an offer of ${name} stores nothing and throws nothing`, () => {
     // invariant: judging-cache-reading
-    // decision: D-441 "Beside the judgings the browser keeps the record of D-440 in its lasting storage, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
+    // decision: D-441 "Beside the judgings the browser keeps there the record of D-440, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
     const storage = mapStorage();
     const cache = open(storage);
     cache.offerRecord(MAP, creature, damage);

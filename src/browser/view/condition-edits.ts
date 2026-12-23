@@ -10,12 +10,14 @@
  */
 import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
+import { isGonePart } from "../sim/gone-parts.js";
 import { conditionNumber, fittedPlaces } from "../sim/program.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
 import { sameData } from "../sim/programs.js";
 import type {
   Condition,
   ConditionList,
+  GonePart,
   GroupId,
   JoinedCondition,
   Program,
@@ -237,11 +239,26 @@ function rowAt(
 }
 
 /**
+ * The row at `path` as a condition of the closed list or as a gone part (D-547), which stands in a
+ * row's place too; none for a list.
+ */
+function rowOrGoneAt(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  path: ConditionPath,
+): Condition | GonePart | undefined {
+  const whole = wholeCondition(program, groupId, index);
+  const part = whole && partAt(whole, path);
+  return part && !("parts" in part) ? part : undefined;
+}
+
+/**
  * The row at `path` switched to `kind` (null index selects the group), with the data's default
  * number; a condition that names a resource takes the first of `resources`, „Zapas poniżej” and „Mam
  * co najmniej” the item the data names as their default where `items` holds it, otherwise the first
- * of `items`. Null when the kind is already chosen, there is nothing to name or the path names no
- * row.
+ * of `items`. A gone part at the row is replaced by the kind (D-547). Null when the kind is already
+ * chosen, there is nothing to name or the path names no row.
  */
 export function withConditionKind(
   program: Program,
@@ -252,8 +269,9 @@ export function withConditionKind(
   items: readonly ItemId[],
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || previous.kind === kind) return null;
+  const previous = rowOrGoneAt(program, groupId, index, path);
+  if (!previous || (!isGonePart(previous) && previous.kind === kind))
+    return null;
   const condition = newCondition(kind, resources, items);
   if (!condition) return null;
   return withPart(program, groupId, index, path, () => condition);
@@ -344,6 +362,8 @@ function withPartAppended(
   newPart: (list: ConditionList) => JoinedCondition,
 ): Program | null {
   return withPart(program, groupId, index, path, (part) => {
+    // A gone part is no list, so a row is not added to it, even as the whole condition (D-547).
+    if (isGonePart(part)) return undefined;
     if (!("parts" in part) && path.length > 0) return undefined;
     const list: ConditionList =
       "parts" in part ? part : { connective: "all", parts: [part] };

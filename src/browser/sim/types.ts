@@ -55,8 +55,11 @@ export type ConditionList = {
   parts: JoinedCondition[];
 };
 
-/** A condition of the closed list, or a list of such conditions and further lists. */
-export type JoinedCondition = Condition | ConditionList;
+/**
+ * A condition of the closed list, or a list of such conditions and further lists; a gone part can
+ * stand where either did (D-547).
+ */
+export type JoinedCondition = Condition | ConditionList | GonePart;
 
 /** Health values for the side whose rule is being checked and its opponent, when present. */
 export type ConditionContext = {
@@ -106,6 +109,14 @@ export type Action =
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
   | { kind: "renew"; item: ItemId };
 
+/**
+ * What stands in a program where an element the game no longer has stood (D-547): its former name,
+ * as the player reads it, and nothing else that could be run.
+ */
+export type GonePart = { gone: string };
+/** A position of a trip list whose item is gone: the former name with the count it asked for. */
+export type GoneEntry = GonePart & { count: number };
+
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;
 export type GroupId = number;
@@ -113,7 +124,7 @@ export type GroupId = number;
 export type ProgramRule = {
   id: RuleId;
   condition: JoinedCondition;
-  action: Action;
+  action: Action | GonePart;
 };
 
 export type RuleGroup = {
@@ -126,7 +137,10 @@ export type RuleGroup = {
 export type TripEntry = { item: ItemId; count: number };
 
 /** Priority runs from the first row down; each list names an item at most once. */
-export type TripPlan = { take: TripEntry[]; bring: TripEntry[] };
+export type TripPlan = {
+  take: (TripEntry | GoneEntry)[];
+  bring: (TripEntry | GoneEntry)[];
+};
 
 export type Program = {
   tripPlan: TripPlan;

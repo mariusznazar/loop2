@@ -21,6 +21,11 @@ import {
 } from "./data/skills.js";
 import { itemTargets } from "./action-targets.js";
 import { backpackCap, backpackCount } from "./character.js";
+import {
+  goneRuleReason,
+  holdsActionOfToday,
+  isGonePart,
+} from "./gone-parts.js";
 import { branchActionAvailable, skillsGrowing, targetItem } from "./skills.js";
 import { sameHex, tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
@@ -209,12 +214,14 @@ export function conditionInRepertoire(
 
 /**
  * Whether a condition of one or of several lies in the repertoire: every condition of the closed
- * list in it, with its target, whatever the connectives (D-491, D-126, D-127).
+ * list in it, with its target, whatever the connectives (D-491, D-126, D-127). A gone part lies
+ * outside every repertoire (D-547).
  */
 export function joinedConditionInRepertoire(
   repertoire: Repertoire,
   condition: JoinedCondition,
 ): boolean {
+  if (isGonePart(condition)) return false;
   return "kind" in condition
     ? conditionInRepertoire(repertoire, condition)
     : condition.parts.every((part) =>
@@ -242,12 +249,14 @@ function lackedByCondition(
 
 /**
  * The first part of a condition of one or of several that lies outside the repertoire, in the order
- * the row reads, into brackets, named as the player sees it; null where the condition lies inside.
+ * the row reads, into brackets, named as the player sees it, a gone part by its former name; null
+ * where the condition lies inside.
  */
 export function undiscoveredConditionPart(
   repertoire: Repertoire,
   condition: JoinedCondition,
 ): string | null {
+  if (isGonePart(condition)) return condition.gone;
   if ("kind" in condition) return lackedByCondition(repertoire, condition);
   for (const part of condition.parts) {
     const lacked = undiscoveredConditionPart(repertoire, part);
@@ -288,6 +297,7 @@ export function ruleInRepertoire(
   rule: ProgramRule,
 ): boolean {
   return (
+    holdsActionOfToday(rule) &&
     joinedConditionInRepertoire(repertoire, rule.condition) &&
     actionInRepertoire(repertoire, rule.action)
   );
@@ -424,7 +434,10 @@ export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
  * the repertoire holds, but whose pair of verb and item its predispositions close, is named by the
  * label of its kind, as a kind the predispositions close whole.
  */
-function undiscoveredPart(repertoire: Repertoire, rule: ProgramRule): string {
+function undiscoveredPart(
+  repertoire: Repertoire,
+  rule: ProgramRule & { action: Action },
+): string {
   return (
     undiscoveredConditionPart(repertoire, rule.condition) ??
     undiscoveredActionPart(repertoire, rule.action)
@@ -454,7 +467,8 @@ function undiscoveredActionPart(
 
 /**
  * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
- * inside. The first of these that holds is given (D-310): a thing the Understanding does not hold yet,
+ * inside. The first of these that holds is given (D-310): a gone part, „nie działa w tej wersji:
+ * {name}”, then a thing the Understanding does not hold yet,
  * „jeszcze nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
  * {archetyp}”, then an action of a branch the character did not buy, „gałąź niewykupiona”, then an
  * action of a skill the map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three
@@ -467,6 +481,8 @@ export function outsideReason(
   skills: CharacterSkills = {},
   mapId?: MapId,
 ): string | null {
+  const gone = goneRuleReason(rule);
+  if (gone !== null || !holdsActionOfToday(rule)) return gone;
   if (ruleInRepertoire(reach.repertoire, rule)) return null;
   if (undiscoveredConditionPart(reach.known, rule.condition) !== null)
     return `jeszcze nieodkryte: ${undiscoveredPart(reach.known, rule)}`;
@@ -914,7 +930,9 @@ export function withFirstChillRule(program: Program): Program {
 /** Whether a rule of the program, in any of its groups and under any condition, has the action `kind`. */
 export function holdsRuleWith(program: Program, kind: Action["kind"]): boolean {
   return program.groups.some((group) =>
-    group.rules.some((rule) => rule.action.kind === kind),
+    group.rules.some(
+      (rule) => holdsActionOfToday(rule) && rule.action.kind === kind,
+    ),
   );
 }
 
@@ -952,6 +970,7 @@ export function chillRuleGroupName(state: GameState): string | null {
         // A bare „Zawsze”, as the game wrote it: no list of conditions is that rule.
         "kind" in rule.condition &&
         rule.condition.kind === "always" &&
+        holdsActionOfToday(rule) &&
         rule.action.kind === "explore",
     ),
   );

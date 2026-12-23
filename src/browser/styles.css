@@ -197,9 +197,13 @@ header .failure-line {
   color: var(--warning);
 }
 
-/* The page's one sentence, above the game or in the login card: `positive` or `warning` (D-39, D-261). */
+/*
+ * The page's one sentence, above the game or in the login card: `positive` or `warning` (D-39, D-261).
+ * A name in it, which the player typed, breaks in its row.
+ */
 .confirmation-notice {
   margin: 0 0 var(--space-m);
+  overflow-wrap: anywhere;
 }
 
 .confirmation-notice.positive {
@@ -210,10 +214,31 @@ header .failure-line {
   color: var(--warning);
 }
 
-/* A sentence of the page above the new game, of a saved game state that did not load, in `warning` (D-39). */
-.page-notice {
+/*
+ * A sentence of the page of a loss, above every screen until closed (D-286): the notice of a carried
+ * game, that of what a reset of a part lost or the sentence of a saved game state that did not load,
+ * in `warning` (D-39), with its button
+ * „Zamknij” under it. The names in it, which the player typed, break in their row.
+ */
+.page-loss {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
   margin: 0 0 var(--space-m);
+}
+
+.page-loss > .button {
+  align-self: flex-start;
+}
+
+.page-notice {
+  margin: 0;
   color: var(--warning);
+  overflow-wrap: anywhere;
+}
+
+.page-notice-sentence {
+  margin: 0;
 }
 
 /*
@@ -1555,6 +1580,64 @@ a.button {
 }
 
 /*
+ * The checkbox, a shared control (D-44, D-265): a native checkbox with its label in a row framed in
+ * `control-border`, the text in `text`, and an optional explanation under the row. Under the pointer
+ * the row takes `highlight`. A locked box takes the roles of a disabled control and keeps its tick,
+ * and its native box takes the colour of the disabled text while it is locked. The native box keeps the
+ * browser's size; a ticked box fills with `selected`, the role of the value chosen, not with `accent`,
+ * which marks what the player acts on.
+ */
+.checkbox {
+  color: var(--text);
+  font-size: var(--font-size-body);
+}
+
+.checkbox-row {
+  box-sizing: border-box;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-height: var(--control-height-small);
+  padding: var(--space-2xs) var(--space-l);
+  border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.checkbox-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.checkbox-input {
+  margin: 0;
+  accent-color: var(--selected);
+}
+
+.checkbox-row:hover:not(.checkbox-locked) {
+  background: var(--highlight);
+}
+
+.checkbox-locked {
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.checkbox-locked .checkbox-input {
+  accent-color: var(--text-disabled);
+}
+
+.checkbox-explanation {
+  margin: var(--space-xs) 0 0;
+  padding-inline-start: var(--space-l);
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
+/*
  * An icon of `assets/icons/`, drawn as a mask in the colour of the text beside it, so it greys with a
  * greyed cell (D-291, D-43). Where no text stands beside it — the plaques of the scene, the drawing
  * of the map — the element sets the colour itself, in `text-strong`. The file's URL is set on
@@ -1699,6 +1782,7 @@ a.button {
   .button,
   .select-list,
   .input-field input,
+  .checkbox-row,
   .menu-bar-item,
   .account-menu-panel-link {
     min-width: var(--touch-target-min);
@@ -1841,6 +1925,7 @@ a.button {
   .menu-bar-item:hover,
   .account-menu-panel-link:hover,
   .collapser-row:hover,
+  .checkbox-row:hover,
   .button:hover:not(:disabled),
   .select-list:hover:not(:disabled),
   .input-field input:hover:not(:disabled) {

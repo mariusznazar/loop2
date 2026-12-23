@@ -10,6 +10,7 @@ import { createRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { ConditionNumber } from "../sim/program.js";
 import { ReactButton } from "../view/controls/react-button.js";
+import { ReactCheckbox } from "../view/controls/react-checkbox.js";
 import type {
   CellBar,
   CellParts,
@@ -54,7 +55,7 @@ const STATES: readonly (readonly [State, string])[] = [
 /**
  * What the loading state of a button shows: the reason the state does not apply to it, or the
  * button's resting text and the text it shows while it waits for the server, null where the button
- * keeps its text and is only disabled, as „Zacznij od zera” does while its reset waits (D-44, D-402).
+ * keeps its text and is only disabled, as „Zacznij od nowa” does while its reset waits (D-44, D-402).
  */
 type Loading = string | readonly [string, string | null];
 
@@ -236,6 +237,60 @@ function switchSample(on: boolean) {
     if (state === "empty") return reason(NOT_APPLYING.switchEmpty);
     if (state === "loading") return reason(NOT_APPLYING.switchLoading);
     return <SwitchSample state={state} on={on} />;
+  };
+}
+
+/** The made-up line under the checkbox sample that says what its tick does. */
+const CHECKBOX_EXPLANATION = "Przykładowe objaśnienie, co zmienia zaznaczenie.";
+
+/**
+ * The checkbox in a state, ticked or not, holding its tick in its own state as a screen would. A
+ * checkbox takes no entry that could be wrong and no list, and no server wait locks it: its error,
+ * empty and loading states do not apply, and the reasons say so. Disabled shows it locked in its tick.
+ */
+function CheckboxSample({
+  state,
+  ticked,
+  explanation,
+}: {
+  state: State;
+  ticked: boolean;
+  explanation: string | null;
+}) {
+  const [held, setHeld] = useState(ticked);
+  return (
+    <Forced state={state}>
+      <ReactCheckbox
+        label="Przykładowe pole wyboru"
+        checked={held}
+        locked={state === "disabled"}
+        explanation={explanation}
+        onChange={(event) => {
+          setHeld(event.target.checked);
+        }}
+      />
+    </Forced>
+  );
+}
+
+/** The checkbox of the page in each state: its reasons where a state does not apply. */
+function checkboxSample(ticked: boolean, explanation: string | null) {
+  return (state: State): ReactNode => {
+    if (state === "error")
+      return reason(
+        "Nie dotyczy: pole wyboru nie ma wpisu, który mógłby być błędny.",
+      );
+    if (state === "empty")
+      return reason(
+        "Nie dotyczy: pole wyboru nie jest listą ani pozycją wyboru.",
+      );
+    if (state === "loading")
+      return reason(
+        "Nie dotyczy: pole wyboru nie czeka na serwer; gdy czeka formularz, jest wyłączone jak w stanie wyłączony.",
+      );
+    return (
+      <CheckboxSample state={state} ticked={ticked} explanation={explanation} />
+    );
   };
 }
 
@@ -515,7 +570,7 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   [
     "Przycisk niszczący",
-    buttonSample("Zakończ", { kind: "destructive" }, ["Zacznij od zera", null]),
+    buttonSample("Zakończ", { kind: "destructive" }, ["Zacznij od nowa", null]),
   ],
   [
     "Przycisk w zieleni",
@@ -647,6 +702,11 @@ const CONTROLS: readonly (readonly [string, (state: State) => ReactNode])[] = [
   ],
   ["Przełącznik ustawienia wyłączony", switchSample(false)],
   ["Przełącznik ustawienia włączony", switchSample(true)],
+  ["Pole wyboru", checkboxSample(false, null)],
+  [
+    "Pole wyboru z objaśnieniem, zaznaczone",
+    checkboxSample(true, CHECKBOX_EXPLANATION),
+  ],
   ["Komórka wyboru", pickCellSample(false)],
   ["Komórka wyboru wybrana", pickCellSample(true)],
   ["Komórka wyboru z opisem", pickCellSample(false, PICK_DESCRIPTION)],

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { backup, DatabaseSync } from "node:sqlite";
 import { ReasonedFailure, writeFailure } from "./log-line.js";
+import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 
 // The role of an account (D-410): `player` for every account a registration
 // makes, `owner` only as the operator's command gives it.
@@ -18,7 +19,7 @@ export interface Account {
   // link (D-156); it never changes (D-159).
   emailConfirmed: boolean;
   // The previous-save privilege (D-400), granted and revoked by the operator;
-  // it covers the pull of the previous save and the reset.
+  // it covers the restore of the previous save and starting anew.
   previousSaveAllowed: boolean;
   role: AccountRole;
 }
@@ -100,12 +101,16 @@ export interface SavedGame {
 }
 
 // A save names the version of its shape (D-210) and the revision it is based
-// on, 0 when its browser saw no saved game state (D-209). The mark of the first
-// save after a refused load (D-399) is absent where the caller sends none.
+// on, 0 when its browser saw no saved game state (D-209). The mark is absent
+// where the caller sends none.
 export interface SaveRequest {
   version: number;
   basedOn: number;
   game: string;
+  // The mark (D-399, D-435) says this save replaces the stored game by another
+  // game, so the stored one is kept as the previous save: the first save after
+  // a refused load, a carrying, a rescue, a restore or a partial reset. The
+  // name stays, since an open older tab sends it.
   afterRefusedLoad?: boolean;
 }
 
@@ -808,9 +813,9 @@ export class AccountDatabase {
         return { outcome: "outdated" };
       const storedRevision = stored?.revision ?? 0;
       if (storedRevision !== save.basedOn) return { outcome: "conflict" };
-      // An accepted save of a higher version, or the first save after a refused
-      // load, replaces the stored one, which becomes the previous save first, in
-      // this same transaction (D-210, D-399).
+      // An accepted save of a higher version, or a save marked as replacing the
+      // stored game (afterRefusedLoad), replaces the stored one, which becomes
+      // the previous save first, in this same transaction (D-210, D-399).
       if (
         stored &&
         (stored.version < save.version || save.afterRefusedLoad === true)
@@ -862,7 +867,7 @@ export class AccountDatabase {
         .get(accountId);
       if (!account) throw new Error("Unknown account");
       if (account.blocked !== 0) return { outcome: "blocked" };
-      if (account.previous_save_allowed !== 1)
+      if (!mayRestoreAndStartAnew(account.previous_save_allowed === 1))
         return { outcome: "unprivileged" };
       if (this.readSavedGame(accountId) === null)
         return { outcome: "nothing-to-move" };

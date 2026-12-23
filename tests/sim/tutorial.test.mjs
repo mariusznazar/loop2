@@ -261,7 +261,7 @@ test("the rule the step writes is no unsaved change of the copy and no change of
 });
 
 test("the step raises the content revision of the program by one and no other program's", () => {
-  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved as a new program and a program pulled from a previous save (D-401) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) and the rule the step of the first rule of the tutorial writes (D-482) included"
+  // decision: D-442 "Each program of the player's list carries a content revision, a whole number kept with its number, its name and its content: 0 when the program is made — the first program of a new game, a program created, a program „Kopiuj” appends (D-167), a copy saved or kept as a new program (D-546) and a program carried from a saved game state (D-206) — and one higher at each save into the program after which its rules, its rule groups with their order or its trip plan differ from what they were, the rule the game writes at the first chill (D-123) and the rule the step of the first rule of the tutorial writes (D-482) included"
   // decision: D-440 "A change of the rules, the rule groups or the trip plan of a program erases the judgings remembered for it"
   const base = pausedWithNoRule();
   const other = {

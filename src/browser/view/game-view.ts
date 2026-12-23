@@ -1,4 +1,5 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
+import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
 import { createChronicle } from "./chronicle.js";
@@ -27,7 +28,11 @@ import {
   screenAddress,
   type Screen,
 } from "./screen-address.js";
-import { createStateStore, type KeptGame } from "./state-store.js";
+import {
+  createStateStore,
+  type KeptGame,
+  type StateStore,
+} from "./state-store.js";
 import { createTutorialLayer } from "./tutorial-layer.js";
 
 export type { KeptGame, ScreenPlace };
@@ -42,14 +47,12 @@ export type GameEntry = "sign-in" | "link" | "address";
 
 export type GameViewOptions = {
   /**
-   * The account client the game's saver saves through, and the pull of the previous save fetches
-   * through. The screen of the list of accounts (D-411) takes its five requests from the same
-   * client and is built only for an account with the owner role.
+   * The account client the game's saver saves through. The screen of the list of accounts (D-411)
+   * takes its five requests from the same client and is built only for an account with the owner role.
    */
   readonly client: Pick<
     AccountClient,
     | "saveGame"
-    | "loadPreviousSavedGame"
     | "listAccounts"
     | "blockAccount"
     | "unblockAccount"
@@ -62,23 +65,22 @@ export type GameViewOptions = {
    */
   readonly accountId: string;
   /**
-   * Whether the account holds the previous-save privilege (D-400), from the account the page names;
-   * left out, it counts as false. Where it is false the game asks for nothing of the previous save
-   * and shows no control for it.
-   */
-  readonly previousSaveAllowed?: boolean;
-  /**
    * The role of the account the page names (D-410); left out, it is `player`. Only an account with
    * the role `owner` reaches the screen of the list of accounts at its address (D-281).
    */
   readonly role?: AccountRole;
   /**
-   * The page's act of a confirmed „Zacznij od zera” (D-402): the game calls it once for each
-   * confirmation and sends no request of its own for the reset. Left out, the game shows no reset
-   * control, so that no page that gives none offers the reset. Only for an account with the
-   * previous-save privilege, as `previousSaveAllowed` says.
+   * The page's act of a confirmed „Zacznij od nowa” (D-402): the game calls it once for each
+   * confirmation, with the scope of the reset, and sends no request of its own for it. Left out,
+   * the game shows no reset control, so that no page that gives none offers the reset. The page gives
+   * it only to an account that may start anew (`previous-save-access.ts`, D-400).
    */
-  readonly onReset?: () => void;
+  readonly onReset?: (scope: ResetScope) => void;
+  /**
+   * The page's act of a confirmed restore of the previous save (D-544), given to the screens under the
+   * same condition as `onReset`; left out, the game offers no restore.
+   */
+  readonly onRestore?: () => void;
   /** The game state the game starts from: a new game, or the state a load returned. */
   readonly state: GameState;
   /** The revision of the saved game state `state` came from; 0 when the server held none. */
@@ -116,6 +118,10 @@ export type GameView = {
   saveNow(): void;
   /** The save before logout and its outcome (D-97). */
   saveBeforeLogout(): Promise<LogoutSave>;
+  /** The save of the present game for a swap of games, which holds it still (D-207). */
+  saveAndStandStill: StateStore["saveAndStandStill"];
+  /** Lets a game held still go on. */
+  goOn: StateStore["goOn"];
   /** The current game state, real time passed first, as a document to keep in the page (D-211). */
   keep(): KeptGame;
   /**
@@ -144,6 +150,17 @@ export type GameView = {
    * is at rest. The view sets `waiting` itself when the player confirms, before it calls `onReset`.
    */
   setReset(next: { waiting: boolean; sentence: string | null }): void;
+  /**
+   * Sets what the restore control shows (D-544), for the page, as `setReset` does for the reset: the
+   * control waits while the page waits for the server, and a `sentence` beside it stands for a failed
+   * restore. The view sets `waiting` itself when the player confirms, before it calls `onRestore`.
+   */
+  setRestore(next: { waiting: boolean; sentence: string | null }): void;
+  /**
+   * Gives the screen that shows the keyboard focus where it stands nowhere useful, for the page after
+   * it put this game in the place of another, whose control held it.
+   */
+  focusIfLost(): void;
   /**
    * Ends this game in the page: its clock and its saver stop, it stops listening to the address,
    * and its elements leave the page, taking their event handlers with them. It changes no screen
@@ -242,10 +259,8 @@ export function createGameView(options: GameViewOptions): GameView {
     store,
     acts,
     folding,
-    client: options.client,
-    previousSaveAllowed: options.previousSaveAllowed === true,
     onReset: options.onReset,
-    onSignedOut: () => options.onSignedOut(),
+    onRestore: options.onRestore,
   });
 
   /** The first screen, by how the page came to build the game (D-96, D-212, D-225, D-281). */
@@ -336,6 +351,8 @@ export function createGameView(options: GameViewOptions): GameView {
     saveLine: saveRow.element,
     saveNow: () => store.saveNow(),
     saveBeforeLogout: () => store.saveBeforeLogout(),
+    saveAndStandStill: () => store.saveAndStandStill(),
+    goOn: () => store.goOn(),
     keep: () => store.keep(),
     restoreHints(): void {
       if (disposed) return;
@@ -348,6 +365,14 @@ export function createGameView(options: GameViewOptions): GameView {
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
       programsEntry.setReset(next);
+    },
+    setRestore(next: { waiting: boolean; sentence: string | null }): void {
+      if (disposed) return;
+      programsEntry.setRestore(next);
+    },
+    focusIfLost(): void {
+      if (disposed) return;
+      registry.focusIfLost();
     },
     halt: () => store.halt(),
     dispose(): void {
