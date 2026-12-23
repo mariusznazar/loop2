@@ -1551,6 +1551,7 @@ Miejsce ramki kroku przy jego elemencie i przewinięcie strony, które krok robi
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem (D-286) i nigdy nie sprawiają, że strona przewija się w bok; ramka kroku późniejszej chwili nie leży też na nagłówku ekranu wyprawy, który trzyma „Pauza”, „Wznów” i warunek rozwiązania. Zdanie o stracie stoi jasne, a zdanie bez przycisku, takie jak „Adres e-mail potwierdzony.”, zostaje przyciemnione. Powód: to miejsca, których gracz nie może stracić z oczu.
+- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
 - Strefę do zostawienia wolną, taką jak pas przypięty do dołu okna, ekran przekazuje kroku, nie przesuwa go. Powód: miejsce jest jedno dla wszystkich ekranów.
 - Wygląd kroku i okna stoi w `src/browser/styles.css`, bo to wygląd wspólnej kontrolki (D-265); arkusz części `src/browser/tutorial.css` trzyma tylko to, czego używają okna: obraz u góry i rysunki pętli i nawiasów (`src/browser/view/tutorial-{picture,loop,bracket}.tsx`). Powód: reguła A stylesheet of its own for each screen and each shared part: kontrolka ma wspólny arkusz, a część rysowana przez okna własny.
 

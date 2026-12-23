@@ -1,7 +1,7 @@
 // The window of the tutorial (D-501, D-482, D-529), on jsdom through tests/view/page-document.mjs (D-264): it stands
 // in the middle of the page area below the menu bar, over a dimming layer drawn into the body of the page, as a modal
 // dialog named by its title; while it stands, the parts of the page it is given are out of the reach of a click and
-// the keyboard, Escape does nothing, the wheel still scrolls, and the focus goes back to the screen when it closes.
+// the keyboard, save „Zamknij” of a sentence of a loss, Escape does nothing, the wheel still scrolls, and the focus goes back to the screen when it closes.
 // jsdom lays nothing out, so the place of the window is measured from stubs here; the look and the touch targets are
 // checked in a real browser (D-88).
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";

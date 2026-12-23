@@ -4,7 +4,7 @@
  *
  * A step of a first visit or of the first map run and a window are modal: while one stands, the parts of the page it
  * is given — the header with the menu bar and the block of the screens — are out of the reach of a click, a touch and
- * the keyboard, and only its own buttons answer. The reach is taken by stopping, in the capture phase on the window,
+ * the keyboard, and only its own buttons answer, with „Zamknij” of a sentence of a loss (below). The reach is taken by stopping, in the capture phase on the window,
  * before any handler of the page hears them, the presses of the mouse, of a pointer and of a finger whose target lies
  * in such a part, and the click is cancelled too, so that a link is not followed; and a focus that comes into such a
  * part goes back to the hint, so neither Tab nor a script of the page leaves a control under it to answer Enter.

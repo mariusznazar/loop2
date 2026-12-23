@@ -1,7 +1,7 @@
 // The reach, the keys and the focus of the step of the tutorial (D-529, D-482, D-501), on jsdom through
 // tests/view/page-document.mjs (D-264). A step of a first visit or of the first map run takes the parts of the page
-// it is given out of the reach of a click, a touch and the keyboard, save its own buttons, leaves the scrolling to
-// the page, swallows Escape, stands as a dialog named by its title and takes the focus on its own frame; a step of a
+// it is given out of the reach of a click, a touch and the keyboard, save its own buttons and „Zamknij” of a sentence
+// of a loss, leaves the scrolling to the page, swallows Escape, stands as a dialog named by its title and takes the focus on its own frame; a step of a
 // later moment leaves everything in reach, stands as a region named „Podpowiedź”, takes no focus and presses
 // „Rozumiem” at Escape, save that an Escape first closes a block the player opened. When a step closes, the focus
 // goes to the element it lit where that takes focus, else to the screen's container, never to the page.
