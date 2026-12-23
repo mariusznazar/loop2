@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -11,6 +9,11 @@ import {
   crop,
   readPicture,
 } from "../.claude/skills/loop2-scene-art/image.mjs";
+import {
+  assertUsage,
+  runScript,
+  scratchDirectory,
+} from "./node-script-support.mjs";
 
 const script = fileURLToPath(
   new URL("../scripts/forest-scene.mjs", import.meta.url),
@@ -20,15 +23,6 @@ const tokens = fileURLToPath(
   new URL("../src/browser/tokens.css", import.meta.url),
 );
 const PICTURE = "forest-scene.png";
-
-function run(args) {
-  const result = spawnSync(process.execPath, [script, ...args], {
-    encoding: "utf8",
-    timeout: 60000,
-  });
-  assert.equal(result.error, undefined, result.error?.message);
-  return result;
-}
 
 /** The colour of the sky as the token file writes it, "#rrggbb". */
 function skyColour() {
@@ -44,9 +38,8 @@ const coloursIn = (name) => [
 ];
 
 test("the committed still picture is what the script draws from the forest, the far scale and the sky", async (t) => {
-  const directory = await mkdtemp(join(tmpdir(), "loop2-forest-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  const result = run([directory]);
+  const directory = scratchDirectory(t);
+  const result = runScript(script, [directory]);
   assert.equal(result.status, 0, result.stderr);
   const written = readPicture(join(directory, PICTURE));
   const committed = readPicture(join(sprites, PICTURE));
@@ -122,13 +115,7 @@ test("the command with two arguments, or with one that is no directory, refuses 
     [join(sprites, "no-such-directory")],
     [join(sprites, PICTURE)],
   ]) {
-    const result = run(args);
-    assert.equal(result.status, 2, result.stderr);
-    assert.equal(result.stdout, "");
-    assert.ok(
-      result.stderr.split("\n").some((line) => line.startsWith("usage:")),
-      result.stderr,
-    );
+    assertUsage(runScript(script, args));
   }
   assert.deepEqual(await listing(), before);
 });
