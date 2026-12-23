@@ -13,10 +13,11 @@
  * remembers the save time of each save whose outcome it does not know, and when the server then
  * refuses a save for another revision, it fetches the server's save first: one of its own there gives
  * the revision to go on from, and the current state goes at once; any other wins as another browser's
- * (D-209). For a swap of games it sends the present state as before a logout and then stands still
- * until the game is let go on: it sends nothing, and the store and the clock read `standing()`
- * (D-207). It is created with the game and disposed with it; nothing here runs when the module is
- * imported.
+ * (D-209). It holds that the game does not know whether a reset of the whole game happened, from the
+ * page's word until the server accepts a save (D-661). For a swap of games it sends the present
+ * state as before a logout and then stands still until the game is let go on: it sends nothing, and
+ * the store and the clock read `standing()` (D-207). It is created with the game and disposed with
+ * it; nothing here runs when the module is imported.
  */
 import {
   signedOut,
@@ -70,6 +71,8 @@ export type GameSaverOptions = {
    * ended session (D-211); none for any other game.
    */
   readonly unansweredSaves?: readonly number[];
+  /** A reset of unknown outcome came with a kept state (D-661). */
+  readonly unknownReset?: boolean;
   /** Another browser saved first: the page drops this game and loads the server's save. */
   onConflict(): void;
   /** The server holds a newer version: the saver has stopped for good; the game stays. */
@@ -139,6 +142,12 @@ export type GameSaver = {
    * each may be the save the server holds (D-209).
    */
   unansweredSaves(): readonly number[];
+  /**
+   * Whether the game does not know the outcome of a reset of the whole game: true from
+   * `rememberUnknownReset` until the server holds a save of this game (D-661).
+   */
+  unknownReset(): boolean;
+  rememberUnknownReset(): void;
   /** Stops the saver for good: its timers and its listener go, and later answers are ignored. */
   dispose(): void;
 };
@@ -156,6 +165,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
    * last (D-209). None is ever dropped for their number: the server may hold any of them.
    */
   let unanswered: readonly number[] = options.unansweredSaves ?? [];
+  let resetUnknown = options.unknownReset === true;
   /** A moment came while a request was in flight. */
   let pending = false;
   /** The saver sends nothing any more: outdated, or the game is being dropped. */
@@ -285,6 +295,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     revision = held;
     marked = false;
     unanswered = [];
+    resetUnknown = false;
   };
 
   /** Sends the save that waited for the request before it; false where none waits. */
@@ -383,6 +394,10 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
     revision: () => revision,
     marked: () => marked,
     unansweredSaves: () => unanswered,
+    unknownReset: () => resetUnknown,
+    rememberUnknownReset() {
+      resetUnknown = true;
+    },
     dispose() {
       disposed = true;
       failures.dispose();

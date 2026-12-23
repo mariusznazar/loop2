@@ -594,7 +594,7 @@ Compose mounts a service's short-syntax secret read-only under `/run/secrets/`, 
 
 ## mikrus-tunnel-outbound-tcp
 
-The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844; this observation establishes neither UDP nor container connectivity.
+The test server host establishes an IPv4 TCP connection to `region1.v2.argotunnel.com` on port 7844.
 
 - **Source:** reading: `timeout 8 curl -4 -v --connect-timeout 5 -o /dev/null telnet://region1.v2.argotunnel.com:7844` on the test server's host, curl, whose version no reading the skill allows prints — "*   Trying 198.41.192.167:7844..." · "* Connected to region1.v2.argotunnel.com (198.41.192.167) port 7844 (#0)"; run 2026-11-14
 
@@ -1263,6 +1263,12 @@ Random-bytes 1.0.0's synchronous function returns the bytes that the function `r
 
 - **Source:** https://registry.npmjs.org/random-bytes/-/random-bytes-1.0.0.tgz § package/index.js, crypto — "var crypto = require('crypto')" · § randomBytesSync — "for (var i = 0; i < generateAttempts; i++) {" · "return crypto.randomBytes(size)" · "throw err"; read 2026-11-17
 
+## playwright-browser-version-match
+
+Each version of Playwright needs specific versions of browser binaries, which its command line installs.
+
+- **Source:** https://raw.githubusercontent.com/microsoft/playwright/3c14ce782706e0a5c474a7034e5eafbd4fe0b7a4/docs/src/browsers.md § Introduction — "Each version of Playwright needs specific versions of browser binaries to operate. You will need to use the Playwright CLI to install these browsers."; read 2026-12-23
+
 ## playwright-firefox-webkit-releases
 
 The Firefox and WebKit releases that Playwright holds on the author's computer, 1532 and 2311, are older than the releases, 1553 and 2368, that Playwright CLI 0.1.22 expects.
@@ -1272,7 +1278,7 @@ The Firefox and WebKit releases that Playwright holds on the author's computer, 
 
 ## local-storage-lasting
 
-The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans the windows of a site and lasts beyond the current session.
+The HTML Standard designs the storage that the `localStorage` getter reaches for storage that spans multiple windows and lasts beyond the current session.
 
 - **Source:** https://html.spec.whatwg.org/commit-snapshots/0e292f402d0c3dd17fe00c1bb2ef3a3c94cd8bce/ § 12.1 Introduction — "The second storage mechanism is designed for storage that spans multiple windows, and lasts beyond the current session." · "The localStorage getter is used to access a page's local storage area."; read 2026-11-21
 
@@ -1311,6 +1317,24 @@ The class `WebGLRenderer` of three.js 0.187.0 draws through WebGL 2, does not su
 three.js 0.187.0 is offered under the MIT License, which requires its copyright notice and its permission notice to be included in all copies or substantial portions of the software.
 
 - **Source:** https://raw.githubusercontent.com/mrdoob/three.js/7e89746a687bb88271253698fa108b1dd59825d0/LICENSE § heading — "The MIT License" · § the condition — "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."; read 2026-12-23
+
+## send-file-entity-tag
+
+`send` sets the `ETag` of a file it serves to what the `etag` package makes of the file's stats, unless the option for it is off or the response already holds an `ETag`.
+
+- **Source:** https://raw.githubusercontent.com/pillarjs/send/096a6148bea0b82ca974fe0016e6eac280869249/index.js § SendStream.prototype.setHeader — "if (this._etag && !res.getHeader('ETag')) {" · "var val = etag(stat)" · "res.setHeader('ETag', val)"; read 2026-12-23
+
+## etag-file-entity-tag
+
+The `etag` package makes the entity tag of a file's stats from the file's size and modification time.
+
+- **Source:** https://raw.githubusercontent.com/jshttp/etag/9b1e3e41df31cda4080833c187120b91a7ce8327/index.js § stattag — “var mtime = stat.mtime.getTime().toString(16)” · “var size = stat.size.toString(16)” · “return '"' + size + '-' + mtime + '"'”; read 2026-12-23
+
+## cloudflare-origin-cache-control
+
+With Origin Cache Control enabled, as it is on every Free, Pro and Business plan, Cloudflare preserves an origin's `private` in `Cache-Control` where a Browser Cache TTL is set.
+
+- **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
 
 ## Withdrawn identifiers
 

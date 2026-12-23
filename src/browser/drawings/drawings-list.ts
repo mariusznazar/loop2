@@ -27,6 +27,7 @@ import type { SceneLandscape } from "../sim/data/scene-landscape.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-timeline.js";
+import type { StageLandscape } from "../view/stage.js";
 
 export type DrawingKind = "characters" | "creatures" | "things" | "landscapes";
 
@@ -98,7 +99,7 @@ export type SpriteDrawing = {
 
 export type LandscapeDrawing = {
   kind: "landscape";
-  landscape: Pick<SceneLandscape, "trees" | "snow">;
+  landscape: StageLandscape;
 };
 
 /** A picture of a drawing: the `href` the scene's code asks for and the address the page loads. */
@@ -116,7 +117,7 @@ export type DrawingCell = { label: string } & (
 /**
  * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
  * the kind of the group it belongs to, since a creature and a character share their motions' names and
- * not their tempos (D-600, spec decision 6).
+ * not their tempos (D-600).
  */
 export type DrawingRow = {
   kind: DrawingKind;
@@ -340,7 +341,7 @@ function fireGroup(
     label: string,
     part: "full" | "low",
     picture: ScenePicture,
-    look: Pick<Stands, "grey" | "still" | "mark">,
+    look: Omit<Stands, "middle" | "line">,
   ): DrawingRow => ({
     kind: "things",
     key,

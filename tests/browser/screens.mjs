@@ -1,0 +1,28 @@
+// The screens the tests in the browser go through: one of each kind the game knows, opened by its
+// address on the state of known-game.mjs.
+import { CHARACTER_ID, FIRST_MAP, PROGRAM_ID } from "./known-game.mjs";
+
+/** The screen opened for each kind of `SCREEN_KINDS`; screen-layout.test.mjs fails where one lacks. */
+export const SCREENS = {
+  headquarters: { kind: "headquarters" },
+  character: { kind: "character", characterId: CHARACTER_ID },
+  programs: { kind: "programs" },
+  program: { kind: "program", programId: PROGRAM_ID },
+  run: { kind: "run", characterId: CHARACTER_ID },
+  maps: { kind: "maps" },
+  map: { kind: "map", mapId: FIRST_MAP },
+  knowledge: { kind: "knowledge" },
+  accounts: { kind: "accounts" },
+};
+
+/** The tabs of the screen the player sees. */
+export const openTabs = (page) =>
+  page.locator(".tab-bar .tabs > button").filter({ visible: true });
+
+/** Waits until `tab` is the chosen one of its bar (D-276). */
+export async function chosen(page, tab) {
+  await page.waitForFunction(
+    (each) => each.getAttribute("aria-pressed") === "true",
+    await tab.elementHandle(),
+  );
+}

@@ -66,17 +66,92 @@ class TestGate(unittest.TestCase):
 
     def test_the_whole_gate_runs_its_stages_in_their_order(self):
         # decision: D-77 "`npm test` without arguments runs the full gate"
-        # decision: D-405 "The full gate runs its stages one after another: the build, the Node tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails"
-        # Breaking it: move the check of the instruction files before the foundation check.
+        # decision: D-405 "The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails"
+        # Breaking it: move the check of the instruction files before the foundation check, or the
+        # browser tests before the Node tests.
+        self.gate.node_test("tests/passing.test.mjs")
         self.gate.write(
-            "tests/passing.test.mjs", 'import test from "node:test"; test("passes", () => {});\n'
+            "tests/browser/page.test.mjs",
+            'import test from "node:test";\n'
+            'import { appendFileSync, existsSync } from "node:fs";\n'
+            'import assert from "node:assert/strict";\n'
+            'test("after the Node tests", () => {\n'
+            '  assert.ok(existsSync("tests/passing.test.mjs.ran"));\n'
+            '  appendFileSync("stages-run", "browser-tests\\n");\n'
+            "});\n",
         )
         result = self.gate.run()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual((self.gate.root / "built").read_text(encoding="utf-8"), "yes")
         self.assertEqual(
-            self.gate.stages_run(), ["python-stage", "foundation-stage", "instructions-stage"]
+            self.gate.stages_run(),
+            [
+                "browser-install",
+                "browser-tests",
+                "python-stage",
+                "foundation-stage",
+                "instructions-stage",
+            ],
         )
+
+    def test_a_browser_test_that_fails_stops_the_gate(self):
+        # decision: D-405 "The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails"
+        # Breaking it: let the gate go on after the browser tests whatever they gave.
+        self.gate.write(
+            "tests/browser/fail.test.mjs",
+            'import test from "node:test"; test("fails", () => { throw new Error("no"); });\n',
+        )
+        result = self.gate.run()
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.gate.stages_run(), ["browser-install"])
+
+    def test_a_browser_that_cannot_be_downloaded_fails_the_run_with_one_sentence(self):
+        # decision: D-690 "Where the browser cannot be downloaded, the run fails with one sentence that says so and skips nothing."
+        # Breaking it: go on to the tests, or skip them, whatever the installer gave.
+        self.gate.node_test("tests/browser/page.test.mjs")
+        self.gate.make_stage_exit("browser-install", 1)
+        for arguments in ((), ("tests/browser/page.test.mjs",)):
+            with self.subTest(arguments=arguments):
+                result = self.gate.run(*arguments)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("could not be downloaded", result.stderr)
+                self.assertFalse((self.gate.root / "tests/browser/page.test.mjs.ran").exists())
+        self.assertEqual(self.gate.stages_run(), ["browser-install", "browser-install"])
+
+    def test_the_browser_is_downloaded_only_for_a_run_with_a_browser_test(self):
+        # decision: D-690 "The run of the tests that needs the browser downloads it where it is missing, a run of one file too"
+        # Breaking it: download the browser at every run, or only at the run of the whole gate.
+        self.gate.node_test("tests/passing.test.mjs")
+        for arguments in ((), ("tests/passing.test.mjs",)):
+            result = self.gate.run(*arguments)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse((self.gate.root / "browser-install").exists())
+        self.gate.node_test("tests/browser/page.test.mjs")
+        result = self.gate.run("tests/browser/page.test.mjs")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.gate.root / "tests/browser/page.test.mjs.ran").exists())
+        self.assertEqual(
+            (self.gate.root / "browser-install").read_text(encoding="utf-8"),
+            "install --only-shell --no-remove chromium",
+        )
+
+    def test_the_files_of_browser_tests_run_one_after_another(self):
+        # One browser stands at a time: guidelines/testing.md, the recipe of the level browser test.
+        # Breaking it: run the files of the browser tests as `node --test` does by itself.
+        for name in ("one", "two"):
+            self.gate.write(
+                f"tests/browser/{name}.test.mjs",
+                'import test from "node:test";\n'
+                'import { mkdirSync, rmdirSync } from "node:fs";\n'
+                'import { setTimeout } from "node:timers/promises";\n'
+                'test("alone", async () => {\n'
+                '  mkdirSync("browser-open");\n'
+                "  await setTimeout(1500);\n"
+                '  rmdirSync("browser-open");\n'
+                "});\n",
+            )
+        result = self.gate.run()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_an_error_of_the_check_of_the_instruction_files_stops_the_gate(self):
         # decision: D-405 "The check of the instruction files stops the gate where it reports an error, and does not where it reports only warnings"
@@ -87,7 +162,7 @@ class TestGate(unittest.TestCase):
         self.assertEqual(self.gate.stages_run()[-1], "instructions-stage")
 
     def test_a_stage_that_fails_before_the_check_of_the_instruction_files_stops_the_gate(self):
-        # decision: D-405 "The full gate runs its stages one after another: the build, the Node tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails"
+        # decision: D-405 "The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails"
         # Breaking it: run the check of the instruction files whatever the stage before it did.
         self.gate.make_stage_exit("foundation-stage", 3)
         result = self.gate.run()

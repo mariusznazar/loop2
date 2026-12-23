@@ -957,10 +957,11 @@ test("a burning fire draws the smaller flame with 20 minutes of burning left or 
 });
 
 // D-373, D-271, D-273. A new file of assets/sprites/ does not change that trust boundary of the part,
-// which review keeps until the boundary changes (sprite-file-content), but its content is checked: it must hold
-// pixels alone and be the full flame's sheet with the flame cut down, on the same stones. Catches a file
-// with a chunk that carries text or a profile, a sheet of another size, a colour the pack's fire does
-// not have, and any change to a pixel that is not the flame's, a stone and a log included.
+// which the permanent refusal test of sprite-file-content holds for every file the builds take; its content
+// is checked here as well: it must hold pixels alone and be the full flame's sheet with the flame cut
+// down, on the same stones. Catches a file with a chunk that carries text or a profile, a sheet of
+// another size, a colour the pack's fire does not have, and any change to a pixel that is not the
+// flame's, a stone and a log included.
 test("the smaller flame's file holds pixels alone, is the full flame's sheet with only the flame's pixels cut down, and has no new colour", () => {
   // decision: D-373 "A burning campfire in the scene shows its full flame"
   // decision: D-271 "A sprite file holds pixels alone"

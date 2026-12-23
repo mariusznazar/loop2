@@ -73,7 +73,8 @@ export const SCENE_FOREST: readonly SceneTree[] = [
 /** A landscape of the scene: its name for the player, its trees and the tile of snow of its ground. */
 export type SceneLandscape = {
   name: string;
-  treePictures: typeof SCENE_TREE_PICTURES;
+  /** The pictures of the trees the landscape draws, by the key its trees name them with. */
+  treePictures: Readonly<Record<string, ScenePicture>>;
   trees: readonly SceneTree[];
   snow: ScenePicture;
 };

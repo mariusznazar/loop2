@@ -672,6 +672,13 @@ export function accountRoutes(
         );
         return;
       }
+      // Above the limit of its client address the answer is the one of the
+      // limits of D-105, with no work on the account (D-223).
+      const address = response.locals.accountClientAddress as string;
+      if (!policy.admitMessageRequest(address)) {
+        response.json({ confirmationMessage: "limited" });
+        return;
+      }
       const outcome = await sendLinkMessage(
         runtime,
         policy,
@@ -708,7 +715,12 @@ export function accountRoutes(
       );
       return;
     }
+    // Above the limit of its client address the request gets the same answer
+    // and nothing follows it (D-222, D-223).
+    const address = response.locals.accountClientAddress as string;
+    const admitted = policy.admitMessageRequest(address);
     response.status(204).end();
+    if (!admitted) return;
     setImmediate(() => {
       void sendResetMessage(runtime, policy, email);
     });

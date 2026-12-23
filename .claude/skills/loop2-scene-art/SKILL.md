@@ -187,6 +187,68 @@ into a decision, a test or a rule of style.
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
 
+## Variants of a drawing
+
+A variant is another version of a thing the scene already draws (D-601). Variants wait in
+`assets/sprite-variants/`, outside `assets/sprites/`, so the build of the game never takes them. The
+place and the rules stand in `assets/sprite-variants/README.md`; the script that reads them is
+`scripts/drawing-variants.mjs`, and the page that shows them is opened as follows.
+
+To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<label>/`:
+
+- `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
+- `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
+  key of a prop or a character or creature, the key of a landscape. A prop whose key is `campfire` or
+  `dust` stops `npm run drawings`.
+- `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
+  digits and hyphens. It never changes, even when more variants come. A removed label is not given
+  again while the choice is open. To see the labels of past variants, use the history of git, for
+  example `git log --all --oneline -- assets/sprite-variants/` or
+  `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
+- Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
+  campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
+  file per tree key: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
+  and `saplingSnow`.
+- The description file variant.json has at most two keys, `frames` and `sink`. A character and a
+  creature need it; for a thing it is optional, and a landscape's trees have one frame each, so its
+  description gives no frames:
+
+  ```json
+  { "frames": { "idle": 4, "run": 6 }, "sink": 2 }
+  ```
+
+  `frames` gives the number of frames of each file that has more than one; a file it does not name has
+  one frame. A frame's width is the picture's width divided by its frames, so the frames must divide
+  the width, and the number must not be larger than the width. A character or a creature gives the
+  frames of every motion it has. `sink` belongs to a creature only: the number of scene pixel rows from
+  the ground line down to the frame's lower edge; left out, it is 0. A `frames` entry for a file that is
+  not in the folder stops `npm run drawings`.
+
+A file that is missing is a gap, not an error. The page then shows the label in the place of the
+drawing with the words "Brakuje:" and the names of the missing files, and never the present drawing in
+its place. The rest of the page still works. Extinguished is drawn from `full.png` in grey, as in the
+game, so the campfire's extinguished version is a gap exactly when `full.png` is missing. A landscape
+variant is a gap as a whole while one of its trees is missing. A file the script cannot read, a name it
+does not know, or any other file in the folder stops `npm run drawings` and names that file; a stray name is
+refused, not skipped, so a misspelt motion does not show up as a gap.
+
+To look at the variants, run `npm run drawings`. It builds `dist/drawings/`, serves it on 127.0.0.1
+under `/rysunki/`, prints the address and opens it in the default browser. Stop it with Ctrl+C.
+`npm run drawings -- --build-only` only builds the folder. Nothing that `npm run build` writes holds the
+page or a variant, and the page is not copied anywhere on its own.
+
+After Mariusz chooses one variant, the change that brings the chosen drawing into the game also removes
+the other variants of that drawing from the repository, in the same change. Until he chooses, all
+variants stay, including when he asks for more. If none of them convinces him, the present drawing stays
+in the game and the variants stay until he says that he wants none; then the change that makes that
+decision removes them. A rejected version is found again in the history of git.
+
+A copy of the page for the lab (`lab.mariusznazar.com`) is made only when Mariusz asks for it or agrees
+to it. No task cycle makes it on its own.
+
+Known limit: the shader recognises an ember by its strong red. An ember of a variant in another colour
+does not glow, on the page as in the game.
+
 ## The still picture of the forest
 
 `assets/sprites/forest-scene.png` is never edited by hand. After a change of the forest (its data and

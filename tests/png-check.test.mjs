@@ -55,6 +55,19 @@ function refusalOf(bytes) {
   return null;
 }
 
+// Each case is refused, and the refusal names the file.
+function assertRefused(cases) {
+  for (const [what, bytes] of Object.entries(cases)) {
+    const refusal = refusalOf(bytes);
+    assert.ok(refusal, `${what} is accepted`);
+    assert.match(
+      refusal.message,
+      /probe\.png/,
+      `${what} is refused without the file name`,
+    );
+  }
+}
+
 test("a PNG of pixels alone is accepted", () => {
   // decision: D-271 "A sprite file holds pixels alone"
   assert.equal(
@@ -109,7 +122,7 @@ test("an interlaced picture is accepted and counts its seven passes", () => {
   assert.notEqual(refusalOf(flat), null);
 });
 
-test("each thing that is not pixels alone is refused, naming the file", () => {
+test("chunks and pixel data that are more than pixels are refused, naming the file", () => {
   // decision: D-271 "A sprite file holds pixels alone"
   const cases = {
     "a text chunk": picture(
@@ -182,6 +195,13 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       chunk("IDAT", PIXEL),
       IEND,
     ),
+  };
+  assertRefused(cases);
+});
+
+test("a file without its end or pixels, with a bad filter or a second header, is refused, naming the file", () => {
+  // decision: D-271 "A sprite file holds pixels alone"
+  const cases = {
     "no IEND": picture(header(), chunk("IDAT", PIXEL)),
     "no IDAT": picture(header(), IEND),
     "a filter byte PNG does not have": picture(
@@ -201,15 +221,116 @@ test("each thing that is not pixels alone is refused, naming the file", () => {
       IEND,
     ),
   };
-  for (const [what, bytes] of Object.entries(cases)) {
-    const refusal = refusalOf(bytes);
-    assert.ok(refusal, `${what} is accepted`);
-    assert.match(
-      refusal.message,
-      /probe\.png/,
-      `${what} is refused without the file name`,
-    );
-  }
+  assertRefused(cases);
+});
+
+test("palettes, transparency and header values that PNG does not allow are refused, naming the file", () => {
+  // decision: D-271 "A sprite file holds pixels alone"
+  const cases = {
+    "two palettes": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "two transparency chunks": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "pixel data split by a palette": picture(
+      header({ kind: 3 }),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0])).subarray(0, 2)),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0])).subarray(2)),
+      IEND,
+    ),
+    "a transparency chunk before the palette": picture(
+      header({ kind: 3 }),
+      chunk("tRNS", Buffer.from([0])),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "an end chunk with data": picture(
+      header(),
+      chunk("IDAT", PIXEL),
+      chunk("IEND", Buffer.from([1])),
+    ),
+    "a header of the wrong length": picture(
+      chunk("IHDR", Buffer.alloc(12)),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a picture of no width": picture(
+      header({ width: 0 }),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a compression method PNG does not have": picture(
+      chunk("IHDR", Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 1, 0, 0])),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "an interlace method PNG does not have": picture(
+      chunk("IHDR", Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 2])),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+    "a palette in a grey picture": picture(
+      header({ kind: 0 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a palette that is no whole number of colours": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a palette of more colours than the bit depth allows": picture(
+      header({ kind: 3, depth: 1 }),
+      chunk("PLTE", Buffer.alloc(9)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "an indexed picture with no palette": picture(
+      header({ kind: 3 }),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a grey transparency of the wrong size": picture(
+      header({ kind: 0 }),
+      chunk("tRNS", Buffer.alloc(4)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a colour transparency of the wrong size": picture(
+      header({ kind: 2 }),
+      chunk("tRNS", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0, 0, 0]))),
+      IEND,
+    ),
+    "a transparency with more entries than the palette": picture(
+      header({ kind: 3 }),
+      chunk("PLTE", Buffer.alloc(3)),
+      chunk("tRNS", Buffer.alloc(2)),
+      chunk("IDAT", deflateSync(Buffer.from([0, 0]))),
+      IEND,
+    ),
+    "a transparency in an RGBA picture": picture(
+      header(),
+      chunk("tRNS", Buffer.alloc(1)),
+      chunk("IDAT", PIXEL),
+      IEND,
+    ),
+  };
+  assertRefused(cases);
 });
 
 test("bytes that are no PNG at all are refused, naming the file", () => {
