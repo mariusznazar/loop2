@@ -1371,7 +1371,10 @@ a.button {
  * `highlight` would leave that dark text unreadable. Locked, every text stands in `text-disabled`, and the fill of the button in force stays,
  * so that the value in force is still read. The height is that of the variant `pace`, and the phone
  * layout's block below gives each button the touch target. A button holding the focus stands over its
- * neighbours, so that its ring is not covered by the next one. The frame of the line stands in the
+ * neighbours, so that its ring is not covered by the next one, and under the ring lies a strip in `page`, from the
+ * button to as far beyond the ring's line as the line stands off the button: the ring in `focus` would otherwise run
+ * into the light fill of the button in force, its own or a neighbour's (D-42). The strip is a shadow, since the one
+ * rule of the ring stays as it is (D-47). The frame of the line stands in the
  * place's property `--place-control-border` too, falling back to `control-border`, as the frame of
  * the plain button does (its shorthand reads it).
  */
@@ -1409,6 +1412,8 @@ a.button {
 
 .joined-switch > .button.pace:focus-visible {
   position: relative;
+  box-shadow: 0 0 0 calc(2 * var(--focus-offset) + var(--focus-width))
+    var(--page);
 }
 
 .button.square {
