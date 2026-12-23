@@ -16,9 +16,9 @@
  */
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
-import { MAPS, type MapId } from "../sim/data/maps.js";
+import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
 import { mapRunEnded } from "../sim/run-end.js";
-import type { GameState } from "../sim/types.js";
+import type { GameMapRun, GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
 import { runnerWords } from "./archetype-words.js";
 import { combatText } from "./combat-line.js";
@@ -67,6 +67,59 @@ function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
   );
 }
 
+/**
+ * The buttons at the bottom of the window, which do not scroll, with the warnings of what the next entry
+ * loses beside „Restart” (D-188).
+ */
+function EndWindowButtons({
+  run,
+  map,
+  controls,
+}: {
+  run: GameMapRun;
+  map: MapDef;
+  controls: EndWindowControls;
+}) {
+  const warnings = tripWarnings(
+    run.copy.program.tripPlan,
+    backpackCap(run.character),
+    map,
+  );
+  return (
+    <div className="end-window-buttons">
+      <ReactButton
+        text="Restart"
+        variant="dense"
+        onClick={() => controls.restart()}
+      />
+      {/* One block, so that each warning takes a line of its own in the row of the buttons. */}
+      {warnings.length === 0 ? null : (
+        <div>
+          {warnings.map((warning) => (
+            <p key={warning} className="trip-warning">
+              {warning}
+            </p>
+          ))}
+        </div>
+      )}
+      <ReactButton
+        text="Zakończ"
+        kind="destructive"
+        variant="dense"
+        onClick={() => controls.end()}
+      />
+      {wayOnButtons(run).map((way) => (
+        <ReactButton
+          key={way.mapId}
+          text={way.text}
+          variant="dense"
+          onClick={() => controls.openMap(way.mapId)}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** The window once the map run has ended; it mounts when the window appears and takes the focus then. */
 function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const root = useRef<HTMLElement>(null);
@@ -86,11 +139,6 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const renewal = endRenewalLine(state);
   const unfired = unfiredRules(state);
   const shares = timeShares(run);
-  const warnings = tripWarnings(
-    run.copy.program.tripPlan,
-    backpackCap(run.character),
-    map,
-  );
   const paragraph =
     run.lastCombat === null
       ? null
@@ -245,37 +293,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           </ul>
         </section>
       </div>
-      <div className="end-window-buttons">
-        <ReactButton
-          text="Restart"
-          variant="dense"
-          onClick={() => controls.restart()}
-        />
-        {/* One block, so that each warning takes a line of its own in the row of the buttons. */}
-        {warnings.length === 0 ? null : (
-          <div>
-            {warnings.map((warning) => (
-              <p key={warning} className="trip-warning">
-                {warning}
-              </p>
-            ))}
-          </div>
-        )}
-        <ReactButton
-          text="Zakończ"
-          kind="destructive"
-          variant="dense"
-          onClick={() => controls.end()}
-        />
-        {wayOnButtons(run).map((way) => (
-          <ReactButton
-            key={way.mapId}
-            text={way.text}
-            variant="dense"
-            onClick={() => controls.openMap(way.mapId)}
-          />
-        ))}
-      </div>
+      <EndWindowButtons run={run} map={map} controls={controls} />
     </section>
   );
 }
