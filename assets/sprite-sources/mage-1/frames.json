@@ -24,44 +24,17 @@
       }
     },
     {
-      "base": [32, 57],
+      "base": [32, 56],
       "parts": {
         "farArm": {
-          "drawing": "straight"
+          "drawing": "straight",
+          "shift": [0, 1]
         },
         "farLeg": {
-          "drawing": "straight",
-          "shift": [0, -1]
-        },
-        "nearLeg": {
-          "drawing": "straight",
-          "shift": [0, -1]
-        },
-        "torso": {
-          "drawing": "upright"
-        },
-        "head": {
-          "drawing": "level",
-          "shift": [0, -1]
-        },
-        "nearArm": {
-          "drawing": "straight"
-        }
-      }
-    },
-    {
-      "base": [32, 57],
-      "parts": {
-        "farArm": {
           "drawing": "straight"
         },
-        "farLeg": {
-          "drawing": "straight",
-          "shift": [0, -1]
-        },
         "nearLeg": {
-          "drawing": "straight",
-          "shift": [0, -1]
+          "drawing": "straight"
         },
         "torso": {
           "drawing": "upright"
@@ -70,7 +43,34 @@
           "drawing": "level"
         },
         "nearArm": {
+          "drawing": "straight",
+          "shift": [0, 1]
+        }
+      }
+    },
+    {
+      "base": [32, 56],
+      "parts": {
+        "farArm": {
+          "drawing": "straight",
+          "shift": [0, 1]
+        },
+        "farLeg": {
           "drawing": "straight"
+        },
+        "nearLeg": {
+          "drawing": "straight"
+        },
+        "torso": {
+          "drawing": "upright"
+        },
+        "head": {
+          "drawing": "level",
+          "shift": [0, 1]
+        },
+        "nearArm": {
+          "drawing": "straight",
+          "shift": [0, 1]
         }
       }
     },
