@@ -72,13 +72,17 @@ export type RunEntryOptions = {
   readonly scene?: PageScene;
 };
 
-/** Makes the entry of Przejście. */
-export function createRunEntry(options: RunEntryOptions): ScreenEntry {
-  const { store, screenState } = options;
-  const given: PageScene = options.scene ?? noScene();
-  // The screen is built once and outlives its map runs, so the address of the still picture is
-  // found at each drawing, for the map of the run that stands then.
-  const scene: RunScreenScene = {
+/**
+ * The scene the screen is given: the page's host and the address of the still picture of the kind of
+ * the map of the run in `store`, empty where no run stands.
+ */
+function sceneOfRun(
+  given: PageScene,
+  store: RunEntryOptions["store"],
+): RunScreenScene {
+  // The screen is built once and outlives its map runs, so the address is found at each drawing,
+  // for the map of the run that stands then.
+  return {
     host: given.host,
     get stillPicture() {
       const { run } = store.get();
@@ -87,6 +91,12 @@ export function createRunEntry(options: RunEntryOptions): ScreenEntry {
       return given.stillPictures?.[kind.still] ?? "";
     },
   };
+}
+
+/** Makes the entry of Przejście. */
+export function createRunEntry(options: RunEntryOptions): ScreenEntry {
+  const { store, screenState } = options;
+  const scene = sceneOfRun(options.scene ?? noScene(), store);
   return {
     kinds: ["run"],
     lives: "always",
