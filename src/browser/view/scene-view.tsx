@@ -20,13 +20,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { CSSProperties, RefObject } from "react";
+import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { SceneElements, SceneHost } from "./scene-host.js";
 import { sceneDrawing } from "./scene-picture.js";
 import type { SceneBadge } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";
-import type { SceneSprite } from "./scene-sprite.js";
 
 export type SceneViewProps = {
   /** The host that owns the canvas of the scene and says where the page elements stand. */
@@ -125,17 +125,15 @@ function PageElements({
   elements,
   badge,
   badgeKey,
-  frame,
 }: {
   elements: SceneElements;
   badge: SceneBadge | null;
   /** One value for one action, so its bar fills on, and another for the next, which starts empty. */
   badgeKey: string;
-  frame: SceneSprite;
 }) {
   const at = (x: number, y: number) => ({
-    left: percent(x, frame.width),
-    top: percent(y, frame.height),
+    left: percent(x, SCENE.width),
+    top: percent(y, SCENE.height),
   });
   const { flight, plaques } = elements;
   return (
@@ -160,7 +158,7 @@ function PageElements({
       {badge === null || elements.badge === null ? null : (
         <div
           className="scene-badge-carrier"
-          style={at(elements.badge.x - frame.width / 2, elements.badge.y)}
+          style={at(elements.badge.x - SCENE.width / 2, elements.badge.y)}
         >
           <Badge key={badgeKey} badge={badge} />
         </div>
@@ -231,7 +229,6 @@ export function SceneView({
               elements={elements}
               badge={drawing.badge}
               badgeKey={`${starts}-${state.run?.current?.startMinute}`}
-              frame={drawing.background}
             />
           ) : null}
         </div>

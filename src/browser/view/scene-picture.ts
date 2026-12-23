@@ -6,7 +6,6 @@ import type { SolvingDef } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import {
-  SCENE,
   SCENE_FIRE,
   SCENE_FROST,
   SCENE_MAGES,
@@ -41,7 +40,6 @@ export type SceneMet = { key: string; idle: SceneSprite; run: SceneSprite };
 /** The scene of the map run as plain data for drawing; pure, no DOM, no URL built from a name. */
 export type SceneDrawing = {
   standing: SceneStanding;
-  background: SceneSprite;
   mage: {
     idle: SceneSprite;
     run: SceneSprite;
@@ -228,7 +226,7 @@ export type TintShown = { shown: number; from: number | null; serial: number };
  * The tint the scene shows after a reading that puts it at `target`, from the tint it showed before
  * (null at a first draw). It stands at once where the target puts it at a first draw, at the start of a
  * map run (`placed`), at a death and at a completion. While the scene goes on, a fall of the target,
- * the loss of the streak, starts a return from the tint shown, which CSS runs over 2 s, and the tint
+ * the loss of the streak, starts a return from the tint shown, which runs over 2 s, and the tint
  * follows a rise of the target and keeps a return that is running; while the scene stands still, in
  * the player's pause and at a discovery, it keeps the tint it shows, so that a fall in that time
  * starts its return where the scene goes on (D-322, D-316).
@@ -270,7 +268,6 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
   const creature = creatureOf(run);
   return {
     standing,
-    background: spriteOf(SCENE.background),
     mage: {
       idle: spriteOf(sheets.idle),
       run: spriteOf(sheets.run),

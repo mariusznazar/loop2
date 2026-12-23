@@ -331,7 +331,7 @@ function creatureThings(
     !instant.reducedMotion &&
     (standing === "going" || standing === "paused")
   ) {
-    const edge = drawing.background.width;
+    const edge = SCENE.width;
     const running = thingOf(
       { ...creature.run, x: edge - (edge - place.x) * share, y },
       {
@@ -452,7 +452,7 @@ function momentPlayed(
 /**
  * The character after its death, `passed` milliseconds into its fall or, at null, lying: the frames of
  * its death sheet, played once, which falls to the right. It falls toward the middle of the frame, so
- * that the fallen character lies inside the picture whichever way it faced, and it is grey (D-322).
+ * that the fallen character lies inside the frame whichever way it faced, and it is grey (D-322).
  */
 function fallenThing(
   drawing: SceneDrawing,
@@ -461,10 +461,7 @@ function fallenThing(
 ): SceneThing {
   const { death } = drawing.mage;
   const last = death.frames - 1;
-  const faces =
-    shown.x + SCENE.mageMiddle > drawing.background.width / 2
-      ? "left"
-      : "right";
+  const faces = shown.x + SCENE.mageMiddle > SCENE.width / 2 ? "left" : "right";
   return {
     picture: death,
     frame:

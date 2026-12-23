@@ -60,7 +60,7 @@ export function snowPoint(
   farScale: FarScale = FAR_SCALE,
 ): { x: number; y: number } {
   if (farScale === "equal") return { x, y };
-  const middle = SCENE.background.width / 2;
+  const middle = SCENE.width / 2;
   return {
     x: middle + (x - middle) / scaleOfLine(y),
     y: SCENE.groundLine - (depthOfLine(y) - CAMERA_DISTANCE),

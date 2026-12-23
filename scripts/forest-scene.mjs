@@ -107,7 +107,7 @@ async function drawForest() {
     snowPoint,
     sky: skyColour(),
   };
-  const { width, height } = SCENE.background;
+  const { width, height } = SCENE;
   const frame = {
     width,
     height,

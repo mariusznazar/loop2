@@ -36,17 +36,18 @@ export type ScenePropSpot = SceneSpot & { mageFaces: "right" | "left" };
 
 /**
  * The size of one pixel of a picture of the game on the screen, in CSS pixels, at the size the picture is
- * given: twice its size, the scene's 336 × 152 forest as 672 × 304 and the picture band's 672 × 48 clearing
+ * given: twice its size, the scene's 336 × 152 frame as 672 × 304 and the picture band's 672 × 48 clearing
  * as 1344 × 96, so that every pixel stays equal in size and nothing shakes in motion (D-349). The scene has
- * a second size, its picture once, 336 × 152, which the stylesheet draws in a phone layout too narrow for
+ * a second size, its frame once, 336 × 152, which the stylesheet draws in a phone layout too narrow for
  * 672 px; that is a whole multiple too, and no picture is drawn at a fraction of its size (D-349).
  */
 export const PICTURE_PIXEL = 2;
 
 /** The scene's frame and the lines and edges its places are given by, in its pixels. */
 export const SCENE = {
-  /** The forest in snow of D-314, the frame's whole picture. */
-  background: { file: "forest-scene.png", width: 336, height: 152, frames: 1 },
+  /** The size of the frame. */
+  width: 336,
+  height: 152,
   /** The line the mage's feet and the things standing on the ground stand on. */
   groundLine: 136,
   /**
@@ -244,7 +245,7 @@ export const SCENE_FROST = {
   thickness: 16,
 } as const;
 
-/** The shade of a speck of light, named by its role in the effect, `bright` or `faint`, which the stylesheet reads. */
+/** The shade of a speck of light, named by its role in the effect, `bright` or `faint`, which picks its colour token. */
 export type SceneSpeckShade = "bright" | "faint";
 
 /**

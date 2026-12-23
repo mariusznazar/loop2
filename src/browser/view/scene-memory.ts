@@ -5,7 +5,7 @@
  * effect and the run off of a met archetype it shows, the tint of its light and the moment in which time stands still. All of it is the
  * scene's own memory and never the game state. The scene advances its memory while it draws, from the
  * state and the events it is drawn from, and ends a walk, an effect, a return of the tint or the effect
- * of a moment where it runs out or is cancelled, or all of them at once. Each of these is a pure
+ * of a moment where it runs out or is cut, or all of them at once. Each of these is a pure
  * function, which returns the memory it was given where nothing changes, so that a scene drawn again on
  * the same reading changes nothing. The module reads no page and no clock: the place the mage has
  * reached and the times at which things start come in from whoever advances it. Nothing runs when the
@@ -37,8 +37,8 @@ export type SceneTimes = { scene: number; moment: number };
 /**
  * How the scene shows the mage, kept from reading to reading: the left edge of its frame where it
  * stands or walks to, in the scene's pixels; where a walk started, or null while it stands; the scene
- * time at which its walk, or its placing, started; the way it faces; and the number of the walk, or of the placing at a first draw or a map run started, which keys
- * the mage's element, so each starts on a new one, its badge included.
+ * time at which its walk, or its placing, started; the way it faces; and the number of the walk, or of
+ * the placing at a first draw or a map run started, which tells one walk from the next.
  */
 export type Shown = {
   x: number;
@@ -49,9 +49,8 @@ export type Shown = {
 };
 
 /**
- * The effect the scene shows, with the number that keys its element: each new effect starts on an
- * element of its own, and the number tells the effect that has ended from a newer one. `start` is the
- * scene time of the newest one.
+ * The effect the scene shows, with the number that tells the effect that has ended from a newer one.
+ * `start` is the scene time of the newest one.
  */
 export type Effects<Kind> = {
   serial: number;
@@ -62,8 +61,7 @@ export type Effects<Kind> = {
 /**
  * The moment in which time stands still that the scene shows, kept from reading to reading: its key,
  * whether its effect plays, and the moment time at which the reading that began it came. It plays only in the reading in which the moment begins; a scene drawn
- * again on the same moment, or on one that has played, stands on its last image, which is the style of
- * the elements with no animation, so that nothing but the effect is ever an animation (D-322).
+ * again on the same moment, or on one that has played, stands on its last image (D-322).
  */
 export type MomentShown = { key: string; playing: boolean; start: number };
 
@@ -142,7 +140,7 @@ export function creatureStands(
         shown.x,
         drawing.mage.idle.width,
         drawing.creature.bite.width,
-        drawing.background.width,
+        SCENE.width,
       );
 }
 
@@ -178,7 +176,7 @@ function mageAfter(shown: Shown | null, reading: Reading): Shown | null {
 
 /**
  * The mage after a walk to `place` starts from `from`, where it stands now, at the scene time `start`:
- * a mage already there stands, and any other walks there on a new element.
+ * a mage already there stands, and any other starts a walk there with a number of its own.
  */
 function walkTo(
   mage: Shown,
@@ -282,7 +280,7 @@ function effectsAfter(
     events,
     shown.x,
     drawing.mage.idle.width,
-    drawing.background.width,
+    SCENE.width,
   );
   const start = reading.times.scene;
   return {
@@ -379,9 +377,8 @@ export function advanceMemory(
 }
 
 /**
- * The memory after the walk numbered `walk` has ended, run to its place or cancelled: the mage stands
- * at the walk's place from now on, so a scene hidden and shown again, which starts its animations anew,
- * does not walk it again from where it set out.
+ * The memory after the walk numbered `walk` has ended, run to its place or cut: the mage stands
+ * at the walk's place from now on, so it does not walk again from where it set out.
  */
 export function walkEnded(memory: SceneMemory, walk: number): SceneMemory {
   const now = memory.shown;
@@ -391,7 +388,7 @@ export function walkEnded(memory: SceneMemory, walk: number): SceneMemory {
 }
 
 /**
- * The memory after the effect of a gathering's end numbered `serial` has ended, run out or cancelled:
+ * The memory after the effect of a gathering's end numbered `serial` has ended, run out or cut:
  * it is dropped, so a scene hidden and shown again does not play an effect that is overdue (D-317).
  */
 export function effectEnded(memory: SceneMemory, serial: number): SceneMemory {
@@ -425,7 +422,7 @@ export function figureEffectEnded(
 
 /**
  * The memory after the return to the cool tint numbered `serial` has run to its end or was cut: the
- * layer stands where it is from now on, so a scene hidden and shown again does not run it again.
+ * tint stands at its goal from now on, so a scene hidden and shown again does not run it again.
  */
 export function tintReturned(memory: SceneMemory, serial: number): SceneMemory {
   const now = memory.tint;

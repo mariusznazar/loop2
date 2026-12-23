@@ -58,6 +58,8 @@ const SENT = {
   characterId: 1,
 };
 const ALWAYS = { kind: "always" };
+// The still picture of the forest, which the data of the scene do not name (D-552).
+const STILL_PICTURE = "forest-scene.png";
 
 // The places of the scene (D-318) in the pixels of the 336 × 152 frame, as the data of the scene
 // holds them (src/browser/sim/data/scene.ts). A place is the left edge and the line the picture
@@ -262,14 +264,10 @@ test("the mage's two sheets come from the data of its archetype, with the frame 
   });
 });
 
-test("the background is the forest picture, a still frame of 336 × 152 pixels", () => {
+test("the frame of the scene is 336 × 152 pixels", () => {
   // decision: D-349 "The scene has two sizes, one and two times its picture of 336 × 152 px"
-  assert.deepEqual(sceneDrawing(sent()).background, {
-    href: "/sprites/forest-scene.png",
-    width: 336,
-    height: 152,
-    frames: 1,
-  });
+  assert.equal(SCENE.width, 336);
+  assert.equal(SCENE.height, 152);
 });
 
 test("the props stand always, also on a tile holding none of them, each at its place", () => {
@@ -575,7 +573,7 @@ test("a completion stops the scene in colour", () => {
 });
 
 // invariant: loop2-container-sprites
-test("every file the scene's and the picture band's data name stands directly in assets/sprites/ as a .png file", () => {
+test("every file the scene's and the picture band's data name, and the still picture of the forest, stands directly in assets/sprites/ as a .png file", () => {
   // What the picture band's drawing asks for, as it asks: the address of each picture of a team of one at the camp.
   const camp = campDrawing(createCharacter(newGame(), "Ala").state);
   const asked = [
@@ -589,7 +587,7 @@ test("every file the scene's and the picture band's data name stands directly in
     ...asked.map((sprite) => sprite.href.replace(/^\/sprites\//, "")),
     CAMP.background.file,
     CAMP.chest.file,
-    SCENE.background.file,
+    STILL_PICTURE,
     SCENE_FIRE.picture.file,
     SCENE_FIRE.low.picture.file,
     SCENE_DUST.file,
@@ -1376,7 +1374,7 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
   // decision: D-271 "The view may draw without a picture file only what has no drawing of its own"
   const { specks } = momentOf(completing());
   assert.ok(specks.length >= 12, "enough of them to be a shower");
-  const frame = decodePng(SCENE.background.file);
+  const frame = decodePng(STILL_PICTURE);
   const luminance = ([r, g, b]) => {
     const linear = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4;
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
@@ -1407,11 +1405,11 @@ test("the places of the moments in the data lie inside the frame", () => {
   const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
   assert.equal(centreX, SCENE.clearingX + SCENE.mageMiddle);
   assert.ok(centreX - (perRow / 2) * step > 0);
-  assert.ok(centreX + (perRow / 2) * step < SCENE.background.width);
+  assert.ok(centreX + (perRow / 2) * step < SCENE.width);
   assert.ok(y - rowStep > 0, "a second row stands in the frame");
   for (const point of Object.values(from)) {
-    assert.ok(point.x > 0 && point.x < SCENE.background.width);
-    assert.ok(point.y > 0 && point.y < SCENE.background.height);
+    assert.ok(point.x > 0 && point.x < SCENE.width);
+    assert.ok(point.y > 0 && point.y < SCENE.height);
   }
 });
 
