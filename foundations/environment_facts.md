@@ -466,11 +466,11 @@ The page of Delapouite's icon `sparkles` on game-icons.net names the icon "Spark
 
 - **Source:** https://game-icons.net/1x1/delapouite/sparkles.html (archived: https://web.archive.org/web/20251113153008/https://game-icons.net/1x1/delapouite/sparkles.html, 2025-11-13) § heading — "Sparkles icon"; read 2026-12-23
 
-## game-icons-sharp-axe-title
+## game-icons-stone-wheel-title
 
-The page of Delapouite's icon `sharp-axe` on game-icons.net names the icon "Sharp axe icon".
+The page of Delapouite's icon `stone-wheel` on game-icons.net names the icon "Stone wheel icon".
 
-- **Source:** https://game-icons.net/1x1/delapouite/sharp-axe.html (archived: https://web.archive.org/web/20260414162231/https://game-icons.net/1x1/delapouite/sharp-axe.html, 2026-04-14) § heading — "Sharp axe icon"; read 2026-12-23
+- **Source:** https://game-icons.net/1x1/delapouite/stone-wheel.html (archived: https://web.archive.org/web/20250720000659/https://game-icons.net/1x1/delapouite/stone-wheel.html, 2025-07-20) § heading — "Stone wheel icon"; read 2026-12-23
 
 ## game-icons-sewing-needle-title
 
@@ -1341,3 +1341,4 @@ Playwright's browser tools append each console message of a page at their consol
 | playwright-cli-workspace-directory | withdrawn: no decision is based on it and no invariant rests on it | playwright-cli-workspace-lookup |
 | playwright-cli-sessions-per-workspace | withdrawn: no decision is based on it and no invariant rests on it | playwright-cli-session-separation |
 | git-path-patterns | withdrawn: no decision is based on it and no invariant rests on it | none |
+| game-icons-sharp-axe-title | withdrawn: the icon was not picked for Naostrz, as it reads as the hatchet item | game-icons-stone-wheel-title |
