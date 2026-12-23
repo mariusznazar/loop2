@@ -6,10 +6,12 @@
  * alone.
  */
 import { Scene, WebGLRenderer, setConsoleFunction } from "three";
+import { SCENE } from "../sim/data/scene.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { createStageCamera } from "./stage-camera.js";
 import { addLandscape } from "./stage-landscape.js";
+import { addThings } from "./stage-things.js";
 
 /** What the canvas is asked for with its context: it is opaque, and no edge of a pixel is smoothed. */
 export const STAGE_CONTEXT: WebGLContextAttributes = {
@@ -92,6 +94,7 @@ export const openStage: StageOpener = (parts) => {
   // Made before the renderer: where a picture is missing, nothing is held yet on the graphics card.
   const scene = new Scene();
   const releaseLandscape = addLandscape(scene, parts);
+  const things = addThings(scene, parts);
   const camera = createStageCamera();
   dropLogs();
   const renderer = new WebGLRenderer({ canvas, context });
@@ -118,14 +121,16 @@ export const openStage: StageOpener = (parts) => {
   canvas.addEventListener("webglcontextrestored", onRegained);
 
   return {
-    draw(_shown, size) {
+    draw(shown, size) {
       fit(size);
+      things.show(shown, canvas.width / SCENE.width);
       renderer.render(scene, camera);
     },
     release() {
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRegained);
       releaseLandscape();
+      things.release();
       // The next stage may open on this canvas and context, so the context is put back as it was given
       // and is not lost on purpose.
       renderer.resetState();

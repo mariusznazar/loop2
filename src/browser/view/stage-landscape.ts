@@ -32,18 +32,19 @@ import { FARTHEST_LINE, groundPlace } from "./stage-camera.js";
 import type { StageParts } from "./stage.js";
 
 /**
- * How far to the left of its place a tree stands, in the scene's pixels. A picture an odd number of
- * pixels wide has its edges in the middle of a pixel of the smaller scene, where the graphics card may
- * take either neighbour; so small a move settles it as in the still picture and is seen nowhere else.
+ * How far to the left of its place a picture stands, in the scene's pixels. A tree an odd number of
+ * pixels wide has its edges in the middle of a pixel of the smaller scene, and so has any picture where
+ * the screen gives a pixel of the scene no whole number of its own; there the graphics card may take
+ * either neighbour. So small a move settles it, for a tree as in the still picture, and is seen nowhere
+ * else.
  */
-const EDGE_SETTLED = 1 / 64;
+export const EDGE_SETTLED = 1 / 64;
 
-/** A picture as a texture whose pixels stay sharp. */
-function textureOf(
-  picture: ScenePicture,
+/** The picture of a sprite's `href` as a texture whose pixels stay sharp. */
+export function textureOf(
+  href: string,
   pictures: StageParts["pictures"],
 ): Texture {
-  const { href } = spriteOf(picture);
   const image = pictures.get(href);
   if (image === undefined) throw new Error(`The stage was given no ${href}.`);
   const texture = new Texture(image);
@@ -122,7 +123,7 @@ export function addLandscape(
   scene: Scene,
   { pictures, look }: Pick<StageParts, "pictures" | "look">,
 ): () => void {
-  const snow = textureOf(SCENE_SNOW, pictures);
+  const snow = textureOf(spriteOf(SCENE_SNOW).href, pictures);
   snow.wrapS = RepeatWrapping;
   snow.wrapT = RepeatWrapping;
   const ground = new Mesh(groundGeometry(), coverOf(snow));
@@ -130,7 +131,7 @@ export function addLandscape(
   const covers = new Map<ScenePicture, MeshBasicMaterial>(
     Object.values(SCENE_TREE_PICTURES).map((picture) => [
       picture,
-      coverOf(textureOf(picture, pictures)),
+      coverOf(textureOf(spriteOf(picture).href, pictures)),
     ]),
   );
   const card = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
