@@ -1,13 +1,13 @@
-// Joins the parts of each mage into the finished sheets of standing, running, bending and dying, as
-// variants the drawings page shows (D-601). It is run by hand before a commit, never by the build.
+// Joins the parts of the mage into the finished sheets of standing, running, bending and dying that
+// the game draws (D-539). It is run by hand before a commit, never by the build.
 //
 //   node scripts/mage-sprites.mjs
 //
-// From every directory `assets/sprite-sources/mage-<label>/`, whose files `mage-materials.mjs`
-// reads, it makes the plain mage and the mage in the kaftan, each with its `variant.json`, in
-// `assets/sprite-variants/characters/elementalMage/<label>/` and `<label>-kaftan/`. Nothing is
-// written unless all of them join. Built-in modules and the skill's picture code only.
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+// From the materials in `assets/sprite-sources/mage/`, whose files `mage-materials.mjs` reads, it
+// makes the mage in its starting clothes and writes `assets/sprites/mage-idle.png`, `mage-run.png`,
+// `mage-bend.png` and `mage-death.png`, which are not edited by hand. Nothing is written unless all
+// four sheets join. Built-in modules and the skill's picture code only.
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
@@ -17,13 +17,6 @@ import { PARTS, readFigure } from "./mage-materials.mjs";
 const REPOSITORY = fileURLToPath(new URL("../", import.meta.url));
 const USAGE = "usage: node scripts/mage-sprites.mjs";
 const FRAME = 64;
-const MATERIALS = /^mage-(.*)$/;
-const LABEL = /^[A-Za-z0-9-]+$/;
-// The suffix of a variant's label and what the mage wears over the starting clothes in it.
-const VARIANTS = [
-  ["", []],
-  ["-kaftan", ["kaftan"]],
-];
 
 export class UsageError extends Error {}
 
@@ -144,77 +137,16 @@ export function joinFigure(figure, worn) {
   return { sheets, hands };
 }
 
-// The labels of the mages whose materials the repository holds.
-function labelsOf(sources) {
-  let entries;
-  try {
-    entries = readdirSync(sources, { withFileTypes: true });
-  } catch (error) {
-    throw new Refusal(
-      `${sources}: cannot be read (${error.code ?? error.name})`,
-    );
-  }
-  const labels = [];
-  for (const entry of entries) {
-    const found = MATERIALS.exec(entry.name);
-    if (!found || !entry.isDirectory()) continue;
-    if (!LABEL.test(found[1]))
-      throw new Refusal(
-        `${join(sources, entry.name)}: unknown name: a label is letters without diacritics, digits and hyphens`,
-      );
-    labels.push(found[1]);
-  }
-  if (labels.length === 0)
-    throw new Refusal(`${sources}: it holds no directory mage-<label>`);
-  for (const label of labels) {
-    const taken = labels.find((other) => label === `${other}-kaftan`);
-    if (taken !== undefined)
-      throw new Refusal(
-        `${join(sources, `mage-${label}`)}: its plain variant would take the directory of mage ${taken} in the kaftan`,
-      );
-  }
-  return labels.sort();
-}
-
-/** Every variant of every mage of the repository, joined in memory: its directory and its files. */
-export function makeVariants(repository = REPOSITORY) {
-  const sources = join(repository, "assets", "sprite-sources");
-  return labelsOf(sources).flatMap((label) => {
-    const figure = readFigure(join(sources, `mage-${label}`));
-    return VARIANTS.map(([suffix, worn]) => {
-      const { sheets } = joinFigure(figure, worn);
-      return {
-        directory: `assets/sprite-variants/characters/elementalMage/${label}${suffix}`,
-        sheets,
-        description: {
-          frames: Object.fromEntries(
-            Object.entries(sheets).map(([name, sheet]) => [
-              name,
-              sheet.width / FRAME,
-            ]),
-          ),
-        },
-      };
-    });
-  });
-}
-
-/** Writes the variants, after all of them have joined; returns the files written. */
+/** Writes the sheets of the mage, after all of them have joined; returns the files written. */
 export function makeSprites(repository = REPOSITORY) {
-  const written = [];
-  for (const { directory, sheets, description } of makeVariants(repository)) {
-    mkdirSync(join(repository, directory), { recursive: true });
-    for (const [name, sheet] of Object.entries(sheets)) {
-      writePicture(join(repository, directory, `${name}.png`), sheet);
-      written.push(`${directory}/${name}.png`);
-    }
-    writeFileSync(
-      join(repository, directory, "variant.json"),
-      `${JSON.stringify(description, null, 2)}\n`,
-    );
-    written.push(`${directory}/variant.json`);
-  }
-  return written;
+  const materials = join(repository, "assets", "sprite-sources", "mage");
+  const { sheets } = joinFigure(readFigure(materials), []);
+  mkdirSync(join(repository, "assets", "sprites"), { recursive: true });
+  return Object.entries(sheets).map(([name, sheet]) => {
+    const file = `assets/sprites/mage-${name}.png`;
+    writePicture(join(repository, file), sheet);
+    return file;
+  });
 }
 
 export function readArguments(argv) {
