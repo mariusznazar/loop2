@@ -1496,7 +1496,7 @@ test("the editing of a group holds its name and its condition and no action, its
 });
 
 test("the editing of the copy says „Zmiana zeruje passę tego przejścia.”, with no word of the count, and that of a saved program says nothing", async () => {
-  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, and it says nothing of the firing counts."
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts."
   // D-302.
   await withPage(async (page) => {
     await mountPanel(

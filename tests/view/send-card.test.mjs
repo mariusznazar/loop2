@@ -1,8 +1,9 @@
 // The card „Wyślij na wyprawę” of the page of a map (D-329, D-505, D-217, D-287, D-170, D-180, D-188, D-440,
-// D-441, D-439, D-506, D-489, D-274, D-499, D-243, D-490, D-326) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
+// D-441, D-439, D-506, D-489, D-274, D-499, D-243, D-490, D-326, D-327) on jsdom through tests/view/page-document.mjs (D-264), drawn by the
 // screen Mapy under `#/mapy/{map}`: a tile for each character with its picture, name and line, the pick and
-// its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the clipped-plan
-// line, the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
+// its passing on, the list „Program” with the mark of the judging remembered, „Wejdzie: …”, the `warning`
+// lines (the clipped plan, the items that do not go in and what the picked character cannot make of the
+// order, the last two held by entry-warnings.test.mjs and order-maker-warning.test.mjs), the main button, the line of the practice with „Oceń na 12 ziarnach” and „Puść w pętlę” beside it and
 // the result under the buttons, the earning loop at once or at the second click, „Puść mimo to”, the pick that
 // passes on and the focus after the loop, the sentence of a manual map run that waits, and the card with no
 // pick, and the card held in the window with the area of its result (D-504) and the bar of the phone (D-329),
@@ -746,7 +747,7 @@ test("„Wejdzie: …” is what a send takes from the chest for the picked char
 // length. Catches a line that reads the carrying capacity alone.
 test("the height of the backpack, raised by the item worn on „Plecy”, is what „Wejdzie: …” and the clipped-plan warning read", async () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn. Carrying capacity is 15 pieces, and the character skill trees have no branch that raises it."
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64)."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   await withPage(async (page) => {
     const map = MAPS.forest;
     MAPS.forest = { ...map, carryIn: 18 };
@@ -797,7 +798,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
 // main button, and a plan that fits shows no line. Catches a line in the wrong place and one that stays.
 test("a map that cuts the plan shows the clipped-plan line and what enters cut, in the order of the card", async () => {
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64)."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   const copy = structuredClone(MAPS.forest);
   try {
     MAPS.forest.carryIn = 5;
@@ -1171,7 +1172,7 @@ function holdFrames(window) {
 // Catches a button at each character, one that stands only at a solved map, one that is no action of a
 // section, one at the wrong place of the card, and one that names another character than the picked.
 test("„Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section", async () => {
-  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included"
   // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   await withPage(async (page) => {
@@ -1220,7 +1221,7 @@ test("„Oceń na 12 ziarnach” stands under the main button beside the line of
 // jsdom lays nothing out, so the case reads the rules the real stylesheet gives the two; the width the row
 // really takes is the browser check's (D-88).
 test("the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it", async () => {
-  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warning of a clipped plan (D-188), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   await withPage(async (page) => {
     const declared = styledBy(page);
     const unsolved = teamOf("Ala");

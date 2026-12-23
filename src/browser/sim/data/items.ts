@@ -773,6 +773,14 @@ export type PieceKind = {
 }[ItemId];
 
 /**
+ * The identifier of an item a map's solving condition may ask to be made on the map (D-136): a kind
+ * kept piece by piece, whose pieces carry the mark of having been made there, and of the counted items
+ * the cord alone (D-469). A counted item that combat can take would need the lowering of its count of
+ * made pieces at the combat's result before it is added here.
+ */
+export type MadeHereKind = PieceKind | "rope";
+
+/**
  * The identifier of an item whose row carries a weapon and counts it in pieces (D-144, D-469): a kind of
  * weapon whose blows lost a character counts in one number for the kind (D-145). A weapon kept piece
  * by piece has none: its wear counts at each of its pieces (D-471).

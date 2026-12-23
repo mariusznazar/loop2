@@ -106,7 +106,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 27;
+export const SAVED_GAME_VERSION = 28;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -753,19 +753,36 @@ export function piece(value: unknown): Piece {
 }
 
 /**
+ * A piece of a map run, which alone may carry the mark of a piece made there (D-136): the key
+ * `madeHere` absent or `true`. Elsewhere `piece` refuses the key as a foreign one.
+ */
+function runPiece(value: unknown): Piece {
+  const object = plainObject(value);
+  if (!Object.hasOwn(object, "madeHere")) return piece(object);
+  const { madeHere, ...rest } = fields(object, [
+    "kind",
+    "numbers",
+    "wear",
+    "madeHere",
+  ]);
+  if (madeHere !== true) refuse();
+  return { ...piece(rest), madeHere };
+}
+
+/**
  * The pieces of a chest or a backpack, in the order they came into it, however many: the capacity
  * of the chest and the height of the backpack are kept by the moves that fill them (D-386). Whether
  * the counts beside them hold them is not compared here.
  */
-function pieceList(value: unknown): Piece[] {
-  return list(value).map(piece);
+function pieceList(value: unknown, readPiece = piece): Piece[] {
+  return list(value).map(readPiece);
 }
 
 /**
  * The pieces a gear holds (D-469): each slot of the data present and no other, each holding none or
  * a piece of a kind that fits the slot's place.
  */
-function gearPieces(value: unknown): GearPieces {
+function gearPieces(value: unknown, readPiece = piece): GearPieces {
   const read = fields(value, SLOTS);
   const held = {} as GearPieces;
   for (const slot of SLOTS) {
@@ -773,7 +790,7 @@ function gearPieces(value: unknown): GearPieces {
       held[slot] = null;
       continue;
     }
-    const kept = piece(read[slot]);
+    const kept = readPiece(read[slot]);
     if (!fitsSlot(kept.kind, slot)) refuse();
     held[slot] = kept;
   }
@@ -1063,9 +1080,9 @@ function combatResult(value: unknown): CombatResult {
   ]);
   const held = gear(read.gear);
   const left = backpack(read.backpack);
-  const leftPieces = pieceList(read.backpackPieces);
+  const leftPieces = pieceList(read.backpackPieces, runPiece);
   agreeCountsWithPieces(left, leftPieces);
-  const heldPieces = gearPieces(read.gearPieces);
+  const heldPieces = gearPieces(read.gearPieces, runPiece);
   agreeGearWithPieces(held, heldPieces);
   const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
   const first = flag(read.characterFirst);
@@ -1243,6 +1260,7 @@ const MAP_RUN_KEYS = [
   "minute",
   "tiles",
   "character",
+  "madeHereCounts",
   "body",
   "natureEnergy",
   "hasNatureEnergy",
@@ -1295,6 +1313,25 @@ function archetypeFigure(
 }
 
 /**
+ * The numbers of made pieces of counted items of a map run (D-469): each from 1 up to what the
+ * backpack of the run holds of that item, since the two are fields of one document that agree
+ * (D-213). Whether the map asks for the item is not compared.
+ */
+function madeHereCounts(
+  value: unknown,
+  held: Backpack,
+): MapRun["madeHereCounts"] {
+  const counts: MapRun["madeHereCounts"] = {};
+  for (const [key, amount] of entries(value)) {
+    const item = oneOf(key, ITEMS);
+    const made = identity(amount);
+    if (keptPieceByPiece(item) || made > held[item]) refuse();
+    counts[item] = made;
+  }
+  return counts;
+}
+
+/**
  * A `MapRun` with what the simulation follows in it: its character in the team, its places on the
  * map's tiles, one campfire a tile, an attack going on only with no activity and before an end, and
  * an end in its own game minute. What only a skill its map suppresses gives (D-120) and a backpack
@@ -1327,10 +1364,10 @@ function plainMapRun(
   const id = identity(carried.id);
   if (!records.characters.has(id)) refuse();
   const carriedCounts = backpack(carried.backpack);
-  const carriedPieces = pieceList(carried.backpackPieces);
+  const carriedPieces = pieceList(carried.backpackPieces, runPiece);
   agreeCountsWithPieces(carriedCounts, carriedPieces);
   const held = gear(carried.gear);
-  const heldPieces = gearPieces(carried.gearPieces);
+  const heldPieces = gearPieces(carried.gearPieces, runPiece);
   agreeGearWithPieces(held, heldPieces);
   const character: RunCharacter = {
     skills: characterSkills(carried.skills, records.trees),
@@ -1397,6 +1434,7 @@ function plainMapRun(
     minute,
     tiles: layout,
     character,
+    madeHereCounts: madeHereCounts(read.madeHereCounts, carriedCounts),
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
     hasNatureEnergy: flag(read.hasNatureEnergy),

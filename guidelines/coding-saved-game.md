@@ -89,7 +89,8 @@ zawierać dokument, nie powoduje wyjątku. Kolejność
 powodów: wartość bez całkowitej `version` to `shape`, inna wersja niż bieżąca to
 `version`, postać o archetypie spoza danych to `archetype`, a dokument poza tym
 źle zbudowany to `shape`. Wczytanie odmawia tylko dokumentowi źle zbudowanemu
-i czyta go ściśle: każdy klucz obecny i żaden obcy, tylko własne klucze, liczby
+i czyta go ściśle: każdy klucz obecny i żaden obcy (jedyny nieobowiązkowy to
+`madeHere` na egzemplarzu przebiegu mapy, niżej), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego
@@ -178,6 +179,12 @@ miejscu, w którym stoją (skrzynce, plecaku przebiegu, plecaku wyniku walki
 i wyposażeniu), a każde miejsce wyposażenia trzyma egzemplarz wtedy i tylko
 wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego
 rodzaju; inaczej dokument dostaje `shape`.
+
+Egzemplarz przebiegu mapy — w plecaku i wyposażeniu przebiegu oraz wyniku walki —
+może nieść znak zrobienia na tej mapie (D-136): klucz `madeHere` nieobecny albo
+`true`. W skrzynce i u postaci drużyny jest kluczem obcym. Liczby
+`madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami, a każda
+jest od 1 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu.
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym

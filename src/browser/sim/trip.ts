@@ -43,10 +43,18 @@ export function clipTrip(
   return result;
 }
 
+/** The entries of the take list the map lets in: the working ones, without the items of its list (D-187). */
+function admittedTake(plan: TripPlan, map: MapDef): TripEntry[] {
+  return workingEntries(plan.take).filter(
+    (entry) => !map.keepsOut?.includes(entry.item),
+  );
+}
+
 /**
  * The entries a send takes into a manual map run, the one rule every start uses (D-189, D-214): the
- * take list is cut by the chest's stock, by `height`, the height of the character's backpack (D-64),
- * and by the map's entry cap, in list order. A solved map takes the same way (D-189).
+ * take list, without the items the map's list keeps out (D-187), is cut by the chest's stock, by
+ * `height`, the height of the character's backpack (D-64), and by the map's entry cap, in list order.
+ * A solved map takes the same way (D-189).
  */
 export function sendTake(
   plan: TripPlan,
@@ -55,7 +63,7 @@ export function sendTake(
   map: MapDef,
 ): TripEntry[] {
   return clipTrip(
-    workingEntries(plan.take),
+    admittedTake(plan, map),
     chest.pieces,
     Math.min(height, map.carryIn ?? Infinity),
   );
@@ -136,7 +144,7 @@ export function tripLoot(
 
 /**
  * A map-specific warning ignores stock: the map, rather than the backpack, cuts this plan. A gone
- * position asks for nothing (D-547).
+ * position asks for nothing (D-547), and neither does an item the map's list keeps out (D-187).
  */
 export function tripEntryCut(
   plan: TripPlan,
@@ -148,7 +156,12 @@ export function tripEntryCut(
     map.carryIn <
       Math.min(
         height,
-        workingEntries(plan.take).reduce((sum, entry) => sum + entry.count, 0),
+        admittedTake(plan, map).reduce((sum, entry) => sum + entry.count, 0),
       )
   );
+}
+
+/** Whether a working entry of the take list names an item of the map's list, whatever the chest holds. */
+export function tripKeepsOut(plan: TripPlan, map: MapDef): boolean {
+  return admittedTake(plan, map).length < workingEntries(plan.take).length;
 }

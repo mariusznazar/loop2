@@ -1,4 +1,4 @@
-// The carried versions: one full document each of versions 24, 25 and 26 carried into a new game,
+// The carried versions: one full document each of versions 24, 25, 26 and 27 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -24,6 +24,7 @@ import {
   DOCUMENT_OF_24,
   DOCUMENT_OF_25,
   DOCUMENT_OF_26,
+  DOCUMENT_OF_27,
 } from "./carried-documents.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -171,6 +172,64 @@ test("a second mage with practice in the gone skill is named once beside the fir
   ]);
 });
 
+test("the document of version 27 keeps its characters, skills and programs, and the ready pieces of its runs reach the chest with no mark", () => {
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
+  const { state, report } = carried(DOCUMENT_OF_27);
+  assert.equal(report.rescued, false);
+  assert.equal(report.outingEnded, true);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
+  assert.deepEqual(programNames(state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  const [ala, , ewa] = state.team.characters;
+  assert.deepEqual(ala.skills.tending, {
+    practice: 110,
+    ranks: { strongerRoll: 1, pressure: 1 },
+  });
+  assert.deepEqual(ewa.skills.weaponCrafting, {
+    practice: 5,
+    ranks: { strongBinding: 1 },
+  });
+  // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
+  assert.deepEqual(state.team.chestPieces, [
+    { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+    { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
+    { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
+    { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+    { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
+    { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+    { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
+  ]);
+  assert.equal(state.team.chest.pieces.club, 3);
+  assert.equal(state.team.chest.pieces.stoneHatchet, 1);
+});
+
+test("a solved order of version 27 that is not settled yet is settled first and does not perish", () => {
+  // decision: D-546 "A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying"
+  // The reader reads no solving condition, so the completion of the run on „Głęboki las” stands for
+  // the solved order, with what a completion leaves in the game before its settlement.
+  const document = edited(DOCUMENT_OF_27, (game) => {
+    game.run.completion = { minute: 212 };
+    game.solvedMaps.push("forestDeep");
+    game.team.characters[0].completedMaps.push("forestDeep");
+  });
+  const { state } = carried(document);
+  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest", "forestDeep"]);
+  assert.deepEqual(state.team.characters[0].completedMaps, [
+    "forestEdge",
+    "forest",
+    "forestDeep",
+  ]);
+  // The settlement of the first completion gives a use of the resurrection back, 2 spent to 1.
+  assert.equal(state.team.resurrectionUsesSpent, 1);
+  // The run that ended gives its backpack to the chest no second time.
+  assert.equal(state.team.chest.pieces.stoneHatchet, undefined);
+});
+
 /**
  * The identifiers the document of version 24 holds, by catalogue: the actions, conditions and
  * connectives of its programs, its skills, archetypes, items and maps, and the discovered ones.
@@ -299,7 +358,12 @@ test("the numbers at their edge are carried with no exception and pass the last 
     },
   };
   for (const [label, change] of Object.entries(cases)) {
-    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25, DOCUMENT_OF_26]) {
+    for (const document of [
+      DOCUMENT_OF_24,
+      DOCUMENT_OF_25,
+      DOCUMENT_OF_26,
+      DOCUMENT_OF_27,
+    ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
       );

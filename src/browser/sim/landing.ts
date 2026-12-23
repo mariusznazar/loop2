@@ -14,6 +14,7 @@ import {
   natureEnergyCost,
   repaired,
 } from "./program.js";
+import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
@@ -34,21 +35,27 @@ function without(backpack: Backpack, item: ItemId, count: number): Backpack {
 }
 
 /**
- * The character after „Wyrzuć — {rzecz}”: one piece of `item` gone from the backpack, of a kind kept
- * piece by piece the first of its pieces there (D-474). The gear stays and the piece goes nowhere
- * (D-484). Null where the backpack holds no piece of `item`. Inputs are not changed.
+ * The character after „Wyrzuć — {rzecz}” (D-484), or null where the backpack holds no piece of `item`.
+ * Of a kind kept piece by piece a piece without the mark of a made piece goes first, so that what
+ * counts on an order map stays (D-474); with no marks that is the order of arrival, so no map is
+ * asked.
+ * Inputs are not changed.
  */
 function dropped(character: RunCharacter, item: ItemId): RunCharacter | null {
   if (character.backpack[item] < 1) return null;
   // A counted kind has no piece in the list, so the index -1 leaves the list whole.
-  const first = character.backpackPieces.findIndex(
-    (piece) => piece.kind === item,
+  const unmarked = character.backpackPieces.findIndex(
+    (piece) => piece.kind === item && !piece.madeHere,
   );
+  const taken =
+    unmarked >= 0
+      ? unmarked
+      : character.backpackPieces.findIndex((piece) => piece.kind === item);
   return {
     ...character,
     backpack: without(character.backpack, item, 1),
     backpackPieces: character.backpackPieces.filter(
-      (_, index) => index !== first,
+      (_, index) => index !== taken,
     ),
   };
 }
@@ -125,6 +132,7 @@ export function brokenTool(
 export type Landing = Pick<
   MapRun,
   | "character"
+  | "madeHereCounts"
   | "body"
   | "natureEnergy"
   | "wrap"
@@ -140,12 +148,14 @@ export type Landing = Pick<
  * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
  * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
  * included. Every bought rank and every level read here comes from `skills`, those of the map
- * run's start that its map lets act (D-120).
+ * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
+ * counted as made here (D-136).
  */
 function landUse<T extends Landing>(
   state: T,
   action: Action,
   skills: CharacterSkills,
+  asked: readonly ItemId[],
 ): T {
   const { character } = state;
   const at = character.at;
@@ -254,13 +264,22 @@ function landUse<T extends Landing>(
         skills,
         state.pieceRandom,
       );
+      // The rule of the counts in `finishUse` still holds after the one made here is added: the
+      // number and the backpack both rise by it.
+      const onOrder = madeOnOrder(
+        made.backpackPieces,
+        state.madeHereCounts,
+        action.item,
+        asked,
+      );
       return {
         ...state,
         character: {
           ...character,
           backpack: made.backpack,
-          backpackPieces: made.backpackPieces,
+          backpackPieces: onOrder.backpackPieces,
         },
+        madeHereCounts: onOrder.madeHereCounts,
         pieceRandom: made.state,
       };
     }
@@ -315,7 +334,9 @@ function landUse<T extends Landing>(
 
 /**
  * The end of an action on the campfire or the backpack, as `landUse` gives it, with a spell's price
- * in nature energy taken together with its pieces where its effect takes hold. Where the energy no
+ * in nature energy taken together with its pieces where its effect takes hold, and the counts of what
+ * was made here lowered to the pieces left, whatever the action took (D-484). `asked` holds the items
+ * the map of the map run asks to be made on it. Where the energy no
  * longer reaches the price, or the effect does not take hold, nothing changes and nothing is paid:
  * the very value it got comes back, by which the caller tells an effect that took hold. Fields of
  * `state` beyond those of a landing come back as they were.
@@ -324,13 +345,21 @@ export function finishUse<T extends Landing>(
   state: T,
   action: Action,
   skills: CharacterSkills,
+  asked: readonly ItemId[],
 ): T {
   const cost = natureEnergyCost(action, skills);
   if (state.natureEnergy < cost) return state;
-  const landed = landUse(state, action, skills);
-  if (landed === state || cost === 0) return landed;
+  const landed = landUse(state, action, skills, asked);
+  if (landed === state) return landed;
   return {
     ...landed,
-    natureEnergy: paidNatureEnergy(landed.natureEnergy, cost),
+    madeHereCounts: countsAfterPiecesWent(
+      landed.madeHereCounts,
+      landed.character.backpack,
+    ),
+    natureEnergy:
+      cost === 0
+        ? landed.natureEnergy
+        : paidNatureEnergy(landed.natureEnergy, cost),
   };
 }

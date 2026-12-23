@@ -1,7 +1,7 @@
 import type { ArchetypeId } from "./archetypes.js";
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
-import type { ItemId } from "./items.js";
+import type { ItemId, MadeHereKind } from "./items.js";
 import type { SkillId } from "./skills.js";
 
 /**
@@ -32,9 +32,26 @@ export type MapResourceDef = {
   renewMinutes?: number;
 };
 
+/** One item an order map asks to be made on the map, and the number of its pieces, a whole number above zero. */
+export type MadeHereCount = { item: MadeHereKind; count: number };
+
+/**
+ * The pieces a map asks to be made on it (D-136), each item once. An order map that asks for several
+ * items has the words of its kit, the name in the bar and the plural genitive for the warning of the
+ * card; one that asks for one item has none, since it is named by its item. The order of the items is
+ * the order of their bars in „Cel”.
+ */
+export type MadeHereDef =
+  | { items: readonly [MadeHereCount]; kit?: never }
+  | {
+      items: readonly [MadeHereCount, MadeHereCount, ...MadeHereCount[]];
+      kit: { name: string; many: string };
+    };
+
 /**
  * What a map run must meet to solve the map: every requirement the object holds. Each is named by
- * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces.
+ * its kind, in the order the condition is written: the streak, the beaten attacks, the pieces in the
+ * backpack, the pieces made on the map.
  */
 export type SolvingDef = {
   /** Successive game minutes of the streak, a whole number above zero. */
@@ -47,6 +64,15 @@ export type SolvingDef = {
    * above zero.
    */
   backpackItem?: { item: ItemId; count: number };
+  madeHere?: MadeHereDef;
+};
+
+/**
+ * What a rung's row gives of its opener's solving condition. Of an order map's pieces it gives counts alone,
+ * matched to the opener's items by identifier, so the row has no place for a kit (D-464).
+ */
+export type RungSolvingDef = Omit<SolvingDef, "madeHere"> & {
+  madeHere?: { items: readonly MadeHereCount[]; kit?: never };
 };
 
 export type MapAttackerDef = {
@@ -98,6 +124,12 @@ export type MapDef = {
    */
   suppresses?: readonly SkillId[];
   /**
+   * The items that do not go from the chest into a map run on the map (D-187), each once, in the order
+   * the sentence that names them lists them; left out, every item goes in. It says nothing of the
+   * solving condition, so a map that asks for no piece made on it can have it too.
+   */
+  keepsOut?: readonly [ItemId, ...ItemId[]];
+  /**
    * The figure of an archetype to be met on the map (D-541, D-128), on the tile the map run enters on,
    * which the seed may draw. Left out, the map places none.
    */
@@ -135,7 +167,7 @@ export type RungRow = {
   /** Matched to the opener's attackers by identifier; an attacker the row leaves out stays as it is. */
   attackers?: RungAttackerRow[];
   /** Only the kinds of solving condition the opener has; a kind the row leaves out stays as it is. */
-  solving?: SolvingDef;
+  solving?: RungSolvingDef;
   solvingText: string;
   goalText: string;
   completionText: string;
@@ -143,6 +175,7 @@ export type RungRow = {
   region?: never;
   recordCreature?: never;
   suppresses?: never;
+  keepsOut?: never;
   figure?: never;
 };
 
@@ -183,13 +216,31 @@ function matchedById<T extends { id: string }>(
   }));
 }
 
+/** What the opener, an order map, asks, with the counts its row gives; the items, their order and the kit are the opener's. */
+function madeHereOf(
+  opener: MadeHereDef,
+  rows: readonly MadeHereCount[],
+  rung: string,
+): MadeHereDef {
+  const byId = ({ item, count }: MadeHereCount) => ({ id: item, count });
+  const items = matchedById(
+    opener.items.map(byId),
+    rows.map(byId),
+    "item",
+    rung,
+  ).map(({ id, count }) => ({ item: id, count }));
+  // Matching keeps the opener's entries one for one, so the number of items still fits the kit.
+  return { ...opener, items } as unknown as MadeHereDef;
+}
+
 /**
  * The solving condition of the opener with the numbers its row gives, of kinds the opener has; the
- * pieces in the backpack of the opener's item alone, since a rung changes their count and not the item.
+ * pieces in the backpack of the opener's item alone and the pieces made on the map of the opener's
+ * items alone, since a rung changes their counts and not the items.
  */
 function solvingOf(
   opener: SolvingDef,
-  row: SolvingDef,
+  row: RungSolvingDef,
   rung: string,
 ): SolvingDef {
   for (const kind of Object.keys(row))
@@ -202,14 +253,19 @@ function solvingOf(
     throw new Error(
       `${rung} asks for pieces of ${asked} in the backpack, not of its opener's item`,
     );
-  return { ...opener, ...defined(row) };
+  const { madeHere, ...numbers } = row;
+  const solving: SolvingDef = { ...opener, ...defined(numbers) };
+  if (opener.madeHere !== undefined && madeHere !== undefined)
+    solving.madeHere = madeHereOf(opener.madeHere, madeHere.items, rung);
+  return solving;
 }
 
 /**
  * The whole map of a rung from its row and the map that opens it (D-464): the numbers the row gives,
  * the resources, the attackers and the solving condition matched to the opener's by identifier and by
  * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
- * A row that would add a resource, an attacker or a kind of solving condition the opener lacks is refused.
+ * A row that would add a resource, an attacker, a kind of solving condition or an item made there that the
+ * opener does not ask for is refused.
  */
 export function composeRung(
   opener: MapDef,

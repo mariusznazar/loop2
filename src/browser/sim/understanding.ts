@@ -131,6 +131,21 @@ export function suppressedPair(
 }
 
 /**
+ * Whether a character of these predispositions could ever make the item on the map `mapId`: the pair
+ * of „Wytwórz” and the item is open to them without the skills the map suppresses (D-120, D-327). It
+ * looks at no discovery, material or bought branch, so that only what the character can do counts.
+ */
+export function couldEverMake(
+  item: ItemId,
+  predispositions: readonly SkillId[],
+  mapId: MapId,
+): boolean {
+  const suppressed = suppressedOn(mapId);
+  const open = predispositions.filter((skill) => !suppressed.includes(skill));
+  return pairOpen("craft", item, open);
+}
+
+/**
  * Whether the map `mapId` suppresses an action kind whole: each of its pairs of verb and target, or
  * the verb alone for a kind that takes no item, as `suppressedPair` judges it. A branch's action is
  * grown by the skill of its branch.
