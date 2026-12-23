@@ -546,6 +546,19 @@ Kontrolki odstępujące od tej listy stanów:
   tekst dłuższy niż wiersz łamie się w niej, także w słowie, a plakietka rośnie w dół. Hover — bez zmiany. Visible focus,
   disabled, error, empty i loading nie dotyczą: nic jej nie klika, nie ma wpisu ani
   listy i nie czeka na serwer. Powód odstępstwa: nie jest kontrolką do kliknięcia.
+- `src/browser/view/controls/react-checkbox.tsx` — pole wyboru (D-44): native pole z etykietą
+  i, pod nią, opcjonalnym objaśnieniem; zaznaczone albo nie, a zablokowane w obu stanach. Default —
+  ramka wiersza w `control-border`, etykieta w `text`, wypełnienie zaznaczonego pola w `selected`
+  (wartość wybrana, nie działanie, więc nie `accent`), bez wypełnienia wiersza; objaśnienie pod
+  wierszem w `text-secondary` w rozmiarze szczegółu. Hover — tło `highlight` na wierszu, ramka
+  i tekst bez zmiany, a zablokowane pole go nie dostaje. Visible focus — obwódka z reguły Visible
+  focus na samym polu. Disabled — pole zablokowane w swoim stanie zaznaczenia: etykieta w
+  `text-disabled`, ramka w `control-border`, zaznaczenie zostaje widoczne w `text-disabled`, a
+  kliknięcie niczego nie zmienia; objaśnienie zostaje w `text-secondary`. Error nie dotyczy, bo pole
+  nie ma wpisu, który mógłby być błędny. Empty nie dotyczy, bo pole nie jest listą ani pozycją
+  wyboru. Loading nie dotyczy, bo pole nie czeka na serwer; gdy czeka formularz, pole stoi
+  zablokowane jak w stanie disabled. Powód odstępstwa: pole nie przyjmuje wpisu ani pozycji, a jego
+  wartość niesie samo zaznaczenie, nie napis przycisku.
 - `src/browser/view/controls/react-select-list.tsx`
   — lista wyboru: error nie
   dotyczy, bo lista podaje tylko poprawne pozycje; loading nie dotyczy, bo
@@ -789,7 +802,7 @@ zakładkę wybraną i niewybraną, także z licznikiem i z kropką (D-276), w `p
 D-39), przerywany (D-44), jako kafel przedmiotu, jako kafel rzeczy (w spoczynku, otwarty, z plakietką „nowe” i otwarty z nią) i jako przycisk objaśnienia
 (D-44, D-503, D-217, D-535), każdy w swoich stanach, i jako zwijak zwinięty i otwarty (D-500), pasek
 zakładek przewijany w bok (D-276), przełącznik ustawienia wyłączony (ustawienie
-nie działa), włączony i nieaktywny (nie da się go użyć) (D-501), przełącznik
+nie działa), włączony i nieaktywny (nie da się go użyć) (D-501), pole wyboru zaznaczone i niezaznaczone, z objaśnieniem i bez, oraz zablokowane w obu stanach (D-44), przełącznik
 złączonych przycisków z każdym przyciskiem w mocy i nie w mocy, „⋯” z menu zamkniętym
 i otwartym, z ostrzeżeniem i bez, i plakietkę przedmiotu z samą nazwą, z liczbą, ze słowami
 zużycia i z napisem dłuższym niż wiersz przy 360 px, na `highlight` z ramką

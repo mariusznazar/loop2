@@ -39,6 +39,11 @@
   background: var(--highlight);
 }
 
+/* The sample of the checkbox under the pointer: its row takes `highlight`, as styles.css draws it. */
+.sample-hover .checkbox-row {
+  background: var(--highlight);
+}
+
 /*
  * The samples of the switch of joined buttons: the second button stands under the pointer or at the
  * focus, never the one in force, which is the third; the rule above would give every button the
