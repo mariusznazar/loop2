@@ -1,10 +1,10 @@
 import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
 import { checkPng } from "./png-check.mjs";
 
-// Copies the files both builds take as they stand into the output directory `out` (a URL ending
-// in "/"): the stylesheets directly in src/browser/, the Geist fonts with their licence into
-// fonts/, the icons into icons/ and the licence of three.js to three-LICENSE.txt. `root` is the
-// repository root, a URL ending in "/".
+// Copies the files the game's build and the kitchen-sink page take as they stand into the output
+// directory `out` (a URL ending in "/"): the stylesheets directly in src/browser/, the Geist fonts
+// with their licence into fonts/, the icons into icons/ and the licence of three.js to
+// three-LICENSE.txt. `root` is the repository root, a URL ending in "/".
 export async function copyStaticFiles(root, out) {
   await mkdir(out, { recursive: true });
   for (const name of await readdir(new URL("src/browser/", root))) {
@@ -46,9 +46,20 @@ export async function copyThreeLicence(root, out) {
 // looks at every file whose name ends in `.png` in any case of letters, so the picture the game
 // imports is covered too, and it copies nothing; the build calls it before it removes or writes.
 export async function checkSpriteFiles(root) {
-  for (const name of await readdir(new URL("assets/sprites/", root))) {
-    if (/\.png$/i.test(name))
-      checkPng(await readFile(new URL(`assets/sprites/${name}`, root)), name);
+  const entries = await readdir(new URL("assets/sprites/", root), {
+    withFileTypes: true,
+  });
+  for (const entry of entries) {
+    if (!/\.png$/i.test(entry.name)) continue;
+    // A folder with a picture's name is refused by its name, not by the read that fails on it.
+    if (!entry.isFile())
+      throw new Error(
+        `${entry.name} is no PNG image of pixels alone: it is not a file`,
+      );
+    checkPng(
+      await readFile(new URL(`assets/sprites/${entry.name}`, root)),
+      entry.name,
+    );
   }
 }
 

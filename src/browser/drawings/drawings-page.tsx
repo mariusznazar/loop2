@@ -13,6 +13,7 @@ import { ReactSelectList } from "../view/controls/react-select-list.js";
 import { errorWords } from "../view/last-resort.js";
 import type { StagePictures } from "../view/stage.js";
 import { DrawingGroupView } from "./drawing-rows.js";
+import { DrawingsFoot } from "./drawings-foot.js";
 import { createDrawingUnit } from "./drawing-unit.js";
 import type {
   DrawingChoice,
@@ -55,11 +56,6 @@ function writeNotDrawn(code: string, error: unknown): void {
   );
 }
 
-function tell(news: DrawingNews): void {
-  if (news.kind === "failed") writeNotDrawn("scene-error", news.error);
-  else if (news.kind === "lost") writeNotDrawn("context-lost", null);
-}
-
 /** Loads each picture of the groups once, under the `href` the scene's code asks for. */
 async function loadPictures(
   loadPicture: DrawingsPageDeps["loadPicture"],
@@ -82,11 +78,16 @@ async function loadPictures(
   return new Map(loaded);
 }
 
-/** The unit that draws the cells, told each choice; null until the pictures are loaded. */
+/**
+ * The unit that draws the cells, told each choice; null until the pictures are loaded. `setCannotDraw`
+ * gets true while the drawings cannot be shown (no context, a failed stage, a lost context, a picture
+ * that does not load) and false again once every lost context is back.
+ */
 function useDrawingUnit(
   deps: DrawingsPageDeps,
   groups: readonly DrawingGroup[],
   choice: DrawingChoice,
+  setCannotDraw: (cannot: boolean) => void,
 ): DrawingUnit | null {
   // The unit is made once and told of later choices, so a new one makes no new contexts.
   const [first] = useState(choice);
@@ -94,21 +95,34 @@ function useDrawingUnit(
   useEffect(() => {
     let ended = false;
     let made: DrawingUnit | null = null;
+    const tell = (news: DrawingNews): void => {
+      if (news.kind === "failed") writeNotDrawn("scene-error", news.error);
+      else if (news.kind === "lost") writeNotDrawn("context-lost", null);
+      setCannotDraw(news.kind !== "regained");
+    };
     void loadPictures(deps.loadPicture, groups).then(
       (pictures) => {
         if (ended) return;
-        made = createDrawingUnit({ ...deps, pictures, tell }, first);
+        try {
+          made = createDrawingUnit({ ...deps, pictures, tell }, first);
+        } catch (error: unknown) {
+          writeNotDrawn("scene-error", error);
+          setCannotDraw(true);
+          return;
+        }
         setUnit(made);
       },
       (error: unknown) => {
-        if (!ended) writeNotDrawn("pictures-missing", error);
+        if (ended) return;
+        writeNotDrawn("pictures-missing", error);
+        setCannotDraw(true);
       },
     );
     return () => {
       ended = true;
       made?.dispose();
     };
-  }, [deps, groups, first]);
+  }, [deps, groups, first, setCannotDraw]);
   useEffect(() => {
     unit?.choose(choice);
   }, [unit, choice]);
@@ -127,7 +141,8 @@ function Page({ deps, landscapes, groups }: PageProps) {
   const [tint, setTint] = useState(0);
   const landscape = landscapes[map];
   const choice = useMemo(() => ({ landscape, tint }), [landscape, tint]);
-  const unit = useDrawingUnit(deps, groups, choice);
+  const [cannotDraw, setCannotDraw] = useState(false);
+  const unit = useDrawingUnit(deps, groups, choice, setCannotDraw);
   return (
     <>
       <h1 className="drawings-title">Przegląd rysunków</h1>
@@ -155,8 +170,18 @@ function Page({ deps, landscapes, groups }: PageProps) {
           />
         </div>
       </div>
+      {cannotDraw && (
+        <p className="drawings-cannot" role="status">
+          Rysunków nie da się teraz pokazać.
+        </p>
+      )}
+      {/* Kept in the document while hidden, so the cells stay with the unit that draws them. */}
       {KINDS.map(([kind, heading]) => (
-        <section key={kind} className="card drawings-section">
+        <section
+          key={kind}
+          className="card drawings-section"
+          hidden={cannotDraw}
+        >
           <h2 className="section-heading">{heading}</h2>
           <div className="drawing-groups">
             {groups
@@ -171,6 +196,7 @@ function Page({ deps, landscapes, groups }: PageProps) {
           </div>
         </section>
       ))}
+      <DrawingsFoot />
     </>
   );
 }

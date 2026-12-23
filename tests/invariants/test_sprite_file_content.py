@@ -7,7 +7,6 @@ a copy of the working tree, never into it.
 """
 
 import os
-import shutil
 import struct
 import unittest
 import zlib
@@ -48,26 +47,20 @@ VARIANT_PROBES = {
 }
 
 
-def node():
-    path = shutil.which("node")
-    if path is None:
-        raise AssertionError("node is not on PATH")
-    return path
-
-
 class SpriteFileContent(unittest.TestCase):
     def test_the_build_takes_the_sprite_files_of_the_working_tree(self):
         # invariant: sprite-file-content
         # decision: D-271 "A sprite file holds pixels alone"
         copy = support.TreeCopy()
         try:
-            code, output = support.run([node(), "scripts/build.mjs"], copy.path, timeout=900)
+            code, output = copy.npm("run", "build", timeout=900)
         finally:
             copy.remove()
         self.assertEqual(code, 0, output[-2000:])
 
     def test_the_build_refuses_a_sprite_file_with_more_than_pixels_before_it_writes(self):
         # invariant: sprite-file-content
+        # decision: D-273 "Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone"
         # decision: D-271 "A sprite file holds pixels alone"
         for name, data in PROBES.items():
             with self.subTest(name):
@@ -78,9 +71,7 @@ class SpriteFileContent(unittest.TestCase):
                     open(kept, "w", encoding="utf-8").close()
                     with open(copy.file(SPRITES + name), "wb") as handle:
                         handle.write(data)
-                    code, output = support.run(
-                        [node(), "scripts/build.mjs"], copy.path, timeout=300
-                    )
+                    code, output = copy.npm("run", "build", timeout=300)
                     self.assertNotEqual(code, 0, output[-2000:])
                     self.assertIn(name, output)
                     self.assertTrue(os.path.exists(kept), "the build removed its output first")
@@ -89,6 +80,7 @@ class SpriteFileContent(unittest.TestCase):
 
     def test_the_drawings_page_refuses_a_sprite_file_with_more_than_pixels(self):
         # invariant: sprite-file-content
+        # decision: D-273 "Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone"
         # decision: D-271 "A sprite file holds pixels alone"
         for name, data in PROBES.items():
             with self.subTest(name):
@@ -115,6 +107,12 @@ class SpriteFileContent(unittest.TestCase):
                     code, output = copy.npm("run", "drawings", "--", "--build-only")
                     self.assertNotEqual(code, 0, output[-2000:])
                     self.assertIn(name, output)
+                    if name == "picture.png":
+                        # The picture check's own words, with the chunk it refuses: not just the name.
+                        self.assertIn(
+                            "picture.png is no PNG image of pixels alone: it holds the chunk tEXt",
+                            output,
+                        )
                 finally:
                     copy.remove()
 
