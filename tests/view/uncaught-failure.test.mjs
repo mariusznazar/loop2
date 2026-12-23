@@ -921,6 +921,7 @@ test("after an error nothing handled, a reset that succeeds closes the game that
     await held.answer("loadSavedGame", saveOf(newGame(), 4));
     await press(buttonNamed(root, "Zacznij od zera"));
     await press(buttonNamed(root, "Tak, zacznij od zera"));
+    await held.answer("saveGame", { kind: "saved", revision: 5 });
     assert.deepEqual(
       waitingCalls(held),
       ["resetSavedGame"],

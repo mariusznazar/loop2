@@ -192,7 +192,7 @@ const confirmation = (view) =>
 // Catches the control on an account the page gives no privilege, or a game given no callback for a
 // confirmed reset: the control then stands in the page of no one who may not reset (D-402).
 test("the reset control stands only for a privileged account whose page gives the game a callback", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing, and an account without the privilege has no such control"
+  // decision: D-402 "The click that opens the window changes nothing, with no field ticked the window cannot be confirmed, and an account without the privilege has no such control."
   // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed` and nothing of the previous save, so the page shows no control for the privilege"
   const cases = [
     [undefined, undefined],
@@ -227,7 +227,7 @@ test("the reset control stands only for a privileged account whose page gives th
 // Catches a click that resets, saves or changes the game before the player confirms (D-402): the
 // click that opens the confirmation sends nothing and changes nothing.
 test("the click that opens the confirmation sends nothing and changes nothing", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing"
+  // decision: D-402 "The click that opens the window changes nothing, with no field ticked the window cannot be confirmed, and an account without the privilege has no such control."
   await onPage(async () => {
     const held = heldClient();
     const resets = [];
@@ -248,7 +248,7 @@ test("the click that opens the confirmation sends nothing and changes nothing", 
 // Catches a confirmation that does not say that an earlier previous save is replaced and that its
 // programs can no longer be pulled, and a withdraw that changes anything (D-402).
 test("the confirmation names the replacement of an earlier previous save, and withdrawing changes nothing", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero"
+  // decision: D-402 "The window says before the confirmation what vanishes, that the present game goes to the place of the previous save, from which it can be restored (D-544), and that a previous save already there is replaced."
   await onPage(async () => {
     const held = heldClient();
     const resets = [];
@@ -275,7 +275,7 @@ test("the confirmation names the replacement of an earlier previous save, and wi
 // waits, a save sent before the page's act, and a failure that does not return the control to rest
 // with its sentence (D-402, D-44).
 test("a confirmed reset calls the page once, waits for its answer, and a failure returns the control to rest with its sentence", async () => {
-  // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails, with the control disabled"
+  // decision: D-402 "After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so."
   // decision: D-44 "A control awaiting a server response is disabled with text in `text-disabled`"
   await onPage(async () => {
     const held = heldClient();
@@ -420,11 +420,15 @@ async function confirmReset() {
   await press(pageButton(RESET_CONFIRM_TEXT));
 }
 
+/** Answers the oldest save waiting, the one of the present game in a reset, as saved. */
+const savePresent = (page, revision = 4) =>
+  page.answer("saveGame", { kind: "saved", revision });
+
 // Catches a reset control, or a request for a reset, on the page of an account the server names
 // without the privilege or with the flag missing (D-400), and a page that asks the server before the
 // player confirms (D-402).
 test("the page gives the reset control to a privileged account alone, and sends nothing for it before the confirmation", async () => {
-  // decision: D-402 "An account with the previous-save privilege has in the game the control „Zacznij od zera”, which opens a confirmation saying that the present game goes to the place of the previous save, that a previous save already there is replaced and its programs can no longer be pulled, and that the game starts from zero; the click that opens the confirmation changes nothing, and an account without the privilege has no such control"
+  // decision: D-402 "The click that opens the window changes nothing, with no field ticked the window cannot be confirmed, and an account without the privilege has no such control."
   // decision: D-400 "The answers that carry the account — `GET /api/account`, the login and the registration — hold the flag as the boolean `previousSaveAllowed` and nothing of the previous save, so the page shows no control for the privilege and sends no request for the previous save or the reset where the flag is false"
   for (const allowed of [false, undefined]) {
     await onPage(async () => {
@@ -442,27 +446,28 @@ test("the page gives the reset control to a privileged account alone, and sends 
   });
 });
 
-// Catches a save of the page's own before the reset (D-402, D-207), a reset sent more than once, and a
-// "Wyloguj" that stays pressable while the reset waits (the logout would save and end the session).
-test("a confirmed reset is the next call after the confirmation, with no save before it, and „Wyloguj” cannot be pressed while it waits", async () => {
-  // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails, with the control disabled and „Wyloguj” not pressable"
+// Catches a reset asked of the server before the present game is saved (the previous save would not
+// hold it), a reset sent more than once, and a "Wyloguj" that stays pressable while the act goes on
+// (the logout would save and end the session).
+test("a confirmed reset saves the present game, then asks for the reset, and „Wyloguj” cannot be pressed while it goes on", async () => {
+  // decision: D-402 "After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so."
+  // decision: D-402 "For „Wszystko” the page then sends `POST /api/saved-game-reset`"
   await onPage(async () => {
     const page = await startedPage();
     await confirmReset();
-    assert.deepEqual(page.log, [
-      "currentAccount",
-      "loadSavedGame",
-      "resetSavedGame",
-    ]);
+    assert.deepEqual(page.log, ["currentAccount", "loadSavedGame", "saveGame"]);
     assert.equal(pageButton(RESET_TEXT).disabled, true, "the control waits");
     await press(pageButton("Konto"));
     const logout = pageButton("Wyloguj");
     assert.equal(logout.disabled, true);
     assert.equal(logout.textContent, "Wyloguj");
     await press(logout);
-    assert.deepEqual(page.named("saveGame"), []);
     assert.deepEqual(page.named("logout"), []);
-    assert.equal(page.named("resetSavedGame").length, 1);
+    assert.equal(page.named("saveGame").length, 1);
+    await savePresent(page);
+    assert.deepEqual(page.log.slice(3), ["resetSavedGame"]);
+    assert.equal(pageButton(RESET_TEXT).disabled, true);
+    assert.equal(pageButton("Wyloguj").disabled, true);
     // The failure gives „Wyloguj” back.
     await page.answer("resetSavedGame", SERVER_ERROR);
     assert.equal(pageButton("Wyloguj").disabled, false);
@@ -478,6 +483,7 @@ test("on 204 the page builds a new game on revision 0 with the sentence above it
     const page = await startedPage();
     assert.deepEqual(programNames(), ["Program", "Program 2"]);
     await confirmReset();
+    await savePresent(page);
     await page.answer("resetSavedGame", RESET_OK);
     assert.deepEqual(programNames(), ["Program"], "the game is a new one");
     assert.ok(shown(pageDocument().body.querySelector(".program-list-item")));
@@ -502,64 +508,30 @@ const HELD_OUTCOMES = [
     outcome: { kind: "conflict" },
     acted: (page) =>
       assert.equal(page.named("loadSavedGame").length, 1, "the server's save"),
-    notActed: (page) => assert.equal(page.named("loadSavedGame").length, 0),
   },
   {
     name: "a signed-out answer",
     outcome: { kind: "signed-out" },
     acted: () => assert.match(bodyText(), /Sesja wygasła/),
-    notActed: () => assert.doesNotMatch(bodyText(), /Sesja wygasła/),
   },
 ];
 
-// Catches the old saver's outcome acted on while the reset waits (the page would drop the game, or
-// show the forms, under a request that may yet succeed), and one lost after a failure (D-402, D-209,
-// D-211): the outcome waits, and a failure acts on it.
+// Catches a reset that goes on over a save of the old game that lost, and an outcome held during the
+// act and then lost: the act ends and the outcome goes its usual way (D-402, D-209, D-211).
 for (const held of HELD_OUTCOMES) {
-  test(`${held.name} of the old saver during the reset waits, and a failed reset acts on it`, async () => {
-    // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails"
+  test(`${held.name} of a save on its way when the reset is confirmed ends the act, with no reset`, async () => {
+    // decision: D-402 "After the confirmation the page saves the present game first, the game standing still from then on as D-207 gives, with the control disabled and „Wyloguj” not pressable, and where that save does not succeed, nothing is reset, the game goes on and one sentence says so."
     await onPage(async () => {
       const page = await startedPage();
       await press(pageButton("Nowy program"));
       await confirmReset();
       await page.answer("saveGame", held.outcome);
-      held.notActed(page);
-      assert.deepEqual(programNames(), ["Program", "Program 2", "Program 3"]);
-      await page.answer("resetSavedGame", SERVER_ERROR);
+      assert.deepEqual(page.named("resetSavedGame"), []);
+      assert.deepEqual(page.named("saveGame"), []);
       held.acted(page);
     });
   });
-
-  test(`${held.name} of the old saver during the reset is dropped when the reset succeeds`, async () => {
-    // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails"
-    await onPage(async () => {
-      const page = await startedPage();
-      await press(pageButton("Nowy program"));
-      await confirmReset();
-      await page.answer("saveGame", held.outcome);
-      await page.answer("resetSavedGame", RESET_OK);
-      held.notActed(page);
-      assert.deepEqual(programNames(), ["Program"]);
-      assert.equal(pageNotices().length, 1);
-    });
-  });
 }
-
-// Catches a conflict from the old game's saver, answered after the reset, that the page acts on: it
-// would load the server's save (none) and replace the new game with another new one (D-402, D-209).
-test("a conflict that the old saver gets after the reset is not acted on", async () => {
-  // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails"
-  await onPage(async () => {
-    const page = await startedPage();
-    await press(pageButton("Nowy program"));
-    await confirmReset();
-    await page.answer("resetSavedGame", RESET_OK);
-    await page.answer("saveGame", { kind: "conflict" });
-    assert.equal(page.named("loadSavedGame").length, 0);
-    assert.deepEqual(programNames(), ["Program"]);
-    assert.equal(pageNotices().length, 1, "the sentence of the reset stands");
-  });
-});
 
 const FAILED_RESETS = [
   {
@@ -578,6 +550,7 @@ for (const { name, answer, line } of FAILED_RESETS) {
     await onPage(async () => {
       const page = await startedPage();
       await confirmReset();
+      await savePresent(page);
       await page.answer("resetSavedGame", answer);
       assert.deepEqual(resetLines(), [line]);
       assert.deepEqual(programNames(), ["Program", "Program 2"]);
@@ -587,7 +560,7 @@ for (const { name, answer, line } of FAILED_RESETS) {
       await press(pageButton("Nowy program"));
       const saves = page.named("saveGame");
       assert.equal(saves.length, 1, "the game goes on saving");
-      assert.equal(saves[0].args[0].basedOn, 3);
+      assert.equal(saves[0].args[0].basedOn, 4);
     });
   });
 }
@@ -598,6 +571,7 @@ test("a reset answered with no session shows the forms with the expired sentence
   await onPage(async () => {
     const page = await startedPage();
     await confirmReset();
+    await savePresent(page);
     await page.answer("resetSavedGame", NO_SESSION);
     assert.deepEqual(programNames(), []);
     assert.ok(bodyText().includes(EXPIRED_SENTENCE));
@@ -606,16 +580,16 @@ test("a reset answered with no session shows the forms with the expired sentence
 
 // Catches a page that stops a reset while a logout waits, or lets the reset's late answer build a
 // game over the forms the logout brought (D-402): the logout's own answer decides what stands.
-test("a reset confirmed while a logout waits is sent, and the logout's answer decides what the page shows", async () => {
+test("a reset confirmed while a logout waits for the server is sent, and the logout's answer decides what the page shows", async () => {
   // decision: D-97 "A confirmed logout returns to the account forms and hides the game, while a failed server operation keeps the game with a warning instead of claiming that logout succeeded; logout disposes the mounted game's timers and owned events, and stale account responses cannot remount it"
   await onPage(async () => {
     const page = await startedPage();
     await press(pageButton("Konto"));
     await press(pageButton("Wyloguj"));
-    assert.equal(page.named("saveGame").length, 1, "the logout's own save");
+    await savePresent(page);
     await confirmReset();
+    await savePresent(page, 5);
     assert.equal(page.named("resetSavedGame").length, 1, "the reset is sent");
-    await page.answer("saveGame", { kind: "saved", revision: 4 });
     await page.answer("logout", { ok: true, value: null });
     assert.deepEqual(programNames(), [], "the forms stand");
     await page.answer("resetSavedGame", RESET_OK);
@@ -637,31 +611,26 @@ async function pressLogout() {
 }
 
 // Catches the uncertain end of a logout, answered after a reset built the new game, acting on the
-// new game: its failure sentence on it, and, where the old game's save lost to a conflict, a reload
-// that replaces it with another new game (D-402, D-97, D-209).
-test("a logout that fails after the reset built the new game leaves that game as it is, whatever the outcome of the logout's save", async () => {
-  for (const outcome of [
-    { kind: "saved", revision: 4 },
-    { kind: "conflict" },
-  ]) {
-    await onPage(async () => {
-      const page = await startedPage();
-      await pressLogout();
-      await confirmReset();
-      await page.answer("saveGame", outcome);
-      assert.equal(page.named("logout").length, 1, "the logout is sent");
-      await page.answer("resetSavedGame", RESET_OK);
-      assert.deepEqual(programNames(), ["Program"], "the new game");
-      await page.answer("logout", NO_CONNECTION);
-      assert.deepEqual(programNames(), ["Program"], outcome.kind);
-      assert.equal(page.named("loadSavedGame").length, 0, "no reload");
-      assert.equal(pageNotices().length, 1, "the sentence of the reset stands");
-      assert.ok(
-        !(await textWithMenuOpen()).includes(NO_CONNECTION.failure.message),
-        "no sentence of the old game's logout",
-      );
-    });
-  }
+// new game: its failure sentence on it (D-402, D-97).
+test("a logout that fails after the reset built the new game leaves that game as it is", async () => {
+  await onPage(async () => {
+    const page = await startedPage();
+    await pressLogout();
+    await savePresent(page);
+    assert.equal(page.named("logout").length, 1, "the logout is sent");
+    await confirmReset();
+    await savePresent(page, 5);
+    await page.answer("resetSavedGame", RESET_OK);
+    assert.deepEqual(programNames(), ["Program"], "the new game");
+    await page.answer("logout", NO_CONNECTION);
+    assert.deepEqual(programNames(), ["Program"]);
+    assert.equal(page.named("loadSavedGame").length, 0, "no reload");
+    assert.equal(pageNotices().length, 1, "the sentence of the reset stands");
+    assert.ok(
+      !(await textWithMenuOpen()).includes(NO_CONNECTION.failure.message),
+      "no sentence of the old game's logout",
+    );
+  });
 });
 
 // Catches the reset's success leaving the sentence of an uncertain logout, or „Wyloguj” pressed out
@@ -670,8 +639,9 @@ test("a reset that succeeds after a logout failed uncertainly builds the new gam
   await onPage(async () => {
     const page = await startedPage();
     await pressLogout();
+    await savePresent(page);
     await confirmReset();
-    await page.answer("saveGame", { kind: "saved", revision: 4 });
+    await savePresent(page, 5);
     await page.answer("logout", NO_CONNECTION);
     assert.ok(
       (await textWithMenuOpen()).includes(NO_CONNECTION.failure.message),
@@ -694,8 +664,9 @@ test("a logout that the server ended after the reset built the new game brings t
   await onPage(async () => {
     const page = await startedPage();
     await pressLogout();
+    await savePresent(page);
     await confirmReset();
-    await page.answer("saveGame", { kind: "saved", revision: 4 });
+    await savePresent(page, 5);
     await page.answer("resetSavedGame", RESET_OK);
     assert.deepEqual(programNames(), ["Program"], "the new game");
     await page.answer("logout", { ok: true, value: null });
@@ -710,14 +681,14 @@ test("a logout that the server ended after the reset built the new game brings t
 // game's outcomes, so the new game's act at once (D-209, D-211).
 for (const held of HELD_OUTCOMES) {
   test(`${held.name} of the game a reset built acts at once, while the logout of the old game still waits`, async () => {
-    // decision: D-402 "After the confirmation the page sends no save of its own and sends `POST /api/saved-game-reset`, holding while it waits the outcomes of the old game's saver, which it acts on only if the reset fails"
     // decision: D-402 "On 204 the page replaces the game with a new one built as for an account with no saved game state, revision 0 and no save sent at once"
     // decision: D-402 "An outcome of the saver of the game a reset built is not held for the logout of the old game, which may still wait for its answer."
     await onPage(async () => {
       const page = await startedPage();
       await pressLogout();
+      await savePresent(page);
       await confirmReset();
-      await page.answer("saveGame", { kind: "saved", revision: 4 });
+      await savePresent(page, 5);
       assert.equal(
         page.named("logout").length,
         1,

@@ -30,17 +30,18 @@ import { openedSave } from "./opened-save.js";
 import {
   logOut,
   onPlace,
-  resetGame,
   signedOut,
   whenNotBusy,
   type GameActsPage,
   type GameStart,
 } from "./page-game-acts.js";
+import { resetGame } from "./page-swap-acts.js";
 import {
   createPagePlaces,
   type PageMemory,
   type PagePlaces,
 } from "./page-places.js";
+import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import type { PageSentenceValue } from "./page-sentences.js";
 import { readResetToken, type ResetEnding } from "./password-reset.js";
 
@@ -57,7 +58,7 @@ const CONFIRMING_ADDRESS = "Potwierdzanie adresu…";
 /**
  * What the functions of the page share: the places and what they show, the page's memory, the
  * client, the address, the last-resort handling, and the functions the acts on a standing game
- * (`page-game-acts.ts`) call back here.
+ * (`page-game-acts.ts`, `page-swap-acts.ts`) call back here.
  */
 type Page = GameActsPage & {
   readonly address: PageAddress;
@@ -215,10 +216,11 @@ function showGame(
   // The game tells its first place while it is built, before the page holds it.
   let building = true;
   let first: ScreenPlace | null = null;
+  const mayStartAnew = mayRestoreAndStartAnew(owner);
   const view: GameView = createGameView({
     client: page.client,
     accountId: owner.id,
-    previousSaveAllowed: owner.previousSaveAllowed,
+    previousSaveAllowed: mayStartAnew,
     role: owner.role,
     state: start.state,
     revision: start.revision,
@@ -232,7 +234,7 @@ function showGame(
       if (building) first = next;
       else onPlace(places, view, next);
     },
-    ...(owner.previousSaveAllowed ? { onReset: () => resetGame(page) } : {}),
+    ...(mayStartAnew ? { onReset: (scope) => resetGame(page, scope) } : {}),
     onConflict: () =>
       whenNotBusy(places, view, () => reloadAfterConflict(page)),
     onOutdated: () => {},
@@ -383,18 +385,20 @@ async function checkSession(page: Page): Promise<void> {
  * the header, the place of the screen, the page's sentences above the game and the bar from the value.
  * What outlives a change of kind stands in one record of the page's memory, which this function
  * makes and gives, with the places, the client and the address, to the functions of the page: those
- * of this module and the acts on a standing game of `page-game-acts.ts`.
+ * of this module and the acts on a standing game of `page-game-acts.ts` and `page-swap-acts.ts`.
  *
  * The game shows one screen at a time, the one its address names (D-280, D-281); the page tells it
  * which entry built it — the sign-in form, an emailed link or the address itself — which picks the
  * first screen (D-96, D-225), and the game tells the page its place, which the page gives the bar
  * to mark, with „Wróć do przejścia” where a map run waits.
  *
- * For an account with the previous-save privilege the page gives the game the act of „Zacznij od
- * zera” (D-402): after the player's confirmation it sends the reset, with no save of its own before
- * it, and while it waits holds the old saver's outcomes, which it acts on only if the reset fails, and
- * leaves „Wyloguj” not pressable; on 204 it replaces the game with a new one on revision 0, saved
- * only at the player's first act, under one sentence that the previous game waits as the previous save.
+ * For an account that may start anew (`previous-save-access.ts`) the page gives the game the act of
+ * „Zacznij od zera” (D-402): after the player's confirmation it saves the present game, which stands
+ * still until the act ends, with „Wyloguj” not pressable, and where that save does not succeed it
+ * says so and the game goes on. A reset of the whole game then sends the request for it and on 204
+ * replaces the game with a new one on revision 0, saved only at the player's first act; a reset of
+ * a part makes the next game from the state just saved and saves it at once with the mark. Either
+ * stands under one sentence that the previous game waits as the previous save.
  *
  * Under the bar, on a line of its own, stands the line of saving (D-208), which shows only at a
  * problem, the sentence of a failed save before a logout (D-97) included. When the page's
