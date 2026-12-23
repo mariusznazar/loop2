@@ -214,6 +214,9 @@
   --scene-frost-outline: #3c7289; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its inner outline of one pixel of the scene */
   --scene-frost-crystal: #c5dfed; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its crystals */
 
+  /* Sky of the scene, above the horizon */
+  --scene-sky: #bdacc2; /* Source: the agent's choice, which task Scena na three.js (To do 9, question Q2.2: the maker chooses the colours of the light) leaves to it, 2026-12-23; no threshold of D-42 bounds it; read from the pictures of the forest shown with the design of this task, whose sky is rgb 189, 172, 194, a lilac grey like a sky over snow */
+
   /* Cold layer after a death of cold, and specks of light after a completion */
   --scene-chill: #2f5fd0; /* Source: Mariusz's choice, 2026-11-12, accepting as it stood the proposal shown to him on screenshots of the scene: the blue cold layer laid over the scene after a death of cold, on a hue far from the cool grey-green of the tint at streak 0 */
   --scene-chill-opacity: 0.5; /* Source: Mariusz's choice, 2026-11-12, accepting as it stood the proposal shown to him on screenshots of the scene: the opacity of the cold layer */
