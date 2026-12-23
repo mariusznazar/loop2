@@ -1,10 +1,16 @@
 /**
- * The one place of far scale of the scene (D-349): the camera of the forest, the size of a tree on its
- * line and the pattern of the snow. Props, the campfire and figures do not pass through it. Pure;
- * nothing runs when the module is imported.
+ * The one place of far scale of the scene (D-349): the camera, the size and place of every element of a
+ * landscape's layout and the pattern of the ground. Props, the campfire and figures do not pass through
+ * it. Pure; nothing runs when the module is imported.
  */
 import { SCENE } from "../sim/data/scene.js";
 import type { ScenePicture } from "../sim/data/scene.js";
+import type {
+  SceneGroundMark,
+  SceneStrip,
+  SceneTree,
+  SceneWall,
+} from "../sim/data/scene-landscape.js";
 
 /** Whether what stands farther away is drawn smaller, or everything at the size of its picture. */
 export type FarScale = "perspective" | "equal";
@@ -47,6 +53,66 @@ export function treeSize(
 ): { width: number; height: number } {
   const scale = farScale === "equal" ? 1 : TREE_GROWTH * scaleOfLine(line);
   return { width: picture.width * scale, height: picture.height * scale };
+}
+
+/** Where a whole picture lies in the frame, in the scene's pixels. */
+export type PictureBox = {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+};
+
+/** The box of a standing thing: its foot in the middle of the lower edge, its size that of a tree on its line. */
+export function thingBox(
+  { picture, x, y }: SceneTree,
+  farScale: FarScale = FAR_SCALE,
+): PictureBox {
+  const { width, height } = treeSize(picture, y, farScale);
+  return { left: x - width / 2, top: y - height, width, height };
+}
+
+/**
+ * The box of a far strip, one pixel of its picture to one of the scene at both far scales: the rule of
+ * the trees gives nothing at the horizon, so the distance of a strip is drawn into its picture.
+ */
+export function stripBox({ picture, x, y }: SceneStrip): PictureBox {
+  const { width, height } = picture;
+  return { left: x - width / 2, top: y - height, width, height };
+}
+
+/** The box of a side wall, sized as a strip is, its outer edge on the frame's. */
+export function wallBox({ picture, side, y }: SceneWall): PictureBox {
+  const { width, height } = picture;
+  const left = side === "left" ? 0 : SCENE.width - width;
+  return { left, top: y - height, width, height };
+}
+
+/**
+ * How a mark lies on one line of the ground, between its far and its near one: the middle and the width
+ * of its picture there, and which row shows, as the share of the picture's height from its upper edge.
+ * In perspective a mark narrows, runs toward the middle column and packs its rows with the distance, as
+ * the ground's pattern does; at equal scale its picture is only stretched between its two lines.
+ */
+export function markRow(
+  { picture, x, near, far }: SceneGroundMark,
+  line: number,
+  farScale: FarScale = FAR_SCALE,
+): { middle: number; width: number; down: number } {
+  if (farScale === "equal")
+    return {
+      middle: x,
+      width: picture.width,
+      down: (line - far) / (near - far),
+    };
+  const middle = SCENE.width / 2;
+  const scale = scaleOfLine(line);
+  const farthest = depthOfLine(far);
+  return {
+    middle: middle + ((x - middle) * scale) / scaleOfLine(near),
+    width: picture.width * scale,
+    down: (farthest - depthOfLine(line)) / (farthest - depthOfLine(near)),
+  };
 }
 
 /**
