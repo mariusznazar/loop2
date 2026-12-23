@@ -1,6 +1,8 @@
-// Reads the materials of a mage, the directory `assets/sprite-sources/mage/`, into a figure in
-// memory for `scripts/mage-sprites.mjs`, and refuses a bad directory, naming it and the place.
-// This module alone knows the form of the files. A module: nothing runs when it is imported.
+// Reads the materials of a figure made of parts, the mage's directory `assets/sprite-sources/mage/`
+// or the craftsman's `assets/sprite-sources/craftsman/`, into a figure in memory for
+// `scripts/mage-sprites.mjs` and `scripts/craftsman-sprites.mjs`, and refuses a bad directory,
+// naming it and the place. This module alone knows the form of the files. A module: nothing runs
+// when it is imported.
 //
 // The directory holds:
 // - `body.png`, `start.png`, `kaftan.png`: the layers, all of one size, cut into regular cells; one
