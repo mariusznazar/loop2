@@ -596,11 +596,11 @@
           "shift": [0, 1]
         },
         "nearArm": {
-          "drawing": "straight",
-          "turns": 3,
-          "shift": [0, -2]
+          "drawing": "slanted",
+          "turns": 3
         }
-      }
+      },
+      "order": ["farArm", "farLeg", "nearLeg", "torso", "nearArm", "head"]
     },
     {
       "base": [26, 56],
@@ -631,9 +631,10 @@
         "nearArm": {
           "drawing": "straight",
           "turns": 3,
-          "shift": [0, -2]
+          "shift": [1, 0]
         }
-      }
+      },
+      "order": ["farArm", "farLeg", "nearLeg", "torso", "nearArm", "head"]
     }
   ]
 }
