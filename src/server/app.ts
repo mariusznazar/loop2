@@ -1,5 +1,7 @@
 import express from "express";
 import type { Express, ErrorRequestHandler, Request } from "express";
+import type { ServerResponse } from "node:http";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import session from "express-session";
 import type { AccountPolicy } from "./account-policy.js";
@@ -18,6 +20,17 @@ import { clientAddress, trustProxy } from "./transport.js";
 // The built game, found next to the compiled server (dist/server -> dist/public),
 // so the app serves the same files whatever the working directory is.
 const publicDirectory = fileURLToPath(new URL("../public/", import.meta.url));
+const page = join(publicDirectory, "index.html");
+
+// A browser keeps a file of the game and asks at each use whether it is current,
+// by the validator Express makes from the file's size and time; the page itself
+// is not kept (D-660). `private` keeps the files out of shared caches.
+function setCachePolicy(response: ServerResponse, path: string): void {
+  response.setHeader(
+    "Cache-Control",
+    path === page ? "no-store" : "private, no-cache",
+  );
+}
 
 // Only the stored session names the account, and a request with none names none.
 function sessionFields(request: Request): LineFields {
@@ -87,7 +100,7 @@ export function createApp(
     response.status(404).json({ error: "Not found" });
   });
 
-  app.use(express.static(publicDirectory));
+  app.use(express.static(publicDirectory, { setHeaders: setCachePolicy }));
 
   const errors: ErrorRequestHandler = (
     error: unknown,

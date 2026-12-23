@@ -31,8 +31,8 @@ import type { KeptGame } from "./state-store.js";
 
 /**
  * The acts of the start page that put another game in the place of the standing one: the reset of
- * the game, whole or in part (D-402), and the restore of the previous save (D-544). Each saves the
- * present game first and holds it still until the act ends (D-207), so that the previous save the
+ * the game, whole or in part (D-402, D-661), and the restore of the previous save (D-544). Each
+ * saves the present game first and holds it still until the act ends (D-207), so that the previous save the
  * server keeps holds the game as it stood. Like `page-game-acts.ts` the functions receive the page as
  * a parameter and import nothing of `app.ts`.
  */
@@ -108,6 +108,15 @@ async function holdPresentGame(
   return { view, owner, present: view.keep() };
 }
 
+/** Whether the server said that the account no longer holds the previous-save privilege (D-400). */
+function forbidden(failure: AccountFailure): boolean {
+  return (
+    failure.kind === "refused" &&
+    failure.status === 403 &&
+    failure.code === "previous-save-forbidden"
+  );
+}
+
 /**
  * A request of the act that the server did not grant. No session goes as for a save (D-211); a
  * refusal of the privilege and any other failure each have a sentence, and the game goes on.
@@ -125,14 +134,10 @@ function refused(
     page.calls.expire();
     return;
   }
-  const forbidden =
-    failure.kind === "refused" &&
-    failure.status === 403 &&
-    failure.code === "previous-save-forbidden";
   keepPresentGame(
     page.places,
     view,
-    forbidden ? sentences.forbidden : sentences.failed,
+    forbidden(failure) ? sentences.forbidden : sentences.failed,
     control,
   );
 }
@@ -175,7 +180,8 @@ async function resetWhole(
 ): Promise<void> {
   const result = await page.client.resetSavedGame();
   if (page.places.gameOf(view) === null) return;
-  if (result.ok) {
+  const sentences = { forbidden: RESET_NOT_ALLOWED, failed: RESET_FAILED };
+  const startAnew = (): void =>
     showReset(
       page,
       owner,
@@ -183,15 +189,25 @@ async function resetWhole(
       { state: newGame(Date.now()), revision: 0, notice: null },
       false,
     );
+  if (result.ok) {
+    startAnew();
     return;
   }
-  refused(
-    page,
-    view,
-    result.failure,
-    { forbidden: RESET_NOT_ALLOWED, failed: RESET_FAILED },
-    "reset",
-  );
+  if (signedOut(result.failure) || forbidden(result.failure)) {
+    refused(page, view, result.failure, sentences, "reset");
+    return;
+  }
+  // The answer does not say whether the server moved the save: the save itself says it (D-661).
+  const load = await page.client.loadSavedGame();
+  if (page.places.gameOf(view) === null) return;
+  if (load.ok && load.value === null) {
+    startAnew();
+    return;
+  }
+  view.rememberUnknownReset();
+  const failure =
+    !load.ok && signedOut(load.failure) ? load.failure : result.failure;
+  refused(page, view, failure, sentences, "reset");
 }
 
 /**
