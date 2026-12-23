@@ -3,28 +3,21 @@
 // out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createCharacter,
-  restart,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
-import {
-  advanceMemory,
-  firstMemory,
-} from "../../dist/browser/view/scene-memory.js";
-import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
-import {
-  reachedAt,
-  sceneAt,
-  walkSettled,
-} from "../../dist/browser/view/scene-timeline.js";
-import { programFromRules } from "../sim/program-fixture.mjs";
+import { restart } from "../../dist/browser/sim/game.js";
 import {
   completeRevelation,
   newKnowingGame,
-  withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import {
+  characterOf,
+  doing,
+  fileOf,
+  image,
+  sceneOf,
+  sent,
+  waiting,
+  withRun,
+} from "./scene-timeline-fixture.mjs";
 
 const EXPLORE = { kind: "explore" };
 const EAT = { kind: "eat", item: "berry" };
@@ -37,37 +30,6 @@ const FIBER = { kind: "gather", resource: "fiber" };
 const AT_STICKS = 42;
 const AT_EDGE = 275;
 const CLEARING = 144;
-
-/** A new game with one character sent into its map, going on. */
-function sent() {
-  const program = setProgram(
-    withEdgeSolved(newKnowingGame()),
-    programFromRules({ condition: { kind: "always" }, action: EXPLORE }),
-  ).state;
-  const { state } = send(
-    createCharacter(program, "Ala").state,
-    { mapId: "forest", characterId: 1 },
-    1760000000000,
-  );
-  return { ...state, paused: false, discovery: null };
-}
-
-const withRun = (state, patch) => ({
-  ...state,
-  run: { ...state.run, ...patch },
-});
-
-/** The state with the activity from minute 0 to minute 10. */
-const during = (activity, patch = {}) =>
-  withRun(sent(), {
-    current: { activity, startMinute: 0, endMinute: 10, stepTo: null },
-    ...patch,
-  });
-
-const doing = (action, patch) =>
-  during({ kind: "rule", ruleId: 1, action }, patch);
-
-const waiting = () => during({ kind: "wait" });
 
 /** The state of the same game with the craftsman in place of the mage. */
 const asCraftsman = (state) => ({
@@ -87,44 +49,8 @@ const withFire = (minutesLeft, state = doing(STICKS)) =>
     campfires: [{ at: state.run.character.at, minutesLeft }],
   });
 
-const FIGURES = /^\/sprites\/(mage|craftsman)-/;
-const fileOf = (thing) => thing.picture.href.replace("/sprites/", "");
-const characterOf = (shown) =>
-  shown.things.find((thing) => FIGURES.test(thing.picture.href));
 const fireOf = (shown) =>
   shown.things.find((thing) => fileOf(thing).startsWith("fire"));
-
-/** The file and the frame that show. */
-const image = (thing) => [fileOf(thing), thing.frame];
-
-/**
- * A scene that takes readings and is asked what it shows, each at a scene time in milliseconds. It is
- * first drawn at 0.
- */
-function sceneOf(first, { reducedMotion = false } = {}) {
-  let state = first;
-  let memory = firstMemory(first, []);
-  const instant = (ms) => ({ scene: ms, moment: 0, reducedMotion });
-  const scene = {
-    read(ms, next, events = []) {
-      const now = instant(ms);
-      const before = walkSettled(memory, now);
-      memory = advanceMemory(
-        before,
-        next,
-        sceneDrawing(next),
-        events,
-        () => reachedAt(before, now),
-        now,
-      );
-      state = next;
-      return scene;
-    },
-    at: (ms) => sceneAt(sceneDrawing(state), memory, instant(ms)),
-    character: (ms) => characterOf(scene.at(ms)),
-  };
-  return scene.read(0, first);
-}
 
 /** A scene at the sticks that reads „Eksploruj” at 1000: a walk of 233 pixels to the right edge. */
 const walkingToEdge = () => sceneOf(doing(STICKS)).read(1000, doing(EXPLORE));
