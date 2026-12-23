@@ -135,22 +135,41 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "III", value: "85 %", price: "1 pkt" },
     ],
   });
-  // Długi krok: 5 min and −2 a step, prices 1 · 2.
+  // decision: D-199 "„Długi krok”, „Wprawny krok”, „Mocniejszy cios” and „Dłuższa otulina” preview the change alone, as „teraz 0 obrażeń więcej → po kupnie 2 obrażenia więcej”, since the final number depends on the map, the weapon or another branch."
+  // Długi krok: 2 min off a step for each rank, prices 1 · 2.
   assert.deepEqual(stepsOf("exploration", "longStep"), {
-    without: "5 min",
+    without: "0 min skrócenia",
     steps: [
-      { numeral: "I", value: "3 min", price: "1 pkt" },
-      { numeral: "II", value: "1 min", price: "2 pkt" },
+      { numeral: "I", value: "2 min skrócenia", price: "1 pkt" },
+      { numeral: "II", value: "4 min skrócenia", price: "2 pkt" },
     ],
   });
-  // Mocniejszy cios: 6 and +2 a step, four steps at 1 each.
-  assert.deepEqual(stepsOf("oneHandedCombat", "strongerStrike"), {
-    without: "6 obrażeń",
+  // Wprawny krok: 3 min off the exploring for each rank.
+  assert.deepEqual(stepsOf("exploration", "practicedStep"), {
+    without: "0 min skrócenia",
     steps: [
-      { numeral: "I", value: "8 obrażeń", price: "1 pkt" },
-      { numeral: "II", value: "10 obrażeń", price: "1 pkt" },
-      { numeral: "III", value: "12 obrażeń", price: "1 pkt" },
-      { numeral: "IV", value: "14 obrażeń", price: "1 pkt" },
+      { numeral: "I", value: "3 min skrócenia", price: "1 pkt" },
+      { numeral: "II", value: "6 min skrócenia", price: "1 pkt" },
+      { numeral: "III", value: "9 min skrócenia", price: "1 pkt" },
+    ],
+  });
+  // Mocniejszy cios: 2 damage more for each rank, four steps at 1 each.
+  assert.deepEqual(stepsOf("oneHandedCombat", "strongerStrike"), {
+    without: "0 obrażeń więcej",
+    steps: [
+      { numeral: "I", value: "2 obrażenia więcej", price: "1 pkt" },
+      { numeral: "II", value: "4 obrażenia więcej", price: "1 pkt" },
+      { numeral: "III", value: "6 obrażeń więcej", price: "1 pkt" },
+      { numeral: "IV", value: "8 obrażeń więcej", price: "1 pkt" },
+    ],
+  });
+  // Dłuższa otulina: 20 min more for each rank; Wiedza knows no character, so „Druga skóra” changes
+  // nothing here.
+  assert.deepEqual(stepsOf("wrapSpell", "longerWrap"), {
+    without: "0 min dłużej",
+    steps: [
+      { numeral: "I", value: "20 min dłużej", price: "1 pkt" },
+      { numeral: "II", value: "40 min dłużej", price: "1 pkt" },
     ],
   });
   // Cięższy kop: 3 and +1 a step, so the unit takes the few form at 3 and 4 and the many form at 5.

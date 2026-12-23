@@ -152,54 +152,12 @@ playwright-cli --raw run-code "async (page) => { await page.locator('.terrain-dr
 ```
 
 **Measure.** Read that nothing scrolls to the side, no text crosses the border of its frame and no
-control is smaller than the touch target, on every screen and state you changed. This writes the
-measurement into `.playwright-cli/phone-measure.js`; run it on the open page after each change of
-the screen:
+control is smaller than the touch target. Until permanent browser tests exist (D-75, D-88), run this
+measure on every screen you changed, in every state you changed. It is the file
+`phone-measure.js` of this skill; run it on the open page after each change of the screen:
 
 ```sh
-cat > .playwright-cli/phone-measure.js <<'EOF'
-async (page) => {
-  const min = 48;
-  return page.evaluate((min) => {
-    const root = document.documentElement;
-    const visible = (el) => {
-      const r = el.getBoundingClientRect();
-      return r.width > 0 && r.height > 0 && el.checkVisibility({ visibilityProperty: true });
-    };
-    const name = (el) =>
-      `${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).trim().split(/\s+/)[0] : ""} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)}"`;
-    const all = [...document.body.querySelectorAll("*")].filter(visible);
-    const crossing = all
-      .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth)
-      .map((el) => `${name(el)} content ${el.scrollWidth} > box ${el.clientWidth}`);
-    const outside = all
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.right > root.clientWidth + 0.5 || r.left < -0.5;
-      })
-      .map((el) => `${name(el)} spans ${Math.round(el.getBoundingClientRect().left)}..${Math.round(el.getBoundingClientRect().right)}`);
-    const controls = "button, a[href], input, select, textarea, summary, [role=button], [role=menuitem], [role=tab], [tabindex]:not([tabindex='-1'])";
-    const small = [...document.querySelectorAll(controls)]
-      .filter(visible)
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width < min || r.height < min;
-      })
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        return `${name(el)} ${Math.round(r.width * 10) / 10} x ${Math.round(r.height * 10) / 10}`;
-      });
-    return {
-      page: `${innerWidth} x ${innerHeight}`,
-      scrollsToTheSide: root.scrollWidth > root.clientWidth,
-      contentWiderThanItsBox: crossing,
-      outsideTheWindow: outside,
-      [`controlsSmallerThan${min}`]: small,
-    };
-  }, min);
-}
-EOF
-playwright-cli --raw run-code --filename .playwright-cli/phone-measure.js
+playwright-cli --raw run-code --filename .claude/skills/loop2-play/phone-measure.js
 ```
 
 `scrollsToTheSide` is true when the page scrolls to the side. `contentWiderThanItsBox` lists each
@@ -208,7 +166,8 @@ its frame, and the content of a frame that scrolls to the side, which `scrollsTo
 show. `outsideTheWindow` lists each element with a side beyond the window. The three must say
 `false`, an empty list and an empty list. `controlsSmallerThan48` lists each button, link, field,
 cell and item of a menu lower or narrower than 48 px, the touch-target minimum of D-396, with its
-size; change `const min = 48;` for another size. A link inside a running sentence stands on that
+size; for another size, copy the file under
+`.playwright-cli/`, change `const min = 48;` in the copy and run the copy. A link inside a running sentence stands on that
 list too, and D-396 exempts it: it keeps the size of its text, while a link that stands by itself as
 a control holds the minimum. A line of the lists is
 a sign, not a verdict: the picture of the scene or a clipped element may show there, and a screenshot
@@ -266,7 +225,8 @@ async (page) => {
 }
 ```
 
-The measurement of step 3 is the same function: give `browser_run_code_unsafe` its code as text.
+The measurement of step 3 is the same function: give `browser_run_code_unsafe` the text of
+`phone-measure.js` as its code.
 `browser_resize` takes another page area. To go back to 1280 × 720 px with no touch, run this on
 the tab:
 

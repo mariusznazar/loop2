@@ -274,9 +274,10 @@ test("a completion brings to the end of the chest the pieces that came first to 
   assert.equal(completed.team.chest.pieces.club, 3);
 });
 
-test("a completion of an earning loop's map run brings the same pieces, and the loot goes in before the merge of a changed slot", () => {
+test("a completion of an earning loop's map run brings the same pieces, and the merge of a changed slot goes in before the loot", () => {
   // decision: D-179 "Of the pieces of a kind kept piece by piece that a list names, „Zabierz” takes from the chest the pieces that came first to it, and „Wynieś” brings to the chest the pieces that came first to the backpack, the newer pieces beyond the count of the list being lost"
   // decision: D-460 "At the end of a map run of an earning loop the character's gear is merged slot by slot: a slot the player changed since that map run started keeps the player's choice, and the piece the map run left in it goes to the chest, or is lost where the chest has no room, as loot beyond the free room of the chest is; any other slot takes what the map run left."
+  // decision: D-460 "At the completion of that map run these pieces go into the chest first, and the loot takes only the room they leave."
   const started = startLoop(
     game({
       bring: [entry("club", 1)],
@@ -305,8 +306,8 @@ test("a completion of an earning loop's map run brings the same pieces, and the 
   );
   const after = endedLoopRun(prepared);
   assert.equal(after.loops[ALA].completed, 1, "precondition: a completion");
-  // The loot, the first piece of the backpack, goes in first, then the merge's piece.
-  assert.deepEqual(after.team.chestPieces, [SECOND, OLD, THIRD]);
+  // The merge's piece goes in first, then the loot, the first piece of the backpack.
+  assert.deepEqual(after.team.chestPieces, [SECOND, THIRD, OLD]);
   assert.equal(after.team.chest.pieces.club, 3);
   assert.equal(ala(after).gear.mainHand, "stick");
   assert.equal(ala(after).gearPieces.mainHand, null);

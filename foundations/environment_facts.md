@@ -604,6 +604,12 @@ StrykerJS 10.0.0 supports `node:test` through its TAP runner and runs `buildComm
 
 - **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/tap-runner.md § introduction — "A plugin to use test files producing TAP-output in StrykerJS." · § introduction, tip — "the build-in node test runner"; read 2026-10-26 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/docs/configuration.md § disableTypeChecks — "Stryker disables type checking by inserting // @ts-nocheck atop those files"; read 2026-10-26 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/core/src/sandbox/sandbox.ts § init — "await this.fillSandbox(); await this.runBuildCommand(); await this.symlinkNodeModulesIfNeeded();"; read 2026-10-26
 
+## stryker-mutation-range
+
+StrykerJS 10.0.0 takes a suffix of a `--mutate` pattern as a mutation range only where it gives both a start line and an end line, and mutates only code that lies wholly inside the range.
+
+- **Source:** https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/core/src/fs/project-reader.ts § MUTATION_RANGE_REGEX — "export const MUTATION_RANGE_REGEX = /(.*?):((\d+)(?::(\d+))?-(\d+)(?::(\d+))?)$/;"; read 2026-12-23 · https://raw.githubusercontent.com/stryker-mutator/stryker-js/cb3bd8fe25d5215422c9b632357062d3a43fcf92/packages/instrumenter/src/transformers/babel-transformer.ts § shouldMutate — "mutateDescription.some((range) => locationIncluded(range, path.node.loc!), ))"; read 2026-12-23
+
 ## typescript-nocheck-support
 
 TypeScript 7.0.2 accepts TypeScript files marked `// @ts-nocheck` and emits JavaScript despite type errors in their source.

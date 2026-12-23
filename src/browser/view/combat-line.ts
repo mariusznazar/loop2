@@ -8,8 +8,8 @@ import {
   REFILL_ITEM_MARK,
   WIELDING_SLOT,
 } from "../sim/data/gear.js";
-import { ITEMS } from "../sim/data/items.js";
-import { RESOURCES } from "../sim/data/resources.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
+import { RESOURCES, type Gender } from "../sim/data/resources.js";
 import { combatItem } from "../sim/program.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
@@ -22,18 +22,26 @@ import type {
   LastCombat,
 } from "../sim/types.js";
 
-/** The name, from its data, of the item a turn's action names: the piece it takes from the backpack or breaks. */
-function namedItem(action: CombatCharacterAction["action"]): string {
+/** The item a turn's action names: the piece it takes from the backpack or breaks. */
+function namedItem(action: CombatCharacterAction["action"]): ItemId {
   const item = combatItem(action);
   if (item === null) throw new Error(`the action ${action.kind} names no item`);
-  return ITEMS[item].name;
+  return item;
 }
+
+/** „pękł” in the form each gender of a name takes (D-340). */
+const BROKE: Record<Gender, string> = {
+  masculine: "pękł",
+  feminine: "pękła",
+  neuter: "pękło",
+  plural: "pękły",
+};
 
 /**
  * The words of the refill of an empty slot that a turn of combat takes its piece from (D-457): the
  * words of the place the action takes its piece from, the place of its item target for „Ucisk” and
- * the main hand for a strike, which takes its weapon from there (D-456), with the name of the item
- * the action names, from its data, where the words mark it (D-340). Used by the paragraph of an
+ * the main hand for a strike, which takes its weapon from there (D-456), with the accusative of the
+ * name of the item the action names, from its data, where the words mark it (D-340). Used by the paragraph of an
  * encounter and by the chronicle alike, so they name the same place and the same piece.
  */
 export function refillWords(action: CombatCharacterAction["action"]): string {
@@ -45,17 +53,26 @@ export function refillWords(action: CombatCharacterAction["action"]): string {
       : GEAR_SLOTS[WIELDING_SLOT];
   const row = GEAR_PLACES[place];
   if (!("refill" in row)) throw new Error(`the place ${place} has no refill`);
-  const name = namedItem(action);
-  return row.refill.replace(REFILL_ITEM_MARK, () => name);
+  const { accusative }: ItemDef = ITEMS[namedItem(action)];
+  return row.refill.replace(REFILL_ITEM_MARK, () => accusative);
 }
 
 /**
- * The words of the break of the weapon a strike broke (D-145): the item's name from its data with a
- * capital first letter and „pękł”, with no actor, as the entry of the chronicle reads (D-340) and as
- * the paragraph of an encounter reads right after the strike (D-147).
+ * The words of the break of a piece (D-145): the item's name from its data with a capital first
+ * letter and „pękł” in the gender of that name, with no actor, as the entry of the chronicle reads
+ * (D-340).
+ */
+export function brokenItemWords(item: ItemId): string {
+  const { name, gender }: ItemDef = ITEMS[item];
+  return `${capitalized(name)} ${BROKE[gender]}`;
+}
+
+/**
+ * The words of the break of the weapon a strike broke, as the entry of the chronicle and the paragraph
+ * of an encounter read them right after the strike (D-147).
  */
 export function breakWords(action: CombatCharacterAction["action"]): string {
-  return `${capitalized(namedItem(action))} pękł`;
+  return brokenItemWords(namedItem(action));
 }
 
 function conditionText(condition: Condition): string {
@@ -127,7 +144,7 @@ function characterTurnWords(
   } else if (character.action.kind === "equip") {
     // „Załóż” has no creature health to show: it puts the piece on and takes the turn (D-458).
     actions.push(
-      `${words.capital} ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].name}`,
+      `${words.capital} ${ACTIONS.equip.status.toLowerCase()} ${ITEMS[character.action.item].accusative}`,
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();

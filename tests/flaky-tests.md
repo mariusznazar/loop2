@@ -80,3 +80,34 @@ obciążenie nie wywołało porażki badanego testu.
 - **Przyczyna:** nieustalona. Test nie był badany.
 - **Co próbowano:** nic.
 - **Na co patrzeć:** który przypadek pada i czy obciążenie jest jedyną wspólną cechą.
+
+## `tests/transport.test.mjs`, „refused state-changing requests change no account or session and do no password work”
+
+- **Porażka:** `HTTP deadline exceeded: POST /api/session` po 9152 ms (czas całego przypadku), w
+  PR #159. Zapis: `git show 68aaae4c:docs/task-cycles/dwie-komendy-wlasciciela/reports/gate-run-2.log`.
+  W PR #182 przypadek został przerwany po swoim limicie 20 s.
+- **Przyczyna:** nieustalona.
+- **Co próbowano:** cały plik raz osobno w #159 i raz w #182, za każdym razem 13 z 13. Serii prób
+  nie robiono.
+- **Na co patrzeć:** które żądanie przekroczyło termin (metodę i ścieżkę podaje komunikat
+  `HTTP deadline exceeded: <metoda> <ścieżka>`) i czy przypadek przekroczył własny limit 20 s.
+
+## `tests/http.test.mjs`, „malformed fields and out-of-shape credentials are refused before password work or writes”
+
+- **Porażka:** `HTTP deadline exceeded` po 14641 ms (czas całego przypadku), w PR #159, w tym
+  samym zapisie co porażka testu transportu wyżej:
+  `git show 68aaae4c:docs/task-cycles/dwie-komendy-wlasciciela/reports/gate-run-2.log`.
+- **Przyczyna:** nieustalona.
+- **Co próbowano:** cały plik raz osobno w #159, 95 z 95. Serii prób nie robiono.
+- **Na co patrzeć:** które żądanie przekroczyło termin; komunikat pomocnika żądań w tym pliku go
+  nie nazywa, więc zostaje stos wywołań i ostatnie zdarzenia w zapisie.
+
+## `tests/invariants/test_local_start_access.py`, `test_a_start_on_its_way_up_is_not_taken_for_ended`
+
+- **Porażka:** `Error: listen EADDRINUSE: address already in use 127.0.0.1:34623` w CI w PR #166
+  (przebieg 44833191338, próba 1) i ten sam komunikat z portem 44769 w PR #173 (przebieg
+  45012140443, próba 1).
+- **Przyczyna:** nieustalona.
+- **Co próbowano:** serii prób nie robiono.
+- **Na co patrzeć:** który proces startu zgłosił zajęty port, pierwszy czy drugi, i czy oba
+  starty dostały ten sam numer portu.

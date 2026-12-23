@@ -1,7 +1,7 @@
 import type { ActionId } from "./actions.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
-import { RESOURCES, type ResourceId } from "./resources.js";
+import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
 /**
  * How a number of a piece is drawn (D-472): the number the row gives its kind is the centre of an
@@ -32,6 +32,12 @@ export type PieceNumberName =
 export type ItemDef = {
   /** Name shown to the player: the nominative singular, as it follows "1" in a price. */
   name: string;
+  /** The grammatical gender of the name, which a verb that agrees with it takes. */
+  gender: Gender;
+  /** The accusative of the name, as it follows „bierze” and „zakłada”. */
+  accusative: string;
+  /** The instrumental of the name; no sentence writes it yet. */
+  instrumental: string;
   /** The plural forms of the name, for a count; as `plural` of a resource row gives them. */
   plural: { few: string; many: string };
   /** File name in assets/icons, without the extension. */
@@ -182,8 +188,26 @@ export type TargetProperty =
  * no word stands twice (D-444).
  */
 function wordsOf(resource: ResourceId) {
-  const { name, plural, icon, iconTitle, description } = RESOURCES[resource];
-  return { name, plural, icon, iconTitle, description };
+  const {
+    name,
+    gender,
+    accusative,
+    instrumental,
+    plural,
+    icon,
+    iconTitle,
+    description,
+  } = RESOURCES[resource];
+  return {
+    name,
+    gender,
+    accusative,
+    instrumental,
+    plural,
+    icon,
+    iconTitle,
+    description,
+  };
 }
 
 /**
@@ -240,6 +264,9 @@ const ITEM_ROWS = {
   },
   rope: {
     name: "sznur",
+    gender: "masculine",
+    accusative: "sznur",
+    instrumental: "sznurem",
     plural: { few: "sznury", many: "sznurów" },
     icon: "rope-coil",
     iconTitle: "Rope coil icon",
@@ -250,6 +277,9 @@ const ITEM_ROWS = {
   },
   club: {
     name: "tłuk",
+    gender: "masculine",
+    accusative: "tłuk",
+    instrumental: "tłukiem",
     plural: { few: "tłuki", many: "tłuków" },
     icon: "wood-club",
     iconTitle: "Wood club icon",
@@ -276,6 +306,9 @@ const ITEM_ROWS = {
   },
   bandage: {
     name: "opatrunek",
+    gender: "masculine",
+    accusative: "opatrunek",
+    instrumental: "opatrunkiem",
     plural: { few: "opatrunki", many: "opatrunków" },
     icon: "first-aid-kit",
     iconTitle: "First aid kit icon",
@@ -288,6 +321,9 @@ const ITEM_ROWS = {
   },
   driedBerry: {
     name: "suszona jagoda",
+    gender: "feminine",
+    accusative: "suszoną jagodę",
+    instrumental: "suszoną jagodą",
     plural: { few: "suszone jagody", many: "suszonych jagód" },
     icon: "berries-bowl",
     iconTitle: "Berries bowl icon",
@@ -305,6 +341,9 @@ const ITEM_ROWS = {
   },
   firewood: {
     name: "szczapa",
+    gender: "feminine",
+    accusative: "szczapę",
+    instrumental: "szczapą",
     plural: { few: "szczapy", many: "szczap" },
     icon: "log",
     iconTitle: "Log icon",
@@ -316,6 +355,9 @@ const ITEM_ROWS = {
   },
   torch: {
     name: "pochodnia",
+    gender: "feminine",
+    accusative: "pochodnię",
+    instrumental: "pochodnią",
     plural: { few: "pochodnie", many: "pochodni" },
     icon: "primitive-torch",
     iconTitle: "Primitive torch icon",
@@ -338,6 +380,9 @@ const ITEM_ROWS = {
   },
   poultice: {
     name: "okład z ziół",
+    gender: "masculine",
+    accusative: "okład z ziół",
+    instrumental: "okładem z ziół",
     plural: { few: "okłady z ziół", many: "okładów z ziół" },
     icon: "arm-bandage",
     iconTitle: "Arm bandage icon",
@@ -350,6 +395,9 @@ const ITEM_ROWS = {
   },
   wolfHide: {
     name: "skóra wilka",
+    gender: "feminine",
+    accusative: "skórę wilka",
+    instrumental: "skórą wilka",
     plural: { few: "skóry wilka", many: "skór wilka" },
     icon: "animal-hide",
     iconTitle: "Animal hide icon",
@@ -359,6 +407,9 @@ const ITEM_ROWS = {
   },
   wolfFang: {
     name: "kieł wilka",
+    gender: "masculine",
+    accusative: "kieł wilka",
+    instrumental: "kłem wilka",
     plural: { few: "kły wilka", many: "kłów wilka" },
     icon: "saber-tooth",
     iconTitle: "Saber tooth icon",
@@ -368,6 +419,9 @@ const ITEM_ROWS = {
   },
   bearFur: {
     name: "futro niedźwiedzia",
+    gender: "neuter",
+    accusative: "futro niedźwiedzia",
+    instrumental: "futrem niedźwiedzia",
     plural: { few: "futra niedźwiedzia", many: "futer niedźwiedzia" },
     icon: "paw",
     iconTitle: "Paw icon",
@@ -377,6 +431,9 @@ const ITEM_ROWS = {
   },
   stoneKnife: {
     name: "kamienny nóż",
+    gender: "masculine",
+    accusative: "kamienny nóż",
+    instrumental: "kamiennym nożem",
     plural: { few: "kamienne noże", many: "kamiennych noży" },
     icon: "plain-dagger",
     iconTitle: "Plain dagger icon",
@@ -394,6 +451,9 @@ const ITEM_ROWS = {
   },
   spear: {
     name: "włócznia",
+    gender: "feminine",
+    accusative: "włócznię",
+    instrumental: "włócznią",
     plural: { few: "włócznie", many: "włóczni" },
     icon: "stone-spear",
     iconTitle: "Stone spear icon",
@@ -419,6 +479,9 @@ const ITEM_ROWS = {
   },
   fangKnife: {
     name: "nóż z kła",
+    gender: "masculine",
+    accusative: "nóż z kła",
+    instrumental: "nożem z kła",
     plural: { few: "noże z kła", many: "noży z kła" },
     icon: "bone-knife",
     iconTitle: "Bone knife icon",
@@ -435,6 +498,9 @@ const ITEM_ROWS = {
   },
   fiberCap: {
     name: "czapka z włókna",
+    gender: "feminine",
+    accusative: "czapkę z włókna",
+    instrumental: "czapką z włókna",
     plural: { few: "czapki z włókna", many: "czapek z włókna" },
     icon: "winter-hat",
     iconTitle: "Winter hat icon",
@@ -452,6 +518,9 @@ const ITEM_ROWS = {
   },
   fiberTunic: {
     name: "kaftan z włókna",
+    gender: "masculine",
+    accusative: "kaftan z włókna",
+    instrumental: "kaftanem z włókna",
     plural: { few: "kaftany z włókna", many: "kaftanów z włókna" },
     icon: "poncho",
     iconTitle: "Poncho icon",
@@ -468,6 +537,9 @@ const ITEM_ROWS = {
   },
   fiberLeggings: {
     name: "nogawice z włókna",
+    gender: "plural",
+    accusative: "nogawice z włókna",
+    instrumental: "nogawicami z włókna",
     plural: { few: "nogawice z włókna", many: "nogawic z włókna" },
     icon: "trousers",
     iconTitle: "Trousers icon",
@@ -484,6 +556,9 @@ const ITEM_ROWS = {
   },
   leatherTunic: {
     name: "kaftan ze skóry",
+    gender: "masculine",
+    accusative: "kaftan ze skóry",
+    instrumental: "kaftanem ze skóry",
     plural: { few: "kaftany ze skóry", many: "kaftanów ze skóry" },
     icon: "leather-vest",
     iconTitle: "Leather vest icon",
@@ -500,6 +575,9 @@ const ITEM_ROWS = {
   },
   furTunic: {
     name: "kaftan z futra",
+    gender: "masculine",
+    accusative: "kaftan z futra",
+    instrumental: "kaftanem z futra",
     plural: { few: "kaftany z futra", many: "kaftanów z futra" },
     icon: "fur-shirt",
     iconTitle: "Fur shirt icon",
@@ -516,6 +594,9 @@ const ITEM_ROWS = {
   },
   hideShield: {
     name: "tarcza ze skóry",
+    gender: "feminine",
+    accusative: "tarczę ze skóry",
+    instrumental: "tarczą ze skóry",
     plural: { few: "tarcze ze skóry", many: "tarcz ze skóry" },
     icon: "tribal-shield",
     iconTitle: "Tribal shield icon",
@@ -539,6 +620,9 @@ const ITEM_ROWS = {
   },
   stoneHatchet: {
     name: "toporek",
+    gender: "masculine",
+    accusative: "toporek",
+    instrumental: "toporkiem",
     plural: { few: "toporki", many: "toporków" },
     icon: "hatchet",
     iconTitle: "Hatchet icon",
@@ -569,6 +653,9 @@ const ITEM_ROWS = {
   },
   hideCarrier: {
     name: "nosidło ze skóry",
+    gender: "neuter",
+    accusative: "nosidło ze skóry",
+    instrumental: "nosidłem ze skóry",
     plural: { few: "nosidła ze skóry", many: "nosideł ze skóry" },
     icon: "knapsack",
     iconTitle: "Knapsack icon",
