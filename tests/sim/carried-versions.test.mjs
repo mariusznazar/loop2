@@ -1,4 +1,4 @@
-// The carried versions: one full document of version 24 and one of version 25 carried into a new game,
+// The carried versions: one full document each of versions 24, 25 and 26 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -20,7 +20,11 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import { formerIdentifier } from "../../dist/browser/sim/former-names-lookup.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { DOCUMENT_OF_24, DOCUMENT_OF_25 } from "./carried-documents.mjs";
+import {
+  DOCUMENT_OF_24,
+  DOCUMENT_OF_25,
+  DOCUMENT_OF_26,
+} from "./carried-documents.mjs";
 
 /** The real moment of the carrying, after the save of both documents. */
 const NOW = 1_760_000_100_000;
@@ -100,6 +104,37 @@ test("the document of version 24 keeps its characters and its programs, and name
 
 test("the document of version 25 keeps its characters and its programs, and names nothing lost", () => {
   assertKeptWhole(carried(DOCUMENT_OF_25));
+});
+
+test("the document of version 26 keeps its characters, its programs and its skills, and names nothing lost", () => {
+  const answer = carried(DOCUMENT_OF_26);
+  assert.equal(answer.report.rescued, false);
+  assert.equal(answer.report.outingEnded, true);
+  assert.deepEqual(answer.report.lost, []);
+  assert.deepEqual(answer.report.emptiedTrees, []);
+  assert.deepEqual(characterNames(answer.state), ["Ala", "Ola", "Ewa"]);
+  assert.deepEqual(programNames(answer.state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Tłuk i sznur",
+    "Naprawa",
+    "Program 2 (z wyprawy)",
+  ]);
+  assert.equal(answer.report.keptProgram, "Program 2 (z wyprawy)");
+  // The programs that hold a gone part (D-547) are named as such, not as lost: the version 26 document
+  // keeps those parts from the fixture of the test, and the carrying keeps them as they are.
+  assert.deepEqual(answer.report.programsWithGone, [
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  const [ala, ola] = answer.state.team.characters;
+  assert.deepEqual(ala.skills.toolmaking, {
+    practice: 5,
+    ranks: { strongBinding: 1 },
+  });
+  assert.deepEqual(ola.skills.toolmaking, { practice: 0, ranks: {} });
 });
 
 /**
@@ -220,7 +255,11 @@ test("the numbers at their edge are carried with no exception and pass the last 
     },
   };
   for (const [label, change] of Object.entries(cases)) {
-    for (const document of [DOCUMENT_OF_24, DOCUMENT_OF_25]) {
+    for (const document of [
+      DOCUMENT_OF_24,
+      DOCUMENT_OF_25,
+      DOCUMENT_OF_26,
+    ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
       );

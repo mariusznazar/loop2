@@ -52,7 +52,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 26,
+  version: 27,
   game: {
     programs: [
       {
@@ -1610,7 +1610,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 26,
+  version: 27,
   game: {
     programs: [
       {
