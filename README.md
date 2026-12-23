@@ -93,7 +93,7 @@ One test file: `npm test -- tests/sim/hex.test.mjs` or `npm test -- tests/qualit
 
 On GitHub the same `npm test` runs on Linux at every request to merge into `main` (`.github/workflows/tests.yml`, the job `tests`), with `.the-way` at the commit the repository pins. D-413 in `foundations/decisions.md` gives the reason for choosing Linux. The container test is skipped with a message in the log when the Docker daemon does not answer and the computer has no Docker Desktop to start (D-390), so the log of the run shows whether those tests ran; the Windows paths are checked by the local gate.
 
-The mutation tests of the simulation are run by the reviewer on the changed files: `node node_modules/@stryker-mutator/core/bin/stryker.js run --mutate "src/browser/sim/hex.ts"`. The scope, the assessment of surviving mutants and the condition for removing the tool are described by the rule Mutation testing in `guidelines/testing.md`. This is a separate check, outside the ordinary `npm test`.
+The mutation tests of the simulation are run by the reviewer of the whole change on the whole functions that hold changed lines: `node node_modules/@stryker-mutator/core/bin/stryker.js run --mutate "src/browser/sim/hex.ts:10-30"`. The scope, the assessment of surviving mutants and the condition for removing the tool are described by the rule Mutation testing in `guidelines/testing.md`. This is a separate check, outside the ordinary `npm test`.
 
 An unknown `/api`, `/api/` and paths under `/api/` get a JSON 404. The other missing paths get a plain 404. The server serves only `dist/public`.
 

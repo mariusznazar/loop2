@@ -5,6 +5,7 @@
 // title, the bar and the grid is the browser check's (D-88); the page reaches the view through the
 // boundary `createKnowledgeScreen`, which the last cases of this file call.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { newGame } from "../../dist/browser/sim/game.js";
@@ -395,5 +396,26 @@ test("the view shows no level, practice, points or „Kup” and changes no game
       assert.equal(text.includes(word), false, `no „${word}” on the screen`);
     }
     assert.equal(JSON.stringify(state), before);
+  });
+});
+
+// Catches a bar of tabs with no layer above the tiles that scroll under it, which are positioned and so
+// would paint over a bar that has none.
+test("the bar of tabs of Wiedza lies over the tiles scrolled under it, in both layouts", async () => {
+  await withPage(async (page) => {
+    await mount(page, stateKnowing({ items: [ITEM_A] }), noCounts);
+    const bar = page.root.querySelector(".knowledge-view .tab-bar");
+    const { document } = page.root.ownerDocument.defaultView;
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    const layers = [...style.sheet.cssRules]
+      .filter(
+        (rule) =>
+          rule.selectorText !== undefined && bar.matches(rule.selectorText),
+      )
+      .map((rule) => rule.style.getPropertyValue("z-index"))
+      .filter((value) => value !== "");
+    assert.deepEqual(layers, ["1"]);
   });
 });

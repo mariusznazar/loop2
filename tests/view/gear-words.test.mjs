@@ -51,6 +51,7 @@ const creature = {
 };
 
 test("Teraz writes „Zakłada {rzecz}” for „Załóż”, the status of the action and the name of its target", () => {
+  // decision: D-334 "„Załóż” alone reads otherwise, as „Zakłada {rzecz}”, {rzecz} being the name of the thing in the accusative, such as „Zakłada włócznię”."
   assert.equal(ACTIONS.equip.status, "Zakłada");
   const row = nowRows(
     {
@@ -114,6 +115,132 @@ test("a turn of „Załóż” gives „Mag zakłada {rzecz}” with no health o
       },
     }),
     "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag zakłada patyk · Wilk odszedł.",
+  );
+});
+
+/** The words of „Teraz” for a program whose only rule is the „Załóż” of `item`. */
+function nowOfEquip(item) {
+  const action = { kind: "equip", item };
+  const rows = nowRows(
+    {
+      now: {
+        kind: "action",
+        ruleId: 1,
+        action,
+        minutesLeft: 1,
+        minutes: 1,
+      },
+      next: { kind: "rule", ruleId: 1, action },
+    },
+    PROGRAM,
+    false,
+    archetypeWords("elementalMage"),
+  );
+  return { now: rows.now.text, next: rows.next.text };
+}
+
+// Catches a sentence that writes the nominative where the name of a feminine or a plural item needs the
+// accusative, and „Potem”, which names the rule, losing its nominative.
+test("„Teraz” and the chronicle name the item of „Załóż” in the accusative, and „Potem” keeps the rule's words", () => {
+  // decision: D-334 "„Załóż” alone reads otherwise, as „Zakłada {rzecz}”, {rzecz} being the name of the thing in the accusative, such as „Zakłada włócznię”."
+  assert.deepEqual(nowOfEquip("spear"), {
+    now: "Zakłada włócznię",
+    next: "Załóż — Włócznia",
+  });
+  assert.equal(nowOfEquip("fiberCap").now, "Zakłada czapkę z włókna");
+  const started = eventEntry(
+    {
+      kind: "activityStarted",
+      minute: 7,
+      activity: {
+        kind: "rule",
+        ruleId: 1,
+        action: { kind: "equip", item: "spear" },
+      },
+    },
+    null,
+  );
+  assert.equal(started.text, "Zakłada włócznię");
+});
+
+/** A turn of the mage with the wolf's strike before it, the character's action as given. */
+const turnOf = (characterAction) => ({
+  creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+  characterAction: {
+    ruleId: 1,
+    refill: false,
+    damage: 6,
+    creatureHealth: 18,
+    characterHealth: 93,
+    broke: false,
+    ...characterAction,
+  },
+});
+
+/** The elements of the paragraph of an encounter of one turn that are the character's own. */
+const ownWords = (characterAction) =>
+  mageText({
+    ...creature,
+    result: {
+      characterHealth: 93,
+      creatureHealth: 18,
+      outcome: "creatureDeparted",
+      ruleStarts: { 1: 1 },
+      exchanges: [turnOf(characterAction)],
+    },
+  })
+    .split(" · ")
+    .filter((part) => part.startsWith("Mag "))
+    .filter((part) => !part.includes("uderza"));
+
+test("the paragraph of an encounter and the chronicle write the refill and the break of a spear in the feminine", () => {
+  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, {przedmiot} being the name of the item in the accusative, such as „Bierze tłuk z plecaka do ręki” and „Bierze włócznię z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
+  // decision: D-340 "The break of a weapon (D-145) gives one entry of its own, „{Przedmiot} pękł”, the verb taking the gender of the item's name, „pękł”, „pękła”, „pękło” or „pękły”, such as „Patyk pękł” and „Włócznia pękła”, with no name of an actor, at the game minute of the strike, when the turns of its encounter resolve, after the paragraph of its encounter as the refill stands."
+  const strike = {
+    action: { kind: "strike", item: "spear" },
+    refill: true,
+    broke: true,
+  };
+  const text = mageText({
+    ...creature,
+    result: {
+      characterHealth: 93,
+      creatureHealth: 18,
+      outcome: "creatureDeparted",
+      ruleStarts: { 1: 1 },
+      exchanges: [turnOf(strike)],
+    },
+  });
+  assert.ok(
+    text.includes(
+      "Mag bierze włócznię z plecaka do ręki · Mag uderza: wilk 18/24 · Włócznia pękła",
+    ),
+    text,
+  );
+  const entry = (event) => eventEntry(event, null).text;
+  assert.equal(
+    entry({ kind: "combatExchange", minute: 15, exchange: turnOf(strike) }),
+    "Bierze włócznię z plecaka do ręki",
+  );
+  assert.equal(
+    entry({ kind: "pieceBroke", minute: 15, item: "spear" }),
+    "Włócznia pękła",
+  );
+  assert.equal(
+    entry({ kind: "pieceBroke", minute: 15, item: "fiberLeggings" }),
+    "Nogawice z włókna pękły",
+  );
+  assert.deepEqual(
+    ownWords({ action: { kind: "equip", item: "spear" }, damage: 0 }),
+    ["Mag zakłada włócznię"],
+  );
+  assert.deepEqual(
+    ownWords({
+      action: { kind: "pressure", item: "poultice" },
+      refill: true,
+      damage: 0,
+    })[0],
+    "Mag bierze okład z ziół z plecaka do kieszeni",
   );
 });
 

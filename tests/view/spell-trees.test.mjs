@@ -125,15 +125,15 @@ test("the numeric branches of the spell trees read their name, rank, description
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18)."
   assert.equal(
     branchWords(skilled("wrapSpell"), "longerWrap"),
-    "Dłuższa otulina 0/2 — Otulina trwa dłużej · teraz 60 min → po kupnie 80 min · cena 1",
+    "Dłuższa otulina 0/2 — Otulina trwa dłużej niż zwykłe 60 min · teraz 0 min dłużej → po kupnie 20 min dłużej · cena 1",
   );
   assert.equal(
     branchWords(skilled("wrapSpell", 0, { longerWrap: 1 }), "longerWrap"),
-    "Dłuższa otulina 1/2 — Otulina trwa dłużej · teraz 80 min → po kupnie 100 min · cena 1",
+    "Dłuższa otulina 1/2 — Otulina trwa dłużej niż zwykłe 60 min · teraz 20 min dłużej → po kupnie 40 min dłużej · cena 1",
   );
   assert.equal(
     branchWords(skilled("wrapSpell", 0, { longerWrap: 2 }), "longerWrap"),
-    "Dłuższa otulina 2/2 — Otulina trwa dłużej · teraz 100 min",
+    "Dłuższa otulina 2/2 — Otulina trwa dłużej niż zwykłe 60 min · teraz 40 min dłużej",
   );
   assert.equal(
     branchWords(skilled("wrapSpell"), "cheaperWrap"),
@@ -279,10 +279,10 @@ test("the five spell trees stand in the screen Wiedza in the order of the data, 
           "2 stopnie",
           "1 · 1 pkt",
           {
-            without: "60 min",
+            without: "0 min dłużej",
             steps: [
-              { numeral: "I", value: "80 min", price: "1 pkt" },
-              { numeral: "II", value: "100 min", price: "1 pkt" },
+              { numeral: "I", value: "20 min dłużej", price: "1 pkt" },
+              { numeral: "II", value: "40 min dłużej", price: "1 pkt" },
             ],
           },
         ],
@@ -459,8 +459,8 @@ test("the tiles of the spell trees give their dots, their tier heading and reach
       rank: 2,
       maxRank: 2,
       dots: "●●",
-      description: "Otulina trwa dłużej",
-      value: "teraz 100 min",
+      description: "Otulina trwa dłużej niż zwykłe 60 min",
+      value: "teraz 40 min dłużej",
       price: null,
       tier: "od poziomu 1",
       tierReached: true,

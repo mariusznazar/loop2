@@ -217,6 +217,11 @@ export type BranchDef = {
   costs: readonly number[];
   effect: BranchEffect;
   /**
+   * Present for a branch that, once bought, leaves every branch of the effect `effect` adding nothing:
+   * `note` is what the screen Postać writes at such a branch in place of its preview (D-199, D-379).
+   */
+  voids?: { effect: BranchEffect["kind"]; note: string };
+  /**
    * Numeric preview: its initial value, change per rank and displayed unit. A unit that does not
    * inflect — an abbreviation („min”, „szt.”, „%”) or a genitive („energii natury”, „zdrowia”) — is
    * one string; a unit that inflects by the number is its three forms, and then every value of the
@@ -240,6 +245,13 @@ const DAMAGE_UNIT: UnitForms = {
   one: "obrażenie",
   few: "obrażenia",
   many: "obrażeń",
+};
+
+/** The unit of points of damage more after a number: 1 obrażenie więcej, 5 obrażeń więcej. */
+const DAMAGE_MORE_UNIT: UnitForms = {
+  one: "obrażenie więcej",
+  few: "obrażenia więcej",
+  many: "obrażeń więcej",
 };
 
 /** The unit of points of damage less after a number: 1 obrażenie mniej, 2 obrażenia mniej, 5 obrażeń mniej. */
@@ -356,7 +368,9 @@ export const BRANCHES = {
     description: "Krótsza eksploracja",
     costs: [1, 1, 1],
     effect: { kind: "duration", actions: ["explore"], amount: 3 },
-    preview: { base: 20, step: -3, unit: "min", minimum: 1 },
+    // The change alone, as at „Długi krok”, „Mocniejszy cios” and „Dłuższa otulina”: the number the
+    // game then gives depends on the map, the weapon or another branch (D-199).
+    preview: { base: 0, step: 3, unit: "min skrócenia" },
   },
   longStep: {
     skill: "exploration",
@@ -370,7 +384,7 @@ export const BRANCHES = {
       actions: ["wander", "walkTo", "walkToCampfire"],
       amount: 2,
     },
-    preview: { base: 5, step: -2, unit: "min", minimum: 1 },
+    preview: { base: 0, step: 2, unit: "min skrócenia" },
   },
   scout: {
     skill: "exploration",
@@ -396,7 +410,7 @@ export const BRANCHES = {
     description: "Większe obrażenia bronią",
     costs: [1, 1, 1, 1],
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
-    preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
+    preview: { base: 0, step: 2, unit: DAMAGE_MORE_UNIT },
   },
   parry: {
     skill: "oneHandedCombat",
@@ -543,10 +557,10 @@ export const BRANCHES = {
     skill: "wrapSpell",
     tier: 1,
     name: "Dłuższa otulina",
-    description: "Otulina trwa dłużej",
+    description: "Otulina trwa dłużej niż zwykłe 60 min",
     costs: [1, 1],
     effect: { kind: "wrapMinutes", amount: 20 },
-    preview: { base: 60, step: 20, unit: "min" },
+    preview: { base: 0, step: 20, unit: "min dłużej" },
   },
   cheaperWrap: {
     skill: "wrapSpell",
@@ -564,6 +578,10 @@ export const BRANCHES = {
     description: "Otulina nie mija z czasem, pęka po 3 ciosach",
     costs: [3],
     effect: { kind: "lastingWrap", blows: 3 },
+    voids: {
+      effect: "wrapMinutes",
+      note: "Nic nie dodaje przy „Drugiej skórze”",
+    },
   },
   enduringWrap: {
     skill: "wrapSpell",

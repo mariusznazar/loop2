@@ -184,7 +184,7 @@ test("with the creature first, a turn it loses to „Zawierucha” reads its get
 // Catches the refill and the break of a strike kept after the creature's blow when the character acts
 // first, the order of the turn being broken where the spell lines are right.
 test("with the character first, a strike's refill and break come before the creature's blow of the same turn", () => {
-  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, such as „Bierze tłuk z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
+  // decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, {przedmiot} being the name of the item in the accusative, such as „Bierze tłuk z plecaka do ręki” and „Bierze włócznię z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
   // decision: D-340 "The break of a weapon (D-145) gives one entry of its own"
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
   const strike = {

@@ -5,10 +5,9 @@
 import { copyPiece, fitsSlot, gearSlots } from "./character.js";
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId, type PieceKind } from "./data/items.js";
-import { BALANCE } from "./data/balance.js";
 import { keptPieceByPiece, samePiece, type Piece } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
-import { chestRoom, pieceCount } from "./trip.js";
+import { chestRoom } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
 import type { GameResult } from "./game.js";
 import type {
@@ -27,7 +26,8 @@ export type GearRefusal =
   | "notInChest"
   | "wrongPlace"
   | "emptySlot"
-  | "chestFull";
+  | "chestFull"
+  | "chestPromised";
 
 /** The words the screen shows for a refusal; the reason „skrzynka pełna” is the chest's one. */
 export const GEAR_REFUSAL_WORDS: Record<GearRefusal, string> = {
@@ -39,6 +39,7 @@ export const GEAR_REFUSAL_WORDS: Record<GearRefusal, string> = {
   wrongPlace: "Ta sztuka nie pasuje do tego miejsca.",
   emptySlot: "Nie ma czego zdjąć.",
   chestFull: "skrzynka pełna",
+  chestPromised: "wolne miejsce w skrzynce zajmą rzeczy już zdjęte",
 };
 
 /** What an act returns: the usual result and the refusal, null where the act was made. */
@@ -92,7 +93,7 @@ function sharedRefusal(
  * holds as well: at a character in an earning loop, a slot the player has not changed since that map run
  * started holds the piece the map run entered with (D-453). That piece reaches the chest only through the
  * merge at the end of the map run (D-460), so an act on the slot puts it into the chest neither at once
- * nor later by itself, and needs no room of the chest for it.
+ * nor later by itself.
  */
 function heldByLoopRun(
   state: GameState,
@@ -238,17 +239,35 @@ export function putOnPiece(
   );
 }
 
-/** Whether the chest has no room for one more piece. */
-function chestFull(state: GameState): boolean {
-  return pieceCount(state.team.chest.pieces) + 1 > BALANCE.chestCapacity;
+/**
+ * The pieces the chest is still to take from the map run of the character's earning loop: what that map
+ * run holds in the slots the player has changed, which the merge at its end puts into it (D-460).
+ */
+function waitingPieces(state: GameState, character: Character): number {
+  const gear = state.loops[character.id]?.run.character.gear;
+  if (!gear) return 0;
+  return character.changedSlots.filter((slot) => gear[slot] !== null).length;
+}
+
+/**
+ * Why the chest has no room to take a piece off the character, null where it has. A piece the map run
+ * going on holds needs the room too, though it reaches the chest only at the end of that map run, so
+ * that the player is not let empty more slots than the chest can then take (D-460).
+ */
+function noRoomToTakeOff(
+  state: GameState,
+  character: Character,
+): GearRefusal | null {
+  const room = chestRoom(state.team.chest);
+  if (room < 1) return "chestFull";
+  return room <= waitingPieces(state, character) ? "chestPromised" : null;
 }
 
 /**
  * Takes the piece of `slot` off the character's gear into the chest, as the chest's last piece; a piece
- * the map run going on of the character's earning loop holds goes into none and needs no room there,
- * since it reaches the chest at the end of that map run (`heldByLoopRun`). Refused on an empty slot,
- * where the chest has no room for the piece (the reason „skrzynka pełna”), and for the character of a
- * manual map run.
+ * the map run going on of the character's earning loop holds goes into none, since it reaches the chest
+ * at the end of that map run (`heldByLoopRun`). Refused on an empty slot, where the chest has no room
+ * for the piece (`noRoomToTakeOff`), and for the character of a manual map run.
  */
 export function takeOffPiece(
   state: GameState,
@@ -260,8 +279,9 @@ export function takeOffPiece(
   const character = characterOf(state, characterId)!;
   const held = character.gear[slot];
   if (held === null) return refused(state, "emptySlot");
+  const noRoom = noRoomToTakeOff(state, character);
+  if (noRoom) return refused(state, noRoom);
   const runs = heldByLoopRun(state, character, slot);
-  if (!runs && chestFull(state)) return refused(state, "chestFull");
   const pieces = runs
     ? { ...state.team.chest.pieces }
     : {
@@ -322,11 +342,10 @@ export function gearPick(
   const character = characterOf(state, characterId);
   if (!character || !Object.hasOwn(GEAR_SLOTS, slot)) return null;
   const options = chestOptions(state, slot);
-  let takeOff: GearRefusal | null = null;
+  let takeOff: GearRefusal | null;
   if (state.run?.character.id === characterId) takeOff = "manualRun";
   else if (character.gear[slot] === null) takeOff = "emptySlot";
-  else if (!heldByLoopRun(state, character, slot) && chestFull(state))
-    takeOff = "chestFull";
+  else takeOff = noRoomToTakeOff(state, character);
   return { options, takeOff };
 }
 

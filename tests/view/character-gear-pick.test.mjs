@@ -12,7 +12,12 @@ import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
-import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
+import { takeOffPiece } from "../../dist/browser/sim/gear.js";
+import { startLoop } from "../../dist/browser/sim/loop.js";
+import {
+  completedByAll,
+  withEdgeSolved,
+} from "../sim/understanding-fixture.mjs";
 
 const NOW = 1_800_000_000_000;
 const ID = 1;
@@ -225,6 +230,38 @@ test("a „Zdejmij” that the chest cannot take is greyed with the simulation's
       "Ręka główna: Patyk — 8/8 ciosów",
       "and the pick stays",
     );
+  });
+});
+
+// Catches a screen that offers „Zdejmij” where the free room of the chest waits for a piece already
+// taken off, or that says the chest is full while it has a free place.
+test("a „Zdejmij” whose free room waits for pieces already taken off is greyed with the reason „wolne miejsce w skrzynce zajmą rzeczy już zdjęte”", async () => {
+  // decision: D-460 "To take a piece off at such a character needs room in the chest, as outside a loop, also for a piece that goes into no chest until the merge, and the room is counted less the pieces that map run holds in the slots the player has already changed, which wait for its end; to put another piece on needs no room."
+  await withPage(async (page) => {
+    const worn = completedByAll(
+      stateWith({
+        gear: { ...NOTHING, mainHand: "stick", pocket1: "bandage" },
+        pieces: { berry: 59 },
+      }),
+    );
+    const looped = startLoop(
+      worn,
+      { mapId: "forestEdge", characterId: ID },
+      NOW,
+    ).state;
+    const state = takeOffPiece(looped, ID, "pocket1").state;
+    const { sent } = await mount(page, propsOf(state));
+    await press(tile(page.root, "mainHand"));
+    assert.deepEqual(facesOf(page.root), [
+      {
+        name: "Zdejmij",
+        icon: null,
+        reason: "wolne miejsce w skrzynce zajmą rzeczy już zdjęte",
+        greyed: true,
+      },
+    ]);
+    await press(cellsOf(page.root)[0]);
+    assert.deepEqual(sent, [], "a greyed cell sends nothing");
   });
 });
 

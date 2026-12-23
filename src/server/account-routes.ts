@@ -153,6 +153,15 @@ function limited(response: Response): void {
   );
 }
 
+function accountLimited(response: Response): void {
+  refuse(
+    response,
+    429,
+    "too-many-attempts",
+    "Z tej sieci założono już kilka kont. Spróbuj ponownie za godzinę.",
+  );
+}
+
 function invalidCredentials(response: Response): void {
   refuse(
     response,
@@ -806,6 +815,10 @@ export function accountRoutes(
     }
     const address = response.locals.accountClientAddress as string;
     const ticket = policy.admitRegistration(address);
+    if (ticket === "accountLimit") {
+      accountLimited(response);
+      return;
+    }
     if (!ticket) {
       limited(response);
       return;

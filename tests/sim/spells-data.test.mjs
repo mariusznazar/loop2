@@ -189,7 +189,7 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       "wrapSpell",
       "Dłuższa otulina",
       [1, 1],
-      "Otulina trwa dłużej",
+      "Otulina trwa dłużej niż zwykłe 60 min",
     ],
     [
       "cheaperWrap",
@@ -308,7 +308,7 @@ test("the branches of the spell trees keep their names, prices and descriptions"
 test("the numeric branches carry their unit and preview, the others none", () => {
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
   const previews = {
-    longerWrap: { base: 60, step: 20, unit: "min" },
+    longerWrap: { base: 0, step: 20, unit: "min dłużej" },
     cheaperWrap: { base: 25, step: -5, unit: "energii natury" },
     strongerSpark: {
       base: 6,
@@ -400,9 +400,11 @@ test("the numbers the later code reads are in the data, and the previews agree w
   assert.equal(ACTIONS.sense.spell.radius, 2);
   assert.equal(ACTIONS.sense.spell.tiles, 1);
   assert.equal(ACTIONS.renew.spell.blows, 4);
-  assert.equal(
-    BRANCHES.longerWrap.preview.base,
-    ACTIONS.wrap.spell.lastingMinutes,
+  // „Dłuższa otulina” previews its change alone, and its description names the minutes it adds to.
+  assert.ok(
+    BRANCHES.longerWrap.description.includes(
+      `${ACTIONS.wrap.spell.lastingMinutes} min`,
+    ),
   );
   assert.equal(BRANCHES.cheaperWrap.preview.base, ACTIONS.wrap.natureEnergy);
   assert.equal(

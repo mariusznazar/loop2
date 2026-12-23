@@ -90,7 +90,8 @@ export function rankValue(
 /**
  * The words of a tile of a branch on the screen Postać (D-199), each part on its own: the name, the
  * ranks bought (at most all ranks) and all ranks, the dots of the ranks (●●○), the description, „teraz {v} → po kupnie
- * {v}” (the value alone once fully bought, null at a branch with no number), the price of the next
+ * {v}” (the value alone once fully bought, null at a branch with no number, and the sentence that it
+ * adds nothing where a bought branch leaves it so), the price of the next
  * rank (null once fully bought), and the heading of its tier „od poziomu {n}” with whether the
  * character's level of the skill reaches that tier (D-494, D-496).
  */
@@ -106,6 +107,22 @@ export type BranchCard = {
   tierReached: boolean;
 };
 
+/**
+ * The sentence a bought branch of the character puts in place of the preview of `branch`, which then
+ * adds nothing (D-199); null where none does.
+ */
+function voidedNote(character: Character, branch: BranchDef): string | null {
+  for (const id of Object.keys(BRANCHES) as BranchId[]) {
+    const { voids }: BranchDef = BRANCHES[id];
+    if (
+      voids?.effect === branch.effect.kind &&
+      branchRank(character.skills, id) > 0
+    )
+      return voids.note;
+  }
+  return null;
+}
+
 /** The tile of the branch `id` of the character, every part read from the data. Pure. */
 export function branchCard(character: Character, id: BranchId): BranchCard {
   const branch: BranchDef = BRANCHES[id];
@@ -113,8 +130,8 @@ export function branchCard(character: Character, id: BranchId): BranchCard {
   const maxRank = branch.costs.length;
   // A rank above the prices, which a change of the data that drops a price leaves, reads as full (D-386).
   const filled = Math.min(rank, maxRank);
-  let value: string | null = null;
-  if (branch.preview) {
+  let value = voidedNote(character, branch);
+  if (value === null && branch.preview) {
     value = `teraz ${rankValue(branch.preview, rank)}`;
     if (rank < maxRank)
       value += ` → po kupnie ${rankValue(branch.preview, rank + 1)}`;
