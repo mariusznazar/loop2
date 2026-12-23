@@ -455,7 +455,10 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
    as a target in step „2”, and a rule that strikes with the stick reads „Uderz — Patyk”.
 
 The page saves too, so send the document before the page does anything else to the save, and reload
-at once. A document the game refuses to load shows „Zapis był uszkodzony i nie dał się wczytać.” and
+at once. A document of the current version that the game refuses to load is read for what it holds, and
+the game shows „Zapis był uszkodzony. Gra wczytała z niego to, co się dało.” above it. A document that the
+reader discards whole (D-206) shows „Zapis był uszkodzony i nie dał się wczytać. Zaczynasz od nowa.”
+(or „Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.” for another version) and
 a game that starts anew.
 
 **A character in an earning loop, and the report of a return.** The button „Puść w pętlę” stands
