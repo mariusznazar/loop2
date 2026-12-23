@@ -56,6 +56,10 @@ test("Skraj lasu has the map data of D-398, no opening map, and opens Las", () =
   assert.deepEqual(MAPS.forestEdge, {
     name: "Skraj lasu",
     region: "Las",
+    kind: "forestEdge",
+    layout: "forestEdge1",
+    time: "morning",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -85,6 +89,10 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
     region: "Las",
+    kind: "deepForest",
+    layout: "deepForest1",
+    time: "afternoon",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -263,7 +271,7 @@ const tableWith = (row) => ({
 });
 
 test("a rung takes the numbers its row gives and everything else from the map that opens it", () => {
-  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
+  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — together with its layout of the landscape, its time of day and its weather, and takes all the rest from that map save the figure of an archetype (D-541), which no rung carries"
   const { fieldRung } = composeMaps(
     tableWith({
       carryIn: 0,

@@ -1,4 +1,10 @@
 import type { ArchetypeId } from "./archetypes.js";
+import type {
+  LandscapeKind,
+  LandscapeLayout,
+  SceneTime,
+  SceneWeather,
+} from "./landscape-words.js";
 import type { ResourceId } from "./resources.js";
 import type { CreatureId } from "./creatures.js";
 import type { ItemId } from "./items.js";
@@ -61,6 +67,13 @@ export type MapDef = {
   name: string;
   /** The region whose group the map stands in, in the catalog of maps. */
   region: RegionName;
+  /** The kind of place (D-314), whose landscape the scene shows. */
+  kind: LandscapeKind;
+  /** Where the things of that landscape stand on this map. */
+  layout: LandscapeLayout;
+  /** The time of day and the weather of the map's light (D-620). */
+  time: SceneTime;
+  weather: SceneWeather;
   /** Optional whole-piece budgets at entry and completion, including zero. */
   carryIn?: number;
   carryOut?: number;
@@ -113,8 +126,9 @@ export type RungAttackerRow = Partial<Omit<MapAttackerDef, "id">> &
   Pick<MapAttackerDef, "id">;
 
 /**
- * The row of a rung (D-464): a map that differs from the map that opens it by its numbers alone. The
- * row names the map that opens it and gives only the numbers that differ; the rest of the map is the
+ * The row of a rung (D-464): a map that differs from the map that opens it by its numbers and the
+ * look of its scene alone. The row names the map that opens it and gives its layout, time, weather
+ * and only the numbers that differ; the rest of the map, its kind of place included, is the
  * opener's, save the figure of an archetype: it stands where the player is to meet the archetype
  * (D-542), and a rung stands after the wall. No row names the rung (D-465), its region, or the
  * creature of its record: they follow from the opener, and the creatures themselves are never
@@ -123,6 +137,10 @@ export type RungAttackerRow = Partial<Omit<MapAttackerDef, "id">> &
 export type RungRow = {
   /** The map that opens the rung, which stands before the row in the data. */
   opensAfter: string;
+  /** Required, so that no rung takes its look from its opener unnoticed (D-464). */
+  layout: LandscapeLayout;
+  time: SceneTime;
+  weather: SceneWeather;
   carryIn?: number;
   carryOut?: number;
   width?: number;
@@ -140,6 +158,7 @@ export type RungRow = {
   goalText: string;
   completionText: string;
   name?: never;
+  kind?: never;
   region?: never;
   recordCreature?: never;
   suppresses?: never;
@@ -206,7 +225,8 @@ function solvingOf(
 }
 
 /**
- * The whole map of a rung from its row and the map that opens it (D-464): the numbers the row gives,
+ * The whole map of a rung from its row and the map that opens it (D-464): the layout, time, weather
+ * and numbers the row gives,
  * the resources, the attackers and the solving condition matched to the opener's by identifier and by
  * kind, the sentences the row writes, the given name, and everything else the opener's but its figure.
  * A row that would add a resource, an attacker or a kind of solving condition the opener lacks is refused.
@@ -219,6 +239,9 @@ export function composeRung(
   const rung: MapDef = {
     ...opener,
     ...defined({
+      layout: row.layout,
+      time: row.time,
+      weather: row.weather,
       carryIn: row.carryIn,
       carryOut: row.carryOut,
       width: row.width,
@@ -317,10 +340,14 @@ export function composeMaps<T extends Record<string, MapRow>>(
   ) as { [Id in keyof T]: MapDef };
 }
 
-const ROWS = {
+export const ROWS = {
   forestEdge: {
     name: "Skraj lasu",
     region: "Las",
+    kind: "forestEdge",
+    layout: "forestEdge1",
+    time: "morning",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -339,6 +366,10 @@ const ROWS = {
   forest: {
     name: "Las",
     region: "Las",
+    kind: "forest",
+    layout: "forest1",
+    time: "noon",
+    weather: "clear",
     width: 4,
     height: 4,
     entrance: { col: 1, row: 1 },
@@ -360,6 +391,10 @@ const ROWS = {
   forestDeep: {
     name: "Las — głębiej",
     region: "Las",
+    kind: "deepForest",
+    layout: "deepForest1",
+    time: "afternoon",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -382,6 +417,10 @@ const ROWS = {
   forestPack: {
     name: "Las — wataha",
     region: "Las",
+    kind: "packGround",
+    layout: "packGround1",
+    time: "dusk",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -405,6 +444,9 @@ const ROWS = {
   },
   forestDeep2: {
     opensAfter: "forestDeep",
+    layout: "deepForest2",
+    time: "morning",
+    weather: "fog",
     attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 150 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
@@ -414,6 +456,9 @@ const ROWS = {
   },
   forestDeep3: {
     opensAfter: "forestDeep2",
+    layout: "deepForest3",
+    time: "sunset",
+    weather: "lightSnow",
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
@@ -423,6 +468,9 @@ const ROWS = {
   },
   forestDeep4: {
     opensAfter: "forestDeep3",
+    layout: "deepForest4",
+    time: "dusk",
+    weather: "heavySnow",
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
@@ -437,6 +485,10 @@ const ROWS = {
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",
+    kind: "clearcut",
+    layout: "clearcut1",
+    time: "noon",
+    weather: "lightSnow",
     width: 5,
     height: 5,
     entrance: null,
@@ -464,6 +516,9 @@ const ROWS = {
   // „yes”; it was taken as the check overturned, so the line is shortened (D-449, D-485).
   forestClearcut2: {
     opensAfter: "forestClearcut",
+    layout: "clearcut2",
+    time: "morning",
+    weather: "blizzard",
     attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 38 }],
     solving: { streak: 840, defeatedAttacks: 7 },
     solvingText:
@@ -481,6 +536,10 @@ const ROWS = {
   wasteland: {
     name: "Pustkowie",
     region: "Pustkowie",
+    kind: "wasteland",
+    layout: "wasteland1",
+    time: "noon",
+    weather: "overcast",
     carryIn: 10,
     width: 5,
     height: 5,
@@ -503,6 +562,10 @@ const ROWS = {
   wastelandDen: {
     name: "Pustkowie — legowisko",
     region: "Pustkowie",
+    kind: "den",
+    layout: "den1",
+    time: "afternoon",
+    weather: "dust",
     carryIn: 10,
     width: 5,
     height: 5,
@@ -527,6 +590,9 @@ const ROWS = {
   // than the legowisko's, and its streak is longer.
   wastelandDen2: {
     opensAfter: "wastelandDen",
+    layout: "den2",
+    time: "night",
+    weather: "dust",
     attackers: [{ id: "bear", chancePerMinute: 0.026, cooldownMinutes: 42 }],
     solving: { streak: 250 },
     solvingText:
@@ -541,6 +607,9 @@ const ROWS = {
   // (D-466).
   wasteland2: {
     opensAfter: "wasteland",
+    layout: "wasteland2",
+    time: "sunset",
+    weather: "clear",
     ambientTemperature: -8,
     solving: { streak: 210 },
     solvingText:
@@ -551,6 +620,9 @@ const ROWS = {
   },
   wasteland3: {
     opensAfter: "wasteland2",
+    layout: "wasteland3",
+    time: "dawn",
+    weather: "dust",
     ambientTemperature: -9,
     solving: { streak: 225 },
     solvingText:
@@ -562,6 +634,10 @@ const ROWS = {
   slope: {
     name: "Zbocze",
     region: "Zbocze",
+    kind: "slope",
+    layout: "slope1",
+    time: "morning",
+    weather: "lightSnow",
     width: 5,
     height: 5,
     entrance: null,
@@ -592,6 +668,10 @@ const ROWS = {
   slopeRidge: {
     name: "Zbocze — grań",
     region: "Zbocze",
+    kind: "ridge",
+    layout: "ridge1",
+    time: "dawn",
+    weather: "clear",
     width: 5,
     height: 5,
     entrance: null,
@@ -615,6 +695,9 @@ const ROWS = {
   // skóry” solves fewer of the colder one than of the one before it (D-448). The streak grows with the cold.
   slopeRidge2: {
     opensAfter: "slopeRidge",
+    layout: "ridge2",
+    time: "noon",
+    weather: "blizzard",
     ambientTemperature: -25,
     solving: { streak: 570 },
     solvingText:
@@ -625,6 +708,9 @@ const ROWS = {
   },
   slopeRidge3: {
     opensAfter: "slopeRidge2",
+    layout: "ridge3",
+    time: "night",
+    weather: "blizzard",
     ambientTemperature: -28,
     solving: { streak: 600 },
     solvingText:
@@ -639,6 +725,9 @@ const ROWS = {
   // that program, since the character built for the rung before has practice enough to keep warm.
   slope2: {
     opensAfter: "slope",
+    layout: "slope2",
+    time: "afternoon",
+    weather: "overcast",
     ambientTemperature: 0,
     attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 540, backpackItem: { item: "stone", count: 10 } },
@@ -650,6 +739,9 @@ const ROWS = {
   },
   slope3: {
     opensAfter: "slope2",
+    layout: "slope3",
+    time: "noon",
+    weather: "heavySnow",
     ambientTemperature: -2,
     attackers: [{ id: "wolf", chancePerMinute: 0.02, cooldownMinutes: 100 }],
     solving: { streak: 570, backpackItem: { item: "stone", count: 10 } },
@@ -662,6 +754,10 @@ const ROWS = {
   forestLair: {
     name: "Las — matecznik",
     region: "Las",
+    kind: "lair",
+    layout: "lair1",
+    time: "dawn",
+    weather: "fog",
     carryIn: 0,
     width: 6,
     height: 6,
@@ -687,6 +783,10 @@ const ROWS = {
   forestRavine: {
     name: "Las — jar",
     region: "Las",
+    kind: "ravine",
+    layout: "ravine1",
+    time: "noon",
+    weather: "fog",
     width: 5,
     height: 5,
     entrance: null,
@@ -718,6 +818,10 @@ const ROWS = {
   deadZone: {
     name: "Martwa strefa",
     region: "Pustkowie",
+    kind: "deadZone",
+    layout: "deadZone1",
+    time: "noon",
+    weather: "heat",
     width: 5,
     height: 5,
     entrance: null,
@@ -752,6 +856,9 @@ const ROWS = {
   // rungs of Las — jar, which opens it (D-466).
   deadZone2: {
     opensAfter: "deadZone",
+    layout: "deadZone2",
+    time: "sunset",
+    weather: "heat",
     attackers: [{ id: "wolf", chancePerMinute: 0.036, cooldownMinutes: 28 }],
     solving: { streak: 570, defeatedAttacks: 4 },
     solvingText:
@@ -762,6 +869,9 @@ const ROWS = {
   },
   deadZone3: {
     opensAfter: "deadZone2",
+    layout: "deadZone3",
+    time: "dusk",
+    weather: "dust",
     attackers: [{ id: "wolf", chancePerMinute: 0.04, cooldownMinutes: 26 }],
     solving: { streak: 600, defeatedAttacks: 5 },
     solvingText:
@@ -772,6 +882,9 @@ const ROWS = {
   // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.
   forestRavine2: {
     opensAfter: "forestRavine",
+    layout: "ravine2",
+    time: "afternoon",
+    weather: "lightSnow",
     attackers: [{ id: "fox", chancePerMinute: 0.02, cooldownMinutes: 70 }],
     solving: { streak: 570, defeatedAttacks: 3 },
     solvingText:
@@ -782,6 +895,9 @@ const ROWS = {
   },
   forestRavine3: {
     opensAfter: "forestRavine2",
+    layout: "ravine3",
+    time: "dusk",
+    weather: "fog",
     attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
     solving: { streak: 600, defeatedAttacks: 4 },
     solvingText:
@@ -794,6 +910,9 @@ const ROWS = {
   // opens (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
   forestPack2: {
     opensAfter: "forestPack",
+    layout: "packGround2",
+    time: "sunset",
+    weather: "fog",
     attackers: [{ id: "wolf", chancePerMinute: 0.017, cooldownMinutes: 80 }],
     solving: { streak: 570, defeatedAttacks: 7 },
     solvingText:
@@ -804,6 +923,9 @@ const ROWS = {
   },
   forestPack3: {
     opensAfter: "forestPack2",
+    layout: "packGround3",
+    time: "night",
+    weather: "clear",
     attackers: [{ id: "wolf", chancePerMinute: 0.025, cooldownMinutes: 55 }],
     solving: { streak: 630, defeatedAttacks: 10 },
     solvingText:
