@@ -7,14 +7,13 @@ import { assert, withPage } from "./page-document.mjs";
 import {
   all,
   bars,
-  hatchets,
-  KIT,
   maskIcons,
   maybePart,
   mountPage,
   part,
   propsOf,
 } from "./map-page-setup.mjs";
+import { hatchets, KIT } from "../sim/order-fixture.mjs";
 import { test } from "node:test";
 import { catalogLines } from "../../dist/browser/view/catalog-lines.js";
 import { withLaidMap } from "../sim/laid-map.mjs";

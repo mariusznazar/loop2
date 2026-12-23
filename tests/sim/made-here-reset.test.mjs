@@ -6,11 +6,11 @@
 // the map run by hand, and the one case that makes a piece stands a made-up order in place of Las.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import * as game from "../../dist/browser/sim/game.js";
 import { countMadeHere } from "../../dist/browser/sim/made-here.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import * as programs from "../../dist/browser/sim/programs.js";
+import { withLaidMap } from "./laid-map.mjs";
 import {
   addRule,
   editedProgram,
@@ -174,15 +174,11 @@ test("a map run that has ended keeps its count through a discard", () => {
 
 test("a making under way at a change of the program counts when it finishes", () => {
   // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
-  const original = MAPS.forest;
-  MAPS.forest = {
-    ...original,
-    solving: {
-      streak: 100000,
-      madeHere: { items: [{ item: "stoneHatchet", count: 3 }] },
-    },
+  const solving = {
+    streak: 100000,
+    madeHere: { items: [{ item: "stoneHatchet", count: 3 }] },
   };
-  try {
+  withLaidMap("forest", { solving }, () => {
     let state = sent();
     const { character } = state.run;
     state = {
@@ -215,7 +211,5 @@ test("a making under way at a change of the program counts when it finishes", ()
       ),
       1,
     );
-  } finally {
-    MAPS.forest = original;
-  }
+  });
 });

@@ -2,7 +2,8 @@
 // order of the map asks for (D-327, D-188) on jsdom through tests/view/page-document.mjs (D-264). No map
 // of the data is an order, so each case lays one on Las.
 import { assert, withPage } from "./page-document.mjs";
-import { hatchets, KIT, mountPage, propsOf } from "./map-page-setup.mjs";
+import { mountPage, propsOf } from "./map-page-setup.mjs";
+import { hatchets, KIT } from "../sim/order-fixture.mjs";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
 import { withLaidMap } from "../sim/laid-map.mjs";

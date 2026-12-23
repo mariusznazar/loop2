@@ -15,7 +15,7 @@ import {
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { RunHeader } from "../../dist/browser/view/run-header.js";
 import { withLaidMap } from "../sim/laid-map.mjs";
-import { hatchets, KIT } from "./map-page-setup.mjs";
+import { hatchets, KIT } from "../sim/order-fixture.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,

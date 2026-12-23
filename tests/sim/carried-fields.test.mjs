@@ -348,8 +348,8 @@ test("every field of a full document of the current version is carried or listed
 const fieldsOfVersion = (frozen) => () => {
   // invariant: saved-game-reader
   // The document alone leaves many fields equal to what a new game holds, so the full documents of
-  // the current version stand beside it under its version: only a carrying of version 26 shows that
-  // the reader carries a field of that version.
+  // the current version stand beside it under its version: only a carrying of that older version
+  // shows that the reader carries a field of it.
   const own = observed([frozen]);
   const beside = observed(
     made.map((document) => ({ ...document, version: frozen.version })),

@@ -6,7 +6,7 @@
 // bar that stays at the top of the column while it scrolls, and a real tap are the browser check's
 // (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
-import { hatchets } from "./map-page-setup.mjs";
+import { hatchets } from "../sim/order-fixture.mjs";
 import { test } from "node:test";
 import {
   createCharacter,

@@ -1,6 +1,6 @@
 // What the tests of the screen Mapy share: the screen mounted on the page of a map with the game's
-// stylesheets, the finders of the parts of that page, and the orders laid on a map that the data do not
-// hold yet. It imports jsdom through tests/view/page-document.mjs (D-264) and is no test file.
+// stylesheets and the finders of the parts of that page. It imports jsdom through
+// tests/view/page-document.mjs (D-264) and is no test file.
 import { assert, inAct } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
@@ -88,19 +88,3 @@ export const bars = (root) =>
 /** The icon files drawn as masks inside `root`. */
 export const maskIcons = (root) =>
   all(root, ".icon-mask").map((icon) => icon.style.getPropertyValue("--icon"));
-
-/** The order of `count` stone hatchets, as the solving condition of a map holds it. */
-export const hatchets = (count) => ({
-  madeHere: { items: [{ item: "stoneHatchet", count }] },
-});
-
-/** The order of the kit of three clothes of fiber, one of each. */
-export const KIT = {
-  madeHere: {
-    items: ["fiberCap", "fiberTunic", "fiberLeggings"].map((item) => ({
-      item,
-      count: 1,
-    })),
-    kit: { name: "komplet", many: "ubrań z włókna" },
-  },
-};

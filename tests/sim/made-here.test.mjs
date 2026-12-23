@@ -12,7 +12,8 @@ import {
   countsAfterPiecesWent,
 } from "../../dist/browser/sim/made-here.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
-import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { stepMinute } from "../../dist/browser/sim/run.js";
+import { laidRun } from "./order-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 
 const IDLE = programFromRules();
@@ -27,21 +28,8 @@ const order = (...items) => ({
 });
 const HATCHETS_AND_CORDS = order("stoneHatchet", "rope");
 
-/** A map run of `map` at minute 0 whose character carries `pieces` and the given fields. */
-function runWith(map, pieces, character = {}) {
-  const { run } = newMapRun(map, 3, IDLE, { mapId: "forest", characterId: 1 });
-  const empty = Object.fromEntries(
-    Object.keys(run.character.backpack).map((id) => [id, 0]),
-  );
-  return {
-    ...run,
-    character: {
-      ...run.character,
-      backpack: { ...empty, ...pieces },
-      ...character,
-    },
-  };
-}
+/** A map run of `map` whose backpack holds the counted `items` and what `held` names. */
+const runWith = (map, items, held = {}) => laidRun({ map, items, ...held });
 
 /** The run after `action` ends in its next minute. */
 function done(run, map, action) {

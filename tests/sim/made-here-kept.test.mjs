@@ -8,7 +8,8 @@ import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { countMadeHere } from "../../dist/browser/sim/made-here.js";
-import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { stepMinute } from "../../dist/browser/sim/run.js";
+import { laidRun } from "./order-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 
 const IDLE = programFromRules();
@@ -61,41 +62,9 @@ const flint = () => ({
 /** The piece as „Wytwórz” leaves it on an order. */
 const made = (piece) => ({ ...piece, madeHere: true });
 
-/**
- * A map run of the order at minute 0 whose backpack holds the counted `items` and the pieces of
- * `backpackPieces`, and whose gear holds `gearPieces` in the slots named.
- */
-function runWith({
-  items = {},
-  backpackPieces = [],
-  gearPieces = {},
-  counts = {},
-  program = IDLE,
-} = {}) {
-  const { run } = newMapRun(ORDER, 3, program, {
-    mapId: "forest",
-    characterId: 1,
-  });
-  const backpack = Object.fromEntries(
-    Object.keys(run.character.backpack).map((id) => [id, 0]),
-  );
-  for (const piece of backpackPieces) backpack[piece.kind] += 1;
-  const gear = { ...run.character.gear };
-  for (const [slot, piece] of Object.entries(gearPieces))
-    gear[slot] = piece.kind;
-  return {
-    ...run,
-    natureEnergy: 100,
-    madeHereCounts: counts,
-    character: {
-      ...run.character,
-      backpack: { ...backpack, ...items },
-      backpackPieces,
-      gear,
-      gearPieces: { ...run.character.gearPieces, ...gearPieces },
-    },
-  };
-}
+/** A map run of the order at minute 0, its character full of nature energy, holding what `held` names. */
+const runWith = (held) =>
+  laidRun({ map: ORDER, fields: { natureEnergy: 100 }, ...held });
 
 /** The run after `action` ends in its next minute. */
 function done(run, action) {

@@ -8,10 +8,11 @@ import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import * as programs from "../../dist/browser/sim/programs.js";
-import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { stepMinute } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { solvingRequirements } from "../../dist/browser/sim/solving.js";
 import { withLaidMap } from "./laid-map.mjs";
+import { hatchets, KIT, laidRun } from "./order-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   completedByAll,
@@ -24,18 +25,7 @@ const ALWAYS = { kind: "always" };
 const IDLE = programFromRules();
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 
-const hatchets = (count) => ({
-  items: [{ item: "stoneHatchet", count }],
-});
 const CORDS = { items: [{ item: "rope", count: 3 }] };
-const KIT = {
-  items: ["fiberCap", "fiberTunic", "fiberLeggings"].map((item) => ({
-    item,
-    count: 1,
-  })),
-  kit: { name: "komplet", many: "ubrań z włókna" },
-};
-
 /** Runs `run` while Las asks `solving`. */
 const onOrder = (solving, run) => () => withLaidMap("forest", { solving }, run);
 
@@ -44,42 +34,13 @@ const made = (kind) => ({ ...pieceOfKind(kind), madeHere: true });
 /** The requirement of the order, the last one the map asks. */
 const orderOf = (run) => solvingRequirements(run, MAPS.forest).at(-1);
 
-/**
- * A map run of Las at minute 0, healthy, whose backpack holds the counted `items` and the pieces of
- * `backpackPieces`, whose gear holds `gearPieces` in the slots named, and whose counts are `counts`.
- */
-function runWith({
-  items = {},
-  backpackPieces = [],
-  gearPieces = {},
-  counts = {},
-  fields = {},
-} = {}) {
-  const { run } = newMapRun(MAPS.forest, 3, IDLE, {
-    mapId: "forest",
-    characterId: 1,
+/** A map run of Las at minute 0, healthy, holding what `held` names, with `fields` over it. */
+const runWith = ({ fields = {}, ...held } = {}) =>
+  laidRun({
+    map: MAPS.forest,
+    ...held,
+    fields: { body: { ...HEALTHY }, ...fields },
   });
-  const backpack = Object.fromEntries(
-    Object.keys(run.character.backpack).map((id) => [id, 0]),
-  );
-  for (const piece of backpackPieces) backpack[piece.kind] += 1;
-  const gear = { ...run.character.gear };
-  for (const [slot, piece] of Object.entries(gearPieces))
-    gear[slot] = piece.kind;
-  return {
-    ...run,
-    body: { ...HEALTHY },
-    madeHereCounts: counts,
-    ...fields,
-    character: {
-      ...run.character,
-      backpack: { ...backpack, ...items },
-      backpackPieces,
-      gear,
-      gearPieces: { ...run.character.gearPieces, ...gearPieces },
-    },
-  };
-}
 
 /** The run after its next minute, which ends `action`, with no `action` a waiting minute. */
 function stepped(run, action) {
@@ -132,7 +93,7 @@ const materials = (count) => ({ stone: count, stick: count, rope: count });
 
 test(
   "a mage with 3 hatchets from the chest stays at 0 and does not solve the order, a craftsman that makes 3 does",
-  onOrder({ madeHere: hatchets(3) }, () => {
+  onOrder(hatchets(3), () => {
     // decision: D-136 "Work that a condition asks for counts only where the character did it on that map in that map run, so that a thing brought ready into the map run counts nothing toward it."
     const brought = [1, 2, 3].map(() => pieceOfKind("stoneHatchet"));
     let mage = send(
@@ -169,7 +130,7 @@ test(
     {
       streak: 480,
       defeatedAttacks: 2,
-      madeHere: hatchets(4),
+      ...hatchets(4),
     },
     () => {
       const five = [1, 2, 3, 4, 5].map(() => made("stoneHatchet"));
@@ -187,7 +148,7 @@ test(
 
 test(
   "a made hatchet broken or thrown away leaves the order unsolved until another is made",
-  onOrder({ streak: 100, madeHere: hatchets(3) }, () => {
+  onOrder({ streak: 100, ...hatchets(3) }, () => {
     const spent = {
       ...made("stoneHatchet"),
       numbers: { shortening: 4, uses: 1 },
@@ -230,7 +191,7 @@ test(
 
 test(
   "a change of the program and a switch set the count to 0, „Mam co najmniej” still counting the hatchets in the backpack",
-  onOrder({ madeHere: hatchets(3) }, () => {
+  onOrder(hatchets(3), () => {
     // decision: D-136 "Of the pieces of an item made there it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made before it staying with the character and counting nothing."
     const holds = {
       condition: { kind: "itemAtLeast", item: "stoneHatchet", value: 2 },
@@ -276,7 +237,7 @@ test(
 
 test(
   "a kit of three pieces of clothing partly worn counts each part up to its number and solves when every part is met",
-  onOrder({ madeHere: KIT }, () => {
+  onOrder(KIT, () => {
     const run = runWith({
       gearPieces: {
         head: made("fiberCap"),
@@ -292,7 +253,7 @@ test(
         { item: "fiberTunic", count: 0, required: 1 },
         { item: "fiberLeggings", count: 0, required: 1 },
       ],
-      kit: KIT.kit,
+      kit: KIT.madeHere.kit,
       count: 1,
       required: 3,
       met: false,
@@ -325,7 +286,7 @@ test(
 
 test(
   "an order with a streak and attacks is solved only in a minute that meets them all together",
-  onOrder({ streak: 10, defeatedAttacks: 1, madeHere: hatchets(1) }, () => {
+  onOrder({ streak: 10, defeatedAttacks: 1, ...hatchets(1) }, () => {
     const at = (streak, defeatedAttacks, pieces) =>
       stepped(
         runWith({
@@ -343,7 +304,7 @@ test(
 
 test(
   "cold and hunger end the streak and not the count, and a wound ends neither",
-  onOrder({ streak: 100000, madeHere: hatchets(3) }, () => {
+  onOrder({ streak: 100000, ...hatchets(3) }, () => {
     const start = () =>
       runWith({
         backpackPieces: [made("stoneHatchet"), made("stoneHatchet")],
@@ -378,7 +339,7 @@ test(
 
 test(
   "a map run that ended in a completion or a death keeps the count of its last minute",
-  onOrder({ madeHere: hatchets(2) }, () => {
+  onOrder(hatchets(2), () => {
     let state = send(gameWith("craftsman", [MAKE_HATCHET], materials(2)));
     state = game.advanceMinutes(state, 40).state;
     assert.ok(state.run.completion, "precondition: completed");
@@ -394,7 +355,7 @@ test(
 
 test(
   "a manual map run and a run of a loop saved in the middle of an order load with the same count",
-  onOrder({ madeHere: hatchets(3) }, () => {
+  onOrder(hatchets(3), () => {
     const loaded = (state) => {
       const result = loadSavedGame(savedGame(game.withSaveTime(state, T0)));
       assert.ok(result.ok, "the save loads");
