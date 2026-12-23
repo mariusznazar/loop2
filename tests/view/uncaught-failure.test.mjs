@@ -900,7 +900,7 @@ test("an error on the waiting screen before the first game leaves a sign-in that
   });
 });
 
-/** An account with the previous-save privilege, whose game has the control „Zacznij od zera”. */
+/** An account with the previous-save privilege, whose game has the control „Zacznij od nowa”. */
 const PRIVILEGED_ACCOUNT = {
   ok: true,
   value: { ...ACCOUNT.value, previousSaveAllowed: true },
@@ -919,8 +919,16 @@ test("after an error nothing handled, a reset that succeeds closes the game that
     await startPage(held, fakeAddress("#/programy"));
     await held.answer("currentAccount", PRIVILEGED_ACCOUNT);
     await held.answer("loadSavedGame", saveOf(newGame(), 4));
-    await press(buttonNamed(root, "Zacznij od zera"));
-    await press(buttonNamed(root, "Tak, zacznij od zera"));
+    // The window opens, „Wszystko” is ticked and its confirm is pressed (D-402).
+    await press(buttonNamed(root, "Zacznij od nowa"));
+    const window = root.querySelector(".start-anew");
+    await inAct(() =>
+      [...window.querySelectorAll("label")]
+        .find((element) => element.textContent === "Wszystko")
+        .querySelector("input")
+        .click(),
+    );
+    await press(buttonNamed(window, "Zacznij od nowa"));
     await held.answer("saveGame", { kind: "saved", revision: 5 });
     assert.deepEqual(
       waitingCalls(held),

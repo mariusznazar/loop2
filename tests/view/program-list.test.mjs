@@ -152,11 +152,16 @@ test("the list of an account with the previous-save privilege has no pull button
   await withPage(async (page) => {
     await mount(page, {
       ...propsOf(TWO, 3),
-      reset: { control: "rest", confirming: false, line: null },
+      reset: {
+        control: "rest",
+        windowOpen: false,
+        copyUnsaved: false,
+        line: null,
+      },
     });
     assert.deepEqual(
       [...page.root.querySelectorAll("button")].map((each) => each.textContent),
-      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", "Zacznij od zera"],
+      ["Nowy program", "Kopiuj", "Zmień nazwę", "Usuń", "Zacznij od nowa"],
     );
     assert.equal(page.root.querySelector(".form-note"), null);
     assert.equal(page.root.querySelector(".form-warning"), null);

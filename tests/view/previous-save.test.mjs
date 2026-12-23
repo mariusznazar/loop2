@@ -178,16 +178,25 @@ test("the page gives the game the account's flag: the reset control stands only 
 
 // --- the reset of the game (D-402) ----------------------------------------------------------------
 
-const RESET_TEXT = "Zacznij od zera";
-const RESET_CONFIRM_TEXT = "Tak, zacznij od zera";
+const RESET_TEXT = "Zacznij od nowa";
 const WITHDRAW_TEXT = "Wróć";
 const buttonOf = (view, text) =>
   all(view.element).find(
     (element) => element.localName === "button" && element.textContent === text,
   );
 const resetButton = (view) => buttonOf(view, RESET_TEXT);
-const confirmation = (view) =>
-  view.element.querySelector(".program-reset-confirm");
+/** The window „Zacznij od nowa”, which the control opens; none stands at rest. */
+const confirmation = (view) => view.element.querySelector(".start-anew");
+/** A field of the window by its label, and its checkbox. */
+const fieldOf = (view, label) =>
+  [...confirmation(view).querySelectorAll("label")]
+    .find((element) => element.textContent === label)
+    .querySelector("input");
+/** The confirm of the window: the same text as the control, found inside the window alone. */
+const windowButton = (view, text) =>
+  all(confirmation(view)).find(
+    (element) => element.localName === "button" && element.textContent === text,
+  );
 
 // Catches the control on an account the page gives no privilege, or a game given no callback for a
 // confirmed reset: the control then stands in the page of no one who may not reset (D-402).
@@ -258,10 +267,10 @@ test("the confirmation names the replacement of an earlier previous save, and wi
     });
     const before = await heldState(view);
     await press(resetButton(view));
-    const sentence = confirmation(view).querySelector(".program-reset-text");
-    assert.match(sentence.textContent, /poprzedniego zapisu/);
-    assert.match(sentence.textContent, /zastąp/);
-    assert.match(sentence.textContent, /zera/);
+    const sentence = confirmation(view).textContent;
+    assert.match(sentence, /poprzedniego zapisu/);
+    assert.match(sentence, /zastąp/);
+    assert.match(sentence, /przywrócić/);
     await press(buttonOf(view, WITHDRAW_TEXT));
     assert.equal(confirmation(view), null);
     assert.deepEqual(resets, []);
@@ -285,7 +294,8 @@ test("a confirmed reset calls the page once, waits for its answer, and a failure
       onReset: () => resets.push("reset"),
     });
     await press(resetButton(view));
-    await press(buttonOf(view, RESET_CONFIRM_TEXT));
+    await inAct(() => fieldOf(view, "Wszystko").click());
+    await press(windowButton(view, RESET_TEXT));
     assert.deepEqual(resets, ["reset"]);
     assert.equal(confirmation(view), null);
     assert.equal(resetButton(view).disabled, true);
@@ -321,6 +331,34 @@ test("leaving Programy closes the confirmation, and the game asks the server for
     assert.ok(resetButton(view));
     assert.deepEqual(resets, []);
     assert.deepEqual(held.saves, []);
+    await inAct(() => view.dispose());
+  });
+});
+
+// Catches a window that hands the page the whole game when two fields are ticked, or one that calls the
+// page twice; the scope is the ticked fields, as the window shows them (D-402).
+test("„Mapy” and „Skrzynka” ticked and confirmed call the page once with that scope", async () => {
+  // decision: D-402 "An account with the previous-save privilege has on the screen Programy the control „Zacznij od nowa”, which opens a window with the fields „Postacie”, „Skrzynka”, „Mapy”, „Odkrycia” and „Programy” and the shortcut „Wszystko”"
+  await onPage(async () => {
+    const held = heldClient();
+    const resets = [];
+    const { view } = await viewOf(twoPrograms(), held.client, {
+      allowed: true,
+      onReset: (scope) => resets.push(scope),
+    });
+    await press(resetButton(view));
+    await inAct(() => fieldOf(view, "Mapy").click());
+    await inAct(() => fieldOf(view, "Skrzynka").click());
+    await press(windowButton(view, RESET_TEXT));
+    assert.deepEqual(resets, [
+      {
+        characters: false,
+        chest: true,
+        maps: true,
+        discoveries: false,
+        programs: false,
+      },
+    ]);
     await inAct(() => view.dispose());
   });
 });
@@ -414,10 +452,20 @@ const pageNotices = () =>
   );
 const bodyText = () => pageDocument().body.textContent;
 
-/** The player opens the confirmation and confirms it. */
+/** The player opens the window, ticks „Wszystko” and confirms it. */
 async function confirmReset() {
   await press(pageButton(RESET_TEXT));
-  await press(pageButton(RESET_CONFIRM_TEXT));
+  const window = pageDocument().body.querySelector(".start-anew");
+  const row = [...window.querySelectorAll("label")].find(
+    (element) => element.textContent === "Wszystko",
+  );
+  await inAct(() => row.querySelector("input").click());
+  await press(
+    all(window).find(
+      (element) =>
+        element.localName === "button" && element.textContent === RESET_TEXT,
+    ),
+  );
 }
 
 /** Answers the oldest save waiting, the one of the present game in a reset, as saved. */

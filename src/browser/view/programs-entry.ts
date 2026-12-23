@@ -6,6 +6,7 @@
  * of the game (`programs-reset.ts`). Nothing here runs when the module is imported.
  */
 import {
+  copyHasUnsavedChanges,
   copyProgram,
   createProgram,
   deleteProgram,
@@ -34,7 +35,7 @@ export type ProgramsEntryOptions = {
   readonly folding: Folding;
   /** Whether the account holds the previous-save privilege (D-400); where it does not, the reset control is left out. */
   readonly previousSaveAllowed: boolean;
-  /** The page's act of a confirmed „Zacznij od zera” (D-402); left out, the game shows no reset control. */
+  /** The page's act of a confirmed „Zacznij od nowa” (D-402); left out, the game shows no reset control. */
   readonly onReset?: (scope: ResetScope) => void;
 };
 
@@ -63,6 +64,7 @@ export function createProgramsEntry(
         programs: GameState["programs"];
         chosenId: ProgramId;
         reset: ResetState;
+        copyUnsaved: boolean;
       } | null = null;
 
       /**
@@ -103,21 +105,24 @@ export function createProgramsEntry(
         const chosenId = programShownOn(port.current());
         panel.showProgram(chosenId);
         const resetState = reset.state();
+        const copyUnsaved = copyHasUnsavedChanges(state);
         if (
           drawn?.programs === state.programs &&
           drawn.chosenId === chosenId &&
-          drawn.reset === resetState
+          drawn.reset === resetState &&
+          drawn.copyUnsaved === copyUnsaved
         )
           return;
         drawn = {
           programs: state.programs,
           chosenId,
           reset: resetState,
+          copyUnsaved,
         };
         list.update({
           programs: state.programs,
           chosenId,
-          reset: reset.view(),
+          reset: reset.view(copyUnsaved),
         });
       }
 
@@ -176,7 +181,7 @@ export function createProgramsEntry(
         props: {
           programs: store.get().programs,
           chosenId: null,
-          reset: reset.view(),
+          reset: reset.view(copyHasUnsavedChanges(store.get())),
         },
       });
       list.element.classList.add("screen-area", "card");

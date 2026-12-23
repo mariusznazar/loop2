@@ -233,7 +233,13 @@ test("the reset control gives the page the whole game as its scope", () => {
     onChange: () => undefined,
   });
   reset.ask();
-  reset.confirm();
+  reset.confirm({
+    characters: true,
+    chest: true,
+    maps: true,
+    discoveries: true,
+    programs: true,
+  });
   assert.deepEqual(scopes, [
     {
       characters: true,

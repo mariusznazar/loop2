@@ -65,6 +65,22 @@ const buttonNamed = (text) =>
   all(pageDocument().body).find(
     (element) => element.localName === "button" && element.textContent === text,
   );
+/** The whole game's reset as the player makes it: the window opens, „Wszystko” is ticked, and its confirm is pressed (D-402). */
+async function resetWhole() {
+  await press(buttonNamed("Zacznij od nowa"));
+  const window = pageDocument().body.querySelector(".start-anew");
+  const row = [...window.querySelectorAll("label")].find(
+    (element) => element.textContent === "Wszystko",
+  );
+  await inAct(() => row.querySelector("input").click());
+  await press(
+    all(window).find(
+      (element) =>
+        element.localName === "button" &&
+        element.textContent === "Zacznij od nowa",
+    ),
+  );
+}
 /** Whether an element and every ancestor up to the page's body are shown. */
 function shown(element) {
   for (let node = element; node; node = node.parentElement) {
@@ -268,13 +284,13 @@ test("a new game made by each path of the page carries the clock's moment and ta
       },
     },
     {
-      name: "the reset of „Zacznij od zera”",
+      name: "the reset of „Zacznij od nowa”",
       load: () => saveOf(gameMadeAt(MADE), 4),
       account: PRIVILEGED,
       made: CLOCK_MS,
       async before(page) {
-        await press(buttonNamed("Zacznij od zera"));
-        await press(buttonNamed("Tak, zacznij od zera"));
+        await resetWhole();
+        await page.answer("saveGame", { kind: "saved", revision: 5 });
         await page.answer("resetSavedGame", { ok: true, value: null });
       },
     },
@@ -381,9 +397,9 @@ test("a game built after a save the server refused for another browser's shows n
   });
 });
 
-// Catches the judging of the game before „Zacznij od zera” standing in the storage of the game after it,
+// Catches the judging of the game before „Zacznij od nowa” standing in the storage of the game after it,
 // whose characters and programs are numbered from 1 again.
-test("„Zacznij od zera” leaves the account's judgings of the discarded game out of the storage", async () => {
+test("„Zacznij od nowa” leaves the account's judgings of the discarded game out of the storage", async () => {
   // decision: D-206 "The judgings the browser remembers (D-441) are no part of the saved game state: a discarded saved game state takes none of them along, and the game started anew shows none of those remembered for the game discarded."
   await onPage(async () => {
     const page = await startedPage({
@@ -395,8 +411,8 @@ test("„Zacznij od zera” leaves the account's judgings of the discarded game 
     assert.ok(cacheOf(ALA.id, MADE).read(IDS) !== null, "precondition");
 
     await inAct(() => page.address.follow("#/programy"));
-    await press(buttonNamed("Zacznij od zera"));
-    await press(buttonNamed("Tak, zacznij od zera"));
+    await resetWhole();
+    await page.answer("saveGame", { kind: "saved", revision: 5 });
     await page.answer("resetSavedGame", { ok: true, value: null });
 
     assert.equal(cacheOf(ALA.id, MADE).read(IDS), null);
