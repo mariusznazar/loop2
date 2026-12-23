@@ -4,15 +4,21 @@
 import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { test } from "node:test";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import {
   ARCHETYPE_FIGURES,
   CREATURE_FIGURES,
   THINGS,
 } from "../../dist/browser/sim/data/figures.js";
+import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   figureLayers,
   lackedDrawings,
 } from "../../dist/browser/view/scene-figure.js";
+import {
+  playedMovements,
+  movementImage,
+} from "../../dist/browser/view/scene-movement.js";
 import { decodePng } from "./png-pixels.mjs";
 
 const WIDTH = 14;
@@ -631,6 +637,112 @@ function boundsOf({ width, height }, filled) {
     bottom: usedRows.at(-1),
   };
 }
+
+/** The cells of a file of the game as text, a filled pixel as `#`. */
+function textOf(source) {
+  const { file, width, height, frames } = source;
+  ART[file] ??= Array.from({ length: frames }, (_, cell) => {
+    const filled = filledIn(source, cell);
+    return Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) => (filled(x, y) ? "#" : ".")).join(
+        "",
+      ),
+    );
+  });
+}
+
+/** Where one pixel of a layer's cell lies in the frame. */
+function placeOf(layer, pixel) {
+  const { width, height } = layer.picture;
+  ART.mark = [
+    Array.from({ length: height }, (_, y) =>
+      Array.from({ length: width }, (_, x) =>
+        x === pixel.x && y === pixel.y ? "m" : ".",
+      ).join(""),
+    ),
+  ];
+  return only({ ...layer, picture: { file: "mark" }, cell: 0 }, "m");
+}
+
+test("one description moves the mage, the craftsman and the figure of six parts, a thing in each hand and the feet on the line", () => {
+  // decision: D-711 "A held thing is a picture of its own, held by its grip at the hand."
+  const posed = (near, far, legs = {}) =>
+    imageOf(
+      { nearArm: near, farArm: far, ...legs },
+      {
+        things: {
+          near: { drawing: "slanted", turns: 1 },
+          far: { drawing: "straight" },
+        },
+      },
+    );
+  const movement = movementOf(
+    posed({ drawing: "straight" }, { drawing: "slanted" }),
+    posed({ drawing: "slanted", turns: 1 }, { drawing: "straight", turns: 3 }),
+    posed({ drawing: "straight", turns: 2 }, { drawing: "slanted" }, KNEELING),
+  );
+  const held = { near: "club", far: "club" };
+  const { elementalMage, craftsman } = ARCHETYPE_FIGURES;
+  for (const [name, figure] of Object.entries({
+    elementalMage,
+    craftsman,
+    PARTS,
+  })) {
+    assert.ok(figure, name);
+    assert.deepEqual(lackedDrawings(figure, movement, held, CLUBS), [], name);
+    const nearHands = [];
+    for (const ms of [0, 100, 200]) {
+      const image = movementImage(movement, ms);
+      const hands = {};
+      for (const faces of ["right", "left"]) {
+        const layers = layersOf(figure, image, faces, held);
+        for (const { picture: source } of layers)
+          if (!(source.file in ART)) textOf(source);
+        const clubs = layers.flatMap(({ picture: { file } }, place) =>
+          file === "club" ? [place] : [],
+        );
+        assert.equal(clubs.length, 2, name);
+        // From back to front the far hand comes first.
+        hands[faces] = ["farArm", "nearArm"].map((arm, place) => {
+          const { hand } = figure.parts[arm][image.parts[arm].drawing].points;
+          const on = placeOf(layers[clubs[place] + 1], hand);
+          assert.deepEqual(only(layers[clubs[place]], "g"), on, name);
+          return on;
+        });
+        const standing = layers.filter(
+          (_, place) => !clubs.includes(place) && !clubs.includes(place - 1),
+        );
+        const lowest = Math.max(
+          ...standing.flatMap(pixelsOf).map(({ y }) => y),
+        );
+        assert.equal(lowest, figure.frame.height - 1 - figure.sink, name);
+      }
+      assert.deepEqual(
+        hands.left,
+        hands.right.map(({ x, y }) => at(figure.frame.width - 1 - x, y)),
+        name,
+      );
+      nearHands.push(hands.right[1]);
+    }
+    const [down, ahead, up] = nearHands;
+    assert.ok(ahead.x > down.x && ahead.y < down.y, `${name} raises the hand`);
+    assert.ok(up.x < ahead.x && up.y < down.y, `${name} lifts it overhead`);
+  }
+});
+
+test("no play of the game's data lacks a drawing at any archetype", () => {
+  const played = playedMovements(MOVEMENTS, PLAYS);
+  for (const archetype of Object.keys(ARCHETYPES)) {
+    const figure = ARCHETYPE_FIGURES[archetype];
+    assert.ok(figure, `${archetype} has a figure`);
+    for (const { id, movement, held } of played)
+      assert.deepEqual(
+        lackedDrawings(figure, movement, held, THINGS),
+        [],
+        `${archetype} ${id}`,
+      );
+  }
+});
 
 for (const [name, figure] of Object.entries({
   ...ARCHETYPE_FIGURES,
