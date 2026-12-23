@@ -15,6 +15,7 @@ import {
   GAME_STARTS_ANEW,
   RESET_FAILED,
 } from "../../dist/browser/view/previous-save-lines.js";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 /** The real date the page's clock reads. */
@@ -221,6 +222,18 @@ test("a reset of „Skrzynka” saves the present game, then the game without th
   });
 });
 
+/** The `overflow-wrap` the game's stylesheets give `element` outside the blocks of one layout. */
+function wrapOf(element) {
+  const style = pageDocument().createElement("style");
+  style.textContent = gameStylesheetText();
+  pageDocument().head.append(style);
+  return [...style.sheet.cssRules]
+    .filter((rule) => rule.selectorText && element.matches(rule.selectorText))
+    .map((rule) => rule.style.getPropertyValue("overflow-wrap"))
+    .filter(Boolean)
+    .at(-1);
+}
+
 // Catches a sentence that does not say where the unsaved changes of a closed map run went.
 test("a reset that keeps the copy of the closed map run as a program names that program", async () => {
   await onGame(orphanedRun(), async (page) => {
@@ -231,6 +244,9 @@ test("a reset that keeps the copy of the closed map run as a program names that 
       notice.text,
       "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
     );
+    // The player typed the name, which may hold no space: it breaks in its row in both layouts.
+    const sentence = pageDocument().body.querySelector(".confirmation-notice");
+    assert.equal(wrapOf(sentence), "anywhere");
   });
 });
 

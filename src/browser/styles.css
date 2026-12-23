@@ -197,9 +197,13 @@ header .failure-line {
   color: var(--warning);
 }
 
-/* The page's one sentence, above the game or in the login card: `positive` or `warning` (D-39, D-261). */
+/*
+ * The page's one sentence, above the game or in the login card: `positive` or `warning` (D-39, D-261).
+ * A name in it, which the player typed, breaks in its row.
+ */
 .confirmation-notice {
   margin: 0 0 var(--space-m);
+  overflow-wrap: anywhere;
 }
 
 .confirmation-notice.positive {
