@@ -21,7 +21,6 @@ import type {
 import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
 import { depthOfLine } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
-import { spriteOf } from "./scene-sprite.js";
 import type { SceneShown, SceneThing } from "./scene-timeline.js";
 import { groundPlace } from "./stage-camera.js";
 import type { StageLandscape, StageParts } from "./stage.js";
@@ -46,9 +45,6 @@ const SHADOW = { width: 2048, height: 1024, radius: 2 };
  * has no hard middle. From `range` on there is none of it.
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
-
-const FULL_FLAME = spriteOf(SCENE_FIRE.picture).href;
-const SMALL_FLAME = spriteOf(SCENE_FIRE.low.picture).href;
 
 /** The farthest line of the ground on which a prop or the fire stands. */
 const FARTHEST_THING_LINE = Math.min(
@@ -155,12 +151,12 @@ function fogOf({ sky, fogStrength }: SceneLook): Fog {
 
 /** The share of the full light of the fire that a thing gives: none, unless it is the burning campfire. */
 function flameShare(
-  { picture, grey }: SceneThing,
+  { mark, grey }: SceneThing,
   { firelight }: SceneLook,
 ): number {
   if (grey) return 0;
-  if (picture.href === FULL_FLAME) return 1;
-  return picture.href === SMALL_FLAME ? firelight.smallShare : 0;
+  if (mark === "full-flame") return 1;
+  return mark === "small-flame" ? firelight.smallShare : 0;
 }
 
 /** Puts the light and the fog into the scene; no fire burns until the first `show`. */
