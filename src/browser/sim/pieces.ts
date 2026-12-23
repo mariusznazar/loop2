@@ -307,8 +307,9 @@ export function movedToBackpack(
  * The pieces of the chest after a completion deposits `loot`: the pieces the chest held, then, for
  * each entry of a kind kept piece by piece, in the order of the entries, the pieces of that kind that
  * came first to the backpack, as the last pieces of the chest, in their order; the newer pieces of
- * the backpack are not brought and so are lost with it (D-179, D-183, D-474). The pieces given are
- * not changed.
+ * the backpack are not brought and so are lost with it (D-179, D-183, D-474). Each piece that comes
+ * loses the mark of a piece made here, which belongs to its map run alone (D-136). The pieces given
+ * are not changed.
  */
 export function movedToChest(
   chestPieces: readonly Piece[],
@@ -320,7 +321,7 @@ export function movedToChest(
   for (const { item, count } of loot) {
     if (!keptPieceByPiece(item)) continue;
     const split = firstOfKind(left, item, count);
-    chest.push(...split.taken);
+    chest.push(...split.taken.map(withoutMadeMark));
     left = split.left;
   }
   return chest;
