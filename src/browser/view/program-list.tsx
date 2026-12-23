@@ -24,6 +24,7 @@ import { NAME_MESSAGES } from "./program-head.js";
 import {
   SavedGameControls,
   type ResetView,
+  type RestoreView,
   type SavedGameActs,
 } from "./saved-game-controls.js";
 import { screenAddress } from "./screen-address.js";
@@ -36,6 +37,8 @@ export type ProgramListProps = {
   chosenId: ProgramId | null;
   /** The reset of the game; left out or null, the list draws none of the saved game's controls. */
   reset?: ResetView | null;
+  /** The restore of the previous save (D-544); left out or null, the list draws no restore control. */
+  restore?: RestoreView | null;
 };
 
 export type ProgramListOptions = {
@@ -79,6 +82,7 @@ function ProgramListView({
 }: ProgramListViewProps) {
   const { programs, chosenId } = props;
   const reset = props.reset ?? null;
+  const restore = props.restore ?? null;
   const chosen = programs.find((saved) => saved.id === chosenId);
   const onlyOne = programs.length <= 1;
   const [naming, setNaming] = useState<Naming | null>(null);
@@ -167,7 +171,7 @@ function ProgramListView({
           disabled={chosen === undefined || onlyOne}
           onClick={remove}
         />
-        <SavedGameControls reset={reset} acts={savedGame} />
+        <SavedGameControls reset={reset} restore={restore} acts={savedGame} />
       </div>
       {naming === null ? null : (
         <div

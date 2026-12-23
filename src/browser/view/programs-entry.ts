@@ -23,6 +23,7 @@ import {
   type ProgramPanelControls,
 } from "./program-panel.js";
 import { createProgramReset, type ResetState } from "./programs-reset.js";
+import { createProgramRestore, type RestoreState } from "./programs-restore.js";
 import { resolveScreen, screenAddress } from "./screen-address.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
@@ -42,6 +43,8 @@ export type ProgramsEntryOptions = {
 export type ProgramsEntry = ScreenEntry & {
   /** Sets what the reset control shows (D-402); the page calls it from the game's `setReset`. */
   setReset(next: { waiting: boolean; sentence: string | null }): void;
+  /** Sets what the restore control shows (D-544); the page calls it from the game's `setRestore`. */
+  setRestore(next: { waiting: boolean; sentence: string | null }): void;
 };
 
 /** Makes the entry of Programy. */
@@ -50,11 +53,13 @@ export function createProgramsEntry(
 ): ProgramsEntry {
   const { store } = options;
   let setReset: ProgramsEntry["setReset"] = () => undefined;
+  let setRestore: ProgramsEntry["setRestore"] = () => undefined;
 
   return {
     kinds: ["programs", "program"],
     lives: "always",
     setReset: (next) => setReset(next),
+    setRestore: (next) => setRestore(next),
     build(port) {
       /** Whether Programy was shown when `placed` last ran, so that only an entering asks. */
       let onProgramsScreen = false;
@@ -64,6 +69,7 @@ export function createProgramsEntry(
         programs: GameState["programs"];
         chosenId: ProgramId;
         reset: ResetState;
+        restore: RestoreState;
         copyUnsaved: boolean;
       } | null = null;
 
@@ -105,11 +111,13 @@ export function createProgramsEntry(
         const chosenId = programShownOn(port.current());
         panel.showProgram(chosenId);
         const resetState = reset.state();
+        const restoreState = restore.state();
         const copyUnsaved = copyHasUnsavedChanges(state);
         if (
           drawn?.programs === state.programs &&
           drawn.chosenId === chosenId &&
           drawn.reset === resetState &&
+          drawn.restore === restoreState &&
           drawn.copyUnsaved === copyUnsaved
         )
           return;
@@ -117,12 +125,14 @@ export function createProgramsEntry(
           programs: state.programs,
           chosenId,
           reset: resetState,
+          restore: restoreState,
           copyUnsaved,
         };
         list.update({
           programs: state.programs,
           chosenId,
-          reset: reset.view(copyUnsaved),
+          reset: reset.view(copyUnsaved, restoreState.waiting),
+          restore: restore.view(resetState.waiting),
         });
       }
 
@@ -134,6 +144,14 @@ export function createProgramsEntry(
         onChange: drawPrograms,
       });
       setReset = reset.set;
+      // The restore control holds its own memory (D-544), drawn the same way.
+      const restore = createProgramRestore({
+        store,
+        onRestore: options.onRestore,
+        disposed: () => disposed,
+        onChange: drawPrograms,
+      });
+      setRestore = restore.set;
 
       const section = document.createElement("section");
       // The two areas are cards of a dense place, set apart by the gap of the cards (styles.css).
@@ -150,10 +168,18 @@ export function createProgramsEntry(
       // address listener turns into the screen; the list's acts go to the simulation (D-166, D-167,
       // D-169), and the saved game's acts to the reset (D-402).
       const list = createProgramList({
+        // Only one of the two questions stands open at a time: each ask waits for the other to close.
         savedGame: {
-          onResetAsk: reset.ask,
+          onResetAsk: () => {
+            if (!restore.state().open) reset.ask();
+          },
           onResetConfirm: reset.confirm,
           onResetWithdraw: reset.withdraw,
+          onRestoreAsk: () => {
+            if (!reset.state().open) restore.ask();
+          },
+          onRestoreConfirm: restore.confirm,
+          onRestoreWithdraw: restore.withdraw,
         },
         onCreate() {
           addAndOpen((state) => createProgram(state));
@@ -180,7 +206,11 @@ export function createProgramsEntry(
         props: {
           programs: store.get().programs,
           chosenId: null,
-          reset: reset.view(copyHasUnsavedChanges(store.get())),
+          reset: reset.view(
+            copyHasUnsavedChanges(store.get()),
+            restore.state().waiting,
+          ),
+          restore: restore.view(reset.state().waiting),
         },
       });
       list.element.classList.add("screen-area", "card");
@@ -203,7 +233,10 @@ export function createProgramsEntry(
           const onPrograms =
             screen.kind === "programs" || screen.kind === "program";
           // The player left Programy: the confirmation of the reset closes (D-402).
-          if (!onPrograms && onProgramsScreen) reset.leave();
+          if (!onPrograms && onProgramsScreen) {
+            reset.leave();
+            restore.leave();
+          }
           onProgramsScreen = onPrograms;
           drawPrograms();
         },

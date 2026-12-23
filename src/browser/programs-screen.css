@@ -152,3 +152,45 @@
     min-width: var(--touch-target-min);
   }
 }
+
+/*
+ * The question of „Przywróć poprzedni zapis” (D-544): a dialog of the page framed in `accent` as the
+ * window „Zacznij od nowa” is, its note a bar at its left in its own colour, and its two buttons the
+ * confirm and „Wróć”, each keeping the touch target in the phone layout (D-396).
+ */
+.restore-question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: var(--space-m);
+  color: var(--text);
+  background: var(--panel);
+  border: var(--frame-width) solid var(--accent);
+  border-radius: var(--radius-end-window);
+  box-shadow: var(--shadow-end-window);
+  overflow-wrap: anywhere;
+}
+
+.restore-question-note {
+  margin: 0;
+  padding-left: var(--space-s);
+  border-left: var(--bar-width) solid currentColor;
+  color: var(--text-secondary);
+}
+
+.restore-question-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+@media (width < 1280px) {
+  .restore-question-buttons .button {
+    min-height: var(--touch-target-min);
+    min-width: var(--touch-target-min);
+  }
+}

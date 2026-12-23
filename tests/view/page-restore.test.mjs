@@ -127,6 +127,8 @@ async function onGame(body) {
         },
         entry: "address",
         onReset: () => {},
+        // The restore's sentence stands beside its own control, which a game draws only with its act (D-544).
+        onRestore: () => {},
         onScreen: () => {},
         onConflict: () =>
           whenNotBusy(places, view, () => outcomes.push("conflict")),

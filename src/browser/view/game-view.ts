@@ -151,6 +151,12 @@ export type GameView = {
    */
   setReset(next: { waiting: boolean; sentence: string | null }): void;
   /**
+   * Sets what the restore control shows (D-544), for the page, as `setReset` does for the reset: the
+   * control waits while the page waits for the server, and a `sentence` beside it stands for a failed
+   * restore. The view sets `waiting` itself when the player confirms, before it calls `onRestore`.
+   */
+  setRestore(next: { waiting: boolean; sentence: string | null }): void;
+  /**
    * Gives the screen that shows the keyboard focus where it stands nowhere useful, for the page after
    * it put this game in the place of another, whose control held it.
    */
@@ -359,6 +365,10 @@ export function createGameView(options: GameViewOptions): GameView {
     setReset(next: { waiting: boolean; sentence: string | null }): void {
       if (disposed) return;
       programsEntry.setReset(next);
+    },
+    setRestore(next: { waiting: boolean; sentence: string | null }): void {
+      if (disposed) return;
+      programsEntry.setRestore(next);
     },
     focusIfLost(): void {
       if (disposed) return;

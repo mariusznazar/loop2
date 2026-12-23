@@ -38,6 +38,19 @@ type HeldGame = {
   readonly present: KeptGame;
 };
 
+/** The control of the start page an act answers: the reset of the game (D-402) or the restore (D-544). */
+type Control = "reset" | "restore";
+
+/** Shows the answer of an act on its own control, so that the other one stays as it stands. */
+function setControl(
+  view: GameView,
+  control: Control,
+  next: { waiting: boolean; sentence: string | null },
+): void {
+  if (control === "reset") view.setReset(next);
+  else view.setRestore(next);
+}
+
 /**
  * The act ends and the standing game goes on: one sentence beside the control, and the outcome of
  * the saver held meanwhile is acted on (D-209, D-211).
@@ -46,9 +59,10 @@ function keepPresentGame(
   places: PagePlaces,
   view: GameView,
   sentence: string,
+  control: Control,
 ): void {
   view.goOn();
-  view.setReset({ waiting: false, sentence });
+  setControl(view, control, { waiting: false, sentence });
   const now = places.gameOf(view);
   if (now === null) return;
   const held = now.reset.kind === "waiting" ? now.reset.held : null;
@@ -65,22 +79,23 @@ function keepPresentGame(
 async function holdPresentGame(
   page: GameActsPage,
   failed: string,
+  control: Control,
 ): Promise<HeldGame | null> {
   const { places } = page;
   const current = places.shown();
   if (current.kind !== "game" || current.reset.kind !== "idle") return null;
   const { view, account: owner } = current;
   if (current.logout.kind === "saving") {
-    view.setReset({ waiting: false, sentence: failed });
+    setControl(view, control, { waiting: false, sentence: failed });
     return null;
   }
   places.change({ ...current, reset: { kind: "waiting", held: null } });
-  view.setReset({ waiting: true, sentence: null });
+  setControl(view, control, { waiting: true, sentence: null });
   const save = await view.saveAndStandStill();
   // The game left the page meanwhile (a logout, a sign-in elsewhere): nothing here concerns it.
   if (places.gameOf(view) === null) return null;
   if (save.kind !== "saved") {
-    keepPresentGame(places, view, failed);
+    keepPresentGame(places, view, failed, control);
     return null;
   }
   // The game stands still, so this is the state and the revision of the save.
@@ -96,6 +111,7 @@ function refused(
   view: GameView,
   failure: AccountFailure,
   sentences: { readonly forbidden: string; readonly failed: string },
+  control: Control,
 ): void {
   if (signedOut(failure)) {
     page.calls.expire();
@@ -109,6 +125,7 @@ function refused(
     page.places,
     view,
     forbidden ? sentences.forbidden : sentences.failed,
+    control,
   );
 }
 
@@ -160,10 +177,13 @@ async function resetWhole(
     );
     return;
   }
-  refused(page, view, result.failure, {
-    forbidden: RESET_NOT_ALLOWED,
-    failed: RESET_FAILED,
-  });
+  refused(
+    page,
+    view,
+    result.failure,
+    { forbidden: RESET_NOT_ALLOWED, failed: RESET_FAILED },
+    "reset",
+  );
 }
 
 /**
@@ -198,7 +218,7 @@ function resetPart(
 /** „Zacznij od zera” confirmed, with the scope the player asked for (D-402). */
 export function resetGame(page: GameActsPage, scope: ResetScope): void {
   void (async () => {
-    const held = await holdPresentGame(page, RESET_FAILED);
+    const held = await holdPresentGame(page, RESET_FAILED, "reset");
     if (held === null) return;
     if (isWholeScope(effectiveScope(scope))) await resetWhole(page, held);
     else resetPart(page, held, scope);
@@ -219,26 +239,29 @@ async function restorePrevious(
   const result = await page.client.loadPreviousSavedGame();
   if (page.places.gameOf(view) === null) return;
   if (!result.ok) {
-    refused(page, view, result.failure, {
-      forbidden: RESTORE_NOT_ALLOWED,
-      failed: PREVIOUS_SAVE_NOT_FETCHED,
-    });
+    refused(
+      page,
+      view,
+      result.failure,
+      { forbidden: RESTORE_NOT_ALLOWED, failed: PREVIOUS_SAVE_NOT_FETCHED },
+      "restore",
+    );
     return;
   }
   if (result.value === null) {
-    keepPresentGame(page.places, view, NO_PREVIOUS_SAVE);
+    keepPresentGame(page.places, view, NO_PREVIOUS_SAVE, "restore");
     return;
   }
   const nowMs = Date.now();
   const opened = openedSave(result.value, nowMs);
   if (opened.kind === "discarded") {
-    keepPresentGame(page.places, view, PREVIOUS_SAVE_UNREADABLE);
+    keepPresentGame(page.places, view, PREVIOUS_SAVE_UNREADABLE, "restore");
     return;
   }
   // Null after an error of the code, whose console line the page has written.
   const start = page.calls.startFrom(opened, present.revision, owner);
   if (start === null) {
-    keepPresentGame(page.places, view, PREVIOUS_SAVE_NOT_LOADED);
+    keepPresentGame(page.places, view, PREVIOUS_SAVE_NOT_LOADED, "restore");
     return;
   }
   showSwapped(
@@ -256,7 +279,7 @@ async function restorePrevious(
 /** „Przywróć poprzedni zapis” confirmed: the present game and the previous save change places. */
 export function restoreGame(page: GameActsPage): void {
   void (async () => {
-    const held = await holdPresentGame(page, PRESENT_GAME_NOT_SAVED);
+    const held = await holdPresentGame(page, PRESENT_GAME_NOT_SAVED, "restore");
     if (held !== null) await restorePrevious(page, held);
   })();
 }

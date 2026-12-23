@@ -32,8 +32,12 @@ export type ProgramReset = {
   /**
    * The control as the list draws it, or none where the page gives no reset (D-402). `copyUnsaved`
    * is whether the run's copy has unsaved changes, which the window says before its confirmation.
+   * `restoreWaits` is whether the restore waits, which keeps this control disabled too (D-514).
    */
-  readonly view: (copyUnsaved: boolean) => ResetView | null;
+  readonly view: (
+    copyUnsaved: boolean,
+    restoreWaits: boolean,
+  ) => ResetView | null;
   /** What the page shows of the reset after its answer: the control waits, or a sentence of failure stands. */
   readonly set: (next: { waiting: boolean; sentence: string | null }) => void;
   /**
@@ -68,10 +72,10 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
     options.onChange();
   }
 
-  function view(copyUnsaved: boolean): ResetView | null {
+  function view(copyUnsaved: boolean, restoreWaits: boolean): ResetView | null {
     if (onReset === undefined) return null;
     return {
-      control: state.waiting ? "waiting" : "rest",
+      control: state.waiting || restoreWaits ? "waiting" : "rest",
       windowOpen: state.open,
       copyUnsaved,
       line: state.sentence,
