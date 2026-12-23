@@ -425,6 +425,7 @@ function runCopy(root, args) {
 }
 
 test("the command writes the four sheets of the mage in its starting clothes", (t) => {
+  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
   const root = scratch(t);
   writeMaterials(root, ({ layers }) =>
     // The kaftan lies one pixel right of the near arm's body pixel, which no sheet may show.
@@ -452,6 +453,7 @@ test("the command with an argument refuses with a usage line and writes nothing"
 });
 
 test("the committed sheets of the mage are what the script makes of the committed materials", (t) => {
+  // decision: D-539 "A second script, run by hand before the commit and never by the build, joins the parts of the mage into its finished files of `assets/sprites/`."
   const root = scratchDirectory(t);
   copyFromRepository(root, ["assets/sprite-sources/mage"]);
   const result = runCopy(root, []);
@@ -513,6 +515,7 @@ for (const [place, bare] of Object.entries({
   legs: ["farLeg", "nearLeg"],
 }))
   test(`a worn item of the gear place ${place} hides the starting clothes of that place and of no other`, () => {
+    // decision: D-640 "A worn item takes the place of the starting clothes of its gear place and of no other."
     const parts = dots();
     for (const { layers } of Object.values(parts)) {
       const { data } = layers.body;

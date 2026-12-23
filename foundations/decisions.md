@@ -5597,7 +5597,7 @@ at least 3:1 against the ground it lies on.
   credit line of the pack
   „[LPC] bears, deer, lions and more” naming its licence CC BY 4.0, its title, its author, its page
   and how the files differ from it; every picture file of the sprites
-  having an assignment to a pack in the table of its test, which does not judge whether the
+  having an assignment to a pack or to the game's own drawings in the table of its test, which does not judge whether the
   assignment is right, and every pack that table assigns a file to, where its licence asks for a
   credit, having a line among the game's credits. For where the
   pictures come from, the sprite files no test reads, what the view draws without a file and the
@@ -6073,9 +6073,9 @@ A second script, run by hand before the commit and never by the build, joins the
 - **Scope:** browser-view · build-tools · agent-workflow
 - **Based on:** pixel-crawler-terms
 - **Relations:** derives from D-271
-- **Verification:** tests: the join of a body and an outfit on small pictures made in the test; the script reading the committed strips with no argument and the strips of a named directory with one, and the craftsman's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
-  - complies: the outfit layers of the craftsman and the strips of its body committed in `assets/sprite-sources/craftsman/` with the finished files in `assets/sprites/`; `README.md` saying whose the strips are, how they are cut and how the script is run; the parts of the mage and its kaftan in `assets/sprite-sources/mage/`, its finished files in `assets/sprites/` joined from them by the second script
-  - violates: a strip of the body or an outfit layer in `assets/sprites/`, from which the build copies every picture; the script run by the build of the application; a second reader of PNG files written for the script, or a library installed for it; a part of the mage in `assets/sprites/`; a finished file of the mage drawn by hand and not joined from its parts
+- **Verification:** tests: the join of a body and an outfit on small pictures made in the test; the script reading the committed strips with no argument and the strips of a named directory with one, and the craftsman's committed finished files equal pixel by pixel to what it joins; the second script joining the parts of the mage into its finished files, and the mage's committed finished files equal pixel by pixel to what it joins. An agent compares a change with the part no test holds:
+  - complies: the outfit layers of the craftsman and the strips of its body committed in `assets/sprite-sources/craftsman/` with the finished files in `assets/sprites/`; `README.md` saying whose the strips are, how they are cut and how the script is run; the parts of the mage and its kaftan in `assets/sprite-sources/mage/`, its finished files in `assets/sprites/`
+  - violates: a strip of the body or an outfit layer in `assets/sprites/`, from which the build copies every picture; the script run by the build of the application; a second reader of PNG files written for the script, or a library installed for it; a part of the mage in `assets/sprites/`
 - **Origin:** none
 
 *Rationale:* the build copies every picture directly in the directory of the finished sprites, so the layers lie beside that directory and not in it, and the player gets the finished files alone. The terms of the pack allow its pictures to be altered and used in a project and forbid selling them as a final product, and say nothing of handing them on in their source form in a public repository; the strips stand there by the human's choice, and the history of the public repository keeps them even where a later commit takes them out. With the strips beside the layers the repository holds all the join reads, so the files are joined anew without the pack, and a test compares the committed files with what the join makes. The outfit is the game's own drawing and may lie in the open, as the parts and the kaftan of the mage may. The finished files of the mage are joined before the commit for the same reason as those of the craftsman: the game draws sprite files with no layers in its code. The picture code of the skill reads and writes the same files already and needs nothing installed, and a join made before the commit leaves the build and the deployment as they were.
@@ -14247,9 +14247,9 @@ The own wolf has ready frames, and a pose they lack is drawn in.
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** an agent compares a change with the decision:
-  - complies: a new movement of the mage made by shifting its parts; a kaftan drawn in a few arrangements and laid on the parts; a worn cap drawn in place of the mage's starting hat while its starting robe stays; a pose of the wolf that its frames lack drawn into them
-  - violates: a frame of the mage drawn whole by hand; a garment drawn anew for every frame of the mage; a worn cap that hides the starting robe; a movement of the wolf composed of shifted parts
+- **Verification:** tests: a worn item hiding the starting clothes of its gear place and of no other. For how the mage and the wolf are drawn, an agent compares a change with the part no test holds:
+  - complies: a new movement of the mage made by shifting its parts; a kaftan drawn in a few arrangements and laid on the parts; a pose of the wolf that its frames lack drawn into them
+  - violates: a frame of the mage drawn whole by hand; a garment drawn anew for every frame of the mage; a movement of the wolf composed of shifted parts
 - **Origin:** none
 
 *Rationale:* a mage of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the wolf has ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of the wolf needs one, and animals taking the movements described apart from a drawing only in part.
