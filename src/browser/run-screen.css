@@ -341,7 +341,9 @@
  * a column with its words over its bar, a gap of `--space-s` between them and a group of at least 20em,
  * 320 px at the size of the text. The bar takes the width of its column. The words are
  * in the size of the mock-up's, `--font-size-requirement`. The rules are scoped to the group, so the bar of
- * the longest streak in the end-of-run window, in the same classes, stays as it is.
+ * the longest streak in the end-of-run window, in the same classes, stays as it is. In the computer
+ * layout no column is narrower than its words, so those of an order stay on one line and its column is
+ * the wider one; the phone layout's block below lets the columns take equal shares of its line.
  */
 .run-header-solving {
   display: flex;
@@ -383,7 +385,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-2xs);
-  min-width: 0;
+  min-width: max-content;
 }
 
 .run-header-solving .run-header-requirement-bar {
@@ -427,6 +429,10 @@
     flex: 1 1 100%;
     min-width: 0;
     margin-right: 0;
+  }
+
+  .run-header-solving .run-header-requirement {
+    min-width: 0;
   }
 
   /*
