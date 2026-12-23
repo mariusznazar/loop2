@@ -315,3 +315,18 @@ test("every picture the scene loads is on the list", () => {
   ).filter((href) => !shown.has(href));
   assert.deepEqual(missing, []);
 });
+
+test("each row carries the kind of its group, so a creature's run and a character's run stay apart", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  for (const group of list) {
+    for (const row of group.rows) assert.equal(row.kind, group.kind);
+  }
+  assert.equal(
+    rowOf(groupOf(list, "creatures", "wolf"), "run").kind,
+    "creatures",
+  );
+  assert.equal(
+    rowOf(groupOf(list, "characters", MAGE), "run").kind,
+    "characters",
+  );
+});

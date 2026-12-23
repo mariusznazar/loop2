@@ -113,8 +113,17 @@ export type DrawingCell = { label: string } & (
   | { missing: readonly string[] }
 );
 
-/** One motion of a figure, one state of a thing or one background: the present drawing first. */
-export type DrawingRow = { key: string; label: string; cells: DrawingCell[] };
+/**
+ * One motion of a figure, one state of a thing or one background: the present drawing first. `kind` is
+ * the kind of the group it belongs to, since a creature and a character share their motions' names and
+ * not their tempos (D-600, spec decision 6).
+ */
+export type DrawingRow = {
+  kind: DrawingKind;
+  key: string;
+  label: string;
+  cells: DrawingCell[];
+};
 
 /** The part of the frame a group is shown in, in the scene's pixels. */
 export type Crop = { x: number; y: number; width: number; height: number };
@@ -265,6 +274,7 @@ function figureGroup(
         ? (own(data.sinks, identifier) ?? 0)
         : (variant.sink ?? 0);
   const rows = Object.entries(sheets).map(([motion, picture]) => ({
+    kind,
     key: motion,
     label: own(MOTION_LABELS, motion) ?? motion,
     cells: cellsOf(picture, found, motion, (variant) => ({
@@ -314,7 +324,7 @@ function propGroup(
     () => ({ middle, line: place.y }),
   );
   return thingGroup(identifier, label, middle, [
-    { key: "picture", label, cells },
+    { kind: "things", key: "picture", label, cells },
   ]);
 }
 
@@ -332,6 +342,7 @@ function fireGroup(
     picture: ScenePicture,
     look: Pick<Stands, "grey" | "still" | "mark">,
   ): DrawingRow => ({
+    kind: "things",
     key,
     label,
     cells: cellsOf(picture, found, part, () => ({
@@ -377,7 +388,7 @@ function dustGroup(
     }),
   );
   return thingGroup("dust", DUST_LABEL, MIDDLE, [
-    { key: "picture", label: DUST_LABEL, cells },
+    { kind: "things", key: "picture", label: DUST_LABEL, cells },
   ]);
 }
 
@@ -452,7 +463,7 @@ function landscapeGroup(
     identifier,
     label: present.name,
     crop: FRAME_CROP,
-    rows: [{ key: identifier, label: present.name, cells }],
+    rows: [{ kind: "landscapes", key: identifier, label: present.name, cells }],
   };
 }
 
