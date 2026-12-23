@@ -11,6 +11,7 @@ import { createSceneHost } from "../../dist/browser/view/scene-host.js";
 import { BADGE_AT, STILL, fakeHost, mounted } from "./scene-view-fixture.mjs";
 import { doing, waiting, withRun } from "./scene-timeline-fixture.mjs";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
+import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
 const STYLES = gameStylesheetText();
 const GATHER_STICK = { kind: "gather", resource: "stick" };
@@ -145,7 +146,6 @@ test("the host gets an empty place in the page and each reading, after the compo
 test("with the real host the canvas takes the place of the still picture once the pictures have come", async () => {
   await withPage(async (page) => {
     const requests = [];
-    const quiet = { value: () => false, watch: () => () => {} };
     const host = createSceneHost({
       createCanvas() {
         const canvas = page.document.createElement("canvas");
@@ -153,18 +153,10 @@ test("with the real host the canvas takes the place of the still picture once th
         return canvas;
       },
       openStage: () => ({ draw() {}, release() {} }),
-      readLook: () => null,
       loadPicture: (href) =>
         new Promise((resolve) => requests.push(() => resolve(href))),
       later() {},
-      now: () => 1000,
-      requestFrame: () => 1,
-      cancelFrame() {},
-      reducedMotion: quiet,
-      tabInFront: { ...quiet, value: () => true },
-      density: { ...quiet, value: () => 1 },
-      sizeOf: () => ({ width: 672, height: 304 }),
-      watchPlace: () => () => {},
+      ...sceneSurroundings({ now: () => 1000, requestFrame: () => 1 }),
     });
     host.enter();
     const { scene } = await mounted(page, gathering(), { host });

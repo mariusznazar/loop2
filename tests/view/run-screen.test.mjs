@@ -40,6 +40,7 @@ import {
 } from "../../dist/browser/view/run-screen.js";
 import { createRunScreenState } from "../../dist/browser/view/run-screen-state.js";
 import { createSceneHost } from "../../dist/browser/view/scene-host.js";
+import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000000;
@@ -1368,7 +1369,6 @@ function drawingHost(document) {
   const frames = new Map();
   const requests = [];
   const draws = [];
-  const quiet = (value) => ({ value: () => value, watch: () => () => {} });
   const host = createSceneHost({
     createCanvas() {
       const canvas = document.createElement("canvas");
@@ -1376,21 +1376,17 @@ function drawingHost(document) {
       return canvas;
     },
     openStage: () => ({ draw: (shown) => draws.push(shown), release() {} }),
-    readLook: () => null,
     loadPicture: (href) =>
       new Promise((resolve) => requests.push(() => resolve(href))),
     later() {},
-    now: () => now,
-    requestFrame(run) {
-      frames.set((asked += 1), run);
-      return asked;
-    },
-    cancelFrame: (frame) => frames.delete(frame),
-    reducedMotion: quiet(false),
-    tabInFront: quiet(true),
-    density: quiet(1),
-    sizeOf: () => ({ width: 672, height: 304 }),
-    watchPlace: () => () => {},
+    ...sceneSurroundings({
+      now: () => now,
+      requestFrame(run) {
+        frames.set((asked += 1), run);
+        return asked;
+      },
+      cancelFrame: (frame) => frames.delete(frame),
+    }),
   });
   return {
     host,

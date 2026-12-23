@@ -34,6 +34,7 @@ import {
   withEdgeSolved,
   completedByAll,
 } from "../sim/understanding-fixture.mjs";
+import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
 
 // --- the page on jsdom --------------------------------------------------------------------------
 
@@ -342,9 +343,6 @@ const asksForLessMotion = () =>
   globalThis.window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ??
   false;
 
-/** A value of the browser that stays as it is while a case runs. */
-const steady = (value) => ({ value, watch: () => () => {} });
-
 /**
  * The scene of a game view whose host draws: all it takes from a browser is stood in for, the stage
  * records what it is given, and the time and the timers of the scene move only as the case says.
@@ -364,17 +362,15 @@ function drawingScene() {
       parts = given;
       return { draw: (shown) => draws.push(shown), release() {} };
     },
-    readLook: () => null,
     loadPicture: (href) => Promise.resolve(href),
     later: (run, ms) => timers.push({ run, at: now + ms }),
-    now: () => now,
-    requestFrame: () => 0,
-    cancelFrame: () => {},
-    reducedMotion: steady(asksForLessMotion),
-    tabInFront: steady(() => true),
-    density: steady(() => 1),
-    sizeOf: () => ({ width: 672, height: 304 }),
-    watchPlace: () => () => {},
+    ...sceneSurroundings({
+      now: () => now,
+      reducedMotion: {
+        value: asksForLessMotion,
+        watch: () => () => {},
+      },
+    }),
   });
   const playing = () => draws.at(-1).momentEnds !== null;
   /** Moves the time of the scene past every effect and runs the timers that have come due. */

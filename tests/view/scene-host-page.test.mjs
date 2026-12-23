@@ -41,6 +41,10 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import {
+  fakeCanvas,
+  sceneSurroundings,
+} from "./scene-surroundings-fixture.mjs";
 
 const NOT_DRAWN =
   "scene-not-drawn kind=none code=webgl-unavailable place=view/scene-host.createSceneHost";
@@ -109,45 +113,29 @@ function recordingHost() {
 
 /** The real host over a browser that gives no WebGL2 context, so the scene is never drawn. */
 function hostWithoutWebgl() {
-  const still = (value) => ({ value: () => value, watch: () => () => {} });
   return createSceneHost({
-    createCanvas: () => ({ getContext: () => null, remove() {} }),
+    ...sceneSurroundings({
+      readLook: () => assert.fail("no look is read with no stage"),
+    }),
+    createCanvas: () => fakeCanvas(() => null),
     openStage: () => assert.fail("no stage is opened with no context"),
-    readLook: () => assert.fail("no look is read with no stage"),
     loadPicture: () => new Promise(() => undefined),
     later: () => {},
-    now: () => 0,
-    requestFrame: () => 0,
-    cancelFrame: () => {},
-    reducedMotion: still(false),
-    tabInFront: still(true),
-    density: still(1),
-    sizeOf: () => ({ width: 672, height: 304 }),
-    watchPlace: () => () => {},
   });
 }
 
 /** The real host over a drawing side that draws nothing and never fails, its pictures at hand. */
 function drawingHost() {
-  const still = (value) => ({ value: () => value, watch: () => () => {} });
   return createSceneHost({
+    ...sceneSurroundings(),
     createCanvas() {
       const canvas = pageDocument().createElement("canvas");
       canvas.getContext = () => ({});
       return canvas;
     },
     openStage: () => ({ draw() {}, release() {} }),
-    readLook: () => null,
     loadPicture: (href) => Promise.resolve(href),
     later: () => {},
-    now: () => 0,
-    requestFrame: () => 0,
-    cancelFrame: () => {},
-    reducedMotion: still(false),
-    tabInFront: still(true),
-    density: still(1),
-    sizeOf: () => ({ width: 672, height: 304 }),
-    watchPlace: () => () => {},
   });
 }
 

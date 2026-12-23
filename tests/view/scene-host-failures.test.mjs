@@ -5,6 +5,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createSceneHost } from "../../dist/browser/view/scene-host.js";
 import { characterOf, doing, withRun } from "./scene-timeline-fixture.mjs";
+import {
+  emptyPlace,
+  fakeCanvas,
+  sceneSurroundings,
+  watched,
+} from "./scene-surroundings-fixture.mjs";
 
 const EXPLORE = { kind: "explore" };
 const STICKS = { kind: "gather", resource: "stick" };
@@ -25,34 +31,6 @@ const broken = (patch = {}) =>
   withRun(doing(STICKS), { character: null, ...patch });
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
-
-function watched(first) {
-  let value = first;
-  const listeners = new Set();
-  return {
-    value: () => value,
-    watch(changed) {
-      listeners.add(changed);
-      return () => listeners.delete(changed);
-    },
-    set(next) {
-      value = next;
-      for (const listener of [...listeners]) listener();
-    },
-  };
-}
-
-function emptyPlace() {
-  const place = {
-    children: [],
-    append(child) {
-      child.remove();
-      child.parent = place;
-      place.children.push(child);
-    },
-  };
-  return place;
-}
 
 /**
  * The host with its page. `faults` says what goes wrong from now on: no context, a picture that does
@@ -78,19 +56,10 @@ function setUp(t) {
   const host = createSceneHost({
     createCanvas() {
       steps.push("canvas");
-      const canvas = {
-        parent: null,
-        getContext(kind, attributes) {
-          contexts.push({ kind, attributes });
-          return faults.noContext ? null : { kind };
-        },
-        remove() {
-          if (canvas.parent === null) return;
-          const { children } = canvas.parent;
-          children.splice(children.indexOf(canvas), 1);
-          canvas.parent = null;
-        },
-      };
+      const canvas = fakeCanvas((kind, attributes) => {
+        contexts.push({ kind, attributes });
+        return faults.noContext ? null : { kind };
+      });
       canvases.push(canvas);
       return canvas;
     },
@@ -119,7 +88,6 @@ function setUp(t) {
       stages.push(stage);
       return stage;
     },
-    readLook: () => "the look",
     loadPicture: (href) =>
       new Promise((resolve, reject) =>
         requests.push(() =>
@@ -127,20 +95,21 @@ function setUp(t) {
         ),
       ),
     later: (run, ms) => timers.push({ run, at: now + ms }),
-    now: () => now,
-    requestFrame(run) {
-      asked.set((frames += 1), run);
-      return frames;
-    },
-    cancelFrame: (frame) => asked.delete(frame),
-    reducedMotion,
-    tabInFront: tab,
-    density: watched(1),
-    sizeOf: () => ({ width: 672, height: 304 }),
-    watchPlace(_place, told) {
-      watcher = told;
-      return () => {};
-    },
+    ...sceneSurroundings({
+      readLook: () => "the look",
+      now: () => now,
+      requestFrame(run) {
+        asked.set((frames += 1), run);
+        return frames;
+      },
+      cancelFrame: (frame) => asked.delete(frame),
+      reducedMotion,
+      tabInFront: tab,
+      watchPlace(_place, told) {
+        watcher = told;
+        return () => {};
+      },
+    }),
   });
   const place = emptyPlace();
   let ended = 0;

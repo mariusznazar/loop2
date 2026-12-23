@@ -17,6 +17,12 @@ import {
   waiting,
   withRun,
 } from "./scene-timeline-fixture.mjs";
+import {
+  emptyPlace,
+  fakeCanvas,
+  sceneSurroundings,
+  watched,
+} from "./scene-surroundings-fixture.mjs";
 
 const EXPLORE = { kind: "explore" };
 const STICKS = { kind: "gather", resource: "stick" };
@@ -52,36 +58,6 @@ const withSticks = (count) => {
 /** Lets every settled request be handled. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-/** A value of the browser that the case changes, as the host watches it. */
-function watched(first) {
-  let value = first;
-  const listeners = new Set();
-  return {
-    value: () => value,
-    watch(changed) {
-      listeners.add(changed);
-      return () => listeners.delete(changed);
-    },
-    set(next) {
-      value = next;
-      for (const listener of [...listeners]) listener();
-    },
-  };
-}
-
-/** An empty element of the page, which holds what is put into it. */
-function emptyPlace() {
-  const place = {
-    children: [],
-    append(child) {
-      child.remove();
-      child.parent = place;
-      place.children.push(child);
-    },
-  };
-  return place;
-}
-
 function setUp() {
   let now = 5000;
   let size = { width: 672, height: 304 };
@@ -96,17 +72,27 @@ function setUp() {
   const tab = watched(true);
   const density = watched(1);
   const host = createSceneHost({
+    ...sceneSurroundings({
+      readLook: () => "the look",
+      now: () => now,
+      requestFrame(run) {
+        asked.set((frames += 1), run);
+        return frames;
+      },
+      cancelFrame: (frame) => asked.delete(frame),
+      reducedMotion,
+      tabInFront: tab,
+      density,
+      sizeOf: () => size,
+      watchPlace(_place, told) {
+        watcher = told;
+        return () => {
+          if (watcher === told) watcher = null;
+        };
+      },
+    }),
     createCanvas() {
-      const canvas = {
-        parent: null,
-        getContext: (kind) => ({ kind }),
-        remove() {
-          if (canvas.parent === null) return;
-          const { children } = canvas.parent;
-          children.splice(children.indexOf(canvas), 1);
-          canvas.parent = null;
-        },
-      };
+      const canvas = fakeCanvas((kind) => ({ kind }));
       canvases.push(canvas);
       return canvas;
     },
@@ -118,26 +104,9 @@ function setUp() {
         release() {},
       };
     },
-    readLook: () => "the look",
     loadPicture: (href) =>
       new Promise((resolve) => requests.push(() => resolve(`picture ${href}`))),
     later() {},
-    now: () => now,
-    requestFrame(run) {
-      asked.set((frames += 1), run);
-      return frames;
-    },
-    cancelFrame: (frame) => asked.delete(frame),
-    reducedMotion,
-    tabInFront: tab,
-    density,
-    sizeOf: () => size,
-    watchPlace(_place, told) {
-      watcher = told;
-      return () => {
-        if (watcher === told) watcher = null;
-      };
-    },
   });
   const bench = {
     host,
