@@ -157,13 +157,15 @@ into a decision, a test or a rule of style.
    from frame to frame, so take it for each frame laid. Try the places the mage and the wolf stand
    at, not one.
 
-## The frames of the mage
+## The frames of the mage and of the craftsman
 
-A frame of the mage is changed in its materials, `assets/sprite-sources/mage/`, and joined by the
-script, never in the finished file, so the steps above write no `assets/sprites/mage-*.png`.
+A frame of the mage or of the craftsman is changed in its materials, `assets/sprite-sources/mage/` or
+`assets/sprite-sources/craftsman/`, and joined by its script, never in the finished file, so the steps
+above write no `assets/sprites/mage-*.png` and no `assets/sprites/craftsman-*.png`.
 
 ```sh
 node scripts/mage-sprites.mjs
+node scripts/craftsman-sprites.mjs
 ```
 
 ## Variants of a drawing
