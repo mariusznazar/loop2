@@ -43,18 +43,25 @@ export function bendFacingOf(run: GameMapRun): "right" | "left" | null {
 
 /**
  * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding, eating,
- * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484).
+ * tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”, D-484; mending
+ * with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}”, and sharpening
+ * and patching, „Naostrz” and „Załataj”, D-561, which take their pieces from the backpack as well).
  */
 const USES_BACKPACK: ReadonlySet<string> = new Set([
   "craftCampfire",
   "lightCampfire",
+  "flintCampfire",
   "lightItem",
+  "flintItem",
   "feedCampfire",
   "eat",
   "craft",
   "tend",
   "equip",
   "drop",
+  "repair",
+  "sharpen",
+  "patch",
 ]);
 
 /**

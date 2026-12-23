@@ -169,6 +169,30 @@ test("the craftsman shows its own pictures", () => {
   assert.equal(fileOf(scene.character(1640)), "craftsman-idle.png");
 });
 
+test("the craftsman falls in the frames of its own death sheet, 160 ms each, and lies grey on the last", () => {
+  // decision: D-540 "The scene shows the character of the map run by the frames of its archetype"
+  // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
+  // The craftsman's death sheet has 8 frames (D-540, the data of the scene): frame n from 160 n ms, the last one kept.
+  const dying = asCraftsman(
+    withRun(doing(STICKS), { death: { minute: 4, cause: "cold" } }),
+  );
+  const died = { kind: "characterDied", minute: 4, cause: "cold" };
+  const scene = sceneOf(asCraftsman(doing(STICKS))).read(
+    1000,
+    dying,
+    [died],
+    500,
+  );
+  const fallen = (ms) => {
+    const character = characterOf(scene.at(1000, 500 + ms));
+    return [...image(character), character.grey];
+  };
+  assert.deepEqual(
+    [0, 159, 160, 480, 800, 1120, 9000].map(fallen),
+    [0, 0, 1, 3, 5, 7, 7].map((frame) => ["craftsman-death.png", frame, true]),
+  );
+});
+
 test("a walk goes evenly from where the character stands to its place in 640 ms, not rounded to pixels", () => {
   // decision: D-318 "The character walks to the place its current action leads it to"
   // decision: D-319 "The walk of the mage to its place lasts 640 ms and the frames of its sprite change every 160 ms"
