@@ -200,9 +200,10 @@ export const SCENE_FIGHT = {
 
 /**
  * The cloud of dust of a missed gathering and of a scuffle: the eight cells of smoke of the pack Smoke &
- * Fire Animated Particle [16x16] in a row, recoloured to the browns of the scene (D-271). A miss plays it
- * once, from the whole cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a
- * scuffle plays it again and again at the beat of the frames for as long as the fight lasts.
+ * Fire Animated Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so
+ * that one of the two stands out on light ground and on dark (D-271). A miss plays it once, from the whole
+ * cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a scuffle plays it again
+ * and again at the beat of the frames for as long as the fight lasts.
  */
 export const SCENE_DUST = {
   file: "dust.png",

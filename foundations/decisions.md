@@ -5635,15 +5635,15 @@ at least 3:1 against the ground it lies on.
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
     the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
-    from the smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the
-    cloud of a scuffle is too; the smaller flame of the campfire a sprite file made from the frames
-    of the pack's fire with the flame cut down by hand; the light of the scene with its shadows, the
-    sky, the specks of light after a completion and the frost on the edges of the frame drawn by the
-    code of the view with no picture file; the mushrooms of the scene drawn from nothing for the
-    game, in the outline and the few colours the pack's things have; the specks standing out from
-    the ground they rise over, snow or dark earth; the picture of each region composed of sprites of
-    Pixel Crawler, every pixel of them moved unchanged, the picture of Pustkowie on dry,
-    rust-coloured ground
+    from the smoke of Smoke & Fire Animated Particle [16x16], a light beige body in a
+    dark brown rim, in colours the scene's pictures hold, which the cloud of a scuffle is too; the
+    smaller flame of the campfire a sprite file made from the frames of the pack's fire with the
+    flame cut down by hand; the light of the scene with its shadows, the sky, the specks of light
+    after a completion and the frost on the edges of the frame drawn by the code of the view with no
+    picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
+    few colours the pack's things have; the specks standing out from the ground they rise over, snow
+    or dark earth; the picture of each region composed of sprites of Pixel Crawler, every pixel of
+    them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a picture of a
     pack in the landscape of another kind of place than the forest; a green forest, or a tree of the
     forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
@@ -5675,9 +5675,11 @@ the player's page. The terms of Pixel Crawler ask for no credit of a game with n
 allow its arts to be altered, so a picture made from them may be dimmed, composed and cut down by
 hand. The smoke of the pack Pixel Crawler is about as light as the ground and cannot be seen on it,
 and the pack Smoke & Fire Animated Particle holds a ready cloud in a flat style without outline,
-like the smoke of Pixel Crawler, that, recoloured to the browns of the scene, stands out from the
-ground; its licence asks for a credit, which the game gives. Light, weather made of grains, bands
-and a trembling of the picture, a sky of one flat colour, a speck of one square and the frost need
+like the smoke of Pixel Crawler, that, recoloured to a light beige body in a dark brown rim, stands
+out from the ground: the rim on snow, the body on dark ground and at a brown prop, such as the berry
+bush, where a cloud of browns alone is lost; its licence asks for a credit, which the game gives.
+Light, weather made of grains, bands and a trembling of the picture, a sky of one flat colour, a speck
+of one square and the frost need
 no drawing, so the code of the view draws them, and the one pixel style stays; a shape with a
 drawing, as a mage or a prop, would stand beside the pixels as a smooth shape. The sky shows no
 cloud and no shade, so a file of it would hold one colour and nothing more. A colour that does not
