@@ -8,8 +8,11 @@ import {
 } from "./data/enchanting.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import type { ItemId } from "./data/items.js";
+import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { wearLimit, type Enchantment, type Piece } from "./pieces.js";
 import { skillBonus } from "./skills.js";
+import { suppressedOn } from "./understanding.js";
 import type { Action, MapRun, RunCharacter, WeaponPower } from "./types.js";
 
 /** An action „Zaklnij” with its target. */
@@ -18,9 +21,20 @@ export type EnchantingAction = Extract<
   { kind: "enchantFlame" | "enchantEmber" | "enchantFrost" | "enchantWarmth" }
 >;
 
-/** The power a piece carries now (D-791), none for no piece and for a piece with none. */
-export function powerOf(piece: Piece | null): Enchantment | undefined {
-  return piece?.enchantment;
+/** Whether a map that suppresses `suppressed` silences the powers in things, for every character (D-120). */
+export function silencesPowers(suppressed: readonly SkillId[]): boolean {
+  return suppressed.includes("enchanting");
+}
+
+/**
+ * The power a piece carries now on the map `mapId` (D-791): none for no piece, for a piece with none
+ * and on a map that silences powers, where the piece keeps its enchantment (D-120).
+ */
+export function powerOf(
+  piece: Piece | null,
+  mapId: MapId | undefined,
+): Enchantment | undefined {
+  return silencesPowers(suppressedOn(mapId)) ? undefined : piece?.enchantment;
 }
 
 /**
@@ -28,13 +42,15 @@ export function powerOf(piece: Piece | null): Enchantment | undefined {
  * that acted (D-791). `piece` is the weapon as it stood before the blow, so a weapon that breaks at
  * it still gives its power; `null` for a weapon counted in pieces. One power acts in an encounter,
  * and none on a creature the blow beat. „żar” waits while the creature burns and „szron” while it is
- * slowed or stunned: a power that waits is not spent. The fight given is not changed.
+ * slowed or stunned: a power that waits is not spent. No power acts on a map `mapId` that silences
+ * them. The fight given is not changed.
  */
 export function powerAtBlow(
   fight: Fight,
   piece: Piece | null,
+  mapId: MapId,
 ): { fight: Fight; power?: WeaponPower } {
-  const enchantment = powerOf(piece);
+  const enchantment = powerOf(piece, mapId);
   if (
     enchantment === undefined ||
     fight.powerActed ||
@@ -85,13 +101,13 @@ export function afterFlame(blow: number, flame: number): number {
  * The game minutes of warmth left to the worn clothing after the run's minute (D-58, D-791): for a
  * piece that carries „ciepło”, to the end of the minutes it holds, counted from the start of the map
  * run, or to the break of the piece, whichever comes first; the longest among the warm pieces, so two
- * do not add up, and null where none warms.
+ * do not add up, and null where none warms, as on a map that silences powers.
  */
 export function clothingWarmthLeft(
-  run: Pick<MapRun, "minute" | "character">,
+  run: Pick<MapRun, "mapId" | "minute" | "character">,
 ): number | null {
   const left = Object.values(run.character.gearPieces).flatMap((piece) => {
-    const enchantment = powerOf(piece);
+    const enchantment = powerOf(piece, run.mapId);
     if (piece === null || enchantment?.kind !== "warmth") return [];
     const minutes = Math.min(
       enchantment.value - run.minute,
@@ -108,7 +124,7 @@ export function clothingWarmthLeft(
  * still warms.
  */
 export function clothingWarmth(
-  run: Pick<MapRun, "minute" | "character">,
+  run: Pick<MapRun, "mapId" | "minute" | "character">,
 ): number {
   return clothingWarmthLeft(run) === null
     ? 0
@@ -154,7 +170,8 @@ export function enchantRefusal(
   const power = powerPutBy(action);
   const slot = enchantedSlot(character, power, action.item);
   if (slot === null) return "nic do zaklęcia";
-  const held = powerOf(character.gearPieces[slot]);
+  // What the piece holds, not what acts: a map that silences powers takes no enchantment off.
+  const held = character.gearPieces[slot]?.enchantment;
   if (held !== undefined && !givesWay(held, power))
     return `już zaklęte: ${itemName(action.item)}`;
   return holds(character.backpack, ENCHANTING_PIECE)

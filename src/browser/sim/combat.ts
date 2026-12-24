@@ -338,7 +338,7 @@ function characterTurn(
         struckFrom === undefined
           ? null
           : armed.character.gearPieces[struckFrom];
-      ({ fight: next, power } = powerAtBlow(next, struckPiece));
+      ({ fight: next, power } = powerAtBlow(next, struckPiece, run.mapId));
     } else if ("reducesNextDamageBy" in effect) {
       damage = counterDamage(armed.character, skills);
       next = {

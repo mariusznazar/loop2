@@ -6,6 +6,8 @@
 import type { EnchantmentKind } from "../sim/data/enchanting.js";
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
+import type { MapId } from "../sim/data/maps.js";
+import { powerOf } from "../sim/enchanting.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
 import type { Gear, GearPieces, Wear } from "../sim/types.js";
 import { blowLimit, isCountedWeapon } from "../sim/wear.js";
@@ -165,23 +167,37 @@ function pocketEntries(gear: Gear, gearPieces: GearPieces): GearEntry[] {
 }
 
 /**
- * The entries of the gear of a character of a map run: the main hand's piece with the words of its
- * place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in brackets right
- * after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then what the pockets hold
- * (`pocketEntries`); none where the character holds nothing.
+ * „ tu nie działa” after the words of an enchanted piece whose power the map `mapId` silences (D-467,
+ * D-120), and nothing for a piece with no enchantment or with one that acts there.
  */
-function gearEntries(character: {
-  gear: Gear;
-  gearPieces: GearPieces;
-  wear: Wear;
-}): GearEntry[] {
+function silentWords(piece: Piece | null, mapId: MapId): string {
+  const silent =
+    piece?.enchantment !== undefined && powerOf(piece, mapId) === undefined;
+  return silent ? " tu nie działa" : "";
+}
+
+/**
+ * The entries of the gear of a character of a map run on the map `mapId`: the main hand's piece with the
+ * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
+ * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), with
+ * `silentWords` closing them, then what the pockets hold (`pocketEntries`); none where the character
+ * holds nothing.
+ */
+function gearEntries(
+  character: { gear: Gear; gearPieces: GearPieces; wear: Wear },
+  mapId: MapId,
+): GearEntry[] {
   const { gear, gearPieces, wear } = character;
   const entries: GearEntry[] = [];
   if (gear.mainHand !== null) {
     const worn = mainHandWords(gear.mainHand, gearPieces.mainHand, wear);
+    const words =
+      worn === null
+        ? ""
+        : ` (${worn}${silentWords(gearPieces.mainHand, mapId)})`;
     entries.push({
       item: gear.mainHand,
-      text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${worn === null ? "" : ` (${worn})`}`,
+      text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${words}`,
     });
   }
   entries.push(...pocketEntries(gear, gearPieces));
@@ -189,16 +205,16 @@ function gearEntries(character: {
 }
 
 /**
- * The badges of the gear of a character of a map run (D-311, D-467): one for each entry of the line of
- * the gear, in its order, with the icon of its item; none where the character holds nothing, the „nic”
- * under the heading being the screen's. Pure: it reads the character and changes nothing.
+ * The badges of the gear of a character of a map run on the map `mapId` (D-311, D-467): one for each
+ * entry of the line of the gear, in its order, with the icon of its item; none where the character holds
+ * nothing, the „nic” under the heading being the screen's. Pure: it reads the character and changes
+ * nothing.
  */
-export function gearBadges(character: {
-  gear: Gear;
-  gearPieces: GearPieces;
-  wear: Wear;
-}): ItemBadge[] {
-  return gearEntries(character).map(({ item, text }) => ({
+export function gearBadges(
+  character: { gear: Gear; gearPieces: GearPieces; wear: Wear },
+  mapId: MapId,
+): ItemBadge[] {
+  return gearEntries(character, mapId).map(({ item, text }) => ({
     icon: ITEMS[item].icon,
     text,
   }));
