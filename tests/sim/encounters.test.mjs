@@ -583,13 +583,16 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
         "gather",
         "patrol",
         "strike",
+        "throwWeapon",
         "kick",
+        "kickPaw",
         "dodge",
         "spark",
         "gust",
         "gale",
         "equip",
         "sense",
+        "summon",
       ],
       conditions: [
         "hereBelow",
@@ -597,6 +600,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
         "healthBelow",
         "opponentHealthBelow",
         "emptyPlace",
+        "attackPossibleWithin",
       ],
       items: ["stick"],
       trees: [
@@ -644,7 +648,9 @@ test("first chill and attack in one minute keep the automatic exploration rule b
     actions: [
       "wander",
       "strike",
+      "throwWeapon",
       "kick",
+      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -657,6 +663,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "healthBelow",
       "opponentHealthBelow",
       "emptyPlace",
+      "attackPossibleWithin",
     ],
     items: [],
     trees: [

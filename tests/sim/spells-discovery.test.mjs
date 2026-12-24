@@ -127,7 +127,7 @@ test("the first club crafted brings Odnów with its tree, in the minute the craf
   const found = discoveries(crafted.events);
   assert.equal(found.length, 1);
   assert.equal(found[0].minute, 1);
-  assert.deepEqual(found[0].actions, ["renew"]);
+  assert.deepEqual(found[0].actions, ["renew", "greatRenewal"]);
   assert.deepEqual(found[0].trees, ["renewSpell"]);
   assert.deepEqual(found[0].items, []);
   assert.ok(crafted.state.understanding.actions.includes("renew"));
