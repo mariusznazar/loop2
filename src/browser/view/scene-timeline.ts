@@ -38,12 +38,13 @@ import {
 import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import {
+  figureMovement,
   GAME_MOVEMENTS,
   movementImage,
   movementNow,
   WALK_MS,
 } from "./scene-movement.js";
-import type { MovementData } from "./scene-movement.js";
+import type { Doing, MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
@@ -75,6 +76,10 @@ const WARMTH_RETURN_MS = 2000;
 
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
+
+/** What the character does beside a creature it has beaten, on a still picture that takes no time. */
+const READY: Doing = { kind: "readiness", target: null };
+const NO_TIME = { start: 0, givenMs: null };
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
 export type SceneIcon = ScenePoint & { href: string; opacity: number };
@@ -457,7 +462,9 @@ function fallenThing(
  * The character in the movement the data give its doing, on the way or at the place. The frames of a
  * sheet count from the start of its last walk or placing, which stays the same when the walk ends, so
  * they never jump, and the sheets face right. A described movement counts from a start of its own.
- * `lyingSide`, the side a beaten creature lies on, turns it ahead of its walk and its prop (D-316).
+ * `lyingSide`, the side a beaten creature lies on, turns it ahead of its walk and its prop, and at a
+ * discovery it stands ready there, on one still picture, since only the effect of the moment moves then
+ * (D-316, D-322).
  */
 function characterThing(
   drawing: SceneDrawing,
@@ -470,13 +477,10 @@ function characterThing(
 ): SceneThing | SceneFigure {
   const { mage } = drawing;
   const phase = onTheWay(shown, instant) ? "way" : "place";
-  const { movement, held, turnsToProp, start, givenMs } = movementNow(
-    mage.figure,
-    memory.doing,
-    phase,
-    shown.arrives,
-    data,
-  );
+  const ready = lyingSide !== null && drawing.moment?.kind === "discovery";
+  const { movement, held, turnsToProp, start, givenMs } = ready
+    ? { ...figureMovement(mage.figure, READY, "place", data), ...NO_TIME }
+    : movementNow(mage.figure, memory.doing, phase, shown.arrives, data);
   const toProp = turnsToProp
     ? propSide(mage.doing?.target ?? null, shown.x)
     : null;
@@ -486,7 +490,8 @@ function characterThing(
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet")
     return sheetThing(mage[movement.sheet], shown.start, instant, place);
-  const passed = instant.reducedMotion ? null : sinceStart(start, instant);
+  const still = ready || instant.reducedMotion;
+  const passed = still ? null : sinceStart(start, instant);
   const image = movementImage(movement, passed, givenMs);
   return sceneFigure(mage.figure, image, held, data.things, place);
 }

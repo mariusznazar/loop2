@@ -33,11 +33,12 @@ import {
   type PlannedStep,
   type PlannedTurn,
 } from "./scene-fight-plan.js";
-import { figureLayers, lackedDrawings } from "./scene-figure.js";
+import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
 import type { Facing } from "./scene-memory.js";
 import {
   chooseMovement,
+  figureMovement,
   GAME_MOVEMENTS,
   movementImage,
   movementLength,
@@ -208,17 +209,7 @@ function characterMovement(
   ms: number | null,
   { figure, data = GAME_MOVEMENTS }: FightSides,
 ): FightCharacter {
-  const { movements, plays, things } = data;
-  const lacks = (movement: DescribedMovement, held: HeldThings) =>
-    lackedDrawings(figure, movement, held, things).length > 0;
-  const { movement, held } = chooseMovement(
-    movements,
-    plays,
-    doing,
-    "place",
-    lacks,
-    things,
-  );
+  const { movement, held } = figureMovement(figure, doing, "place", data);
   return { movement, held, ms };
 }
 
@@ -227,6 +218,12 @@ function blowEnds(movement: DescribedMovement): number {
   const [first, ...rest] = movement.images;
   const images = [first, ...rest.slice(0, movement.still)] as const;
   return movementLength({ ...movement, images });
+}
+
+/** How far into a movement its blow lands: where the image it stands on under reduced motion begins. */
+function blowLands(movement: DescribedMovement): number {
+  const { images, still, beatMs } = movement;
+  return blowEnds(movement) - (images[still].beats ?? 1) * beatMs;
 }
 
 /**
@@ -329,12 +326,26 @@ function spellAt(
   };
 }
 
+/** The signs `ms` into a step: that of the power of a weapon comes only when its blow lands (D-833). */
+function stepSigns(
+  step: TurnStep,
+  ms: number | null,
+  sides: FightSides,
+): LastingEffect["kind"][] {
+  if (step.side !== "character" || !step.power || ms === null)
+    return step.signs;
+  const { movement } = characterMovement(characterDoing(step), ms, sides);
+  const swings = movement.kind === "described" && ms < blowLands(movement);
+  return swings ? step.power.signsBefore : step.signs;
+}
+
 /** The signs at an instant; before the steps of a turn stand those it begins with. */
 function signsAt(
   turns: readonly PlannedTurn[],
   instant: FightInstant,
   at: number,
   reducedMotion: boolean,
+  sides: FightSides,
 ): FightFrame["signs"] {
   if (instant.kind === "runIn" || instant.kind === "stands") return [];
   const { turn } = instant;
@@ -343,7 +354,8 @@ function signsAt(
   const { look, steps, shown, stillsShown } = turns[turn];
   const last = look.steps[look.steps.length - 1].signs;
   let kinds = last;
-  if (instant.kind === "step") kinds = look.steps[instant.step].signs;
+  if (instant.kind === "step")
+    kinds = stepSigns(look.steps[instant.step], instant.ms, sides);
   else if ((reducedMotion ? stillsShown : shown) && at < steps[0].begins)
     kinds = look.startsWith;
   return kinds.map((kind) => {
@@ -393,8 +405,8 @@ function threatFrame(
 }
 
 /**
- * The free time of a lost turn: the creature goes on losing it or, before the spell that takes it,
- * stands, and the character is ready where it has an action in the turn.
+ * The free time of a lost turn: the creature goes on losing it or, before the spell or the blow that
+ * takes it, stands, and the character is ready where it has an action in the turn.
  */
 function waitFrame(
   { look }: PlannedTurn,
@@ -424,7 +436,7 @@ export function fightFrame(
   sides: FightSides,
 ): FightFrame {
   const instant = fightAt(plan, at, reducedMotion);
-  const signs = signsAt(plan.turns, instant, at, reducedMotion);
+  const signs = signsAt(plan.turns, instant, at, reducedMotion, sides);
   if (instant.kind === "runIn" || instant.kind === "stands") {
     const running = instant.kind === "runIn";
     const ran = running ? Math.max(0, at - (plan.runIn?.begins ?? at)) : 0;

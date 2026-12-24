@@ -5,6 +5,9 @@
 // the line 136; where the mage stands at the right edge, at 275, the wolf stands on its left at 216.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
+import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
+import { sceneFigure } from "../../dist/browser/view/scene-thing.js";
 import { completeRevelation } from "../sim/understanding-fixture.mjs";
 import {
   characterOf,
@@ -262,6 +265,40 @@ test("a wolf that lies turns the character ahead of the prop it goes on gatherin
       const loaded = sceneOf(end, { turns: NONE, reducedMotion });
       assert.deepEqual(facing(loaded, 0), expected, `${resource}, loaded`);
     }
+  }
+});
+
+test("at the stop of a discovery the character by the lying wolf stands ready, whatever it does next", () => {
+  // decision: D-316 "At a discovery it also stands ready beside that creature, as before a blow of a fight, in place of the movement of its next action, and takes that movement up at „Wznów”."
+  const { standReady } = MOVEMENTS;
+  const ready = (x, faces) =>
+    sceneFigure(
+      ARCHETYPE_FIGURES.elementalMage,
+      standReady.images[standReady.still],
+      {},
+      {},
+      { x, y: 136, faces },
+    ).layers;
+  const berry = { kind: "gather", resource: "berry" };
+  const moss = { kind: "gather", resource: "moss" };
+  for (const reducedMotion of [false, true]) {
+    for (const [resource, next, x, faces] of [
+      ["berry", berry, 224, "left"],
+      ["moss", moss, 32, "right"],
+      ["berry", EXPLORE, 224, "left"],
+    ]) {
+      const { scene } = endedAtProp(resource, next, reducedMotion);
+      for (const moment of [6000, 9000]) {
+        const character = characterOf(scene.at(6000, moment));
+        assert.deepEqual(character.layers, ready(x, faces), next.kind);
+      }
+      scene.read(7000, after("creatureDefeated", { current: acting(next) }));
+      const going = characterOf(scene.at(7000));
+      assert.notDeepEqual(going.layers, ready(going.x, going.faces));
+    }
+    const { end } = endedAtProp("berry", berry, reducedMotion);
+    const loaded = sceneOf(end, { turns: NONE, reducedMotion });
+    assert.deepEqual(characterOf(loaded.at(0)).layers, ready(224, "left"));
   }
 });
 

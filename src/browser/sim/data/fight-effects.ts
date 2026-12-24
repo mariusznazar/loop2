@@ -4,6 +4,7 @@
  * that one row serves a creature of any size and a new one needs no line here (D-18). Every row is drawn
  * with the caster on the left; with the caster on the right it is mirrored.
  */
+import type { WeaponPower } from "../types.js";
 import type { ActionId, LastingEffect } from "./actions.js";
 import type { CellPixel } from "./figures.js";
 import type { TimedMovement } from "./movements.js";
@@ -193,4 +194,17 @@ export const EFFECT_SIGNS: Readonly<
   stun: sign({ along: 0.2, up: 1 }, 150, 0, 1, 2, 3),
   burn: sign({ along: 0.6, up: 0.75 }, 150, 4, 5, 6),
   slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
+};
+
+/**
+ * The sign each power of a weapon leaves on the creature from its blow on (D-833): that of the spell
+ * with the same effect, for as long as the effect `lasts`. „Płomyk” leaves none over turns and has no
+ * spell, so its little flame shows as the fire, in the turn it acts in alone.
+ */
+export const POWER_SIGNS: Readonly<
+  Record<WeaponPower, { sign: LastingEffect["kind"]; lasts: boolean }>
+> = {
+  flame: { sign: "burn", lasts: false },
+  ember: { sign: "burn", lasts: true },
+  frost: { sign: "slow", lasts: true },
 };

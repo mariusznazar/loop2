@@ -11,6 +11,7 @@ import {
 } from "../../dist/browser/view/scene-fight-frame.js";
 import { planFight } from "../../dist/browser/view/scene-fight-plan.js";
 import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
+import { turnLooks } from "../../dist/browser/view/scene-turn-looks.js";
 
 const creature = (action, tookHealth, answer, signs = []) => ({
   side: "creature",
@@ -218,6 +219,74 @@ test("a sign stands from the action that leaves it to the last turn it takes", (
   ]);
   const [sign] = frameAt(plan, 1600).signs;
   assert.equal(sign.picture.file, "fight-signs.png");
+});
+
+/** One turn at 1× in which the character first strikes with a club whose `power` acts, then `answer`. */
+const poweredTurn = (power, answer, creatureEffects) => {
+  const looks = turnLooks({
+    exchanges: [
+      {
+        creatureAction: answer,
+        characterAction: {
+          ruleId: 1,
+          action: { kind: "strike", item: "club" },
+          refill: false,
+          damage: 5,
+          creatureHealth: 20,
+          characterHealth: 50,
+          broke: false,
+          power,
+        },
+        ...(creatureEffects && { creatureEffects }),
+      },
+    ],
+    characterFirst: true,
+    outcome: "creatureDeparted",
+  });
+  return planOf(fightTurns(looks, "wolf"));
+};
+const kindsOf = ({ signs }) => signs.map(({ kind }) => kind);
+
+test("„szron” in a weapon takes the turn after its blow has landed: the wolf stands, is hit and only then loses the turn", () => {
+  // decision: D-831 "Where the power of its weapon takes that turn away (D-791), the creature stands still until the blow, is hit by it and shows the loss once the blow is over."
+  const slowed = { slow: { takesTurn: true, ends: true } };
+  const plan = poweredTurn("frost", { kind: "lost" }, slowed);
+  // The blow begins at 4200, its weapon is down on the wolf from 4350, and the loss begins at 4600.
+  const seen = [4000, 4349, 4350, 4600].map((at) => {
+    const frame = frameAt(plan, at);
+    return [beast(frame).slice(0, 2), kindsOf(frame)];
+  });
+  assert.deepEqual(seen, [
+    [["wolf-idle.png", 0], []],
+    [["wolf-poses.png", 6], []],
+    [["wolf-poses.png", 6], ["slow"]],
+    [["wolf-poses.png", 7], ["slow"]],
+  ]);
+  const stills = [2000, 4000].map((at) => {
+    const frame = stillAt(plan, at);
+    return [beast(frame).slice(0, 2), kindsOf(frame)];
+  });
+  assert.deepEqual(stills, [
+    [["wolf-poses.png", 6], ["slow"]],
+    [["wolf-poses.png", 7], ["slow"]],
+  ]);
+});
+
+test("a blow at which a power of the weapon acts shows its sign and no picture of a spell and no flash", () => {
+  // decision: D-833 "Blows, kicks and bites bring no flash and are read from the movement of both sides, and only the spells of a fight flash."
+  const bitten = { kind: "strike", damage: 3, characterHealth: 47 };
+  for (const [power, sign] of [
+    ["flame", "burn"],
+    ["ember", "burn"],
+    ["frost", "slow"],
+  ]) {
+    const plan = poweredTurn(power, bitten);
+    for (let at = 301; at < 5000; at += 50)
+      assert.equal(frameAt(plan, at).spell, null, `${power} ${at}`);
+    assert.deepEqual(kindsOf(frameAt(plan, 4349)), [], power);
+    assert.deepEqual(kindsOf(frameAt(plan, 4400)), [sign], power);
+    assert.deepEqual(kindsOf(frameAt(plan, 4900)), [sign], power);
+  }
 });
 
 test("no sign stands on the last image of a fight", () => {

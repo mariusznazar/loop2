@@ -121,7 +121,7 @@ export type FightInstant =
   /**
    * The free time of a turn the creature loses, before its steps or after them, in which the character
    * stands ready.
-   * `losingMs` is null while the creature stands still, before the spell that takes the turn.
+   * `losingMs` is null while the creature stands still, before the spell or the blow that takes the turn.
    */
   | { kind: "wait"; turn: number; ms: number; losingMs: number | null }
   /**
@@ -188,8 +188,9 @@ function stepsIn(
 }
 
 /**
- * From when the creature loses the turn: from its beginning, or from the spell of the character that
- * takes it in the same turn, which the look tells by a creature that only stands at it.
+ * From when the creature loses the turn: from its beginning; from the spell of the character that takes
+ * it in the same turn, which the look tells by a creature that only stands at it; or, where the power of
+ * a weapon takes it, from the end of the blow, which the creature is hit by first.
  */
 function losesIn(
   turn: Span,
@@ -201,10 +202,16 @@ function losesIn(
   );
   if (lost === -1) return null;
   const taken = steps.findIndex(
-    (step) => step.side === "character" && step.answer === "stands",
+    (step) =>
+      step.side === "character" &&
+      (step.answer === "stands" || step.power?.takesTurn),
   );
-  const begins =
-    taken === -1 || taken > lost ? turn.begins : planned[taken].begins;
+  let { begins } = turn;
+  if (taken !== -1 && taken < lost) {
+    const step = steps[taken];
+    const byBlow = step.side === "character" && step.power?.takesTurn;
+    begins = byBlow ? planned[taken].ends : planned[taken].begins;
+  }
   const { lengthMs } = planned[lost];
   return { begins, lengthMs, repeatMs: Math.min(lengthMs, turn.ends - begins) };
 }

@@ -384,6 +384,8 @@ its height. No file of the view names a spell or an effect.
 - A sign is a row of `EFFECT_SIGNS` under the `kind` of a lasting effect of the actions' data: a place, a
   beat and the cells that repeat for as long as the effect lasts. Its cells, 28 × 16 px, stand in
   `assets/sprites/fight-signs.png`: append them and raise `frames` of `SIGNS`.
+- A power of a weapon (D-791) draws nothing of its own: its row of `POWER_SIGNS` names the sign it leaves
+  and whether the sign stands while an effect lasts or to the end of the turn of the blow (D-833).
 
 Draw new cells as a grid of the whole sheet, as for a pose above. `tests/view/fight-effects.test.mjs`
 holds which spells and effects need a row and what is said here of the drawings.

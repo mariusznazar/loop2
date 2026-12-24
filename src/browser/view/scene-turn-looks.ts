@@ -7,6 +7,7 @@
  */
 import { ACTIONS, type ActionDef, type ActionId } from "../sim/data/actions.js";
 import type { LastingEffect } from "../sim/data/actions.js";
+import { POWER_SIGNS } from "../sim/data/fight-effects.js";
 import type { ItemId } from "../sim/data/items.js";
 import { combatItem } from "../sim/program.js";
 import type {
@@ -44,6 +45,11 @@ export type CharacterStep = {
   /** The creature's. */
   answer: "hurt" | "balanceLost" | "losingTurn" | "stands";
   signs: Sign[];
+  /**
+   * Present only at a blow at which a power of the weapon left a sign: the signs that stand until the
+   * blow lands, and whether the power takes the turn of the creature that comes after the blow.
+   */
+  power?: { signsBefore: Sign[]; takesTurn: boolean };
 };
 
 /** The creature's fall; its signs end with the fight, so they stand on no image after it. */
@@ -106,6 +112,28 @@ function answerTo(
 }
 
 /**
+ * What the power that acted at a blow shows beside it, its sign added to those that stand; nothing where
+ * that sign stands already, since „płomyk” adds nothing to be seen to a fire that burns.
+ */
+function powerShown(
+  standing: Standing,
+  power: CombatCharacterAction["power"],
+  takesTurn: boolean,
+): Pick<CharacterStep, "power"> {
+  if (power === undefined) return {};
+  const { sign, lasts } = POWER_SIGNS[power];
+  const signsBefore = shown(standing);
+  if (signsBefore.includes(sign)) {
+    // The effect of the power takes the place of one that ends in this very turn.
+    if (lasts) standing.ending.delete(sign);
+    return {};
+  }
+  standing.signs.add(sign);
+  if (!lasts) standing.ending.add(sign);
+  return { power: { signsBefore, takesTurn } };
+}
+
+/**
  * The step of the character's action. The creature goes on losing its turn where it loses the turn,
  * except where the character acts first and this very action is what takes it.
  */
@@ -117,16 +145,18 @@ function characterStep(
 ): CharacterStep {
   const def = ACTIONS[record.action.kind] as ActionDef;
   const leaves = def.combat?.leaves;
+  const left = leaves?.kind ?? (record.power && POWER_SIGNS[record.power].sign);
   const takesThisTurn =
     characterFirst &&
-    leaves !== undefined &&
-    TAKES_TURNS.includes(leaves.kind) &&
+    left !== undefined &&
+    TAKES_TURNS.includes(left) &&
     !standing.signs.has("stun");
   if (leaves !== undefined) {
     standing.signs.add(leaves.kind);
     standing.ending.delete(leaves.kind);
     if (leaves.kind === "stun") standing.stunTurns = leaves.turns;
   }
+  const power = powerShown(standing, record.power, lost && takesThisTurn);
   return {
     side: "character",
     action: record.action.kind,
@@ -135,6 +165,7 @@ function characterStep(
     broke: record.broke,
     answer: answerTo(record, def, lost && !takesThisTurn),
     signs: shown(standing),
+    ...power,
   };
 }
 

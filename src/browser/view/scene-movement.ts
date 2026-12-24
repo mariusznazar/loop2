@@ -192,6 +192,18 @@ export function chooseMovement(
   };
 }
 
+/** The movement of a doing for `figure`, which plays none that needs a drawing it lacks (D-711). */
+export function figureMovement(
+  figure: Figure,
+  doing: Doing | null,
+  phase: Phase,
+  { movements, plays, things }: MovementData,
+): Choice {
+  const lacks = (movement: DescribedMovement, held: HeldThings) =>
+    lackedDrawings(figure, movement, held, things).length > 0;
+  return chooseMovement(movements, plays, doing, phase, lacks, things);
+}
+
 /**
  * The movement of the character in a phase of the doing kept, for a character whose last walk ends, or
  * ended, at the scene time `arrives`, with the scene time at which the movement started and the time it
@@ -203,18 +215,10 @@ export function movementNow(
   kept: DoingKept | null,
   phase: Phase,
   arrives: number,
-  { movements, plays, things }: MovementData,
+  data: MovementData,
 ): Choice & { start: number; givenMs: number | null } {
   const choose = (at: Phase) =>
-    chooseMovement(
-      movements,
-      plays,
-      kept?.doing ?? null,
-      at,
-      (movement, held) =>
-        lackedDrawings(figure, movement, held, things).length > 0,
-      things,
-    );
+    figureMovement(figure, kept?.doing ?? null, at, data);
   const choice = choose(phase);
   const { movement } = choice;
   if (kept === null || movement.kind === "sheet")
