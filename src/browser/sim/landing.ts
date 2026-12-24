@@ -6,7 +6,6 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
-import { sameHex } from "./hex.js";
 import {
   campfireLightCount,
   equipped,
@@ -19,6 +18,7 @@ import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { patched, sharpened } from "./mending.js";
+import { campfireHere, dismantled } from "./branch-actions.js";
 import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
@@ -159,7 +159,7 @@ function landUse<T extends Landing>(
 ): T {
   const { character } = state;
   const at = character.at;
-  const here = state.campfires.find((campfire) => sameHex(campfire.at, at));
+  const here = campfireHere(state);
   const backpack = character.backpack;
   const using = (item: ItemId, count: number) => ({
     ...character,
@@ -200,6 +200,10 @@ function landUse<T extends Landing>(
             : campfire,
         ),
       };
+    }
+    case "dismantleCampfire": {
+      const apart = dismantled(state);
+      return apart === null ? state : { ...state, ...apart };
     }
     case "lightItem":
     case "flintItem": {

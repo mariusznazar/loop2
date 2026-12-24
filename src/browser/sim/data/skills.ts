@@ -9,6 +9,7 @@ import {
   type UnitForms,
 } from "./branch-effects.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
+import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
 import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
 
@@ -58,10 +59,11 @@ const skills = {
     grownBy: [
       { action: "craftCampfire" },
       { action: "feedCampfire" },
+      { action: "dismantleCampfire" },
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],
-    thresholds: [20, 55, 110, 190, 300, 450, 650],
+    thresholds: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
   },
   eating: {
     name: "Jedzenie",
@@ -281,6 +283,7 @@ export const BRANCHES = {
     effect: { kind: "duration", actions: ["craftCampfire"], amount: 5 },
     preview: { base: 20, step: -5, unit: "min", minimum: 1 },
   },
+  dismantling: BRANCHES_WITHOUT_NUMBER.dismantling,
   quickFeeding: {
     skill: "campfireCrafting",
     tier: 6,

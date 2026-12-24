@@ -1,6 +1,6 @@
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
-import type { TargetProperty } from "./items.js";
+import type { ItemId, TargetProperty } from "./items.js";
 
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
@@ -80,6 +80,8 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /** The pieces of an item the action puts into the backpack when it ends (D-68). */
+  returns?: { item: ItemId; count: number };
   /**
    * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts
    * and the degrees Celsius it warms the body a game minute, the steps of radius and the tiles of
@@ -297,6 +299,20 @@ export const ACTIONS = {
     iconTitle: "Logging icon",
     description:
       "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
+  },
+  // „Rozbierz — ognisko”, which the branch „Rozbiórka” opens, takes a campfire that does not burn
+  // apart and gives some of its sticks back (D-68). Its icon is borrowed from „Zasil”.
+  dismantleCampfire: {
+    label: "Rozbierz — ognisko",
+    group: "fire",
+    status: "Rozbiera ognisko",
+    minutes: 10,
+    returns: { item: "stick", count: 3 },
+    revealedBy: { kind: "treeDiscovered", skill: "campfireCrafting" },
+    icon: "logging",
+    iconTitle: "Logging icon",
+    description:
+      "Rozbiera na kafelku postaci ognisko, które się nie pali, i odzyskuje część patyków.",
   },
   // „Zjedz” takes the targets of the items that are food, uses up a piece of its target, and takes its
   // minutes from the food row of that target (D-387).

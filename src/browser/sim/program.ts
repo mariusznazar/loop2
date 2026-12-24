@@ -51,11 +51,11 @@ import {
 } from "./gone-parts.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import { patchRefusal, sharpenRefusal } from "./mending.js";
+import { campfireHere, dismantleRefusal } from "./branch-actions.js";
 import type {
   Action,
   Activity,
   Backpack,
-  Campfire,
   CharacterSkills,
   Condition,
   ConditionContext,
@@ -277,13 +277,6 @@ export function onStep(value: number, number: ConditionNumber): number {
     Number(
       (number.min + steps * number.step).toFixed(stepPlaces(number.step)),
     ) + 0
-  );
-}
-
-/** The campfire on the character's tile, burning or not; a tile holds at most one. */
-function campfireHere(run: RunView): Campfire | undefined {
-  return run.campfires.find((campfire) =>
-    sameHex(campfire.at, run.character.at),
   );
 }
 
@@ -699,6 +692,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return (
         shortOfOne(backpack, action.item) ?? lackingTool(run.character, action)
       );
+    case "dismantleCampfire":
+      return dismantleRefusal(run);
     case "feedCampfire":
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";

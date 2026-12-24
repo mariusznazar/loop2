@@ -167,6 +167,7 @@ function startActivity(
       case "drop":
       case "craftCampfire":
       case "lightCampfire":
+      case "dismantleCampfire":
       case "lightItem":
       case "flintCampfire":
       case "flintItem":

@@ -415,6 +415,8 @@ export function checkAction(
       return { kind: "craftCampfire" };
     case "lightCampfire":
       return { kind: "lightCampfire" };
+    case "dismantleCampfire":
+      return { kind: "dismantleCampfire" };
     case "flintCampfire":
       return { kind: "flintCampfire" };
     case "kick":

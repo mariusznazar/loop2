@@ -78,6 +78,8 @@ export type Action =
   | { kind: "drop"; item: ItemId }
   | { kind: "craftCampfire" }
   | { kind: "lightCampfire" }
+  /** „Rozbierz — ognisko”: takes the campfire of the tile, which does not burn, apart (D-68). */
+  | { kind: "dismantleCampfire" }
   /** „Zapal — {rzecz}”: the spell Płomyk lighting a piece of the item to burn on its own (D-63). */
   | { kind: "lightItem"; item: ItemId }
   /** „Skrzesaj — ognisko”: lights the campfire with a use of the flint of the backpack (D-560). */
