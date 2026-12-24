@@ -1,0 +1,176 @@
+free to run: 6 GB
+["account 200","0.07 patched 0","0.05 patched 4","0.04 patched 4","0.03 patched 4"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":33,\"y\":137,\"width\":672,\"height\":304,\"top\":137,\"right\":705,\"bottom\":441,\"left\":33}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","slope3-done FAIL TimeoutError: locator.screenshot: Timeout 11990.528999999997ms exceeded.\nCall log:\n\u001b[2m  - taking element screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    2 × waiting for element to be stable\u001b[22m\n\u001b[2m      - ","slope3-death FAIL TimeoutError: locator.screenshot: Timeout 11990.879ms exceeded.\nCall log:\n\u001b[2m  - taking element screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    2 × waiting for element to be stable\u001b[22m\n\u001b[2m      - element i","{\"discoveryStands\":true,\"fullBefore\":true,\"lostAt\":3900,\"lostText\":\"Passa 0/570\\n\",\"loadStands\":true,\"goingStands\":false,\"pauseStands\":true,\"menu\":[\"Restart\"],\"sure\":[\"Restart\"],\"minute\":\"Minuta 0\",\"reducedStands\":false,\"read\":{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":33,\"y\":137,\"width\":672,\"height\":304,\"top\":137,\"right\":705,\"bottom\":441,\"left\":33}}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","wastelandDen-done FAIL TimeoutError: locator.screenshot: Timeout 11993.615000000002ms exceeded.\nCall log:\n\u001b[2m  - taking element screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    2 × waiting for element to be stable\u001b[22m\n\u001b[2m      - ","wastelandDen-death FAIL TimeoutError: locator.screenshot: Timeout 11990.757999999998ms exceeded.\nCall log:\n\u001b[2m  - taking element screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\u001b[2m  - attempting scroll into view action\u001b[22m\n\u001b[2m    2 × waiting for element to be stable\u001b[22m\n\u001b[2m      - ","{\"discoveryStands\":true,\"fullBefore\":true,\"lostAt\":3900,\"lostText\":\"Passa 0/240\\n\",\"loadStands\":true,\"goingStands\":false,\"pauseStands\":true,\"menu\":[\"Restart\"],\"sure\":[],\"minute\":\"Minuta 0\",\"reducedStands\":false,\"read\":{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":360,\"scene\":{\"x\":12,\"y\":323.796875,\"width\":336,\"height\":152,\"top\":323.796875,\"right\":348,\"bottom\":475.796875,\"left\":12}}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":33,\"y\":137,\"width\":672,\"height\":304,\"top\":137,\"right\":705,\"bottom\":441,\"left\":33}}"]
+["{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":33,\"y\":137,\"width\":672,\"height\":304,\"top\":137,\"right\":705,\"bottom\":441,\"left\":33}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"wasteland3-stand window\":false,\"wasteland3-stand stands\":false,\"slope3-stand window\":false,\"slope3-stand stands\":false,\"slope3-done window\":true,\"slope3-done stands\":true,\"slope3-death window\":true,\"slope3-death stands\":true,\"forestPack3-done window\":true,\"forestPack3-done stands\":true,\"forestPack3-death window\":true,\"forestPack3-death stands\":true}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":360,\"scene\":{\"x\":12,\"y\":286.796875,\"width\":336,\"height\":152,\"top\":286.796875,\"right\":348,\"bottom\":438.796875,\"left\":12}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 7 GB
+["account 200","{\"wastelandDen-stand window\":false,\"wastelandDen-stand stands\":false,\"wastelandDen-done window\":true,\"wastelandDen-done stands\":true,\"wastelandDen-death window\":true,\"wastelandDen-death stands\":true}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":0,\"y\":0,\"width\":0,\"height\":0,\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":360,\"scene\":{\"x\":0,\"y\":0,\"width\":0,\"height\":0,\"top\":0,\"right\":0,\"bottom\":0,\"left\":0}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","{\n \"beforeRetry\": {\n  \"canvas\": false,\n  \"gpu\": null,\n  \"still\": true,\n  \"note\": [],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"afterRetry\": {\n  \"canvas\": false,\n  \"gpu\": null,\n  \"still\": true,\n  \"note\": [\n   \"Nie da się teraz pokazać animacji, ale gra działa dalej.\"\n  ],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"askedSlope\": [\n  \"region-las.png\",\n  \"region-zbocze.png\",\n  \"region-pustkowie.png\",\n  \"camp-clearing.png\",\n  \"fire.png\",\n  \"chest.png\",\n  \"sticks.png\",\n  \"berry-bush.png\",\n  \"moss.png\",\n  \"dry-grass.png\",\n  \"stones.png\",\n  \"mushrooms.png\",\n  \"herb.png\",\n  \"fire-small.png\",\n  \"dust.png\",\n  \"slope-tor.png\",\n  \"slope-tooth.png\",\n  \"slope-ledges.png\",\n  \"slope-pine.png\",\n  \"slope-creeping.png\",\n  \"slope-rise-right.png\",\n  \"slope-rise-left.png\",\n  \"slope-rise-head.png\",\n  \"slope-rock-broad.png\",\n  \"slope-rock-small.png\",\n  \"slope-ground.png\"\n ],\n \"nextEntry\": {\n  \"canvas\": true,\n  \"gpu\": \"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\n  \"still\": false,\n  \"note\": [],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"otherKind\": {\n  \"canvas\": true,\n  \"gpu\": \"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\n  \"still\": false,\n  \"note\": [],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"askedOther\": [\n  \"region-las.png\",\n  \"region-zbocze.png\",\n  \"region-pustkowie.png\",\n  \"camp-clearing.png\",\n  \"fire.png\",\n  \"chest.png\",\n  \"sticks.png\",\n  \"berry-bush.png\",\n  \"moss.png\",\n  \"dry-grass.png\",\n  \"stones.png\",\n  \"mushrooms.png\",\n  \"herb.png\",\n  \"fire-small.png\",\n  \"dust.png\",\n  \"lair-den.png\",\n  \"lair-uprooted.png\",\n  \"lair-fallen.png\",\n  \"lair-snapped.png\",\n  \"lair-wall.png\",\n  \"lair-litter-broad.png\",\n  \"lair-litter-small.png\",\n  \"lair-ground.png\"\n ],\n \"stillOnReturn\": false,\n \"lost\": {\n  \"canvas\": false,\n  \"gpu\": null,\n  \"still\": true,\n  \"note\": [\n   \"Nie da się teraz pokazać animacji, ale gra działa dalej.\"\n  ],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"restored\": {\n  \"canvas\": true,\n  \"gpu\": \"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\n  \"still\": false,\n  \"note\": [],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"noWebgl-slope-stand\": {\n  \"canvas\": false,\n  \"gpu\": null,\n  \"still\": true,\n  \"note\": [\n   \"Nie da się teraz pokazać animacji, ale gra działa dalej.\"\n  ],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n },\n \"noWebgl-forestLair-stand\": {\n  \"canvas\": false,\n  \"gpu\": null,\n  \"still\": true,\n  \"note\": [\n   \"Nie da się teraz pokazać animacji, ale gra działa dalej.\"\n  ],\n  \"width\": 1280,\n  \"scene\": {\n   \"x\": 33,\n   \"y\": 137,\n   \"width\": 672,\n   \"height\": 304,\n   \"top\": 137,\n   \"right\": 705,\n   \"bottom\": 441,\n   \"left\": 33\n  }\n }\n}"]
+### Result
+Total messages: 1 (Errors: 1, Warnings: 0)
+
+[ERROR] scene-not-drawn kind=none code=webgl-unavailable place=view/scene-host.createSceneHost @ https://127.0.0.1:49758/main.js:4360
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200","forestLair-stand"]
+== forestLair-stand
+frames: 286 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.244 to 0.245
+moved pixels between consecutive frames, at most 1853 of 79800 (2.32 %), frames 50 and 51 (frame 51, +545 ms)
+  at most 703 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 2054 of 79800 (2.57 %), at frame 283, +2967 ms
+["forestDeep3-stand"]
+== forestDeep3-stand
+frames: 286 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.163 to 0.163
+moved pixels between consecutive frames, at most 140 of 79800 (0.18 %), frames 265 and 266 (frame 266, +2789 ms)
+  at most 121 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 557 of 79800 (0.70 %), at frame 158, +1661 ms
+["slope3-stand"]
+== slope3-stand
+frames: 285 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.406 to 0.407
+moved pixels between consecutive frames, at most 1919 of 79800 (2.40 %), frames 45 and 46 (frame 46, +485 ms)
+  at most 1088 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 5019 of 79800 (6.29 %), at frame 41, +430 ms
+["forestClearcut2-stand"]
+== forestClearcut2-stand
+frames: 288 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.482 to 0.483
+moved pixels between consecutive frames, at most 2776 of 79800 (3.48 %), frames 90 and 91 (frame 91, +944 ms)
+  at most 1549 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 3620 of 79800 (4.54 %), at frame 284, +2962 ms
+["slopeRidge3-stand"]
+== slopeRidge3-stand
+frames: 284 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.079 to 0.104
+moved pixels between consecutive frames, at most 3253 of 79800 (4.08 %), frames 189 and 190 (frame 190, +1996 ms)
+  at most 1280 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 4447 of 79800 (5.57 %), at frame 216, +2270 ms
+["wastelandDen-stand"]
+== wastelandDen-stand
+frames: 285 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.224 to 0.224
+moved pixels between consecutive frames, at most 242 of 79800 (0.30 %), frames 95 and 96 (frame 96, +1012 ms)
+  at most 218 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 391 of 79800 (0.49 %), at frame 91, +958 ms
+["deadZone-stand"]
+== deadZone-stand
+frames: 287 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.279 to 0.279
+moved pixels between consecutive frames, at most 212 of 79800 (0.27 %), frames 225 and 226 (frame 226, +2363 ms)
+  at most 189 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 1867 of 79800 (2.34 %), at frame 277, +2898 ms
+Browser 'default' closed
+
+free to run: 8 GB
+["account 200"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+free to run: 6 GB
+["account 201","ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=672x304 page=1280","patched true"]
+["ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=672x304 page=1280","patched true"]
+["ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=672x304 page=1280","patched true"]
+Browser 'default' closed
+
+31428 chrome.exe started 12/24/2026 07:28:07
+   31428 chrome.exe (the rest of its command line left out)
+   8920 node.exe (the rest of its command line left out)
+count 1
+free 8.2
+
+czwartek, 24 grudnia 2026 07:33:54
+Browser 'default' is not open.
+free to run: 9 GB
+["account 200","ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=336x152 page=360","patched true"]
+["ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=336x152 page=360","patched true"]
+["ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11) still=false canvas=336x152 page=360","patched true"]
+Browser 'default' closed
+
+
+free to run: 7 GB
+["account 200","{\"canvas\":true,\"gpu\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"note\":[],\"width\":1280,\"scene\":{\"x\":33,\"y\":137,\"width\":672,\"height\":304,\"top\":137,\"right\":705,\"bottom\":441,\"left\":33}}"]
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+Browser 'default' closed
+
+
+ M src/browser/tokens.css
+ALLDONE

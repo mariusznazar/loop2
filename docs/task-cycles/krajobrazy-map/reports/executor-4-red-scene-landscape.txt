@@ -1,0 +1,359 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/scene-landscape.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the data name the six pictures of the trees and the tile of snow with the sizes of the files, and every picture stands (46.0205ms)
+✔ the forest stands in the tables of the landscapes: its kind, and a layout with its trees and the two points of the plaques (0.5813ms)
+✔ the layout of a map is of the map's kind (1.4445ms)
+✔ no two maps of one kind have the same elements in the same places, whatever their order and their plaques (27.6294ms)
+✔ every drawn layout is used by exactly one map (0.7701ms)
+✔ the pictures and the tile of every kind have the sizes of their files, and its still picture that of the scene (99.7319ms)
+✔ every layout of the data keeps the rules of a layout at both scales, each picture of a kind stands in one, and every exception is needed (0.6167ms)
+✔ a layout that keeps every rule has no fault, a flat mark in the room for props and a thing right behind the room included (0.5812ms)
+✖ a rock in the room for props, a tree at line 122 and a wall across the room are refused (2.7299ms)
+✖ a wall stands nearer than the room only in the margins, and never in front of a creature that runs in (1.0052ms)
+✖ a listed wall passes in its own columns alone, and is refused past them, in front of a prop, with a wrong count and once it is not needed (0.8792ms)
+✖ an exception is for walls alone: a thing in the listed columns is refused (0.5905ms)
+✖ only the opaque pixels of a wall take the room, on the side its mirroring puts them (0.5802ms)
+✖ the room holds seven places for props, and a taken stretch leaves the places its free columns hold (0.6577ms)
+✖ a thing over the paths of the specks and ground that ends nearer than line 112 are refused (0.5141ms)
+✖ a plaque comes out of the upper half of an element, on an opaque pixel, on its own side of the clearing (0.6545ms)
+✖ an element leaves the frame only by an edge its kind allows, and a trunk that may leave by the upper edge reaches it at both scales (0.5547ms)
+✖ a mark lies whole in the frame, on the ground and in front of its end (0.5595ms)
+✖ a thing hidden behind another and a strip hidden by the ground are refused (0.4776ms)
+✖ a picture of another kind in a layout, a picture of a kind in no layout and an exception of no layout are refused (0.6615ms)
+✔ no tree covers a prop or the fire: it stands farther, or their boxes do not touch, at both scales (0.8091ms)
+✔ the path of every speck lies on the snow of the clearing and touches no box of a tree, at both scales (1.9729ms)
+✖ the place each plaque comes out of lies in the upper half of the box of a tall pine, at both scales (0.8419ms)
+✔ the plaques of a discovery and the badge do not overlap, at every place the mage stands, at both sizes of the scene (1.5271ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 11
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 456.9338
+
+✖ failing tests:
+
+test at tests\view\scene-landscape.test.mjs:273:1
+✖ a rock in the room for props, a tree at line 122 and a wall across the room are refused (2.7299ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1,
+  -   2
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:275:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:282:1
+✖ a wall stands nearer than the room only in the margins, and never in front of a creature that runs in (1.0052ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   2
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:285:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:289:1
+✖ a listed wall passes in its own columns alone, and is refused past them, in front of a prop, with a wrong count and once it is not needed (0.8792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:293:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:303:1
+✖ an exception is for walls alone: a thing in the listed columns is refused (0.5905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1,
+  -   2
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:309:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:312:1
+✖ only the opaque pixels of a wall take the room, on the side its mirroring puts them (0.5802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   1,
+  -   2
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:316:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 1, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:323:1
+✖ the room holds seven places for props, and a taken stretch leaves the places its free columns hold (0.6577ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 7
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:325:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:333:1
+✖ a thing over the paths of the specks and ground that ends nearer than line 112 are refused (0.5141ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   3
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:335:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 3 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:340:1
+✖ a plaque comes out of the upper half of an element, on an opaque pixel, on its own side of the clearing (0.6545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   4
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:343:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 4 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:357:1
+✖ an element leaves the frame only by an edge its kind allows, and a trunk that may leave by the upper edge reaches it at both scales (0.5547ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   5
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:359:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:368:1
+✖ a mark lies whole in the frame, on the ground and in front of its end (0.5595ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   5
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:370:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 5 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:376:1
+✖ a thing hidden behind another and a strip hidden by the ground are refused (0.4776ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   6
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:377:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 6 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:383:1
+✖ a picture of another kind in a layout, a picture of a kind in no layout and an exception of no layout are refused (0.6615ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   7
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:386:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 7 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-landscape.test.mjs:441:1
+✖ the place each plaque comes out of lies in the upper half of the box of a tall pine, at both scales (0.8419ms)
+  AssertionError [ERR_ASSERTION]: perspective: 120,50 is in no crown of a tall pine
+      at TestContext.<anonymous> (file:///tests/view/scene-landscape.test.mjs:446:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
