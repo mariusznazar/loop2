@@ -1,0 +1,62 @@
+{
+ "map": "forestLair",
+ "seeds": "1-10",
+ "seconds": 1026.261,
+ "maps": [
+  {
+   "mapId": "forestLair",
+   "bestProgramId": "wastelandDenFight",
+   "bestShare": 40,
+   "solvable": true,
+   "manualRuns": 3,
+   "stockComplete": true,
+   "stockMapId": "forestEdge"
+  }
+ ],
+ "rows": [
+  {
+   "programId": "forestLairClub",
+   "solvedShare": 40,
+   "solved": 4,
+   "runs": 10,
+   "enchanted": null,
+   "stock": {
+    "runs": 108,
+    "complete": false,
+    "mapId": "slope2",
+    "feederMapId": "forestClearcut2",
+    "chest": {
+     "wolfHide": 29,
+     "wolfFang": 7,
+     "stick": 0,
+     "berry": 0,
+     "fiber": 14,
+     "rope": 0,
+     "stone": 10
+    }
+   }
+  },
+  {
+   "programId": "forestLairFlameClub",
+   "solvedShare": 40,
+   "solved": 4,
+   "runs": 10,
+   "enchanted": null,
+   "stock": {
+    "runs": 108,
+    "complete": false,
+    "mapId": "slope2",
+    "feederMapId": "forestClearcut2",
+    "chest": {
+     "wolfHide": 29,
+     "wolfFang": 7,
+     "stick": 0,
+     "berry": 0,
+     "fiber": 14,
+     "rope": 0,
+     "stone": 10
+    }
+   }
+  }
+ ]
+}

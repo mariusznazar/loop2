@@ -1,0 +1,63 @@
+{"NoCoverage":2,"Killed":575,"Survived":60,"Timeout":4}
+landing.ts:339:5-340 N ConditionalExpression | default: => default:
+landing.ts:211:11-211 S ConditionalExpression | if (paid === null) return state; => false
+landing.ts:233:19-235 S ArithmeticOperator | campfire.minutesLeft + => campfire.minutesLeft + fuel.burnMinutes - skillBonus(skills, "fuel")
+landing.ts:235:38-235 S StringLiteral | skillBonus(skills, "fuel"), => ""
+landing.ts:243:20-243 S EqualityOperator | if (!food || backpack[action.item] < 1) return state; => backpack[action.item] <= 1
+landing.ts:249:11-249 S ArithmeticOperator | food.satiety + skillBonus(skills, "nourishment", "eat"), => food.satiety - skillBonus(skills, "nourishment", "eat")
+landing.ts:249:45-249 S StringLiteral | food.satiety + skillBonus(skills, "nourishment", "eat"), => ""
+landing.ts:249:60-249 S StringLiteral | food.satiety + skillBonus(skills, "nourishment", "eat"), => ""
+landing.ts:293:11-293 S ConditionalExpression | if (put === null) return state; => false
+landing.ts:303:11-303 S ConditionalExpression | if (sharper === null) return state; => false
+program.ts:201:45-201 N ArrayDeclaration | ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })), => ["Stryker was here"]
+program.ts:176:5-176 S ConditionalExpression | item !== undefined && itemTargets(kind).includes(item) ? item : undefined; => true
+program.ts:181:41-181 S ArrayDeclaration | const pieces: ActionPrice["pieces"] = []; => ["Stryker was here"]
+program.ts:192:5-197 S ConditionalExpression | case "flintCampfire": => case "flintCampfire":
+program.ts:193:19-196 S ObjectLiteral | pieces.push({ => {}
+program.ts:192:10-192 S StringLiteral | case "flintCampfire": => ""
+program.ts:201:15-201 S OptionalChaining | ...(ITEMS[target].recipe?.uses ?? []).map((use) => ({ ...use })), => ITEMS[target].recipe.uses
+program.ts:206:10-206 S StringLiteral | case "flintItem": => ""
+program.ts:210:10-210 S StringLiteral | case "pressure": => ""
+program.ts:219:23-219 S ConditionalExpression | const sharpen = target === undefined ? undefined : ITEMS[target].sharpen; => false
+program.ts:220:11-220 S ConditionalExpression | if (sharpen !== undefined) pieces.push({ ...sharpen.uses }); => true
+program.ts:224:21-224 S ConditionalExpression | const patch = target === undefined ? undefined : ITEMS[target].patch; => false
+program.ts:225:11-225 S ConditionalExpression | if (patch !== undefined) pieces.push({ ...patch.uses }); => true
+program.ts:234:5-235 S ConditionalExpression | default: => default:
+program.ts:238:5-238 S ConditionalExpression | takesItem(kind) && target === undefined => true
+program.ts:238:5-238 S ConditionalExpression | takesItem(kind) && target === undefined => false
+program.ts:238:5-238 S LogicalOperator | takesItem(kind) && target === undefined => takesItem(kind) || target === undefined
+program.ts:238:24-238 S ConditionalExpression | takesItem(kind) && target === undefined => true
+program.ts:238:24-238 S EqualityOperator | takesItem(kind) && target === undefined => target !== undefined
+program.ts:244:33-244 S ObjectLiteral | ...(toolUse === null ? {} : { toolUse }), => {}
+program.ts:244:9-244 S ConditionalExpression | ...(toolUse === null ? {} : { toolUse }), => true
+program.ts:658:14-658 S ConditionalExpression | return here !== undefined && !here.revealed => true
+program.ts:660:11-660 S StringLiteral | : "kafelek już odkryty"; => ""
+program.ts:665:11-665 S StringLiteral | : "nie ma dokąd iść"; => ""
+program.ts:669:16-669 S StringLiteral | return `nie znasz miejsca, gdzie leży ${resourceName(action.resource)}`; => ``
+program.ts:672:11-672 S StringLiteral | : `${resourceName(action.resource)} leży już tutaj`; => ``
+program.ts:676:35-676 S StringLiteral | if (target === null) return "nie ma ogniska"; => ""
+program.ts:677:42-677 S StringLiteral | return target.minutes > 0 ? null : "już przy ognisku"; => ""
+program.ts:680:10-680 S StringLiteral | case "patrol": => ""
+program.ts:682:16-682 S StringLiteral | return `tu nie leży ${resourceName(action.resource)}`; => ``
+program.ts:685:11-685 S StringLiteral | : "plecak pełny"; => ""
+program.ts:687:38-687 S StringLiteral | if (!revealedHere(run)) return "kafelek nieodkryty"; => ""
+program.ts:688:51-688 S StringLiteral | if (campfireHere(run) !== undefined) return "tu już stoi ognisko"; => ""
+program.ts:713:16-713 S StringLiteral | return "tu nie płonie ognisko"; => ""
+program.ts:743:10-743 S StringLiteral | case "pressure": => ""
+program-check.ts:374:33-374 S StringLiteral | throw new ProgramCheckError("program: a rule has no action"); => ""
+program-check.ts:380:5-384 S ConditionalExpression | case "walkTo": => case "walkTo": // „Wyczuj” takes a resource of the maps as the actions of walking and gath
+program-check.ts:373:7-373 S ConditionalExpression | if (!isObject(value)) => false
+program-check.ts:402:10-402 S StringLiteral | case "pressure": => ""
+program-check.ts:426:5-427 S ConditionalExpression | case "dodge": => case "dodge": // The spells that name nothing: „Otul” and those of combat.
+program-check.ts:438:9-438 S StringLiteral | `program: action kind ${shown(value.kind)} is not on the closed list`, => ``
+run.ts:150:46-150 S ArithmeticOperator | const target = candidates[Math.floor(draw.value * candidates.length)]; => draw.value / candidates.length
+run.ts:167:12-167 S StringLiteral | case "patrol": => ""
+run.ts:168:12-168 S StringLiteral | case "drop": => ""
+run.ts:173:12-173 S StringLiteral | case "flintItem": => ""
+run.ts:176:12-176 S StringLiteral | case "equip": => ""
+run.ts:178:12-178 S StringLiteral | case "sharpen": => ""
+run.ts:179:12-179 S StringLiteral | case "patch": => ""
+run.ts:184:12-184 S StringLiteral | case "enchantEmber": => ""
+run.ts:185:12-185 S StringLiteral | case "enchantFrost": => ""
+run.ts:513:58-513 S BooleanLiteral | if (mapRunEnded(run)) return { run, events: [], picks: false }; => true
+run.ts:558:14-558 S BooleanLiteral | picks: false, => true

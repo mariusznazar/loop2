@@ -1,0 +1,21 @@
+{"NoCoverage":5,"Killed":70,"Survived":15}
+saved-game.ts:801:26-801 N CallExpression | if (madeHere !== true) refuse(); => ;
+saved-game.ts:1035:29-1035 N CallExpression | if (!isTurnAction(acted)) refuse(); => ;
+saved-game.ts:1037:47-1037 N CallExpression | if (acted.kind === "equip" && damage !== 0) refuse(); => ;
+saved-game.ts:1039:41-1039 N CallExpression | if (broke && acted.kind !== "strike") refuse(); => ;
+saved-game.ts:1042:67-1042 N CallExpression | if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse(); => ;
+saved-game.ts:377:10-377 S BooleanLiteral | flame: true, => false
+saved-game.ts:378:10-378 S BooleanLiteral | ember: true, => false
+saved-game.ts:379:10-379 S BooleanLiteral | frost: true, => false
+saved-game.ts:801:7-801 S ConditionalExpression | if (madeHere !== true) refuse(); => false
+saved-game.ts:1035:7-1035 S ConditionalExpression | if (!isTurnAction(acted)) refuse(); => false
+saved-game.ts:1037:7-1037 S ConditionalExpression | if (acted.kind === "equip" && damage !== 0) refuse(); => false
+saved-game.ts:1037:22-1037 S StringLiteral | if (acted.kind === "equip" && damage !== 0) refuse(); => ""
+saved-game.ts:1039:7-1039 S ConditionalExpression | if (broke && acted.kind !== "strike") refuse(); => false
+saved-game.ts:1042:17-1042 S LogicalOperator | if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse(); => acted.kind !== "strike" && creatureHealth === 0
+saved-game.ts:1042:17-1042 S ConditionalExpression | if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse(); => false
+saved-game.ts:1042:7-1042 S ConditionalExpression | if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse(); => false
+saved-game.ts:1042:44-1042 S ConditionalExpression | if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse(); => false
+saved-game.ts:1051:9-1051 S ConditionalExpression | ...(power && { power }), => true
+saved-game.ts:1051:9-1051 S ConditionalExpression | ...(power && { power }), => false
+saved-game.ts:1051:18-1051 S ObjectLiteral | ...(power && { power }), => {}
