@@ -1,5 +1,5 @@
-// What a thing of the scene says that it is: a flame or dust, by its mark, and what the stage makes of
-// the mark. The timeline sets the marks from the data; the stage reads them, not the address of the file,
+// What a thing of the scene says that it is: a flame, dust, a spell or a sign, by its mark, and what the
+// stage makes of the mark. The timeline sets the marks from the data; the stage reads them, not the address of the file,
 // so a campfire or dust under another address shines and throws shadows as the present ones do. Every
 // address, length and mark is written out here.
 import assert from "node:assert/strict";
