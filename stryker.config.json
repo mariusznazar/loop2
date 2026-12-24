@@ -6,6 +6,7 @@
   "mutate": ["src/browser/sim/**/*.ts"],
   "buildCommand": "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json",
   "concurrency": 4,
+  "dryRunTimeoutMinutes": 60,
   "ignorePatterns": [".runs", ".the-way", "dist"],
   "tempDirName": ".stryker-tmp",
   "reporters": ["clear-text", "json"],
