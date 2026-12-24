@@ -99,6 +99,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-movement.ts`               | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
 | `src/browser/view/scene-pictures.ts`               | copy        | —        |
+| `src/browser/view/scene-readings.ts`               | copy        | —        |
 | `src/browser/view/scene-round.ts`                  | copy        | —        |
 | `src/browser/view/scene-sheet.tsx`                 | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
