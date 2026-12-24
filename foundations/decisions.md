@@ -5628,8 +5628,7 @@ In the file of design tokens of the browser view, each role of its styleguide's 
 
 The game's own drawings are the source of its pictures: the characters, the creatures, the
 plants and the things, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a
-pack. A picture of a pack the game already uses — Pixel Crawler and Smoke & Fire Animated Particle
-[16x16] — stays until the human chooses the own drawing that takes its place from variants shown in
+pack. A picture of the one pack the game still uses, Pixel Crawler, stays until the human chooses the own drawing that takes its place from variants shown in
 motion beside it, and no further pack comes in.
 
 Every picture is kept in `assets/sprites/` outside the directory the account and save server serves
@@ -5651,32 +5650,22 @@ colour of an effect stands out from the ground it stands on, the outline or the 
 at least 3:1 against the ground it lies on.
 
 - **Scope:** browser-view · build-tools · deployment
-- **Based on:** pixel-crawler-terms · smoke-fire-particle-licence · cc-by-3-adaptation-credit
+- **Based on:** pixel-crawler-terms · cc-by-3-adaptation-credit
 - **Relations:** none
-- **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
-  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of every kind of place and of the clearing and
-  chest of the picture band holding pixels alone; the outline or the fill of the frost standing out by
-  3:1 or more from the worst colour measured under the frost on each map that cools, at streak 0, at the
-  full streak, at a completion and after a death of cold; the specks of light
-  rising over the open ground of the clearing alone; the chest of the picture band one still
-  picture, the same empty and full; every picture file of the sprites having an assignment to a pack
-  or to the game's own drawings in the table of its test, which does not judge whether the assignment is right, or being named in the game's data as an own drawing of a kind of place, and every kind of place but the forest naming no picture of a pack, and every pack that table assigns a file to, where its licence asks for a
-  credit, having a line among the game's credits. For where the pictures come from, the sprite files
-  no test reads, what the view draws without a file and the colours of the effects, an agent
-  compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
+  invariant and no test checks where the pixels of a picture come from, that a picture of the pack
+  gives way only to a drawing the human chose, what the view draws without a file, and that the
+  colour of an effect other than the frost stands out from the ground. An
+  agent compares a change with that part:
   - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
-    Pixel Crawler, kept in `assets/sprites/` as a PNG file with no chunk but its pixels'; the snow,
+    Pixel Crawler; the snow,
     the mist, the dust and the trembling of hot air drawn by the code of the view with no picture
-    file; a picture composed from the pack's trees and fire kept in `assets/sprites/` as a
-    PNG file with no chunk but its pixels'; the clearing of the picture band composed from the pack's snow
+    file; a picture composed from the pack's trees and fire; the clearing of the picture band composed from the pack's snow
     ground and trees, and its chest cut from the pack's sheet with every pixel moved unchanged, the
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
-    the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
-    from the smoke of Smoke & Fire Animated Particle [16x16], a light beige body in a
-    dark brown rim, in colours the scene's pictures hold; the
-    smaller flame of the campfire a sprite file made from the frames of the pack's fire with the
-    flame cut down by hand; the light of the scene with its shadows, the sky, the specks of light
+    the game's own drawings, traced from no picture of a pack; the sticks, the berry bush, the moss, the campfire and the cloud of dust the drawings the human chose, the dust a light beige body in a
+    dark brown rim; the smaller flame of the campfire a sprite file made from the frames of the full one with pixels of its flame alone taken away; the light of the scene with its shadows, the sky, the specks of light
     after a completion and the frost on the edges of the frame drawn by the code of the view with no
     picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
     few colours the pack's things have; the specks standing out from the ground they rise over, snow
@@ -5685,8 +5674,7 @@ at least 3:1 against the ground it lies on.
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
     forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
     recoloured by a filter of the
-    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
-    test reads carrying text or metadata chunks; a picture taken from a
+    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a picture taken from a
     further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
     human did not choose; the cloud of dust in a colour that does not stand out from the ground it
     stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
@@ -5705,16 +5693,13 @@ playable meanwhile and the choice of a drawing is the human's. The
 landscapes other than that of the forest replace no picture of a pack, so their drawings wait for no
 choice (D-415), and an own drawing brings no licence and no line of the credits. Accepted with it: for a
 part of the time the styles stand mixed. The packs of loop keep one style and
-known terms, and Pixel Crawler holds the fire and trees the game's pictures show; what they ask is the cutting of frames from their sheets.
+known terms, and Pixel Crawler holds the trees the game's pictures show and the fire of the picture behind the login card; what they ask is the cutting of frames from their sheets.
 Kept apart from what the server serves, as the icons and the fonts are, a picture reaches the player
 only through the build; it comes from outside the product, and holding pixels alone it cannot act in
 the player's page. The terms of Pixel Crawler ask for no credit of a game with no saxophone solo and
-allow its arts to be altered, so a picture made from them may be dimmed, composed and cut down by
-hand. The smoke of the pack Pixel Crawler is about as light as the ground and cannot be seen on it,
-and the pack Smoke & Fire Animated Particle holds a ready cloud in a flat style without outline,
-like the smoke of Pixel Crawler, that, recoloured to a light beige body in a dark brown rim, stands
-out from the ground: the rim on snow, the body on dark ground and at a brown prop, such as the berry
-bush, where a cloud of browns alone is lost; its licence asks for a credit, which the game gives.
+allow its arts to be altered, so a picture made from them may be dimmed and
+composed. A cloud of dust with a light beige body in a dark brown rim stands out from the ground: the rim on snow, the body on dark ground and at a
+brown prop, such as the sticks, where a cloud of browns alone is lost.
 Light, weather made of grains, bands and a trembling of the picture, a sky of one flat colour, a speck
 of one square and the frost need
 no drawing, so the code of the view draws them, and the one pixel style stays; a shape with a
@@ -5723,11 +5708,9 @@ cloud and no shade, so a file of it would hold one colour and nothing more. A co
 stand out from the ground it stands on is not seen, so the outline or the fill of the frost is
 measured against the ground it lies on, that of each landscape with what stands at the edge of the
 frame, and at the top of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320).
-Accepted with it: credits for the pack of the dust, a smaller flame cut down by hand from the frames
-of the pack's fire, and pixel work whose look is judged only once it is made. The things to gather
-that no pack in use gives in the style of the scene are drawn for the game, since a further pack
-would bring another hand, another palette and another licence for a few small things; accepted with
-it: things whose look is judged only once they are made. The picture band at the top of Siedziba
+Accepted with it: pixel work whose look is judged only once it is made. The things to gather are drawn for the game, since a further pack
+would bring another hand, another palette and another licence for a few small things. The campfire the human chose stands in the picture band of
+Siedziba and in the window of the tutorial too, so that the campfire the player tends and the one of the camp are the same; accepted with it: a campfire of the game's own on a clearing made of the pack's pictures, and the other fire in the picture behind the login card. The picture band at the top of Siedziba
 needs no pack beyond the one the scene stands on: Pixel Crawler holds a chest with fittings in the
 same style, so the chest is cut out of its sheet as the trees were, the clearing is composed of the
 same pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so
@@ -5771,7 +5754,7 @@ wait with the scene until the packs of effects and the tools for pixel scenes ar
 work on the scene would wait; for the sky and the weather among what is drawn with no file: unknown;
 for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing —
 a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked
-is met only at the end; for the sentences on the pictures of the packs that stay: unknown.
+is met only at the end; for the sentences on the pictures of the packs that stay: unknown; for the campfire of Siedziba and of the tutorial: the one of the pack kept there — the band stays whole of one pack, but the campfire of the camp is not the one the player tends.
 
 ### D-272 — Where may a picture of the game stand?
 
@@ -6187,16 +6170,18 @@ Until the human chooses, the variants of a drawing stand in `assets/sprite-varia
 
 The change that brings the chosen variant into the game removes the variants not chosen from the repository. Where none convinces the human, the present drawing stays, and the variants go once the human says none is wanted.
 
+The variants `a`, `b` and `c` of the forest are the exception: the map Las keeps its present forest, and the three stay in `assets/sprite-variants/` for future maps.
+
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-415
-- **Verification:** invariants: application-build-drawings. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: application-build-drawings. No invariant and no test checks that the present drawing stays until the human chooses, which variants a change removes, and that Las keeps its present forest. An agent compares a change with that part:
   - complies: the change that brings the mage the human chose also removing the other variants of the mage; all variants of a creature kept while the human asks for further ones
-  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted
+  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen, other than those three of the forest, kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted; the trees of the map Las replaced by newly drawn ones that the human did not ask for
 - **Origin:** none
 
-*Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository.
-*Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there.
+*Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository. The three forests were not turned down but put by: the human keeps the present forest on Las and wants the others for maps to come. Accepted with it: the page goes on showing them.
+*Rejected:* rejected variants staying on the page for good, marked as rejected — every change of the scene would have to keep the old drafts drawable, and the page grows with each choice; variants among the finished sprites — the build of the game copies every picture from there; variants among the hand-drawn layers of the joined sprites (D-539) — no build reads them there; for the variants of the forest: unknown.
 
 ## Maps: their content, time and solving
 
@@ -7691,24 +7676,16 @@ scene's data. An extinguished campfire stays as D-316 gives it.
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-271 · derives from D-349
-- **Verification:** tests: a burning campfire with more than 20 minutes of burning left drawn with
-  the full flame and with 20 or fewer with the smaller flame, from a file of its own, in the same
-  four frames, place and size and at the same beat, its frames running on where it turns small; the
-  smaller flame's file holding pixels alone and being the full flame's sheet with only pixels of its
-  flame cut down to the pit's black and no new colour, every frame keeping part of its flame; an
-  extinguished campfire in the full flame's picture, not burning. For where the file of the smaller
-  flame and the 20 minutes stand, an agent compares a change with the part no invariant and no test
-  holds:
+- **Verification:** No invariant and no test checks that the file of the smaller flame and the 20
+  minutes stand in the scene's data. An agent compares a change with that part:
   - complies: the file of the smaller flame and the 20 minutes named in the scene's data
   - violates: the file of the smaller flame or the 20 minutes named in the code of the browser view
 - **Origin:** none
 
 *Rationale:* 20 minutes is what one stick adds to a burning fire without the branch „Oszczędne dorzucanie” (D-379), so a smaller flame says to feed the
 fire before it goes out, and the sprite of the full flame and that of the smaller one change at one
-moment with nothing between. The smaller flame is the full one cut down by hand, because the pack
-holds no smaller flame of the same fire on the same stones, and a fraction of the scale would give a
-picture of pixels of unequal sizes that shakes in motion (D-349). Accepted with it: hand pixel
-work whose look is judged only once it is made, and no new pack.
+moment with nothing between. The smaller flame is made from the frames of the full one, so that the player sees the same fire
+burning low, and a fraction of the scale would give a picture of pixels of unequal sizes that shakes in motion (D-349). Accepted with it: pixel work whose look is judged only once it is made.
 *Rejected:* three stages, the full flame from 40 minutes up, a middle one from 20 to 40 and a small one
 below 20 — two new pictures, and the pack may hold no three sizes of one fire in one style; a flame
 that shrinks smoothly by scale — a pixel picture at a fractional scale has unequal pixels and shakes
@@ -14655,7 +14632,7 @@ With „Obchód” the character crosses to the other side of the prop after eac
 - **Verification:** tests: the character in the movement of the resource from the end of its walk to the end of the action, repeating at the movement's own beat, as a state of the action and no effect, at each resource with „Zbierz” and „Obchód” alike, and at no other action, in combat or after an end; the character facing its prop at both spots, whatever way it walked; with „Zbierz” the character staying at its spot, and with „Obchód” crossing after each repeat to the other side of the prop at the walk of D-319, facing the way it goes, and back, under reduced motion standing at the first spot; a creature that attacks, a met archetype, the end of the icon's flight, the glow of Otulina, the badge and the fall after death at the place the character has reached; the next action starting from that place with no jump; a second „Obchód” of the same resource going on where the first left off, and one after any other action beginning at the first spot; the whole figure in the frame and a part of the prop seen in every image at both spots.
 - **Origin:** none
 
-*Rationale:* the gathering is most of the time of a run, and one bend for every resource says neither what is gathered nor whether the character searches the tile or takes a single thing. The movements differ by the whole body — its height, the number of hands at work and the rhythm — since a hand takes a few pixels of the scene and a difference of the hands alone is not seen on a phone. A prop's side in the data, and not the way of the walk, turns the character to what it gathers. Two sides of the prop with a walk between them read as a patrol at a glance. Accepted with it: a character on the far side covers a neighbouring prop or a part of the campfire until it goes back, and at 16× a gathering lasts 625 ms and the walk to it 640 ms, so the movement shows mostly from 1× to 4×.
+*Rationale:* the gathering is most of the time of a run, and one bend for every resource says neither what is gathered nor whether the character searches the tile or takes a single thing. Resources may share a movement (D-720), and two different movements differ by the whole body — its height, the number of hands at work and the rhythm — since a hand takes a few pixels of the scene and a difference of the hands alone is not seen on a phone. A prop's side in the data, and not the way of the walk, turns the character to what it gathers. Two sides of the prop with a walk between them read as a patrol at a glance. Accepted with it: a character on the far side covers a neighbouring prop or a part of the campfire until it goes back, and at 16× a gathering lasts 625 ms and the walk to it 640 ms, so the movement shows mostly from 1× to 4×.
 *Rejected:* a movement at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the character stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the character still walks and is dropped; for the walk of „Obchód”: a few small steps on the same side of the prop — they cover nothing, but at 1× they are easily taken for „Zbierz”; a walk around the prop, behind it too — closest to the word „obchód”, but a character behind the prop has to be drawn in the depth of the scene, which the scene does not do, with more code and more collisions with the landscapes; the other side only where the place there is free — nothing is covered, but the sticks, the stones, the mushrooms, the moss and the fibre have no free place, so „Obchód” would look different at different resources; for the difference between the resources: one bend with the work of the hands alone differing — less work, but the difference is not seen on a phone; two movements, from the ground and from the bush, the prop telling the rest — the cheapest, but the resources would not have a movement each.
 
 ### D-365 — What flies when something is gathered?
@@ -14950,26 +14927,24 @@ The scene shows every action of a fight by a movement of its own and, where the 
 
 One action a fight holds departs from this: at „Załóż” the character draws a belt round its waist and buckles it, in a fight as outside it, and that movement and the belt in its hands are the same whatever it puts on.
 
-The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
+The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource. Resources may share a movement, since the character goes to the prop of the very resource it gathers.
 
-Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement and a prop of its own, so that a player who reads no word tells one of them from another at 1×. The game's data name the movement and the prop of each of these actions, and both enter the game together with the action. The four „Zaklnij” (D-792) are the exception to a movement and a prop of an action's own: all four show those of „Otul”, so neither their movement nor their prop tells them from one another or from „Otul”.
+Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement, which the game's data name and which enters the game together with the action. These actions may share a movement and a thing held in the hand, with one another and with a gathering. At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with nothing in its hands.
 
-At these actions the prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
+Where one of these actions has a prop, the prop is held in the hand and does not tell which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
 
 Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710
-- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; every action of a fight playing a movement of its own, and one that strikes or heals holding the picture of its thing, where an action that uses no thing holds none; every creature having a movement for each thing it does or meets in a fight; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking; „Załóż” showing the same movement and the same belt whatever is put on. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
-  - complies: a new resource whose movement kneels and digs with both hands, unlike every other
-  - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
-  - complies: a new action at a furnace, at which the character stands bent and works a bellows with both hands
-  - violates: a new action whose held thing is the hammer of „Wytwórz” in another colour
-- **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the exception of the four „Zaklnij”
+- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props and the things in the hands look like, whether a player tells at 1× the actions this decision sets apart, and the beat at a faster pace of an action outside a fight other than a gathering. An agent compares a change with that part:
+  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; a new action at a furnace with the movement and the hammer of „Wytwórz”
+  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×
+- **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the movements that may repeat and for the step of „Idź” and „Idź — ognisko”
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource, each new action and each new creature costs a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and four actions of enchanting that the picture does not tell apart.
-*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time; for an action of a fight that uses no thing: a made-up prop, such as a streak of the movement — a thing the game does not hold; an exception for „Kopnij” and „Odskocz” alone, by their names — it has to be written again with the next such action; for the four „Zaklnij”: a movement and a prop of their own for each, since movements may repeat.
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. The human wants the character to go to the very thing it gathers and a few different movements for variety, not a different one for every thing, so outside a fight movements and held things may repeat. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and actions outside a fight that the picture alone does not tell apart, such as the four of enchanting (D-792), which show what „Otul” shows.
+*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time; for an action of a fight that uses no thing: a made-up prop, such as a streak of the movement — a thing the game does not hold; an exception for „Kopnij” and „Odskocz” alone, by their names — it has to be written again with the next such action; for the movements outside a fight: a movement and a prop of its own for each resource and each action — more drawings than the variety the human wants asks for; for „Idź” and „Idź — ognisko”: a basket and a bundle of brushwood in the hands — what was weighed beside them is unknown.
 
 ### D-830 — What does the scene show of a fight?
 

@@ -4,6 +4,9 @@ This directory holds the variants of the drawings of the game's scene: other ver
 scene already draws, kept out of the game until the human chooses one (D-601). The game takes only
 the pictures in `assets/sprites/`, so nothing here reaches a player.
 
+The variants `a`, `b` and `c` in `landscapes/forest/` wait for no choice: the human keeps the present
+forest on the map Las and keeps these three for future maps, so they stay here (D-601).
+
 The place of a variant is `<kind>/<identifier>/<label>/`:
 
 - `<kind>` is `characters`, `creatures`, `things` or `landscapes`.

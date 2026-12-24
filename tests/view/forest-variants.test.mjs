@@ -1,6 +1,6 @@
-// The three forests of the game's own that wait for the human's choice (D-601): each has all the trees
-// of the forest and keeps the rules of a layout where the present trees stand. The change that brings
-// the chosen one into the game removes the variants and this file.
+// The three forests of the game's own that the human keeps for future maps, while the map Las keeps its
+// present forest (D-601): each has all the trees of the forest and keeps the rules of a layout where the
+// present trees stand. They wait for no choice, so no change removes them for want of one.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync } from "node:fs";
 import { test } from "node:test";
@@ -54,6 +54,7 @@ function forestOf(label) {
 
 for (const label of LABELS) {
   test(`the variant ${label} of the forest has a picture of every tree`, () => {
+    // decision: D-601 "The variants `a`, `b` and `c` of the forest are the exception"
     assert.deepEqual(
       filesOf(label),
       TREES.map((key) => `${key}.png`),

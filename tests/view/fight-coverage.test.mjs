@@ -55,6 +55,7 @@ test("every action and every state of a fight has a movement of its own, which n
 
 // invariant: scene-picture-coverage
 test("an action that strikes, throws or heals has the picture of each thing it is done with in a hand, and no other action holds one", () => {
+  // decision: D-720 "The scene shows every action of a fight by a movement of its own and, where the action uses a thing, by that thing held in the hand (D-832), and an action of a fight that uses no thing, as „Kopnij” and „Odskocz”, by a movement alone"
   // decision: D-832 "While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with"
   for (const [kind, action] of COMBAT) {
     const used = usedBy(action);

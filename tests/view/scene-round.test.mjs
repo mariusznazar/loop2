@@ -67,6 +67,7 @@ test("each crossing starts on the first frame of the run sheet", () => {
 });
 
 test("„Zbierz” stays at its place to the end", () => {
+  // decision: D-720 "The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it"
   const scene = sceneOf(doing(GATHER));
   for (let ms = 0; ms < 10000; ms += 90)
     assert.deepEqual(placeOf(scene, ms), [HERE, "right"]);

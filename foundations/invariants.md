@@ -1349,14 +1349,14 @@ A file git tracks points to a place the author keeps outside the repository only
 The game's credits hold, for every pack of pictures under `assets/sprites/` whose licence asks for a credit, a line that names what the pack is for, its title, its author, its page with a link, its licence with a link and how the files of the game differ from its source, the pack of a file that is of a pack being the one the list of the sprite files in `README.md` names.
 
 - **Method:** test
-- **Rests on:** pixel-crawler-terms · smoke-fire-particle-licence · cc-by-3-adaptation-credit · cc-by-3-licence-copy
+- **Rests on:** pixel-crawler-terms · cc-by-3-adaptation-credit · cc-by-3-licence-copy
 - **Derives from:** D-271
 - **Part:** browser-view
 - **Violated:** no
 
 ## scene-picture-coverage
 
-Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering that no other resource and no other action names. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement that no other action names, and a held thing that no other of them names. The four „Zaklnij” are the exception D-720 gives: each names in those data a movement and a held thing, which need not be its own. Every action of a fight that those data hold, „Załóż” included, names in them a movement that no other action names, one that strikes or heals with an item has for each such item a picture in the hand that no other item has, and every creature that those data hold names in them a movement for each thing it does or meets in a fight.
+Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering. Every action other than the actions of a fight, „Zbierz” and „Obchód” that those data hold names in them a movement. Every action of a fight that those data hold, „Załóż” included, names in them a movement that no other action names, one that strikes or heals with an item has for each such item a picture in the hand that no other item has, and every creature that those data hold names in them a movement for each thing it does or meets in a fight.
 
 - **Method:** test
 - **Rests on:** none

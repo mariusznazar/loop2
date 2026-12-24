@@ -407,17 +407,17 @@ test("only the opaque pixels of a wall take the room, on the side its mirroring 
 test("the room holds the places of the seven props, and a taken stretch takes those it touches", () => {
   // decision: D-622 "Beside the campfire each layout leaves room for seven props, one for each resource"
   assert.equal(placesLeft([]), 7);
-  // The fibre takes columns 17 to 34, the moss 40 to 51, the berry bush 252 to 280.
+  // The fibre takes columns 17 to 34, the moss 39 to 52, the berry bush 252 to 280.
   assert.equal(placesLeft([[16, 16]]), 7);
   assert.equal(placesLeft([[16, 17]]), 6);
-  assert.equal(placesLeft([[34, 40]]), 5);
-  assert.equal(placesLeft([[35, 39]]), 7);
+  assert.equal(placesLeft([[34, 39]]), 5);
+  assert.equal(placesLeft([[35, 38]]), 7);
   assert.equal(placesLeft([[281, 319]]), 7);
   assert.equal(placesLeft([[280, 319]]), 6);
   assert.equal(
     placesLeft([
       [16, 16],
-      [40, 40],
+      [39, 39],
       [252, 252],
     ]),
     5,

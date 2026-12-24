@@ -30,7 +30,7 @@ export type SceneSpot = {
  * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
  * 25 pixels wide, which holds each character standing: at the sticks (frame 42) it spans 62 to 86 and
  * the sticks 80 to 101, at the bush (frame 224) 244 to 268 and the bush 252 to 280, and at the moss
- * (frame 32) 52 to 76 and the moss 40 to 51, which lies to its left.
+ * (frame 32) 52 to 76 and the moss 39 to 52, which lies to its left.
  */
 export type ScenePropSpot = SceneSpot &
   ScenePropPlace & {
@@ -215,23 +215,23 @@ export const SCENE_FIGHT = {
 };
 
 /**
- * The cloud of dust of a missed gathering: the eight cells of smoke of the pack Smoke & Fire Animated
- * Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so that one of the two
- * stands out on light ground and on dark (D-271). A miss plays it once, from the whole cloud to its last
- * scraps, within the 300 ms of an effect of an ordinary event.
+ * The cloud of dust of a missed gathering, the game's own drawing: puffs flung up and apart, with clods of
+ * soil that fall back, in a light beige body and a dark brown rim, so that one of the two stands out on
+ * light ground and on dark (D-271). A miss plays it once, from the whole cloud to its last scraps, within
+ * the 300 ms of an effect of an ordinary event.
  */
 export const SCENE_DUST = {
   file: "dust.png",
   width: 16,
   height: 16,
-  frames: 8,
+  frames: 7,
 } as const satisfies ScenePicture;
 
 /**
  * Where the effects of a gathering's end stand, in the scene's pixels. Relative to the left edge of
  * the mage's frame is the point on the mage's body, above the line it stands on, where the icon of a
  * gathered resource lands (`body`). The cloud of dust stands on the line of the prop with its picture's
- * lowest row `dustSink` pixels below it, where its smoke ends two rows above the picture's bottom edge.
+ * lowest row `dustSink` pixels below it, so that it lies over the foot of the prop.
  */
 export const SCENE_EFFECTS = {
   body: { x: SCENE.mageMiddle, up: 18 },
@@ -242,7 +242,7 @@ export const SCENE_EFFECTS = {
 
 /**
  * The smaller flame of a burning campfire in its last minutes: its own sheet, the same four frames of
- * the same stones and logs as the full flame's, with the flame's fan cut down by hand (D-271), and the
+ * the same stones and logs as the full flame's, with pixels of the flame alone taken away (D-373), and the
  * minutes of burning left at or below which the fire shows it. A stick added to a burning fire gives
  * 20 minutes (the data of items), so the smaller flame says to feed the fire before it dies.
  */
@@ -360,7 +360,7 @@ export const SCENE_MOMENTS = {
  */
 export const SCENE_PROPS = {
   stick: {
-    picture: { file: "sticks.png", width: 22, height: 13, frames: 1 },
+    picture: { file: "sticks.png", width: 22, height: 14, frames: 1 },
     place: { x: 80, y: 132 },
     mageAt: 42,
     mageFaces: "right",
@@ -374,8 +374,8 @@ export const SCENE_PROPS = {
     across: { mageAt: 256, mageFaces: "left" },
   },
   moss: {
-    picture: { file: "moss.png", width: 12, height: 9, frames: 1 },
-    place: { x: 40, y: 128 },
+    picture: { file: "moss.png", width: 14, height: 12, frames: 1 },
+    place: { x: 39, y: 128 },
     mageAt: 32,
     mageFaces: "left",
     across: { mageAt: -5, mageFaces: "right" },

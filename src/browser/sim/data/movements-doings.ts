@@ -1,8 +1,6 @@
 /**
  * The movements of the actions that are neither of a fight nor a gathering, and the plays that give
- * each action its own (D-720), but for the four „Zaklnij”, which repeat those of „Otul”. Each other
- * action differs from every other by the thing in the hand and by the whole body, since the hands alone
- * are too small to be told apart on a phone.
+ * each action its movement (D-720). Actions may share a movement and a held thing.
  */
 import {
   ASTRIDE,
@@ -31,7 +29,6 @@ const DOWN: Arm = { drawing: "straight" };
 const LOW: Arm = { drawing: "slanted" };
 const LEVEL: Arm = { drawing: "straight", turns: 1 };
 const HIGH: Arm = { drawing: "slanted", turns: 1 };
-const BEHIND_HIGH: Arm = { drawing: "slanted", turns: 2 };
 const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
 /** The hand before the waist, before the brow, and under the chin. */
@@ -139,97 +136,6 @@ const WANDERS: DescribedMovement = {
   when: "both",
   still: 2,
   holds: { far: "staff" },
-};
-
-/**
- * „Idź”: a quick step, a hand reaching ahead and an empty basket in the other behind. The hand reaches
- * low, since a level arm lies over the face like a spyglass.
- */
-const WALKS_FOR: DescribedMovement = {
-  kind: "described",
-  images: [
-    image("leaning", "level", { near: BEHIND_LOW, far: LOW }, ASTRIDE, {
-      near: HANGS,
-    }),
-    image(
-      "leaning",
-      "level",
-      { near: BEHIND_LOW, far: LOW },
-      PASSING_FAR,
-      { near: HANGS },
-      { shift: { forward: 0, up: 1 } },
-    ),
-    image("leaning", "level", { near: BEHIND_LOW, far: LOW }, ASTRIDE_FAR, {
-      near: HANGS,
-    }),
-    image(
-      "leaning",
-      "level",
-      { near: BEHIND_LOW, far: LOW },
-      PASSING_NEAR,
-      { near: HANGS },
-      { shift: { forward: 0, up: 1 } },
-    ),
-  ],
-  beatMs: 150,
-  repeats: true,
-  when: "both",
-  still: 0,
-  holds: { near: "basket" },
-};
-
-/** The bundle lies on the back, so the arm that holds it is drawn before the head. */
-const LOADED = [
-  "farArm",
-  "farLeg",
-  "nearLeg",
-  "torso",
-  "nearArm",
-  "head",
-] as const;
-
-/** „Idź — ognisko”: a stooped, heavy step under a bundle of brushwood. */
-const CARRIES_WOOD: DescribedMovement = {
-  kind: "described",
-  images: [
-    image(
-      "stooped",
-      "level",
-      { near: BEHIND_HIGH, far: LOW },
-      ASTRIDE,
-      { near: HANGS },
-      { order: LOADED },
-    ),
-    image(
-      "stooped",
-      "level",
-      { near: BEHIND_HIGH, far: DOWN },
-      PASSING_FAR,
-      { near: HANGS },
-      { order: LOADED },
-    ),
-    image(
-      "stooped",
-      "level",
-      { near: BEHIND_HIGH, far: LOW },
-      ASTRIDE_FAR,
-      { near: HANGS },
-      { order: LOADED },
-    ),
-    image(
-      "stooped",
-      "level",
-      { near: BEHIND_HIGH, far: DOWN },
-      PASSING_NEAR,
-      { near: HANGS },
-      { order: LOADED },
-    ),
-  ],
-  beatMs: 420,
-  repeats: true,
-  when: "both",
-  still: 0,
-  holds: { near: "brushwood" },
 };
 
 /** „Wyrzuć”: turns a sack upside down and shakes it out, within the second the action takes. */
@@ -802,8 +708,6 @@ const RENEWS: DescribedMovement = {
 export const DOING_MOVEMENTS = {
   explore: EXPLORES,
   wander: WANDERS,
-  walkFor: WALKS_FOR,
-  carryWood: CARRIES_WOOD,
   emptySack: EMPTIES_SACK,
   layHearth: LAYS_HEARTH,
   lightHearth: LIGHTS_HEARTH,
@@ -823,12 +727,15 @@ export const DOING_MOVEMENTS = {
   renew: RENEWS,
 } satisfies Readonly<Record<string, DescribedMovement>>;
 
-/** The movement of each action. A test names an action outside a fight that has no row here. */
+/**
+ * The movement of each action. A test names an action outside a fight that has no row here. `run` is the
+ * ordinary step, from the sheet that every character has.
+ */
 export const DOING_PLAYS = {
   explore: { movements: "explore" },
   wander: { movements: "wander" },
-  walkTo: { movements: "walkFor" },
-  walkToCampfire: { movements: "carryWood" },
+  walkTo: { movements: { way: "run", place: "run" } },
+  walkToCampfire: { movements: { way: "run", place: "run" } },
   drop: { movements: "emptySack" },
   craftCampfire: { movements: "layHearth" },
   lightCampfire: { movements: "lightHearth" },
@@ -849,9 +756,8 @@ export const DOING_PLAYS = {
   wrap: { movements: "wrap" },
   sense: { movements: "sense" },
   renew: { movements: "renew" },
-  // The four „Zaklnij” repeat the movement of „Otul”, with its thing (D-720).
   enchantFlame: { movements: "wrap" },
   enchantEmber: { movements: "wrap" },
   enchantFrost: { movements: "wrap" },
   enchantWarmth: { movements: "wrap" },
-} as const satisfies Plays<keyof typeof DOING_MOVEMENTS>;
+} as const satisfies Plays<keyof typeof DOING_MOVEMENTS | "run">;

@@ -2,8 +2,8 @@
  * The credits of the icons (D-27, D-47) in the two forms the game shows them: the row of a collapser (D-500)
  * with the list it folds, on the login card, and the window „Autorzy grafiki” over Siedziba, with the same
  * list unfolded. The list of credits is `CreditsList`, one for both, from `creditLines()`: per icon „{name}:
- * „{title}”, {author}, game-icons.net, CC BY 3.0, {changes}”, and after the icons the same line per pack of
- * the scene's pictures, the source page and the licence linked in a new tab.
+ * „{title}”, {author}, game-icons.net, CC BY 3.0, {changes}”, the source page and the licence linked in a
+ * new tab.
  *
  * The section on the login card stands folded under its collapser; the list stays in the document and is
  * hidden while the section stands folded, so every credit is there as before. The whole row folds and
@@ -32,7 +32,7 @@ function NewTabLink({ text, href }: { text: string; href: string }) {
   );
 }
 
-/** The list of the credits of the icons and of the packs of the scene's pictures. */
+/** The list of the credits of the icons. */
 function CreditsList({ id, hidden }: { id?: string; hidden?: boolean }) {
   return (
     <ul className="credits" id={id} hidden={hidden}>

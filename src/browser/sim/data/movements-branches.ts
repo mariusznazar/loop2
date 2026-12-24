@@ -1,6 +1,6 @@
 /**
  * The movements of the actions that the branches with no number open (D-772), and the plays that give
- * each action its own (D-720): first the three outside a fight, then the two of a fight. A movement of a
+ * one for each action (D-720): first the three outside a fight, then the two of a fight. A movement of a
  * fight plays once and ends on the place it began at, so that the next turn starts from there.
  */
 import {

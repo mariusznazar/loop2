@@ -72,7 +72,7 @@ test("the props stand at their places, still, under the character, and no fire w
       [
         ["sticks.png", 0, 80, 132],
         ["berry-bush.png", 0, 252, 122],
-        ["moss.png", 0, 40, 128],
+        ["moss.png", 0, 39, 128],
         ["dry-grass.png", 0, 17, 126],
       ],
     );

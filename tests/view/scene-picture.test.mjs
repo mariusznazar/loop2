@@ -153,6 +153,7 @@ test("a game without a map run has no scene", () => {
 });
 
 test("Zbierz walks the mage to the prop of its target, for each resource", () => {
+  // decision: D-720 "Resources may share a movement, since the character goes to the prop of the very resource it gathers"
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "gather", resource: "stick" })),
@@ -375,7 +376,7 @@ test("the props stand always, also on a tile holding none of them, each at its p
       resource: "stick",
       href: "/sprites/sticks.png",
       width: 22,
-      height: 13,
+      height: 14,
       frames: 1,
       x: 80,
       y: 132,
@@ -392,10 +393,10 @@ test("the props stand always, also on a tile holding none of them, each at its p
     {
       resource: "moss",
       href: "/sprites/moss.png",
-      width: 12,
-      height: 9,
+      width: 14,
+      height: 12,
       frames: 1,
-      x: 40,
+      x: 39,
       y: 128,
     },
     {
@@ -740,7 +741,7 @@ test("the mage's third sheet, the bend, and the cloud of dust come from the data
     file: "dust.png",
     width: 16,
     height: 16,
-    frames: 8,
+    frames: 7,
   });
 });
 
@@ -844,11 +845,11 @@ function effectOf(resource, before, after, events, mageX = MAGE_AT_STICKS) {
 
 test("a hit flies the resource's icon from the middle of its prop to the mage's body, 32 right of its frame's edge and 18 over the ground line", () => {
   // decision: D-365 "When a gathering ends with a piece more in the backpack"
-  // Sticks at 80 × 132, 22 × 13: their middle is 91 and 125.5. The mage's frame at 42: body 74, line 136.
+  // Sticks at 80 × 132, 22 × 14: their middle is 91 and 125. The mage's frame at 42: body 74, line 136.
   assert.deepEqual(effectOf("stick", 0, 1, [finished(STICK)]), {
     kind: "flight",
     href: "/icons/wood-stick.svg",
-    from: { x: 91, y: 125.5 },
+    from: { x: 91, y: 125 },
     to: { x: 74, y: 118 },
   });
   // The bush at 252 × 122, 29 × 27: the middle is 266.5 and 108.5; the mage's frame at 224: body 256.
@@ -899,7 +900,7 @@ test("a „Zbierz” that put no piece into the backpack puts the cloud of dust 
       href: "/sprites/dust.png",
       width: 16,
       height: 16,
-      frames: 8,
+      frames: 7,
       x: 83,
       y: 134,
     },
@@ -1145,47 +1146,53 @@ test("a burning fire draws the smaller flame with 20 minutes of burning left or 
 
 // D-373, D-271, D-273. A new file of assets/sprites/ does not change that trust boundary of the part,
 // which the permanent refusal test of sprite-file-content holds for every file the builds take; its content
-// is checked here as well: it must hold pixels alone and be the full flame's sheet with the flame cut
-// down, on the same stones. Catches a file with a chunk that carries text or a profile, a sheet of
-// another size, a colour the pack's fire does not have, and any change to a pixel that is not the
-// flame's, a stone and a log included.
-test("the smaller flame's file holds pixels alone, is the full flame's sheet with only the flame's pixels cut down, and has no new colour", () => {
+// is checked here as well: it must hold pixels alone and be the full flame's sheet with only pixels of the
+// flame changed, on the same stones and logs. Catches a file with a chunk that carries text or a profile,
+// a sheet of another size, a colour the full flame's sheet does not have, any change to a stone or a log,
+// and a taken pixel of the flame that shows anything but what stands under it.
+test("the smaller flame's file holds pixels alone, is the full flame's sheet with only the flame's pixels changed, and has no new colour", () => {
   // decision: D-373 "A burning campfire in the scene shows its full flame"
   // decision: D-271 "A sprite file holds pixels alone"
-  // The five reds and browns the full flame is drawn in, as the pixels of fire.png hold them.
-  const FLAME = ["124,9,12", "178,24,24", "222,83,37", "40,22,19", "76,44,28"];
-  const BLACK = [0, 0, 0, 255];
+  // The two reds, the orange and the yellow the flame is drawn in, as the pixels of fire.png hold them.
+  const FLAME = ["168,22,20", "226,74,24", "245,147,40", "255,214,92"];
   const full = decodePng("fire.png");
   const small = decodePng("fire-small.png");
+  const isFlame = (pixel) => FLAME.includes(pixel.slice(0, 3).join());
   assert.deepEqual(small.types, ["IHDR", "IDAT", "IEND"], "pixels alone");
   assert.deepEqual(
     [small.width, small.height],
     [128, 32],
     "four frames of 32 × 32",
   );
-  const cut = [0, 0, 0, 0];
+  const colours = new Set(full.pixels.flat().map(String));
+  assert.deepEqual(
+    small.pixels.flat().filter((pixel) => !colours.has(String(pixel))),
+    [],
+    "no new colour",
+  );
   for (let y = 0; y < 32; y++)
-    for (let x = 0; x < 128; x++) {
-      const was = full.pixels[y][x];
-      const is = small.pixels[y][x];
-      if (was.join() === is.join()) continue;
-      assert.ok(
-        FLAME.includes(was.slice(0, 3).join(",")),
-        `${x},${y} was no flame`,
+    for (let x = 0; x < 128; x++)
+      if (full.pixels[y][x].join() !== small.pixels[y][x].join())
+        assert.ok(isFlame(full.pixels[y][x]), `${x},${y} was no flame`);
+  // Under the flame the stones, the logs and the pit are one still picture in all eight frames.
+  for (let y = 0; y < 32; y++)
+    for (let x = 0; x < 32; x++) {
+      const under = new Set(
+        [full, small].flatMap(({ pixels }) =>
+          [0, 32, 64, 96]
+            .map((left) => pixels[y][left + x])
+            .filter((pixel) => !isFlame(pixel))
+            .map(String),
+        ),
       );
-      assert.deepEqual(is, BLACK, `${x},${y} is the pit's black`);
-      cut[Math.floor(x / 32)]++;
+      assert.ok(under.size <= 1, `${x},${y} shows ${[...under].join(" and ")}`);
     }
   // Each of the four frames loses part of its flame, none all of it.
-  const flame = (image, frame) => {
-    let count = 0;
-    for (let y = 0; y < 32; y++)
-      for (let x = frame * 32; x < frame * 32 + 32; x++)
-        if (FLAME.includes(image.pixels[y][x].slice(0, 3).join(","))) count++;
-    return count;
-  };
+  const flame = ({ pixels }, frame) =>
+    pixels
+      .flatMap((row) => row.slice(frame * 32, frame * 32 + 32))
+      .filter(isFlame).length;
   for (let frame = 0; frame < 4; frame++) {
-    assert.ok(cut[frame] > 0, `frame ${frame} is smaller`);
     assert.ok(flame(small, frame) > 0, `frame ${frame} still has a flame`);
     assert.ok(
       flame(small, frame) <= flame(full, frame) * 0.7,

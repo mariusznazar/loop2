@@ -1196,12 +1196,6 @@ The GitHub repository `mariusznazar/screenshots` is public.
 
 - **Source:** https://api.github.com/repos/mariusznazar/screenshots (no archived copy exists in the Internet Archive's CDX index, checked 2026-11-16) § the repository object, field `visibility` — `"visibility": "public"`; read 2026-11-16
 
-## smoke-fire-particle-licence
-
-The page of the pack Smoke & Fire Animated Particle [16x16] on OpenGameArt gives KnoblePersona as its author and CC-BY 3.0 as its licence, the name of the licence linking to the Creative Commons Attribution 3.0 licence at http://creativecommons.org/licenses/by/3.0/.
-
-- **Source:** https://opengameart.org/content/smoke-fire-animated-particle-16x16 (archived: https://web.archive.org/web/20260929142553/https://opengameart.org/content/smoke-fire-animated-particle-16x16, 2026-09-29) § author — "KnoblePersona" · § License(s) — "CC-BY 3.0", a link to http://creativecommons.org/licenses/by/3.0/; read 2026-11-14
-
 ## docker-desktop-start-detach
 
 `docker desktop start` starts Docker Desktop, and with the option `--detach` it does not synchronously wait for the requested operation to complete.
@@ -1463,4 +1457,5 @@ The metafile of a bundle esbuild 0.28.2 makes lists under `inputs` every file re
 | game-icons-sharp-axe-title | withdrawn: the icon was not picked for Naostrz, as it reads as the hatchet item | game-icons-stone-wheel-title |
 | lpc-wolf-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
 | cc-by-4-credit | withdrawn: no decision is based on it and no invariant rests on it | none |
+| smoke-fire-particle-licence | withdrawn: no decision is based on it and no invariant rests on it | none |
 | lpc-bears-deer-lions-licence | withdrawn: no decision is based on it and no invariant rests on it | none |

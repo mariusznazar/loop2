@@ -3,20 +3,15 @@ import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
-import {
-  ICON_CREDITS,
-  ICON_LICENCE,
-  INTERFACE_ICONS,
-  PACK_CREDITS,
-} from "./credits.js";
+import { ICON_CREDITS, ICON_LICENCE, INTERFACE_ICONS } from "./credits.js";
 
 const SOURCE_SITE = "game-icons.net";
 
-/** One line of the section of credits: the credit of the icon of something the data names, or of a pack of the scene. */
+/** One line of the section of credits: the credit of the icon of something the data names or of the interface. */
 export type CreditLine = {
   /** Name of what the icon shows, from the data, or of the place of an icon of the interface. */
   name: string;
-  /** Title of the icon, as its page on game-icons.net gives it, or of the pack; from the data. */
+  /** Title of the icon, as its page on game-icons.net gives it; from the data. */
   title: string;
   author: string;
   /** The site of the source page, as the line's text names it. */
@@ -69,9 +64,9 @@ const WITH_ICONS: readonly WithIcon[] = [
   ...INTERFACE_ICONS,
 ];
 
-/** The credits, one per icon the data names in the order of WITH_ICONS, then one per pack of the scene. Pure. */
+/** The credits, one per icon the data names in the order of WITH_ICONS. Pure. */
 export function creditLines(): CreditLine[] {
-  const icons = WITH_ICONS.map((named): CreditLine => {
+  return WITH_ICONS.map((named): CreditLine => {
     const credit = ICON_CREDITS[named.icon];
     if (!credit)
       throw new Error(`credit-lines: no credit for the icon ${named.icon}`);
@@ -86,15 +81,4 @@ export function creditLines(): CreditLine[] {
       changes: credit.changes,
     };
   });
-  const packs = PACK_CREDITS.map((pack): CreditLine => ({
-    name: pack.name,
-    title: pack.title,
-    author: pack.author,
-    sourceSite: pack.sourceSite,
-    sourceUrl: pack.sourceUrl,
-    licenceName: pack.licenceName,
-    licenceUrl: pack.licenceUrl,
-    changes: pack.changes,
-  }));
-  return [...icons, ...packs];
 }

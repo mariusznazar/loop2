@@ -177,7 +177,7 @@ test("a stop drawn again on its last image has the usual view", () => {
 test("the icon of a gathering flies between its places as the view shows them", () => {
   // decision: D-835 "The icon that flies to the character after a gathering (D-365) keeps its size and flies between the places where the prop and the character are seen"
   // The mage stands at the sticks, its frame at 42, so the closer view starts at the left edge. The
-  // icon goes from the sticks, 91 and 125.5, to the mage's body, 74 and 118.
+  // icon goes from the sticks, 91 and 125, to the mage's body, 74 and 118.
   const gathering = (count) => {
     const state = doing(STICKS);
     const { character } = state.run;
@@ -195,7 +195,7 @@ test("the icon of a gathering flies between its places as the view shows them", 
   ]);
   const flight = (ms) => scene.at(ms).elements.flight;
   near(flight(1000).x, 91, "the sticks in the usual view");
-  near(flight(1000).y, 125.5, "the sticks in the usual view");
+  near(flight(1000).y, 125, "the sticks in the usual view");
   // Two thirds across at 1200, the view half way: all is 336 / 299.25 as large, from 16.625 down.
   near(flight(1200).x, (91 - (17 * 2) / 3) * (336 / 299.25), "seen at 1200");
   // The end of the flight, 300 ms in, the view 0.84375 of the way to 262.5 wide.

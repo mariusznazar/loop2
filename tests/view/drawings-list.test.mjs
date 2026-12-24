@@ -290,8 +290,6 @@ test("the names of the present data label the groups and their motions", () => {
       "Zbierz · zioło, Obchód · zioło",
       "Eksploruj",
       "Wędruj",
-      "Idź",
-      "Idź — ognisko",
       "Wyrzuć",
       "Wytwórz — ognisko",
       "Zapal — ognisko",
