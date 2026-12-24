@@ -91,6 +91,7 @@ const explanationAfter = (element, id) => {
 };
 
 test("a rule with a fault shows its mark as the only button of its row", async () =>
+  // decision: D-288 "The mark of D-305, a row's only button, unfolds its explanation under the row, opening no editing."
   withPage(async (page) => {
     const { element } = await mount(page, { 2: COVERED_BY_1 });
     const mark = markIn(rowOf(element, 2));
@@ -106,6 +107,8 @@ test("a rule with a fault shows its mark as the only button of its row", async (
   }));
 
 test("a click on the mark unfolds the explanation under its row and opens no editing", async () =>
+  // decision: D-288 "The mark of D-305, a row's only button, unfolds its explanation under the row, opening no editing."
+  // decision: D-306 "A click on the mark of a rule that surely will not start (D-305) is the one click on a rule's row that opens no editing."
   withPage(async (page) => {
     const { element, calls } = await mount(page, { 2: COVERED_BY_1 });
     assert.equal(explanationAfter(element, 2), null);
@@ -126,6 +129,14 @@ test("a click on the mark unfolds the explanation under its row and opens no edi
       calls.filter((call) => call[0] === "open"),
       [],
       "the mark opens no editing",
+    );
+    await inAct(() =>
+      press(rowOf(element, 2).querySelector(".rule-condition")),
+    );
+    assert.deepEqual(
+      calls.filter((call) => call[0] === "open"),
+      [["open", { groupId: 1, ruleId: 2 }]],
+      "a click beside the mark opens the editing",
     );
   }));
 

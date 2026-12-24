@@ -714,7 +714,8 @@
  * which takes a tap on the text apart from the collapser of a header; in the computer layout it draws
  * no box, so its parts stand in the row as items of the row's own line, and the cover behind a
  * collapser (`rule-list-gap`) is not drawn. The phone layout gives the text and the cover a box (the
- * block below), and a row holds no button there nor in the computer layout.
+ * block below), and a row holds no button there nor in the computer layout, save the mark of its
+ * fault (D-305).
  */
 .rule-list-body {
   display: contents;

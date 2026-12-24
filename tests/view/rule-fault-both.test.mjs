@@ -110,6 +110,7 @@ const bothButtonOf = (explanation) =>
   ) ?? null;
 
 test("a folded group with a faulty rule shows the mark in its header", async () =>
+  // decision: D-295 "While one of its program rules has the mark of a rule that surely will not start (D-305), its header shows that mark too, and a click on it opens no editing and unfolds the group, as otherwise only the collapser of the header does (D-500), with the explanation of the first rule from the top that has the mark."
   withPage(async (page) => {
     const { element } = await mount(page, { 2: COVERED_BY_1 }, [1]);
     const mark = groupMarkOf(element, 1);
@@ -126,6 +127,7 @@ test("an unfolded group shows no mark in its header", async () =>
   }));
 
 test("a click on the group's mark unfolds the group and the explanation of its first faulty rule", async () =>
+  // decision: D-295 "While one of its program rules has the mark of a rule that surely will not start (D-305), its header shows that mark too, and a click on it opens no editing and unfolds the group, as otherwise only the collapser of the header does (D-500), with the explanation of the first rule from the top that has the mark."
   withPage(async (page) => {
     const { element, calls } = await mount(page, { 2: COVERED_BY_1 }, [1]);
     await inAct(() => press(groupMarkOf(element, 1)));
@@ -142,11 +144,19 @@ test("a click on the group's mark unfolds the group and the explanation of its f
   }));
 
 test("after the group unfolds, its explanation stands under the first faulty rule", async () =>
+  // decision: D-295 "While one of its program rules has the mark of a rule that surely will not start (D-305), its header shows that mark too, and a click on it opens no editing and unfolds the group, as otherwise only the collapser of the header does (D-500), with the explanation of the first rule from the top that has the mark."
   withPage(async (page) => {
-    const shown = await mount(page, { 2: COVERED_BY_1 }, [1]);
+    const faults = { 1: CONTRADICTION, 2: COVERED_BY_1 };
+    const shown = await mount(page, faults, [1]);
+    assert.equal(
+      headerOf(shown.element, 1).querySelectorAll(".rule-fault-mark").length,
+      1,
+      "one mark for the two faulty rules",
+    );
     await inAct(() => press(groupMarkOf(shown.element, 1)));
     await inAct(() => shown.update({ ...shown.props, folded: [] }));
-    assert.ok(explanationAfter(shown.element, 2), "rule 2 explains its fault");
+    assert.ok(explanationAfter(shown.element, 1), "rule 1 explains its fault");
+    assert.equal(explanationAfter(shown.element, 2), null);
     assert.equal(groupMarkOf(shown.element, 1), null);
   }));
 
@@ -172,6 +182,7 @@ test("a contradictory rule's explanation offers no „Pokaż obie reguły”", a
   }));
 
 test("„Pokaż obie reguły” sets the rule and its cause apart, and only them", async () =>
+  // decision: D-811 "„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the row of that rule and the row of the rule that is the cause apart with a line in `warning` inside the edge of each row, until the explanation is folded, and changes the background of neither row."
   withPage(async (page) => {
     const shown = await mount(page, { 2: COVERED_BY_1, 3: CONTRADICTION });
     await inAct(() => press(markIn(rowOf(shown.element, 2))));
@@ -195,6 +206,7 @@ test("„Pokaż obie reguły” unfolds the folded group of the cause", async ()
   }));
 
 test("the setting apart goes when the explanation is folded", async () =>
+  // decision: D-811 "„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the row of that rule and the row of the rule that is the cause apart with a line in `warning` inside the edge of each row, until the explanation is folded, and changes the background of neither row."
   withPage(async (page) => {
     const shown = await mount(page, { 2: COVERED_BY_1 });
     await inAct(() => press(markIn(rowOf(shown.element, 2))));

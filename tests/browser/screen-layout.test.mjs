@@ -245,8 +245,9 @@ for (const layout of Object.keys(LAYOUTS)) {
 for (const layout of Object.keys(LAYOUTS)) {
   // Catches a mark or an explanation that widens its row, or a touch field under 48 px in the phone layout.
   test(`the run with a mark standing and its explanation unfolded fits the ${layout} layout`, async () => {
+    // decision: D-396 "Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide, a value taken from Android's accessibility guidance, and a control drawn smaller holds it by the area that takes its touch."
     // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
-    // decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, and for the other two reasons once the rule would start but for the rule above or for the missing pieces alone."
+    // decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, for a covered rule once it would start but for the rule above, and for a threshold once no rule gathers a missing item any more and the rule would start but for the missing pieces alone."
     await game.onPage({ layout, player: withFault }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.run);
       const mark = page

@@ -37,7 +37,7 @@ const threshold = (waitedMs) => ({ reason: "threshold", waitedMs });
 /** „Zawsze → Wędruj” below the rule „Eksploruj”, which has no fault then. */
 const UNCOVERED = programOf(rule(2, EXPLORE), rule(1, WANDER));
 
-// decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, and for the other two reasons once the rule would start but for the rule above or for the missing pieces alone."
+// decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, for a covered rule once it would start but for the rule above, and for a threshold once no rule gathers a missing item any more and the rule would start but for the missing pieces alone."
 test("a covered rule that could start at minute 0 begins its count at 0 with the send", () => {
   const state = sent(COVERED);
   assert.deepEqual(marks(state), { 2: covered(0) });
