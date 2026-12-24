@@ -14,6 +14,7 @@ import type {
 } from "./figure-parts.js";
 import type { ThingId } from "./movements.js";
 import { SCENE_CREATURES, SCENE_FIGHT, type ScenePicture } from "./scene.js";
+import { DOING_THINGS } from "./things-doings.js";
 
 /** A pixel of a cell, from its left and top edges. */
 export type CellPixel = { x: number; y: number };
@@ -69,19 +70,20 @@ export type ThingCell = { cell: number; grip: CellPixel };
 
 /**
  * A thing a hand can hold, drawn as a figure facing right holds it. A thing that looks the same both
- * ways names one cell twice.
+ * ways names one cell twice, and one never held aslant may show in the second another state of itself,
+ * such as a belt worn.
  */
 export type HeldThing = {
   picture: ScenePicture;
   /** Hangs straight down from the grip. */
   straight: ThingCell;
-  /** Points half way between down and forward. */
+  /** Points half way between down and forward, or shows the other state. */
   slanted: ThingCell;
 };
 
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
 
-export const THINGS: Things = {};
+export const THINGS: Things = { ...DOING_THINGS };
 
 /**
  * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that

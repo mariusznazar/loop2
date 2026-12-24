@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
   createScenePictures,
@@ -47,11 +48,16 @@ const SET = [
   "forest-ground",
 ].map((name) => `/sprites/${name}.png`);
 
-/** The set of the game, whose plays gather in described movements, so that the parts are in it. */
+const SPRITES = new URL("../../assets/sprites/", import.meta.url);
+
+/** The set of the game, whose described movements bring in the parts and every held thing's file. */
 const GAME_SET = [
   ...SET,
   "/sprites/mage-parts.png",
   "/sprites/craftsman-parts.png",
+  ...readdirSync(SPRITES)
+    .filter((name) => name.startsWith("held-"))
+    .map((name) => `/sprites/${name}`),
 ];
 
 const BUSH = "/sprites/berry-bush.png";
