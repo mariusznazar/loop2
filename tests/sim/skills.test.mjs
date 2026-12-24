@@ -123,13 +123,13 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
   // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   const expected = {
     smallItemGathering: [30, 80, 160, 280, 450, 680, 980],
-    campfireCrafting: [20, 55, 110, 190, 300, 450, 650],
+    campfireCrafting: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
     flameSpell: [2, 6, 14, 30, 60],
     exploration: [15, 45, 100, 200, 340, 540, 820],
-    oneHandedCombat: [15, 40, 100, 300, 550, 870],
-    kicking: [10, 30, 60, 105],
-    dodging: [4, 15, 35, 65],
-    eating: [15, 40, 80, 140, 230],
+    oneHandedCombat: [15, 40, 100, 300, 550, 870, 1270, 1760],
+    kicking: [10, 30, 60, 105, 170, 260],
+    dodging: [4, 15, 35, 65, 110, 175],
+    eating: [15, 40, 80, 140, 230, 360, 540],
     tending: [10, 28, 60, 110, 180, 275, 400, 560, 760],
     weaponCrafting: [3, 8, 15, 25, 40, 60, 85, 115],
     toolCrafting: [5, 12, 22, 35, 55, 80, 110, 145, 185],
@@ -138,8 +138,8 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     wrapSpell: [5, 15, 35, 80, 140, 220],
     sparkSpell: [10, 30, 70, 130, 220],
     gustSpell: [5, 15, 30, 55, 90],
-    senseSpell: [10, 30, 70, 130, 220, 340],
-    renewSpell: [5, 15, 35, 80, 140],
+    senseSpell: [10, 30, 70, 130, 220, 340, 500, 710],
+    renewSpell: [5, 15, 35, 80, 140, 220, 325],
     emberSpell: [5, 15, 30, 55, 90],
     frostSpell: [5, 15, 30, 55, 90],
   };
@@ -177,7 +177,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    4,
+    5,
   );
   state = buyBranch(state, 1, "neatConstruction").state;
   assert.equal(
@@ -186,7 +186,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    2,
+    3,
   );
   assert.equal(buyBranch(state, 1, "neatConstruction").state, state);
   state = buyBranch(state, 1, "carefulFeeding").state;
@@ -197,7 +197,7 @@ test("purchases charge successive costs in one skill, cannot overspend or exceed
   );
   assert.equal(
     skillProgress(state.team.characters[0].skills, "campfireCrafting").points,
-    0,
+    1,
   );
   assert.equal(buyBranch(state, 1, "carefulFeeding").state, state);
   assert.deepEqual(state.team.characters[1], original.team.characters[1]);

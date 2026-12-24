@@ -548,7 +548,8 @@ test("the first club crafted brings Odnów with its tree, and the first rope cra
   const found = discoveries(made.events);
   assert.equal(found.length, 1);
   assert.equal(found[0].minute, 1);
-  assert.deepEqual(found[0].actions, ["renew"]);
+  // „Wielka odnowa” is the other action of the tree of Odnów (D-773), so the tree brings it with Odnów.
+  assert.deepEqual(found[0].actions, ["renew", "greatRenewal"]);
   assert.deepEqual(found[0].trees, ["renewSpell"]);
   assert.deepEqual(found[0].conditions, []);
   assert.deepEqual(found[0].items, []);

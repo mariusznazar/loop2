@@ -109,19 +109,41 @@ test("each new branch stands after the branches of its tree, in the order of the
     "patrol",
     "nimbleFingers",
   ]);
+  assert.deepEqual(orderOf("oneHandedCombat"), [
+    "strongerStrike",
+    "weaponThrow",
+    "parry",
+  ]);
+  assert.deepEqual(orderOf("kicking"), ["heavierKick", "legSweep", "pawKick"]);
+  assert.deepEqual(orderOf("dodging"), ["agileDodge", "counter", "vigilance"]);
   assert.deepEqual(orderOf("campfireCrafting"), [
     "carefulFeeding",
     "neatConstruction",
+    "dismantling",
     "quickFeeding",
   ]);
-  assert.deepEqual(orderOf("eating"), ["quickMeal", "nourishingMeal"]);
+  assert.deepEqual(orderOf("eating"), [
+    "quickMeal",
+    "nourishingMeal",
+    "warmMeal",
+  ]);
   assert.deepEqual(orderOf("wrapSpell"), [
     "longerWrap",
     "cheaperWrap",
     "secondSkin",
     "enduringWrap",
   ]);
-  assert.deepEqual(orderOf("renewSpell"), ["deeperRenew", "quickRenew"]);
+  assert.deepEqual(orderOf("senseSpell"), [
+    "furtherSense",
+    "widerSense",
+    "summoning",
+    "cheaperSense",
+  ]);
+  assert.deepEqual(orderOf("renewSpell"), [
+    "deeperRenew",
+    "greatRenewing",
+    "quickRenew",
+  ]);
 });
 
 const ranked = (skill, practice, ranks) => ({

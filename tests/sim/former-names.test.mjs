@@ -68,6 +68,11 @@ const REGISTER = {
     "wrap",
     "sense",
     "renew",
+    "dismantleCampfire",
+    "throwWeapon",
+    "kickPaw",
+    "summon",
+    "greatRenewal",
   ],
   conditions: [
     "always",
@@ -82,6 +87,7 @@ const REGISTER = {
     "opponentHealthBelow",
     "awayFromCampfire",
     "emptyPlace",
+    "attackPossibleWithin",
   ],
   connectives: ["all", "any"],
   gearPlaces: [
@@ -212,6 +218,13 @@ const REGISTER = {
     "cheaperFrost",
     "longerFrost",
     "brittleIce",
+    "dismantling",
+    "weaponThrow",
+    "pawKick",
+    "vigilance",
+    "warmMeal",
+    "summoning",
+    "greatRenewing",
   ],
   maps: [
     "forestEdge",
