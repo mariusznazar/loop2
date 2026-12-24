@@ -19,7 +19,16 @@ import {
   withLocalGame,
 } from "./local-game.mjs";
 import { chosen, openTabs, SCREENS } from "./screens.mjs";
-import { COVERED, sent } from "../sim/fault-marks-fixture.mjs";
+import {
+  ALWAYS,
+  COVERED,
+  EXPLORE,
+  gatherBelow,
+  programOf,
+  rule,
+  sent,
+  WANDER,
+} from "../sim/fault-marks-fixture.mjs";
 
 const MEASURE = new URL(
   "../../.claude/skills/loop2-play/phone-measure.js",
@@ -82,14 +91,37 @@ const faulty = {
   ...advanceMinutes(sent(COVERED), 40).state,
   hints: { shown: Object.keys(HINTS), restored: false },
 };
+/** Three groups: rule 1 alone, three gathering rules, then the covered rule 2. */
+function farProgram() {
+  const group = (id, name, rules) => ({ id, name, condition: ALWAYS, rules });
+  return {
+    groups: [
+      group(1, "A", [rule(1, WANDER)]),
+      group(2, "B", [gatherBelow(10, 3), gatherBelow(11, 4), gatherBelow(12, 5)]),
+      group(3, "C", [rule(2, EXPLORE)]),
+    ],
+    tripPlan: { take: [], bring: [] },
+    nextGroupId: 4,
+    nextRuleId: 13,
+  };
+}
+
+// The covered rule 2 three rules under the rule 1 that covers it: the pair the tab bar can hide (D-811).
+const far = {
+  ...advanceMinutes(sent(farProgram()), 60).state,
+  hints: { shown: Object.keys(HINTS), restored: false },
+};
 let owner;
 let withFault;
+let withFar;
 const game = withLocalGame(async () => {
   owner = await game.newPlayer();
   game.operate("account-role", "owner", owner.email);
   await owner.putState(state);
   withFault = await game.newPlayer();
   await withFault.putState(faulty);
+  withFar = await game.newPlayer();
+  await withFar.putState(far);
 });
 
 /** Opens the pick of the action of the first rule whose action takes a target, so both steps stand. */
@@ -230,6 +262,26 @@ for (const layout of Object.keys(LAYOUTS)) {
         '"·"',
       );
       measured(await faults(page, layout, "run", "a folded group with a mark"));
+    });
+  });
+}
+
+
+for (const layout of Object.keys(LAYOUTS)) {
+  // Catches a cause that a pair set apart puts under the bar of tabs, which stays on top of the window.
+  test(`the cause of a pair set apart stays in sight under the bar of tabs in the ${layout} layout`, async () => {
+    // decision: D-811 "„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the row of that rule and the row of the rule that is the cause apart with an outline in `warning` inside the edge of each row, until the explanation is folded, and changes the background of neither row."
+    await game.onPage({ layout, player: withFar }, async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.run);
+      await page.locator(`${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`).first().click();
+      await page.locator(`${OPEN_SCREEN} [data-rule="2"] .rule-fault-mark button`).click();
+      await page.getByRole("button", { name: "Pokaż obie reguły" }).click();
+      await settled(page);
+      const hit = await page.locator(`${OPEN_SCREEN} [data-rule="1"]`).evaluate((row) => {
+        const box = row.getBoundingClientRect();
+        return row.contains(document.elementFromPoint(box.left + 60, (box.top + box.bottom) / 2));
+      });
+      assert.ok(hit, "the middle of the cause's row is hidden by another element, the bar of tabs in the phone layout");
     });
   });
 }
