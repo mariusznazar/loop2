@@ -662,6 +662,31 @@ test("a game with no map run and no faults loads, and one with a fault and no ma
     loadSavedGame(afterEnd).state.ruleFaults,
     afterEnd.game.ruleFaults,
   );
+  // With no run, the map and the character of the outing are checked against the data and the team alone.
+  const absentCharacter = 9;
+  assert.equal(
+    HEADQUARTERS.game.team.characters.some((c) => c.id === absentCharacter),
+    false,
+  );
+  assertRefused(
+    "an outing of a map the data lack, with no map run",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: {
+        map: "nowhere",
+        character: HEADQUARTERS.game.team.characters[0].id,
+      },
+    }),
+    "shape",
+  );
+  assertRefused(
+    "an outing of a character the team lacks, with no map run",
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: absentCharacter },
+    }),
+    "shape",
+  );
 });
 
 test("a document of another version is refused as version, whatever its game holds", () => {
@@ -1336,20 +1361,6 @@ const CRAFTED = {
     document.game.ruleFaults = {
       rules: { 1: { reason: "threshold", waitedMs: 15000 } },
       outing: null,
-    };
-  },
-  "an outing of a map the data lack": (document) => {
-    dead(document);
-    document.game.ruleFaults = {
-      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
-      outing: { map: "nowhere", character: document.game.run.character.id },
-    };
-  },
-  "an outing of a character the team lacks": (document) => {
-    dead(document);
-    document.game.ruleFaults = {
-      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
-      outing: { map: "forestDeep", character: 9 },
     };
   },
   // The run that ended stands in the document: its outing names its map and its character, no others.
