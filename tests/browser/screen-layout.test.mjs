@@ -190,9 +190,43 @@ for (const layout of Object.keys(LAYOUTS)) {
     // decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, and for the other two reasons once the rule would start but for the rule above or for the missing pieces alone."
     await game.onPage({ layout, player: withFault }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.run);
-      await page.locator(`${OPEN_SCREEN} .rule-fault-mark button`).first().click();
-      await page.locator(`${OPEN_SCREEN} .rule-fault-explain`).first().waitFor();
+      const mark = page
+        .locator(`${OPEN_SCREEN} .rule-fault-mark button`)
+        .first();
+      // Catches the mark drawn as ordinary text: it speaks of something that will not be done, in `warning` (D-305).
+      const [drawn, warning] = await mark.evaluate((button) => {
+        const probe = document.createElement("span");
+        probe.style.color = "var(--warning)";
+        document.body.append(probe);
+        const read = [
+          getComputedStyle(button).color,
+          getComputedStyle(probe).color,
+        ];
+        probe.remove();
+        return read;
+      });
+      assert.equal(drawn, warning);
+      await mark.click();
+      await page
+        .locator(`${OPEN_SCREEN} .rule-fault-explain`)
+        .first()
+        .waitFor();
       measured(await faults(page, layout, "run", "the explanation of a mark"));
+      // Catches the mark of a folded header losing the „·” before the count, or lying over the header (D-305, D-396).
+      await page
+        .locator(
+          `${OPEN_SCREEN} .rule-list-header button[aria-label="Zwiń grupę"]`,
+        )
+        .first()
+        .click();
+      const count = page.locator(`${OPEN_SCREEN} .rule-list-count`).first();
+      assert.equal(
+        await count.evaluate(
+          (each) => getComputedStyle(each, "::before").content,
+        ),
+        '"·"',
+      );
+      measured(await faults(page, layout, "run", "a folded group with a mark"));
     });
   });
 }

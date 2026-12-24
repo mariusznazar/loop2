@@ -99,13 +99,10 @@ function MarkButton({
       onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) =>
         event.stopPropagation()
       }
-      onClick={(event: MouseEvent<HTMLSpanElement>) =>
-        event.stopPropagation()
-      }
+      onClick={(event: MouseEvent<HTMLSpanElement>) => event.stopPropagation()}
     >
       <ReactButton
         text="!"
-        kind="secondary"
         variant="square"
         label={label}
         expanded={open}
@@ -165,12 +162,7 @@ export function FaultExplanation({
     <li className="rule-fault-explain" id={explanationId(id)}>
       {words}
       {onBoth === null ? null : (
-        <ReactButton
-          text={FAULT_BOTH_RULES}
-          kind="action"
-          variant="small"
-          onClick={onBoth}
-        />
+        <ReactButton text={FAULT_BOTH_RULES} variant="small" onClick={onBoth} />
       )}
     </li>
   );
