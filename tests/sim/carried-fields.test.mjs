@@ -82,7 +82,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|current|activeCombat|lastCombat|minutesByAction))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -95,6 +95,7 @@ const SKIPPED = [
   ...branches("the report on absence is not carried", "game.awayReport"),
   ...branches("the stopped loops are not carried", "game.stoppedLoops"),
   ...branches("the counts of rules start anew", "game.ruleCounts"),
+  ...branches("the faults of rules start anew", "game.ruleFaults"),
   ...branches("the counts of the run start anew", "game.run.minutesByAction"),
   ...branches(
     "the map of a run is not carried",

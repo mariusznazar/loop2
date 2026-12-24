@@ -56,7 +56,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 29,
+  version: 30,
   game: {
     programs: [
       {
@@ -289,6 +289,15 @@ export const DOCUMENT = {
     },
     ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0, 5: 0, 6: 0 },
     countsProgram: null,
+    // Three reasons, and the waited time of the third still counting: its map run goes on.
+    ruleFaults: {
+      rules: {
+        1: { reason: "contradictory", waitedMs: 15000 },
+        2: { reason: "covered", waitedMs: 15000 },
+        3: { reason: "threshold", waitedMs: 7500.5 },
+      },
+      outing: null,
+    },
     team: {
       characters: [
         {
@@ -1685,7 +1694,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 29,
+  version: 30,
   game: {
     programs: [
       {
@@ -1727,6 +1736,7 @@ export const HEADQUARTERS = {
     },
     ruleCounts: { 1: 12 },
     countsProgram: 1,
+    ruleFaults: { rules: {}, outing: null },
     team: {
       characters: [
         {

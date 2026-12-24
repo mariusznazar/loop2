@@ -824,4 +824,22 @@ export type GameState = {
    * none shown and not brought back in a new game.
    */
   hints: { shown: HintId[]; restored: boolean };
+  /** The faults of rules this game holds; none in a new game. */
+  ruleFaults: RuleFaults;
+};
+
+/** Why a rule shows a fault: it contradicts another rule, another rule always covers it, or its stock threshold is too low. */
+export type RuleFaultReason = "contradictory" | "covered" | "threshold";
+
+/** A fault of a rule: its reason and the real milliseconds it has waited, from 0 to 15 000 (15 000 means the mark stands). */
+export type RuleFault = { reason: RuleFaultReason; waitedMs: number };
+
+/**
+ * The faults of rules a game holds, by rule identity, and the map run that ended with them: the map
+ * and the character of that run, or null while no run has ended with a fault. No explanation and no
+ * number of a fault is stored, since the program gives them.
+ */
+export type RuleFaults = {
+  rules: Record<RuleId, RuleFault>;
+  outing: { map: MapId; character: CharacterId } | null;
 };

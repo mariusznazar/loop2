@@ -262,6 +262,7 @@ export function newGame(madeAtMs = 0): GameState {
     knowledgeSeen: understandingCounts(newUnderstanding()),
     ruleCounts: null,
     countsProgram: null,
+    ruleFaults: { rules: {}, outing: null },
     team: {
       characters: [],
       chest: { pieces: {} },
