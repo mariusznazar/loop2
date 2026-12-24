@@ -1,8 +1,13 @@
 name: tests
 
 # The one command of tests, `npm test`, on every pull request into `main`, so that a red result shows
-# before the merge. The job's name, `tests`, stays as it is: the rule of the repository that
-# requires this check names it.
+# before the merge. Each machine runs one part of it, `npm test -- --part <name>`, and the parts
+# together are the whole (`PARTS` in `scripts/test.py`), so a request waits for the longest part and
+# not for the sum. At most 4 parts, so that several requests at once fit in the number of jobs
+# GitHub runs for one account at the same time (D-950).
+#
+# The job `tests` gives the result of all the parts. Its name stays as it is: the rule of the
+# repository that requires this check names it.
 #
 # It runs on Linux. The reason stands in D-413 of `foundations/decisions.md`, "How does CI check a
 # pull request into `main`?". A test of containers is skipped, with a message in the log, where no
@@ -13,7 +18,7 @@ name: tests
 # read-only token and no secret, and no step uses the text of the request (its title, its branch
 # name, its description). The actions stand at the commits of their releases, so that a moved tag
 # changes nothing. Beside `npm test` no other command checks anything: the steps before it set the
-# machine up, and nothing in the file scans for secrets, which GitHub's own scan does.
+# machine up, the job `tests` only reads how the parts ended, and nothing in the file scans for secrets, which GitHub's own scan does.
 on:
   pull_request:
     branches: [main]
@@ -26,10 +31,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
-    name: tests
+  part:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      # A part that fails leaves the others running, so that one run shows every failure.
+      fail-fast: false
+      matrix:
+        part: ["1", "2", "3", "4"]
     steps:
       # The whole history, so that `foundation_check.py` finds the commit the branch left `main`
       # from (`git merge-base HEAD`), and `.the-way` at the commit this repository's gitlink
@@ -54,4 +63,20 @@ jobs:
       # The local copies of Ruff, ShellCheck and shfmt that the code checks of `npm test` run.
       - run: python -m venv .runs/quality-venv
       - run: .runs/quality-venv/bin/python -m pip install --require-hashes -r requirements-quality.txt
-      - run: npm test
+      - run: npm test -- --part "$PART"
+        env:
+          PART: ${{ matrix.part }}
+
+  # `always()`, because GitHub skips a job whose needed job did not succeed and counts a skipped job
+  # as a passed check, which would let a red request be merged. The result is `success` only where
+  # every part succeeded; a failed, a skipped and a canceled part each give another word.
+  tests:
+    name: tests
+    needs: part
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$PARTS_RESULT" = success
+        env:
+          PARTS_RESULT: ${{ needs.part.result }}
