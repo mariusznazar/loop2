@@ -52,6 +52,8 @@ export type FallStep = { side: "fall"; signs: Sign[] };
 export type TurnStep = CreatureStep | CharacterStep | FallStep;
 
 export type TurnLook = {
+  /** The signs that stand before the first step. */
+  startsWith: Sign[];
   steps: TurnStep[];
   /** How the fight ended, in its last turn; null in every turn before. */
   outcome: CombatOutcome | null;
@@ -170,6 +172,7 @@ export function turnLooks(
     stunTurns: 0,
   };
   return exchanges.map((exchange, index) => {
+    const startsWith = shown(standing);
     const steps = turnSteps(standing, exchange, characterFirst);
     const last = index === exchanges.length - 1;
     // Fire that beats the creature has no step of its own: the fall follows the steps the turn has.
@@ -177,7 +180,7 @@ export function turnLooks(
       steps.push({ side: "fall", signs: shown(standing) });
     for (const sign of standing.ending) standing.signs.delete(sign);
     standing.ending.clear();
-    return { steps, outcome: last ? outcome : null };
+    return { startsWith, steps, outcome: last ? outcome : null };
   });
 }
 

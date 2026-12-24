@@ -5,7 +5,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
-import { fightFrame } from "../../dist/browser/view/scene-fight-frame.js";
+import {
+  fightFrame,
+  fightTurns,
+} from "../../dist/browser/view/scene-fight-frame.js";
 import { planFight } from "../../dist/browser/view/scene-fight-plan.js";
 import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
 
@@ -32,8 +35,13 @@ const STRIKE = character("strike", "hurt", { thing: "stick" });
 const BREAKS = character("strike", "hurt", { thing: "stick", broke: true });
 
 const turnOf = (...steps) => ({
-  look: { steps, outcome: null },
+  look: { startsWith: [], steps, outcome: null },
   stepsMs: steps.map(() => 400),
+});
+/** The turn, which begins with the signs `signs`. */
+const after = (signs, { look, stepsMs }) => ({
+  look: { ...look, startsWith: signs },
+  stepsMs,
 });
 
 const planOf = (turns, { leftMs = 5000, flashed } = {}) =>
@@ -185,9 +193,12 @@ test("a sign stands from the action that leaves it to the last turn it takes", (
   const stunned = { signs: ["stun"] };
   const turns = [
     turnOf(BITE, character("gale", "stands", stunned)),
-    turnOf(
-      creature("lost", false, "readiness", ["stun"]),
-      character("kick", "hurt", stunned),
+    after(
+      ["stun"],
+      turnOf(
+        creature("lost", false, "readiness", ["stun"]),
+        character("kick", "hurt", stunned),
+      ),
     ),
     turnOf(BITE, KICK),
   ];
@@ -279,4 +290,46 @@ test("under reduced motion a weapon that breaks shows its halves down and the ha
 test("the same plan and instant give the same answer", () => {
   const plan = planOf([turnOf(BITE, BREAKS)]);
   assert.deepEqual(frameAt(plan, 4950), frameAt(plan, 4950));
+});
+
+test("a sign the turn before ended does not stand before the cast that leaves it anew", () => {
+  const ember = character("ember", "hurt", { signs: ["burn"] });
+  const turn = turnOf(ember, creature("strike", true, "hitTaken", ["burn"]));
+  const plan = planOf([turn, turn], { leftMs: 10300 });
+  // The second turn begins at 5300 with nothing left of the first, its steps at 9500.
+  assert.deepEqual(frameAt(plan, 6000).signs, []);
+});
+
+test("a step lasts as long as the longer of its two movements, and a spell flashes at its own time in it", () => {
+  const looks = [
+    {
+      startsWith: [],
+      steps: [
+        BITE,
+        character("equip", "stands"),
+        character("spark", "hurt"),
+        { side: "fall", signs: [] },
+      ],
+      outcome: "creatureDefeated",
+    },
+    {
+      startsWith: [],
+      steps: [creature("lost", false, "readiness")],
+      outcome: null,
+    },
+  ];
+  // Putting on lasts 900 ms and the fall 350 ms; a character standing ready, over and over, adds nothing.
+  assert.deepEqual(
+    fightTurns(looks, "wolf").map(({ stepsMs, flashesAtMs }) => [
+      stepsMs,
+      flashesAtMs,
+    ]),
+    [
+      [
+        [400, 900, 400, 350],
+        [null, null, 300, null],
+      ],
+      [[400], [null]],
+    ],
+  );
 });

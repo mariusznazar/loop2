@@ -1,7 +1,8 @@
 /**
  * What stands in the scene of both sides of a fight at an instant of its plan (D-831): the image of the
  * creature, the movement of the character with what it holds, the signs on the creature, the picture of
- * a spell and the pieces of a weapon that broke. It says nothing of where the sides stand in the scene.
+ * a spell and the pieces of a weapon that broke, and how long the steps of the turns are, which the plan
+ * takes. It says nothing of where the sides stand in the scene.
  * It names no creature, action or thing: they come from the plan, the sides and the data (D-18). Pure:
  * no page and no clock, so a plan and an instant always give the same answer.
  */
@@ -27,6 +28,7 @@ import {
   fightAt,
   type FightInstant,
   type FightPlan,
+  type FightTurn,
   type PlannedStep,
   type PlannedTurn,
 } from "./scene-fight-plan.js";
@@ -43,7 +45,7 @@ import {
   type MovementData,
 } from "./scene-movement.js";
 import { spriteOf, type SceneSprite } from "./scene-sprite.js";
-import type { CharacterStep, TurnStep } from "./scene-turn-looks.js";
+import type { CharacterStep, TurnLook, TurnStep } from "./scene-turn-looks.js";
 
 /** How far each half of a broken weapon drifts from where it broke, in the scene's pixels. */
 const APART_PX = 3;
@@ -147,6 +149,53 @@ function characterDoing(step: TurnStep): Doing | null {
     return { kind: step.action, target: step.thing };
   if (step.side === "fall" || step.answer === "stands") return null;
   return { kind: step.answer, target: null };
+}
+
+/**
+ * The length of a step: the longer of its two movements. One that goes over and over, as standing
+ * ready does, takes what time the other leaves it.
+ */
+function stepLength(
+  step: TurnStep,
+  creature: CreatureId,
+  { movements, plays, things }: MovementData,
+): number {
+  const doing = creatureDoing(step, null);
+  // The length is the movement's own, also where a figure lacks a drawing of it.
+  const character = chooseMovement(
+    movements,
+    plays,
+    characterDoing(step),
+    "place",
+    () => false,
+    things,
+  ).movement;
+  const played = [
+    character,
+    ...(doing === null ? [] : [CREATURE_MOVEMENTS[creature][doing]]),
+  ];
+  return Math.max(
+    ...played.map((movement) =>
+      "images" in movement && !movement.repeats ? movementLength(movement) : 0,
+    ),
+  );
+}
+
+/** The turns of a fight with `creature` as the plan takes them, from what the scene shows of each. */
+export function fightTurns(
+  looks: readonly TurnLook[],
+  creature: CreatureId,
+  data: MovementData = GAME_MOVEMENTS,
+): FightTurn[] {
+  return looks.map((look) => ({
+    look,
+    stepsMs: look.steps.map((step) => stepLength(step, creature, data)),
+    flashesAtMs: look.steps.map((step) =>
+      step.side === "character"
+        ? (SPELL_PICTURES[step.action]?.flash.startsAtMs ?? null)
+        : null,
+    ),
+  }));
 }
 
 /** A character that lacks a drawing of the movement stands as with none (D-711). */
@@ -276,10 +325,7 @@ function spellAt(
   };
 }
 
-/**
- * The signs at an instant. Before the steps of a turn stand those the turn before left that its first
- * step still has, since the look does not say which of them ended with that turn.
- */
+/** The signs at an instant; before the steps of a turn stand those it begins with. */
 function signsAt(
   turns: readonly PlannedTurn[],
   instant: FightInstant,
@@ -294,10 +340,8 @@ function signsAt(
   const last = look.steps[look.steps.length - 1].signs;
   let kinds = last;
   if (instant.kind === "step") kinds = look.steps[instant.step].signs;
-  else if ((reducedMotion ? stillsShown : shown) && at < steps[0].begins) {
-    const before = turns[turn - 1]?.look.steps.at(-1)?.signs ?? [];
-    kinds = before.filter((sign) => look.steps[0].signs.includes(sign));
-  }
+  else if ((reducedMotion ? stillsShown : shown) && at < steps[0].begins)
+    kinds = look.startsWith;
   return kinds.map((kind) => {
     const picture = EFFECT_SIGNS[kind];
     const image = movementImage(picture, reducedMotion ? null : at);

@@ -175,6 +175,7 @@ test("a fight that ends with the character dead or the creature leaving has no f
   for (const outcome of ["characterDied", "creatureDeparted"]) {
     const [look] = looksOf([turn(bite(), null)], { outcome });
     assert.deepEqual(look, {
+      startsWith: [],
       steps: [creature("strike", true, "hitTaken")],
       outcome,
     });
@@ -311,6 +312,22 @@ test("a burning cast again in the turn the old one ends stays on", () => {
     turn(bite(), did(KICK), burn(false)),
   ]);
   assert.deepEqual(signsOf(looks)[2], ["burn", "burn"]);
+});
+
+test("a turn begins with the signs the turns before it left, and not with those they ended", () => {
+  const looks = looksOf(
+    [
+      turn(bite(), did(EMBER)),
+      turn(bite(), did(KICK), burn(false)),
+      turn(bite(), did(KICK), burn(true)),
+      turn(bite(), did(EMBER)),
+    ],
+    { characterFirst: true },
+  );
+  assert.deepEqual(
+    looks.map(({ startsWith }) => startsWith),
+    [[], ["burn"], ["burn"], []],
+  );
 });
 
 test("turns that differ in a rule number or an amount of health alone look the same", () => {
