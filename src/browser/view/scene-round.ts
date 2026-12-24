@@ -7,7 +7,7 @@
  */
 import { propPlaces } from "./scene-gathering.js";
 import type { ScenePropPlace } from "../sim/data/scene.js";
-import type { SceneInstant } from "./scene-timeline.js";
+import type { SceneInstant } from "./scene-thing.js";
 import type { Shown } from "./scene-memory.js";
 import { movementLength, movementNow, WALK_MS } from "./scene-movement.js";
 import type { Doing, DoingKept, MovementData } from "./scene-movement.js";

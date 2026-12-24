@@ -1,0 +1,467 @@
+/**
+ * What stands in the scene of both sides of a fight at an instant of its plan (D-831): the image of the
+ * creature, the movement of the character with what it holds, the signs on the creature, the picture of
+ * a spell and the pieces of a weapon that broke, and how long the steps of the turns are, which the plan
+ * takes. It says nothing of where the sides stand in the scene.
+ * It names no creature, action or thing: they come from the plan, the sides and the data (D-18). Pure:
+ * no page and no clock, so a plan and an instant always give the same answer.
+ */
+import type { ActionId, LastingEffect } from "../sim/data/actions.js";
+import {
+  CREATURE_BACKS,
+  CREATURE_MOVEMENTS,
+  CREATURE_POSES,
+  type CreatureDoing,
+} from "../sim/data/creature-movements.js";
+import type { CreatureId } from "../sim/data/creatures.js";
+import {
+  EFFECT_SIGNS,
+  SPELL_PICTURES,
+  type EffectPicture,
+  type SignPlace,
+  type SpellPictures,
+  type SpellPlace,
+} from "../sim/data/fight-effects.js";
+import type { CellPixel, Figure } from "../sim/data/figures.js";
+import type { DescribedMovement, Movement } from "../sim/data/movements.js";
+import { SCENE_CREATURES, type ScenePicture } from "../sim/data/scene.js";
+import {
+  fightAt,
+  type FightInstant,
+  type FightPlan,
+  type FightTurn,
+  type PlannedStep,
+  type PlannedTurn,
+} from "./scene-fight-plan.js";
+import { figureLayers } from "./scene-figure.js";
+import type { FigureLayer } from "./scene-figure.js";
+import type { Facing } from "./scene-memory.js";
+import {
+  chooseMovement,
+  figureMovement,
+  GAME_MOVEMENTS,
+  movementImage,
+  movementLength,
+  type Doing,
+  type HeldThings,
+  type MovementData,
+} from "./scene-movement.js";
+import { spriteOf, type SceneSprite } from "./scene-sprite.js";
+import type { CharacterStep, TurnLook, TurnStep } from "./scene-turn-looks.js";
+
+/** How far each half of a broken weapon drifts from where it broke, in the scene's pixels. */
+const APART_PX = 3;
+
+/** The two sides of a fight: the creature, and the character's figure and the way it faces. */
+export type FightSides = {
+  creature: CreatureId;
+  figure: Figure;
+  faces: Facing;
+  data?: MovementData;
+};
+
+export type FightCreature = {
+  picture: SceneSprite;
+  frame: number;
+  /** Whole pixels, the way the creature faces and up, by which it stands off its place. */
+  shift: { forward: number; up: number };
+  /** How much lower its back lies than where it stands. */
+  sunk: number;
+};
+
+/**
+ * The movement of the character, what its hands hold and the time it has gone, which `movementImage`
+ * takes as it is: null under reduced motion.
+ */
+export type FightCharacter = {
+  movement: Movement;
+  held: HeldThings;
+  ms: number | null;
+};
+
+/** One cell of a picture of a fight, its anchor on the place. */
+export type FightEffect<Place> = {
+  picture: ScenePicture;
+  cell: number;
+  anchor: CellPixel;
+  place: Place;
+};
+
+export type FightSpell = {
+  castFrom: SpellPictures["castFrom"];
+  steady: FightEffect<SpellPlace> | null;
+  /** Shows over the steady picture. */
+  flash: FightEffect<SpellPlace> | null;
+};
+
+/**
+ * A part of a held thing's cell: the cell stands in the frame of the character's figure as `x`, `y`,
+ * `turns` and `mirrored` say, and only the pixels of `part`, counted in the cell as drawn, show.
+ */
+export type FightPiece = FigureLayer & {
+  part: { left: number; top: number; width: number; height: number };
+};
+
+export type FightFrame = {
+  creature: FightCreature;
+  /** The share of its run-in the creature has made; null where it does not run in. */
+  runIn: number | null;
+  character: FightCharacter;
+  signs: (FightEffect<SignPlace> & { kind: LastingEffect["kind"] })[];
+  spell: FightSpell | null;
+  /** The pieces of the weapon that broke in the turn. */
+  pieces: FightPiece[];
+};
+
+type StepInstant = Extract<FightInstant, { kind: "step" }>;
+
+export function creatureImage(
+  id: CreatureId,
+  doing: CreatureDoing | null,
+  ms: number | null,
+): FightCreature {
+  const image =
+    doing === null
+      ? ({ sheet: "idle", frame: 0 } as const)
+      : movementImage(CREATURE_MOVEMENTS[id][doing], ms);
+  const { sheet, frame } = image;
+  const picture =
+    sheet === "poses" ? CREATURE_POSES[id] : SCENE_CREATURES[id][sheet];
+  const shift = ("shift" in image && image.shift) || { forward: 0, up: 0 };
+  const sunk = CREATURE_BACKS[id][sheet]?.[frame] ?? 0;
+  return { picture: spriteOf(picture), frame, shift, sunk };
+}
+
+/** What the creature does in a step; null where it only stands. */
+function creatureDoing(
+  step: TurnStep,
+  losingMs: number | null,
+): CreatureDoing | null {
+  if (step.side === "fall") return "fall";
+  if (step.side === "creature") {
+    if (step.action === "lost") return "lostTurn";
+    if (step.action === "dodge") return "dodge";
+    return step.tookHealth ? "bite" : "biteHeldOff";
+  }
+  if (step.answer === "hurt" || step.answer === "balanceLost")
+    return step.answer;
+  return step.answer === "losingTurn" || losingMs !== null ? "lostTurn" : null;
+}
+
+/** What the character does in a step; null where it has no action. */
+function characterDoing(step: TurnStep): Doing | null {
+  if (step.side === "character")
+    return { kind: step.action, target: step.thing };
+  if (step.side === "fall" || step.answer === "stands") return null;
+  return { kind: step.answer, target: null };
+}
+
+/**
+ * The length of a step: the longer of its two movements. One that goes over and over, as standing
+ * ready does, takes what time the other leaves it.
+ */
+function stepLength(
+  step: TurnStep,
+  creature: CreatureId,
+  { movements, plays, things }: MovementData,
+): number {
+  const doing = creatureDoing(step, null);
+  // The length is the movement's own, also where a figure lacks a drawing of it.
+  const character = chooseMovement(
+    movements,
+    plays,
+    characterDoing(step),
+    "place",
+    () => false,
+    things,
+  ).movement;
+  const played = [
+    character,
+    ...(doing === null ? [] : [CREATURE_MOVEMENTS[creature][doing]]),
+  ];
+  return Math.max(
+    ...played.map((movement) =>
+      "images" in movement && !movement.repeats ? movementLength(movement) : 0,
+    ),
+  );
+}
+
+/** The turns of a fight with `creature` as the plan takes them, from what the scene shows of each. */
+export function fightTurns(
+  looks: readonly TurnLook[],
+  creature: CreatureId,
+  data: MovementData = GAME_MOVEMENTS,
+): FightTurn[] {
+  return looks.map((look) => ({
+    look,
+    stepsMs: look.steps.map((step) => stepLength(step, creature, data)),
+    flashesAtMs: look.steps.map((step) =>
+      step.side === "character"
+        ? (SPELL_PICTURES[step.action]?.flash.startsAtMs ?? null)
+        : null,
+    ),
+  }));
+}
+
+/** A character that lacks a drawing of the movement stands as with none (D-711). */
+function characterMovement(
+  doing: Doing | null,
+  ms: number | null,
+  { figure, data = GAME_MOVEMENTS }: FightSides,
+): FightCharacter {
+  const { movement, held } = figureMovement(figure, doing, "place", data);
+  return { movement, held, ms };
+}
+
+/** How far into a movement its blow ends: after the image it stands on under reduced motion. */
+function blowEnds(movement: DescribedMovement): number {
+  const [first, ...rest] = movement.images;
+  const images = [first, ...rest.slice(0, movement.still)] as const;
+  return movementLength({ ...movement, images });
+}
+
+/** How far into a movement its blow lands: where the image it stands on under reduced motion begins. */
+function blowLands(movement: DescribedMovement): number {
+  const { images, still, beatMs } = movement;
+  return blowEnds(movement) - (images[still].beats ?? 1) * beatMs;
+}
+
+/**
+ * The two halves of the thing in the hand at the blow, `fallen` of their way to the line the character
+ * stands on, from 0 to 1.
+ */
+function halves(
+  movement: DescribedMovement,
+  held: HeldThings,
+  fallen: number,
+  { figure, faces, data = GAME_MOVEMENTS }: FightSides,
+): FightPiece[] {
+  const image = movement.images[movement.still];
+  const layers = figureLayers(figure, image, held, data.things, faces) ?? [];
+  const files = Object.values(held).map((id) => data.things[id]?.picture.file);
+  const layer = layers.find(({ picture }) => files.includes(picture.file));
+  if (layer === undefined) return [];
+  const { width, height } = layer.picture;
+  const half = height / 2;
+  const floor = figure.frame.height - figure.sink - 1;
+  const ahead = faces === "right" ? 1 : -1;
+  return [0, half].map((top) => {
+    // The lowest row of the half in the cell as turned.
+    const bottom = [top + half - 1, width - 1, height - 1 - top, width - 1][
+      layer.turns
+    ];
+    const drop = Math.max(0, floor - layer.y - bottom);
+    const apart = (top === 0 ? -ahead : ahead) * APART_PX;
+    return {
+      ...layer,
+      x: layer.x + Math.round(apart * fallen),
+      // It falls faster the longer it falls.
+      y: layer.y + Math.round(drop * fallen * fallen),
+      part: { left: 0, top, width, height: half },
+    };
+  });
+}
+
+/**
+ * The hand and the pieces of a step of the character in which the weapon breaks, `ms` into it: at the
+ * end of the blow the hand is empty and the halves drop, down by the end of the movement. Under reduced
+ * motion the one still picture shows them down, or the break would not be seen at all.
+ */
+function broken(
+  character: FightCharacter,
+  ms: number | null,
+  sides: FightSides,
+): { held: HeldThings; pieces: FightPiece[] } {
+  const { movement, held } = character;
+  const whole = { held, pieces: [] };
+  if (movement.kind !== "described") return whole;
+  const from = blowEnds(movement);
+  if (ms !== null && ms < from) return whole;
+  const lasts = movementLength(movement) - from;
+  const fallen =
+    ms === null || lasts <= 0 ? 1 : Math.min(1, (ms - from) / lasts);
+  return { held: {}, pieces: halves(movement, held, fallen, sides) };
+}
+
+const breaks = (step: TurnStep): step is CharacterStep =>
+  step.side === "character" && step.broke;
+
+/** The pieces that lie where they fell, after the step in which the weapon broke. */
+function lying(steps: readonly TurnStep[], sides: FightSides): FightPiece[] {
+  const step = steps.find(breaks);
+  if (step === undefined) return [];
+  const character = characterMovement(characterDoing(step), null, sides);
+  return broken(character, null, sides).pieces;
+}
+
+function effect<Place>(
+  { picture, anchor }: EffectPicture<Place>,
+  image: EffectPicture<Place>["images"][number],
+): FightEffect<Place> {
+  return { picture, anchor, cell: image.cell, place: image.place };
+}
+
+/** A picture that plays once: gone after its last image, its still one under reduced motion. */
+function once<Place>(
+  picture: EffectPicture<Place>,
+  ms: number | null,
+): FightEffect<Place> | null {
+  if (ms !== null && (ms < 0 || ms >= movementLength(picture))) return null;
+  return effect(picture, movementImage(picture, ms));
+}
+
+/** A flash shows only where the plan kept it, and never under reduced motion (D-317). */
+function spellAt(
+  action: ActionId,
+  { flashAtMs, flashFrom }: PlannedStep,
+  ms: number | null,
+): FightSpell | null {
+  const pictures = SPELL_PICTURES[action];
+  if (pictures === undefined) return null;
+  const flashes = ms !== null && flashFrom !== null && flashAtMs !== null;
+  return {
+    castFrom: pictures.castFrom,
+    steady: once(pictures.steady, ms),
+    flash: flashes ? once(pictures.flash, ms - flashAtMs) : null,
+  };
+}
+
+/** The signs `ms` into a step: that of the power of a weapon comes only when its blow lands (D-833). */
+function stepSigns(
+  step: TurnStep,
+  ms: number | null,
+  sides: FightSides,
+): LastingEffect["kind"][] {
+  if (step.side !== "character" || !step.power || ms === null)
+    return step.signs;
+  const { movement } = characterMovement(characterDoing(step), ms, sides);
+  const swings = movement.kind === "described" && ms < blowLands(movement);
+  return swings ? step.power.signsBefore : step.signs;
+}
+
+/** The signs at an instant; before the steps of a turn stand those it begins with. */
+function signsAt(
+  turns: readonly PlannedTurn[],
+  instant: FightInstant,
+  at: number,
+  reducedMotion: boolean,
+  sides: FightSides,
+): FightFrame["signs"] {
+  if (instant.kind === "runIn" || instant.kind === "stands") return [];
+  const { turn } = instant;
+  // All signs end with the fight.
+  if (turn === null || at >= turns[turns.length - 1].ends) return [];
+  const { look, steps, shown, stillsShown } = turns[turn];
+  const last = look.steps[look.steps.length - 1].signs;
+  let kinds = last;
+  if (instant.kind === "step")
+    kinds = stepSigns(look.steps[instant.step], instant.ms, sides);
+  else if ((reducedMotion ? stillsShown : shown) && at < steps[0].begins)
+    kinds = look.startsWith;
+  return kinds.map((kind) => {
+    const picture = EFFECT_SIGNS[kind];
+    const image = movementImage(picture, reducedMotion ? null : at);
+    return { kind, ...effect(picture, image) };
+  });
+}
+
+function stepFrame(
+  { look, steps }: PlannedTurn,
+  { step, ms, losingMs }: StepInstant,
+  sides: FightSides,
+): Omit<FightFrame, "runIn" | "signs"> {
+  const now = look.steps[step];
+  const doing = creatureDoing(now, losingMs);
+  // A lost turn goes on under the steps at its own time.
+  const creatureMs = doing === "lostTurn" ? (losingMs ?? ms) : ms;
+  const creature = creatureImage(sides.creature, doing, creatureMs);
+  const character = characterMovement(characterDoing(now), ms, sides);
+  const spell =
+    now.side === "character" ? spellAt(now.action, steps[step], ms) : null;
+  if (!breaks(now)) {
+    const pieces = lying(look.steps.slice(0, step), sides);
+    return { creature, character, spell, pieces };
+  }
+  const { held, pieces } = broken(character, ms, sides);
+  return { creature, character: { ...character, held }, spell, pieces };
+}
+
+/** Both sides threaten: the creature with its threat, the character ready. */
+function threatFrame(
+  ms: number | null,
+  pieces: FightPiece[],
+  sides: FightSides,
+): Omit<FightFrame, "runIn" | "signs"> {
+  return {
+    creature: creatureImage(sides.creature, "threat", ms),
+    character: characterMovement(
+      { kind: "readiness", target: null },
+      ms,
+      sides,
+    ),
+    spell: null,
+    pieces,
+  };
+}
+
+/**
+ * The free time of a lost turn: the creature goes on losing it or, before the spell or the blow that
+ * takes it, stands, and the character is ready where it has an action in the turn.
+ */
+function waitFrame(
+  { look }: PlannedTurn,
+  { ms, losingMs }: Extract<FightInstant, { kind: "wait" }>,
+  pieces: FightPiece[],
+  sides: FightSides,
+): Omit<FightFrame, "runIn" | "signs"> {
+  const acts = look.steps.some((step) => step.side === "character");
+  const doing: Doing | null = acts ? { kind: "readiness", target: null } : null;
+  return {
+    creature: creatureImage(
+      sides.creature,
+      losingMs === null ? null : "lostTurn",
+      losingMs,
+    ),
+    character: characterMovement(doing, ms, sides),
+    spell: null,
+    pieces,
+  };
+}
+
+/** What stands in the scene of both sides at the scene time `at` of a plan. */
+export function fightFrame(
+  plan: FightPlan,
+  at: number,
+  reducedMotion: boolean,
+  sides: FightSides,
+): FightFrame {
+  const instant = fightAt(plan, at, reducedMotion);
+  const signs = signsAt(plan.turns, instant, at, reducedMotion, sides);
+  if (instant.kind === "runIn" || instant.kind === "stands") {
+    const running = instant.kind === "runIn";
+    const ran = running ? Math.max(0, at - (plan.runIn?.begins ?? at)) : 0;
+    return {
+      creature: creatureImage(sides.creature, running ? "runIn" : null, ran),
+      runIn: running ? instant.share : null,
+      character: characterMovement(null, reducedMotion ? null : at, sides),
+      signs,
+      spell: null,
+      pieces: [],
+    };
+  }
+  const planned = instant.turn === null ? undefined : plan.turns[instant.turn];
+  if (instant.kind === "step")
+    return {
+      ...stepFrame(plan.turns[instant.turn], instant, sides),
+      runIn: null,
+      signs,
+    };
+  // Pieces lie only after the steps of a turn whose blows have shown.
+  const after = planned?.shown && at >= planned.steps[0].begins;
+  const pieces = after ? lying(planned.look.steps, sides) : [];
+  const frame =
+    instant.kind === "wait"
+      ? waitFrame(plan.turns[instant.turn], instant, pieces, sides)
+      : threatFrame(instant.ms, pieces, sides);
+  return { ...frame, runIn: null, signs };
+}

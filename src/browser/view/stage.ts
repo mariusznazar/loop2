@@ -8,9 +8,10 @@
 import { Scene, WebGLRenderer, setConsoleFunction } from "three";
 import { SCENE } from "../sim/data/scene.js";
 import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
+import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
-import { createStageCamera } from "./stage-camera.js";
+import { createStageCamera, frameCamera } from "./stage-camera.js";
 import { createFinish } from "./stage-finish.js";
 import { addLandscape } from "./stage-landscape.js";
 import { addLight, drawShadows } from "./stage-light.js";
@@ -51,8 +52,11 @@ export type StageParts = {
 };
 
 export type Stage = {
-  /** Draws one instant, as a picture that stands until the next call. */
-  draw: (shown: SceneShown, size: StageSize) => void;
+  /**
+   * Draws one instant, as a picture that stands until the next call: the rectangle `view` of the scene on
+   * the whole canvas, and the whole frame without one.
+   */
+  draw: (shown: SceneShown, size: StageSize, view?: ViewRect) => void;
   /** Gives back all the stage holds of the graphics card; it neither draws nor reports after it. */
   release: () => void;
 };
@@ -146,13 +150,14 @@ export const openStage: StageOpener = (parts) => {
   canvas.addEventListener("webglcontextrestored", regained);
 
   return {
-    draw(shown, size) {
+    draw(shown, size, view = USUAL_VIEW) {
       fit(size);
       const pixel = canvas.width / SCENE.width;
-      things.show(shown, pixel);
-      weather.show(shown, pixel);
+      frameCamera(camera, view);
+      things.show(shown, pixel, view);
+      weather.show(shown, pixel, view);
       light.show(shown);
-      finish.draw(scene, camera, shown.strengths);
+      finish.draw(scene, camera, shown.strengths, view);
       overlay.draw(shown);
     },
     release() {

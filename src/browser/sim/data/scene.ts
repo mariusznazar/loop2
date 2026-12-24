@@ -153,7 +153,7 @@ export const SCENE_GLOWS = {
  * edge; the wolf's feet stand on that edge, the bear's and the fox's stand above it in their own sheets, by the
  * rows `SCENE_FIGHT.sink` gives for each. Their pictures are the game's own drawings (D-271), all side
  * views in the frames of the scene, facing left: the idle sheet is the creature standing, the run sheet
- * serves the creature that runs in and runs off, the bite sheet loops while the creature fights, starting
+ * serves the creature that runs in and runs off, the bite sheet holds the images of its bite, starting
  * on the frame the idle sheet is, and the death sheet is the four frames in which it falls and lies, the
  * last frame the creature lying down. A creature stands on the right of the mage, so the sheets face left
  * and are mirrored where it stands on the left.
@@ -191,34 +191,34 @@ export const SCENE_CREATURES = {
  * Where a creature stands at the mage, in the scene's pixels. `mageFigure` is the envelope of columns of
  * the frame that holds each character standing, 20 to 44 where it faces right and, mirrored about the
  * frame's middle, 19 to 43 where it faces left; the character faces the creature, and the creature's
- * frame starts `gap` pixels from the envelope on the creature's side. Standing, the wolf's and the bear's
- * figures start within three columns of their frames' edge, the nose first, but the fox's starts seven
- * columns into its frame, so the fox stands about ten pixels from the mage. A creature stands on the right
- * of the mage where its frame then lies inside the scene, as it does at every place the mage stands at but
- * the right edge and the far side of the berry bush, and on the left where it does not. The cloud of the scuffle, the dust's picture, stands
- * over the gap, its middle on the gap's middle and its bottom edge `cloudUp` pixels above the ground
- * line. `sink` is how many rows below the ground line the bottom edge of a creature's frame stands, so
- * that its feet stand on the line: the wolf's feet are on the bottom row of its frame, the bear's 4
- * rows above it and the fox's 16 rows above it in their own sheets.
+ * frame starts `gap` pixels from the envelope on the creature's side. The gap keeps the muzzle of the
+ * creature off the hat of a mage lying dead, which reaches column 54 of its frame, and the fox off the
+ * mushroom in a fight at the herb; a blow bridges it by a shift in its own movement. A creature stands on
+ * the right of the mage where its frame then lies inside the scene, the character's frame beginning at
+ * 213 px or less, and on the left where it does not: at the right edge, at both places of the berry bush
+ * and at the far place of the mushroom. `metGap` is the gap of the figure of an archetype met on a map
+ * (D-316), which is no fight, so it stands close. `sink` is how many rows below the ground line the
+ * bottom edge of a creature's frame stands, so that its feet stand on the line: the wolf's feet are on
+ * the bottom row of its frame, the bear's 4 rows above it and the fox's 16 rows above it in their own
+ * sheets.
  */
 export const SCENE_FIGHT = {
   mageFigure: { left: 20, right: 44 },
-  gap: 2,
-  cloudUp: 3,
+  gap: 14,
+  metGap: 2,
   sink: { wolf: 0, bear: 4, fox: 16 },
 } as const satisfies {
   mageFigure: { left: number; right: number };
   gap: number;
-  cloudUp: number;
+  metGap: number;
   sink: Record<CreatureId, number>;
 };
 
 /**
- * The cloud of dust of a missed gathering and of a scuffle: the eight cells of smoke of the pack Smoke &
- * Fire Animated Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so
- * that one of the two stands out on light ground and on dark (D-271). A miss plays it once, from the whole
- * cloud to its last scraps, within the 300 ms of an effect of an ordinary event; a scuffle plays it again
- * and again at the beat of the frames for as long as the fight lasts.
+ * The cloud of dust of a missed gathering: the eight cells of smoke of the pack Smoke & Fire Animated
+ * Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so that one of the two
+ * stands out on light ground and on dark (D-271). A miss plays it once, from the whole cloud to its last
+ * scraps, within the 300 ms of an effect of an ordinary event.
  */
 export const SCENE_DUST = {
   file: "dust.png",

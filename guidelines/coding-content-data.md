@@ -20,9 +20,12 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
+| `src/browser/sim/data/creature-movements.ts` | copy | — |
+| `src/browser/sim/data/fight-effects.ts` | copy | — |
 | `src/browser/sim/data/figure-parts.ts` | copy | — |
 | `src/browser/sim/data/figures.ts` | copy | — |
 | `src/browser/sim/data/former-names.ts` | copy | D-549 |
+| `src/browser/sim/data/held-things.ts` | copy | — |
 | `src/browser/sim/data/creatures.ts` | copy | — |
 | `src/browser/sim/data/enchanting.ts` | copy | — |
 | `src/browser/sim/data/gear.ts` | copy | — |
@@ -45,6 +48,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/movement-legs.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
 | `src/browser/sim/data/movements-doings.ts` | copy | — |
+| `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |
 | `src/browser/sim/data/revelations.ts` | copy | — |
 | `src/browser/sim/data/scene-landscape.ts` | copy | — |

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
-import { THINGS } from "../../dist/browser/sim/data/figures.js";
+import { THINGS } from "../../dist/browser/sim/data/held-things.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import {
@@ -139,7 +139,7 @@ test("„Wędruj”, „Idź” and „Idź — ognisko” walk in their own mov
 });
 
 test("„Opatrz” holds a poultice where the item is one, and a bandage otherwise", () => {
-  // decision: D-720 "The prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item"
+  // decision: D-720 "At these actions the prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item"
   const holds = (item) =>
     Object.values(chosen("tend", item).held).filter(Boolean);
   assert.deepEqual(holds("bandage"), ["bandage"]);

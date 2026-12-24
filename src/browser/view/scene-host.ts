@@ -15,19 +15,11 @@ import { errorWords } from "./last-resort.js";
 import { mapLandscape, mapLook } from "./map-landscape.js";
 import type { LandscapeTables } from "./map-landscape.js";
 import type { SceneHour, SceneLook } from "./scene-look.js";
-import {
-  advanceMemory,
-  firstMemory,
-  momentSettled,
-  runsEnded,
-} from "./scene-memory.js";
-import type { MomentShown, SceneMemory } from "./scene-memory.js";
+import type { MomentShown } from "./scene-memory.js";
 import { endEffectBegins } from "./scene-moments.js";
-import { sceneDrawing } from "./scene-picture.js";
-import type { SceneDrawing } from "./scene-picture.js";
 import { createScenePictures } from "./scene-pictures.js";
-import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
-import type { SceneInstant, SceneShown } from "./scene-timeline.js";
+import { createReadings } from "./scene-readings.js";
+import type { SceneShown } from "./scene-timeline.js";
 import { STAGE_CONTEXT } from "./stage.js";
 import type { Stage, StageLandscape, StageOpener, StageSize } from "./stage.js";
 
@@ -125,66 +117,6 @@ function createListeners() {
       return () => {
         listeners.delete(listener);
       };
-    },
-  };
-}
-
-/**
- * The memory of the scene with its two times, both counted from the clock and never from frames, so a
- * break in the drawing delays nothing. The scene time stands while the scene does. The moment time is
- * the clock itself: the memory keeps when a moment began (D-322).
- */
-function createReadings(clock: () => number, reducedMotion: () => boolean) {
-  let memory: SceneMemory | null = null;
-  let drawing: SceneDrawing | null = null;
-  let passed = 0;
-  let goingSince: number | null = null;
-
-  function instant(): SceneInstant {
-    const now = clock();
-    return {
-      scene: passed + (goingSince === null ? 0 : now - goingSince),
-      moment: now,
-      reducedMotion: reducedMotion(),
-    };
-  }
-
-  return {
-    /** Takes a reading; false where it brings nothing new. */
-    take(state: GameState, events: readonly GameEvent[]): boolean {
-      const known = events === memory?.seenEvents;
-      if (state === memory?.lastState && (known || events.length === 0))
-        return false;
-      const now = instant();
-      let before: SceneMemory;
-      if (memory === null) before = firstMemory(state, events);
-      else if (!known && events.some((e) => e.kind === "mapRunStarted"))
-        // Its events stay new to the memory, so that a moment among them plays.
-        before = firstMemory(state, NO_EVENTS);
-      else before = walkSettled(memory, now);
-      drawing = sceneDrawing(state);
-      const reached = () => reachedAt(before, now);
-      memory = advanceMemory(before, state, drawing, events, reached, now);
-      passed = now.scene;
-      goingSince = drawing?.standing === "going" ? now.moment : null;
-      return true;
-    },
-    endRuns() {
-      if (memory !== null) memory = runsEnded(memory);
-    },
-    /** The moment whose effect plays; null where none does. */
-    playing(): MomentShown | null {
-      return memory?.moment?.playing ? memory.moment : null;
-    },
-    endMoment() {
-      if (memory?.moment) memory = momentSettled(memory, memory.moment);
-    },
-    forget() {
-      memory = null;
-      drawing = null;
-    },
-    shown(): SceneShown | null {
-      return memory === null ? null : sceneAt(drawing, memory, instant());
     },
   };
 }
@@ -521,7 +453,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     if (size.width === 0 || size.height === 0) return false;
     const drawn = guard.run(() => {
       const shown = readings.shown();
-      if (shown !== null) stage.draw(shown, size);
+      if (shown !== null) stage.draw(shown, size, shown.view);
       return shown;
     });
     if (drawn === null || drawn.value === null) return false;
@@ -610,7 +542,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
   /** Ends what runs, after the screen is told of a moment that cannot go on. */
   function endRuns(): void {
     ends.follow();
-    readings.endRuns();
+    guard.run(() => readings.endRuns());
   }
 
   /** A change of the setting in either direction plays nothing again (D-317). */
@@ -666,7 +598,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
       if (moved === null || !take(state, events)) return;
       ends.follow();
       // An effect whose turn comes while the scene is hidden is overdue at the return (D-317).
-      if (sight.hidden()) readings.endRuns();
+      if (sight.hidden()) guard.run(() => readings.endRuns());
       if (moved.value) conditionChanged();
       else draw();
     },

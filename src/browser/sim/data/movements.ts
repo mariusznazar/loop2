@@ -12,6 +12,7 @@ import {
 } from "./figure-parts.js";
 import type { ItemId } from "./items.js";
 import { DOING_MOVEMENTS, DOING_PLAYS } from "./movements-doings.js";
+import { FIGHT_MOVEMENTS, FIGHT_PLAYS } from "./movements-fight.js";
 import {
   GATHERING_MOVEMENTS,
   GATHERING_TARGETS,
@@ -36,7 +37,21 @@ export type ThingPose = {
   turns?: QuarterTurns;
 };
 
-/** One step of a described movement: one posture and how long it lasts. */
+/**
+ * The frame of a described movement, shared by a character's and an animal's (D-710, D-834): the
+ * images, of which each may say how long it lasts, the rhythm and the picture it stands on.
+ */
+export type TimedMovement<Step extends { beats?: number }> = {
+  images: readonly [Step, ...Step[]];
+  /** Milliseconds of one beat. */
+  beatMs: number;
+  /** Whether it starts again after its last image. */
+  repeats: boolean;
+  /** The place in `images` of the one it stands on under reduced motion (D-317). */
+  still: number;
+};
+
+/** One step of a described movement of a character: one posture and how long it lasts. */
 export type MovementImage = {
   parts: { [Part in FigurePart]: PartPose<Part> };
   /** Whole pixels, the way the figure faces and up, by which the whole figure stands off its place. */
@@ -55,17 +70,10 @@ export type MovementImage = {
 /** When a movement plays: on the way, at the place of the doing, or both. */
 export type MovementWhen = "way" | "place" | "both";
 
-export type DescribedMovement = {
+export type DescribedMovement = TimedMovement<MovementImage> & {
   kind: "described";
-  images: readonly [MovementImage, ...MovementImage[]];
-  /** Milliseconds of one beat. */
-  beatMs: number;
-  /** Whether it starts again after its last image. */
-  repeats: boolean;
   /** At the place where not given. */
   when?: MovementWhen;
-  /** The place in `images` of the one it stands on under reduced motion (D-317). */
-  still: number;
   /**
    * The hands that hold a thing, each with the thing it holds unless a play gives another, or with
    * null where only a play fills it.
@@ -101,12 +109,14 @@ export const MOVEMENTS = {
   bend: { kind: "sheet", sheet: "bend" },
   ...GATHERING_MOVEMENTS,
   ...DOING_MOVEMENTS,
+  ...FIGHT_MOVEMENTS,
 } as const satisfies Movements;
 
 /** The states of a doing that are no action. */
 const STATES = {
   hitTaken: { name: "Przyjęty cios" },
   hitHeldOff: { name: "Zatrzymany cios" },
+  readiness: { name: "Gotowość" },
 } as const;
 
 export type DoingKind = ActionId | keyof typeof STATES;
@@ -134,6 +144,12 @@ export type PlayRow<Id extends string = string> = {
    * target and repeats it there. The movement is a described one that repeats.
    */
   walksAcross?: boolean;
+  /**
+   * The hand that holds the thing the action is done with, the thing of the target's identifier, in
+   * place of the movement's own thing and the row's; the movement holds that hand. A target with no
+   * held thing leaves the hand empty (D-832).
+   */
+  targetInHand?: Hand;
 };
 
 /** The row of a kind of doing for any target, and the rows that change it for single targets. */
@@ -158,4 +174,5 @@ export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
     targets: GATHERING_TARGETS,
   },
   ...DOING_PLAYS,
+  ...FIGHT_PLAYS,
 };

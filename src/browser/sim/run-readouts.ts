@@ -8,6 +8,7 @@ import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf } from "./understanding.js";
+import { BALANCE } from "./data/balance.js";
 import type { CombatResult, GameMapRun, GameState, RuleId } from "./types.js";
 
 /**
@@ -117,11 +118,13 @@ function pickedLine(current: GameMapRun["current"]): NextLine {
 
 /**
  * What the attack under way comes to: the turns with their outcome, or none of them because the map
- * is solved in an earlier minute of the attack (D-71), or no attack under way.
+ * is solved in an earlier minute of the attack (D-71), or none counted yet because the attack ends
+ * farther away than a fight lasts, or no attack under way.
  */
 export type EncounterTurns =
   | { kind: "turns"; result: CombatResult }
   | { kind: "mapSolvedFirst" }
+  | { kind: "notYet" }
   | { kind: "noEncounter" };
 
 /**
@@ -129,8 +132,24 @@ export type EncounterTurns =
  * its first turn in whichever of its minutes it is asked. The state is not changed.
  */
 export function encounterTurns(state: GameState): EncounterTurns {
+  const known = countedTurns.get(state);
+  if (known !== undefined) return known;
+  const turns = countTurns(state);
+  countedTurns.set(state, turns);
+  return turns;
+}
+
+/** The turns of each state asked for, counted once, as the forecasts above are. */
+const countedTurns = new WeakMap<GameState, EncounterTurns>();
+
+/** The turns `encounterTurns` gives, counted by passing the minutes of the attack. */
+function countTurns(state: GameState): EncounterTurns {
   const run = state.run;
   if (!run?.activeCombat || mapRunEnded(run)) return { kind: "noEncounter" };
+  // A saved game changed by hand may end its fight at any minute (D-386), and passing all the
+  // minutes up to it would hang the page.
+  if (run.activeCombat.resolveMinute - run.minute > BALANCE.combatMinutes)
+    return { kind: "notYet" };
   // The game's own minutes, so that the turns read the campfires and the tiles as they will stand
   // in the minute of the turns (D-141); one by one, since a span stops at a discovery.
   let passed = state;

@@ -86,7 +86,11 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/run-screen.tsx`                  | copy        | —        |
 | `src/browser/view/scene-actions.ts`                | copy        | —        |
 | `src/browser/view/scene-archetype.ts`              | copy        | —        |
+| `src/browser/view/scene-closer-view.ts`            | copy        | —        |
 | `src/browser/view/scene-depth.ts`                  | copy        | —        |
+| `src/browser/view/scene-fight-plan.ts`             | copy        | —        |
+| `src/browser/view/scene-fight-frame.ts`            | copy        | —        |
+| `src/browser/view/scene-fight-shown.ts`            | copy        | —        |
 | `src/browser/view/scene-fight.ts`                  | copy        | —        |
 | `src/browser/view/scene-figure.ts`                 | copy        | —        |
 | `src/browser/view/scene-gathering.ts`              | copy        | —        |
@@ -97,10 +101,13 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-movement.ts`               | copy        | —        |
 | `src/browser/view/scene-picture.ts`                | copy        | —        |
 | `src/browser/view/scene-pictures.ts`               | copy        | —        |
+| `src/browser/view/scene-readings.ts`               | copy        | —        |
 | `src/browser/view/scene-round.ts`                  | copy        | —        |
 | `src/browser/view/scene-sheet.tsx`                 | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
+| `src/browser/view/scene-thing.ts`                  | copy        | —        |
 | `src/browser/view/scene-timeline.ts`               | copy        | —        |
+| `src/browser/view/scene-turn-looks.ts`             | copy        | —        |
 | `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |

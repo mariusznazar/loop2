@@ -4,8 +4,12 @@
 // ground line on row 136 of a frame 336 pixels wide.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene } from "three";
+import { Scene, Vector3 } from "three";
 import { spriteOf } from "../../dist/browser/view/scene-sprite.js";
+import {
+  createStageCamera,
+  frameCamera,
+} from "../../dist/browser/view/stage-camera.js";
 import { addThings } from "../../dist/browser/view/stage-things.js";
 import {
   characterOf,
@@ -64,10 +68,10 @@ const stone = {
 };
 
 /** The meshes that show, from the lowest to the topmost. */
-function drawn(shown, pixel = 1) {
+function drawn(shown, pixel = 1, view = undefined) {
   const scene = new Scene();
   const stage = addThings(scene, { pictures: PICTURES, look: LOOK });
-  stage.show({ character: null, glow: null, ...shown }, pixel);
+  stage.show({ character: null, glow: null, ...shown }, pixel, view);
   const meshes = [];
   scene.traverse((object) => {
     if (object.isMesh && object.visible) meshes.push(object);
@@ -243,6 +247,105 @@ for (const [name, turns, mirrored, size, shown] of [
   });
 }
 
+// Cell 1 of the arm's picture, a part of it: the card shows the part alone, where it lies in the cell.
+// Mirrored first and turned after, so the rows of the cell turn into columns of the card.
+const HALF = 0.5;
+
+for (const [name, turns, mirrored, part, place, shown] of [
+  [
+    "as drawn",
+    0,
+    false,
+    { left: 0, top: 2, width: 8, height: 2 },
+    [102, 110, 125, 127],
+    [
+      [L, HALF],
+      [R, HALF],
+      [L, LOW],
+      [R, LOW],
+    ],
+  ],
+  [
+    "mirrored, at the left end of the cell as drawn",
+    0,
+    true,
+    { left: 0, top: 0, width: 2, height: 4 },
+    [108, 110, 123, 127],
+    [
+      [0.625, TOP],
+      [L, TOP],
+      [0.625, LOW],
+      [L, LOW],
+    ],
+  ],
+  [
+    "turned once",
+    1,
+    false,
+    { left: 0, top: 2, width: 8, height: 2 },
+    [104, 106, 123, 131],
+    [
+      [R, HALF],
+      [R, LOW],
+      [L, HALF],
+      [L, LOW],
+    ],
+  ],
+  [
+    "turned twice",
+    2,
+    false,
+    { left: 0, top: 2, width: 2, height: 2 },
+    [108, 110, 123, 125],
+    [
+      [0.625, LOW],
+      [L, LOW],
+      [0.625, HALF],
+      [L, HALF],
+    ],
+  ],
+  [
+    "mirrored and turned thrice",
+    3,
+    true,
+    { left: 0, top: 0, width: 2, height: 1 },
+    [105, 106, 129, 131],
+    [
+      [0.625, 0.75],
+      [0.625, TOP],
+      [L, 0.75],
+      [L, TOP],
+    ],
+  ],
+]) {
+  // Catches a card that shows the whole cell, or another part of it, or stands where the whole cell would.
+  test(`a piece ${name} shows its own part of the cell at its place`, () => {
+    const piece = layer(ARM, 2, 3, { cell: 1, turns, mirrored, part });
+    const [card] = drawn({ things: [figureOf([piece])] });
+    const { left, right, top, bottom } = placeOf(card);
+    assert.deepEqual([left + 1 / 64, right + 1 / 64, top, bottom], place);
+    assert.deepEqual(corners(card), shown);
+  });
+}
+
+// Catches pieces drawn with the geometry of the whole cell, or of the other half.
+test("two halves of one cell and the whole cell are three different pictures", () => {
+  const half = (top) => ({ left: 0, top, width: 8, height: 2 });
+  const [whole, upper, lower] = drawn({
+    things: [
+      figureOf([
+        layer(ARM, 0, 0),
+        layer(ARM, 0, 0, { part: half(0) }),
+        layer(ARM, 0, 0, { part: half(2) }),
+      ]),
+    ],
+  }).map(corners);
+  assert.deepEqual(upper[2], [0, 0.5]);
+  assert.deepEqual(lower[0], [0, 0.5]);
+  assert.deepEqual(whole[0], [0, 1]);
+  assert.deepEqual(whole[2], [0, 0]);
+});
+
 test("the glow lies right under the thing named as the character, under all its layers", () => {
   // decision: D-711 "The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head"
   const character = figureOf([layer(ARM, 8, 3), layer(BODY, 4, 6)]);
@@ -273,6 +376,56 @@ test("the glow lies under a character of one picture, whatever its address", () 
     glow: { x: 90, y: 148, width: 51, height: 56, lying: false },
   });
   assert.equal(meshes[0].material.map.isDataTexture, true);
+});
+
+// The closer view against the right side of the scene: 336 / 1.28 by 152 / 1.28 pixels.
+const CLOSE = { x: 73.5, y: 33.25, width: 262.5, height: 118.75 };
+
+/** The edges of a card on a canvas of 672 × 304 pixels, as the camera that looks at the view sees them. */
+function onCanvas(mesh, view) {
+  const camera = createStageCamera();
+  if (view !== undefined) frameCamera(camera, view);
+  camera.updateMatrixWorld();
+  const at = (x, y) => {
+    const { position, scale } = mesh;
+    const corner = new Vector3(
+      position.x + x * scale.x,
+      position.y + y * scale.y,
+      position.z,
+    ).project(camera);
+    return [(corner.x + 1) * 336, (1 - corner.y) * 152];
+  };
+  const [left, top] = at(-0.5, 1);
+  const [right, bottom] = at(0.5, 0);
+  return { left, right, top, bottom };
+}
+
+const isNear = (actual, expected) =>
+  assert.ok(Math.abs(actual - expected) < 1e-3, `${actual} ${expected}`);
+
+// Catches a camera that shows another part than the one asked for, and a figure rounded to whole pixels
+// of the usual view, which lies between two pixels of the closer one.
+test("seen through the closer view a figure's card is enlarged and lies on whole pixels of the canvas", () => {
+  const figure = figureOf([layer(BODY, 0, 6)]);
+  const [card] = drawn({ things: [figure] }, 2, CLOSE);
+  const { left, right, top, bottom } = onCanvas(card, CLOSE);
+  // The feet's left end is (100 - 73.5) * 2.56 = 67.84 and (136 - 33.25) * 2.56 = 263.04 on the canvas.
+  // The card is 6 × 10 pixels of the scene, 2.56 of the canvas each, and its left edge is settled by
+  // 1/64 of a pixel of the scene, 0.04 of the canvas.
+  isNear(left, 68 - 0.04);
+  isNear(bottom, 263);
+  isNear(right, 68 - 0.04 + 15.36);
+  isNear(top, 263 - 25.6);
+});
+
+test("a camera given the whole frame again shows it as one given no view", () => {
+  const [card] = drawn({ things: [figureOf([layer(BODY, 0, 6)])] }, 2);
+  const whole = { x: 0, y: 0, width: 336, height: 152 };
+  for (const view of [undefined, whole]) {
+    const { left, bottom } = onCanvas(card, view);
+    isNear(left, 200 - 1 / 32);
+    isNear(bottom, 272);
+  }
 });
 
 // --- the character the timeline names --------------------------------------------------------------

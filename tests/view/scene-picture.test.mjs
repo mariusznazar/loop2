@@ -30,8 +30,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   creatureEffect,
   creaturePlace,
-  scuffleCloud,
 } from "../../dist/browser/view/scene-fight.js";
+import { endedThing } from "../../dist/browser/view/scene-fight-shown.js";
 import {
   sceneDrawing,
   warmthShown,
@@ -1687,14 +1687,12 @@ const afterFight = (outcome, patch = {}) =>
 
 const creatureOf = (state) => sceneDrawing(state).creature;
 
-// D-316. Catches a scene that shows no creature in the minutes of a combat, one that shows it with no
-// scuffle, and a creature drawn from files the data does not name or from another size than theirs.
-test("through the minutes of a combat the scene draws the wolf scuffling, from the files and frames of the data", () => {
+// D-316. Catches a scene that shows no creature in the minutes of a combat, and a creature drawn from
+// files the data does not name or from another size than theirs.
+test("through the minutes of a combat the scene draws the wolf, from the files and frames of the data", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   const creature = creatureOf(fighting());
-  assert.equal(creature.scuffling, true);
   assert.equal(creature.key, "fight:181");
   assert.deepEqual(
     [creature.idle, creature.run, creature.bite, creature.death],
@@ -1705,12 +1703,6 @@ test("through the minutes of a combat the scene draws the wolf scuffling, from t
       { href: "/sprites/wolf-death.png", width: 64, height: 32, frames: 4 },
     ],
   );
-  assert.deepEqual(creature.cloud, {
-    href: "/sprites/dust.png",
-    width: 16,
-    height: 16,
-    frames: 8,
-  });
 });
 
 // D-316. Catches a wolf left in the scene after any end of a combat but the mage's death and a
@@ -1723,15 +1715,12 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
   const died = afterFight("characterDied", {
     death: { minute: FIGHT_FROM + 5, cause: "combat" },
   });
-  assert.deepEqual(
-    [creatureOf(died).scuffling, creatureOf(died).key],
-    [false, "fight:181"],
-  );
+  assert.equal(creatureOf(died).key, "fight:181");
   const solved = withRun(fighting(), {
     activeCombat: null,
     completion: { minute: FIGHT_FROM + 2 },
   });
-  assert.equal(creatureOf(solved).scuffling, false);
+  assert.equal(creatureOf(solved).key, "fight:181");
   // A completion after a combat that had a result leaves none, and nor does a death of cold.
   assert.equal(
     creatureOf(afterFight("creatureDefeated", { completion: { minute: 300 } })),
@@ -1746,15 +1735,17 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
 });
 
 // D-316. Catches a wolf on the wrong side, one that overlaps the figure of the mage, leaves a different
-// gap from the data's or leaves the picture, at each place the mage stands at as the data of the scene
-// holds them: the props' places, the fire's, the clearing and the right edge. The mage's figure is taken as
-// the data's envelope of columns from its frame's left edge, and when it faces left, the mirror of them
-// about the frame's middle, so the envelope at the right edge starts 19 columns in.
-test("the wolf stands on the right of the mage at each place the data gives but the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+// gap from the data's or leaves the picture, at the places of the data of the scene: the props' first
+// places, the fire's, the clearing and the right edge. The mage's figure is taken as the data's envelope of
+// columns from its frame's left edge, and when it faces left, the mirror of them about the frame's middle,
+// so the envelope at the right edge starts 19 columns in. The frame fits on the right only from a place
+// of 213 or less, so at the berry bush the wolf stands on the left, as at the right edge.
+test("the wolf stands on the right of the mage at each place the data gives but the berry bush and the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   const { gap, mageFigure } = SCENE_FIGHT;
+  const { berry, ...others } = SCENE_PROPS;
   const right = [
-    ...Object.values(SCENE_PROPS).map((prop) => prop.mageAt),
+    ...Object.values(others).map((prop) => prop.mageAt),
     SCENE_FIRE.mageAt,
     SCENE.clearingX,
   ];
@@ -1768,31 +1759,24 @@ test("the wolf stands on the right of the mage at each place the data gives but 
     );
     assert.ok(place.x + 64 <= SCENE_WIDTH, `mage at ${x}: inside the picture`);
   }
+  for (const x of [berry.mageAt, SCENE.rightEdgeX]) {
+    const place = creaturePlace(x, MAGE_WIDTH, 64, SCENE_WIDTH);
+    assert.equal(place.side, "left", `mage at ${x}`);
+    assert.equal(
+      place.x + 64 + gap,
+      x + (MAGE_WIDTH - 1 - mageFigure.right),
+      `mage at ${x}: the gap, the figure mirrored`,
+    );
+    assert.ok(place.x >= 0, `mage at ${x}: inside the picture`);
+  }
   const edge = creaturePlace(SCENE.rightEdgeX, MAGE_WIDTH, 64, SCENE_WIDTH);
-  assert.equal(edge.side, "left");
   const figureLeft = SCENE.rightEdgeX + (MAGE_WIDTH - 1 - mageFigure.right);
-  assert.equal(edge.x + 64 + gap, figureLeft, "the gap, the figure mirrored");
-  assert.ok(edge.x >= 0, "inside the picture");
-  // The gap of the cloud's middle lies between the figure and the wolf on either side.
+  // The middle of the gap lies between the figure and the wolf on either side.
   assert.equal(
     creaturePlace(144, MAGE_WIDTH, 64, SCENE_WIDTH).middle,
     144 + mageFigure.right + 1 + gap / 2,
   );
   assert.equal(edge.middle, figureLeft - gap / 2);
-});
-
-// D-316. Catches a cloud of the scuffle that stands off the gap or in the air, and a size other
-// than the dust's.
-test("the cloud of the scuffle stands over the middle of the gap, its bottom 3 above the ground line", () => {
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
-  const cloud = creatureOf(fighting()).cloud;
-  const right = scuffleCloud(creaturePlace(144, 64, 64, 336), cloud);
-  assert.deepEqual(
-    [right.x, right.y, right.width, right.height],
-    [182, 133, 16, 16],
-  );
-  const left = scuffleCloud(creaturePlace(275, 64, 64, 336), cloud);
-  assert.equal(left.x, 285);
 });
 
 const ATTACKED = { kind: "attacked", minute: FIGHT_FROM, creature: "wolf" };
@@ -1803,9 +1787,10 @@ const ENDED = (outcome) => ({
 });
 
 // D-317, D-316. Catches an effect that is not made at the attack, a run in that carries the wrong
-// fight, and a reading with no previous reading, a map run started or several ends that shows one.
+// fight, a run in of a creature whose combat has ended and that only stands, and a reading with no
+// previous reading, a map run started or several ends that shows one.
 test("the wolf runs in at the reading whose events carry its attack, and at none else", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   const before = sent();
   const effect = creatureEffect(
@@ -1831,36 +1816,44 @@ test("the wolf runs in at the reading whose events carry its attack, and at none
     null,
     "no run before",
   );
+  const died = afterFight("characterDied", {
+    death: { minute: FIGHT_FROM + 5, cause: "combat" },
+  });
+  assert.equal(
+    none([ATTACKED], before, died),
+    null,
+    "the combat is over, the creature only stands",
+  );
 });
 
-// D-317. Catches an end that shows the wrong effect, one that is made for the mage's death, where
-// the wolf stands, one for a reading whose previous state held no combat, and a run off that does not
-// reach the right edge of the frame.
-test("the wolf falls where it stood when defeated and runs off to the right edge when it departs, and the mage's death shows no effect", () => {
+// D-317, D-316. Catches an end that shows the wrong effect, one made for a defeat, whose fall was in
+// the last turn, or for the mage's death, a departure with the wrong creature, place or way of going, and
+// one for a reading whose previous state held no combat.
+test("a wolf that departs carries its place and whether it is blown off, and a defeat or the mage's death shows no effect", () => {
   // decision: D-316 "A defeated creature falls where it stood and is gone"
   const was = fighting();
   const run = (outcome, mageX = 144) =>
     creatureEffect(was, afterFight(outcome), [ENDED(outcome)], mageX, 64, 336);
-  const down = run("creatureDefeated");
-  assert.equal(down.kind, "creatureDown");
-  assert.equal(down.faces, "left");
-  assert.deepEqual(
-    [down.sprite.href, down.sprite.x, down.sprite.y, down.sprite.frames],
-    ["/sprites/wolf-death.png", 191, 136, 4],
-  );
-  const out = run("creatureDeparted");
-  assert.equal(out.kind, "creatureOut");
-  assert.equal(out.faces, "right");
-  assert.deepEqual(
-    [out.sprite.href, out.sprite.x, out.run, out.sprite.frames],
-    ["/sprites/wolf-run.png", 191, 336 - 191, 5],
-  );
+  for (const [outcome, blown] of [
+    ["creatureDeparted", false],
+    ["characterFled", true],
+  ]) {
+    const { kind, creature, place, blown: off } = run(outcome);
+    assert.deepEqual(
+      [kind, creature, place.side, place.x, off],
+      ["creatureLeaves", "wolf", "right", 203, blown],
+    );
+  }
+  // At the right edge the wolf stands on the left of the mage.
+  const { place } = run("creatureDeparted", 275);
+  assert.deepEqual([place.side, place.x], ["left", 216]);
+  assert.equal(run("creatureDefeated"), null, "the defeat");
   assert.equal(run("characterDied"), null, "the mage's death");
   assert.equal(
     creatureEffect(
       sent(),
-      afterFight("creatureDefeated"),
-      [ENDED("creatureDefeated")],
+      afterFight("creatureDeparted"),
+      [ENDED("creatureDeparted")],
       144,
       64,
       336,
@@ -1868,9 +1861,6 @@ test("the wolf falls where it stood when defeated and runs off to the right edge
     null,
     "no combat before",
   );
-  // On the left of the mage, at the right edge, the wolf faces right where it falls.
-  assert.equal(run("creatureDefeated", 275).faces, "right");
-  assert.equal(run("creatureDefeated", 275).sprite.x, 228);
 });
 
 const BEAR_FIGHT = {
@@ -1886,12 +1876,6 @@ const fightingTheBear = () =>
     minute: FIGHT_FROM,
     activeCombat: BEAR_FIGHT,
     lastCombat: { ...BEAR_FIGHT, result: null },
-  });
-
-/** The state after a combat with the bear that had the outcome given. */
-const afterTheBear = (outcome) =>
-  afterFight(outcome, {
-    lastCombat: { ...BEAR_FIGHT, result: RESULT(outcome) },
   });
 
 // D-316. Catches a creature that floats above the ground line or sinks into it: the rows a creature is
@@ -1929,21 +1913,13 @@ test("the drawing of the creature in the scene carries the rows it is lowered by
   );
 });
 
-// D-316, D-317. Catches a creature that falls or runs off on the bottom edge of its frame instead of lowered
-// by its rows: the ground line is 136, so the bear's death and run stand on 140 and the wolf's on 136.
-test("the bear that falls or runs off stands on the ground line lowered by its rows, the wolf on the line", () => {
-  const effectOf = (was, after, outcome) =>
-    creatureEffect(was, after, [ENDED(outcome)], 144, 64, 336);
-  for (const [outcome, kind] of [
-    ["creatureDefeated", "creatureDown"],
-    ["creatureDeparted", "creatureOut"],
-  ]) {
-    const bear = effectOf(fightingTheBear(), afterTheBear(outcome), outcome);
-    assert.equal(bear.kind, kind);
-    assert.equal(bear.sprite.y, 140, `the bear ${outcome}`);
-    const wolf = effectOf(fighting(), afterFight(outcome), outcome);
-    assert.equal(wolf.kind, kind);
-    assert.equal(wolf.sprite.y, 136, `the wolf ${outcome}`);
+// D-316, D-317. Catches a creature that lies or runs off on the bottom edge of its frame instead of
+// lowered by its rows: the ground line is 136, so the bear stands on 140 and the wolf on 136.
+test("the bear that lies beaten or runs off stands on the ground line lowered by its rows, the wolf on the line", () => {
+  const place = { side: "right", x: 203, middle: 196 };
+  for (const doing of ["fall", "runOff"]) {
+    assert.equal(endedThing("bear", place, doing, 0, false).y, 140, doing);
+    assert.equal(endedThing("wolf", place, doing, 0, false).y, 136, doing);
   }
 });
 

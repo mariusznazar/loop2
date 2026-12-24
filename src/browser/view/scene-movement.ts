@@ -4,8 +4,8 @@
  * the data play. The movements and the plays are arguments, and no kind of doing is named here
  * (D-18). Pure; nothing runs when the module is imported.
  */
-import { THINGS } from "../sim/data/figures.js";
 import type { Figure, Things } from "../sim/data/figures.js";
+import { THINGS } from "../sim/data/held-things.js";
 import { MOVEMENTS, PLAYS } from "../sim/data/movements.js";
 import type {
   DescribedMovement,
@@ -13,11 +13,11 @@ import type {
   DoingTarget,
   Hand,
   Movement,
-  MovementImage,
   Movements,
   PlayRow,
   Plays,
   ThingId,
+  TimedMovement,
 } from "../sim/data/movements.js";
 import { lackedDrawings } from "./scene-figure.js";
 
@@ -89,7 +89,10 @@ export type PlayedMovement = {
 };
 
 /** How long all images of a described movement take, in milliseconds (D-710). */
-export function movementLength({ images, beatMs }: DescribedMovement): number {
+export function movementLength({
+  images,
+  beatMs,
+}: TimedMovement<{ beats?: number }>): number {
   return images.reduce((sum, image) => sum + (image.beats ?? 1) * beatMs, 0);
 }
 
@@ -99,11 +102,11 @@ export function movementLength({ images, beatMs }: DescribedMovement): number {
  * time than the length shortens every image by the same share, so the whole movement passes; more
  * time slows nothing down (D-710).
  */
-export function movementImage(
-  movement: DescribedMovement,
+export function movementImage<Step extends { beats?: number }>(
+  movement: TimedMovement<Step>,
   passedMs: number | null,
   givenMs: number | null = null,
-): MovementImage {
+): Step {
   const { images, beatMs, repeats, still } = movement;
   if (passedMs === null) return images[still];
   const last = images[images.length - 1];
@@ -120,14 +123,25 @@ export function movementImage(
   return last;
 }
 
-/** The things in the hands the movement holds, each the row's where the row names one. */
-function heldOf(movement: Movement, row: Partial<PlayRow>): HeldThings {
+/**
+ * The things in the hands the movement holds, each the row's where the row names one. The hand the row
+ * gives to the thing of the doing holds the thing of `target` instead, or nothing where no thing has
+ * that identifier.
+ */
+function heldOf(
+  movement: Movement,
+  row: Partial<PlayRow>,
+  target: DoingTarget | null,
+  things: Things,
+): HeldThings {
   const held: HeldThings = {};
   if (movement.kind === "sheet") return held;
   for (const hand of ["near", "far"] as const) {
     const own = movement.holds[hand];
     if (own === undefined) continue;
-    const thing = row.things?.[hand] ?? own;
+    let thing = row.things?.[hand] ?? own;
+    if (row.targetInHand === hand)
+      thing = target !== null && Object.hasOwn(things, target) ? target : null;
     if (thing !== null) held[hand] = thing;
   }
   return held;
@@ -152,6 +166,7 @@ export function chooseMovement(
   doing: Doing | null,
   phase: Phase,
   lacks: (movement: DescribedMovement, held: HeldThings) => boolean,
+  things: Things = THINGS,
 ): Choice {
   const usual: Choice = {
     movement: phase === "way" ? movements.run : movements.stand,
@@ -167,7 +182,7 @@ export function chooseMovement(
     const when = movement.when ?? "place";
     if (when !== "both" && when !== phase) return usual;
   }
-  const held = heldOf(movement, row);
+  const held = heldOf(movement, row, doing?.target ?? null, things);
   if (movement.kind === "described" && lacks(movement, held)) return usual;
   return {
     movement,
@@ -175,6 +190,18 @@ export function chooseMovement(
     turnsToProp: phase === "place" && row.turnsToProp === true,
     walksAcross: phase === "place" && row.walksAcross === true,
   };
+}
+
+/** The movement of a doing for `figure`, which plays none that needs a drawing it lacks (D-711). */
+export function figureMovement(
+  figure: Figure,
+  doing: Doing | null,
+  phase: Phase,
+  { movements, plays, things }: MovementData,
+): Choice {
+  const lacks = (movement: DescribedMovement, held: HeldThings) =>
+    lackedDrawings(figure, movement, held, things).length > 0;
+  return chooseMovement(movements, plays, doing, phase, lacks, things);
 }
 
 /**
@@ -188,17 +215,10 @@ export function movementNow(
   kept: DoingKept | null,
   phase: Phase,
   arrives: number,
-  { movements, plays, things }: MovementData,
+  data: MovementData,
 ): Choice & { start: number; givenMs: number | null } {
   const choose = (at: Phase) =>
-    chooseMovement(
-      movements,
-      plays,
-      kept?.doing ?? null,
-      at,
-      (movement, held) =>
-        lackedDrawings(figure, movement, held, things).length > 0,
-    );
+    figureMovement(figure, kept?.doing ?? null, at, data);
   const choice = choose(phase);
   const { movement } = choice;
   if (kept === null || movement.kind === "sheet")
@@ -218,7 +238,12 @@ export function movementNow(
 }
 
 /** The described movements a row names, each with what its hands hold and its phase. */
-function describedOf(movements: Movements, row: PlayRow) {
+function describedOf(
+  movements: Movements,
+  row: PlayRow,
+  target: DoingTarget | null,
+  things: Things,
+) {
   const named = row.movements;
   const each: [string, Phase | null][] =
     typeof named === "string"
@@ -230,7 +255,7 @@ function describedOf(movements: Movements, row: PlayRow) {
   return each.flatMap(([id, phase]) => {
     const movement = movements[id];
     if (movement.kind !== "described") return [];
-    const held = heldOf(movement, row);
+    const held = heldOf(movement, row, target, things);
     const key = JSON.stringify([id, held.near, held.far]);
     return [{ id, movement, held, phase, key }];
   });
@@ -238,22 +263,29 @@ function describedOf(movements: Movements, row: PlayRow) {
 
 /**
  * Each described movement the plays name together with what its hands hold, once, in the order of
- * the plays, with the rows that give it. The pictures the scene loads and the rows of the drawings
- * page are both made from this list, so what is loaded is on the page (D-711, D-600).
+ * the plays, with the rows that give it. Each of `things` counts as a target, so that a row which
+ * gives a hand to the thing of the doing has an entry for each. The pictures the scene loads and the
+ * rows of the drawings page are both made from this list, so what is loaded is on the page (D-711,
+ * D-600).
  */
 export function playedMovements(
   movements: Movements,
   plays: Plays,
+  things: Things = THINGS,
 ): PlayedMovement[] {
   const listed = new Map<string, PlayedMovement>();
   for (const kind of Object.keys(plays) as DoingKind[]) {
-    const targets = Object.keys(plays[kind]?.targets ?? {}) as DoingTarget[];
+    const targets = new Set([
+      ...Object.keys(plays[kind]?.targets ?? {}),
+      ...Object.keys(things),
+    ]) as Set<DoingTarget>;
     // What the row for any target gives, which a target's row adds nothing to by giving it again.
     const general = new Set<string>();
     for (const target of [null, ...targets]) {
       const row = rowFor(plays, { kind, target });
       if (row === null) continue;
-      for (const { key, phase, ...entry } of describedOf(movements, row)) {
+      const described = describedOf(movements, row, target, things);
+      for (const { key, phase, ...entry } of described) {
         const same = `${key} ${phase}`;
         if (target === null) general.add(same);
         else if (general.has(same)) continue;

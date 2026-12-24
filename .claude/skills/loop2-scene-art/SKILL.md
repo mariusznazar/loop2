@@ -205,15 +205,17 @@ node scripts/craftsman-sprites.mjs
 
 A character's movement is data, apart from any drawing, so one description moves every character
 (D-710); the scene puts the figure together from part drawings (D-711). The names of the parts and of
-their drawings are in `src/browser/sim/data/figure-parts.ts`.
+their drawings are in `src/browser/sim/data/figure-parts.ts`. An animal moves by rows of its own frames
+(D-834, section "An animal in a fight").
 
 ### A movement and its play
 
 Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
 with no line of the view changed (D-18). The movements of gathering stand in
 `src/browser/sim/data/movements-gathering.ts` and those of the other actions outside a fight in
-`src/browser/sim/data/movements-doings.ts`, with their plays; `src/browser/sim/data/movements.ts` takes
-both in. The stances the two share are in `src/browser/sim/data/movement-legs.ts`.
+`src/browser/sim/data/movements-doings.ts`, and those of a fight in
+`src/browser/sim/data/movements-fight.ts`, each with its plays; `src/browser/sim/data/movements.ts` takes
+all three in. The stances they share are in `src/browser/sim/data/movement-legs.ts`.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
@@ -224,12 +226,15 @@ both in. The stances the two share are in `src/browser/sim/data/movement-legs.ts
    - `holds`: the hands that hold a thing, each with a thing or with `null` for the play to fill;
      `{}` for empty hands.
 2. Its play, in `PLAYS`, under the kind of the doing. The kind of an action is its key in `ACTIONS`.
-   The states that are no action are the rows of `STATES` (`hitTaken`, `hitHeldOff`); a new state is
-   one more row there. The scene reads no state yet: the change that adds the turns of a fight reads
-   each into a doing.
+   The states that are no action are the rows of `STATES` (`hitTaken`, `hitHeldOff`, `readiness`); a new
+   state is one more row there, and `src/browser/view/scene-fight-frame.ts`, which reads the fight, makes
+   it a doing. `readiness` is the state of standing ready, and its movement repeats.
    - `movements`: one identifier, or `{ way, place }` for two movements, each then playing in its
      phase whatever its `when` says;
    - `things`: the thing in a hand where it differs from the movement's own;
+   - `targetInHand`: the hand that holds the thing the action is done with, the thing under the target's
+     identifier, in place of the movement's own thing; the movement holds that hand, and a target with no
+     row in `THINGS` leaves it empty (D-832);
    - `turnsToProp`: the character turns to the prop of the target while it plays at the place;
    - `walksAcross`: after each repeat at the place the character walks to the other side of the prop of
      the target (`across` in `SCENE_PROPS`) and repeats it there, in turn to the end of the doing; the
@@ -271,7 +276,7 @@ Sparks and flames in the hand flash at most three times a second.
 
 ### A thing in a hand
 
-A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, which takes in `DOING_THINGS` of
+A thing is a row of `THINGS` in `src/browser/sim/data/held-things.ts`, which takes in `DOING_THINGS` of
 `src/browser/sim/data/things-doings.ts`, under its identifier: its
 `picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
 between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
@@ -312,11 +317,78 @@ To take the movements of the game it needs every drawing that the movements of `
 `tests/view/scene-figure.test.mjs` fails where an archetype lacks one, and holds every point to a
 filled pixel and every box to the filled pixels of its cell.
 
-An animal is a row of `CREATURE_FIGURES` and takes what its frames allow: the wolf has the torso
-drawings `upright` and `leaning` and no part drawn apart, so of a movement it takes the torso drawings
-and the shift. Its cells may be drawn facing left (`drawnFacing: "left"`). The scene plays no movement
-of a creature yet, and the page gives a creature no row for one; the change that first makes a
-creature play one adds both (D-600).
+An animal is no figure of parts: what it takes is in "An animal in a fight" below.
+
+### A movement of a fight
+
+Each action of a fight and each state in it has a movement of its own, unlike every other in the shape
+of the whole body, since a hand is not told apart on a phone (D-720, D-833). A new action adds:
+
+1. a described movement in `FIGHT_MOVEMENTS` of `src/browser/sim/data/movements-fight.ts`: it plays once
+   and ends on the place it began at, so that the next turn starts from there; a `beatMs` of 50 keeps step
+   with the other blows and spells; `still` names the image that says what it does; the hand and the thing
+   leave the face free;
+2. its row in `FIGHT_PLAYS`, under the kind of the action. An action done with a thing of the target takes
+   `targetInHand` through the helper `withTargetInHand`, so that a new item needs no line there;
+3. for a spell, its pictures ("A spell and a sign" below).
+
+`tests/view/fight-coverage.test.mjs` names an action or a state without a movement of its own, a thing of
+an action with no picture, and a creature without a row.
+
+### An animal in a fight
+
+Its movements are rows of `CREATURE_MOVEMENTS` in `src/browser/sim/data/creature-movements.ts`, one for
+each thing it does or meets in a fight (the type `CreatureDoing`). A row has `images`, `beatMs`, `repeats`
+and `still`, and an image is `{ sheet, frame }` of the animal's own sheets (`idle`, `run`, `bite`, `death`
+or `poses`), moved by whole pixels with `shift` (`forward`, `up`) and lasting `beats`: no parts, no turning
+and nothing in a hand. To add or change how the animal moves, change the row; no line of the view changes.
+
+A pose the sheets lack is drawn from the drawing of that same animal (D-834) and appended to
+`assets/sprites/<animal>-poses.png`, a frame of the size of its idle frame with the feet on the same row:
+
+1. draw it as a grid of the whole sheet with the new frame at the right (step 4;
+   `grid.mjs to-grid` takes `--at 0,0 --size <width of the sheet>x<height>`);
+2. raise `frames` of the sheet in `CREATURE_POSES`;
+3. `POSED_ROWS` names one frame number for all animals, so draw the pose for each of them, or give the
+   animal that has it a row of its own;
+4. put the images in the row, and in `CREATURE_BACKS` say how many pixels the animal's back lies lower
+   than standing in the new frame, which lowers the sign of an effect.
+
+A new creature needs its sheets in `SCENE_CREATURES` and its `sink` in `SCENE_FIGHT`
+(`src/browser/sim/data/scene.ts`), a row for every `CreatureDoing`, its sheet of poses in
+`CREATURE_POSES`, its box standing in `CREATURE_BOXES` and its backs in `CREATURE_BACKS`.
+`tests/view/creature-movements.test.mjs` holds the frames, the boxes, the backs and the feet of the poses,
+and names a row whose still picture another row shows.
+
+### A weapon
+
+A weapon is an item of `ITEMS` with `weapon` and a row of `THINGS` under the same identifier, its straight
+and its slanted drawing in two cells of `assets/sprites/held-weapons.png`: append them to the sheet and
+raise `frames` of `HELD_WEAPONS` in `src/browser/sim/data/held-things.ts`. „Uderz” holds the very weapon it
+strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line.
+`tests/view/held-things.test.mjs` names a weapon with no row. A thing „Ucisk” heals with is a row of
+`DOING_THINGS` under the item's identifier.
+
+### A spell and a sign
+
+Both are rows of `src/browser/sim/data/fight-effects.ts`, drawn with the caster on the left (the scene
+mirrors them). A place is told in shares: of a spell, `way` from `castFrom` (0) to the middle of the
+creature (1) and `up` of the creature's height; of a sign, `along` the creature from its nose and `up` of
+its height. No file of the view names a spell or an effect.
+
+- A spell is a row of `SPELL_PICTURES` under the identifier of its action: `castFrom`, `steady`, which
+  plays at every cast and tells the spell by itself, and `flash`, which plays over it only where the limit
+  of three flashes a second leaves room (D-317), from `startsAtMs` of the spell's movement. Its cells,
+  48 × 40 px, stand in `assets/sprites/fight-spells.png`: append them and raise `frames` of `SPELLS`. No
+  pixel of `steady` is as light as the lightest of `flash`, and no two pictures share a drawing.
+- A sign is a row of `EFFECT_SIGNS` under the `kind` of a lasting effect of the actions' data: a place, a
+  beat and the cells that repeat for as long as the effect lasts. Its cells, 28 × 16 px, stand in
+  `assets/sprites/fight-signs.png`: append them and raise `frames` of `SIGNS`.
+- A power of a weapon (D-791) draws nothing of its own: its row of `POWER_SIGNS` names the sign it leaves
+  and whether the sign stands while an effect lasts or to the end of the turn of the blow (D-833).
+
+Draw new cells as a grid of the whole sheet, as for a pose above. `tests/view/fight-effects.test.mjs`
+holds which spells and effects need a row and what is said here of the drawings.
 
 ### A drawing that is missing, and the page
 
@@ -325,8 +397,9 @@ no movement: it runs on the way and stands at the place, never half drawn. On th
 (`npm run drawings`) its cell is a labelled gap that names what is missing.
 
 The page shows each new movement of the plays by itself, a row for each movement with what its hands
-hold, at each character, with no change of its code. The part pictures and the things join the set the
-scene loads (D-552) by themselves once a play names a described movement.
+hold, at each character, and each movement of a creature, spell, sign and weapon of the data, with no
+change of its code. The part pictures and the things join the set the scene loads (D-552) by themselves
+once a play names a described movement.
 
 ## Variants of a drawing
 

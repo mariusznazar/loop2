@@ -1,6 +1,6 @@
 // The short effects of the scene one time after another in milliseconds: the flying icon and the dust of
-// a gathering's end, the creature that attacks, runs in, scuffles, falls and runs off, and the figure of
-// a met archetype. Every place, file and length is written out here.
+// a gathering's end, the creature that attacks, which runs in and stands, and the figure of a met
+// archetype. Every place, file and length is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { restart } from "../../dist/browser/sim/game.js";
@@ -252,6 +252,8 @@ const OVER = (outcome) => ({ kind: "combatEnded", minute: 186, outcome });
 const DIED = { kind: "characterDied", minute: 4, cause: "cold" };
 const SOLVED = { kind: "mapRunCompleted", minute: 4 };
 const COMBAT = { creatureId: "wolf", attackMinute: 181, resolveMinute: 186 };
+/** A fight in which no blow falls, so both sides only threaten. */
+const TOLD = { kind: "mapSolvedFirst" };
 
 /** The sent state in the minutes of a combat with the creature given. */
 const inCombat = (patch = {}, creatureId = "wolf") => {
@@ -278,109 +280,82 @@ const afterCombat = (outcome, patch = {}) =>
 const CREATURE = /^(wolf|bear)-/;
 const creatureOf = (shown) =>
   shown.things.find((thing) => CREATURE.test(fileOf(thing)));
-const cloudOf = (shown) => dustOf(shown)[0];
+const stance = (thing) => [thing.x, thing.y, thing.faces, thing.mirrored];
 
-/** A scene in the clearing that reads at 1000 the attack of the creature given. */
-const attacked = (creatureId = "wolf", options = {}) =>
-  sceneOf(waiting(), options).read(1000, inCombat({}, creatureId), [ATTACK]);
+/** A scene that drew `from` and reads at 1000 the attack of the creature given, its turns told. */
+const attacked = (creatureId = "wolf", options = {}, from = waiting()) =>
+  sceneOf(from, { turns: TOLD, ...options }).read(
+    1000,
+    inCombat({}, creatureId),
+    [ATTACK],
+  );
 
-test("in the minutes of a combat the wolf stands on the mage's right, facing it, with the cloud between them", () => {
+test("in the minutes of a combat the wolf stands on the mage's right, facing it", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
-  // decision: D-317 "What the character does through an action"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   // The mage in the clearing, 144; the data's envelope of its figure ends at 189, so the wolf's frame of
-  // 64 starts at 191 on the line 136, and the cloud of 16 × 16 stands from 182, its bottom 3 above the
-  // line.
-  const shown = sceneOf(inCombat()).at(0);
-  const wolf = creatureOf(shown);
-  assert.deepEqual(
-    [wolf.picture, wolf.x, wolf.y, wolf.faces, wolf.mirrored, wolf.grey],
-    [
-      { href: "/sprites/wolf-bite.png", width: 64, height: 32, frames: 5 },
-      191,
-      136,
-      "left",
-      false,
-      false,
-    ],
-  );
-  const cloud = cloudOf(shown);
-  assert.deepEqual([cloud.x, cloud.y], [182, 133]);
-  assert.equal(characterOf(shown).faces, "right");
-});
-
-test("the frames of the bite and of the cloud loop from the attack at the beat of the scene", () => {
-  // decision: D-317 "What the character does through an action"
-  const scene = attacked();
-  assert.deepEqual(
-    [1300, 1480, 1800, 2280].map((ms) => [
-      creatureOf(scene.at(ms)).frame,
-      cloudOf(scene.at(ms)).frame,
-    ]),
-    [
-      [1, 1],
-      [3, 3],
-      [0, 5],
-      [3, 0],
-    ],
-  );
+  // 64 starts at 203 on the line 136.
+  const shown = sceneOf(inCombat(), { turns: TOLD }).at(0);
+  assert.deepEqual(stance(creatureOf(shown)), [203, 136, "left", false]);
+  assert.equal(shown.character.faces, "right");
 });
 
 test("the bear's frame is lowered by its rows below the ground line", () => {
-  const bear = creatureOf(sceneOf(inCombat({}, "bear")).at(0));
-  assert.deepEqual([bear.x, bear.y], [191, 140]);
+  const scene = sceneOf(inCombat({}, "bear"), { turns: TOLD });
+  const bear = creatureOf(scene.at(0));
+  assert.deepEqual([bear.x, bear.y], [203, 140]);
 });
 
 test("where the mage stands at the right edge the wolf stands on its left, mirrored, and the mage turns toward it", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  const scene = sceneOf(doing(EXPLORE)).read(1000, inCombat(), [ATTACK]);
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
+  const scene = attacked("wolf", {}, doing(EXPLORE));
   const shown = scene.at(1300);
-  const wolf = creatureOf(shown);
-  assert.deepEqual([wolf.x, wolf.faces, wolf.mirrored], [228, "right", true]);
-  assert.equal(characterOf(shown).faces, "left");
-  // It runs in past the mage, from the edge, facing the way it runs.
+  assert.deepEqual(stance(creatureOf(shown)), [216, 136, "right", true]);
+  assert.equal(shown.character.faces, "left");
+  // It runs in from the edge on its side, facing the way it runs.
   const running = creatureOf(scene.at(1150));
-  assert.deepEqual([running.x, running.mirrored], [282, false]);
+  assert.deepEqual([running.x, running.mirrored], [76, true]);
 });
 
-test("the wolf runs in from the right edge in 300 ms at the reading of its attack, with no cloud until it has arrived", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+test("the wolf runs in from the right edge in 300 ms at the reading of its attack, and a later reading keeps the run", () => {
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   const scene = attacked();
   const at = (ms) => {
     const wolf = creatureOf(scene.at(ms));
-    return [fileOf(wolf), wolf.frame, wolf.x, cloudOf(scene.at(ms)) ?? null];
+    return [fileOf(wolf), wolf.x];
   };
-  assert.deepEqual(at(1000), ["wolf-run.png", 0, 336, null]);
-  assert.deepEqual(at(1150), ["wolf-run.png", 2, 263.5, null]);
+  assert.deepEqual(at(1000), ["wolf-run.png", 336]);
+  assert.deepEqual(at(1150), ["wolf-run.png", 269.5]);
   scene.read(1150, inCombat({ minute: 182 }));
-  assert.deepEqual(at(1150), ["wolf-run.png", 2, 263.5, null], "kept");
+  assert.deepEqual(at(1150), ["wolf-run.png", 269.5], "kept");
   assert.equal(at(1299)[0], "wolf-run.png");
-  assert.deepEqual(at(1300).slice(0, 3), ["wolf-bite.png", 1, 191]);
-  assert.notEqual(at(1300)[3], null);
+  assert.equal(at(1300)[1], 203);
+  assert.notEqual(at(1300)[0], "wolf-run.png");
 });
 
 test("at any other reading than the one of its attack the wolf stands at once", () => {
   // decision: D-316 "The scene draws the character, its campfire"
-  const loaded = sceneOf(inCombat(), { events: [ATTACK] });
-  const later = sceneOf(waiting()).read(1000, inCombat(), []);
+  const loaded = sceneOf(inCombat(), { events: [ATTACK], turns: TOLD });
+  const later = sceneOf(waiting(), { turns: { kind: "noEncounter" } })
+    .tells(TOLD)
+    .read(1000, inCombat(), []);
   for (const [scene, ms] of [
     [loaded, 0],
     [later, 1000],
   ])
-    assert.equal(creatureOf(scene.at(ms)).x, 191);
+    assert.equal(creatureOf(scene.at(ms)).x, 203);
 });
 
 test("a pause within the 300 ms of the wolf's run in holds it on its way, and it goes on after it", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   // decision: D-322 "While the player's pause holds a map run"
   const scene = attacked();
   scene.read(1150, { ...inCombat(), paused: true });
-  assert.equal(creatureOf(scene.at(1150)).x, 263.5);
+  assert.equal(creatureOf(scene.at(1150)).x, 269.5);
   scene.read(1150, inCombat());
-  assert.equal(creatureOf(scene.at(1200)).x, 336 - 145 * (2 / 3));
-  assert.equal(creatureOf(scene.at(1300)).x, 191);
+  assert.equal(creatureOf(scene.at(1200)).x, 336 - 133 * (2 / 3));
+  assert.equal(creatureOf(scene.at(1300)).x, 203);
 });
 
 test("at the stop at a discovery the wolf stands beside the mage with no run in", () => {
@@ -390,128 +365,70 @@ test("at the stop at a discovery the wolf stands beside the mage with no run in"
     paused: true,
     discovery: completeRevelation({ creatures: ["wolf"] }),
   };
-  const scene = sceneOf(doing(EXPLORE)).read(1000, stopped, [ATTACK]);
+  const scene = sceneOf(doing(EXPLORE), { turns: TOLD }).read(1000, stopped, [
+    ATTACK,
+  ]);
   const wolf = creatureOf(scene.at(1000));
-  assert.deepEqual([fileOf(wolf), wolf.x], ["wolf-bite.png", 228]);
+  assert.notEqual(fileOf(wolf), "wolf-run.png");
+  assert.equal(wolf.x, 216);
 });
 
-test("the wolf stands still in its idle frame, with no cloud, beside the mage that died in the fight and after a map run solved in the combat", () => {
+test("the wolf stands still in its idle frame beside the mage that died in the fight and after a map run solved in the combat", () => {
   // decision: D-316 "A defeated creature falls where it stood and is gone"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
   for (const state of [
     afterCombat("characterDied", { death: { minute: 186, cause: "combat" } }),
     inCombat({ activeCombat: null, completion: { minute: 183 } }),
   ]) {
     const scene = sceneOf(state);
-    for (const ms of [0, 500]) {
+    for (const ms of [0, 500])
       assert.deepEqual(image(creatureOf(scene.at(ms))), ["wolf-idle.png", 0]);
-      assert.equal(cloudOf(scene.at(ms)), undefined);
-    }
   }
 });
 
 test("a death or a completion in the 300 ms of the run in leaves the wolf standing beside the mage, not held on its way", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   for (const patch of [
-    { death: { minute: 182, cause: "cold" } },
+    { death: { minute: 182, cause: "combat" } },
     { completion: { minute: 182 } },
   ]) {
-    const scene = attacked().read(1150, inCombat(patch));
-    assert.equal(creatureOf(scene.at(1150)).x, 191);
+    const scene = attacked().read(
+      1150,
+      inCombat({ activeCombat: null, ...patch }),
+    );
+    const wolf = creatureOf(scene.at(1150));
+    assert.deepEqual([fileOf(wolf), wolf.x], ["wolf-idle.png", 203]);
   }
-});
-
-/** A scene in a combat that reads at 1000 its end with the outcome given. */
-const over = (outcome, events = [OVER(outcome)], options = {}, patch = {}) =>
-  sceneOf(inCombat(), options).read(1000, afterCombat(outcome, patch), events);
-
-test("a defeated wolf falls where it stood in the four frames of its death sheet, and is gone after 300 ms", () => {
-  // decision: D-316 "A defeated creature falls where it stood and is gone"
-  // decision: D-317 "An effect of an ordinary event is a short sign of one event"
-  const scene = over("creatureDefeated");
-  assert.deepEqual(
-    [1000, 1075, 1150, 1225, 1299].map((ms) => {
-      const fall = creatureOf(scene.at(ms));
-      return [fileOf(fall), fall.frame, fall.x, fall.y, fall.mirrored];
-    }),
-    [0, 1, 2, 3, 3].map((frame) => ["wolf-death.png", frame, 191, 136, false]),
-  );
-  assert.equal(cloudOf(scene.at(1000)), undefined);
-  assert.equal(creatureOf(scene.at(1300)), undefined);
-});
-
-test("a departing wolf runs off to the right edge, facing right, and is gone after 300 ms", () => {
-  // decision: D-316 "A defeated creature falls where it stood and is gone"
-  // decision: D-317 "An effect of an ordinary event is a short sign of one event"
-  const scene = over("creatureDeparted");
-  const at = (ms) => {
-    const wolf = creatureOf(scene.at(ms));
-    return [fileOf(wolf), wolf.frame, wolf.x, wolf.faces, wolf.mirrored];
-  };
-  assert.deepEqual(at(1000), ["wolf-run.png", 0, 191, "right", true]);
-  assert.deepEqual(at(1150), ["wolf-run.png", 2, 263.5, "right", true]);
-  assert.equal(creatureOf(scene.at(1300)), undefined);
 });
 
 test("the mage's death, several ends in one reading and a stop show no effect of a combat", () => {
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
-  const died = over(
-    "characterDied",
-    [OVER("characterDied"), DIED],
-    {},
-    {
-      death: { minute: 186, cause: "combat" },
-    },
-  );
+  const over = (outcome, events, patch) =>
+    sceneOf(inCombat(), { turns: TOLD }).read(
+      1000,
+      afterCombat(outcome, patch),
+      events,
+    );
+  const died = over("characterDied", [OVER("characterDied"), DIED], {
+    death: { minute: 186, cause: "combat" },
+  });
   assert.equal(fileOf(creatureOf(died.at(1000))), "wolf-idle.png");
-  const overdue = over("creatureDefeated", [ATTACK, OVER("creatureDefeated")]);
+  const overdue = over("creatureDeparted", [ATTACK, OVER("creatureDeparted")]);
   assert.equal(creatureOf(overdue.at(1000)), undefined);
-  const solved = over(
-    "creatureDefeated",
-    [OVER("creatureDefeated"), SOLVED],
-    {},
-    { completion: { minute: 186 } },
-  );
+  const solved = over("creatureDeparted", [OVER("creatureDeparted"), SOLVED], {
+    completion: { minute: 186 },
+  });
   assert.equal(creatureOf(solved.at(1000)), undefined);
 });
 
-test("under reduced motion the wolf stands at once at an attack, and its fall and its run off stand still for 300 ms", () => {
-  // decision: D-317 "The scene follows the system's setting for reduced motion"
-  const reducedMotion = true;
-  const scene = attacked("wolf", { reducedMotion });
-  for (const ms of [1000, 1500]) {
-    const shown = scene.at(ms);
-    assert.deepEqual(
-      [...image(creatureOf(shown)), creatureOf(shown).x],
-      ["wolf-bite.png", 0, 191],
-    );
-    assert.equal(cloudOf(shown).frame, 0);
-  }
-  for (const [outcome, sheet, frame] of [
-    ["creatureDefeated", "wolf-death.png", 3],
-    ["creatureDeparted", "wolf-run.png", 0],
-  ]) {
-    const ending = over(outcome, [OVER(outcome)], { reducedMotion });
-    for (const ms of [1000, 1299]) {
-      const wolf = creatureOf(ending.at(ms));
-      assert.deepEqual([...image(wolf), wolf.x], [sheet, frame, 191]);
-    }
-    assert.equal(creatureOf(ending.at(1300)), undefined);
-  }
-});
-
-test("the mage keeps the way it turned after the fight, and stands between the wolf and the cloud", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  const scene = sceneOf(doing(EXPLORE)).read(1000, inCombat(), [ATTACK]);
+test("the mage keeps the way it turned after the fight, and stands above the wolf", () => {
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
+  const scene = attacked("wolf", {}, doing(EXPLORE));
   scene.read(2000, afterCombat("creatureDefeated"), [OVER("creatureDefeated")]);
   assert.equal(characterOf(scene.at(2000)).faces, "left", "kept");
   scene.read(3000, inCombat(), [ATTACK]);
-  const { things } = scene.at(3500);
-  assert.deepEqual(things.slice(-3).map(fileOf), [
-    "wolf-bite.png",
-    "mage-idle.png",
-    "dust.png",
-  ]);
+  const shown = scene.at(3500);
+  assert.match(fileOf(shown.things.at(-2)), /^wolf-/);
+  assert.equal(shown.things.at(-1), shown.character);
 });
 
 test("a reading that carries the attack together with the end of a gathering shows the flight or the dust and the wolf's run in", () => {
@@ -520,7 +437,7 @@ test("a reading that carries the attack together with the end of a gathering sho
     ["a hit", 0, 1],
     ["a miss", 2, 2],
   ]) {
-    const scene = sceneOf(gathering(STICKS, before)).read(
+    const scene = sceneOf(gathering(STICKS, before), { turns: TOLD }).read(
       1000,
       carrying(inCombat(), "stick", after),
       [ended(STICKS), ATTACK],
@@ -534,7 +451,7 @@ test("a reading that carries the attack together with the end of a gathering sho
 
 // --- the order of the things -----------------------------------------------------------------------
 
-test("the things are ordered from the props up: fire, dust, creature, met figure, the character, cloud", () => {
+test("the things are ordered from the props up: fire, dust, creature, met figure, the character", () => {
   // decision: D-316 "The props of the resources the map holds, and no others, always stand in the scene"
   const fight = withRun(carrying(inCombat(), "stick", 2), {
     campfires: [{ at: sent().run.character.at, minutesLeft: 42 }],
@@ -544,10 +461,11 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     paused: true,
     discovery: completeRevelation({ archetypes: ["craftsman"] }),
   };
-  const scene = sceneOf(gathering(STICKS, 2)).read(1000, fight, [
-    ended(STICKS),
-    ATTACK,
-  ]);
+  const scene = sceneOf(gathering(STICKS, 2), { turns: TOLD }).read(
+    1000,
+    fight,
+    [ended(STICKS), ATTACK],
+  );
   scene.read(1300, stop);
   assert.deepEqual(scene.at(1100).things.map(fileOf), [
     "sticks.png",
@@ -556,10 +474,9 @@ test("the things are ordered from the props up: fire, dust, creature, met figure
     "dry-grass.png",
     "fire.png",
     "dust.png",
-    "wolf-bite.png",
+    "wolf-run.png",
     "craftsman-idle.png",
     "mage-idle.png",
-    "dust.png",
   ]);
 });
 

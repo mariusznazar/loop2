@@ -63,14 +63,14 @@ const MAGE_STANDS = Object.values(SCENE_PROPS).flatMap(({ mageAt, across }) =>
 /**
  * The characters and creatures. The figure of a character met while a creature attacks stands left of the
  * mage where it fits in the frame there; the farthest to the left is the mage itself across the fibre,
- * where it starts at column 2. A creature runs in from the right edge of the frame.
+ * where it starts at column 2. A creature runs in from the edge of the frame on the side it stands on.
  */
 const FIGURES = {
   name: "a character or a creature",
   left: Math.min(
     ...MAGE_STANDS.flatMap((x) => [
       x,
-      x - SCENE_FIGHT.gap - FIGURE.width,
+      x - SCENE_FIGHT.metGap - FIGURE.width,
     ]).filter((x) => x >= 0),
   ),
   right: SCENE.width,
@@ -83,6 +83,25 @@ const decoded = new Map();
 function spritePixels(file) {
   if (!decoded.has(file)) decoded.set(file, decodePng(file).pixels);
   return decoded.get(file);
+}
+
+/** The filled pixels of a picture placed in the scene, as keys, each cell of it `width` wide. */
+export function filledAt(
+  { file, width, height },
+  cell,
+  left,
+  top,
+  place = (x, y) => [x, y],
+) {
+  const pixels = spritePixels(file);
+  const filled = [];
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      if (pixels[y][cell * width + x][3] > 0) {
+        const [right, down] = place(x, y);
+        filled.push([left + right, top + down]);
+      }
+  return filled;
 }
 
 const named = ({ picture, x, side, y, near }) =>

@@ -14,10 +14,12 @@ import {
   Mesh,
   MeshLambertMaterial,
   PlaneGeometry,
+  Vector4,
 } from "three";
 import type { Scene, Texture, WebGLProgramParametersWithUniforms } from "three";
 import type { SceneWeather } from "../sim/data/landscape-words.js";
 import { SCENE } from "../sim/data/scene.js";
+import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import { HORIZON_LINE } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
@@ -189,7 +191,7 @@ const HEAT_WAVES = [
   { lines: 7.5, time: -1300, reach: 0.35 },
 ];
 
-/** How far to the right the heat moves the landscape on a line of the frame, at most a pixel each way. */
+/** How far to the right the heat moves the landscape on a line of the scene, at most a pixel each way. */
 export function heatShift(line: number, time: number): number {
   if (line >= HEAT_END) return 0;
   const strength =
@@ -217,30 +219,36 @@ export type BendByHeat = (
 ) => void;
 
 /**
- * Makes a shader move each corner it draws with the line of the frame the corner shows on, so all that is
- * seen on one line trembles as one. What ends at a side of the frame keeps its corners there, or the
- * trembling would open a gap to the sky.
+ * Makes a shader move each corner it draws with the line of the scene the corner shows on, so all that is
+ * seen on one line trembles as one. What ends at a side of the scene keeps its corners there, or the
+ * trembling would open a gap to the sky. `seen` is the rectangle of the scene on the canvas: its left and
+ * top edges and its size.
  */
-function heatBend(shifts: { value: number[] }): BendByHeat {
+function heatBend(
+  shifts: { value: number[] },
+  seen: { value: Vector4 },
+): BendByHeat {
   return (shader) => {
     shader.uniforms.heatShifts = shifts;
+    shader.uniforms.heatSeen = seen;
     const declared = replacedIn(
       shader.vertexShader,
       "void main() {",
-      `uniform float heatShifts[ ${HEAT_STEPS + 1} ];\nvoid main() {`,
+      `uniform float heatShifts[ ${HEAT_STEPS + 1} ];\nuniform vec4 heatSeen;\nvoid main() {`,
     );
     shader.vertexShader = replacedIn(
       declared,
       "#include <project_vertex>",
       `#include <project_vertex>
       vec2 heatPlace = gl_Position.xy / gl_Position.w;
-      float heatLine = ( 1.0 - heatPlace.y ) * ${(SCENE.height / 2).toFixed(1)};
+      float heatLine = heatSeen.y + ( 1.0 - heatPlace.y ) * 0.5 * heatSeen.w;
+      float heatColumn = heatSeen.x + ( heatPlace.x + 1.0 ) * 0.5 * heatSeen.z;
       float heatStep = clamp( heatLine / ${HEAT_STEP.toFixed(1)}, 0.0, ${HEAT_STEPS.toFixed(1)} );
       int heatOver = int( heatStep );
       float heatMoved = mix( heatShifts[ heatOver ],
         heatShifts[ min( heatOver + 1, ${HEAT_STEPS} ) ], fract( heatStep ) );
-      heatMoved *= step( abs( heatPlace.x ), 0.998 );
-      gl_Position.x += heatMoved * gl_Position.w / ${(SCENE.width / 2).toFixed(1)};`,
+      heatMoved *= step( abs( heatColumn / ${(SCENE.width / 2).toFixed(1)} - 1.0 ), 0.998 );
+      gl_Position.x += heatMoved * gl_Position.w / ( 0.5 * heatSeen.z );`,
     );
   };
 }
@@ -320,8 +328,15 @@ function boxesMesh(material: MeshLambertMaterial, count: number) {
 export type StageWeather = {
   /** Makes a shader of the landscape tremble; null where the weather is no heat. */
   bend: BendByHeat | null;
-  /** Sets the weather for one instant; `pixel` is how many pixels of the canvas one pixel of the scene takes. */
-  show: (shown: Pick<SceneShown, "weatherTime">, pixel: number) => void;
+  /**
+   * Sets the weather for one instant; `pixel` is how many pixels of the canvas one pixel of the frame
+   * takes, and `view` the rectangle of the scene the frame shows, the whole of it without one.
+   */
+  show: (
+    shown: Pick<SceneShown, "weatherTime">,
+    pixel: number,
+    view?: ViewRect,
+  ) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
 };
@@ -335,7 +350,7 @@ export function addWeather(
   scene: Scene,
   { moving }: Pick<SceneLook, "moving">,
 ): StageWeather {
-  const steps: ((time: number, pixel: number) => void)[] = [];
+  const steps: ((time: number, pixel: number, view: ViewRect) => void)[] = [];
   const held: { dispose: () => void }[] = [];
   const add = (mesh: Mesh, order: number) => {
     scene.add(Object.assign(new Group().add(mesh), { renderOrder: order }));
@@ -374,16 +389,19 @@ export function addWeather(
   let bend: BendByHeat | null = null;
   if (moving?.weather === "heat") {
     const shifts = { value: heatShifts(0) };
-    bend = heatBend(shifts);
-    steps.push((time) => {
+    const { x, y, width, height } = USUAL_VIEW;
+    const seen = { value: new Vector4(x, y, width, height) };
+    bend = heatBend(shifts, seen);
+    steps.push((time, _pixel, view) => {
       shifts.value = heatShifts(time);
+      seen.value.set(view.x, view.y, view.width, view.height);
     });
   }
 
   return {
     bend,
-    show({ weatherTime }, pixel) {
-      for (const step of steps) step(weatherTime, pixel);
+    show({ weatherTime }, pixel, view = USUAL_VIEW) {
+      for (const step of steps) step(weatherTime, pixel, view);
     },
     release() {
       for (const one of held) one.dispose();
