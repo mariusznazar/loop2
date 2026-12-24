@@ -546,8 +546,17 @@ function ruleFaults(
   }
   const held = Object.keys(rules).length > 0;
   const outing = outingOf(read.outing, characters);
-  const ended = run !== null && mapRunEnded(run);
-  if (outing !== null ? !held || !ended : held && !running) refuse();
+  if (outing !== null) {
+    // The outing is of the run that ended with the faults; after „Zakończ” no run stands, and the outing stays.
+    if (!held || running) refuse();
+    if (
+      run !== null &&
+      (run.mapId !== outing.map || run.character.id !== outing.character)
+    )
+      refuse();
+  } else if (held && !running) {
+    refuse();
+  }
   return { rules, outing };
 }
 

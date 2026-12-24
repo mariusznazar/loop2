@@ -352,7 +352,7 @@ function firstCompletion(document) {
   document.game.paused = false;
   document.game.realMsCarry = 0;
   document.game.run.completion = { minute: 212 };
-    document.game.ruleFaults = { rules: {}, outing: null };
+  document.game.ruleFaults = { rules: {}, outing: null };
   document.game.run.deposited = [];
 }
 
@@ -620,23 +620,47 @@ test("the faults of rules load as they stand: each reason, a waited time still c
       outing: { map: "forestDeep", character: document.game.run.character.id },
     };
   });
-  assert.deepEqual(loadSavedGame(ended).state.ruleFaults, ended.game.ruleFaults);
+  assert.deepEqual(
+    loadSavedGame(ended).state.ruleFaults,
+    ended.game.ruleFaults,
+  );
 });
 
 test("a game with no map run and no faults loads, and one with a fault and no map run is refused as shape", () => {
   // invariant: save-version
   const headquarters = (faults) =>
     changed((document) => (document.game.ruleFaults = faults), HEADQUARTERS);
-  assert.equal(loadSavedGame(headquarters({ rules: {}, outing: null })).ok, true);
+  assert.equal(
+    loadSavedGame(headquarters({ rules: {}, outing: null })).ok,
+    true,
+  );
   assertRefused(
     "a fault below 15 000 ms with no map run",
-    headquarters({ rules: { 1: { reason: "covered", waitedMs: 7500 } }, outing: null }),
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 7500 } },
+      outing: null,
+    }),
     "shape",
   );
   assertRefused(
     "a fault at 15 000 ms with no map run and no outing",
-    headquarters({ rules: { 1: { reason: "covered", waitedMs: 15000 } }, outing: null }),
+    headquarters({
+      rules: { 1: { reason: "covered", waitedMs: 15000 } },
+      outing: null,
+    }),
     "shape",
+  );
+  // After „Zakończ” no map run stands, the counts stay beside their program, and the mark keeps its outing.
+  const afterEnd = headquarters({
+    rules: { 1: { reason: "covered", waitedMs: 15000 } },
+    outing: {
+      map: "forestDeep",
+      character: HEADQUARTERS.game.team.characters[0].id,
+    },
+  });
+  assert.deepEqual(
+    loadSavedGame(afterEnd).state.ruleFaults,
+    afterEnd.game.ruleFaults,
   );
 });
 
@@ -1235,13 +1259,15 @@ const CRAFTED = {
     document.game.paused = false;
     document.game.realMsCarry = 0;
     document.game.ruleCounts = null;
+    document.game.ruleFaults = { rules: {}, outing: null };
   },
   // The faults of rules (D-206): exactly the keys `rules` and `outing`, each entry exactly `reason` and `waitedMs`.
   "the faults without their outing": (document) =>
     delete document.game.ruleFaults.outing,
   "the faults without their rules": (document) =>
     delete document.game.ruleFaults.rules,
-  "the faults with a key added": (document) => (document.game.ruleFaults.extra = null),
+  "the faults with a key added": (document) =>
+    (document.game.ruleFaults.extra = null),
   "a fault with a key added": (document) =>
     (document.game.ruleFaults.rules[1].extra = 1),
   "a fault without its waited time": (document) =>
@@ -1266,9 +1292,15 @@ const CRAFTED = {
     (document.game.ruleFaults.rules[3].waitedMs = -1),
   // A fault belongs to a rule the counts hold, and to none while the counts are null.
   "a fault of a rule the counts lack": (document) =>
-    (document.game.ruleFaults.rules[7] = { reason: "covered", waitedMs: 15000 }),
+    (document.game.ruleFaults.rules[7] = {
+      reason: "covered",
+      waitedMs: 15000,
+    }),
   "a fault by a key that is no rule identity": (document) =>
-    (document.game.ruleFaults.rules.first = { reason: "covered", waitedMs: 15000 }),
+    (document.game.ruleFaults.rules.first = {
+      reason: "covered",
+      waitedMs: 15000,
+    }),
   "faults while the counts are null": (document) => {
     document.game.run = null;
     document.game.paused = false;
@@ -1286,22 +1318,57 @@ const CRAFTED = {
     };
   },
   "an outing during a map run": (document) =>
-    (document.game.ruleFaults.outing = { map: "forestDeep", character: document.game.run.character.id }),
+    (document.game.ruleFaults.outing = {
+      map: "forestDeep",
+      character: document.game.run.character.id,
+    }),
   "an outing with no fault": (document) => {
     dead(document);
-    document.game.ruleFaults = { rules: {}, outing: { map: "forestDeep", character: document.game.run.character.id } };
+    document.game.ruleFaults = {
+      rules: {},
+      outing: { map: "forestDeep", character: document.game.run.character.id },
+    };
   },
-  "no outing after a map run that ended with a fault at 15 000 ms": (document) => {
+  "no outing after a map run that ended with a fault at 15 000 ms": (
+    document,
+  ) => {
     dead(document);
-    document.game.ruleFaults = { rules: { 1: { reason: "threshold", waitedMs: 15000 } }, outing: null };
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: null,
+    };
   },
   "an outing of a map the data lack": (document) => {
     dead(document);
-    document.game.ruleFaults = { rules: { 1: { reason: "threshold", waitedMs: 15000 } }, outing: { map: "nowhere", character: document.game.run.character.id } };
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "nowhere", character: document.game.run.character.id },
+    };
   },
   "an outing of a character the team lacks": (document) => {
     dead(document);
-    document.game.ruleFaults = { rules: { 1: { reason: "threshold", waitedMs: 15000 } }, outing: { map: "forestDeep", character: 9 } };
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: 9 },
+    };
+  },
+  // The run that ended stands in the document: its outing names its map and its character, no others.
+  "an outing of another map than the ended run's": (document) => {
+    dead(document);
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forest", character: document.game.run.character.id },
+    };
+  },
+  "an outing of another character than the ended run's": (document) => {
+    dead(document);
+    const other = document.game.team.characters.find(
+      (character) => character.id !== document.game.run.character.id,
+    ).id;
+    document.game.ruleFaults = {
+      rules: { 1: { reason: "threshold", waitedMs: 15000 } },
+      outing: { map: "forestDeep", character: other },
+    };
   },
   // Trip plans and the transfers of a map run (D-179, D-181).
   "a program without its trip plan": (document) =>
@@ -3772,7 +3839,7 @@ test("a completion of a marked run depositing its planned counts loads, and a de
       document.game.run.solvedMapRun = true;
       document.game.run.characterCompletedMap = true;
       document.game.run.completion = { minute: 212 };
-    document.game.ruleFaults = { rules: {}, outing: null };
+      document.game.ruleFaults = { rules: {}, outing: null };
       document.game.run.deposited = deposited;
     });
   const exact = marked([
