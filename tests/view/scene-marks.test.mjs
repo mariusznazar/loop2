@@ -91,7 +91,6 @@ test("the dust of a miss is marked dust", () => {
 });
 
 test("the cloud of a scuffle is marked dust", () => {
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
   const cloud = sceneOf(inCombat())
     .at(0)
     .things.find((thing) => fileOf(thing) === "dust.png");

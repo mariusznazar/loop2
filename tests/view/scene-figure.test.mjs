@@ -576,7 +576,7 @@ test("a thing with no row is lacking only in the hand of an arm drawn apart", ()
 });
 
 test("the torso part of a movement moves the wolf, drawn as its file holds it facing left", () => {
-  // decision: D-711 "An animal takes from a description what its own frames allow."
+  // decision: D-711 "An animal moves by a description of its own, made of its own frames (D-834)."
   const { wolf } = CREATURE_FIGURES;
   const lunge = imageOf(
     { torso: { drawing: "leaning" }, nearArm: { drawing: "bent", turns: 1 } },

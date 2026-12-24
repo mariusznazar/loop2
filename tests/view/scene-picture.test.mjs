@@ -1670,8 +1670,7 @@ const creatureOf = (state) => sceneDrawing(state).creature;
 // scuffle, and a creature drawn from files the data does not name or from another size than theirs.
 test("through the minutes of a combat the scene draws the wolf scuffling, from the files and frames of the data", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   const creature = creatureOf(fighting());
   assert.equal(creature.scuffling, true);
   assert.equal(creature.key, "fight:181");
@@ -1730,7 +1729,7 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
 // the data's envelope of columns from its frame's left edge, and when it faces left, the mirror of them
 // about the frame's middle, so the envelope at the right edge starts 19 columns in.
 test("the wolf stands on the right of the mage at each place the data gives but the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   const { gap, mageFigure } = SCENE_FIGHT;
   const right = [
     ...Object.values(SCENE_PROPS).map((prop) => prop.mageAt),
@@ -1763,7 +1762,6 @@ test("the wolf stands on the right of the mage at each place the data gives but 
 // D-316. Catches a cloud of the scuffle that stands off the gap or in the air, and a size other
 // than the dust's.
 test("the cloud of the scuffle stands over the middle of the gap, its bottom 3 above the ground line", () => {
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
   const cloud = creatureOf(fighting()).cloud;
   const right = scuffleCloud(creaturePlace(144, 64, 64, 336), cloud);
   assert.deepEqual(
@@ -1784,7 +1782,7 @@ const ENDED = (outcome) => ({
 // D-317, D-316. Catches an effect that is not made at the attack, a run in that carries the wrong
 // fight, and a reading with no previous reading, a map run started or several ends that shows one.
 test("the wolf runs in at the reading whose events carry its attack, and at none else", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   const before = sent();
   const effect = creatureEffect(

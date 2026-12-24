@@ -586,7 +586,7 @@ test("a walk cut by a death stops at the place reached and the character falls t
 });
 
 test("a character whose walk is over turns to the creature that attacks it", async () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   // From the right edge it walked left to the clearing, so it faces left when the wolf comes on its right.
   const bench = await standing(doing(EXPLORE));
   bench.host.read(waiting(), []);

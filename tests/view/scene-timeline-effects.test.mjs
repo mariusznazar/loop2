@@ -286,8 +286,7 @@ const attacked = (creatureId = "wolf", options = {}) =>
 
 test("in the minutes of a combat the wolf stands on the mage's right, facing it, with the cloud between them", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   // decision: D-317 "What the character does through an action"
   // The mage in the clearing, 144; the data's envelope of its figure ends at 189, so the wolf's frame of
   // 64 starts at 191 on the line 136, and the cloud of 16 × 16 stands from 182, its bottom 3 above the
@@ -333,7 +332,7 @@ test("the bear's frame is lowered by its rows below the ground line", () => {
 });
 
 test("where the mage stands at the right edge the wolf stands on its left, mirrored, and the mage turns toward it", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   const scene = sceneOf(doing(EXPLORE)).read(1000, inCombat(), [ATTACK]);
   const shown = scene.at(1300);
   const wolf = creatureOf(shown);
@@ -345,7 +344,7 @@ test("where the mage stands at the right edge the wolf stands on its left, mirro
 });
 
 test("the wolf runs in from the right edge in 300 ms at the reading of its attack, with no cloud until it has arrived", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   const scene = attacked();
   const at = (ms) => {
@@ -373,7 +372,7 @@ test("at any other reading than the one of its attack the wolf stands at once", 
 });
 
 test("a pause within the 300 ms of the wolf's run in holds it on its way, and it goes on after it", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   // decision: D-322 "While the player's pause holds a map run"
   const scene = attacked();
   scene.read(1150, { ...inCombat(), paused: true });
@@ -397,7 +396,6 @@ test("at the stop at a discovery the wolf stands beside the mage with no run in"
 
 test("the wolf stands still in its idle frame, with no cloud, beside the mage that died in the fight and after a map run solved in the combat", () => {
   // decision: D-316 "A defeated creature falls where it stood and is gone"
-  // decision: D-316 "The two scuffle, the creature in the frames of its bite"
   for (const state of [
     afterCombat("characterDied", { death: { minute: 186, cause: "combat" } }),
     inCombat({ activeCombat: null, completion: { minute: 183 } }),
@@ -411,7 +409,7 @@ test("the wolf stands still in its idle frame, with no cloud, beside the mage th
 });
 
 test("a death or a completion in the 300 ms of the run in leaves the wolf standing beside the mage, not held on its way", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   for (const patch of [
     { death: { minute: 182, cause: "cold" } },
     { completion: { minute: 182 } },
@@ -501,7 +499,7 @@ test("under reduced motion the wolf stands at once at an attack, and its fall an
 });
 
 test("the mage keeps the way it turned after the fight, and stands between the wolf and the cloud", () => {
-  // decision: D-316 "What attacks the character stands beside the mage through the minutes of the combat"
+  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
   const scene = sceneOf(doing(EXPLORE)).read(1000, inCombat(), [ATTACK]);
   scene.read(2000, afterCombat("creatureDefeated"), [OVER("creatureDefeated")]);
   assert.equal(characterOf(scene.at(2000)).faces, "left", "kept");
