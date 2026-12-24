@@ -1,0 +1,82 @@
+heavy: start after 0 s
+test file: tests/invariants/test_account_save_backup_encrypted.py
+test file: tests/invariants/test_account_save_backup_failure_notice.py
+test file: tests/invariants/test_account_save_sqlite_upgrade.py
+test file: tests/invariants/test_account_server_default_address.py
+test file: tests/invariants/test_account_server_express_http.py
+test file: tests/invariants/test_account_server_occupied_address.py
+test file: tests/invariants/test_account_server_runtime.py
+test file: tests/invariants/test_account_server_typecheck.py
+test file: tests/invariants/test_application_build_drawings.py
+test file: tests/invariants/test_application_build_kitchen_sink.py
+test file: tests/invariants/test_application_build_output.py
+test file: tests/invariants/test_application_package_layout.py
+test file: tests/invariants/test_balance_instrument_file_writes.py
+test file: tests/invariants/test_balance_instrument_repeatability.py
+test file: tests/invariants/test_browser_view_focus_outline.py
+test file: tests/invariants/test_browser_view_framework.py
+test file: tests/invariants/test_browser_view_token_values.py
+test file: tests/invariants/test_cross_part_imports.py
+test file: tests/invariants/test_design_token_contrast.py
+test file: tests/invariants/test_design_token_sources.py
+test file: tests/invariants/test_icon_file_content.py
+test file: tests/invariants/test_local_start_access.py
+test file: tests/invariants/test_loop2_api_error_route.py
+test file: tests/invariants/test_loop2_application_port.py
+test file: tests/invariants/test_loop2_container_icons.py
+test file: tests/invariants/test_loop2_container_isolation.py
+test file: tests/invariants/test_loop2_container_sprites.py
+test file: tests/invariants/test_loop2_deploy_keeps_running.py
+test file: tests/invariants/test_loop2_deploy_trigger_input.py
+test file: tests/invariants/test_loop2_distinct_address.py
+test file: tests/invariants/test_loop2_host_sharing.py
+test file: tests/invariants/test_loop2_one_serving_process.py
+test file: tests/invariants/test_loop2_one_serving_process_container.py
+test file: tests/invariants/test_node_script_rules.py
+test file: tests/invariants/test_python_script_rules.py
+test file: tests/invariants/test_simulation_isolation.py
+test file: tests/invariants/test_simulation_type_check.py
+test file: tests/invariants/test_sprite_file_content.py
+== tests/invariants, processes: 2
+tests/invariants/test_loop2_container_icons.py: 1 tests, 165.2 s
+tests/invariants/test_loop2_container_sprites.py: 1 tests, 10.8 s
+tests/invariants/test_loop2_one_serving_process_container.py: 3 tests, 10.4 s
+tests/invariants/test_account_save_backup_encrypted.py: 2 tests, 23.2 s
+tests/invariants/test_account_save_backup_failure_notice.py: 8 tests, 71.7 s
+tests/invariants/test_account_save_sqlite_upgrade.py: 2 tests, 0.0 s
+tests/invariants/test_account_server_default_address.py: 2 tests, 12.2 s
+tests/invariants/test_account_server_express_http.py: 7 tests, 5.1 s
+tests/invariants/test_account_server_occupied_address.py: 1 tests, 11.7 s
+tests/invariants/test_account_server_runtime.py: 5 tests, 0.1 s
+tests/invariants/test_account_server_typecheck.py: 9 tests, 27.1 s
+tests/invariants/test_local_start_access.py: 22 tests, 408.8 s
+tests/invariants/test_application_build_kitchen_sink.py: 3 tests, 33.0 s
+tests/invariants/test_application_build_drawings.py: 14 tests, 150.2 s
+tests/invariants/test_application_package_layout.py: 2 tests, 0.3 s
+tests/invariants/test_balance_instrument_file_writes.py: 3 tests, 0.2 s
+tests/invariants/test_balance_instrument_repeatability.py: 2 tests, 0.3 s
+tests/invariants/test_browser_view_focus_outline.py: 3 tests, 0.9 s
+tests/invariants/test_browser_view_framework.py: 9 tests, 1.5 s
+tests/invariants/test_browser_view_token_values.py: 4 tests, 4.1 s
+tests/invariants/test_cross_part_imports.py: 11 tests, 6.9 s
+tests/invariants/test_design_token_contrast.py: 5 tests, 0.3 s
+tests/invariants/test_design_token_sources.py: 2 tests, 0.1 s
+tests/invariants/test_icon_file_content.py: 2 tests, 0.1 s
+tests/invariants/test_loop2_api_error_route.py: 2 tests, 6.0 s
+tests/invariants/test_loop2_application_port.py: 2 tests, 0.0 s
+tests/invariants/test_loop2_container_isolation.py: 3 tests, 0.0 s
+tests/invariants/test_loop2_deploy_keeps_running.py: 13 tests, 41.9 s
+tests/invariants/test_application_build_output.py: 9 tests, 137.3 s
+tests/invariants/test_loop2_distinct_address.py: 2 tests, 0.0 s
+tests/invariants/test_loop2_host_sharing.py: 18 tests, 0.5 s
+tests/invariants/test_loop2_deploy_trigger_input.py: 10 tests, 30.8 s
+tests/invariants/test_loop2_one_serving_process.py: 5 tests, 25.0 s
+tests/invariants/test_node_script_rules.py: 2 tests, 37.4 s
+tests/invariants/test_simulation_isolation.py: 6 tests, 6.2 s
+tests/invariants/test_python_script_rules.py: 2 tests, 28.6 s
+tests/invariants/test_simulation_type_check.py: 4 tests, 29.7 s
+tests/invariants/test_sprite_file_content.py: 6 tests, 62.3 s
+
+Ran 207 tests in 696.753s
+
+OK (expected failures=2)

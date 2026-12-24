@@ -1,0 +1,160 @@
+✖ every spell of a fight has its pictures, and no blow, kick or dodge has any (4.1882ms)
+✖ every effect that lasts over turns has its sign (0.5316ms)
+✖ no two spells and no two signs share a drawing, nor do the two pictures of one spell (7.2694ms)
+✖ every picture lies whole in its file, moves, and is no larger than 64 by 64 pixels (0.7666ms)
+✖ the picture that does not flash holds no pixel as light as the flash of its spell (0.4873ms)
+✖ a picture of a spell plays once, and a sign repeats for as long as its effect lasts (0.4008ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.8723
+
+✖ failing tests:
+
+test at tests\view\fight-effects.test.mjs:66:1
+✖ every spell of a fight has its pictures, and no blow, kick or dodge has any (4.1882ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'ember',
+  -   'frost',
+  -   'gale',
+  -   'gust',
+  -   'spark'
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:69:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'ember', 'frost', 'gale', 'gust', 'spark' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\fight-effects.test.mjs:72:1
+✖ every effect that lasts over turns has its sign (0.5316ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'burn',
+  -   'slow',
+  -   'stun'
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'burn', 'slow', 'stun' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\fight-effects.test.mjs:77:1
+✖ no two spells and no two signs share a drawing, nor do the two pictures of one spell (7.2694ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(owners.length > 0)
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:79:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\fight-effects.test.mjs:86:1
+✖ every picture lies whole in its file, moves, and is no larger than 64 by 64 pixels (0.7666ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(PICTURES.length > 0)
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:87:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\fight-effects.test.mjs:107:1
+✖ the picture that does not flash holds no pixel as light as the flash of its spell (0.4873ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(rows.length > 0)
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:109:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\view\fight-effects.test.mjs:114:1
+✖ a picture of a spell plays once, and a sign repeats for as long as its effect lasts (0.4008ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'burn',
+  -   'slow',
+  -   'stun'
+  - ]
+  
+      at TestContext.<anonymous> (file:///tests/view/fight-effects.test.mjs:117:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'burn', 'slow', 'stun' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
