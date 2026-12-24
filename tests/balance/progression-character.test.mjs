@@ -722,6 +722,23 @@ test("a standing program that names no enchantment keeps its fang and wears its 
   assert.equal(runs.chest.wolfFang, 1);
 });
 
+// Catches a new program that the instrument measures on the wrong map, or without the enchantment its
+// needs name, so the enchanted thing never reaches its map run.
+test("the two programs that wear an enchanted thing name their map, their branches, their gear and their enchantment", () => {
+  assert.equal(REFERENCE_PROGRAM_MAPS.forestLairFlameClub, "forestLair");
+  assert.deepEqual(REFERENCE_PROGRAM_NEEDS.forestLairFlameClub, {
+    branches: ["secondSkin", "strongerSpark"],
+    gear: ["club", "bandage", "bandage", "bandage"],
+    enchanted: { club: "flame" },
+  });
+  assert.equal(REFERENCE_PROGRAM_MAPS.slopeRidgeWarmTunic, "slopeRidge");
+  assert.deepEqual(REFERENCE_PROGRAM_NEEDS.slopeRidgeWarmTunic, {
+    branches: ["strongerSpark"],
+    gear: ["leatherTunic"],
+    enchanted: { leatherTunic: "warmth" },
+  });
+});
+
 test("needs of no reference program, of a branch or an item the data lack, and of gear its slots cannot hold, and an enchantment the instrument cannot put in are refused before any measurement", async () => {
   const refused = [
     [{ noSuchProgram: {} }, /no reference program noSuchProgram/],
