@@ -141,6 +141,9 @@ const picked = (state) =>
 const gathers = (state) =>
   Object.values(GATHERING_MOVEMENTS).includes(picked(state).movement);
 const at = (x) => ({ kind: "at", place: { x, y: GROUND } });
+// decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge"
+const AT_THE_FIRE = { ...at(MAGE_AT_FIRE), faces: "right" };
+const AT_THE_EDGE = { ...at(RIGHT_EDGE), faces: "right" };
 const STAYS = { kind: "stays" };
 
 test("a game without a map run has no scene", () => {
@@ -203,7 +206,7 @@ test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage 
     { kind: "feedCampfire", item: "stick" },
   ];
   for (const action of actions) {
-    assert.deepEqual(goalOf(doing(action)), at(MAGE_AT_FIRE), action.kind);
+    assert.deepEqual(goalOf(doing(action)), AT_THE_FIRE, action.kind);
   }
 });
 
@@ -222,7 +225,7 @@ test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal —
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "flintCampfire" })),
-    at(MAGE_AT_FIRE),
+    AT_THE_FIRE,
     "flintCampfire",
   );
 });
@@ -272,7 +275,7 @@ test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right e
     { kind: "walkToCampfire" },
   ];
   for (const action of actions) {
-    assert.deepEqual(goalOf(doing(action)), at(RIGHT_EDGE), action.kind);
+    assert.deepEqual(goalOf(doing(action)), AT_THE_EDGE, action.kind);
   }
 });
 

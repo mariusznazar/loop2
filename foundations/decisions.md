@@ -7607,8 +7607,8 @@ A character crafts a campfire and lights a stick on a revealed tile, as it gathe
 ### D-373 — How does the flame of the campfire show how long the fire has left?
 
 A burning campfire in the scene shows its full flame while it has more than 20 minutes of burning
-left and a smaller flame in its last 20 minutes: the same flame on the same stones, cut down by hand
-from the frames of the full flame in colours of the pack Pixel Crawler, in the same number of frames
+left and a smaller flame in its last 20 minutes: the same flame on the same stones, made
+from the frames of the full flame in its colours, in the same number of frames
 and at the same beat, from a sprite file of its own, while the file and the 20 minutes stand in the
 scene's data. An extinguished campfire stays as D-316 gives it.
 
@@ -14006,7 +14006,7 @@ other action, and in a fight, it stays where it stands.
 fire it tends, the edge it sets out through, as in loop. The place is fixed for every action, also
 for those that no earlier choice named, so that later work on the scene does not rearrange the
 places. Every resource has a prop of its own in the scene, so there is a place to walk to for each of them. Making a thing and dressing the character's wounds happen where the mage
-stands, as eating does, and the scene holds no picture of either; so do „Otul”, „Wyczuj — {rzecz}”
+stands, as eating does, with the movement and the thing in the hand that D-720 gives each; so do „Otul”, „Wyczuj — {rzecz}”
 and „Odnów — {rzecz}”, which show the icon of the spell and the bar over the head and no walk. „Wyrzuć” leads nowhere
 as eating does: no prop of the scene stands for throwing a piece away, and a new place would need
 a picture.
@@ -14016,7 +14016,7 @@ campfire. The staying is one rule for every action the decision gives no place, 
 *Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
-of the scene passes, that no source asks for; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added.
+of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added.
 
 ### D-319 — How does the mage walk to its place?
 
@@ -14489,18 +14489,24 @@ The part drawings and the pictures of the held things are among the pictures the
 
 The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
 
+Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement and a prop of its own, so that a player who reads no word tells one of them from another at 1×. The game's data name the movement and the prop of each of these actions, and both enter the game together with the action.
+
+The prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
+
 Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710
-- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
   - complies: a new resource whose movement kneels and digs with both hands, unlike every other
   - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
+  - complies: a new action at a furnace, at which the character stands bent and works a bellows with both hands
+  - violates: a new action whose held thing is the hammer of „Wytwórz” in another colour
 - **Origin:** none
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. Accepted with it: each new resource costs a drawing and a movement.
-*Rejected:* for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time.
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. Accepted with it: each new resource and each new action costs a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd.
+*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time.
 
 ## Balance measurement
 

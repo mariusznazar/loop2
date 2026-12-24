@@ -17,7 +17,12 @@ import { scuffleCloud } from "./scene-fight.js";
 import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
 import { propSide } from "./scene-gathering.js";
-import { creatureStands, walkEnded, warmthReturned } from "./scene-memory.js";
+import {
+  creatureStands,
+  standingFaces,
+  walkEnded,
+  warmthReturned,
+} from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import {
@@ -560,17 +565,20 @@ function characterThing(
   data: MovementData,
 ): SceneThing | SceneFigure {
   const { mage } = drawing;
+  const phase = onTheWay(shown, instant) ? "way" : "place";
   const { movement, held, turnsToProp, start, givenMs } = movementNow(
     mage.figure,
     memory.doing,
-    onTheWay(shown, instant) ? "way" : "place",
+    phase,
     shown.arrives,
     data,
   );
   const toProp = turnsToProp
     ? propSide(mage.doing?.target ?? null, shown.x)
     : null;
-  const faces = toProp ?? turnedTo ?? shown.facing;
+  // The memory turns the character at its next reading, and here it has already arrived.
+  const atPlace = phase === "place" ? standingFaces(drawing, shown) : null;
+  const faces = toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet") {
     const picture = mage[movement.sheet];
