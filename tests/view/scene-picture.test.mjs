@@ -1679,7 +1679,7 @@ const creatureOf = (state) => sceneDrawing(state).creature;
 // scuffle, and a creature drawn from files the data does not name or from another size than theirs.
 test("through the minutes of a combat the scene draws the wolf scuffling, from the files and frames of the data", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
-  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   const creature = creatureOf(fighting());
   assert.equal(creature.scuffling, true);
   assert.equal(creature.key, "fight:181");
@@ -1739,7 +1739,7 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
 // so the envelope at the right edge starts 19 columns in. The frame fits on the right only from a place
 // of 213 or less, so at the berry bush the wolf stands on the left, as at the right edge.
 test("the wolf stands on the right of the mage at each place the data gives but the berry bush and the right edge, and on its left there, the gap of the data from its figure and inside the picture", () => {
-  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   const { gap, mageFigure } = SCENE_FIGHT;
   const { berry, ...others } = SCENE_PROPS;
   const right = [
@@ -1800,7 +1800,7 @@ const ENDED = (outcome) => ({
 // D-317, D-316. Catches an effect that is not made at the attack, a run in that carries the wrong
 // fight, and a reading with no previous reading, a map run started or several ends that shows one.
 test("the wolf runs in at the reading whose events carry its attack, and at none else", () => {
-  // decision: D-316 "What attacks the character runs in from the right edge of the frame and stands on the right of the character"
+  // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
   const before = sent();
   const effect = creatureEffect(

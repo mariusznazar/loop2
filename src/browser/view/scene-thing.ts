@@ -94,6 +94,25 @@ export function loopFrame(
     : Math.floor(sinceStart(start, instant) / FRAME_MS) % sheet.frames;
 }
 
+/**
+ * A thing on a sheet that runs over and over, its first frame at `start`, standing where `place` says;
+ * the sheets of a character face right.
+ */
+export function sheetThing(
+  picture: SceneSprite,
+  start: number,
+  instant: SceneInstant,
+  place: Pick<SceneThing, "x" | "y" | "faces">,
+): SceneThing {
+  return {
+    picture,
+    frame: loopFrame(picture, start, instant),
+    ...place,
+    mirrored: place.faces === "left",
+    grey: false,
+  };
+}
+
 /** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
 export function thingOf(
   sprite: ScenePlacedSprite,

@@ -11,10 +11,11 @@ import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
+import { fightShown } from "./scene-fight-shown.js";
 import { scuffleCloud } from "./scene-fight.js";
 import { propSide } from "./scene-gathering.js";
 import { creatureStands, walkEnded, warmthReturned } from "./scene-memory.js";
-import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
+import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import {
   GAME_MOVEMENTS,
@@ -33,15 +34,12 @@ import {
   onceFrame,
   ran,
   sceneFigure,
+  sheetThing,
   sinceStart,
   thingOf,
 } from "./scene-thing.js";
 import type { SceneFigure, SceneInstant, SceneThing } from "./scene-thing.js";
-import type {
-  ScenePlacedSprite,
-  ScenePoint,
-  SceneSprite,
-} from "./scene-sprite.js";
+import type { ScenePoint } from "./scene-sprite.js";
 
 /** How long a plaque of a discovery takes to come out of the landscape, in milliseconds. */
 const PLAQUE_MS = 600;
@@ -453,16 +451,8 @@ function characterThing(
     : null;
   const faces = toProp ?? turnedTo ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
-  if (movement.kind === "sheet") {
-    const picture = mage[movement.sheet];
-    return {
-      picture,
-      frame: loopFrame(picture, shown.start, instant),
-      ...place,
-      mirrored: faces === "left",
-      grey: false,
-    };
-  }
+  if (movement.kind === "sheet")
+    return sheetThing(mage[movement.sheet], shown.start, instant, place);
   const passed = instant.reducedMotion ? null : sinceStart(start, instant);
   const image = movementImage(movement, passed, givenMs);
   return sceneFigure(mage.figure, image, held, data.things, place);
@@ -603,10 +593,16 @@ export function sceneAt(
   const figure = figureThings(drawing, memory, shown, instant);
   const dead = drawing.standing === "dead";
   const moment = momentPlayed(drawing, memory, instant);
+  // Where the memory keeps a plan of the fight under way, its turns are shown: no loop of bites.
+  const turns = fightShown(drawing, memory, instant, data);
   const character = dead
     ? fallenThing(drawing, shown, moment.passed)
-    : characterThing(drawing, memory, shown, instant, figure.mageFaces, data);
-  const fight = creatureThings(drawing, memory, instant);
+    : (turns?.character ??
+      characterThing(drawing, memory, shown, instant, figure.mageFaces, data));
+  const fight =
+    turns === null
+      ? creatureThings(drawing, memory, instant)
+      : { creature: turns.things, cloud: [] };
   return {
     things: [
       ...propThings(drawing),
@@ -638,7 +634,9 @@ export function sceneAt(
     moves:
       moment.ends !== null ||
       (drawing.standing === "going" &&
-        (!instant.reducedMotion || stillEffectStands(memory, instant))),
+        (!instant.reducedMotion ||
+          turns !== null ||
+          stillEffectStands(memory, instant))),
     momentEnds: moment.ends,
     weatherTime: instant.reducedMotion ? 0 : instant.scene,
   };
