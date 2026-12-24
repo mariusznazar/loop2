@@ -27,7 +27,10 @@ import {
 } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { fittedPlaces } from "../sim/program.js";
-import { branchActionAvailable } from "../sim/skills.js";
+import {
+  branchActionAvailable,
+  branchConditionAvailable,
+} from "../sim/skills.js";
 import {
   BRANCH_NOT_BOUGHT,
   cellTaughtElsewhere,
@@ -48,7 +51,12 @@ import {
   namesItem,
 } from "./item-target-pick.js";
 import type { PickCell } from "./pick-cells.js";
-import { actionCellLabel, actionTime, offeredItems } from "./program-editor.js";
+import {
+  actionCellLabel,
+  actionTime,
+  offeredItems,
+  targetableResources,
+} from "./program-editor.js";
 import { namesResource, takesResource } from "./rule-sentence.js";
 
 type ActionKind = Action["kind"];
@@ -123,10 +131,10 @@ function targetNote(
   return pieces > 0 ? `${pieces} w plecaku` : NOT_IN_BACKPACK_NOTE;
 }
 
+type KnownResource = { id: ResourceId; onMap: boolean };
+
 /** The resources the Understanding holds, in the data's order, each with whether the map of the map run holds it. */
-function knownResources(
-  state: GameState,
-): { id: ResourceId; onMap: boolean }[] {
+function knownResources(state: GameState): KnownResource[] {
   const { items } = editorRepertoire(state);
   const map = state.run ? MAPS[state.run.mapId] : undefined;
   return (Object.keys(RESOURCES) as ResourceId[])
@@ -140,14 +148,16 @@ function knownResources(
 /**
  * The cells of the conditions the Understanding holds, and the held condition's kind where it does not
  * hold it, in the order of the data's places (D-290): the places count within a group, and a tie keeps
- * the order of the data. A condition that needs a target to name stands greyed while none can be named
- * (D-289). Pure.
+ * the order of the data. A condition that needs a target to name stands greyed while none can be named,
+ * and one that a branch opens while the character has not bought that branch (D-289). Pure.
  */
 function conditionCells(
   state: GameState,
   held: Condition | GonePart,
 ): PickCell<ConditionKind>[] {
-  const known = editorRepertoire(state).conditions;
+  const offered = editorRepertoire(state).conditions;
+  // A condition of a branch not bought is known and not offered.
+  const known = state.understanding.conditions;
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
   const named: Record<ConditionTarget, boolean> = {
@@ -160,9 +170,11 @@ function conditionCells(
     .filter((kind) => known.includes(kind) || kind === heldKind)
     .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
     .map((kind) => {
-      const reason = named[conditionTarget(kind)]
+      const closed = known.includes(kind) && !offered.includes(kind);
+      const missing = named[conditionTarget(kind)]
         ? null
         : PICK_REASONS.noTarget;
+      const reason = closed ? closedConditionReason(state, kind) : missing;
       return {
         value: kind,
         label: CONDITIONS[kind].label,
@@ -171,6 +183,24 @@ function conditionCells(
         reason,
       };
     });
+}
+
+/** The reason of a cell whose branch the character has not bought, in a map run or outside one. */
+function branchReason(state: GameState): string {
+  return state.run
+    ? PICK_REASONS.branchNotBought
+    : PICK_REASONS.branchWithoutRun;
+}
+
+/**
+ * The reason of a condition the Understanding holds and the editor does not offer: a branch not
+ * bought, or else the skill of a bought one suppressed on the map of the map run (D-120).
+ */
+function closedConditionReason(state: GameState, kind: ConditionKind): string {
+  const skills = state.run?.character.skills ?? {};
+  return branchConditionAvailable(skills, kind)
+    ? PICK_REASONS.suppressedOnMap
+    : branchReason(state);
 }
 
 /**
@@ -188,7 +218,7 @@ function actionCells(
   const known = (
     state.run ? knownRepertoire(state) : understoodRepertoire(state)
   ).actions;
-  const named = knownResources(state).some((resource) => resource.onMap);
+  const resources = knownResources(state);
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
   return (Object.keys(ACTIONS) as ActionKind[])
@@ -205,7 +235,7 @@ function actionCells(
       // „robi to {archetyp}” stands before every other reason of the cell (D-289).
       const reason =
         archetypeCellReason(state, kind) ??
-        ownCellReason(state, kind, closed, named);
+        ownCellReason(state, kind, closed, resources);
       return {
         value: kind,
         label: actionCellLabel(state, kind),
@@ -216,6 +246,16 @@ function actionCells(
     });
 }
 
+/** Whether the map run holds a resource of `resources` that the action of `kind` may take. */
+function namesOnMap(
+  kind: ActionKind,
+  resources: readonly KnownResource[],
+): boolean {
+  const onMap = resources.filter((resource) => resource.onMap);
+  const ids = onMap.map((resource) => resource.id);
+  return targetableResources(kind, ids).length > 0;
+}
+
 /**
  * The reason of an action's cell that is not „robi to {archetyp}”: a branch not bought, a target the
  * map or the Understanding lacks, a suppressed skill (D-289). Null where none of them holds.
@@ -224,14 +264,13 @@ function ownCellReason(
   state: GameState,
   kind: ActionKind,
   closed: boolean,
-  named: boolean,
+  resources: readonly KnownResource[],
 ): string | null {
   const skills = state.run?.character.skills ?? {};
   if (closed && !branchActionAvailable(skills, kind))
-    return state.run
-      ? PICK_REASONS.branchNotBought
-      : PICK_REASONS.branchWithoutRun;
-  if (takesResource(kind) && !named) return PICK_REASONS.noTarget;
+    return branchReason(state);
+  if (takesResource(kind) && !namesOnMap(kind, resources))
+    return PICK_REASONS.noTarget;
   if (takesItem(kind) && knownTargets(state, kind).length === 0)
     return PICK_REASONS.noTarget;
   if (closed && suppressedActionOn(kind, state.run?.mapId))
@@ -260,23 +299,29 @@ function archetypeCellReason(
  */
 function actionProbes(kind: ActionKind): Action[] {
   if (takesResource(kind))
-    return (Object.keys(RESOURCES) as ResourceId[]).map((id) => ({
+    return targetableResources(
       kind,
-      resource: id,
-    }));
+      Object.keys(RESOURCES) as ResourceId[],
+    ).map((id) => ({ kind, resource: id }));
   if (takesItem(kind)) return itemTargets(kind).map((item) => ({ kind, item }));
   return [{ kind }];
 }
 
-/** The pick of a resource: every resource the Understanding holds, those the map of the map run lacks greyed. */
+/**
+ * The pick of a resource: every resource the Understanding holds that the action of `kind` may take,
+ * every one for a condition, those the map of the map run lacks greyed.
+ */
 function resourcePick(
   state: GameState,
   kind: ActionKind | null,
   held: ResourceId,
 ): PickCell<ItemId>[] {
-  const known = knownResources(state);
+  const resources = knownResources(state);
+  const ids = resources.map((resource) => resource.id);
+  const allowed = kind === null ? ids : targetableResources(kind, ids);
+  const known = resources.filter((resource) => allowed.includes(resource.id));
   return (Object.keys(RESOURCES) as ResourceId[])
-    .filter((id) => id === held || known.some((resource) => resource.id === id))
+    .filter((id) => id === held || allowed.includes(id))
     .map((id) => {
       const found = known.find((resource) => resource.id === id);
       const taught =
@@ -339,8 +384,8 @@ export function conditionTargetPick(
 }
 
 /**
- * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód” and „Wyczuj”, the items its kind
- * takes for „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
+ * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód” and „Wyczuj”, the food
+ * among them for „Przywołaj”, the items its kind takes for „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
  */
 function actionTargetPick(
   state: GameState,
