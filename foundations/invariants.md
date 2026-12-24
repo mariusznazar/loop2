@@ -614,6 +614,16 @@ The server of the drawings page listens on 127.0.0.1 alone and serves only files
 - **Part:** build-tools
 - **Violated:** no
 
+## gate-parts
+
+Every test file that `npm test` without arguments runs, the foundation check and the check of the instruction files belong to a part of `npm test`.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-77
+- **Part:** build-tools
+- **Violated:** no
+
 ## node-test-selection
 
 Every `*.test.mjs` file under `tests/` is selected for execution by `npm test`.
