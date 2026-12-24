@@ -496,7 +496,7 @@ test("a line that a comparison with the opener adds to is handed over again, wit
 });
 
 // Each change is one number, and the lists of what is to be counted follow from who uses it.
-// decision: D-981 "What the fingerprint does not cover is counted anew."
+// decision: D-981 "The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument, the game's data, the program, the seeds and the starting character."
 test("a second measurement counts the lines that use one changed number of a map, a program or the starting character, and no other", async () => {
   const records = new Map();
   await quickMeasurement({}, { records });

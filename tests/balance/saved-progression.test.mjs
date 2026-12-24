@@ -217,6 +217,7 @@ test("--full with --saved, and a --saved that is a file or cannot be made a dire
 
 // decision: D-980 "The mode `progression` of the balance instrument makes a quick measurement unless its command asks for a full one, and the best program of each map, its share of solved map runs and what the measurement says of each condition a map has to meet (D-438, D-448, D-488) are the same in both."
 // decision: D-980 "The full measurement plays every reference program it measures on every map it measures to the last seed, takes no saved result and saves none."
+// decision: D-429 "The instrument prints each result, or writes it to the file that a flag of its command names, and writes no file into the repository of its own accord"
 test("--full and a run without --saved leave no file, and the quick one prints under its first table what the full one does", () =>
   inDirectory((directory) => {
     const quick = progression(SMALL, directory);

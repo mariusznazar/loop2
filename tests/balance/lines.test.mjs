@@ -72,6 +72,7 @@ const cutRuns = (seeds) =>
 
 const NONE = { taken: 0, counted: 0, unsaved: 0 };
 
+// decision: D-981 "The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument, the game's data, the program, the seeds and the starting character."
 test("a line gives from its record what it gave by counting, says what it holds, and asks only for what it lacks", async (t) => {
   const directory = directoryOf(t);
   const first = measurement(directory);

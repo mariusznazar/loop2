@@ -273,6 +273,7 @@ test("a changed number of a map changes exactly the keys of the lines that play 
   }
 });
 
+// decision: D-981 "The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument, the game's data, the program, the seeds and the starting character."
 test("a changed number of another table and a resource no map had change every key, and a resource some map has already changes none", async (t) => {
   const before = keysOf(await takeFingerprint());
   const added = (id) => ({
