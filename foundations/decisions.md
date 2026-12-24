@@ -5655,7 +5655,7 @@ at least 3:1 against the ground it lies on.
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
   invariant and no test checks where the pixels of a picture come from, that a picture of the pack
   gives way only to a drawing the human chose, what the view draws without a file, and that the
-  colour of an effect other than the frost and the specks of light stands out from the ground. An
+  colour of an effect other than the frost stands out from the ground. An
   agent compares a change with that part:
   - complies: the walls of the ravine drawn by hand in whole pixels and flat shades like those of
     Pixel Crawler; the snow,
@@ -6175,9 +6175,9 @@ The variants `a`, `b` and `c` of the forest are the exception: the map Las keeps
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-415
-- **Verification:** invariants: application-build-drawings. No invariant and no test checks that the present drawing stays until the human chooses, which variants a change removes, and that the three variants of the forest stay. An agent compares a change with that part:
+- **Verification:** invariants: application-build-drawings. No invariant and no test checks that the present drawing stays until the human chooses, which variants a change removes, and that Las keeps its present forest. An agent compares a change with that part:
   - complies: the change that brings the mage the human chose also removing the other variants of the mage; all variants of a creature kept while the human asks for further ones
-  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen, other than those three of the forest, kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted; the variants `a`, `b` and `c` of the forest removed because no map uses them
+  - violates: a draft of a drawing added to `assets/sprites/` before the human chose it; a variant not chosen, other than those three of the forest, kept in the repository and marked as rejected; the variants of a drawing removed while the human has neither chosen one nor said none is wanted; the trees of the map Las replaced by newly drawn ones that the human did not ask for
 - **Origin:** none
 
 *Rationale:* The build of the game takes the pictures of the finished sprites, so a draft standing among them would reach players before the human chose it. Once the choice is made, the page shows only what is in the game and the choices still open, and a rejected version is found again in the history of the repository. The three forests were not turned down but put by: the human keeps the present forest on Las and wants the others for maps to come. Accepted with it: the page goes on showing them.
