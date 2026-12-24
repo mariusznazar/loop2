@@ -57,9 +57,10 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has. Version 30 is raised once, for the enchanted pieces, and no saved
- * game outside that change holds it, so this document is rewritten under it without a further raise:
- * later changes of its shape do not raise the version (D-206).
+ * optional branch the game state has. Version 30 is raised once, for the enchanted pieces, and until the
+ * change that raises it reaches a server no saved game outside that change holds it, so until then this
+ * document may be rewritten under it without a further raise; from then on every change of the shape
+ * raises the version (D-206).
  */
 export const DOCUMENT = {
   version: 30,

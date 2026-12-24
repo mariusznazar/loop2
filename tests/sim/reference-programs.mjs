@@ -1205,7 +1205,7 @@ export const wastelandDenFrost = denProgram([[always, frost], ...SPARK_FIGHT]);
 /**
  * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
  * carrier and two for the tunic that the maps after it wear, and one of their fangs, which the stock keeps
- * for the enchantment of the club of Las — matecznik (D-794). It makes neither; the balance instrument
+ * for the enchantment of that tunic on Zbocze — grań (D-794). It makes neither; the balance instrument
  * makes both from these hides (D-477). It lives with „Otul” and no campfire
  * and fights as `wastelandDenFight` does. It keeps one fang of the wolves and throws out the rest, which
  * keeps room in the backpack. It takes eight berries and two sticks, gathers up to as many of each and up
@@ -1576,10 +1576,12 @@ export const REFERENCE_PROGRAM_MAPS = {
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
- * `branches`, the identifiers of the passive branches it needs, those that open no action, and `gear`,
- * the items it wears. A program that needs neither has no entry, and either list may be left out. The
- * balance instrument's mode `progression` buys the branches from the character's practice and puts the
- * gear on from the stock it brings out for the program (`balance/character.mjs`).
+ * `branches`, the identifiers of the passive branches it needs, those that open no action, `gear`,
+ * the items it wears, and `enchanted`, the power put into each of those items it wears enchanted, by
+ * item (D-794). A program that needs none of the three has no entry, and each may be left out. The
+ * balance instrument's mode `progression` buys the branches from the character's practice, puts the
+ * gear on from the stock it brings out for the program and enchants it with a fang of that stock
+ * (`balance/character.mjs`).
  */
 export const REFERENCE_PROGRAM_NEEDS = {
   wastelandCleanFlame: { branches: ["cleanFlame"] },

@@ -977,8 +977,8 @@ function comparisonText(comparisons, basis) {
  * table's; where a row wore an enchanted thing, the line of `enchantedLine`, the one place that names
  * an item; then a table with a row per map, its opener and whether it is harder (D-448); under it the
  * one line of the check that each map's best program can use every rule (D-488); and, where the result
- * holds comparisons of walls, their table and its sentence (D-468). It names no condition, action,
- * skill, branch or item, and no rule of a program.
+ * holds comparisons of walls, their table and its sentence (D-468). Beyond the line of `enchantedLine`
+ * it names no item, and it names no condition, action, skill or branch, and no rule of a program.
  */
 export function renderProgression({
   seeds,

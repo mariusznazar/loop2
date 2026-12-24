@@ -1001,8 +1001,8 @@
 
 /*
  * The frame of the button of the temperature cell says what acts on the character (D-337, D-509): in
- * `warming-frame` while something burns on the character's tile, in `chill-zone` while nothing warms
- * the character and the map is colder than its body, and otherwise the plain frame of the button in
+ * `warming-frame` while something burns on the character's tile, Otulina lasts or worn enchanted
+ * clothing warms, in `chill-zone` while nothing warms the character and the map is colder than its body, and otherwise the plain frame of the button in
  * `control-border`. It has the width of the button's frame, so it tells from the focus outline, which
  * is thicker and stands apart from the cell (D-47).
  */
