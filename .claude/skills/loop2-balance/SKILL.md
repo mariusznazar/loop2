@@ -536,11 +536,12 @@ programs were brought out together.
   reference programs, `--jobs 4`, took 55 min 44 s and 9382 s of processor time of all its processes
   together. The instrument as it stood before it cut short the programs that can no longer have the
   best share with the opener's character took 55 min 17 s and 11983 s for the same result, to the
-  character. So the cut saved 22 % of the processor time and, on 4 threads, no time on the clock.
-  One run each, one after the other, with no other measurement beside them, while other agent
-  sessions worked on the computer with a varying load. The full run on 19 threads was not measured
-  after this cut; before it, with 42 reference programs, it took 6 min 36 s. Run it in the
-  background and note its time.
+  character. In this pair the processor time was 22 % less and the time on the clock the same; the
+  load beside the runs varied, so the pair does not show what the cut gives on the clock. One run
+  each, one after the other, with no other measurement beside them, while other agent sessions
+  worked on the computer with a varying load. The full run on 19 threads was not measured after this
+  cut; before it, with 42 reference programs, it took 6 min 36 s. Run it in the background and note
+  its time.
 - A run narrowed to one map still measures every map that stands before it in the data, so a map
   that stands late takes a large part of the full run's time: `--maps forestLair`, the 21st of the
   29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the stocks were brought out together).
