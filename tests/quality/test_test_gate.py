@@ -196,8 +196,8 @@ class TestGate(unittest.TestCase):
 
     def test_the_whole_gate_runs_the_directories_of_python_tests_at_the_same_time(self):
         # decision: D-406 "The full gate runs the directories of Python tests at the same time"
-        # Breaking it: give the Python stage `--jobs 1` and the first directory waits for a
-        # directory that does not begin until it ends, so it fails after its wait.
+        # Breaking it: give the pool of `python_tests` one thread and the first directory waits for
+        # a directory that does not begin until it ends, so it fails after its wait.
         self.gate.use_real_python_runner()
         for mine, theirs in (("one", "two"), ("two", "one")):
             self.gate.write(

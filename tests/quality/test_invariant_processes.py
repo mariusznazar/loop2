@@ -25,7 +25,8 @@ class Case(unittest.TestCase):
             time.sleep(0.05)
 """
 
-# A test that writes how many tests of its directory, itself among them, run at its time.
+# A test that writes how many tests of its directory, itself among them, run at its time. Each writes
+# a file of its own, since two processes that append to one file at a time may lose a line on Windows.
 COUNTS = """\
 import time
 import unittest
@@ -37,8 +38,7 @@ class Case(unittest.TestCase):
         here = Path(__file__ + ".open")
         here.touch()
         time.sleep(1)
-        with open("open-at-once", "a") as counts:
-            counts.write(f"{len(list(here.parent.glob('*.open')))}\\n")
+        Path(__file__ + ".count").write_text(str(len(list(here.parent.glob("*.open")))))
         here.unlink()
 """
 
@@ -83,15 +83,15 @@ class InvariantProcesses(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def open_at_once(self):
-        counts = (self.gate.root / "open-at-once").read_text(encoding="utf-8").split()
-        return [int(count) for count in counts]
+        counts = (self.gate.root / "tests/invariants").glob("*.count")
+        return [int(count.read_text()) for count in counts]
 
     def test_the_whole_gate_and_the_part_run_the_files_at_the_same_time_with_no_setting(self):
         # decision: D-951 "`npm test` runs the test files of `tests/invariants` in several processes at the same time, 4 by default"
-        # Breaking it: run the files in one process unless the setting is given, or split them in
-        # the part and not in the whole gate.
+        # Breaking it: run the files in fewer than 4 processes unless the setting is given, or split
+        # them in the part and not in the whole gate.
         self.gate.node_test("tests/passing.test.mjs")
-        files = {name: MEETS.format(others=1) for name in ("one", "two")}
+        files = {f"meets{n}": MEETS.format(others=3) for n in range(4)}
         for arguments in ((), ("--part", "1")):
             with self.subTest(arguments=arguments):
                 self.assert_passed(self.run_with(files, arguments=arguments))
@@ -123,7 +123,7 @@ class InvariantProcesses(unittest.TestCase):
                 result = self.run_with({"counts": COUNTS}, processes=value)
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
                 self.assertIn(SETTING, result.stderr)
-        self.assertFalse((self.gate.root / "open-at-once").exists())
+        self.assertEqual(self.open_at_once(), [])
 
     def test_the_files_that_need_docker_never_run_beside_each_other(self):
         # decision: D-951 "The test files that need a Docker daemon run in one of the processes, one after another."
