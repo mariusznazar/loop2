@@ -420,3 +420,9 @@ An element that does not work in this version is what stands in a program in the
 An order map is a game map whose solving condition asks for pieces of an item made on it in the map run.
 
 - **Not:** none
+
+## enchantment
+
+An enchantment is the power that a mage has put into one piece of an item and that stays with it, „zaklęcie” in the words of the game, as distinct from a spell, „czar”, which is what a mage casts.
+
+- **Not:** none
