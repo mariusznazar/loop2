@@ -54,6 +54,7 @@ import type { RunScreenState } from "./run-screen-state.js";
 import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
+import { sharedConditionAdvice } from "./shared-condition-words.js";
 import { stripLines } from "./strip-lines.js";
 import { TutorialBracket } from "./tutorial-bracket.js";
 import { TutorialLoop } from "./tutorial-loop.js";
@@ -129,6 +130,7 @@ const ELEMENT_NAMES: readonly HintElement[] = [
     (Object.values(HINTS) as readonly HintDef[]).flatMap(
       (def): HintElement[] => {
         if (def.kind === "steps") return def.steps.map((step) => step.element);
+        if (def.kind === "advice") return [def.element];
         if (def.kind === "step" || def.kind === "animation")
           return [
             def.element,
@@ -357,6 +359,25 @@ function partOf(
           element,
           later: false,
           text: step.text,
+        },
+      };
+    }
+    case "advice": {
+      const advice = standing.advice;
+      const element = found.elements.get(def.element);
+      if (advice === undefined || element === undefined) return null;
+      return {
+        common: {
+          heading: def.heading,
+          title: def.title,
+          buttons: def.buttons,
+        },
+        part: {
+          kind: "step",
+          key: `${id} ${def.element}`,
+          element,
+          later: true,
+          text: [{ text: sharedConditionAdvice(advice, def.texts) }],
         },
       };
     }
