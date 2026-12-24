@@ -7,14 +7,26 @@
  * scene time, which the caller holds at a stop (D-322).
  * Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
-import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
+import type { CreatureId } from "../sim/data/creatures.js";
+import {
+  SCENE,
+  SCENE_CREATURES,
+  SCENE_EFFECTS,
+  SCENE_FIRE,
+} from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
 import { metFigure } from "./scene-archetype.js";
-import { fightShown } from "./scene-fight-shown.js";
-import { scuffleCloud } from "./scene-fight.js";
+import { endedThing, fightShown } from "./scene-fight-shown.js";
+import { creaturePlace, lyingOf, scuffleCloud } from "./scene-fight.js";
+import type { CreaturePlace } from "./scene-fight.js";
 import { propSide } from "./scene-gathering.js";
-import { creatureStands, walkEnded, warmthReturned } from "./scene-memory.js";
+import {
+  creatureStands,
+  heldWhereItFought,
+  walkEnded,
+  warmthReturned,
+} from "./scene-memory.js";
 import type { Facing, SceneMemory, Shown } from "./scene-memory.js";
 import type { SceneMoment, ScenePlaque } from "./scene-moments.js";
 import {
@@ -308,18 +320,58 @@ function creatureThings(
   };
 }
 
+/** A creature that lies beaten and the place it lies at. */
+type Lying = { creature: CreatureId; place: CreaturePlace };
+
 /**
- * The creature that was defeated, falling where it stood, or the one that departs, running off to the
- * right edge; under reduced motion it stands still at its place, a defeated one lying (D-316, D-317).
+ * The creature that lies beaten at a moment of the minute its fight ended in: at the kept place of the
+ * fight or, with none kept, beside the mage as it is drawn (D-316); null where none lies.
+ */
+function lyingNow(
+  drawing: SceneDrawing,
+  memory: SceneMemory,
+  shown: Shown,
+  instant: SceneInstant,
+): Lying | null {
+  const creature = memory.turnsTold
+    ? lyingOf(memory.lastState.run, drawing.standing)
+    : null;
+  if (creature === null) return null;
+  const place =
+    memory.fight?.place.creature ??
+    creaturePlace(
+      characterX(shown, instant),
+      drawing.mage.idle.width,
+      SCENE_CREATURES[creature].bite.width,
+      SCENE.width,
+    );
+  return { creature, place };
+}
+
+/**
+ * The creature of a fight that is over: the one that lies beaten; else the one of a short effect, which
+ * falls where it stood, or departs, to the right edge or, where the turns of its fight were shown, to the
+ * edge it came from. Under reduced motion it stands still at its place (D-316, D-317).
  */
 function creatureEndThings(
   memory: SceneMemory,
+  lying: Lying | null,
   instant: SceneInstant,
 ): SceneThing[] {
+  const { reducedMotion } = instant;
+  if (lying !== null) {
+    const { creature, place } = lying;
+    return [endedThing(creature, place, "fall", 0, reducedMotion)];
+  }
   const { shown, start } = memory.creatureEffects;
   const share = effectShare(start, instant);
   if (shown === null || shown.kind === "creatureIn" || share === null)
     return [];
+  if (shown.kind === "creatureLeaves") {
+    const { creature, place, blown } = shown;
+    const doing = blown ? "blownOff" : "runOff";
+    return [endedThing(creature, place, doing, share, reducedMotion)];
+  }
   const { sprite } = shown;
   const look = creatureLook(shown.faces);
   if (shown.kind === "creatureDown") {
@@ -341,12 +393,13 @@ function figureThings(
   memory: SceneMemory,
   shown: Shown,
   instant: SceneInstant,
+  lying: CreatureId | null,
 ): { things: SceneThing[]; mageFaces: Facing | null } {
   const mage =
     onTheWay(shown, instant) && memory.round === null
       ? shown
       : { x: characterX(shown, instant), from: null };
-  const standing = metFigure(drawing, mage);
+  const standing = metFigure(drawing, mage, lying);
   const things =
     standing === null
       ? []
@@ -588,9 +641,11 @@ export function sceneAt(
   data: MovementData = GAME_MOVEMENTS,
 ): SceneShown | null {
   const memory = onRound(kept, instant);
-  const { shown } = memory;
-  if (drawing === null || shown === null) return null;
-  const figure = figureThings(drawing, memory, shown, instant);
+  if (drawing === null || memory.shown === null) return null;
+  const lying = lyingNow(drawing, memory, memory.shown, instant);
+  const beaten = lying?.creature ?? null;
+  const shown = heldWhereItFought(memory.shown, memory.fight, beaten);
+  const figure = figureThings(drawing, memory, shown, instant, beaten);
   const dead = drawing.standing === "dead";
   const moment = momentPlayed(drawing, memory, instant);
   // Where the memory keeps a plan of the fight under way, its turns are shown: no loop of bites.
@@ -609,7 +664,7 @@ export function sceneAt(
       ...fireThings(drawing, instant),
       ...dustThings(memory, instant),
       ...fight.creature,
-      ...creatureEndThings(memory, instant),
+      ...creatureEndThings(memory, lying, instant),
       ...figure.things,
       character,
       ...fight.cloud,

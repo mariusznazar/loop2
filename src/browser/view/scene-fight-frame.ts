@@ -111,7 +111,7 @@ export type FightFrame = {
 
 type StepInstant = Extract<FightInstant, { kind: "step" }>;
 
-function creatureImage(
+export function creatureImage(
   id: CreatureId,
   doing: CreatureDoing | null,
   ms: number | null,

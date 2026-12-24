@@ -5,10 +5,13 @@
  * says where the two sides and the pictures stand; what they show is the frame's to say. It names no
  * creature and no action (D-18). Pure: no page and no clock; nothing runs when the module is imported.
  */
-import { CREATURE_BOXES } from "../sim/data/creature-movements.js";
+import {
+  CREATURE_BOXES,
+  type CreatureDoing,
+} from "../sim/data/creature-movements.js";
 import type { CreatureId } from "../sim/data/creatures.js";
-import { SCENE, SCENE_CREATURES } from "../sim/data/scene.js";
-import { fightFrame } from "./scene-fight-frame.js";
+import { SCENE, SCENE_CREATURES, SCENE_FIGHT } from "../sim/data/scene.js";
+import { creatureImage, fightFrame } from "./scene-fight-frame.js";
 import type { FightEffect, FightFrame } from "./scene-fight-frame.js";
 import type { CreaturePlace } from "./scene-fight.js";
 import type { Facing, FightPlace, SceneMemory } from "./scene-memory.js";
@@ -17,7 +20,7 @@ import type { MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePoint } from "./scene-sprite.js";
-import { sceneFigure, sheetThing, thingOf } from "./scene-thing.js";
+import { EFFECT_MS, sceneFigure, sheetThing, thingOf } from "./scene-thing.js";
 import type {
   SceneFigure,
   SceneInstant,
@@ -39,7 +42,7 @@ const creatureFaces = ({ side }: CreaturePlace): Facing =>
 
 /** The creature where it stands, or on its way there from the edge of the frame on its side. */
 function creatureThing(
-  { creature: image, runIn }: FightFrame,
+  { creature: image, runIn }: Pick<FightFrame, "creature" | "runIn">,
   place: CreaturePlace,
   sink: number,
 ): SceneThing {
@@ -55,6 +58,29 @@ function creatureThing(
     },
     { frame, faces, mirrored: faces === "right" },
   );
+}
+
+/**
+ * The creature of a fight that is over, by the place it stood at: on the last image of its fall, or
+ * going off to the edge of the frame it came from, `share` of the way through the time of its effect.
+ * It runs off facing that edge, and is blown off to it facing the way it faced in the fight (D-316).
+ * Under reduced motion it stands at its place on the still picture of the movement (D-317).
+ */
+export function endedThing(
+  id: CreatureId,
+  place: CreaturePlace,
+  doing: Extract<CreatureDoing, "fall" | "runOff" | "blownOff">,
+  share: number,
+  reducedMotion: boolean,
+): SceneThing {
+  const still = doing === "fall" || reducedMotion;
+  const creature = creatureImage(id, doing, still ? null : share * EFFECT_MS);
+  // Going off is the run in walked backwards.
+  const runIn = still ? null : 1 - share;
+  const sink = SCENE_FIGHT.sink[id];
+  const thing = creatureThing({ creature, runIn }, place, sink);
+  if (doing !== "runOff") return thing;
+  return { ...thing, faces: place.side, mirrored: place.side === "right" };
 }
 
 /** The creature standing: its middle and height, and the column of a point `along` it from the nose. */

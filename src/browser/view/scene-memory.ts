@@ -14,6 +14,7 @@
  * advances it. Nothing runs when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
+import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { EncounterTurns } from "../sim/run-readouts.js";
@@ -28,7 +29,7 @@ import { fightTurns } from "./scene-fight-frame.js";
 import { flashesShown, planFight, planFightAnew } from "./scene-fight-plan.js";
 import type { FightPlan, FightRead, PlanMadeAt } from "./scene-fight-plan.js";
 import { momentBegins } from "./scene-moments.js";
-import { creatureEffect, creaturePlace } from "./scene-fight.js";
+import { creatureEffect, creaturePlace, lyingOf } from "./scene-fight.js";
 import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
 import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
 import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
@@ -103,7 +104,8 @@ export type FightKept = {
  * archetype it shows; the warmth of the
  * streak, null until it draws a map run; the moment in which time stands still that it shows; the fight
  * it keeps, null without one; the last plan of a fight it has dropped, whose flashes count in the limit
- * of the next one (D-317); and the move of its view, null until a reading brings turns.
+ * of the next one (D-317); the move of its view, null until a reading brings turns; and whether the
+ * last reading brought turns, so that a fight ends as one whose turns were shown (D-316).
  */
 export type SceneMemory = {
   shown: Shown | null;
@@ -119,6 +121,7 @@ export type SceneMemory = {
   fight: FightKept | null;
   pastPlan: FightPlan | null;
   view: CloserView | null;
+  turnsTold: boolean;
 };
 
 /**
@@ -156,6 +159,7 @@ export function firstMemory(
     fight: null,
     pastPlan: null,
     view: null,
+    turnsTold: false,
   };
 }
 
@@ -187,12 +191,30 @@ export function creatureStands(
 }
 
 /**
+ * The mage as it stands at a moment in which the creature `lying` lies at the kept place of its
+ * fight: where it fought, its next walk held at the start (D-316); as given without either.
+ */
+export function heldWhereItFought(
+  shown: Shown,
+  fight: FightKept | null,
+  lying: CreatureId | null,
+): Shown {
+  if (lying === null || fight === null) return shown;
+  const { x } = fight.place;
+  return { ...shown, x, from: shown.from === null ? null : x };
+}
+
+/**
  * The way the mage faces after a reading: toward the met archetype where it stands, though it has a
  * walk on to its next place; the way it walks; and, standing still, toward the creature that attacks,
  * keeping the way it faces after the fight and after a meeting (D-316).
  */
-function facingAfter(drawing: SceneDrawing, mage: Shown): Facing {
-  const toMet = metFigure(drawing, mage)?.mageFaces;
+function facingAfter(
+  drawing: SceneDrawing,
+  mage: Shown,
+  lying: CreatureId | null,
+): Facing {
+  const toMet = metFigure(drawing, mage, lying)?.mageFaces;
   if (toMet) return toMet;
   if (mage.from !== null) return mage.x > mage.from ? "right" : "left";
   return creatureStands(drawing, mage)?.side ?? mage.facing;
@@ -260,7 +282,11 @@ function mageMoved(
     if (next !== current.x)
       current = walkTo(current, next, from(), reading.times.scene);
   }
-  const facing = facingAfter(drawing, current);
+  const lying =
+    reading.turns === undefined
+      ? null
+      : lyingOf(reading.state.run, drawing.standing);
+  const facing = facingAfter(drawing, current, lying);
   return facing === current.facing ? current : { ...current, facing };
 }
 
@@ -355,7 +381,12 @@ function figureEffectsAfter(
   if (state === lastState || drawing.standing !== "going" || shown === null)
     return figureEffects;
   const before = sceneDrawing(lastState);
-  const made = before === null ? null : metFigureLeaves(before, shown);
+  if (before === null) return figureEffects;
+  const lying = memory.turnsTold
+    ? lyingOf(lastState.run, before.standing)
+    : null;
+  const mage = heldWhereItFought(shown, memory.fight, lying);
+  const made = metFigureLeaves(before, mage, lying);
   return made === null
     ? figureEffects
     : { shown: made, start: reading.times.scene };
@@ -394,9 +425,10 @@ function effectsAfter(
     lastState,
     state,
     events,
-    shown.x,
+    memory.fight?.place.x ?? shown.x,
     drawing.mage.idle.width,
     SCENE.width,
+    reading.turns !== undefined,
   );
   const start = reading.times.scene;
   return {
@@ -647,6 +679,7 @@ export function advanceMemory(
   const warmth = warmthAfter(memory.warmth, reading);
   const moment = momentAfter(memory.moment, reading);
   const { fight, pastPlan, view } = fightPartsAfter(memory, reading, shown);
+  const turnsTold = turns !== undefined;
   const unchanged =
     shown === memory.shown &&
     doing === memory.doing &&
@@ -660,7 +693,8 @@ export function advanceMemory(
     moment === memory.moment &&
     fight === memory.fight &&
     pastPlan === memory.pastPlan &&
-    view === memory.view;
+    view === memory.view &&
+    turnsTold === memory.turnsTold;
   return unchanged
     ? memory
     : {
@@ -677,6 +711,7 @@ export function advanceMemory(
         fight,
         pastPlan,
         view,
+        turnsTold,
       };
 }
 
