@@ -29,6 +29,14 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "action", action: "kickPaw" },
   },
+  vigilance: {
+    skill: "dodging",
+    tier: 4,
+    name: "Czujność",
+    description: "Program może pytać, czy zbliża się pora napaści",
+    costs: [3],
+    effect: { kind: "condition", condition: "attackPossibleWithin" },
+  },
   summoning: {
     skill: "senseSpell",
     tier: 4,

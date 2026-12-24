@@ -85,7 +85,7 @@ const skills = {
   dodging: {
     name: "Unik przed ciosem",
     grownBy: [{ action: "dodge" }],
-    thresholds: [4, 15, 35, 65],
+    thresholds: [4, 15, 35, 65, 110, 175],
   },
   tending: {
     name: "Opatrywanie małych ran",
@@ -425,6 +425,7 @@ export const BRANCHES = {
     effect: { kind: "dodgeDamage", amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_UNIT },
   },
+  vigilance: BRANCHES_WITHOUT_NUMBER.vigilance,
   quickMeal: {
     skill: "eating",
     tier: 1,

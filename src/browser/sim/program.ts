@@ -35,6 +35,7 @@ import { wrapLeft } from "./spells.js";
 import {
   actionMinutes,
   branchActionAvailable,
+  branchConditionAvailable,
   skillBonus,
   targetItem,
 } from "./skills.js";
@@ -44,6 +45,7 @@ import {
   joinedConditionInRepertoire,
   outsideReason,
   type Reach,
+  skillsOn,
 } from "./understanding.js";
 import {
   goneInCondition,
@@ -402,7 +404,8 @@ export function joinedConditionHolds(
  * The mark beside a condition of one or of several (D-300): `true` where a condition of the closed list
  * holds now, `false` where it does not, and for a list the marks of its parts in its shape. Every part
  * is marked, also one after a part that already decided its list, which `joinedConditionHolds` never
- * reaches.
+ * reaches. A condition of a branch the character has not bought, or of a skill the map of the run
+ * suppresses, is always `false` (D-120, D-300).
  */
 export type JoinedMark = boolean | { parts: JoinedMark[] };
 
@@ -413,7 +416,13 @@ export function joinedConditionMark(
   context?: ConditionContext,
 ): JoinedMark {
   if (isGonePart(condition)) return false;
-  if ("kind" in condition) return conditionHolds(run, condition, context);
+  if ("kind" in condition)
+    return (
+      branchConditionAvailable(
+        skillsOn(run.character.skills, run.mapId),
+        condition.kind,
+      ) && conditionHolds(run, condition, context)
+    );
   return {
     parts: condition.parts.map((part) =>
       joinedConditionMark(run, part, context),
