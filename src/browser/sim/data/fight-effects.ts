@@ -42,7 +42,10 @@ export type SpellPictures = {
   steady: EffectPicture<SpellPlace>;
   /** Plays over the steady one, only where the limit of flashes leaves room (D-317). */
   flash: EffectPicture<SpellPlace> & {
-    /** Milliseconds from the start of the spell's movement to the start of the flash. */
+    /**
+     * Milliseconds from the start of the spell's movement to the start of the flash, counted in the
+     * movement's own length, so in a shortened turn they shrink by one share with it (D-831).
+     */
     startsAtMs: number;
   };
 };
