@@ -8044,15 +8044,15 @@ A throw of „Rzuć” names its weapon by the same instrumental from the same d
   name, and a blow of 1 reading „−1”; each turn of burning and of slowing and their ends in the
   order of this decision, a turn that a stunning and a slowing take reading the getting up alone,
   and no end after a fire that beats the creature; a blow of „Uderz” naming each weapon by its
-  instrumental and a kick none; a throw naming each of the four weapons by its instrumental. For the
-  knife that a throw takes out of the backpack, for a second list of instrumentals and for the
-  wrapping of the paragraph, the frozen screen and the window after a load, which no test holds yet,
-  an agent compares a change with the part no test and no invariant holds:
+  instrumental and a kick none; a throw naming each of the four weapons by its instrumental, and a
+  weapon that the throw takes out of the backpack named both as it is taken and as it is thrown. For
+  a second list of instrumentals and for the wrapping of the paragraph, the frozen screen and the
+  window after a load, which no test holds yet, an agent compares a change with the part no test and
+  no invariant holds:
   - complies: a paragraph longer than the width of the chronicle going on onto further lines; after
     a death in the fight the paragraph still standing in the chronicle of the frozen screen; after a
     reload of a game whose map run ended in a death, the window holding the paragraph of the last
-    encounter in its own section; a knife that the throw takes out of the backpack reading „Mag
-    bierze kamienny nóż z plecaka do ręki · Mag rzuca kamiennym nożem: niedźwiedź 46/70”
+    encounter in its own section
   - violates: the paragraph cut off on one line; the paragraph gone from the chronicle at a death or
     a completion; the window after a load leaving out the paragraph the facts of the saved state
     give; a second list of instrumentals kept for the throw
@@ -8484,7 +8484,6 @@ A condition that a branch of a tree opens enters the Understanding with the tree
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-122
 - **Verification:** tests: the tree of a character skill entering the Understanding in the game minute that discovers the first action it grows, the gathering tree together with „Obchód”, and the tree of Eksploracja, whose first action the Understanding holds from the start, with the first finished exploration, in the simulation and in the data of the trees and actions; a tree whose first action is a pair of verb and item entering with the pair whose verb and item the Understanding holds after the minute, one of them new in it, and by neither the verb nor the item alone; the band of a discovery naming each tree beside the actions and items, followed by the sentence of the conditions; a tree standing in a carried game whose Understanding held the action it grows; the condition that a branch opens entering with its tree, and the band naming it. An agent compares a change with the part no test holds:
-  - complies: a new tree with a branch that opens a condition bringing that condition with its first discovered action
   - violates: the band of a discovery shown for a tree a carrying added
 - **Origin:** none
 

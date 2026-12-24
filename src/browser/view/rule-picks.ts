@@ -92,7 +92,8 @@ const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
 /**
  * The actions that take their targets from the backpack, whose notes say how many pieces it holds
- * (D-306). „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” take none of the notes.
+ * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk” and „Wytwórz” take none of
+ * the notes.
  */
 const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "drop",
