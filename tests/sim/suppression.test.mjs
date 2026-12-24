@@ -2,7 +2,7 @@
 // character in a map run there uses neither its actions nor its branches, as if the skill did not stand
 // among the predispositions of its archetype, and a rule with such an action is passed over and stays in
 // the program (D-126). A discovery is made there as on any other map (D-119). Martwa strefa suppresses
-// every spell tree of the mage; Las — jar, which opens it, suppresses none.
+// every spell tree of the mage and „Zaklinanie przedmiotów”; Las — jar, which opens it, suppresses none.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -32,7 +32,7 @@ const DEAD_ZONE = "deadZone";
 const RAVINE = "forestRavine";
 /** The maps that open Las — jar and Martwa strefa, and Martwa strefa itself, which an earning loop needs solved. */
 const SOLVED = ["forestPack", RAVINE, DEAD_ZONE];
-/** The actions of the eight spell trees of the mage (D-150), „Zawierucha” among them. */
+/** The actions of the eight spell trees of the mage (D-150), „Zawierucha” among them, and of enchanting. */
 const SPELL_ACTIONS = [
   "lightCampfire",
   "lightItem",
@@ -44,9 +44,19 @@ const SPELL_ACTIONS = [
   "renew",
   "ember",
   "frost",
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
 ];
 /** The skills with the bought branch „Zawierucha”: 30 practice give the 3 points it costs. */
 const GALE = { gustSpell: { practice: 30, ranks: { galeOpening: 1 } } };
+/** The branches that open „Zaklnij — Żar” and „Zaklnij — Szron”, bought. */
+const ENCHANTER = {
+  enchanting: { practice: 100, ranks: { weaponEmber: 1, weaponFrost: 1 } },
+};
+/** The actions of `SPELL_ACTIONS` that a bought branch opens. */
+const BRANCH_ACTIONS = ["gale", "enchantEmber", "enchantFrost"];
 
 /**
  * A game of one character, „Ala”, with the Understanding given, the program given as the one it goes
@@ -110,9 +120,10 @@ function characterTurns(state) {
   );
 }
 
-test("precondition: Martwa strefa suppresses every spell tree of the mage, and Las — jar suppresses none", () => {
+test("precondition: Martwa strefa suppresses every spell tree of the mage and enchanting, and Las — jar suppresses none", () => {
   assert.deepEqual([...MAPS.deadZone.suppresses].sort(), [
     "emberSpell",
+    "enchanting",
     "flameSpell",
     "frostSpell",
     "gustSpell",
@@ -181,7 +192,9 @@ test("on Martwa strefa a mage passes over its rules „Żar” and „Szron” i
 
 test("the repertoire in a map run on Martwa strefa holds no action of a spell tree, while on Las — jar it holds them all and outside a map run every one that no branch opens", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
-  const state = ready(programFromRules(rule("explore")), { skills: GALE });
+  const state = ready(programFromRules(rule("explore")), {
+    skills: { ...GALE, ...ENCHANTER },
+  });
 
   const onDeadZone = editorRepertoire(sentTo(state, DEAD_ZONE)).actions;
   const onRavine = editorRepertoire(sentTo(state, RAVINE)).actions;
@@ -191,7 +204,7 @@ test("the repertoire in a map run on Martwa strefa holds no action of a spell tr
     assert.ok(!onDeadZone.includes(kind), `${kind} on Martwa strefa`);
     assert.ok(onRavine.includes(kind), `${kind} on Las — jar`);
     // Outside a map run the editor offers no action of a branch, „Zawierucha” among them (D-120).
-    if (kind !== "gale")
+    if (!BRANCH_ACTIONS.includes(kind))
       assert.ok(outside.includes(kind), `${kind} outside a map run`);
   }
   assert.ok(onDeadZone.includes("kick"));

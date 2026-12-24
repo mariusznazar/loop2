@@ -737,7 +737,8 @@
  * holds, a layout dimension (D-43): one line of the text and, under it, the room of its bar, which
  * stays as a row of the row where the bar does not stand (a wait, a fight, the end), so a change of
  * what it holds moves nothing below it. In the computer layout it cuts a longer text with an ellipsis,
- * in the phone layout it wraps it inside its height, which holds two lines (below). The text stands in
+ * in the phone layout it wraps it on the two lines its height holds and ends a longer one there with
+ * an ellipsis (below). The text stands in
  * `text`, in `positive` after a completion and in `warning` for „Potem” with no winning rule; the text at
  * the right, the number of the rule and the minutes, stands in `text-label` and shrinks no more than its
  * words allow. The icon of the action takes the colour of the text beside it (D-291).
@@ -869,10 +870,12 @@
 
 /*
  * The rows „Teraz” and „Potem” in the phone layout (D-396, D-336): a row that names a rule is a control,
- * so it holds the touch target, and it grows by the line instead of cutting its text: the number of the
- * rule and the minutes break at their separator into two lines, since on one line they would leave the
- * action under 50 px in a page area 360 px wide. Both rows hold the minimum whether they name a rule or
- * not, so a row that gains or loses its rule moves nothing under it.
+ * so it holds the touch target. „Potem” grows by the line instead of cutting its text. „Teraz” keeps its
+ * height and ends a longer text after the second line with an ellipsis, so the start of it stays in
+ * sight and no line goes over the frame; the text stays whole in the page for a screen reader. The
+ * number of the rule and the minutes break at their separator into two lines, since on one line they
+ * would leave the action under 50 px in a page area 360 px wide. Both rows hold the minimum whether
+ * they name a rule or not, so a row that gains or loses its rule moves nothing under it.
  */
 @media (width < 1280px) {
   .now-row {
@@ -885,6 +888,12 @@
   .now-row .now-text,
   .next-row .now-text {
     white-space: normal;
+  }
+
+  .now-row .now-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .now-right {
@@ -991,11 +1000,12 @@
 }
 
 /*
- * The frame of the button of the temperature cell says what acts on the character (D-337, D-509): in
- * `warming-frame` while something burns on the character's tile, in `chill-zone` while nothing warms
- * the character and the map is colder than its body, and otherwise the plain frame of the button in
- * `control-border`. It has the width of the button's frame, so it tells from the focus outline, which
- * is thicker and stands apart from the cell (D-47).
+ * The frame of the button of the temperature cell says what acts on the character (D-509): in
+ * `warming-frame` while something burns on the character's tile, Otulina lasts or worn enchanted
+ * clothing warms, in `chill-zone` while nothing warms the character and the map is colder than its
+ * body, and otherwise the plain frame of the button in `control-border`. It has the width of the
+ * button's frame, so it tells from the focus outline, which is thicker and stands apart from the
+ * cell (D-47).
  */
 .body-cells .button.value-cell.frame-warming {
   border-color: var(--warming-frame);

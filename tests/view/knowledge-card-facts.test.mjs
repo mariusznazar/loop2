@@ -101,6 +101,18 @@ test("a spell with nature energy alone shows Zużywa with the energy by its full
   });
 });
 
+// Catches an enchanting whose card drops the fang it uses up, the energy or its hour.
+// decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
+test("an enchanting shows its hour as Czas and the wolf fang and the nature energy as Zużywa", () => {
+  assert.deepEqual(actionFacts("enchantFlame"), {
+    facts: [
+      { name: "Czas", value: joined("60_min") },
+      { name: "Zużywa", value: joined("1_kieł wilka, 40_energii natury") },
+    ],
+    closingSentence: true,
+  });
+});
+
 // Catches an action whose price its target gives showing a price of its own with no target, while its minutes
 // still stand and the closing sentence with them.
 // decision: D-363 "An action whose price its target gives, „Wytwórz” and „Opatrz” with an item as the target, shows no price at its cell of the pick of actions"

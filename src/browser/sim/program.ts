@@ -51,6 +51,8 @@ import {
 } from "./gone-parts.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import { patchRefusal, sharpenRefusal } from "./mending.js";
+import { enchantRefusal } from "./enchanting.js";
+import { ENCHANTING_PIECE } from "./data/enchanting.js";
 import type {
   Action,
   Activity,
@@ -155,7 +157,8 @@ export type ActionPrice = {
  * otulina” of the character taken off „Otul” (D-363). An action with a target
  * is priced by it, given as `item`: „Wytwórz” by the recipe's pieces of its target, „Wyrzuć”, „Zjedz”,
  * „Zasil”, „Zapal”, „Opatrz” and „Ucisk” by one piece of it, „Napraw” by the piece the mark of repair
- * of its target's row names (D-363, D-443, D-145), „Naostrz” by the piece the mark of sharpening of its
+ * of its target's row names (D-363, D-443, D-145), „Zaklnij” by the wolf's fang whatever its target,
+ * also with none (D-792), „Naostrz” by the piece the mark of sharpening of its
  * target's row names (D-561), „Załataj” by the fibre the mark of patching of its target's row names (D-561);
  * „Skrzesaj” as „Zapal” with the same target, and one
  * use of the flint; the bare verb, with no target, uses up no piece,
@@ -222,6 +225,12 @@ export function actionPrice(
       if (patch !== undefined) pieces.push({ ...patch.uses });
       break;
     }
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth":
+      pieces.push({ ...ENCHANTING_PIECE });
+      break;
     default:
       break;
   }
@@ -723,6 +732,11 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return sharpenRefusal(run.character, action.item);
     case "patch":
       return patchRefusal(run.character, action.item);
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth":
+      return enchantRefusal(run.character, action);
     case "strike":
     case "kick":
     case "dodge":

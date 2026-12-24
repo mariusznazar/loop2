@@ -149,7 +149,7 @@ export function WorldGoods({
   const practice = practiceText(run.practice, !run.characterCompletedMap);
   const line = tileLine(state, hovered);
   const backpack = backpackBadges(run.character);
-  const gear = gearBadges(run.character);
+  const gear = gearBadges(run.character, run.mapId);
   return (
     <div className="world-goods" hidden={hidden}>
       <section className="card world-pack">

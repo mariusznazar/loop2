@@ -1,3 +1,4 @@
+import { ENCHANTMENTS, type EnchantmentKind } from "./data/enchanting.js";
 import {
   ITEMS,
   type ItemId,
@@ -29,15 +30,22 @@ import type { GearSlot } from "./data/gear.js";
 export type PieceNumbers = Partial<Record<PieceNumberName, number>>;
 
 /**
+ * The power a mage has put into a piece (D-791) and its number, which the enchanter's branches gave at
+ * that moment (D-470).
+ */
+export type Enchantment = { kind: EnchantmentKind; value: number };
+
+/**
  * One piece of a kind kept piece by piece (D-469): the kind, the numbers of its own, and its wear,
  * the blows, the minutes or the uses it has already borne, which counts at the piece (D-471).
- * `madeHere` stands only on a piece of a map run that „Wytwórz” finished in that map run, on a map
- * that asks for its item (D-136).
+ * `enchantment` is absent from a piece with none. `madeHere` stands only on a piece of a map run that
+ * „Wytwórz” finished in that map run, on a map that asks for its item (D-136).
  */
 export type Piece = {
   kind: PieceKind;
   numbers: PieceNumbers;
   wear: number;
+  enchantment?: Enchantment;
   madeHere?: true;
 };
 
@@ -70,6 +78,17 @@ const NUMBERED_PROPERTIES = Object.keys(NUMBERED) as (keyof typeof NUMBERED)[];
 /** Whether an item is kept piece by piece: its row carries the mark (D-469), read from nothing else. */
 export function keptPieceByPiece(item: ItemId): item is PieceKind {
   return ITEMS[item].keeping === "piece-by-piece";
+}
+
+/** Whether the power goes into a piece of the item: a weapon or a piece of clothing, as its data say. */
+export function takesEnchantment(
+  item: ItemId,
+  power: EnchantmentKind,
+): boolean {
+  return (
+    keptPieceByPiece(item) &&
+    ITEMS[item][ENCHANTMENTS[power].into] !== undefined
+  );
 }
 
 /** Whether the draws of a row name the numbers given: each of them and no other. */
@@ -245,8 +264,8 @@ export function madeInBackpack(
 }
 
 /**
- * Whether two pieces, or two empty places, are the same: both none, or the same kind, numbers and wear.
- * A piece and none are never the same. The mark `madeHere` is not compared: pieces are compared
+ * Whether two pieces, or two empty places, are the same: both none, or the same kind, numbers, wear and
+ * enchantment. A piece and none are never the same. The mark `madeHere` is not compared: pieces are compared
  * outside a map run and between the gear a run leaves and the character's, where the mark is no part
  * of what a piece is.
  */
@@ -255,6 +274,8 @@ export function samePiece(left: Piece | null, right: Piece | null): boolean {
   return (
     left.kind === right.kind &&
     left.wear === right.wear &&
+    left.enchantment?.kind === right.enchantment?.kind &&
+    left.enchantment?.value === right.enchantment?.value &&
     pieceNumberNames(left.kind).every(
       (name) => left.numbers[name] === right.numbers[name],
     )

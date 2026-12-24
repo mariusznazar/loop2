@@ -426,3 +426,33 @@ test("the badges of the gear of a map run name the main hand and the pockets, an
     ],
   );
 });
+
+// Catches the words of a silent power left out on a map that suppresses enchanting, written with a comma,
+// written for a weapon with no power, or written on a map that lets the power act.
+test("the badge of an enchanted club says „tu nie działa” on Martwa strefa alone, and a club with no power never", () => {
+  // decision: D-467 "On a map that suppresses „Zaklinanie przedmiotów” (D-120) the badge of the main hand in a map run gives „tu nie działa” after it, as „szron tu nie działa”, which Postać and the chest do not."
+  const frostClub = {
+    kind: "club",
+    numbers: { damage: 14, blows: 22 },
+    wear: 6,
+    enchantment: { kind: "frost", value: 1 },
+  };
+  const badge = (piece, mapId) =>
+    gearBadges(
+      holding({ mainHand: "club" }, NEW, { ...NO_PIECES, mainHand: piece }),
+      mapId,
+    )[0].text;
+
+  assert.equal(
+    badge(frostClub, "deadZone"),
+    "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń, szron tu nie działa)",
+  );
+  assert.equal(
+    badge(frostClub, "forest"),
+    "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń, szron)",
+  );
+  assert.equal(
+    badge(clubPiece(6), "deadZone"),
+    "tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)",
+  );
+});

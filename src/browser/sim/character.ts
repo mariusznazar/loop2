@@ -86,7 +86,9 @@ export function newGearPieces(): GearPieces {
 
 /** A copy of a piece, sharing nothing with it. */
 export function copyPiece(piece: Piece): Piece {
-  return { ...piece, numbers: { ...piece.numbers } };
+  const copy = { ...piece, numbers: { ...piece.numbers } };
+  if (piece.enchantment) copy.enchantment = { ...piece.enchantment };
+  return copy;
 }
 
 /** A copy of the pieces of a gear, slot by slot, sharing nothing with them. */

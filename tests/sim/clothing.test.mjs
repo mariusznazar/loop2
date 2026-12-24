@@ -95,6 +95,7 @@ const wearOf = (run, ...slots) =>
 // Catches a body that cools as a bare one whatever it wears, a slot of the three that insulates
 // nothing, and percents each taken from what the piece before it left (0.9 × 0.8 × 0.85 gives 36.985312).
 test("on Las the pieces on the head, the torso and the legs add their percents and take that share off the cooling", () => {
+  // decision: D-71 "Worn clothing slows the cooling of the body in that step (D-58), and each worn piece bears its minute of wear in the same step, before the ending action takes effect (D-481)."
   // decision: D-58 "Worn clothing slows the cooling of the body: the insulation of each worn piece, a whole percent of the cooling it takes away, adds to that of the other worn pieces up to a cap in the body's data, and the body cools by that cooling times 100 less the sum, divided by 100."
   assert.equal(afterOneMinute({}), 36.976, "a bare body: 37 − 0.024");
   // 10 + 15 = 25 percent: 0.024 × 75 / 100 = 0.018.
@@ -282,6 +283,7 @@ test("the minute in which a walk ends keeps the wear of that minute", () => {
 // Catches wear counted after „Załóż” lands: the piece just put on would bear a minute it was not worn
 // in, and the one taken off would lose the minute it was.
 test("in the minute in which „Załóż” changes the tunic, the tunic taken off bears the minute and the one put on does not", () => {
+  // decision: D-71 "Worn clothing slows the cooling of the body in that step (D-58), and each worn piece bears its minute of wear in the same step, before the ending action takes effect (D-481)."
   // decision: D-481 "A piece of clothing wears by the game minutes it is worn in a map run, one minute for each worn piece in each game minute outside combat in which the step of the body runs, on every map."
   // decision: D-471 "The wear of a piece, the blows, the minutes or the uses it has already borne, counts at the piece."
   const old = clothing("fiberTunic", 16, 3);

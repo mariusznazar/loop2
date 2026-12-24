@@ -407,6 +407,10 @@ export function checkAction(
     case "sharpen":
     case "patch":
     case "renew":
+    case "enchantFlame":
+    case "enchantEmber":
+    case "enchantFrost":
+    case "enchantWarmth":
       return { kind: value.kind, item: checkTarget(value.kind, value.item) };
     // The actions on the campfire alone name nothing: the simulation picks the campfire on the
     // character's tile, or the nearest one.

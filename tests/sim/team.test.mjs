@@ -49,6 +49,8 @@ const ZERO_SKILLS = {
   renewSpell: { practice: 0, ranks: {} },
   emberSpell: { practice: 0, ranks: {} },
   frostSpell: { practice: 0, ranks: {} },
+  // „Zaklinanie przedmiotów”, the last of the mage's predispositions (D-790).
+  enchanting: { practice: 0, ranks: {} },
 };
 /** The gear of a new character: each slot of the data holding none (D-456). */
 const EMPTY_GEAR = {
@@ -137,6 +139,11 @@ test("a character created with no archetype named joins the end of the team's li
       completedMaps: [],
     },
   ]);
+  // It stands behind the trees of the spells.
+  assert.equal(
+    Object.keys(state.team.characters[0].skills).at(-1),
+    "enchanting",
+  );
   assert.equal(state.nextCharacterId, 4);
   assert.equal(state.team.resurrectionUsesSpent, 0);
   assert.equal(state.team.resurrectionNextReturnAtMs, null);
@@ -145,7 +152,8 @@ test("a character created with no archetype named joins the end of the team's li
 // The three trees of making that stand among the predispositions of the craftsman and not of the mage.
 const MAKING_TREES = ["weaponCrafting", "toolCrafting", "clothingCrafting"];
 
-test("a character created as a craftsman holds the three trees of making at zero, and a new mage holds none of them", () => {
+test("a character created as a craftsman holds the three trees of making at zero and no enchanting, and a new mage holds no tree of making", () => {
+  // decision: D-790 "Enchanting is a character skill among the predispositions of the mage: the mage enchants a piece of an item that the craftsman made, and what the enchantment gives stays with that piece."
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
   // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype"
   const knowing = setProgram(withEdgeSolved(newKnowingGame()), EXPLORING).state;
@@ -154,6 +162,7 @@ test("a character created as a craftsman holds the three trees of making at zero
   for (const tree of MAKING_TREES) {
     assert.deepEqual(skills[tree], { practice: 0, ranks: {} }, tree);
   }
+  assert.equal(Object.hasOwn(skills, "enchanting"), false);
   const mage = created("Ala").team.characters[0].skills;
   for (const tree of MAKING_TREES) {
     assert.equal(Object.hasOwn(mage, tree), false, `the mage holds ${tree}`);

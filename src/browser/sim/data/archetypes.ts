@@ -44,6 +44,7 @@ const archetypes = {
       "renewSpell",
       "emberSpell",
       "frostSpell",
+      "enchanting",
     ],
   },
   craftsman: {
