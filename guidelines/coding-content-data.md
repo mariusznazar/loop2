@@ -18,6 +18,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
+| `src/browser/sim/data/branches-of-making.ts` | copy | — |
+| `src/browser/sim/data/branches-without-number.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
 | `src/browser/sim/data/figure-parts.ts` | copy | — |
