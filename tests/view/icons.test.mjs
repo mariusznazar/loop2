@@ -228,6 +228,11 @@ const TITLES = {
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
   "sewing-needle": "Sewing needle icon",
+  crowbar: "Crowbar icon",
+  "foot-trip": "Foot trip icon",
+  "anvil-impact": "Anvil impact icon",
+  "thrown-knife": "Thrown knife icon",
+  magnet: "Magnet icon",
 };
 
 /**
@@ -288,10 +293,13 @@ const ACTION_ICONS = [
   { name: "Zapal — ognisko, Zapal", icon: "match-tip" },
   { name: "Skrzesaj — ognisko, Skrzesaj", icon: "sparkles" },
   { name: "Zasil", icon: "logging" },
+  { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
   { name: "Opatrz, Ucisk", icon: "bandage-roll" },
   { name: "Uderz", icon: "deadly-strike" },
+  { name: "Rzuć", icon: "thrown-knife" },
   { name: "Kopnij", icon: "boot-kick" },
+  { name: "Kopnij w łapę", icon: "foot-trip" },
   { name: "Odskocz", icon: "dodge" },
   { name: "Iskra", icon: "spark-spirit" },
   { name: "Podmuch", icon: "wind-slap" },
@@ -304,7 +312,9 @@ const ACTION_ICONS = [
   { name: "Załataj", icon: "sewing-needle" },
   { name: "Otul", icon: "heat-haze" },
   { name: "Wyczuj", icon: "radar-sweep" },
+  { name: "Przywołaj", icon: "magnet" },
   { name: "Odnów", icon: "glowing-hands" },
+  { name: "Wielka odnowa", icon: "anvil-impact" },
 ];
 
 /** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, the bear's, then the fox's (creatures.ts). */

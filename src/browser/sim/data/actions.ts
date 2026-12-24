@@ -308,7 +308,7 @@ export const ACTIONS = {
       "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
   },
   // „Rozbierz — ognisko”, which the branch „Rozbiórka” opens, takes a campfire that does not burn
-  // apart and gives some of its sticks back (D-68). Its icon is borrowed from „Zasil”.
+  // apart and gives some of its sticks back (D-68).
   dismantleCampfire: {
     label: "Rozbierz — ognisko",
     group: "fire",
@@ -316,8 +316,8 @@ export const ACTIONS = {
     minutes: 10,
     returns: { item: "stick", count: 3 },
     revealedBy: { kind: "treeDiscovered", skill: "campfireCrafting" },
-    icon: "logging",
-    iconTitle: "Logging icon",
+    icon: "crowbar",
+    iconTitle: "Crowbar icon",
     description:
       "Rozbiera na kafelku postaci ognisko, które się nie pali, i odzyskuje część patyków.",
   },
@@ -365,8 +365,7 @@ export const ACTIONS = {
     description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
   },
   // „Rzuć”, which the branch „Rzut bronią” opens, throws a weapon kept piece by piece for the damage
-  // of that piece times the multiplier, and the piece is lost (D-774). Its icon is borrowed from
-  // „Uderz”.
+  // of that piece times the multiplier, and the piece is lost (D-774).
   throwWeapon: {
     label: "Rzuć",
     question: "Czym rzucić?",
@@ -376,8 +375,8 @@ export const ACTIONS = {
     itemTargets: { property: "weapon", keptPieceByPiece: true },
     revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
     combat: { throws: "target", multiplier: 3 },
-    icon: "deadly-strike",
-    iconTitle: "Deadly strike icon",
+    icon: "thrown-knife",
+    iconTitle: "Thrown knife icon",
     description:
       "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
   },
@@ -393,8 +392,7 @@ export const ACTIONS = {
     description: "W walce kopie stworzenie, bez żadnej broni.",
   },
   // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
-  // striking weaker by a third of its blow to the end of the fight (D-771). Its icon is borrowed from
-  // „Kopnij”.
+  // striking weaker by a third of its blow to the end of the fight (D-771).
   kickPaw: {
     label: "Kopnij w łapę",
     group: "foodAndCombat",
@@ -404,8 +402,8 @@ export const ACTIONS = {
     combat: {
       leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
     },
-    icon: "boot-kick",
-    iconTitle: "Boot kick icon",
+    icon: "foot-trip",
+    iconTitle: "Foot trip icon",
     description:
       "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
   },
@@ -606,7 +604,7 @@ export const ACTIONS = {
     description: "Czar, który odkrywa w pobliżu kafelek z wybraną rzeczą.",
   },
   // „Przywołaj”, which the branch „Przywołanie” opens, takes a food of the maps and brings a piece of
-  // it from a tile within the reach of „Wyczuj” (D-775). Its icon is borrowed from „Wyczuj”.
+  // it from a tile within the reach of „Wyczuj” (D-775).
   summon: {
     label: "Przywołaj",
     question: "Co przywołać?",
@@ -616,8 +614,8 @@ export const ACTIONS = {
     natureEnergy: 35,
     resourceTargets: { food: true },
     revealedBy: { kind: "treeDiscovered", skill: "senseSpell" },
-    icon: "radar-sweep",
-    iconTitle: "Radar sweep icon",
+    icon: "magnet",
+    iconTitle: "Magnet icon",
     description:
       "Czar, który sprowadza do plecaka jedzenie ze znanego kafelka w pobliżu.",
   },
@@ -636,7 +634,6 @@ export const ACTIONS = {
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
   // „Wielka odnowa”, which the branch of the same name opens, takes nothing and names nothing (D-773).
-  // Its icon is borrowed from „Odnów”.
   greatRenewal: {
     label: "Wielka odnowa",
     group: "spells",
@@ -644,8 +641,8 @@ export const ACTIONS = {
     minutes: 40,
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "renewSpell" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "anvil-impact",
+    iconTitle: "Anvil impact icon",
     description:
       "Długi czar, który naprawia naraz broń i tarczę w rękach postaci, ale tylko do połowy zużycia.",
   },

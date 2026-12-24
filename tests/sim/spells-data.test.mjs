@@ -72,6 +72,25 @@ test("each spell has its icon and the title its game-icons.net page gives", () =
   );
 });
 
+test("the five actions name their own icon file and the title its game-icons.net page gives", () => {
+  assert.deepEqual(
+    [
+      "dismantleCampfire",
+      "kickPaw",
+      "greatRenewal",
+      "throwWeapon",
+      "summon",
+    ].map((id) => [ACTIONS[id].icon, ACTIONS[id].iconTitle]),
+    [
+      ["crowbar", "Crowbar icon"],
+      ["foot-trip", "Foot trip icon"],
+      ["anvil-impact", "Anvil impact icon"],
+      ["thrown-knife", "Thrown knife icon"],
+      ["magnet", "Magnet icon"],
+    ],
+  );
+});
+
 test("each spell is revealed by the event of its row in To do 9", () => {
   // decision: D-143 "The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
