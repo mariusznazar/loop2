@@ -445,18 +445,18 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407).
 
-The scene also draws from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
+The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
 - **Verification:** tests: the screen Mapy drawing the mark beside „Program” from the judging the browser keeps in its lasting storage, under the account's identifier and the moment the game state names its game by, again after a reload and none under another account or another game's moment; the setting of the switch „Objaśnienia” read anew from the browser's lasting storage by a setting opened anew on the same storage, off and on again. An agent compares a change with the part no test holds:
-  - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing
-  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save
+  - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
+  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none
 
-*Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
-*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server.
+*Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, which turns of a fight have had their time, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
+*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered.
 
 ### D-550 — What draws the scene of a map run?
 
@@ -5652,8 +5652,7 @@ at least 3:1 against the ground it lies on.
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
     the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
-    from the smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds, which the
-    cloud of a scuffle is too; the smaller flame of the campfire a sprite file made from the frames
+    from the smoke of Smoke & Fire Animated Particle [16x16] in browns the scene holds; the smaller flame of the campfire a sprite file made from the frames
     of the pack's fire with the flame cut down by hand; the light of the scene with its shadows, the
     sky, the specks of light after a completion and the frost on the edges of the frame drawn by the
     code of the view with no picture file; the mushrooms of the scene drawn from nothing for the
@@ -7793,7 +7792,7 @@ The turns take in M+5 the nature energy of the spells they carry out, each turn 
   blow leaving no Otulina, and an Otulina of minutes keeping its minutes.
 - **Origin:** none
 
-*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is reading the actions afterwards instead of watching them unfold. The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
+*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
 *Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed.
 
 ### D-142 — When can a creature attack a map run?
@@ -8070,9 +8069,7 @@ A blow of „Uderz” names its weapon by the instrumental of that item's name t
 - **Origin:** none
 
 *Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice.
-*Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; an effect over turns shown by a
-sign on the scene beside the creature as well — the turns of a combat resolve in one game minute, so a
-sign does not show the run turn by turn; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
+*Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
 no declension, but it reads as a technical note, and the instrumental of the data stays unused; no
 weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
 check what the character struck with.
@@ -13011,7 +13008,9 @@ the plaque of a discovery and the badge over the mage's head, stay readable at e
 size of their own, independent of the scale of the scene, where shrunk with it they are not.
 
 The scene draws its landscape in perspective, what stands farther away in it smaller, so a pixel of the landscape and of the weather, farther away or nearer than the character, may take an uneven number of pixels of the
-screen at all times, while the characters, the creatures, the campfire and the props keep equal pixels.
+screen at all times, while the characters, the creatures, the campfire and the props keep equal pixels whenever the camera does not stand closer.
+
+In a fight the camera of the scene comes closer, up to 1.28 times, and goes back when the fight ends, and until it is back a pixel of any picture in the scene may take an uneven number of pixels of the screen. It comes closer and goes back smoothly, in the same time of the clock at every pace. The frost and the badge over the head do not move with the camera, and under the system's setting for reduced motion the camera stays where it is.
 
 - **Scope:** browser-view
 - **Based on:** media-query-width-and-scrollbar
@@ -13021,19 +13020,17 @@ screen at all times, while the characters, the creatures, the campfire and the p
   with no size from an attribute of its own or from its place; the place of the scene in the phone
   layout reaching over the padding of the card that holds it; the badge over the mage's head at one
   size of its own at both sizes of the scene; a tree drawn smaller the farther away it stands. For
-  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things and
-  the effects of the scene, an agent compares a change with the part no invariant and no test holds:
+  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and its camera, an agent compares a change with the part no invariant and no test holds:
   - complies: the scene drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide,
     its sides cropped slightly only where the place is narrower, the mage standing at the right edge
     of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
     legible at 336 × 152 px, at a size of its own; an effect of the scene made for these two sizes;
     the berry bush, which stands farther away than the character, keeping its size and equal pixels,
-    while those of the landscape and of the falling snow are uneven
+    while those of the landscape and of the falling snow are uneven; the camera coming closer as long at 1× as at 16×, the frost still at the edges of the frame
   - violates: a style rule that draws the scene at another multiple of its frame, such as one and a
     half times or three times; a crop that hides the mage at the edge of the forest or a creature; a
     small element of the scene shrunk with it to a size that is hard to read; an effect of the scene
-    made for a third size of it; a prop, a creature or a campfire drawn smaller because it stands
-    farther away than the character
+    made for a third size of it; a prop, a creature or a campfire drawn smaller because it stands farther away than the character; a camera that comes closer at a gathering, or closer than 1.28 times; the frost growing with the picture in a fight
 - **Origin:** none
 
 *Rationale:* what counts is the width of the program of the original loop, not the
@@ -13048,7 +13045,7 @@ few pixels at the sides rather than its equal pixels or the scene altogether, th
 game; two sizes leave the effects of the scene two sizes to be made for, both whole multiples of the same frame. A small element drawn at its own size does not follow the scale of the scene, so it is
 as legible at the smaller scene as at the larger one. The perspective is the one of the trial the
 human played, the model of the look of the scene, and it gives the landscape its depth; the figures and
-the things the player acts with keep equal pixels, so nothing that moves shakes. Accepted with it:
+the things the player acts with keep equal pixels, so nothing that moves shakes while the camera stands at its usual distance. Blows are small on a phone, and coming closer makes them legible; the human saw it in the trial and accepted uneven pixels in it. The camera takes the same time at every pace, since one that sped up with the pace would make the picture jump at 16×. Accepted with it:
 pixels of the landscape and of the weather are uneven all the time, and a change of the perspective means setting each landscape anew, save a return to one scale for all of it, at which each of them stays whole (D-622); a few pixels of the landscape at the sides of the scene are cropped in the phone layout, and the scene is drawn smaller there than
 the width of a wide phone layout would allow, since it has two sizes and no more; the place of the
 scene is counted with a classic scrollbar in the width of the window, since the width a media query
@@ -13073,7 +13070,7 @@ small one in a narrower window of the computer layout — the content is at most
 the large scene the program never has more than a narrow column, and the way ends in a small scene
 all the same; the landscape as a flat picture, as before — nothing farther away is smaller, no haze
 thickens with distance and no tree casts a shadow; the things of the landscape standing apart but all
-at one scale — pixels always even, the depth weaker than in the trial.
+at one scale — pixels always even, the depth weaker than in the trial; no coming closer — pixels always even, the small movements of a fight hard to see at 360 px; for the time the camera takes: unknown.
 
 ### D-368 — What does the end-of-run window say, and how does it open and close?
 
@@ -13776,7 +13773,7 @@ the frost.
 - **Verification:** tests: the still picture of the forest holding no colour but that of the sky and
   those of the pictures of the snow and of the trees, so no light, shadow, haze or warmth. For the pictures of the landscapes themselves, and for what of the drawn scene stands in the light and the warmth, an agent compares a change with the part no invariant and no test holds:
   - complies: the pictures of the trees and of the snow of the forest as light as the pack's and in their colours, and those of the other landscapes in the full light of the day, with no hour, no warmth, no shadow on the ground and no haze in them; the props, a burning and an extinguished campfire,
-    the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
+    the character, the creature, the weapons and the things held in a hand, the pictures of the spells, those that flash too, the signs of the effects that last over turns, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
     in the same colours at noon and at night, at streak 0 and at a completion, as are the specks and the frost; the cold layer over the light and the warmth, and under the frost
   - violates: a file of a landscape darkened, as the picture behind the login card is, or tinted; a night or a warmth drawn by putting another file in place of a picture; an extinguished campfire or the glow
     of Otulina left out of the light; a plaque of a discovery, or the plaque of the flying icon,
@@ -13794,47 +13791,35 @@ light.
 
 ### D-316 — What does the scene show, and from what does it draw?
 
-The scene draws the character, its campfire, what attacks it and the moment of the map run from the game
-state, its previous reading and the events the simulation returned, and it holds no state of the game,
+The scene draws the character, its campfire, what attacks it and the moment of the map run from the game state, its previous reading, the events and the turns of a fight the simulation returned, and it holds no state of the game,
 the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
 
-What attacks the character stands beside the mage through the
-minutes of the combat: it runs in from the right edge of the frame and stands on the right of the
-mage, facing it, or on its left where the mage stands at the right edge, and the mage turns toward it;
-a death of the character or the solving of the map within the run leaves it standing beside the mage.
-The two scuffle, the creature in the frames of its bite and the mage in those of its idle sheet, with a
-small cloud of dust between them and no flash. A defeated creature falls where it stood and is gone, a
-creature that departs runs off to the right edge it came from, and after the character's death in the
-combat the creature stays beside the mage, standing still, as it does where the map run is solved in
-the minutes of a combat.
+What attacks the character runs in from the right edge of the frame and stands on the right of the character, facing it, or on its left where the character stands at the right edge, and the character turns toward it. A defeated creature falls where it stood and is gone, and where a discovery or a completion comes in that game minute it lies on the last image of the moment and is gone when the moment ends; a creature that departs runs off to the right edge it came from, or is blown off to it where a spell drove it away, and stands on no such image; after a death of the character, or the solving of the map before the fight is resolved, the creature stays beside the character, standing still. The fall of a defeated creature ends before the effect of a discovery or of a completion begins, and where the fight left no time for the fall, the creature lies there at once.
 
 The scene is drawn anew frame by frame while time goes on, its movements at a beat of their own that
-does not follow the pace, and it stands still where D-322 says. The scuffle pictures no single blow.
+does not follow the pace, those of a fight apart, whose turns divide its time, and it stands still where D-322 says.
 
-While Otulina lasts the scene draws its lasting effect around the mage from the game state, and the spells of combat stay in the scuffle with no flash of their own.
+While Otulina lasts the scene draws its lasting effect around the mage from the game state.
 
 The figure of an archetype the player meets (D-541) stands at the stop of that discovery beside the place where the scene draws the character, on its right or, where the figure does not fit in the frame there, on its left, the two facing each other, and at „Wznów” it runs off to the right edge of the frame, as a creature that departs does. Where a creature attacks the character in the same game minute, the creature stands where it stands at every attack and the figure on the other side of the character or, where it does not fit in the frame there, behind the creature, no figure standing on another.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-18 · derives from D-271
+- **Relations:** derives from D-04 · derives from D-18 · derives from D-271 · derives from D-830
 - **Verification:** invariants: loop2-container-sprites. tests: the scene drawing from its previous
   reading and from the events of the simulation call — the place the mage keeps, a map run started,
   the attack and the moment; the props of the resources of each map in its scene and no others, also on a tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
   combat, running in from the right edge at the reading of its attack, standing on the mage's right
-  facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
-  the mage by a death or a completion within its run; the wolf in the frames of its bite with a
-  small cloud of dust between it and the mage; a defeated wolf falling where it stood and gone, a
-  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion and the spells of combat, an agent compares a change with the part no
+  facing it, or on its left at the right edge, the mage turned toward it, and left standing beside the mage by a death or a completion; a defeated wolf falling where it stood and gone, a
+  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion, the turns of a fight as its source and the end of a fight in the minute of a discovery or a completion, an agent compares a change with the part no
   invariant and no test holds:
   - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's
-    data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
-    its idle sheet while it scuffles; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
+    data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; a wolf beaten in the minute of a discovery lying at its place on the last image and gone at „Wznów”; a wolf that „Podmuch” drove away blown off to the right edge; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
-    of the wolf named in the code of the browser view; a blow shown by a flash or a mark of its own; a
-    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace; the place where the mage stands kept in the game
+    of the wolf named in the code of the browser view; a blow the turns of the fight do not hold; a fall that still plays while the plaques of the discovery come out; a
+    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace outside a fight; the place where the mage stands kept in the game
     state; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
 - **Origin:** none
 
@@ -13853,20 +13838,9 @@ burning one without colour and without motion. Accepted with it: at 16× the mag
 walking when its action ends. The wolf has the creature's place in the data, as the props have, so
 that the code of the view names no creature. The combat lasts five game minutes, five seconds at 1×,
 and a fight with no picture was minutes of text alone: the creature runs in from the edge of the frame
-in the time of an effect, so that it is in place at every pace, and the two scuffle in a loop of frames
-at the beat of the scene, with a small cloud of dust between them that shows that they fight and not
-which blow falls. A cloud that hides both would hide the figures for the whole combat, and a flash in
-the cloud would picture a single blow and bring the flashes D-317 watches. The creature that is
-defeated, that departs, or that stays after the mage's death says in the picture how the combat
-ended, and nothing beyond it remains. The creature stands on the side of the mage where its frame lies
-inside the picture, which at every place the mage stands at but the right edge is the right. The view
-reads the game every 200 ms, so the reading that shows a combat decided, 312.5 ms after the attack at
-16×, can come 200 ms after the reading that showed the attack, and a completion can come in any
-earlier minute of the combat; a death or a completion can thus fall within the 300 ms of the run, and a
-scene that then stands still for good would hold the creature on its way; it stands beside the mage
-instead. Accepted with it: at the right edge the creature runs in past
-the mage to its left; a mage that falls toward the middle of the frame can lie over the nose of the
-wolf that stands there. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character; the spells of combat go on in the scuffle, since a flash of a spell would picture a single blow, which a scuffle does not. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight.
+in the time of an effect, so that it is in place at every pace, and then the turns of the fight are played (D-830), whose division of its time takes the place of the beat apart from the pace. The creature that is
+defeated, that departs, or that stays after the mage's death says in the picture how the combat ended, and nothing beyond it remains but the defeated creature on the last image of a discovery or a completion of the same minute, which shows what the player has just won against. Its fall ends before the effect of that moment, since nothing but the effect and a camera going back moves then (D-322). The creature stands on the side of the mage where its frame lies
+inside the picture, which at every place the mage stands at but the right edge is the right. After a death, or a completion before the turns, the scene stands still for good, so the creature stands at its place beside the mage and never on its way. Accepted with it: at the right edge the creature runs in past the mage to its left. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight.
 *Rejected:* the scene moved by CSS alone, as before — no engine to carry, but neither light nor a
 movement for each action;
 a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
@@ -13876,24 +13850,22 @@ as the shorter of 640 ms and the time of the action — its length would follow 
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a creature
 that stands at once beside the mage as in loop, with no run in — the player would not see where the
-creature came from; a cloud of the scuffle that covers both — at 1× neither the
-wolf nor the mage would be seen for five seconds; a cloud with flashes of the blows — a flash pictures
-a single blow, which a scuffle does not, and adds the risk of flashes that D-317 watches; a defeated
-wolf lying in its last frame until the next attack or the end of the map run — a dead wolf would lie
+creature came from; a defeated wolf lying in its last frame until the next attack or the end of the map run — a dead wolf would lie
 in the scene for the rest of the map run, while the mage goes for sticks; no effect of the outcome, the
-wolf gone in the minute the combat is decided — the scene would not show how the combat ended; no picture or effect for the new spells, the mage standing where it stands with the icon of the spell and the bar over its head — Otulina lasts an hour of game minutes and, but for the note under the temperature, nothing in the scene would show it; an effect of its own for each new spell in the scene, a flash of „Iskra”, the wind of „Podmuch”, the Otulina, the revealing of „Wyczuj” and the renewal — the most pictures and checks, and a flash of a spell of combat would change the sentence that the scuffle has no flash; for the meeting of an archetype: its icon alone on the plaque and on the tile, nobody new in the scene — the player meets an icon, not a character; what was weighed for the place of the figure is unknown.
+wolf gone in the minute the combat is decided — the scene would not show how the combat ended; no picture or effect for the new spells, the mage standing where it stands with the icon of the spell and the bar over its head — Otulina lasts an hour of game minutes and, but for the note under the temperature, nothing in the scene would show it; an effect of its own for each new spell outside a fight too, the revealing of „Wyczuj” and the renewal beside the Otulina — the most pictures and checks; for the meeting of an archetype: its icon alone on the plaque and on the tile, nobody new in the scene — the player meets an icon, not a character; what was weighed for the place of the figure is unknown; for the fall that ends before the effect of the moment, and for a creature blown off: unknown.
 
 ### D-317 — How long do the scene's effects last?
 
 An effect of an ordinary event is a short sign of one event at the character or in a part of the
 scene — the flight of an icon, a cloud of dust, the run of a wolf, the outcome of a combat — and
 lasts at most 300 ms and shows no text at 8× and 16×, and an effect overdue when its turn comes is
-dropped. What the character does through an action, such as bending through a gathering or the
-scuffle through a combat, and a state of the whole scene, such as the light, the cold layer and the frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
+dropped. What the character does through an action, such as bending through a gathering or a turn of a fight, and a state of the whole scene, such as the light, the cold layer and the frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
 it. The three moments in which time stands still — a discovery, a death and the solving of a map —
 have no such limit: the effect of each plays once, and then the scene stands on its last image until
 the moment ends with „Wznów”, „Restart” or „Zakończ”, and a scene drawn again on the same moment
 shows that image at once.
+
+The run of a creature to the character it attacks shortens with the pace of the game: it lasts 300 ms divided by the pace.
 
 The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts.
 
@@ -13905,30 +13877,27 @@ movement stands on under that setting.
 
 The scene shows no flash of its whole area.
 
-Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture.
+Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture. The blows and spells of a fight flash at most three times in a second, and under that setting the movements of a fight stand still as pictures.
 
 - **Scope:** browser-view
 - **Based on:** wcag-three-flashes · https://www.w3.org/TR/2024/REC-WCAG22-20241212/ § general flash and red flash thresholds — "the combined area of flashes occurring concurrently occupies no more than a total of .006 steradians within any 10 degree visual field on the screen (25% of any 10 degree visual field on the screen) at typical viewing distance" · same glossary entry, Note 1 of the WCAG text — "For general software or web content, using a 341 x 256 pixel rectangle anywhere on the displayed screen area when the content is viewed at 1024 x 768 pixels will provide a good estimate of a 10 degree visual field"; read 2026-11-12
 - **Relations:** none
-- **Verification:** tests: the flight of an icon, a cloud of dust, the wolf's run in, its fall and
-  its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
+- **Verification:** tests: the flight of an icon, a cloud of dust and the wolf's run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
   when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
   after a load and at a reading that carries no attack; those effects cut by leaving the screen of
-  the run over at once, and not played again from their start on the return; the bending through a
-  gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
+  the run over at once, and not played again from their start on the return; the bending through a gathering lasting as the action does; the effect of a discovery,
   a death and a completion playing once, longer than 300 ms, the scene then standing on its last
   image until the moment ends, and a scene drawn again on the same moment showing that image at
   once; the glow of Otulina standing while Otulina lasts whatever the reading, in the player's pause
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every move and the return of the light after a loss of the streak at its end at once, a short effect standing still at its place for
   300 ms and then gone, and a moment on its last image at once; a described movement standing there
-  on the image its description names. For the state of the whole scene, the weather and a flash of the whole
-  area, an agent compares a change with the part no invariant and no test holds:
+  on the image its description names. For the state of the whole scene, the weather, the run of a creature at each pace, the flashes of a fight and a flash of the whole area, an agent compares a change with the part no invariant and no test holds:
   - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; snow that falls while the scene goes on and hangs still in it under the setting for reduced motion; the cold layer changing the hue of the scene and leaving its brightness as
-    it is; an effect of the scene that changes a part of its area
+    it is; an effect of the scene that changes a part of its area; the wolf's run lasting 300 ms at 1× and 75 ms at 4×; the fourth spell of one second playing with no flash; under the setting for reduced motion one still picture for each action of a turn
   - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; snow falling under the setting for reduced motion; a cold
     layer that comes in as a flash of the whole frame; an effect of an ordinary event added to the
-    scene that lasts 500 ms
+    scene that lasts 500 ms; a wolf's run of 300 ms at 8×; a fourth flash of a spell within a second
 - **Origin:** none
 
 *Rationale:* pictures scaled up can pass the area below which flashing is allowed — the criterion
@@ -13948,8 +13917,7 @@ character's action about 1.8 times a second at 16×, a pace the eye can follow, 
 anything longer than half a second could no longer be read. What the effect is, a sign of one event,
 leaves out what the character does through a whole action, which limited to 300 ms would leave the
 mage without a movement for the rest of a gathering that lasts ten seconds at 1×, and what a whole scene is in, which is no event but a state, as its light and its weather are; Otulina lasts game minutes as a state of the character does, so what it shows around the mage lasts with it. The run of the
-wolf is an effect, since a combat lasts about 625 ms at 8× and 312 ms at 16×, so that a run of 640 ms
-would come after the combat it begins. Effects of different parts of the scene, such as the flight of an
+wolf is an effect, since a combat lasts about 625 ms at 8× and 312 ms at 16×, so that a run of 640 ms would come after the combat it begins, and one of 300 ms at every pace would take half of the combat at 8× from its turns; divided by the pace, it takes the same small share of the combat at each. Effects of different parts of the scene, such as the flight of an
 icon and the run of the wolf, play together where one reading carries both events, since a game minute
 can end a gathering and bring an attack. An effect whose turn has passed would show
 something that is no longer so; that happens when the player steps down from 16× or returns to a tab
@@ -13962,9 +13930,7 @@ walk of the mage does, a short effect of an ordinary event still at its place fo
 last, so that the player still sees what the event came to, and the effect of a moment its last image.
 On its first image a character often still only stands, so a movement held there would not show what the
 character does, and its description names the image that does.
-The cloud of a scuffle and the frames of the wolf change a part of the scene alone: a frame of the
-wolf is 8,192 pixels at the scene's size and the cloud 1,024, both under the 21,824 pixels of the
-general flash threshold.
+The picture with which a spell flashes changes a part of the scene alone, at most 64 × 64 of its pixels, as a creature's frame does. In the larger scene seen from the closest camera (D-349) that is about 26,800 pixels of the screen, more than the 21,824 of the general flash threshold, so its area alone does not keep a fight within the criterion, and the count of at most three flashes in a second does.
 *Rejected:* an effect that is everything the scene shows in answer to an event but the mage's walk —
 the simplest rule, but it loses the single bend at the end of a gathering, so that at 1× the mage
 stands ten seconds without a movement, and it changes D-317 for the darkening of the whole scene to
@@ -13975,7 +13941,7 @@ another, and the decision would gather the exceptions one by one; under the syst
 reduced motion no effect of an ordinary event at all, the wolf standing at once beside the mage and
 the outcome of a combat not shown by an effect — the fewest stimuli, but a player with the setting
 would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for the weather: none considered; for
-the image a movement stands on under that setting: unknown.
+the image a movement stands on under that setting: unknown; for a turn of a fight and the flashes of a fight: none considered; for the run that shortens with the pace: unknown.
 
 ### D-318 — Where does the character go for each action?
 
@@ -14061,21 +14027,22 @@ in `positive` on a track in `highlight`. While the character waits no icon, no w
 and in combat neither an icon nor words do. Under the system's setting for reduced motion the bar jumps at the
 readings of the clock instead of filling smoothly between them.
 
+While the camera of the scene goes back from a fight (D-349) no badge stands over the head, and it appears where the camera has come back.
+
 The fill of the bar, in `positive`, a role of the kind text, though it is no text, has a contrast ratio of at least 3:1 against what it stands on.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-291 · derives from D-316 · narrows D-39
+- **Relations:** derives from D-291 · derives from D-316 · derives from D-349 · narrows D-39
 - **Verification:** invariants: design-token-contrast. tests: the badge over the mage's head, walking with it, holding the icon of the
   current action, the one of its rule's row, as a mask, and the progress bar of that
   action, its fill as long as the progress and a new action's bar starting empty; the badge standing
   at a pause and at a discovery; no badge while the character waits and in combat; the words of the
   action and its target beside the icon, „Zbierz · patyk” and „Eksploruj” alone, in `text-strong`
   at one size, and the bar's fill in `positive` on a track in `highlight`; the bar jumping at the
-  readings of the clock under the system's setting for reduced motion. For the background of the
-  badge, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage gathering a stick with the badge on `panel` over its head
-  - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
+  readings of the clock under the system's setting for reduced motion. For the background of the badge and its absence while the camera goes back, an agent compares a change with the part no invariant and no test holds:
+  - complies: the mage gathering a stick with the badge on `panel` over its head; the badge of the first action after a fight appearing once the camera is back
+  - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks; a badge beside the head while the camera goes back
 - **Origin:** none
 
 *Rationale:* the badge sets the sign apart from the landscape, where a light tree or rock could hide an icon
@@ -14086,13 +14053,13 @@ apart, and it fills
 smoothly between the readings of the clock, which come every 200 ms, by CSS, which under the system's
 setting for reduced motion gives way to a jump at each reading. The icon is the one the action has
 in the row of a rule (D-291), and the words of the action and its target stand beside it, so that a new player reads what the character does where the player looks, without knowing the icons yet, and gathering a stick tells from gathering a berry over the head. The icon takes the colour of the words beside it, `text-strong`, as an icon drawn as a mask does (D-43), the colour the action has in a running row and the icons of the drawing of the map have. Waiting lasts 0.06 s at the fastest
-pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the landscape over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign.
+pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the landscape over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign, and for the moment the camera takes to go back after it too, since the badge does not move with the camera (D-349) and at its usual place would then stand beside the head or over the face.
 *Rejected:* the icon of the target where the action has one — „Idź — patyk” and „Zbierz — patyk”
 look alike; an icon of combat with a bar to the minute the fight is decided — an icon that later
 work on combat may drop; the bar in `text-strong` — it does not tell from the icon; the icon
 and the bar straight on the picture — on a light tree the icon can vanish and no test finds it; the
 icon in `text` — darker than the icon in the row of a rule and than the icons on the map, though
-both values read well; the icon alone, with no words beside it — a new player reads nothing from an icon not yet known, and gathering a stick and gathering a berry look alike over the head.
+both values read well; the icon alone, with no words beside it — a new player reads nothing from an icon not yet known, and gathering a stick and gathering a berry look alike over the head; for the badge while the camera goes back: unknown.
 
 ### D-321 — Does a click on the scene do anything?
 
@@ -14119,7 +14086,9 @@ alone — it says what the grey and „Wznów” already say.
 
 While the player's pause holds a map run, or the same pause in which the first map run of a game begins or the animation of the pick holds it, the scene is greyed with `grayscale(1) brightness(0.5)` and all its motion, the fire and the mage together, stands still.
 
-In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the landscape on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, in the full gold of the light. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the scuffle begins at „Wznów”.
+In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect, and a camera going back from a fight, moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the landscape on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, in the full gold of the light. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the turns of the fight begin, and the camera comes closer, at „Wznów”.
+
+Where one of these moments finds the camera still closer from a fight, the one it ends included, the camera goes back to its usual distance (D-349) together with the effect, and the last image stands at that distance.
 
 At the discovery of an archetype (D-541) the icon of the archetype comes out on a plaque as the icon of every other thing discovered does, and the figure of the archetype already stands beside the character in the frames of standing, as D-316 places it, with no run in. Where the map run ends in that game minute, the scene shows no such figure.
 
@@ -14129,34 +14098,31 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · narrows D-39 · narrows D-40
+- **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · derives from D-349 · derives from D-830 · narrows D-39 · narrows D-40
 - **Verification:** invariants: design-token-contrast. tests: the player's pause greying the scene with `grayscale(1) brightness(0.5)`,
-  the light and the frost with it, and holding all its motion — the mage, the fire, the badge, the return of the light after a loss of the streak, an effect that runs, the wolf and its cloud; the effect of a discovery, a death and a
+  the light and the frost with it, and holding all its motion — the mage, the fire, the badge, the return of the light after a loss of the streak, an effect that runs and the wolf; the effect of a discovery, a death and a
   completion playing once, at the reading whose events carry the moment, and the scene then standing
   on its last image, nothing but the effect moving at its stop; at a discovery the scene in colour
   and the icon of each thing discovered that the data gives an icon, each icon once, coming out one after another and standing over the clearing until „Wznów” takes it away; after a death no badge, the
   mage falling toward the middle of the frame in the frames of its death sheet, six for the mage, and lying grey, and the cold layer coming in after a death of cold alone; after a completion no badge, the mage in colour in the full gold, and specks rising
   over a part of the clearing and gone at the last image; at the stop at a discovery that the first
-  attack makes, the wolf beside the mage with no run in and its scuffle held until the scene goes on,
-  and the plaque of the wolf's head over the clearing; at the stop at the meeting of the craftsman its icon on a plaque and the craftsman standing beside the mage in the frames of its idle sheet, also in a scene drawn first at that stop, and neither where the map run ends in that minute;
+  attack makes, the wolf beside the mage with no run in, and the plaque of the wolf's head over the clearing; at the stop at the meeting of the craftsman its icon on a plaque and the craftsman standing beside the mage in the frames of its idle sheet, also in a scene drawn first at that stop, and neither where the map run ends in that minute;
   a death or a completion in the game minute of a discovery showing the effect of the end alone, and
   a scene drawn again on a moment, or under the system's setting for reduced motion, showing its last image at once. For the colours of the plaques and
-  of the cold layer, its place among the layers, the value of the grey of a dead mage and the pause in which the first map run
+  of the cold layer, its place among the layers, the value of the grey of a dead mage, the turns and the camera of a fight at a stop and the pause in which the first map run
   of a game begins or the animation of the pick holds the map run, an agent compares a change with the
   part no invariant and no test holds:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
     after a death of cold blue, over the light and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
-    the scene grey and the fire and the mage still, and the same scene while the animation of the
-    pick plays
+    the scene grey and the fire and the mage still, and the same scene while the animation of the pick plays; at the first attack of a creature the camera at its usual distance and the first turn not begun until „Wznów”; after a death in a fight the camera going back while the mage falls
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
     of the kind text; a layer after a death of cold in the hue of the moonlight of a night map, or over the frost; the scene in colour with the fire burning in
-    the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone
+    the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone; the plaques of a discovery over a scene left close after a fight; a blow played at the stop at a discovery
 - **Origin:** none
 
-*Rationale:* a scene that moves while game time stands still would contradict the pause, so only the
-effect of a moment moves, once and for less than three seconds. The grey, the one loop gave a paused scene, says that the game stands still, and
+*Rationale:* a scene that moves while game time stands still would contradict the pause, so only the effect of a moment moves, once and for less than three seconds, and with it a camera on its way back from a fight. The camera goes back in the same way at all three moments, so the last blow is seen from close by and the plaques and the specks keep their places, and it waits for „Wznów” where the attack is itself a discovery, so that the plaque stands over the usual picture. Accepted with it: the camera draws away while the character falls, so a death is less striking than it would be from close by. The grey, the one loop gave a paused scene, says that the game stands still, and
 a stop at a discovery stays in colour so that the moment of the reward is not dimmed. After a death
 the grey mage tells the end from a pause, and a completion shows in the scene as a stop does. The effect of each of the three moments plays once and the scene then stands on its last image, so the player who looks sees the moment arrive and the player who comes back to the screen, reloads or loads sees where it ended up, as the mage stands at once at its place (D-319), and no reload repeats a reward or kills the mage a second time. The plaques put what was discovered into the scene, where the band over the program names
 all of it, and take the badge's solid `panel` so that no icon stands straight on the landscape (D-320);
@@ -14186,7 +14152,7 @@ nowhere to go; no effect of its own for a completion, the full gold alone — th
 each of the three moments would not be met; a wolf that runs in at the stop at the first attack — the world would move while game time stands, as it does not at a stop; a wolf that waits at the edge of the frame and runs in at „Wznów” — it would stand motionless at the edge, away from the mage, for the whole discovery, and at 16× the run after „Wznów” would hardly fit in the combat; the plaques of a discovery and the effect of the end
 together in the game minute of both — two moments in one frame; the scene alive while the effect
 plays, the fire burning and the mage breathing — the world would move while game time stands, and the
-scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character.
+scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character; the camera close by until the moment ends — a death and a completion are larger, but the plaques and the specks have to be laid out anew for the close picture; the camera back already in the last turn — the most important blow is seen from a camera drawing away, and at the fastest paces the camera has to jump; the camera close by after a death alone — two behaviours in place of one; for the camera that waits for „Wznów”: unknown.
 
 ### D-364 — How does the mage show a gathering?
 
@@ -14445,7 +14411,7 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
   - violates: a frame of the mage or of the craftsman drawn whole by hand; a garment drawn anew for every frame of the mage; a movement of the wolf, of the bear or of the fox composed of shifted parts
 - **Origin:** none
 
-*Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and animals taking the movements described apart from a drawing only in part.
+*Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and a description of its own for the movements of each animal (D-834).
 *Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
 
 ### D-710 — How is a character's movement described?
@@ -14471,16 +14437,16 @@ Given less time than its length, the whole movement goes faster, and given more 
 
 The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head. A held thing is a picture of its own, held by its grip at the hand.
 
-An animal takes from a description what its own frames allow. A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
+An animal moves by a description of its own, made of its own frames (D-834). A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
 
 The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710
-- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; an animal taking what its own frames allow; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
-  - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
-  - violates: a weapon painted into the drawing of an arm
+- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710 · derives from D-834
+- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
+  - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged; the bite of the wolf drawn from the frames its own description names
+  - violates: a weapon painted into the drawing of an arm; a wolf put together from parts by the description of a character's movement
 - **Origin:** none
 
 *Rationale:* one drawing of a part serves every movement that names it, and a thing with a picture of its own serves every movement that holds it. Whole pixels and quarter turns keep the pixels of the figure equal, as D-349 asks of a character. The player sees one character and not a pile of pictures, so its shadow, its glow and its badge treat it as one. A figure with a part missing looks like a fault, while the figure on its usual sheet looks right. One missing picture takes the whole scene away (D-552), so a picture that nothing shows is not asked for.
@@ -14488,16 +14454,136 @@ The part drawings and the pictures of the held things are among the pictures the
 
 ### D-720 — How does the scene show what the character does?
 
+The scene shows every action of a fight by a movement of its own and, where the action uses a thing, by that thing held in the hand (D-832), and an action of a fight that uses no thing, as „Kopnij” and „Odskocz”, by a movement alone, so that a player who reads no word tells one action from another at 1×. The game's data name the movement of each action of a fight, a movement for each thing a creature does and a picture of each weapon, and each of these enters the game together with them.
+
 The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+
+Two actions of a fight depart from this: at „Załóż”, for which the data hold no movement, the character stands as it does with no action, and „Ucisk” plays its movement with an empty hand, since the data hold no picture of the bandage or of the compress.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-18
-- **Verification:** invariants: scene-picture-coverage.
+- **Relations:** derives from D-18 · derives from D-710
+- **Verification:** invariants: scene-picture-coverage. For the actions of a fight and the creatures, an agent compares a change with the part no invariant holds:
+  - complies: a new blow that comes into the data together with its movement; a sixth weapon that comes with its picture and with no change of the movements
+  - violates: a new spell of combat with the movement of „Iskra”; a creature added to the data with no movement for its bite; a thing made up for „Kopnij” so that it has one to show
 - **Origin:** none
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
-*Rejected:* none considered
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. An action of a fight and a creature that enter with their pictures keep it whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement.
+*Rejected:* for the resources: none considered; for an action of a fight that uses no thing: a made-up prop, such as a streak of the movement — a thing the game does not hold; an exception for „Kopnij” and „Odskocz” alone, by their names — it has to be written again with the next such action; for „Załóż” and „Ucisk”: unknown.
+
+### D-830 — What does the scene show of a fight?
+
+Through the minutes of a fight the scene shows its real turns one after another: each strike, kick, dodge, spell and other action the character's program picked and each action of the creature, in the order the encounter gives them and with their outcome. It reads them from a function of the simulation that gives, at the attack, the turns the fight resolves to with the program as it stands, computed anew after every change of the program, and it invents no blow; the turns take effect when D-141 says.
+
+The turns divide the time of the fight among them, so here a movement is played faster the more turns there are, and a turn too short to show is passed over. When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and the turns still to be shown divide the time that is left. After a load in a fight, or a return to the screen of the map run, the turns divide its whole time as usual.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-04 · derives from D-140 · narrows D-141
+- **Verification:** an agent compares a change with the decision:
+  - complies: a fight whose chronicle tells a kick, a bite and „Iskra” showing the three in that order; a rule of the fight changed after the second of five turns, where the fourth turn comes out otherwise, and the scene going on to the third
+  - violates: a blow played to fill the time of a fight the map's completion cuts off; the scene going on with the old turns after the program changed; the turns written into the save so that the scene can show them
+- **Origin:** none
+
+*Rationale:* the player wrote the rules of the fight and wants to see them carried out. A fight draws nothing at random, its minutes leave the body, the nature energy and Otulina standing, and in them the campfire burns down and the resources renew by their rules, so the turns are known at the attack once those minutes are counted in. In a measurement of 3894 fights with the wolf, the bear and the fox, played by the reference programs on the maps with attacks, the turns computed at the attack were the turns the game resolved five minutes later, in every one of them; the measurement is the product's own and its record is not open to a reader of the repository. The rules of the game stay as they are. Accepted with it: a fight of 40 turns, the most the data allow, leaves an eighth of a second for a turn at 1×. Up to the first turn that a change of the program changes, both fights are the same, so going back to that turn takes the player through the whole new fight and repeats none of the turns before it. Accepted with it: after a change in the last second of a fight some turns show as a glimpse or not at all.
+*Rejected:* blows the scene makes up — cheap and pretty, but the mage may throw „Iskra” where the program picked a kick, against the goal of the scene; the scuffle under a cloud of dust, as before — it shows that the two fight and not what the program does; after a change of the program, the new fight from its first turn — the player sees the unchanged blows twice, and all the turns are pressed into the time that is left; the new turns from the same moment on — what the player saw does not agree with the chronicle, and a part of the new fight never shows; both sides standing ready until the outcome — the player who has just changed the rules of the fight does not see what they did.
+
+### D-831 — How does the scene give a turn of a fight its time?
+
+In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them, and no movement goes slower than its own length. A turn longer than its movements begins with the threat of both sides, the creature swaying with its head down and its teeth bared and the character standing ready, and ends with the movements; in a shorter one all the movements go faster by one share and no threat stands before them. After the last turn its last image stands until the outcome of the fight comes.
+
+A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready. Where the character acts first and its spell takes the turn of the creature away in that same turn, the creature stands still until the spell and shows the loss from the spell on.
+
+Where no blow falls because the map is solved before the fight is resolved, both sides threaten each other until then. A turn too short for a player to tell its actions is passed over and never made up for, the last one too, and through its time both sides threaten each other, also where the creature loses that turn.
+
+A change of the pace takes back no turn and plays none twice: a movement that has begun ends at the new pace, no slower than its own length, and only the free time before the movements still to come changes. A turn counts as changed by a change of the program (D-830) where what the scene shows of it has changed, and not where only the number of a rule or an amount of health has.
+
+Under the system's setting for reduced motion (D-317) a turn shows one still picture for each of its actions, in their order, with no threat before them and no flash, and the still picture of the threat stands only where no turn is shown.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-317 · derives from D-710 · derives from D-830
+- **Verification:** an agent compares a change with the decision:
+  - complies: a fight of two turns at 1×, each beginning with the threat and ending with its blows; four turns at 16× all passed over, the two sides threatening to the end; a wolf stunned by „Zawierucha” getting up through its whole turn while the mage stands ready
+  - violates: one bite stretched over five seconds; the turns played at the start of the fight and the two sides waiting for its end; a stunned wolf baring its teeth; a blow under way that starts again when the player changes the pace; a passed-over turn shown late
+- **Origin:** none
+
+*Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds a threat that tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it is getting up or stuck in the rime, and a threat there would say otherwise. A passed-over turn shown later would put the picture behind the fight. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns and the threat before the blows are answers of the day's advisor for the human, whom the human has not yet confirmed.
+*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image, the spell that takes the turn of the same turn and the still pictures: unknown.
+
+### D-832 — What does the character hold in a blow or while it dresses a wound?
+
+While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with, and while it dresses its wounds with „Ucisk” in a fight the very bandage or compress it uses, for the time of the action. A thing of „Ucisk” whose picture the game's data do not hold (D-720) leaves the hand empty, and the movement plays all the same. At „Załóż” in a fight the character holds no weapon, whatever it puts on.
+
+A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn.
+
+Neither the hand nor the thing in it covers the face of the character.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-144 · derives from D-711 · derives from D-720
+- **Verification:** an agent compares a change with the decision:
+  - complies: a character with a spear striking with a spear; a stick that breaks in the third turn falling in two at the end of that blow, and the kick of the fourth turn with an empty hand
+  - violates: every weapon drawn as the stick; the character standing with the club in its hand through the turn of „Kopnij”; a broken weapon that vanishes with no pieces; a spear drawn across the face
+- **Origin:** none
+
+*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human.
+*Rejected:* for the weapon: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon and for the face: unknown.
+
+### D-833 — How is one blow or spell of a fight told from another?
+
+Blows, kicks and bites bring no flash and are read from the movement of both sides, and only the spells of a fight flash. Each spell has besides its flash a movement and a picture that does not flash, by which it is known also where its flash is left out (D-317). At „Podmuch” the creature loses its balance in the turn, which looks different from its running off.
+
+A creature's bite that takes no health looks different in the scene from one that takes health, and the character has one movement for a blow it takes and another for a blow that takes it no health.
+
+An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts, the lost turns of „Zawierucha”, the fire of „Żar” and the slowing of „Szron” each with another, and every sign goes with the end of the fight. Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it, after the character's action where that action comes in the same turn. A reduction that waits for the next blow, as after „Odskocz”, has no sign.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-140 · derives from D-317 · derives from D-720 · derives from D-830
+- **Verification:** an agent compares a change with the decision:
+  - complies: „Iskra” told from „Żar” with the flashes of both left out; the wolf burning through its four turns and standing with no fire on the last image of the fight; a bite a shield stops whole looking different from one that lowers health
+  - violates: a flash at the hit of a club; two spells that differ by the colour of their flash alone; the same bite whether the shield took it or not; a creature flinching as from a blow each time the fire takes its health
+- **Origin:** none
+
+*Rationale:* the scene keeps to three flashes in a second (D-317), so what flashes at every hit would lose a part of its flashes in a longer fight, and a spell whose flash falls out has to be known all the same. A bite that looks the same with the shield and without it would hide what the shield did. An effect the player cannot see on the creature leaves a lost turn or a fall with no cause in the picture. Accepted with it: a blow is less striking than with a flash. That only the spells flash is an answer of the day's advisor for the human, whom the human has not yet confirmed.
+*Rejected:* a flash at every hit — a blow strikes the eye more, but it needs drawings of the hits, and in a longer fight the limit of three flashes in a second takes a part of them away; for the rest: unknown.
+
+### D-834 — In what form do the data hold an animal's movements?
+
+The game's data give each creature a description of its own for each thing it does or meets in a fight: a bite that takes health, a bite held off, a dodge, a hit, a lost turn, a threat, a loss of balance, a fall, running in, running off and being blown off, also for one that no fight of the game brings that creature today. Such a description shares with that of a character's movement (D-710) the rhythm, whether the movement repeats and the image it stands on under the system's setting for reduced motion, and each of its images is a frame of that animal's own sheets moved by whole pixels, with no parts, no turning and nothing held in a hand.
+
+A pose the sheets of an animal lack is drawn from the drawing of that same animal.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-415 · derives from D-640 · derives from D-710
+- **Verification:** an agent compares a change with the decision:
+  - complies: the leap of the fox given as frames of its sheets, each with a shift in whole pixels; a new creature whose data hold a description for each of the things a creature does
+  - violates: a creature with no description of a dodge because its rules hold none; the bear cut into parts so that the movement of a character moves it; the timing of the wolf's bite written in the code of the browser view
+- **Origin:** none
+
+*Rationale:* an animal is one shape of fur drawn in ready frames (D-640), so a description made of parts, arms and held things says nothing of it, while the rhythm of a movement means the same for both, and what picks an image by the time serves both. A row for every creature and every thing it does lets a missing one be found before a player meets it. Accepted with it: about eleven descriptions for each creature, and two forms of description in the data.
+*Rejected:* unknown
+
+### D-835 — How does the camera of the scene come closer?
+
+The camera comes closer by showing a smaller part of the frame, enlarged to the whole picture, so everything in the scene, near or far, grows by the same share. The lower edge of that part lies on the lower edge of the frame and its middle at the middle between the two sides of the fight, moved no farther than the edges of the frame allow.
+
+The camera stands closer while a fight is under way and time goes on or the player's pause holds it, and at its usual distance otherwise, so at a stop in the middle of a fight it goes back and at „Wznów” it comes closer again. Each of its moves begins from what is seen at that moment, so a fight that ends before the camera has come close makes no jump. After a load in a fight, or a return to the screen of the map run, it stands closer at once.
+
+The icon that flies to the character after a gathering (D-365) keeps its size and flies between the places where the prop and the character are seen, while the plaques of a discovery (D-322) and the specks of light after a completion keep their places in the frame.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-316 · derives from D-322 · derives from D-349
+- **Verification:** an agent compares a change with the decision:
+  - complies: a fight at the berry bush seen with the part of the frame at its right edge; a second attack that comes while the camera goes back turning it round where it is
+  - violates: a camera that moves into the landscape, so that near trees slide past the far ones; the finished picture enlarged together with the frost; a camera that jumps to its usual distance before it comes closer to the next fight
+- **Origin:** none
+
+*Rationale:* a layout of a landscape is checked for one place of the camera (D-622), and a part of the frame shows nothing that was not checked, on every landscape alike, while a camera that moved into the landscape would show the edges of its things. The lower edge stays because the figures stand near it. The frost, the badge and the plaques belong to the picture and not to the place it shows, so they stay out of the enlargement. Accepted with it: less depth than from a camera that really comes nearer, since the landscape does not slide behind the figures.
+*Rejected:* unknown
 
 ## Balance measurement
 
