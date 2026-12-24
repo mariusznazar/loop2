@@ -49,12 +49,24 @@ const group = (id, condition, rules) => ({
 /** The judgement of the simulation for a rule that holds an element the game lacks (D-310). */
 const judgedRule = (bar, reason) => ({ bar, reason });
 
-/** The parts a list of rows and headers takes, as the page gives them, with the given signs (D-308). */
-function partsWith(judgement, { folded = [] } = {}) {
+/**
+ * The parts a list of rows and headers takes, as the page gives them, with the given signs (D-308).
+ * The fields of the explanations (`faults`, `openFault`, `apart`, and the handlers) are the empty ones
+ * the list gives where no rule has a fault, so the rows drawn here carry no explanation.
+ */
+function partsWith(judgement, { folded = [], program = { groups: [] } } = {}) {
   return {
     state: newKnowingGame(),
     counts: null,
     folded,
+    program,
+    name: "postać",
+    faults: {},
+    openFault: null,
+    toggleFault: () => undefined,
+    apart: [],
+    showBoth: () => undefined,
+    openGroupFault: () => undefined,
     signs: {
       judgement: {
         ...judgement,
