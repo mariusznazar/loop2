@@ -363,6 +363,8 @@ const fieldsOfVersion = (frozen) => () => {
       (row) =>
         row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
     );
+    const changes = field.changes || beside.get(name)?.changes === true;
+    return listed === changes;
   });
   assert.deepEqual(
     unaccounted.map(([name]) => name),
