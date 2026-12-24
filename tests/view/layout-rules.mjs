@@ -55,18 +55,24 @@ const FIRE = placed(SCENE_FIRE);
 /** A figure's columns in its frame where it faces left, and its width. */
 const FIGURE = { left: 19, width: 25 };
 
+/** The first columns of the mage's figure at its places, on both sides of each prop. */
+const MAGE_STANDS = Object.values(SCENE_PROPS).flatMap(({ mageAt, across }) =>
+  [mageAt, across.mageAt].map((x) => x + FIGURE.left),
+);
+
 /**
  * The characters and creatures. The figure of a character met while a creature attacks stands left of the
- * mage, the farthest to the left at the fibre, where it starts at column 6; a creature runs in from the
- * right edge of the frame.
+ * mage where it fits in the frame there; the farthest to the left is the mage itself across the fibre,
+ * where it starts at column 2. A creature runs in from the right edge of the frame.
  */
 const FIGURES = {
   name: "a character or a creature",
-  left:
-    Math.min(...Object.values(SCENE_PROPS).map(({ mageAt }) => mageAt)) +
-    FIGURE.left -
-    SCENE_FIGHT.gap -
-    FIGURE.width,
+  left: Math.min(
+    ...MAGE_STANDS.flatMap((x) => [
+      x,
+      x - SCENE_FIGHT.gap - FIGURE.width,
+    ]).filter((x) => x >= 0),
+  ),
   right: SCENE.width,
   line: SCENE.groundLine,
 };
