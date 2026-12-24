@@ -91,7 +91,7 @@ test("a bite that takes no health looks different from one that takes it", () =>
     assert.notDeepEqual(biteHeldOff.images, bite.images, creature);
 });
 
-test("the wolf is known by a picture of its own in each thing it does or meets in a turn", () => {
+test("each creature is known by a picture of its own in each thing it does or meets in a turn", () => {
   // decision: D-833 "A creature's bite that takes no health looks different in the scene from one that takes health"
   const done = [
     "bite",
@@ -102,22 +102,34 @@ test("the wolf is known by a picture of its own in each thing it does or meets i
     "threat",
     "balanceLost",
   ];
-  const pixelsOf = ({ sheet, frame }) =>
-    framePixels(sheetsOf("wolf")[sheet], frame);
-  const rows = done.map((id) => {
-    const { images, still } = CREATURE_MOVEMENTS.wolf[id];
-    return { id, known: pixelsOf(images[still]), shown: images.map(pixelsOf) };
-  });
-  // The picture a row stands on under reduced motion is shown in no other row, moved or not.
-  for (const { id, known } of rows)
-    for (const other of rows)
-      if (other.id !== id)
-        for (const shown of other.shown)
-          assert.ok(!isDeepStrictEqual(shown, known), `${id} in ${other.id}`);
+  for (const [creature, movements] of Object.entries(CREATURE_MOVEMENTS)) {
+    const pixelsOf = ({ sheet, frame }) =>
+      framePixels(sheetsOf(creature)[sheet], frame);
+    const rows = done.map((id) => {
+      const { images, still } = movements[id];
+      return {
+        id,
+        known: pixelsOf(images[still]),
+        shown: images.map(pixelsOf),
+      };
+    });
+    // The picture a row stands on under reduced motion is shown in no other row, moved or not.
+    for (const { id, known } of rows)
+      for (const other of rows)
+        if (other.id !== id)
+          for (const shown of other.shown)
+            assert.ok(
+              !isDeepStrictEqual(shown, known),
+              `${creature}: ${id} in ${other.id}`,
+            );
+  }
 });
 
 test("a creature's poses stand in frames of its own size, on the row its feet stand on", () => {
-  assert.ok(CREATURE_POSES.wolf, "the wolf has a sheet of poses");
+  assert.deepEqual(
+    Object.keys(CREATURE_POSES).toSorted(),
+    Object.keys(CREATURES).toSorted(),
+  );
   for (const [creature, poses] of Object.entries(CREATURE_POSES)) {
     const { idle } = SCENE_CREATURES[creature];
     assert.deepEqual(
