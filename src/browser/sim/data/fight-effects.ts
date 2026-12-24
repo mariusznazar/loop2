@@ -197,7 +197,7 @@ export const EFFECT_SIGNS: Readonly<
   stun: sign({ along: 0.2, up: 1 }, 150, 0, 1, 2, 3),
   burn: sign({ along: 0.6, up: 0.75 }, 150, 4, 5, 6),
   slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
-  blowCut: sign({ along: 0.15, up: 0 }, 300, 10, 11),
+  blowCut: sign({ along: 0.33, up: 0 }, 300, 10, 11),
 };
 
 /**
