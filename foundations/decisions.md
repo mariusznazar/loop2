@@ -1093,16 +1093,18 @@ Permanent refusal tests for font files and the local interface preview server ar
 
 `npm test` without arguments runs the full gate; `npm test -- <test file>` accepts exactly one test file and runs only it, building the game first for Node but not for Python, without other tests, the foundation check or the check of the instruction files. A focused run with no executed test or a file that is not a test fails, and only the full gate suffices before a request. There is no configuration file limiting the whole run; a whole-run limit is reconsidered on a concrete problem with diagnosis time or a hanging run, while new or changed tests still bound their own waiting.
 
+`npm test -- --part <name>` runs one part of the full gate and nothing outside it. The parts together are the full gate, and a new test file enters a part by where it stands, with no list of files to extend. A part whose name is none of the parts, or that holds no test file, fails.
+
 - **Scope:** browser-view, simulation, account-server, build-tools, balance-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** narrows D-73
-- **Verification:** invariants: focused-test-execution. tests: `npm test` without arguments running the build, the Node tests, the Python tests, the foundation check and the check of the instruction files; with one test file, refusing a second file and running only the one, after a build for a Node file and with none for a Python file, with no other test, no foundation check and no check of the instruction files, a failure of that file failing the run. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: focused-test-execution · gate-parts. tests: `npm test` without arguments running the build, the Node tests, the Python tests, the foundation check and the check of the instruction files; with one test file, refusing a second file and running only the one, after a build for a Node file and with none for a Python file, with no other test, no foundation check and no check of the instruction files, a failure of that file failing the run; the parts running each test file and each of the two checks once between them, a file in no list among them, and a part of an unknown name or with no test file failing. An agent compares a change with the part no invariant and no test holds:
   - complies: the full gate run before a request; a new test that waits for a process or a server within a time limit of its own
-  - violates: treating a focused pass as the full gate before a request; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
+  - violates: treating a focused pass, or the pass of one part, as the full gate before a request; a configuration file that limits the whole run; a new test that waits for a process with no limit of its own
 - **Origin:** none
 
-*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang.
-*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need.
+*Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang. The parts let several machines share one full gate (D-950); a part of the gate that is chosen by the same command keeps one entry point, and a part is weighed by the time its tests take, so its name says nothing of what it holds.
+*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need; for the choice and the refusals of a part, unknown.
 
 ### D-78 — How is one test case shaped?
 
@@ -1720,44 +1722,46 @@ The gate starts Docker Desktop whatever the free memory of the computer is; it k
 
 The full gate runs its stages one after another: the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, in this order, and ends at the first stage that fails. The check of the instruction files stops the gate where it reports an error, and does not where it reports only warnings. Neither the Node tests nor the browser tests run at the same time as the directories of Python tests or as one another.
 
+A part of the full gate (D-77) runs the stages it holds in the same order and ends at the first that fails, and builds the game only where it holds Node tests or browser tests. Parts run at the same time only on separate machines.
+
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77
-- **Verification:** tests: a run of the full gate running the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build, the browser tests after the Node tests and the check of the instruction files last; a browser test that fails and a foundation check that fails each ending the gate; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0. An agent compares a change with the part no test holds:
+- **Verification:** tests: a run of the full gate running the build, the Node tests, the browser tests, the directories of Python tests, the foundation check and the check of the instruction files, the Node tests after the build, the browser tests after the Node tests and the check of the instruction files last; a browser test that fails and a foundation check that fails each ending the gate; the gate ending with the exit code of the check of the instruction files where that is not 0, and passing where it is 0; a part building the game before its Node tests and its browser tests, and ending at a Node test, a browser test, a directory of Python tests or a foundation check that fails. An agent compares a change with the part no test holds:
   - complies: the Node tests run to their end, then the browser tests to theirs, before the directories of Python tests start
-  - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; a later stage run after a build, a Node test or a Python test that failed
+  - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; two parts started at the same time on one computer; a later stage run after a build, a Node test or a Python test that failed
 - **Origin:** none
 
-*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them.
-*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order.
+*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them. Parts at the same time on one computer would share its memory and processor as the stages would, while separate machines share neither.
+*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order; for the stages of a part, unknown.
 
 ### D-406 — Does the full gate run the directories of Python tests one after another or at the same time?
 
-The full gate runs the directories of Python tests at the same time, giving the runner of the Python tests no argument that limits how many of them run at once. A run of the gate with the directories at the same time starts Docker Desktop at most once and waits for it at most once, whichever directories need a daemon, so that `gate-docker-start-waits-once` holds in it.
+The full gate runs the directories of Python tests at the same time, giving the runner of the Python tests no argument that limits how many of them run at once. A run of the gate with the directories at the same time starts Docker Desktop at most once and waits for it at most once, whichever directories need a daemon, so that `gate-docker-start-waits-once` holds in it. A part of the full gate (D-77) runs its directories of Python tests one after another and starts none after one that fails.
 
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77 · derives from D-390
-- **Verification:** tests: the directories of Python tests running at the same time, not one after another, in a run of the whole gate, and a run of the whole gate with them that starts Docker Desktop once and waits for it once. An agent compares a change with the part no test holds:
+- **Verification:** tests: the directories of Python tests running at the same time, not one after another, in a run of the whole gate, and a run of the whole gate with them that starts Docker Desktop once and waits for it once; a part whose first directory of Python tests fails starting no other. An agent compares a change with the part no test holds:
   - complies: the runner of the Python tests started by the full gate with no argument `--jobs`
   - violates: the runner of the Python tests started by the full gate with `--jobs` and a number of 2 or more, so that a gate with more directories than that number runs some of them after others
 - **Origin:** none
 
-*Rationale:* the directories at the same time shorten the gate: three full runs with them so, on one computer of 32 GB as it was, with other work on it that no file of the repository records, took 18.3 to 19.6 minutes, while the gate with the directories one after another was measured earlier at 23 to 24 minutes on a slow computer and at 24.0 to 28.0 minutes with another cycle working beside it; that measurement is a note made on 2026-11-12 outside the repository, and the conditions of the two sets of runs are not alike. These measurements are the product's own, and their records are not open to a reader of the repository. What stood in the way of the directories at the same time was the start of Docker Desktop, which two of them began each for itself; it is begun once for the run now, as D-390 gives, and the tests that use Docker give the containers, images and volumes they make names with a random part, so that they do not meet by name. Accepted with it: the directories share the memory and the processor of the computer at the same time.
-*Rejected:* the directories one after another, giving the runner of the Python tests `--jobs 1` — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the directories at the same time.
+*Rationale:* the directories at the same time shorten the gate: three full runs with them so, on one computer of 32 GB as it was, with other work on it that no file of the repository records, took 18.3 to 19.6 minutes, while the gate with the directories one after another was measured earlier at 23 to 24 minutes on a slow computer and at 24.0 to 28.0 minutes with another cycle working beside it; that measurement is a note made on 2026-11-12 outside the repository, and the conditions of the two sets of runs are not alike. These measurements are the product's own, and their records are not open to a reader of the repository. What stood in the way of the directories at the same time was the start of Docker Desktop, which two of them began each for itself; it is begun once for the run now, as D-390 gives, and the tests that use Docker give the containers, images and volumes they make names with a random part, so that they do not meet by name. Accepted with it: the directories share the memory and the processor of the computer at the same time. In a part, the directories one after another add little, since the work of the gate is already divided between the parts so that they end at about the same time. Accepted with it: a failure in one directory of a part hides the result of the next until it is mended.
+*Rejected:* the directories one after another, giving the runner of the Python tests `--jobs 1` — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the directories at the same time; for the order of the directories in a part, unknown.
 
 ### D-413 — How does CI check a pull request into `main`?
 
-On every pull request into `main`, GitHub Actions runs the one command of tests on a Linux machine, in a job named `tests`, a name that stays as it is, and no other checking command stands beside it. The workflow starts on the event `pull_request`, never on `pull_request_target`, and its token only reads and it holds no secret. No text of the request stands in a command, and no step or job lets a failing run pass.
+On every pull request into `main`, GitHub Actions runs the one command of tests on Linux machines, divided between them as D-950 gives, and gives its result in a job named `tests`, a name that stays as it is, and no other checking command stands beside it. The workflow starts on the event `pull_request`, never on `pull_request_target`, and its token only reads and it holds no secret. No text of the request stands in a command, and no step or job lets a failing run pass.
 
-The actions stand at the commits of their releases. The job has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit. The steps before the one command only set the machine up.
+The actions stand at the commits of their releases. A job that runs the one command has `.the-way` at the commit the gitlink of the repository records and never moves it to a branch of the-way, the whole history of the request's branch and of `main`, `refs/remotes/origin/HEAD` naming `main` before the one command runs, the Python that `.the-way/.python-version` declares, the Node.js release that `engines` of `package.json` asks for, and a time limit. The steps before the one command only set the machine up.
 
 - **Scope:** agent-workflow, build-tools
 - **Based on:** github-ubuntu-runner-docker
 - **Relations:** derives from D-77
-- **Verification:** tests: the workflow of the pull request, read as text: its event, its branch, its read-only token, no secret and no expression of the request inside a command; the one command as its last step with only the set-up steps before it and the three actions it uses; no `continue-on-error` in the file; the actions at commits; the checkout with the submodule, the whole history and no stored credential, and nothing that moves the submodule; `origin/HEAD` set right after the checkout and before the one command; the Python and the Node.js release taken from the files that declare them; the job's name, a Linux machine and a time limit. An agent compares a change with the part no test holds:
+- **Verification:** tests: the workflow of the pull request, read as text: its event, its branch, its read-only token, no secret and no expression of the request inside a command; the one command as the last step of the job that runs it, with only the set-up steps before it and the three actions it uses, and no other job but the one of the result; no `continue-on-error` in the file; the actions at commits; the checkout with the submodule, the whole history and no stored credential, and nothing that moves the submodule; `origin/HEAD` set right after the checkout and before the one command; the Python and the Node.js release taken from the files that declare them; the name of the job of the result, a Linux machine and a time limit for each job. An agent compares a change with the part no test holds:
   - complies: a change that adds a step setting up a tool the one command needs, with the list of set-up commands and of actions in the test extended in the same change
-  - violates: a second workflow file or a second job that runs a check of the code on a pull request, such as a linter or a scanner, beside the one command
+  - violates: a second workflow file or a further job that runs a check of the code on a pull request, such as a linter or a scanner, beside the one command
 - **Origin:** none
 
 *Rationale:* a result of the one command counted on a machine other than the one the change was made on shows before the merge, whether the author ran it or not. The event `pull_request` runs the code of a request from outside in a job that holds no secret and reads only, so there is nothing for that code to read or write. The job's name stays because the rule of the repository that requires this check names it: a rename leaves the rule waiting for a check that never reports. The system is Linux because the game's containers are Linux containers: its image is built on Linux (D-263) and runs in a container (D-14), and the tests of containers build and run that image; this reason rests on the project's own setup. Docker is installed on the runner image of that system, so those tests can run instead of being skipped (D-390); the paths of Windows are checked by the gate run on the computer where the work is made. With a shallow history, or with no `origin/HEAD`, the foundation check has nothing to compare the branch with and passes without comparing. A step that lets a failing run pass would leave the required check green whatever the one command ends with. Accepted with it: the check stands beside the gate run before a request and does not replace it.
@@ -1904,6 +1908,19 @@ When another program holds the port the local start picked for its server by the
 
 *Rationale:* the start picks a free port and frees it before the built server listens, so another program can take it in between, and a connection that the port then accepts proves nothing, since it may be that program's. The start counts its server ready only when a server of its own process takes a connection to the port, which a program of another process cannot give. The case almost never happens, and the rerun costs one command. Risk taken, a hypothesis for the releases after the one the start was written on: the channel `net.server.socket` of `node:diagnostics_channel`, on which the proof rests, is marked by the documentation of Node.js 24 as Stability 1, experimental; a release that renames or drops it makes every start fail, after the wait for its server, with the failure `SERVER_NOT_READY`, which the test of the start shows at once.
 *Rejected:* the start picks a new port itself and tries again — more code and a test of the repeat, to spare one rerun in a case that almost never happens.
+
+### D-950 — How is the run of the tests of a pull request divided between the machines of GitHub Actions?
+
+GitHub Actions runs the one command of tests on a pull request (D-413) on several standard machines at the same time, at most 4 for one request, each running one part of `npm test` (D-77). The job `tests` runs after the parts and passes only where every part ran and passed: it fails where a part failed, was skipped or was canceled, and is itself never skipped.
+
+- **Scope:** agent-workflow, build-tools
+- **Based on:** github-actions-concurrent-jobs · github-actions-public-runs-free · github-actions-skipped-job-status · github-actions-needed-job-skip · github-actions-needed-job-result · github-actions-always-condition
+- **Relations:** derives from D-413 · derives from D-77
+- **Verification:** tests: the workflow of the pull request, read as text: a machine for each part of the gate and for nothing else, at most 4 of them; the job of the result waiting for the parts, running whatever they gave and passing on success alone.
+- **Origin:** none
+
+*Rationale:* every change waits for this run before its merge, and one standard machine took 11 to 16 minutes for it in runs of December 2026, a measurement that is the product's own and whose record is not open to a reader of the repository, while the parts take as long as the longest of them. The number of parts leaves room for the checks of 3 to 4 requests at the same time within the jobs GitHub runs at once for an account; the plan of the account was not read, so the lowest number is assumed. GitHub skips a job whose needed job did not succeed and counts a skipped required check as passed, so a job of the result that could be skipped would let a red request be merged. Accepted with it: no single machine shows the whole gate, and that the parts leave nothing out rests on `gate-parts`.
+*Rejected:* one machine with the Node tests beside the Python tests — saves about 3.5 minutes at most, because the processor is shared, and brings more random failures; one machine as it was — every request goes on waiting 11 to 16 minutes.
 
 ## The server: hosting, deployment, logs and failure reports
 
@@ -13911,7 +13928,7 @@ wolf gone in the minute the combat is decided — the scene would not show how t
 An effect of an ordinary event is a short sign of one event at the character or in a part of the
 scene — the flight of an icon, a cloud of dust, the run of a wolf, the outcome of a combat — and
 lasts at most 300 ms and shows no text at 8× and 16×, and an effect overdue when its turn comes is
-dropped. What the character does through an action, such as bending through a gathering or the
+dropped. What the character does through an action, such as the movement of a gathering or the
 scuffle through a combat, and a state of the whole scene, such as the tint, the cold layer and the
 frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
 it. The three moments in which time stands still — a discovery, a death and the solving of a map —
@@ -13922,7 +13939,7 @@ shows that image at once.
 The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts.
 
 The scene follows the system's setting for reduced motion: the frames stand
-still, every move from place to place and every change of its state shows its end at once, a short
+still, the movements of the actions stand still as pictures, every move from place to place and every change of its state shows its end at once, a short
 effect of an ordinary event appears still at its place for at most 300 ms and goes, and the effect of
 a moment shows its last image at once. The description of each movement (D-710) names the image the
 movement stands on under that setting.
@@ -13936,7 +13953,7 @@ The scene shows no flash of its whole area.
   its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
   when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
   after a load and at a reading that carries no attack; those effects cut by leaving the screen of
-  the run over at once, and not played again from their start on the return; the bending through a
+  the run over at once, and not played again from their start on the return; the movement of a
   gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
   a death and a completion playing once, longer than 300 ms, the scene then standing on its last
   image until the moment ends, and a scene drawn again on the same moment showing that image at
@@ -14018,7 +14035,7 @@ other action, and in a fight, it stays where it stands.
   at the right edge, and while it waits to the middle of the clearing, walking there from where it
   stands; „Zapal — Patyk”, „Zjedz — Jagoda” and a fight leaving it where it stands, a mage whose walk they cut standing where the walk has brought it and
   not at the place it was walking to; „Wytwórz” and „Opatrz” with an item as the target leaving the
-  mage where it stands, bending it no more than „Zjedz” does, and the end of either starting no
+  mage where it stands, with no movement of a gathering, as „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
   stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
@@ -14217,20 +14234,20 @@ together in the game minute of both — two moments in one frame; the scene aliv
 plays, the fire burning and the mage breathing — the world would move while game time stands, and the
 scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character.
 
-### D-364 — How does the mage show a gathering?
+### D-364 — How does the character show a gathering?
 
-While the mage gathers, with „Zbierz” or „Obchód”, it bends in a loop through the whole action, from the moment it stands at the place of the action to its end, at the fixed beat of the scene's frames. Bending is a continuing occupation of the character, no effect of an ordinary event, so the limit of D-317 does not bind it. It faces the prop of what it gathers, as the game's data gives its side.
+While the character gathers, with „Zbierz” or „Obchód”, it repeats the movement of the resource the target names, from the moment it stands at the prop to the end of the action, at a beat that does not follow the pace, facing the prop, and with „Obchód” it walks between the repeats to another spot around the prop. The movement is a continuing occupation of the character and no effect of an ordinary event, so the limit of D-317 does not bind it.
 
-- **Scope:** browser-view
+With „Obchód” the character crosses to the other side of the prop after each repeat, and there it may cover a neighbouring prop or the campfire for a while.
+
+- **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-319
-- **Verification:** tests: the mage bending in a loop, a frame every 160 ms, from the end of its walk to the end of the action, as a state of the action and no effect, through „Zbierz” and „Obchód”, at each resource, in the bend sheet of the data in place of the idle one, and at no other action, in combat or after an end; the bending mage facing its prop as the side of the data gives it, the sticks and the bush to its right and the moss and the fibre to its left, whatever way it walked. For the pace, an agent compares a change with the part no invariant and no test holds:
-  - complies: the mage at the sticks bending at the same beat at 1× and at 4×
-  - violates: a beat of the bend that follows the pace
+- **Verification:** tests: the character in the movement of the resource from the end of its walk to the end of the action, repeating at the movement's own beat, as a state of the action and no effect, at each resource with „Zbierz” and „Obchód” alike, and at no other action, in combat or after an end; the character facing its prop at both spots, whatever way it walked; with „Zbierz” the character staying at its spot, and with „Obchód” crossing after each repeat to the other side of the prop at the walk of D-319, facing the way it goes, and back, under reduced motion standing at the first spot; a creature that attacks, a met archetype, the end of the icon's flight, the glow of Otulina, the badge and the fall after death at the place the character has reached; the next action starting from that place with no jump; a second „Obchód” of the same resource going on where the first left off, and one after any other action beginning at the first spot; the whole figure in the frame and a part of the prop seen in every image at both spots.
 - **Origin:** none
 
-*Rationale:* the gathering is most of the time of a run, and a mage that stands through it leaves the scene with nothing to show for the longest action. The mage usually reaches the sticks and the moss walking left, so a facing that follows its walk would turn its back to a prop it reaches, and the prop's side in the data is what the player sees. Accepted with it: with „Obchód” the mage bends for forty game minutes though a patrol is a walk about the tile, and at 16× a gathering lasts 625 ms and the walk 640 ms, so the loop shows mostly from 1× to 4×.
-*Rejected:* the loop at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the mage stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the mage still walks and is dropped
+*Rationale:* the gathering is most of the time of a run, and one bend for every resource says neither what is gathered nor whether the character searches the tile or takes a single thing. The movements differ by the whole body — its height, the number of hands at work and the rhythm — since a hand takes a few pixels of the scene and a difference of the hands alone is not seen on a phone. A prop's side in the data, and not the way of the walk, turns the character to what it gathers. Two sides of the prop with a walk between them read as a patrol at a glance. Accepted with it: a character on the far side covers a neighbouring prop or a part of the campfire until it goes back, and at 16× a gathering lasts 625 ms and the walk to it 640 ms, so the movement shows mostly from 1× to 4×.
+*Rejected:* a movement at „Zbierz” only — „Obchód” would look in the scene like waiting at the prop; one bend of at most 300 ms at the end of each gathering — at 1× the character stands ten seconds with no motion, the longest stretch of nothing to see that a review of the scene's liveliness found, and at 16× the bend mostly comes while the character still walks and is dropped; for the walk of „Obchód”: a few small steps on the same side of the prop — they cover nothing, but at 1× they are easily taken for „Zbierz”; a walk around the prop, behind it too — closest to the word „obchód”, but a character behind the prop has to be drawn in the depth of the scene, which the scene does not do, with more code and more collisions with the landscapes; the other side only where the place there is free — nothing is covered, but the sticks, the stones, the mushrooms, the moss and the fibre have no free place, so „Obchód” would look different at different resources; for the difference between the resources: one bend with the work of the hands alone differing — less work, but the difference is not seen on a phone; two movements, from the ground and from the bush, the prop telling the rest — the cheapest, but the resources would not have a movement each.
 
 ### D-365 — What flies when something is gathered?
 
@@ -14264,15 +14281,15 @@ When „Zbierz” ends with no piece more in the backpack, a cloud of dust stand
 
 ### D-367 — Which readings of the game show an effect of the end of a gathering?
 
-The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading. Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden — by leaving the screen of the run or by the end-of-run window that stands in its place (D-370) — or a new map run starts, and an effect of a gathering that comes while another still runs takes its place, while the effects of the wolf (D-316), which belong to another part of the scene, are neither taken by it nor take it.
+The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading, or, with „Obchód”, which walks between the two sides of its prop (D-364), at the place the character has reached, and the icon of D-365 goes on with a character whose „Obchód” goes on. Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden — by leaving the screen of the run or by the end-of-run window that stands in its place (D-370) — or a new map run starts, and an effect of a gathering that comes while another still runs takes its place, while the effects of the wolf (D-316), which belong to another part of the scene, are neither taken by it nor take it.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-317 · derives from D-365 · derives from D-366
-- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again.
+- **Relations:** derives from D-04 · derives from D-317 · derives from D-364 · derives from D-365 · derives from D-366
+- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere, and with „Obchód” the icon landing on the character at the place it has reached, on a crossing too, and going on with it where „Obchód” goes on; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again.
 - **Origin:** none
 
-*Rationale:* the scene has no event of a hit or a miss, so the backpack of the previous reading and the reading now tell the result, and that holds only where one gathering ended and nothing else took pieces out of the backpack. An effect of an ordinary event is a short sign of one event, so one whose turn has passed, at a stop or among several ends, would show something that is no longer so, and the effect belongs to the mage that gathered, so it stands where that mage stood or was walking to at the previous reading.
+*Rationale:* the scene has no event of a hit or a miss, so the backpack of the previous reading and the reading now tell the result, and that holds only where one gathering ended and nothing else took pieces out of the backpack. An effect of an ordinary event is a short sign of one event, so one whose turn has passed, at a stop or among several ends, would show something that is no longer so, and the effect belongs to the mage that gathered, so it stands where that mage stood or was walking to at the previous reading. „Obchód” walks on for as long as it lasts, so there the target of a walk is no place the character is at, and an icon that did not follow it would land beside it.
 *Rejected:* unknown
 
 ### D-372 — What does the frost on the edges of the scene's frame show?
@@ -14342,12 +14359,12 @@ The scene shows the character of the map run by the frames of its archetype, whi
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-316
-- **Verification:** tests: the character of a map run drawn in the frames of standing, running, working and dying that the data of its archetype name, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
-  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, bends there in the frames of its own sheet and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
+- **Verification:** tests: the character of a map run drawn in the frames of standing, running and dying that the data of its archetype name and gathering in a described movement put together from the parts of its archetype, the mage in the mage's and the craftsman in the craftsman's. An agent compares a change with the part no test holds:
+  - complies: a craftsman that goes to the bush for „Zbierz — Jagoda” at the walk of the mage, plucks there in a described movement put together from its own parts and has the badge of its action over its head; a craftsman in the picture band of Siedziba standing in the frames of its own idle sheet; the sheets of a new archetype named in the data, with no change of the code of the scene
   - violates: a craftsman drawn in a sheet of the mage at its death; a craftsman with no badge over its head because the decision on the badge speaks of the mage; the file of the craftsman's sheet named in the code of the browser view
 - **Origin:** none
 
-*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving, working and death. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
+*Rationale:* the craftsman is played on the scene as the mage is, with frames of its own for standing, moving and death and parts of its own for work. One rule for the figure of every archetype keeps the decisions of the scene from being rewritten with each archetype.
 *Rejected:* the decisions of the scene kept for the mage alone — the work that brings the figure of each archetype would rewrite them.
 
 ### D-551 — What does the player see where the browser cannot draw the scene?
@@ -14431,7 +14448,7 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
 
 ### D-710 — How is a character's movement described?
 
-A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
+A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew. The gathering of each resource is described so and uses no sheet, while the movements that the sheets of an archetype hold — standing, running, bending and dying — stay on those sheets.
 
 The description gives the rhythm of the movement, whether it repeats, when it plays — on the way, at the place or both, and at the place where it says nothing — what each hand holds, and the image the movement stands on under the system's setting for reduced motion (D-317). The data that give an action its movement may put another thing into a hand than the description names.
 
@@ -14445,8 +14462,8 @@ Given less time than its length, the whole movement goes faster, and given more 
   - violates: a movement written once for the mage and once for the craftsman
 - **Origin:** none
 
-*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running, bending and dying for each archetype, so nothing is gained by describing these anew.
-*Rejected:* unknown
+*Rationale:* movements drawn as finished frames have to be drawn anew for each character, and a character in them can take nothing into its hand; described apart from the drawing, a movement is written once for all of them. The rhythm stands with the movement because movements differ in it, and a time shorter than the movement, as at a fast pace, would otherwise cut it off before it shows what the character does. A movement that repeats has no end to be cut off, so it keeps its rhythm at every pace. The sheets already hold standing, running and dying for each archetype, so nothing is gained by describing these anew. One bend for every resource told nothing of what is gathered, so the gatherings are described; the bend sheets stand unused, and the game loads two pictures that nothing shows.
+*Rejected:* for the description apart from the drawing: unknown; for the bend sheets no action uses: removing them together with the change that stops using them — a change in the materials and scripts of both characters and in the drawings page, and no other action could take the sheet; keeping them for good — the game always loads two unseen pictures, and where one of them does not load there is no scene at all.
 
 ### D-711 — How does the scene draw a described movement?
 
@@ -14469,16 +14486,20 @@ The part drawings and the pictures of the held things are among the pictures the
 
 ### D-720 — How does the scene show what the character does?
 
-The game's data name the prop of each resource, the thing it is gathered from in the scene, and the prop enters the game together with the resource.
+The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
+
+Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-18
-- **Verification:** invariants: scene-picture-coverage.
+- **Relations:** derives from D-18 · derives from D-710
+- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
+  - complies: a new resource whose movement kneels and digs with both hands, unlike every other
+  - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
 - **Origin:** none
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture keeps the scene whole while the game gains resources. Accepted with it: each new resource costs a drawing.
-*Rejected:* none considered
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. Accepted with it: each new resource costs a drawing and a movement.
+*Rejected:* for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time.
 
 ## Balance measurement
 
