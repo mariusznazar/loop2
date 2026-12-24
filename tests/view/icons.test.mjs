@@ -350,7 +350,7 @@ const NAMED = [
 // gives, and the change the files of the game made to it, with its page and its licence linked. Of the
 // two packs of the pictures only the dust's, Smoke & Fire Animated Particle [16x16], asks for one.
 const PACK_LINES = [
-  "Kurz i obłok walki: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
+  "Kurz: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
 ];
 const PACK_PAGES = [
   "https://opengameart.org/content/smoke-fire-animated-particle-16x16",
@@ -534,7 +534,7 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
   );
   assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
-  assert.match(textOfMarkup(items[at + 2]), /^Kurz i obłok walki: /);
+  assert.match(textOfMarkup(items[at + 2]), /^Kurz: /);
 });
 
 test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the dust's", () => {

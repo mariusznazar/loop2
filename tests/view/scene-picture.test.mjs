@@ -30,7 +30,6 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   creatureEffect,
   creaturePlace,
-  scuffleCloud,
 } from "../../dist/browser/view/scene-fight.js";
 import {
   sceneDrawing,
@@ -1678,13 +1677,12 @@ const afterFight = (outcome, patch = {}) =>
 
 const creatureOf = (state) => sceneDrawing(state).creature;
 
-// D-316. Catches a scene that shows no creature in the minutes of a combat, one that shows it with no
-// scuffle, and a creature drawn from files the data does not name or from another size than theirs.
-test("through the minutes of a combat the scene draws the wolf scuffling, from the files and frames of the data", () => {
+// D-316. Catches a scene that shows no creature in the minutes of a combat, and a creature drawn from
+// files the data does not name or from another size than theirs.
+test("through the minutes of a combat the scene draws the wolf, from the files and frames of the data", () => {
   // decision: D-148 "An attacking creature appears in the encounter's text and in the scene"
   // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right"
   const creature = creatureOf(fighting());
-  assert.equal(creature.scuffling, true);
   assert.equal(creature.key, "fight:181");
   assert.deepEqual(
     [creature.idle, creature.run, creature.bite, creature.death],
@@ -1695,12 +1693,6 @@ test("through the minutes of a combat the scene draws the wolf scuffling, from t
       { href: "/sprites/wolf-death.png", width: 64, height: 32, frames: 4 },
     ],
   );
-  assert.deepEqual(creature.cloud, {
-    href: "/sprites/dust.png",
-    width: 16,
-    height: 16,
-    frames: 8,
-  });
 });
 
 // D-316. Catches a wolf left in the scene after any end of a combat but the mage's death and a
@@ -1713,15 +1705,12 @@ test("the wolf stays after the mage's death in the fight and after a map run sol
   const died = afterFight("characterDied", {
     death: { minute: FIGHT_FROM + 5, cause: "combat" },
   });
-  assert.deepEqual(
-    [creatureOf(died).scuffling, creatureOf(died).key],
-    [false, "fight:181"],
-  );
+  assert.equal(creatureOf(died).key, "fight:181");
   const solved = withRun(fighting(), {
     activeCombat: null,
     completion: { minute: FIGHT_FROM + 2 },
   });
-  assert.equal(creatureOf(solved).scuffling, false);
+  assert.equal(creatureOf(solved).key, "fight:181");
   // A completion after a combat that had a result leaves none, and nor does a death of cold.
   assert.equal(
     creatureOf(afterFight("creatureDefeated", { completion: { minute: 300 } })),
@@ -1772,25 +1761,12 @@ test("the wolf stands on the right of the mage at each place the data gives but 
   }
   const edge = creaturePlace(SCENE.rightEdgeX, MAGE_WIDTH, 64, SCENE_WIDTH);
   const figureLeft = SCENE.rightEdgeX + (MAGE_WIDTH - 1 - mageFigure.right);
-  // The gap of the cloud's middle lies between the figure and the wolf on either side.
+  // The middle of the gap lies between the figure and the wolf on either side.
   assert.equal(
     creaturePlace(144, MAGE_WIDTH, 64, SCENE_WIDTH).middle,
     144 + mageFigure.right + 1 + gap / 2,
   );
   assert.equal(edge.middle, figureLeft - gap / 2);
-});
-
-// D-316. Catches a cloud of the scuffle that stands off the gap or in the air, and a size other
-// than the dust's.
-test("the cloud of the scuffle stands over the middle of the gap, its bottom 3 above the ground line", () => {
-  const cloud = creatureOf(fighting()).cloud;
-  const right = scuffleCloud(creaturePlace(144, 64, 64, 336), cloud);
-  assert.deepEqual(
-    [right.x, right.y, right.width, right.height],
-    [188, 133, 16, 16],
-  );
-  const left = scuffleCloud(creaturePlace(275, 64, 64, 336), cloud);
-  assert.equal(left.x, 279);
 });
 
 const ATTACKED = { kind: "attacked", minute: FIGHT_FROM, creature: "wolf" };
@@ -1801,7 +1777,8 @@ const ENDED = (outcome) => ({
 });
 
 // D-317, D-316. Catches an effect that is not made at the attack, a run in that carries the wrong
-// fight, and a reading with no previous reading, a map run started or several ends that shows one.
+// fight, a run in of a creature whose combat has ended and that only stands, and a reading with no
+// previous reading, a map run started or several ends that shows one.
 test("the wolf runs in at the reading whose events carry its attack, and at none else", () => {
   // decision: D-316 "What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it."
   // decision: D-317 "An effect of an ordinary event is a short sign of one event"
@@ -1828,6 +1805,14 @@ test("the wolf runs in at the reading whose events carry its attack, and at none
     none([ATTACKED], { ...before, run: null }),
     null,
     "no run before",
+  );
+  const died = afterFight("characterDied", {
+    death: { minute: FIGHT_FROM + 5, cause: "combat" },
+  });
+  assert.equal(
+    none([ATTACKED], before, died),
+    null,
+    "the combat is over, the creature only stands",
   );
 });
 

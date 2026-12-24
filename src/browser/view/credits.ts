@@ -44,13 +44,10 @@ export type PackCredit = {
   changes: string;
 };
 
-/**
- * The packs of the scene's pictures that ask for a credit, today the one of the cloud of dust of a miss
- * and of a scuffle.
- */
+/** The packs of the scene's pictures that ask for a credit, today the one of the cloud of dust of a miss. */
 export const PACK_CREDITS: readonly PackCredit[] = [
   {
-    name: "Kurz i obłok walki",
+    name: "Kurz",
     title: "Smoke & Fire Animated Particle [16x16]",
     author: "KnoblePersona",
     sourceSite: "opengameart.org",

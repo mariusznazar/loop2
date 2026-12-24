@@ -173,6 +173,8 @@ export type DrawingGroup = {
 
 const PRESENT_LABEL = "obecny";
 const DUST_LABEL = "pył";
+/** How far above the ground line the dust of the page stands, so that its scraps clear the line. */
+const DUST_UP = 3;
 const MOTION_LABELS: Readonly<Record<string, string>> = {
   idle: "postój",
   run: "bieg",
@@ -444,7 +446,6 @@ function fireGroup(
   ]);
 }
 
-/** The dust stands where the cloud of a scuffle stands above the ground line. */
 function dustGroup(
   { dust }: DrawingsData,
   variants: readonly Variant[],
@@ -455,7 +456,7 @@ function dustGroup(
     "picture",
     () => ({
       middle: MIDDLE,
-      line: SCENE.groundLine - SCENE_FIGHT.cloudUp,
+      line: SCENE.groundLine - DUST_UP,
       mark: "dust",
     }),
   );

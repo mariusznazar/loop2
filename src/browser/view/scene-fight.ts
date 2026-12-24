@@ -1,10 +1,5 @@
 import type { CreatureId } from "../sim/data/creatures.js";
-import {
-  SCENE,
-  SCENE_CREATURES,
-  SCENE_DUST,
-  SCENE_FIGHT,
-} from "../sim/data/scene.js";
+import { SCENE, SCENE_CREATURES, SCENE_FIGHT } from "../sim/data/scene.js";
 import type { SceneCreatureSheets } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameMapRun, GameState } from "../sim/types.js";
@@ -16,20 +11,17 @@ import type {
 } from "./scene-sprite.js";
 
 /**
- * The creature that attacks, standing in the scene beside the mage: its sheets, the cloud of the
- * scuffle between it and the mage, the key that tells one fight from the next, and whether it fights.
- * Where it stands is the scene's to say from where the mage stands (`creaturePlace`).
+ * The creature that attacks, standing in the scene beside the mage: its sheets and the key that tells
+ * one fight from the next. Where it stands is the scene's to say from where the mage stands
+ * (`creaturePlace`).
  */
 export type SceneCreature = {
   /** The fight's key, from the game minute of its attack. */
   key: string;
-  /** Whether it fights, a cloud of dust rising between it and the mage, or only stands. */
-  scuffling: boolean;
   idle: SceneSprite;
   run: SceneSprite;
   bite: SceneSprite;
   death: SceneSprite;
-  cloud: SceneSprite;
   /** Rows below the ground line the bottom edge of its frame stands (`SCENE_FIGHT.sink`). */
   sink: number;
 };
@@ -37,31 +29,26 @@ export type SceneCreature = {
 const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
 
 /**
- * The creature that stands in the scene and how it stands, from the map run: it fights through the
- * minutes of the combat; after the combat has ended with the character's death it stands beside the
- * dead mage, and where the map run was solved in the minutes of a combat, a combat that has no result,
- * it stands where it stood. Any other end of a combat leaves none.
+ * The creature that stands in the scene, from the map run: it stands through the minutes of the combat;
+ * after the combat has ended with the character's death it stands beside the dead mage, and where the
+ * map run was solved in the minutes of a combat, a combat that has no result, it stands where it stood.
+ * Any other end of a combat leaves none.
  */
 export function creatureOf(
   run: GameMapRun,
-): { id: CreatureId; key: string; scuffling: boolean } | null {
+): { id: CreatureId; key: string } | null {
   const { activeCombat, lastCombat } = run;
   if (activeCombat !== null)
     return {
       id: activeCombat.creatureId,
       key: `fight:${activeCombat.attackMinute}`,
-      scuffling: true,
     };
   if (lastCombat === null) return null;
   const stays =
     run.death?.cause === "combat" ||
     (run.completion !== null && lastCombat.result === null);
   return stays
-    ? {
-        id: lastCombat.creatureId,
-        key: `fight:${lastCombat.attackMinute}`,
-        scuffling: false,
-      }
+    ? { id: lastCombat.creatureId, key: `fight:${lastCombat.attackMinute}` }
     : null;
 }
 
@@ -88,17 +75,15 @@ export function drawnCreature(
   const sheets = CREATURES[creature.id];
   return {
     key: creature.key,
-    scuffling: creature.scuffling,
     idle: spriteOf(sheets.idle),
     run: spriteOf(sheets.run),
     bite: spriteOf(sheets.bite),
     death: spriteOf(sheets.death),
-    cloud: spriteOf(SCENE_DUST),
     sink: SCENE_FIGHT.sink[creature.id],
   };
 }
 
-/** The side of the mage a creature stands on, and the left edge of its frame there; the gap's middle is where the cloud of a scuffle stands. */
+/** The side of the mage a creature stands on, the left edge of its frame there and the middle of the gap between them. */
 export type CreaturePlace = {
   side: "right" | "left";
   x: number;
@@ -130,18 +115,6 @@ export function creaturePlace(
     side: "left",
     x: beforeFigure - gap - creatureWidth,
     middle: beforeFigure - gap / 2,
-  };
-}
-
-/** The cloud of a scuffle, placed over the gap between the creature and the mage, in the scene's pixels. */
-export function scuffleCloud(
-  place: CreaturePlace,
-  cloud: SceneSprite,
-): ScenePlacedSprite {
-  return {
-    ...cloud,
-    x: place.middle - cloud.width / 2,
-    y: SCENE.groundLine - SCENE_FIGHT.cloudUp,
   };
 }
 
@@ -210,10 +183,8 @@ export function creatureEffect(
   if (marks.length !== 1) return null;
   const [mark] = marks;
   if (mark.kind === "attacked") {
-    const fight = creatureOf(run);
-    return fight === null || !fight.scuffling
-      ? null
-      : { kind: "creatureIn", key: fight.key };
+    const fight = run.activeCombat === null ? null : creatureOf(run);
+    return fight === null ? null : { kind: "creatureIn", key: fight.key };
   }
   if (mark.kind !== "combatEnded" || was.activeCombat === null) return null;
   if (mark.outcome === "characterDied") return null;
