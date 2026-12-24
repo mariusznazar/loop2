@@ -254,7 +254,7 @@ export function addThings(
     const material = pictureMaterial(href, grey, embers);
     const geometry = geometryOf(frame, frames);
     // Flames and dust let the light through, so they throw no shadow. A grey fire is out: its stones and
-    // wood shade the snow as any prop does.
+    // wood shade the ground as any prop does.
     const throwsShadow = grey || mark === undefined;
     return {
       ...{ x, y, inThing: WHOLE, width, height },

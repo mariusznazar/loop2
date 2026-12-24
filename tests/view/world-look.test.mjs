@@ -357,7 +357,7 @@ test("the four cards of the body row stand in one line on a computer and in two 
 // the scene, a bar that is not three widths of a bar thick with its ends rounded by one and a half, and
 // a badge stacked as the icon over the bar where the words stand beside the icon.
 test("the badge over the head has its words in text-strong at one size at both sizes of the scene, its bar three widths of a bar thick with ends rounded by one and a half", async () => {
-  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the forest, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
+  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, both in `text-strong`"
   // decision: D-349 "Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a size of their own, independent of the scale of the scene"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, exploring());

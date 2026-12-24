@@ -1,8 +1,8 @@
 /**
  * The finish of the scene on the stage: what is done to the finished picture before it reaches the canvas.
- * Bright places glow, the top of the picture is blurred, the tint of the streak colours it and the cold
- * layer of a death of cold lies over it. Colours and strengths come from the look (D-553); how far a glow
- * reaches and where the blur begins are geometry and stand here.
+ * Bright places glow, the top of the picture is blurred, the warmth of the streak or the gold of a
+ * completion colours it and the cold layer of a death of cold lies over it. Colours and strengths come
+ * from the look (D-553); how far a glow reaches and where the blur begins are geometry and stand here.
  */
 import {
   BufferGeometry,
@@ -11,13 +11,11 @@ import {
   HalfFloatType,
   LinearFilter,
   LinearSRGBColorSpace,
-  Matrix3,
   Mesh,
   OrthographicCamera,
   SRGBColorSpace,
   ShaderMaterial,
   Vector2,
-  Vector3,
   WebGLRenderTarget,
 } from "three";
 import type { Camera, IUniform, Scene, WebGLRenderer } from "three";
@@ -40,20 +38,6 @@ const BLUR_LINE = 64;
 
 /** How many places of the picture one place of the blur is made of. */
 const BLUR_SAMPLES = 32;
-
-/** From the light of the channels of sRGB to that of the three kinds of cones that OKLab counts with. */
-const CONES = new Matrix3(
-  ...[0.4122214708, 0.5363325363, 0.0514459929],
-  ...[0.2119034982, 0.6806995451, 0.1073969566],
-  ...[0.0883024619, 0.2817188376, 0.6299787005],
-);
-
-/** From the cube roots of the cones to the lightness and the two axes of colour of OKLab. */
-const OKLAB = new Matrix3(
-  ...[0.2104542553, 0.793617785, -0.0040720468],
-  ...[1.9779984951, -2.428592205, 0.4505937099],
-  ...[0.0259040371, 0.7827717662, -0.808675766],
-);
 
 const VERTEX = `
 varying vec2 place;
@@ -91,10 +75,11 @@ void main() {
 }`;
 
 /**
- * The glow and the blur work on light; the tint and the cold layer on the colours the screen is given. Both
- * layers lay their hue as `mix-blend-mode: color` of CSS does (`layered` is its formula), which keeps a
- * brightness of its own reckoning. The cold layer is that and no more. The tint then gets back the exact
- * WCAG luminance of the picture, so that the streak never lights or darkens the scene. A colour outside the
+ * The glow and the blur work on light; the hue of the warmth or the gold and the cold layer on the colours
+ * the screen is given. Both layers lay their hue as `mix-blend-mode: color` of CSS does (`layered` is its
+ * formula), which keeps a brightness of its own reckoning. The cold layer is that and no more. The warmth
+ * and the gold then get back the exact WCAG luminance of the picture, so that neither the streak nor a
+ * completion lights or darkens the scene and a night solved stays dark (D-620). A colour outside the
  * range of the screen is drawn toward the grey of its own brightness (`inRange`).
  */
 const FINISH = `
@@ -103,8 +88,8 @@ uniform sampler2D picture;
 uniform sampler2D glow;
 uniform float glowStrength;
 uniform float blurStrength;
-uniform vec3 tint;
-uniform float tintOpacity;
+uniform vec3 hue;
+uniform float hueOpacity;
 uniform vec3 chill;
 uniform float chillOpacity;
 
@@ -160,15 +145,15 @@ vec3 writtenOf( const in vec3 light ) {
   return sRGBTransferOETF( vec4( clamp( light, 0.0, 1.0 ), 1.0 ) ).rgb;
 }
 
-vec3 tinted( const in vec3 written ) {
+vec3 hued( const in vec3 written ) {
   float kept = luminance( lightOf( written ) );
-  vec3 light = lightOf( layered( written, tint, tintOpacity ) );
+  vec3 light = lightOf( layered( written, hue, hueOpacity ) );
   light *= kept / max( luminance( light ), 1e-6 );
   return writtenOf( inRange( light, kept ) );
 }
 
 void main() {
-  vec3 written = tinted( writtenOf( blurred() ) );
+  vec3 written = hued( writtenOf( blurred() ) );
   gl_FragColor = vec4( layered( written, chill, chillOpacity ), 1.0 );
 }`;
 
@@ -193,49 +178,9 @@ export type StageFinish = {
   release: () => void;
 };
 
-/** A colour as the screen is given it, which the tint and the cold layer count on, and not as light. */
+/** A colour as the screen is given it, which the layers of the finish count on, and not as light. */
 const writtenColour = (hex: number) =>
   new Color().setHex(hex, LinearSRGBColorSpace);
-
-/** A colour in OKLCH: its lightness, its strength and the angle of its hue. */
-function oklchOf(hex: number): { l: number; c: number; h: number } {
-  const { r, g, b } = new Color(hex);
-  const cones = new Vector3(r, g, b).applyMatrix3(CONES).toArray();
-  const [l, x, y] = new Vector3(...cones.map(Math.cbrt))
-    .applyMatrix3(OKLAB)
-    .toArray();
-  return { l, c: Math.hypot(x, y), h: Math.atan2(y, x) };
-}
-
-/**
- * The way from the cool tint to the warm one: the colour goes through OKLCH, by the shorter way round the
- * hues, as `color-mix` of CSS goes, and the opacity evenly.
- */
-function tintWay({ cool, warm }: SceneLook["tint"]) {
-  const from = oklchOf(cool.colour);
-  const to = oklchOf(warm.colour);
-  const turn = Math.PI * 2;
-  const round = to.h - from.h - turn * Math.round((to.h - from.h) / turn);
-  const roots = OKLAB.clone().invert();
-  const channels = CONES.clone().invert();
-
-  return (share: number): { colour: Color; opacity: number } => {
-    const mixed = (a: number, b: number) => a + (b - a) * share;
-    const c = mixed(from.c, to.c);
-    const h = from.h + round * share;
-    const cones = new Vector3(
-      mixed(from.l, to.l),
-      c * Math.cos(h),
-      c * Math.sin(h),
-    ).applyMatrix3(roots);
-    const light = cones.multiply(cones.clone().multiply(cones));
-    const { x, y, z } = light.applyMatrix3(channels).clampScalar(0, 1);
-    return {
-      colour: new Color(x, y, z).convertLinearToSRGB(),
-      opacity: mixed(cool.opacity, warm.opacity),
-    };
-  };
-}
 
 /** One triangle that covers the whole canvas. */
 function coverGeometry(): BufferGeometry {
@@ -287,7 +232,7 @@ function stepOf(
 
 export function createFinish(
   renderer: WebGLRenderer,
-  { glowStrength, blurStrength, tint, chill }: SceneLook,
+  { glowStrength, blurStrength, warmth, gold, chill }: SceneLook,
 ): StageFinish {
   const { width, height } = SCENE;
   const picture = scenePicture();
@@ -296,14 +241,15 @@ export function createFinish(
   const glow = pictureOf(width, height);
   const pictures = [picture, bright, across, glow];
 
-  const tintAt = tintWay(tint);
+  const warmthColour = writtenColour(warmth.colour);
+  const goldColour = writtenColour(gold.colour);
   const uniforms = {
     picture: { value: picture.texture },
     glow: { value: glow.texture },
     glowStrength: { value: glowStrength },
     blurStrength: { value: blurStrength },
-    tint: { value: new Color() },
-    tintOpacity: { value: 0 },
+    hue: { value: warmthColour },
+    hueOpacity: { value: 0 },
     chill: { value: writtenColour(chill.colour) },
     chillOpacity: { value: 0 },
   };
@@ -343,9 +289,12 @@ export function createFinish(
       }
     },
     draw(scene, camera, strengths) {
-      const { colour, opacity } = tintAt(strengths.tint);
-      uniforms.tint.value = colour;
-      uniforms.tintOpacity.value = opacity;
+      // The gold takes the place of the warmth, so a completion looks the same after any streak.
+      const solved = strengths.gold > 0;
+      uniforms.hue.value = solved ? goldColour : warmthColour;
+      uniforms.hueOpacity.value = solved
+        ? gold.opacity * strengths.gold
+        : warmth.opacity * strengths.warmth;
       uniforms.chillOpacity.value = chill.opacity * strengths.cold;
       renderer.setRenderTarget(picture);
       renderer.render(scene, camera);

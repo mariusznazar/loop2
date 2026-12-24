@@ -5,7 +5,8 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
-import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
+import { type MapDef } from "../sim/data/map-defs.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";

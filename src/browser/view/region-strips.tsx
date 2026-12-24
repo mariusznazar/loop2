@@ -27,8 +27,9 @@ import {
   useState,
 } from "react";
 import type { CSSProperties, RefObject } from "react";
-import { MAPS, REGION_PICTURES, type MapId } from "../sim/data/maps.js";
-import type { RegionName } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
+import { REGION_PICTURES } from "../sim/data/map-defs.js";
+import type { RegionName } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
 import { ReactButton } from "./controls/react-button.js";

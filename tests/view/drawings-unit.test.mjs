@@ -11,10 +11,13 @@ const { createDrawingUnit, drawingSurroundings } = await import(
   new URL("drawings/drawing-unit.js", DRAWINGS_MODULES)
 );
 
-const FOREST = { trees: [], snow: "snow of the first map" };
-const MEADOW = { trees: [], snow: "snow of the second map" };
+const FOREST = { kind: { name: "the first place" }, layout: {} };
+const MEADOW = { kind: { name: "the second place" }, layout: {} };
 const CROP = { x: 96, y: 48, width: 160, height: 104 };
 const FRAME = { x: 0, y: 0, width: 336, height: 152 };
+/** The hours of two maps: a clear noon, where nothing moves, and a night of blizzard. */
+const HOUR = { time: "noon", weather: "clear" };
+const STORM = { time: "night", weather: "blizzard" };
 
 /** A cell with a sheet of `frames` frames, each of which shows for 160 ms in the rows below. */
 const sprite = (href, frames, { still = false, grey = false, mark } = {}) => ({
@@ -31,10 +34,10 @@ const sprite = (href, frames, { still = false, grey = false, mark } = {}) => ({
   },
 });
 
-const background = (landscape) => ({
-  label: landscape.snow,
+const background = (landscape, hour = HOUR) => ({
+  label: landscape.kind.name,
   loads: [],
-  drawing: { kind: "landscape", landscape },
+  drawing: { kind: "landscape", landscape, hour },
 });
 
 const rowOf = (...cells) => ({
@@ -223,7 +226,10 @@ function setUp({ noContext = false, openStage } = {}) {
   const unit = createDrawingUnit(
     {
       ...sceneSurroundings({
-        readLook: () => "the look",
+        readLook: (hour) => ({
+          hour,
+          moving: (hour?.weather ?? "clear") === "clear" ? null : {},
+        }),
         now: () => now,
         requestFrame(run) {
           frames.set((asked += 1), run);
@@ -247,7 +253,7 @@ function setUp({ noContext = false, openStage } = {}) {
       pictures: "the pictures",
       tell: (one) => news.push(one),
     },
-    { landscape: FOREST, tint: 0 },
+    { landscape: FOREST, hour: HOUR, warmth: 0 },
   );
   const sight = (inside, canvases) => {
     for (const canvas of canvases) assert.ok(watchedCanvases.has(canvas));
@@ -316,10 +322,10 @@ test("at a density that is no whole number the crop takes whole pixels and stays
   assert.deepEqual(canvas.copies[0].area, [121, 59, 203, 131, 0, 0, 203, 131]);
 });
 
-test("the stage gets the picture where the cell puts it, the tint and nothing else of a scene", () => {
+test("the stage gets the picture where the cell puts it, the warmth and nothing else of a scene", () => {
   // decision: D-600 "The page draws with the scene's own code"
   const bench = setUp();
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0.6 });
   const cell = sprite("fire", 3, {
     grey: true,
     still: true,
@@ -341,16 +347,17 @@ test("the stage gets the picture where the cell puts it, the tint and nothing el
       },
     ],
     character: null,
-    strengths: { tint: 0.6, cold: 0, frost: 0 },
+    strengths: { warmth: 0.6, gold: 0, cold: 0, frost: 0 },
     glow: null,
     specks: [],
     elements: { badge: null, flight: null, plaques: [] },
     moves: false,
     momentEnds: null,
+    weatherTime: 0,
   });
   assert.equal(parts.landscape, MEADOW);
   assert.equal(parts.pictures, "the pictures");
-  assert.equal(parts.look, "the look");
+  assert.deepEqual(parts.look, { hour: HOUR, moving: null });
 });
 
 test("a drawing is drawn again only when its frame changes, and all cells of a row in one frame of the page", () => {
@@ -455,7 +462,7 @@ test("nothing is drawn out of sight, and what comes into sight is drawn at once 
   bench.see(canvas);
   bench.hide(canvas);
   bench.frame(330);
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0.6 });
   assert.equal(bench.draws.length, 1);
   assert.equal(bench.asked(), 0);
   bench.see(canvas);
@@ -471,7 +478,7 @@ test("nothing is drawn in a hidden tab, and its return draws what is in sight", 
   bench.tab.set(false);
   assert.equal(bench.asked(), 0);
   bench.density.set(2);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, hour: HOUR, warmth: 0.6 });
   bench.frame(160);
   assert.equal(bench.draws.length, 1);
   bench.tab.set(true);
@@ -510,12 +517,12 @@ test("over changes of the map, the streak and the density no more than three con
   assert.equal(graphics.made.length, 3);
 
   // Another map changes the figures alone, on the two canvases they have.
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0 });
   assert.deepEqual(copiesOf(figures), [2, 2]);
   assert.deepEqual(copiesOf(wide), [1, 1, 1, 1]);
   assert.equal(graphics.made.length, 3);
 
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0.6 });
   bench.density.set(2);
   assert.deepEqual(copiesOf(figures), [4, 4]);
   assert.deepEqual(copiesOf(wide), [3, 3, 3, 3]);
@@ -531,9 +538,9 @@ test("a stage stays open while its map does, and the one of another map opens af
   const cell = sprite("figure", 4);
   bench.see(bench.place(rowOf(cell), cell));
   bench.frame(160);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, hour: HOUR, warmth: 0.6 });
   assert.equal(bench.opened.length, 1);
-  bench.unit.choose({ landscape: MEADOW, tint: 0.6 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0.6 });
   assert.deepEqual(
     bench.opened.map(({ parts, released }) => [parts.landscape, released]),
     [
@@ -543,9 +550,47 @@ test("a stage stays open while its map does, and the one of another map opens af
   );
 });
 
+// Catches a stage lit by no map, or one kept when another map with the same place has another hour.
+test("the stage is lit by the hour of the chosen map, and opened anew where the hour alone changes", () => {
+  const bench = setUp();
+  const cell = sprite("bush", 1);
+  bench.see(bench.place(rowOf(cell), cell));
+  bench.unit.choose({ landscape: FOREST, hour: STORM, warmth: 0 });
+  assert.deepEqual(
+    bench.draws.map(({ parts }) => parts.look.hour),
+    [HOUR, STORM],
+  );
+});
+
+// Catches a weather that stands still under the figures, or a clock that reaches a background.
+test("the moving weather of the chosen map moves under a still figure, and stands on every background", () => {
+  const bench = setUp();
+  bench.unit.choose({ landscape: FOREST, hour: STORM, warmth: 0 });
+  const cell = sprite("bush", 1);
+  const wood = background(MEADOW, STORM);
+  const figure = bench.place(rowOf(cell), cell);
+  const wide = bench.place(rowOf(wood), wood, { crop: FRAME });
+  bench.see(figure, wide);
+  bench.frame(40);
+  bench.frame(40);
+  const times = (canvas) => canvas.copies.map(({ shown }) => shown.weatherTime);
+  assert.deepEqual(times(figure), [0, 40, 80]);
+  assert.deepEqual(times(wide), [0]);
+  assert.equal(
+    bench.draws.find(
+      ({ width, parts }) => parts.landscape === MEADOW && width === 336,
+    ).parts.look.hour,
+    STORM,
+  );
+
+  bench.reducedMotion.set(true);
+  assert.equal(times(figure).at(-1), 0);
+  assert.equal(bench.asked(), 0);
+});
+
 test("each background stands on its own landscape in both sizes, with no thing on it", () => {
   const bench = setUp();
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0 });
   const cells = [background(FOREST), background(MEADOW)];
   // Each size of all of them first: the order on the page opens no stage twice.
   const canvases = [1, 2].flatMap((scale) =>
@@ -616,7 +661,7 @@ test("a context found lost where the stage of another map is to open is told as 
   const [one] = graphics.made;
   // The context is lost already, and the browser has not told of it yet.
   one.lost = true;
-  bench.unit.choose({ landscape: MEADOW, tint: 0 });
+  bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0 });
   assert.deepEqual(bench.news, [{ kind: "lost" }]);
   assert.equal(graphics.lose(one), true);
   graphics.regain(one);
@@ -639,14 +684,14 @@ test("a context lost during a round of backgrounds is told, and the round is mad
   const canvas = bench.place(rowOf(wood), wood, { crop: FRAME });
   bench.see(canvas);
   assert.deepEqual(bench.news, [{ kind: "lost" }]);
-  bench.unit.choose({ landscape: FOREST, tint: 0.6 });
+  bench.unit.choose({ landscape: FOREST, hour: HOUR, warmth: 0.6 });
   assert.equal(graphics.made.length, 1);
 
   losing = false;
   assert.equal(graphics.lose(graphics.made[0]), true);
   graphics.regain(graphics.made[0]);
   assert.deepEqual(bench.news, [{ kind: "lost" }, { kind: "regained" }]);
-  assert.equal(canvas.copies.at(-1).shown.strengths.tint, 0.6);
+  assert.equal(canvas.copies.at(-1).shown.strengths.warmth, 0.6);
   assert.equal(graphics.most(), 1);
   assert.equal(graphics.standing(), 0);
 });
@@ -687,7 +732,7 @@ for (const [name, given] of FAILURES)
       bench.place(rowOf(wood), wood, { crop: FRAME }),
     );
     bench.density.set(2);
-    bench.unit.choose({ landscape: MEADOW, tint: 0 });
+    bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0 });
     assert.deepEqual(
       bench.news.map(({ kind }) => kind),
       ["failed"],

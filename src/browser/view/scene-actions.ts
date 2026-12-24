@@ -3,17 +3,30 @@
  * is imported.
  */
 import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
+import type { ScenePropPlace } from "../sim/data/scene.js";
 import type { GameMapRun } from "../sim/types.js";
 
-/** Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. */
+/**
+ * Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. `faces` is
+ * the way it faces at the place, where the place alone says it; at the prop of a resource the play
+ * says whether it turns to the prop, which has two sides.
+ */
 export type MageGoal =
-  { kind: "stays" } | { kind: "at"; place: { x: number; y: number } };
+  | { kind: "stays" }
+  | {
+      kind: "at";
+      place: { x: number; y: number };
+      faces?: ScenePropPlace["mageFaces"];
+    };
 
 const STAYS: MageGoal = { kind: "stays" };
 
-/** The mage's place on the ground line, at the left edge given. */
-function at(x: number): MageGoal {
-  return { kind: "at", place: { x, y: SCENE.groundLine } };
+/** The mage's place on the ground line, at the left edge given, and the way it faces there. */
+function at(x: number, faces?: ScenePropPlace["mageFaces"]): MageGoal {
+  const place = { x, y: SCENE.groundLine };
+  return faces === undefined
+    ? { kind: "at", place }
+    : { kind: "at", place, faces };
 }
 
 /**
@@ -35,12 +48,12 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "lightCampfire":
     case "flintCampfire":
     case "feedCampfire":
-      return at(SCENE_FIRE.mageAt);
+      return at(SCENE_FIRE.mageAt, SCENE_FIRE.mageFaces);
     case "explore":
     case "wander":
     case "walkTo":
     case "walkToCampfire":
-      return at(SCENE.rightEdgeX);
+      return at(SCENE.rightEdgeX, SCENE.rightEdgeFaces);
     default:
       return STAYS;
   }

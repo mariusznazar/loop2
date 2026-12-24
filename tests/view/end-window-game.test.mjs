@@ -384,7 +384,7 @@ function drawingScene() {
     });
   }
   return {
-    given: { host, stillPicture: "" },
+    given: { host, stillPictures: {} },
     pass,
     /** Whether an effect of a moment plays in the frame last drawn. */
     playing,
@@ -646,7 +646,7 @@ test("a scene the browser stops drawing while its effect runs tells the game vie
 // nothing in the place of the scene.
 test("where the browser cannot draw the scene, the run screen shows the still picture and the sentence, and the window opens at once at a death and at a completion", async () => {
   // decision: D-311 "It opens of itself at the end of the map run once the scene's effect of the death or the completion has played"
-  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the scene's forest with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind, with nothing laid over it, and under it, on a solid background, a sentence that the animation cannot be shown now and that the game still works."
   const stillPicture = "data:image/png;base64,still";
   await onPage(async ({ root, pass, reading }) => {
     for (const [name, start, ms] of [
@@ -668,7 +668,7 @@ test("where the browser cannot draw the scene, the run screen shows the still pi
         });
         const { view } = await viewOf(start(), RUN_ADDRESS, "address", {
           host,
-          stillPicture,
+          stillPictures: { "forest-scene.png": stillPicture },
         });
         const shownOne = (part) => byClass(runScreenOf(root), part).find(shown);
         const standsWithoutScene = (when) => {

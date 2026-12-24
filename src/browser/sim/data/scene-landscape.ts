@@ -1,3 +1,19 @@
+/**
+ * The landscapes of the scene: the types of their two tables, the forest, and the tables that join the
+ * kinds of place and the layouts of the maps (D-314, D-622). No element holds a size.
+ */
+import { CLEARCUT, CLEARCUT_LAYOUTS } from "./landscape-clearcut.js";
+import { DEAD_ZONE, DEAD_ZONE_LAYOUTS } from "./landscape-dead-zone.js";
+import { DEEP_FOREST, DEEP_FOREST_LAYOUTS } from "./landscape-deep.js";
+import { DEN, DEN_LAYOUTS } from "./landscape-den.js";
+import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
+import { LAIR, LAIR_LAYOUTS } from "./landscape-lair.js";
+import { PACK_GROUND, PACK_GROUND_LAYOUTS } from "./landscape-pack.js";
+import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
+import { RIDGE, RIDGE_LAYOUTS } from "./landscape-ridge.js";
+import { SLOPE, SLOPE_LAYOUTS } from "./landscape-slope.js";
+import { WASTELAND, WASTELAND_LAYOUTS } from "./landscape-wasteland.js";
+import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
 
 /** The six trees of the forest of D-314, each a still picture of its own. */
@@ -29,11 +45,11 @@ export const SCENE_SNOW = {
 } as const satisfies ScenePicture;
 
 /**
- * A tree of the forest: its picture, the middle of its foot and the line it stands on, in the
- * scene's pixels, and whether it is drawn mirrored. It holds no size and no scale: how large a tree
- * is drawn follows from its line alone, in the view's one place of far scale.
+ * A thing that stands on the ground, such as a tree: its picture, the middle of its foot and the line
+ * it stands on, in the scene's pixels, and whether it is drawn mirrored. It holds no size and no
+ * scale: how large it is drawn follows from its line alone, in the view's one place of far scale.
  */
-export type SceneTree = {
+export type SceneThing = {
   picture: ScenePicture;
   x: number;
   y: number;
@@ -45,7 +61,7 @@ export type SceneTree = {
  * of tall pines and snowy trees in the middle, low pines and small trees behind the clearing and the
  * tallest pines at the two sides. They stand a little unevenly, not mirrored about the middle.
  */
-export const SCENE_FOREST: readonly SceneTree[] = [
+export const SCENE_FOREST: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 194, y: 102, mirrored: false },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 99, y: 103, mirrored: true },
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 281, y: 103, mirrored: true },
@@ -70,24 +86,120 @@ export const SCENE_FOREST: readonly SceneTree[] = [
   { picture: SCENE_TREE_PICTURES.pineTall2, x: 309, y: 119, mirrored: true },
 ];
 
-/** A landscape of the scene: its name for the player, its trees and the tile of snow of its ground. */
-export type SceneLandscape = {
+/** A distant strip: its middle and the line of its lower edge. */
+export type SceneStrip = {
+  picture: ScenePicture;
+  x: number;
+  y: number;
+  mirrored: boolean;
+};
+
+/** A mark lying flat on the ground between two lines: its middle at the near one. */
+export type SceneGroundMark = {
+  picture: ScenePicture;
+  x: number;
+  near: number;
+  far: number;
+  mirrored: boolean;
+};
+
+/** A wall at one side of the frame and the line of its lower edge. */
+export type SceneWall = {
+  picture: ScenePicture;
+  side: "left" | "right";
+  y: number;
+  mirrored: boolean;
+};
+
+/** An edge of the frame by which a picture may leave it; the lower edge is none of them. */
+export type FrameEdge = "top" | "left" | "right";
+
+/** A kind of place: what the maps of the kind share. */
+export type SceneKind = {
+  /** The name for the player. */
   name: string;
-  /** The pictures of the trees the landscape draws, by the key its trees name them with. */
-  treePictures: Readonly<Record<string, ScenePicture>>;
-  trees: readonly SceneTree[];
-  snow: ScenePicture;
+  pictures: Readonly<Record<string, ScenePicture>>;
+  /** The tile the ground repeats. */
+  ground: ScenePicture;
+  /** The file in assets/sprites/ of the still picture of the kind. */
+  still: string;
+  /** By a key of `pictures`, the edges by which that picture may leave the frame; the others stay whole. */
+  mayLeave: Readonly<Record<string, readonly FrameEdge[]>>;
+};
+
+/** The layout of one map: where the elements of its kind stand. */
+export type SceneLayout = {
+  kind: LandscapeKind;
+  strips: readonly SceneStrip[];
+  marks: readonly SceneGroundMark[];
+  things: readonly SceneThing[];
+  walls: readonly SceneWall[];
+  /** The line where the ground stops; null where it runs to the horizon. */
+  groundEnd: number | null;
+  /** The points the plaques of a discovery come out of, one on each side of the clearing. */
+  plaques: Readonly<Record<"left" | "right", { x: number; y: number }>>;
 };
 
 /**
- * The landscapes of the scene by key. For now there is one, the forest of D-314; the stage is given
- * the landscape it draws, so a map's landscape joins this list when the maps get theirs.
+ * The rows of `SCENE_KINDS`, which keep the names of their still pictures as literals. A kind defined
+ * in a file of its own keeps its name one too, with `as const satisfies SceneKind`.
  */
-export const SCENE_LANDSCAPES = {
+const DRAWN_KINDS = {
+  forestEdge: FOREST_EDGE,
   forest: {
     name: "Las",
-    treePictures: SCENE_TREE_PICTURES,
-    trees: SCENE_FOREST,
-    snow: SCENE_SNOW,
+    pictures: SCENE_TREE_PICTURES,
+    ground: SCENE_SNOW,
+    still: "forest-scene.png",
+    mayLeave: {},
   },
-} as const satisfies Record<string, SceneLandscape>;
+  deepForest: DEEP_FOREST,
+  packGround: PACK_GROUND,
+  clearcut: CLEARCUT,
+  lair: LAIR,
+  ravine: RAVINE,
+  wasteland: WASTELAND,
+  den: DEN,
+  deadZone: DEAD_ZONE,
+  slope: SLOPE,
+  ridge: RIDGE,
+} as const satisfies Record<LandscapeKind, SceneKind>;
+
+type DrawnStill = (typeof DRAWN_KINDS)[keyof typeof DRAWN_KINDS]["still"];
+
+/**
+ * The names of the still pictures of the kinds of place, each of which the game's entry has to
+ * import. Where a kind widens its name to any string, this is a name no picture has, so that the
+ * entry stops compiling instead of letting a kind go without its picture.
+ */
+export type SceneStillFile = string extends DrawnStill
+  ? "a kind widens the name of its still picture"
+  : DrawnStill;
+
+/** The kinds of place, by key; the type asks for all of them. */
+export const SCENE_KINDS: Readonly<Record<LandscapeKind, SceneKind>> =
+  DRAWN_KINDS;
+
+/** The layouts of the maps, by key; a map names its own. */
+export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
+  forest1: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: SCENE_FOREST,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 120, y: 50 }, right: { x: 265, y: 50 } },
+  },
+  ...FOREST_EDGE_LAYOUTS,
+  ...DEEP_FOREST_LAYOUTS,
+  ...PACK_GROUND_LAYOUTS,
+  ...CLEARCUT_LAYOUTS,
+  ...LAIR_LAYOUTS,
+  ...RAVINE_LAYOUTS,
+  ...WASTELAND_LAYOUTS,
+  ...DEN_LAYOUTS,
+  ...DEAD_ZONE_LAYOUTS,
+  ...SLOPE_LAYOUTS,
+  ...RIDGE_LAYOUTS,
+};

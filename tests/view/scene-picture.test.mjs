@@ -34,7 +34,7 @@ import {
 } from "../../dist/browser/view/scene-fight.js";
 import {
   sceneDrawing,
-  tintShown,
+  warmthShown,
 } from "../../dist/browser/view/scene-picture.js";
 import {
   propSide,
@@ -43,6 +43,7 @@ import {
 import { chooseMovement } from "../../dist/browser/view/scene-movement.js";
 import { GATHERING_MOVEMENTS } from "../../dist/browser/sim/data/movements-gathering.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
+import { createOverlay } from "../../dist/browser/view/stage-overlay.js";
 import {
   endEffectBegins,
   momentBegins,
@@ -64,7 +65,7 @@ const SENT = {
   characterId: 1,
 };
 const ALWAYS = { kind: "always" };
-// The still picture of the forest, which the data of the scene do not name (D-552).
+// The still picture of the forest, written out here and not read from the data of the scene (D-552).
 const STILL_PICTURE = "forest-scene.png";
 
 // The places of the scene (D-318) in the pixels of the 336 × 152 frame, as the data of the scene
@@ -140,6 +141,9 @@ const picked = (state) =>
 const gathers = (state) =>
   Object.values(GATHERING_MOVEMENTS).includes(picked(state).movement);
 const at = (x) => ({ kind: "at", place: { x, y: GROUND } });
+// decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge"
+const AT_THE_FIRE = { ...at(MAGE_AT_FIRE), faces: "right" };
+const AT_THE_EDGE = { ...at(RIGHT_EDGE), faces: "right" };
 const STAYS = { kind: "stays" };
 
 test("a game without a map run has no scene", () => {
@@ -202,7 +206,7 @@ test("Wytwórz — ognisko, Zapal — ognisko and Zasil — Patyk walk the mage 
     { kind: "feedCampfire", item: "stick" },
   ];
   for (const action of actions) {
-    assert.deepEqual(goalOf(doing(action)), at(MAGE_AT_FIRE), action.kind);
+    assert.deepEqual(goalOf(doing(action)), AT_THE_FIRE, action.kind);
   }
 });
 
@@ -221,7 +225,7 @@ test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal —
   // decision: D-318 "The character walks to the place its current action leads it to"
   assert.deepEqual(
     goalOf(doing({ kind: "flintCampfire" })),
-    at(MAGE_AT_FIRE),
+    AT_THE_FIRE,
     "flintCampfire",
   );
 });
@@ -271,7 +275,7 @@ test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right e
     { kind: "walkToCampfire" },
   ];
   for (const action of actions) {
-    assert.deepEqual(goalOf(doing(action)), at(RIGHT_EDGE), action.kind);
+    assert.deepEqual(goalOf(doing(action)), AT_THE_EDGE, action.kind);
   }
 });
 
@@ -1031,7 +1035,7 @@ test("each prop's facing is the side its middle lies on, from the places of the 
   }
 });
 
-// --- the smaller flame, the tint of the light and the frost -------------------------------------
+// --- the smaller flame, the warmth, the gold and the frost -------------------------------------
 
 const FIRE_AT = () => sent().run.character.at;
 const burningWith = (minutesLeft) =>
@@ -1122,51 +1126,62 @@ test("the smaller flame's file holds pixels alone, is the full flame's sheet wit
 });
 
 const run = (patch) => withRun(sent(), patch);
-const tintAt = (patch) => sceneDrawing(run(patch)).tint;
+const lightAt = (patch) => {
+  const { warmth, gold } = sceneDrawing(run(patch));
+  return [warmth, gold];
+};
 
-// D-316. Catches a tint that is not even in the streak, one that reaches 0.8 at another
-// streak than the map asks for (Las 480, Las — głębiej 540), one that goes past 0.8 without a
-// completion, and one that is 1 before it. The required streaks are the maps' own data.
-test("the tint is the streak's share of the required streak times 0.8, and 1 at a completion alone", () => {
+// D-620. Catches a warmth that is not even in the streak, one that is full at another streak than
+// the map asks for (Las 480, Las — głębiej 540), one that goes past it, and a gold before a
+// completion or none at one. The required streaks are the maps' own data.
+test("the warmth is the streak's share of the required streak, level above it, and the gold is 1 at a completion alone", () => {
   // decision: D-132 "After a completion the screen stays on the state of the game minute of the completion and time stands still for that map run, and „Teraz” reads the map's completion text, in Las „Las rozwiązany” and in Las — głębiej „Las — głębiej rozwiązany”, in the role `positive`, the clock in the header standing at that game minute, such as „Minuta 480”, and the end-of-run window (D-368) opens of itself over the screen, its header included and the menu bar not, under the same completion text as its title, in the role `positive`, and the light of the scene stands in full gold (D-315)"
-  // decision: D-316 "The tint of its light (D-315), never blue and never greying the scene as the pause does, follows the streak"
-  assert.equal(tintAt({ streak: 0 }), 0);
-  assert.equal(tintAt({ streak: 120 }), 0.2);
-  assert.equal(tintAt({ streak: 480 }), 0.8);
-  assert.equal(tintAt({ streak: 481 }), 0.8);
-  assert.equal(tintAt({ streak: 100000 }), 0.8);
-  assert.equal(tintAt({ streak: 480, completion: { minute: 480 } }), 1);
-  assert.equal(tintAt({ streak: 0, completion: { minute: 1 } }), 1);
+  // decision: D-620 "Over that light the streak lays a slight warmth that grows evenly to the streak the map's condition asks for, and full warm gold comes only at a completion."
+  assert.deepEqual(lightAt({ streak: 0 }), [0, 0]);
+  assert.deepEqual(lightAt({ streak: 120 }), [0.25, 0]);
+  assert.deepEqual(lightAt({ streak: 480 }), [1, 0]);
+  assert.deepEqual(lightAt({ streak: 481 }), [1, 0]);
+  assert.deepEqual(lightAt({ streak: 100000 }), [1, 0]);
+  assert.deepEqual(
+    lightAt({ streak: 480, completion: { minute: 480 } }),
+    [1, 1],
+  );
+  assert.deepEqual(lightAt({ streak: 0, completion: { minute: 1 } }), [0, 1]);
   const deep = "forestDeep";
-  assert.equal(tintAt({ mapId: deep, streak: 270 }), 0.4);
-  assert.equal(tintAt({ mapId: deep, streak: 540 }), 0.8);
-  assert.equal(
-    tintAt({ mapId: deep, streak: 540, defeatedAttacks: 1 }),
-    0.8,
+  assert.deepEqual(lightAt({ mapId: deep, streak: 270 }), [0.5, 0]);
+  assert.deepEqual(lightAt({ mapId: deep, streak: 540 }), [1, 0]);
+  assert.deepEqual(
+    lightAt({ mapId: deep, streak: 540, defeatedAttacks: 1 }),
+    [1, 0],
     "a streak that meets only one requirement is no completion",
   );
 });
 
-test("the tint grows evenly in the streak, never down", () => {
-  // decision: D-316 "The tint of its light (D-315), never blue and never greying the scene as the pause does, follows the streak"
+test("the warmth grows evenly in the streak, never down", () => {
+  // decision: D-620 "Over that light the streak lays a slight warmth that grows evenly to the streak the map's condition asks for, and full warm gold comes only at a completion."
   let last = -1;
   for (let streak = 0; streak <= 600; streak++) {
-    const tint = tintAt({ streak });
-    assert.ok(tint >= last, `streak ${streak}`);
-    last = tint;
+    const [warmth] = lightAt({ streak });
+    assert.ok(warmth >= last, `streak ${streak}`);
+    last = warmth;
   }
-  assert.equal(tintAt({ streak: 240 }) * 2, tintAt({ streak: 480 }));
+  assert.equal(lightAt({ streak: 240 })[0] * 2, lightAt({ streak: 480 })[0]);
 });
 
 const frostAt = (temperature) =>
   sceneDrawing(run({ body: { ...sent().run.body, temperature } })).frost;
 
-// D-372. Catches a frost at 37 °C, a thickness that does not follow the cold evenly from 37 to 35 °C
-// (half, 8 pixels, at 36 °C), one that is not whole pixels, one that goes on below 35 °C, and one that
-// shrinks as the body cools.
+// D-372. Catches a frost at 37 °C, a first frost of one pixel or one that comes at another
+// temperature, a thickness that does not follow the cold evenly from 37 to 35 °C (half, 8 pixels, at
+// 36 °C), one that is not whole pixels, one that goes on below 35 °C, and one that shrinks as the body
+// cools. A sixteenth of the way to half a pixel is 36.9375 °C.
 test("the frost is none at 37 °C, half of 16 pixels at 36 °C and the whole 16 at 35 °C and below", () => {
   // decision: D-372 "The scene shows frost on the edges of its frame"
   assert.equal(frostAt(37), 0);
+  assert.equal(frostAt(36.94), 0);
+  assert.equal(frostAt(36.93), 2);
+  assert.equal(frostAt(36.85), 2);
+  assert.equal(frostAt(36.65), 3);
   assert.equal(frostAt(36.5), 4);
   assert.equal(frostAt(36), 8);
   assert.equal(frostAt(35.5), 12);
@@ -1178,6 +1193,7 @@ test("the frost is none at 37 °C, half of 16 pixels at 36 °C and the whole 16 
   for (let degrees = 37; degrees >= 34; degrees -= 0.01) {
     const thickness = frostAt(degrees);
     assert.ok(Number.isInteger(thickness), `${degrees}`);
+    assert.notEqual(thickness, 1, `${degrees}`);
     assert.ok(thickness >= last, `${degrees}`);
     last = thickness;
   }
@@ -1194,73 +1210,111 @@ test("the frost follows the body's temperature and nothing else, the streak incl
   );
 });
 
-/** A tint shown after a first draw at `shown` (an unplaced first one). */
+/** The colours the overlay paints on the frame with a frost of `thickness`, as `0xrrggbb`. */
+function paintedColours(thickness) {
+  const colours = new Set();
+  const renderer = {
+    setRenderTarget() {},
+    render(cover) {
+      const { data } = cover.material.map.image;
+      for (let at = 0; at < data.length; at += 4)
+        if (data[at + 3] === 255)
+          colours.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
+    },
+  };
+  const frost = { fill: 0x010101, outline: 0x020202, crystal: 0x030303 };
+  createOverlay(renderer, { frost }).draw({
+    strengths: { frost: thickness },
+    specks: [],
+  });
+  return colours;
+}
+
+// D-372. Catches a first frost that is the outline alone or the fill alone.
+test("the first frost the overlay paints holds both its outline and its fill", () => {
+  // decision: D-372 "Its inner edge is ragged, so its thickness is the depth of its deepest teeth, and where there is any frost it starts at two pixels of thickness, the outline together with the fill."
+  assert.deepEqual(
+    [...paintedColours(frostAt(36.93))].sort((a, b) => a - b),
+    [0x010101, 0x020202],
+  );
+});
+
+/** A warmth shown after a first draw at `shown` (an unplaced first one). */
 const SHOWN = (shown, from = null, serial = 1) => ({ shown, from, serial });
 
-// D-316, D-322. Catches a tint that returns at once, one that returns while time stands, one that
+// D-620, D-322. Catches a warmth that returns at once, one that returns while time stands, one that
 // jumps at a death or a completion, and one that is restarted by a return already running.
-test("the tint shown stands at once at a first draw and where a map run starts, wherever it stood", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
-  assert.deepEqual(tintShown(null, 0.4, "going", false), SHOWN(0.4));
-  assert.deepEqual(tintShown(SHOWN(0.8), 0, "going", true), SHOWN(0, null, 2));
+test("the warmth shown stands at once at a first draw and where a map run starts, wherever it stood", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
+  assert.deepEqual(warmthShown(null, 0.4, "going", false), SHOWN(0.4));
   assert.deepEqual(
-    tintShown(SHOWN(0.8, 0.8), 0, "paused", true),
+    warmthShown(SHOWN(0.8), 0, "going", true),
+    SHOWN(0, null, 2),
+  );
+  assert.deepEqual(
+    warmthShown(SHOWN(0.8, 0.8), 0, "paused", true),
     SHOWN(0, null, 2),
   );
 });
 
-test("while the scene goes on, a fall of the target starts a return from the tint shown, and a rise only follows", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
-  assert.deepEqual(tintShown(SHOWN(0.8), 0, "going", false), SHOWN(0, 0.8, 2));
+test("while the scene goes on, a fall of the target starts a return from the warmth shown, and a rise only follows", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   assert.deepEqual(
-    tintShown(SHOWN(0.8), 0.7, "going", false),
+    warmthShown(SHOWN(0.8), 0, "going", false),
+    SHOWN(0, 0.8, 2),
+  );
+  assert.deepEqual(
+    warmthShown(SHOWN(0.8), 0.7, "going", false),
     SHOWN(0.7, 0.8, 2),
   );
   assert.deepEqual(
-    tintShown(SHOWN(0.2), 0.3, "going", false),
+    warmthShown(SHOWN(0.2), 0.3, "going", false),
     SHOWN(0.3, null, 1),
   );
   const same = SHOWN(0.2);
-  assert.equal(tintShown(same, 0.2, "going", false), same, "nothing changed");
+  assert.equal(warmthShown(same, 0.2, "going", false), same, "nothing changed");
   // A return that runs is kept, a rise and a further fall alike: no jump from where it has got to.
   const running = SHOWN(0, 0.8, 2);
   assert.deepEqual(
-    tintShown(running, 0.04, "going", false),
+    warmthShown(running, 0.04, "going", false),
     SHOWN(0.04, 0.8, 2),
   );
   assert.deepEqual(
-    tintShown(SHOWN(0.04, 0.8, 2), 0, "going", false),
+    warmthShown(SHOWN(0.04, 0.8, 2), 0, "going", false),
     SHOWN(0, 0.8, 2),
   );
 });
 
-test("while time stands, in the player's pause and at a discovery, the tint shown is kept, and the return starts where the scene goes on", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
+test("while time stands, in the player's pause and at a discovery, the warmth shown is kept, and the return starts where the scene goes on", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   for (const standing of ["paused", "discovery"]) {
     const held = SHOWN(0.8);
-    assert.equal(tintShown(held, 0, standing, false), held, standing);
-    assert.equal(tintShown(held, 0.9, standing, false), held, standing);
+    assert.equal(warmthShown(held, 0, standing, false), held, standing);
+    assert.equal(warmthShown(held, 0.9, standing, false), held, standing);
   }
   const held = SHOWN(0.8);
   assert.deepEqual(
-    tintShown(tintShown(held, 0, "paused", false), 0, "going", false),
+    warmthShown(warmthShown(held, 0, "paused", false), 0, "going", false),
     SHOWN(0, 0.8, 2),
   );
 });
 
-test("at a death and at a completion the tint stands at once where the streak or the completion puts it, and a return running is dropped", () => {
-  // decision: D-316 "A loss of the streak while the map run goes on takes the tint back to the cool one"
-  assert.deepEqual(tintShown(SHOWN(0.6), 0, "dead", false), SHOWN(0, null, 2));
+test("at a death and at a completion the warmth stands at once where the streak puts it, and a return running is dropped", () => {
+  // decision: D-620 "A loss of the streak takes the warmth back over 2 s, and in the player's pause and at a discovery the return waits until the scene goes on; at a death, at a completion, at the start of a map run, after „Restart” and after a load the light stands at once where it belongs."
   assert.deepEqual(
-    tintShown(SHOWN(0.8), 1, "completed", false),
+    warmthShown(SHOWN(0.6), 0, "dead", false),
+    SHOWN(0, null, 2),
+  );
+  assert.deepEqual(
+    warmthShown(SHOWN(0.8), 1, "completed", false),
     SHOWN(1, null, 2),
   );
   assert.deepEqual(
-    tintShown(SHOWN(0, 0.8, 2), 0, "dead", false),
+    warmthShown(SHOWN(0, 0.8, 2), 0, "dead", false),
     SHOWN(0, null, 3),
   );
   const stood = SHOWN(1);
-  assert.equal(tintShown(stood, 1, "completed", false), stood);
+  assert.equal(warmthShown(stood, 1, "completed", false), stood);
 });
 
 // --- the three moments in which time stands still (D-322) ---------
@@ -1526,11 +1580,10 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
     const linear = (v) => ((v / 255 + 0.055) / 1.055) ** 2.4;
     return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
   };
-  for (const { x, y, rise, delay, shade } of specks) {
+  for (const { x, y, rise, delay } of specks) {
     for (const value of [x, y, rise, delay / 100])
       assert.ok(Number.isInteger(value), `${x},${y}: a whole number`);
     assert.ok(rise >= 1 && delay >= 0 && delay <= 900);
-    assert.ok(["bright", "faint"].includes(shade));
     for (let row = y - rise; row <= y; row++)
       assert.ok(
         luminance(frame.pixels[row][x]) > 0.5,
@@ -1549,15 +1602,11 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
 // Catches a plaque row that would stand over the mage's badge or outside the frame, and a death sheet
 // that is not the mage's own size: the places the data gives are inside the frame of 336 × 152.
 test("the places of the moments in the data lie inside the frame", () => {
-  const { centreX, y, step, perRow, rowStep, from } = SCENE_MOMENTS.discovery;
+  const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;
   assert.equal(centreX, SCENE.clearingX + SCENE.mageMiddle);
   assert.ok(centreX - (perRow / 2) * step > 0);
   assert.ok(centreX + (perRow / 2) * step < SCENE.width);
   assert.ok(y - rowStep > 0, "a second row stands in the frame");
-  for (const point of Object.values(from)) {
-    assert.ok(point.x > 0 && point.x < SCENE.width);
-    assert.ok(point.y > 0 && point.y < SCENE.height);
-  }
 });
 
 // D-322, D-271, D-273. The death sheet holds pixels alone and six frames of 64 × 64 pixels;

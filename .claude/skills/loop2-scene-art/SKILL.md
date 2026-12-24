@@ -1,31 +1,34 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture, an effect or a movement of the scene.
+description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture, a landscape, weather, an effect or a movement of the scene.
 ---
 
 # loop2-scene-art
 
-Scripts and an order of steps for a task that adds or changes a picture, an effect or a movement of the scene:
+Scripts and an order of steps for a task that adds or changes a picture, a landscape, the light or the
+weather, an effect or a movement of the scene:
 the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.
 
 The rules stay where they are, and this skill does not repeat them; read them before the steps:
 D-271 (where the pictures come from, and that the colour of an effect stands out from the ground it
-stands on), D-315 (what the light and the tint of the scene fall on), D-317 (how long effects last, and that the scene shows no flash of its whole area), D-349
+stands on), D-314 (the kinds of place), D-315 (what the light and the warmth of the scene fall on),
+D-317 (how long effects last, and that the scene shows no flash of its whole area), D-620 (the light and
+the weather of a map), D-622 (how a landscape stands in the data and what it keeps clear), D-349
 (the scene has two sizes, one and two times its frame of 336 × 152 px: 672 × 304 px in the computer
 layout, and in the phone layout the larger of the two that fits the width), D-415 (the maker of a change
-judges the colour of an effect against its prop and whether another element covers it, no threshold
-decides, and the merge does not wait for the human; only the human changes the colour of the cold
-layer) and the sections "The screen of a map run" and "The style of the mage and of the wolf" of
+picks the colours of the light, the weather and the effects, draws the landscapes, and judges the colour
+of an effect against its prop and whether another element covers it, no threshold decides, and the merge
+does not wait for the human; only the human changes the colour of the cold layer) and the sections "The screen of a map run" and "The style of the mage and of the wolf" of
 `guidelines/styleguide-browser-view.md`. The second gives the style of a new drawing, in which the
 craftsman follows the mage and the bear and the fox follow the wolf.
 
 The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
 the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
-`assets/sprites/forest-scene.png`, 336 × 152 px, is the still picture of its forest (D-551), the sky,
-the snow and the trees in full light: the scripts below take it as the ground, and it is not what the
-running game shows.
+Each kind of place has a still picture of 336 × 152 px (D-551), the sky, the ground and the landscape
+in full light. The examples below take that of the forest, `assets/sprites/forest-scene.png`, as the
+ground: take that of the kind the change is about, and remember it is not what the running game shows.
 
 The options of a script stand in the comment at its head. A file that is no sound PNG (or, for the
 frames of `loop2-play` that `flashes.mjs` and `contrast.mjs` read, no baseline JPEG) ends a script with `error: <file>: <what is wrong>` and
@@ -92,9 +95,10 @@ A task goes through as many steps as its picture needs; most stop at the second.
      `berry-bush.png` shows their size, 9 to 27 px high beside a mage of 34, a dark outline of one pixel
      and four to six colours.
    - Give it a shape no other thing has, not a colour alone, and draw no light of a fire and no shadow on
-     the snow, which the scene lays (D-315).
-   - Look at it on the snow at both sizes of the scene, `preview.mjs` with `--scale 1` and `--scale 2`,
-     with the cloud of dust beside it, and make the second and third checks below.
+     the ground, which the scene lays (D-315).
+   - Look at it on the ground of the kinds of place it may stand in, snow and bare ground alike, at both
+     sizes of the scene, `preview.mjs` with `--scene <still>` and `--scale 1` and `--scale 2`, with the
+     cloud of dust beside it, and make the second and third checks below.
    - A prop of a resource enters `SCENE_PROPS` in `src/browser/sim/data/scene.ts` with its place, the
      place of the mage at it (`mageAt`, `mageFaces`) and the one across it (`across`), and with it the
      movement the resource is gathered in (section "Movements"); `tests/view/scene-props.test.mjs`
@@ -107,7 +111,7 @@ A task goes through as many steps as its picture needs; most stop at the second.
 Each check gives numbers and an image for the description of the request, and the maker of the
 change judges from them; the merge does not wait for the human, who may have any of it changed
 afterwards (D-415). A check sets no threshold: a threshold binds only where a decision gives one, as D-271
-gives the frost 3:1 against the snow, and a number that looks low is no ground to write a threshold
+gives the frost 3:1 against the ground, and a number that looks low is no ground to write a threshold
 into a decision, a test or a rule of style.
 
 1. **The scale of a new drawing against the mage or the wolf.** Measure the figure each frame draws,
@@ -131,8 +135,9 @@ into a decision, a test or a rule of style.
    A sample is `<picture>@<x>,<y>`, one pixel of a picture, or `#rrggbb`. Name a sample for each
    colour of the prop that the effect lies over or against, not for one convenient pixel, and as
    many of the ground. Which prop an effect stands at, and where, is in `src/browser/sim/data/scene.ts`.
-   Samples of picture files are before the light of the scene: the canvas lays its daylight, the
-   light of the fire, shadows, fog, glow, blur and the tint over what it draws. A frame of the running
+   Samples of picture files are before the light of the scene: the canvas lays the light of the map's
+   time and weather, that of the fire, shadows, fog, glow, blur and the warmth or the gold over what it
+   draws. A frame of the running
    game (`loop2-play`, in a browser that draws with the graphics card, its section "Check the look of
    the scene") shows them, and `--ground` and `--prop` read it, but a frame is the screen
    scaled down to fit 800 px, lossy (JPEG) and with its colour at half resolution, so a pixel of it
@@ -161,9 +166,10 @@ into a decision, a test or a rule of style.
    before you count.
 
 3. **Whether the effect is covered by another element of the scene.** Lay the effect and every
-   element that may cover it over the forest, in the order of the layers of the scene that the section
+   element that may cover it over the still picture of the kind (`--scene`, the forest's where left
+   out), in the order of the layers of the scene that the section
    "The screen of a map run" of the style guide gives, the last `--put` on top, and look at the preview.
-   The still picture holds the sky, the snow and the trees already, and the preview shows no light and
+   The still picture holds the sky, the ground and the landscape already, and the preview shows no light and
    none of the elements of the page that stand over the canvas (the badge, the plaques, the flying
    icon), which cover what lies under them:
 
@@ -205,7 +211,9 @@ their drawings are in `src/browser/sim/data/figure-parts.ts`.
 
 Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
 with no line of the view changed (D-18). The movements of gathering stand in
-`src/browser/sim/data/movements-gathering.ts`, which `src/browser/sim/data/movements.ts` takes in.
+`src/browser/sim/data/movements-gathering.ts` and those of the other actions outside a fight in
+`src/browser/sim/data/movements-doings.ts`, with their plays; `src/browser/sim/data/movements.ts` takes
+both in. The stances the two share are in `src/browser/sim/data/movement-legs.ts`.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
@@ -242,13 +250,33 @@ Each resource is gathered in a movement of its own (D-720, D-364), so a new reso
 `tests/view/gathering-movements.test.mjs` names a resource that lacks one, two resources with one
 movement, another doing that plays a movement of gathering, and a shift of a part of a pixel.
 
+Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement and a held thing of its
+own (D-720), so a new action adds:
+
+1. a described movement in `DOING_MOVEMENTS`, unlike every other in the whole body, with `still` naming
+   an image that shows the thing. It repeats, but where the action is one short gesture;
+2. its row in `DOING_PLAYS`, under the kind of the action. `when: "both"` in the movement plays it on
+   the way too, in place of the run;
+3. the picture of the thing and its row in `DOING_THINGS` in `src/browser/sim/data/things-doings.ts`
+   ("A thing in a hand" below), unlike every other in its shape and not in its colour alone.
+
+A character that stands at the right edge of the scene has 29 pixels from its middle to the frame, so
+what tells the action fits there. The hand and the thing leave the face free in at least a part of the
+movement; an image whose thing lies over the face names another `order` or the other hand. The badge of
+the action hides on a phone what stands higher than the mage's hat, so a raised thing stays below it.
+Sparks and flames in the hand flash at most three times a second.
+
+`tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own.
+
 ### A thing in a hand
 
-A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, under its identifier: its
+A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, which takes in `DOING_THINGS` of
+`src/browser/sim/data/things-doings.ts`, under its identifier: its
 `picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
 between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
 as a figure facing right holds it. Quarter turns give the eight directions; a thing that looks the
-same both ways names one cell twice. The grip falls on the arm's `hand`, and the thing lies just
+same both ways names one cell twice, and one never held aslant may show in `slanted` another state of
+itself, such as the belt worn. The grip falls on the arm's `hand`, and the thing lies just
 behind its arm.
 
 - The movement names the hand in `holds`, with the thing's identifier or `null`.
@@ -310,7 +338,7 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
 
 - `<kind>` is `characters`, `creatures`, `things` or `landscapes`.
 - `<identifier>` is the key the game's data use: `campfire` for the campfire, `dust` for the dust, the
-  key of a prop or a character or creature, the key of a landscape. A prop whose key is `campfire` or
+  key of a prop or a character or creature, the key of a kind of place. A prop whose key is `campfire` or
   `dust` stops `npm run drawings`.
 - `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
   digits and hyphens. It never changes, even when more variants come. A removed label is not given
@@ -319,10 +347,10 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   `git log --diff-filter=D --name-only -- assets/sprite-variants/`.
 - Put one PNG per part in the folder, named by the part's key: a motion such as `idle.png`, the
   campfire's `full.png` and `low.png`, `picture.png` for a prop or the dust, and for a landscape one
-  file per tree key: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
+  file per key of the pictures of its kind of place, the tile of the ground left out: the forest's keys are `pineLow`, `pineLow2`, `pineTall`, `pineTall2`, `treeSnow`
   and `saplingSnow`.
 - The description file variant.json has at most two keys, `frames` and `sink`. A character and a
-  creature need it; for a thing it is optional, and a landscape's trees have one frame each, so its
+  creature need it; for a thing it is optional, and a landscape's pictures have one frame each, so its
   description gives no frames:
 
   ```json
@@ -340,7 +368,7 @@ A file that is missing is a gap, not an error. The page then shows the label in 
 drawing with the words "Brakuje:" and the names of the missing files, and never the present drawing in
 its place. The rest of the page still works. Extinguished is drawn from `full.png` in grey, as in the
 game, so the campfire's extinguished version is a gap exactly when `full.png` is missing. A landscape
-variant is a gap as a whole while one of its trees is missing. A file the script cannot read, a name it
+variant is a gap as a whole while one of its pictures is missing. A file the script cannot read, a name it
 does not know, or any other file in the folder stops `npm run drawings` and names that file; a stray name is
 refused, not skipped, so a misspelt motion does not show up as a gap.
 
@@ -361,16 +389,107 @@ to it. No task cycle makes it on its own.
 Known limit: the shader recognises an ember by its strong red. An ember of a variant in another colour
 does not glow, on the page as in the game.
 
-## The still picture of the forest
+## Landscapes, light and weather
 
-`assets/sprites/forest-scene.png` is never edited by hand. After a change of the forest (its data and
-the pictures of its trees and snow), of the far scale (`src/browser/view/scene-depth.ts`) or of the
-colour of the sky (`--scene-sky` in `src/browser/tokens.css`), draw it anew from the built game and
-commit it; `tests/forest-scene.test.mjs` fails while the file differs from the data.
+The maker of the change draws the landscapes, picks the colours and strengths of the light and of the
+weathers, and judges them from the numbers and a picture the request shows; the merge does not wait
+for the human, who may have any of it changed afterwards (D-415). The forest is the one landscape made
+of the pack's pictures; those of the other kinds of place are the game's own drawings (D-271).
+
+### Where they stand
+
+- The keys of the kinds of place, the layouts, the times of day and the weathers are in
+  `src/browser/sim/data/landscape-words.ts`.
+- A kind of place is its name, its pictures, the tile of its ground, its still picture and `mayLeave`,
+  the edges of the frame by which a picture may leave it. A layout is one map's list of far strips,
+  marks on the ground, standing things and side walls, with the line where the ground ends and the two
+  points of the plaques. No element holds a size: its line gives it.
+  `src/browser/sim/data/scene-landscape.ts` joins them all, holds the forest, and takes the other
+  kinds from the files `landscape-*.ts`.
+- A map names its kind, its layout, its `time` and its `weather` (`src/browser/sim/data/maps.ts`); a
+  rung takes the kind of the map that opens it and names the other three (D-620). No two maps of one
+  kind have the same time together with the same weather (D-621).
+- The colours and strengths are tokens of `src/browser/tokens.css`, which
+  `src/browser/view/scene-look.ts` reads: `--scene-<time>-*`, noon being `--scene-*`, and the tokens of
+  a weather, which `WEATHER_TOKENS` there names. No picture file holds light or weather (D-315).
+  Falling snow and the night have rules of their own in the section "The screen of a map run" of the
+  style guide.
+
+### What a layout keeps clear
+
+D-622 gives the rules, and `tests/view/layout-rules.mjs` holds them on every layout at both scales,
+on the opaque pixels:
+
+- the room for seven props, columns 16 to 319 and lines 122 to 151, takes no standing thing and no far
+  strip; marks lying flat may lie in it;
+- a standing thing's line lies between the horizon and line 121; a wall may come nearer, but in the
+  columns of the campfire, of a prop of its map or of a figure its line lies behind theirs, so a wall
+  at the right side ends at line 135 or farther;
+- nothing standing touches the paths of the specks, columns 104 to 248 and lines 113 to 136, and the
+  ground ends no nearer than line 112;
+- each point of the plaques lies in the upper half of a standing thing, a wall or a far strip on its
+  side of the clearing;
+- every element lies whole in the frame, except by the edges `mayLeave` gives its picture, and at
+  least a tenth of each standing thing and far strip shows;
+- a layout holds pictures of its own kind alone, and every picture of a kind stands in some layout.
+
+A layout that cannot keep the room without losing what its kind shows is named in `ROOM_EXCEPTIONS`
+of that file. That nothing looks like a prop to gather no test holds: look for it on the screenshot.
+
+### A new layout or a new kind
+
+A layout: its key in `LANDSCAPE_LAYOUTS`, its entry in the table of layouts of its kind's file
+(`forest1` stands in
+`src/browser/sim/data/scene-landscape.ts`) and one map that names it.
+
+A kind: D-314 names the twelve kinds, so another one changes that decision. Its key goes into
+`LANDSCAPE_KINDS`; its own file `landscape-<name>.ts` holds the kind, declared
+`as const satisfies SceneKind`, and its layouts; both are joined in
+`src/browser/sim/data/scene-landscape.ts`; the still picture is imported in `src/browser/main.ts`
+(next section); the table of kinds of the style guide gets its row; and every picture of the kind,
+the tile and the still among them, enters the sentence of `README.md` on the own drawings of the
+game.
+
+Draw with the light from the right and do not mirror a picture that carries its own light. A far strip
+gets no fog, so paint it paler than what stands in front of it. In clear weather a thing standing
+farther than line 106 takes so much fog that it may look paler than a dark strip behind it. Look at a
+layout before any map is played, then run its tests:
 
 ```sh
 npm run build
-node scripts/forest-scene.mjs
+mkdir -p .runs/<name>
+node scripts/scene-stills.mjs --layout <key> .runs/<name>
+npm test -- tests/view/scene-landscape.test.mjs
+npm test -- tests/sim/map-landscapes.test.mjs
+```
+
+The still picture has no light, weather, props or campfire, so judge those on a frame of the running
+game (the second check). A change of a colour under the frost needs a new measure of the frost in
+`tests/view/scene-frost-contrast.test.mjs`.
+
+## The still pictures of the kinds of place
+
+Each kind of place has one still picture in `assets/sprites/`, named by its row in the data (`still`);
+that of the forest is `assets/sprites/forest-scene.png`. It shows the layout of the kind's first map in
+the order of the maps, under the colour of the sky (`--scene-sky` in `src/browser/tokens.css`), and is
+never edited by hand. After a change of a layout, a picture of a kind, the far scale
+(`src/browser/view/scene-depth.ts`) or the colour of the sky, draw the pictures anew from the built
+game and commit them; `tests/scene-stills.test.mjs` fails while a file differs from the data.
+
+```sh
+npm run build
+node scripts/scene-stills.mjs
+```
+
+A new kind gets its picture from the same two commands, once its row names the file in `still` and the
+layout of its first map is in the data; the game's entry, `src/browser/main.ts`, imports the file, and
+does not compile without it. While a kind is being made, two options draw into an existing directory
+outside `assets/sprites/`, such as one under `.runs/`: `--layout <key>` draws any layout, and `--equal`
+draws at equal scale, the other value of the far scale.
+
+```sh
+mkdir -p .runs/<name>
+node scripts/scene-stills.mjs --layout <key> --equal .runs/<name>
 ```
 
 ## Flashes
