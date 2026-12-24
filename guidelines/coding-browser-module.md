@@ -73,6 +73,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/program-panel.tsx`               | copy        | —        |
 | `src/browser/view/programs-entry.ts`               | do not copy | —        |
 | `src/browser/view/rule-editing.tsx`                | do not copy | —        |
+| `src/browser/view/rule-fault-words.ts`             | copy        | —        |
+| `src/browser/view/rule-fault.tsx`                  | copy        | —        |
 | `src/browser/view/rule-list.tsx`                   | do not copy | —        |
 | `src/browser/view/rule-panel.tsx`                  | copy        | —        |
 | `src/browser/view/rule-picks.ts`                   | copy        | —        |
@@ -109,6 +111,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-view.tsx`                  | copy        | —        |
 | `src/browser/view/screen-address.ts`               | copy        | —        |
 | `src/browser/view/screen-registry.ts`              | copy        | —        |
+| `src/browser/view/shared-condition-words.ts`       | copy        | —        |
 | `src/browser/view/stage-camera.ts`                 | copy        | —        |
 | `src/browser/view/stage-finish.ts`                 | copy        | —        |
 | `src/browser/view/stage-landscape.ts`              | copy        | —        |

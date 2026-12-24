@@ -1,6 +1,7 @@
 // The reset of a saved game by scope (D-402): the window ticks some of five fields, and the game that
 // stays is made here, so that the window and the page cannot differ about what a scope is.
 import { closedOutings, type Goods } from "./closed-outings.js";
+import { noFaults } from "./fault-marks.js";
 import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
 import { understandingCounts } from "./knowledge-seen.js";
@@ -153,6 +154,8 @@ export function resetByScope(
       solvedMaps: scope.maps ? [] : state.solvedMaps,
       ruleCounts: countsEnd ? null : state.ruleCounts,
       countsProgram: countsEnd ? null : state.countsProgram,
+      // The faults go with the counts, and with the character whose ended run they name.
+      ruleFaults: countsEnd || scope.characters ? noFaults() : state.ruleFaults,
       run,
       paused,
       loops: outingsEnd ? {} : state.loops,

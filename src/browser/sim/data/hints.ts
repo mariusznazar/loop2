@@ -1,6 +1,7 @@
 import type { ActionId } from "./actions.js";
 import { CAMPFIRE } from "./campfire.js";
 import type { ConditionList } from "../types.js";
+import type { SharedPlace } from "../shared-condition.js";
 import type { ItemId } from "./items.js";
 
 /**
@@ -47,7 +48,8 @@ export type HintElement =
   | "unsavedBar"
   | "amberBar"
   | "programList"
-  | "ruleActionPick";
+  | "ruleActionPick"
+  | "sharedRule";
 
 /**
  * What a button of a hint does: go on to the next step, skip the steps (or the window with them), close the
@@ -75,7 +77,8 @@ export type HintScreen = "headquarters" | "character" | "maps";
  * The moment a hint stands in: a visit of a screen, the first map run, the entry to the screen Postać that
  * shows the tab „Umiejętności”, a bracket in the editing of a rule or a rule group, the band of a
  * discovery, the character chilled, the band of a discovery that names the item, the copy changed, a
- * program rule that cannot start, or the copy holding two program rules.
+ * program rule that cannot start, the copy holding two program rules, or a common condition that rules
+ * of a rule group share (D-810).
  */
 export type HintMoment =
   | { kind: "visit"; screen: HintScreen }
@@ -88,7 +91,8 @@ export type HintMoment =
         | "chilled"
         | "copyChanged"
         | "ruleCannotStart"
-        | "copyTwoRules";
+        | "copyTwoRules"
+        | "sharedCondition";
     }
   | { kind: "discoveryNames"; item: ItemId | typeof CAMPFIRE.id };
 
@@ -154,6 +158,23 @@ export type HintBracketWindow = HintWindowBase & {
   example: { condition: ConditionList; marks: readonly string[] };
 };
 
+/**
+ * A step of the advice of a common condition (D-810): one step at its element like a later moment, whose text
+ * depends on the place of the rules that share the condition. Each of the texts of `texts` holds the placeholder
+ * `{warunek}`, which the view fills with the condition. The texts of the start and the end also hold `{reguły}`,
+ * filled with the number of the rules and the words of `ruleWords` in the form that number takes; `numberWords`
+ * gives the numbers written as words, and every other number stands in digits.
+ */
+export type HintAdvice = Omit<HintMomentStep, "kind" | "text"> & {
+  kind: "advice";
+  texts: Record<SharedPlace, string>;
+  numberWords: Readonly<Partial<Record<number, string>>>;
+  ruleWords: Record<
+    Exclude<SharedPlace, "whole">,
+    { one: string; few: string; many: string }
+  >;
+};
+
 /** A step of a later moment: one step at its element, with the small heading „Podpowiedź”. */
 export type HintMomentStep = {
   kind: "step";
@@ -189,6 +210,7 @@ export type HintDef =
   | HintSkillsWindow
   | HintBracketWindow
   | HintMomentStep
+  | HintAdvice
   | HintAnimation;
 
 const skip: HintButton = { label: "Pomiń", act: "skip" };
@@ -537,6 +559,34 @@ export const HINTS = {
       },
     ],
   ),
+  sharedCondition: {
+    kind: "advice",
+    moment: { kind: "sharedCondition" },
+    element: "sharedRule",
+    heading: "Podpowiedź",
+    title: "Wspólny warunek",
+    texts: {
+      start:
+        "{reguły} ten sam warunek: „{warunek}”. Możesz dodać nad nią grupę z tym warunkiem i przenieść je tam w tej samej kolejności. W samych regułach wystarczy wtedy „Zawsze”.",
+      end: "{reguły} ten sam warunek: „{warunek}”. Możesz dodać pod nią grupę z tym warunkiem i przenieść je tam w tej samej kolejności. W samych regułach wystarczy wtedy „Zawsze”.",
+      whole:
+        "Wszystkie reguły tej grupy mają ten sam warunek: „{warunek}”. Możesz wpisać go w warunku grupy. W samych regułach wystarczy wtedy „Zawsze”.",
+    },
+    numberWords: { 3: "Trzy", 4: "Cztery" },
+    ruleWords: {
+      start: {
+        one: "pierwsza reguła tej grupy ma",
+        few: "pierwsze reguły tej grupy mają",
+        many: "pierwszych reguł tej grupy ma",
+      },
+      end: {
+        one: "ostatnia reguła tej grupy ma",
+        few: "ostatnie reguły tej grupy mają",
+        many: "ostatnich reguł tej grupy ma",
+      },
+    },
+    buttons: { main: understood },
+  },
   pickAnimation: {
     ...later(
       { kind: "copyTwoRules" },

@@ -30,9 +30,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { nowAndNext, type RuleSigns } from "../sim/run-readouts.js";
-import type { GameState, GroupId, Program, RuleGroup } from "../sim/types.js";
+import type { RuleFault } from "../sim/rule-faults.js";
+import type {
+  GameState,
+  GroupId,
+  Program,
+  RuleGroup,
+  RuleId,
+} from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { causeOf } from "./rule-fault.js";
 import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
@@ -84,7 +92,37 @@ export type RuleListProps = {
    * the list then carries the mark of the element that animation's step stands at (D-525).
    */
   copyOfRun?: boolean;
+  /**
+   * The standing marks of the rules: each rule that surely will not start, with its fault (`standingMarks`,
+   * D-305). Left out or empty, no row carries a mark.
+   */
+  faults?: Record<RuleId, RuleFault>;
+  /** The name of the character the explanations of the faults give. */
+  name?: string;
 };
+
+const NO_FAULTS: Record<RuleId, RuleFault> = {};
+const NO_APART: RuleId[] = [];
+
+/**
+ * The bottom of the lowest bar of tabs that sticks to the top of the window and so hides what lies under it
+ * (`.tab-bar`, sticky at the top in the phone layout); 0 where no bar sticks there.
+ */
+function stuckBarBottom(): number {
+  let bottom = 0;
+  for (const bar of document.querySelectorAll<HTMLElement>(".tab-bar")) {
+    const box = bar.getBoundingClientRect();
+    if (box.top <= 1 && box.bottom > bottom) bottom = box.bottom;
+  }
+  return bottom;
+}
+
+/** The groups that hold one of the rules `ids`. */
+function groupsHolding(program: Program, ids: RuleId[]): GroupId[] {
+  return program.groups
+    .filter((group) => group.rules.some((rule) => ids.includes(rule.id)))
+    .map((group) => group.id);
+}
 
 export type RuleListHandlers = {
   /**
@@ -217,6 +255,8 @@ export function RuleListView({
   legend = false,
   pick = null,
   copyOfRun = false,
+  faults = NO_FAULTS,
+  name = "",
   onCommit,
   onOpen,
   onFoldedChange,
@@ -226,6 +266,70 @@ export function RuleListView({
   // The keys the focus goes to once the program an edit made is drawn, in the order tried.
   const pendingFocus = useRef<string[] | null>(null);
   const phone = usePhoneLayout();
+  const [openFault, setOpenFault] = useState<RuleId | null>(null);
+  // The rule of the open explanation and its cause, set apart by „Pokaż obie reguły” (D-811).
+  const [apartPair, setApartPair] = useState<{
+    of: RuleId;
+    cause: RuleId;
+  } | null>(null);
+  // The pair to scroll to once the groups it stands in are unfolded.
+  const pendingScroll = useRef<{ of: RuleId; cause: RuleId } | null>(null);
+  // An explanation goes with its mark: once the rule has no mark, its explanation folds (D-305).
+  useEffect(() => {
+    if (openFault !== null && faults[openFault] === undefined) {
+      setOpenFault(null);
+      setApartPair(null);
+    }
+  }, [faults, openFault]);
+
+  // Both rows of the pair in sight where they fit below the bar of tabs, otherwise the cause alone.
+  useEffect(() => {
+    const pair = pendingScroll.current;
+    if (pair === null) return;
+    const rowOf = (id: RuleId) =>
+      root.current?.querySelector<HTMLElement>(`[data-rule="${id}"]`) ?? null;
+    const of = rowOf(pair.of);
+    const cause = rowOf(pair.cause);
+    if (of === null || cause === null) return;
+    pendingScroll.current = null;
+    if (typeof cause.scrollIntoView !== "function") return;
+    const rows = [of, cause].map((row) => row.getBoundingClientRect());
+    const top = Math.min(...rows.map((box) => box.top));
+    const bottom = Math.max(...rows.map((box) => box.bottom));
+    const barBottom = stuckBarBottom();
+    if (bottom - top <= window.innerHeight - barBottom)
+      window.scrollBy({
+        top: (top + bottom) / 2 - (barBottom + window.innerHeight) / 2,
+      });
+    else cause.scrollIntoView({ block: "center" });
+  }, [folded, apartPair]);
+
+  function toggleFault(id: RuleId): void {
+    setApartPair(null);
+    setOpenFault((current) => (current === id ? null : id));
+  }
+
+  function showBoth(id: RuleId): void {
+    const fault = faults[id];
+    const cause = fault === undefined ? null : causeOf(fault);
+    if (cause === null) return;
+    const unfolded = folded.filter(
+      (each) => !groupsHolding(program, [id, cause]).includes(each),
+    );
+    setApartPair({ of: id, cause });
+    pendingScroll.current = { of: id, cause };
+    if (unfolded.length !== folded.length) onFoldedChange(unfolded);
+  }
+
+  // The mark of a folded header unfolds the group and the explanation of its first rule with a fault.
+  function openGroupFault(groupId: GroupId): void {
+    const group = program.groups.find((each) => each.id === groupId);
+    const first = group?.rules.find((each) => faults[each.id] !== undefined);
+    if (first === undefined) return;
+    setApartPair(null);
+    setOpenFault(first.id);
+    onFoldedChange(folded.filter((each) => each !== groupId));
+  }
 
   function commit(next: Program, focus: string[], move?: MoveHint): void {
     pendingFocus.current = focus;
@@ -286,6 +390,17 @@ export function RuleListView({
     plaques: plaqueRules(state, signs),
     pick: pickMarks(pick, program, folded),
     amber,
+    program,
+    faults,
+    name,
+    openFault,
+    toggleFault,
+    apart:
+      apartPair !== null && apartPair.of === openFault
+        ? [apartPair.of, apartPair.cause]
+        : NO_APART,
+    showBoth,
+    openGroupFault,
     drag,
     track,
     onOpen,

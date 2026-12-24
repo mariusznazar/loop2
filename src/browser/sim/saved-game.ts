@@ -24,6 +24,7 @@ import {
   listWithoutHoles,
   ownData,
 } from "./document-checks.js";
+import { FAULT_WAIT_MS } from "./fault-marks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
@@ -88,6 +89,9 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  KeptRuleFault,
+  RuleFaultReason,
+  RuleFaults,
   RuleId,
   RunCharacter,
   RunRecord,
@@ -112,7 +116,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 30;
+export const SAVED_GAME_VERSION = 31;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -504,6 +508,65 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
   for (const [key, ruleCount] of entries(value))
     counts[identityKey(key)] = count(ruleCount);
   return counts;
+}
+
+const FAULT_REASONS: Record<RuleFaultReason, true> = {
+  contradictory: true,
+  covered: true,
+  threshold: true,
+};
+
+/** The map and the character of the run that ended with the faults, or none; a character of the team. */
+function outingOf(
+  value: unknown,
+  characters: ReadonlyMap<CharacterId, Character>,
+): RuleFaults["outing"] {
+  if (value === null) return null;
+  const read = fields(value, ["map", "character"]);
+  const character = identity(read.character);
+  if (!characters.has(character)) refuse();
+  return { map: oneOf(read.map, MAPS), character };
+}
+
+/**
+ * The faults of rules (D-206): each entry a rule of the counts the game holds, with its reason and a
+ * waited time that is a finite number from 0 to 15 000 ms, and below 15 000 only while a map run goes
+ * on. The outing is set only once a map run has ended with a fault, and while none stands it is null,
+ * so the faults and the outing agree as fields of one document (D-213). Entries never name a rule the
+ * counts lack, since the counts belong to the program the faults were read from.
+ */
+function ruleFaults(
+  value: unknown,
+  counts: Record<RuleId, number> | null,
+  run: GameMapRun | null,
+  characters: ReadonlyMap<CharacterId, Character>,
+): RuleFaults {
+  const read = fields(value, ["rules", "outing"]);
+  const running = run !== null && !mapRunEnded(run);
+  const rules: Record<RuleId, KeptRuleFault> = {};
+  for (const [key, entry] of entries(read.rules)) {
+    const rule = identityKey(key);
+    if (counts === null || !Object.hasOwn(counts, rule)) refuse();
+    const fault = fields(entry, ["reason", "waitedMs"]);
+    const waitedMs = finite(fault.waitedMs, 0);
+    if (waitedMs > FAULT_WAIT_MS || (waitedMs < FAULT_WAIT_MS && !running))
+      refuse();
+    rules[rule] = { reason: oneOf(fault.reason, FAULT_REASONS), waitedMs };
+  }
+  const held = Object.keys(rules).length > 0;
+  const outing = outingOf(read.outing, characters);
+  if (outing !== null) {
+    // The outing is of the run that ended with the faults; after „Zakończ” no run stands, and the outing stays.
+    if (!held || running) refuse();
+    if (
+      run !== null &&
+      (run.mapId !== outing.map || run.character.id !== outing.character)
+    )
+      refuse();
+  } else if (held && !running) {
+    refuse();
+  }
+  return { rules, outing };
 }
 
 function hex(value: unknown): Hex {
@@ -1793,6 +1856,7 @@ const GAME_KEYS = [
   "knowledgeSeen",
   "ruleCounts",
   "countsProgram",
+  "ruleFaults",
   "team",
   "nextCharacterId",
   "run",
@@ -1942,6 +2006,7 @@ function game(value: unknown): GameState {
     knowledgeSeen: knowledgeSeen(read.knowledgeSeen, known),
     ruleCounts: counts,
     countsProgram,
+    ruleFaults: ruleFaults(read.ruleFaults, counts, run, records.characters),
     team: theTeam,
     nextCharacterId,
     run,
