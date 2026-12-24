@@ -257,6 +257,7 @@ test("a blow under way ends also where its turn would now be too short to show",
 });
 
 test("a slower pace shows the turns not begun, and the turn passed over that is under way stays a threat", () => {
+  // decision: D-831 "A turn too short for a player to tell its actions is passed over and never made up for"
   const turns = [KICKED, KICKED, KICKED, KICKED];
   const fast = planned(turns, 400, { pace: 16 });
   const plan = planFightAnew(fast, { turns, leftMs: 4000, pace: 1 }, 150);

@@ -166,6 +166,7 @@ test("a rule asking about a resource reads it as the renewal of the attack leave
 });
 
 test("a change of the rules or of the program in an attack gives the whole encounter anew", () => {
+  // decision: D-830 "It reads them from a function of the simulation that gives, at the attack, the turns the fight resolves to with the program as it stands, computed anew after every change of the program"
   // decision: D-141 "Editing the program during the encounter leaves its resolution minute, attack generator and cooldown intact, and resets solving progress as D-131 gives."
   const state = advanceMinutes(attacked(KICK), 2).state;
   const before = encounterTurns(state);

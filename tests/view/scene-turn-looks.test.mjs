@@ -70,6 +70,7 @@ const fall = (signs = []) => ({ side: "fall", signs });
 const stepsOf = (looks) => looks.map(({ steps }) => steps);
 
 test("a bite that takes health gets the hurt and one that takes none is held off", () => {
+  // decision: D-831 "In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them"
   const looks = looksOf([turn(bite(7), did(KICK)), turn(bite(0), did(KICK))]);
   assert.deepEqual(
     looks.map(({ steps }) => steps[0]),
@@ -189,6 +190,7 @@ const fireKills = (characterAction) =>
   });
 
 test("where the fire beats the creature, the fall is the only step with the creature first and follows the character's action with the character first", () => {
+  // decision: D-833 "Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it"
   const lit = turn(bite(), did(EMBER));
   const creatureFirst = looksOf([lit, fireKills(null)], {
     outcome: "creatureDefeated",

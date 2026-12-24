@@ -64,6 +64,7 @@ const lightest = (row) => {
 };
 
 test("every spell of a fight has its pictures, and no blow, kick or dodge has any", () => {
+  // decision: D-833 "Blows, kicks and bites bring no flash and are read from the movement of both sides, and only the spells of a fight flash."
   // decision: D-833 "Each spell has besides its flash a movement and a picture that does not flash, by which it is known also where its flash is left out (D-317)."
   assert.ok(SPELLS.length > 0);
   assert.deepEqual(Object.keys(SPELL_PICTURES).sort(), SPELLS);

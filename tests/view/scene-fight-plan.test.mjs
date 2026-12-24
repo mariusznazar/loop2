@@ -62,6 +62,7 @@ const wait = (turn, ms, losingMs) => ({ kind: "wait", turn, ms, losingMs });
 const STANDS = { kind: "stands" };
 
 test("one turn at 1× follows the run-in, threatens first and ends with its steps at their own length", () => {
+  // decision: D-831 "A turn longer than its movements begins with the threat of both sides"
   const plan = planned([TURN], { leftMs: 5000, now: 1000 });
   assert.deepEqual(times(plan), [[1300, 6000]]);
   assert.deepEqual(
@@ -83,6 +84,7 @@ test("one turn at 1× follows the run-in, threatens first and ends with its step
 });
 
 test("turns of one fight divide the time after the run-in equally, each with a threat of its own", () => {
+  // decision: D-830 "The turns divide the time of the fight among them"
   const plan = planned([TURN, TURN, TURN, TURN], { leftMs: 5000 });
   assert.deepEqual(times(plan), [
     [300, 1475],
@@ -104,6 +106,7 @@ test("turns of one fight divide the time after the run-in equally, each with a t
 });
 
 test("a turn shorter than its steps at 4× has no threat and plays both at one share of their lengths", () => {
+  // decision: D-831 "A turn longer than its movements begins with the threat of both sides, the creature swaying with its head down and its teeth bared and the character standing ready, and ends with the movements; in a shorter one all the movements go faster by one share and no threat stands before them."
   const plan = planned(
     [turnOf([BITE, KICK], [300, 500]), turnOf([BITE, KICK], [300, 500])],
     { leftMs: 875, pace: 4 },
@@ -175,6 +178,7 @@ test("a fight read with less time left than the run-in takes has no turn to show
 });
 
 test("a turn of 160 ms is shown and one just under it is passed over, whatever its steps", () => {
+  // decision: D-831 "A turn too short for a player to tell its actions is passed over and never made up for"
   const stop = (turns, leftMs) =>
     shown(planned(turns, { leftMs, madeAt: "attackStop" }));
   const fall = turnOf([BITE, KICK, FALL]);
@@ -184,6 +188,7 @@ test("a turn of 160 ms is shown and one just under it is passed over, whatever i
 });
 
 test("after the last turn its last image stands", () => {
+  // decision: D-831 "After the last turn its last image stands until the outcome of the fight comes."
   const plan = planned([turnOf([BITE, KICK, FALL], [400, 400, 350])], {
     leftMs: 5000,
   });
@@ -193,6 +198,7 @@ test("after the last turn its last image stands", () => {
 });
 
 test("the creature loses its turn from its beginning to its end, over and over, and never threatens", () => {
+  // decision: D-831 "A creature that loses its turn does not threaten in it"
   // The run-in ends at 300, so the turn of the loss is the second, from 1300 to 2300.
   const plan = planned([TURN, turnOf([LOST, KICK])], { leftMs: 2300 });
   assert.deepEqual(
@@ -274,6 +280,7 @@ test("at the stop of a discovery in the attack both sides stand, and the turns t
 });
 
 test("a fight met in its middle divides its whole time after the run-in's share, with the creature standing", () => {
+  // decision: D-830 "After a load in a fight, or a return to the screen of the map run, the turns divide its whole time as usual."
   const turns = [TURN, TURN];
   const middle = planned(turns, {
     leftMs: 2000,

@@ -145,6 +145,7 @@ test("before the spell that takes the turn the creature stands still, and after 
 });
 
 test("the hand holds the weapon until the end of the blow that breaks it, and two halves of it then drop", () => {
+  // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn."
   const plan = planOf([turnOf(BITE, BREAKS)]);
   const before = frameAt(plan, 4300);
   assert.deepEqual([mage(before)[1], before.pieces], [{}, []]);
@@ -272,6 +273,7 @@ test("a character that lacks a drawing of a movement stands as with none, and it
 });
 
 test("under reduced motion each step shows one still picture of both sides and no threat stands", () => {
+  // decision: D-831 "Under the system's setting for reduced motion (D-317) a turn shows one still picture for each of its actions, in their order, with no threat before them and no flash"
   const plan = planOf([spark]);
   const first = stillAt(plan, 400);
   assert.deepEqual(beast(first), ["wolf-bite.png", 2, 4, 0]);

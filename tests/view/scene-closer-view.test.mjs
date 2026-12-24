@@ -39,6 +39,7 @@ const coming = () =>
   );
 
 test("the closer view is 1/1.28 of the scene on its lower edge, round the middle of the sides and inside the scene", () => {
+  // decision: D-349 "In a fight the camera of the scene comes closer, up to 1.28 times"
   // decision: D-835 "The lower edge of that part lies on the lower edge of the frame and its middle at the middle between the two sides of the fight, moved no farther than the edges of the frame allow."
   const cases = [
     ["in the middle", 168, 36.75],
@@ -120,6 +121,7 @@ test("under reduced motion the view is the usual one", () => {
 });
 
 test("a place of the scene lies enlarged in the frame of the closer view, and back", () => {
+  // decision: D-835 "The camera comes closer by showing a smaller part of the frame, enlarged to the whole picture"
   const right = { x: 73.5, y: 33.25, width: 262.5, height: 118.75 };
   near(placeInFrame({ x: 168, y: 136 }, right), { x: 120.96, y: 131.52 });
   near(placeInFrame({ x: 336, y: 152 }, right), { x: 336, y: 152 });
