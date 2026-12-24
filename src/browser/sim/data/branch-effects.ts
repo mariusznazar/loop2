@@ -75,6 +75,11 @@ export type BranchEffect =
       amount: number;
     }
   | { kind: "lastingWrap"; blows: number }
+  /**
+   * Food eaten at a burning campfire takes `percent` of the cooling of the body away for `minutes`
+   * game minutes, under the cap of clothing, „Ciepły posiłek” (D-58).
+   */
+  | { kind: "warmMeal"; percent: number; minutes: number }
   | { kind: "cleanFlame" | "scout" | "firstStrike" }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
   | { kind: "cleanFlint" }

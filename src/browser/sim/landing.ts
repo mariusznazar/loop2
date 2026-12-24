@@ -5,6 +5,7 @@ import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
 import {
   campfireLightCount,
@@ -136,11 +137,27 @@ export type Landing = Pick<
   | "body"
   | "natureEnergy"
   | "wrap"
+  | "warmMeal"
   | "campfires"
   | "burningItems"
   | "pieceRandom"
   | "flintRandom"
 >;
+
+/**
+ * The warm meal after food is eaten: with „Ciepły posiłek” on a tile whose campfire burns in this
+ * moment, the minutes of the branch set anew, whatever was left of an earlier meal; otherwise the
+ * meal as it was (D-58).
+ */
+function mealEaten(
+  state: Landing,
+  skills: CharacterSkills,
+): MapRun["warmMeal"] {
+  const here = campfireHere(state);
+  return skillBonus(skills, "warmMeal") > 0 && here && here.minutesLeft > 0
+    ? { minutesLeft: BRANCHES.warmMeal.effect.minutes }
+    : state.warmMeal;
+}
 
 /**
  * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
@@ -251,6 +268,7 @@ function landUse<T extends Landing>(
           state.body,
           food.satiety + skillBonus(skills, "nourishment", "eat"),
         ),
+        warmMeal: mealEaten(state, skills),
       };
     }
     case "craft": {

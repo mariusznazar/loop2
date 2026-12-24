@@ -47,7 +47,7 @@ import { sensed, wrapMinute } from "./spells.js";
 import { summoned } from "./branch-actions.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
-import { wornInsulation, wornMinute } from "./worn.js";
+import { coolingTakenAway, mealMinute, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
@@ -523,7 +523,7 @@ function summonedHere(
 
 /**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
- * Otulina, its cooling slowed by the clothing worn, D-58, D-481), then the world, then the finish
+ * Otulina, its cooling slowed by the clothing worn and a warm meal, D-58, D-481), then the world, then the finish
  * of the current activity where it ends in this minute. Where the character dies the step stops
  * there: nothing else moves and no rule is picked. Combat minutes skip the body and the ordinary
  * action, advancing only the world and the streak. `finishMinute` must follow to resolve combat,
@@ -552,8 +552,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmthAt(run, run.character.at) + warmth,
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
-    wornInsulation(run.character),
+    coolingTakenAway(run.character, run.warmMeal),
   );
+  // A minute of the warm meal passes in the body's step, as the clothing wears (D-71).
+  const warmMeal = mealMinute(run.warmMeal);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
   const character = wornMinute(run.character);
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
@@ -571,6 +573,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         body: lived.body,
         natureEnergy,
         wrap,
+        warmMeal,
         streak: streakAfter(run.streak, lived.lostHealth),
         death: { minute, cause },
       },
@@ -601,6 +604,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         body,
         natureEnergy,
         wrap,
+        warmMeal,
         streak,
         ...world,
       },
@@ -615,6 +619,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     body,
     natureEnergy,
     wrap,
+    warmMeal,
     campfires: world.campfires,
     burningItems: world.burningItems,
     pieceRandom: run.pieceRandom,

@@ -69,7 +69,7 @@ const skills = {
     name: "Jedzenie",
     // „Zjedz” with every food, and the making of dried berries (D-479).
     grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
-    thresholds: [15, 40, 80, 140, 230],
+    thresholds: [15, 40, 80, 140, 230, 360, 540],
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
@@ -446,6 +446,7 @@ export const BRANCHES = {
     effect: { kind: "nourishment", actions: ["eat"], amount: 5 },
     preview: { base: 0, step: 5, unit: "% sytości więcej" },
   },
+  warmMeal: BRANCHES_WITHOUT_NUMBER.warmMeal,
   strongerRoll: {
     skill: "tending",
     tier: 1,

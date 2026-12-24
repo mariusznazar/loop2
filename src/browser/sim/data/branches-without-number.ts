@@ -37,6 +37,15 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "condition", condition: "attackPossibleWithin" },
   },
+  warmMeal: {
+    skill: "eating",
+    tier: 4,
+    name: "Ciepły posiłek",
+    description:
+      "Posiłek zjedzony przy płonącym ognisku na godzinę spowalnia stygnięcie",
+    costs: [3],
+    effect: { kind: "warmMeal", percent: 50, minutes: 60 },
+  },
   summoning: {
     skill: "senseSpell",
     tier: 4,

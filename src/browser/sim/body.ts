@@ -1,13 +1,14 @@
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/maps.js";
 import { wrapLeft } from "./spells.js";
-import type { Body, DeathCause, MapRun } from "./types.js";
+import type { Body, DeathCause, MapRun, WarmMeal } from "./types.js";
 import { warmthAt } from "./world.js";
 import {
+  coolingTakenAway,
   insulatedCooling,
+  mealMinute,
   nothingWorn,
   type Worn,
-  wornInsulation,
   wornMinute,
 } from "./worn.js";
 
@@ -83,8 +84,8 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
 /**
  * One game minute of the body: the warmth of what burns on the character's tile less the cooling
- * of the map's ambient temperature, of which worn clothing takes `insulation` percent away, none by
- * default, the rest kept at the body's decimal places (D-58), the temperature capped at the
+ * of the map's ambient temperature, of which worn clothing and a warm meal take `insulation` percent
+ * away, none by default, the rest kept at the body's decimal places (D-58), the temperature capped at the
  * starting one; satiety falls, not below 0; health falls for chilled and for starving, read from
  * the values just computed, or rises where neither, not above the starting health. Health at 0 or
  * less stands at 0 and gives the cause of death: cold where chilled, otherwise hunger. `lostHealth`
@@ -176,16 +177,18 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
  * chilled, counted as `bodyMinute` cools it: the minutes whose end leaves it at or above the
  * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
  * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
- * slows the cooling no more (D-481). Null where the map does not cool the body below the threshold
+ * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58). Null where the map does not cool the body below the threshold
  * at all (D-333).
  */
 export function minutesUntilChilled(
   body: Body,
   map: MapDef,
   worn: Worn = nothingWorn(),
+  meal: WarmMeal | null = null,
 ): number | null {
   let current = body;
   let clothed = worn;
+  let warmed = meal;
   let minutes = 0;
   for (;;) {
     const next = bodyMinute(
@@ -193,13 +196,14 @@ export function minutesUntilChilled(
       0,
       map,
       BALANCE.body.healthRegain,
-      wornInsulation(clothed),
+      coolingTakenAway(clothed, warmed),
     ).body;
     if (next.temperature < BALANCE.body.chilledBelow) return minutes;
     // Stops where the body no longer cools, also on a value that is not a number, so it cannot loop.
     if (!(next.temperature < current.temperature)) return null;
     current = next;
     clothed = wornMinute(clothed);
+    warmed = mealMinute(warmed);
     minutes += 1;
   }
 }
@@ -228,14 +232,14 @@ export function minutesUntilStarving(body: Body, map: MapDef): number {
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
  * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
  * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); otherwise the minutes it lasts
- * in the clothing the character wears.
+ * in the clothing the character wears and with its warm meal.
  * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
  * are whole, rounded down by the counting.
  */
 export function needNotes(
   run: Pick<
     MapRun,
-    "body" | "character" | "campfires" | "burningItems" | "wrap"
+    "body" | "character" | "campfires" | "burningItems" | "wrap" | "warmMeal"
   >,
   map: MapDef,
 ): NeedNotes {
@@ -246,7 +250,12 @@ export function needNotes(
   } else if (warmthAt(run, run.character.at) > 0) {
     temperature = { kind: "fire" };
   } else {
-    const minutes = minutesUntilChilled(run.body, map, run.character);
+    const minutes = minutesUntilChilled(
+      run.body,
+      map,
+      run.character,
+      run.warmMeal,
+    );
     const wrap = wrapLeft(run);
     if (minutes === null) temperature = { kind: "not-cooling" };
     else if (wrap?.kind === "minutes")
