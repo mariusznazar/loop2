@@ -3,7 +3,7 @@
  * the light it stands in, from the time of day and the weather they name (D-620).
  * Pure; nothing runs when the module is imported.
  */
-import type { MapDef } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
 import { readSceneLook } from "./scene-look.js";
 import type { SceneHour, SceneLook, Styles } from "./scene-look.js";

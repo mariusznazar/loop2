@@ -16,7 +16,8 @@
  */
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
-import { MAPS, type MapDef, type MapId } from "../sim/data/maps.js";
+import { MAPS, type MapId } from "../sim/data/maps.js";
+import { type MapDef } from "../sim/data/map-defs.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameMapRun, GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";

@@ -10,7 +10,7 @@ import { CREATURES } from "../sim/data/creatures.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
-import type { MapDef } from "../sim/data/maps.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import { DOING_KINDS } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import {

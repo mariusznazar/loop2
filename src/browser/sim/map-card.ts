@@ -1,5 +1,9 @@
 import { minutesUntilChilled, startingBody } from "./body.js";
-import type { MapAttackerDef, MapDef, MapResourceDef } from "./data/maps.js";
+import type {
+  MapAttackerDef,
+  MapDef,
+  MapResourceDef,
+} from "./data/map-defs.js";
 
 /**
  * The game minutes a body stays at or above the chill threshold with no warmth, from its starting
