@@ -81,8 +81,7 @@ const WOLF_AFTER = {
     ],
   },
 };
-// The strike is the action „Uderz” whose status in the data reads „Uderza”, so the paragraph names no weapon (D-443).
-const WOLF_AFTER_TEXT = `${WOLF_BEFORE_TEXT} Wilk gryzie: −7 · Mag uderza: wilk 18/24 · Wilk pokonany.`;
+const WOLF_AFTER_TEXT = `${WOLF_BEFORE_TEXT} Wilk gryzie: −7 · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.`;
 
 const all = (root) => [root, ...root.querySelectorAll("*")];
 const byClass = (root, name) =>

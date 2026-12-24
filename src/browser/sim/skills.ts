@@ -1,4 +1,5 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
+import type { BranchEffect } from "./data/branch-effects.js";
 import {
   ITEMS,
   type ItemId,
@@ -12,7 +13,6 @@ import {
   SKILLS,
   MINIMUM_ACTION_MINUTES,
   type BranchDef,
-  type BranchEffect,
   type BranchId,
   type GrownPair,
   type SkillDef,

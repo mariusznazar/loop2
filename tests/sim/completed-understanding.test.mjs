@@ -32,6 +32,7 @@ const DATA = {
     gather: { revealedBy: { kind: "gathered", item: "stick" } },
     chop: { revealedBy: { kind: "treeDiscovered", skill: "fishing" } },
     strike: { revealedBy: { kind: "attacked", creature: "wolf" } },
+    parry: { revealedBy: { kind: "attackedByAny" } },
     shout: { revealedBy: { kind: "met", archetype: "scout" } },
     quiet: { revealedBy: { kind: "backpackFull" } },
   },
@@ -132,6 +133,77 @@ test("an action revealed by a held creature enters, and a creature revealed by a
   assert.ok(
     !completedUnderstanding(NOTHING, NOTHING, DATA).actions.includes("strike"),
   );
+});
+
+test("an entry revealed by an attack of any creature enters with any held creature, and not without one", () => {
+  // decision: D-548 "An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it."
+  const result = completedUnderstanding(
+    held({ creatures: ["bear"] }),
+    NOTHING,
+    DATA,
+  );
+  assert.ok(result.actions.includes("parry"));
+  assert.ok(!result.actions.includes("strike"), "the wolf is not held");
+  assert.ok(
+    !completedUnderstanding(NOTHING, NOTHING, DATA).actions.includes("parry"),
+  );
+});
+
+// The set of combat (D-143) with the two spells of the bear (D-150), their trees, and „Zawierucha”,
+// which the tree of „Podmuch” reveals.
+const SET_OF_COMBAT = {
+  actions: [
+    "strike",
+    "kick",
+    "dodge",
+    "spark",
+    "gust",
+    "gale",
+    "equip",
+    "ember",
+    "frost",
+  ],
+  conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
+  trees: [
+    "oneHandedCombat",
+    "kicking",
+    "dodging",
+    "sparkSpell",
+    "gustSpell",
+    "emberSpell",
+    "frostSpell",
+  ],
+};
+
+test("a carried game that knows the bear and no wolf gets the set of combat with today's data, and one who holds it gets nothing twice", () => {
+  // decision: D-548 "An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it."
+  const carried = completedUnderstanding(
+    held({ creatures: ["bear"] }),
+    newUnderstanding(),
+  );
+  // Beside the set, a new game holds „Eksploruj”, „Zawsze” and the mage (D-118), and „Eksploruj” grows
+  // the tree of Eksploracja.
+  const expected = {
+    actions: ["explore", ...SET_OF_COMBAT.actions],
+    conditions: ["always", ...SET_OF_COMBAT.conditions],
+    trees: ["exploration", ...SET_OF_COMBAT.trees],
+    items: [],
+    creatures: ["bear"],
+    archetypes: ["elementalMage"],
+  };
+  for (const [list, ids] of Object.entries(expected))
+    assert.deepEqual([...carried[list]].sort(), [...ids].sort(), list);
+  assert.deepEqual(
+    completedUnderstanding(carried, newUnderstanding()),
+    carried,
+  );
+});
+
+test("a carried game that knows no creature gets nothing of the set of combat", () => {
+  // decision: D-548 "Any other event is one of play, which carrying never supposes, so it adds nothing"
+  const carried = completedUnderstanding(held(), newUnderstanding());
+  for (const [list, ids] of Object.entries(SET_OF_COMBAT))
+    for (const id of ids) assert.ok(!carried[list].includes(id), id);
 });
 
 test("an entry revealed by the meeting of a held archetype enters with it", () => {

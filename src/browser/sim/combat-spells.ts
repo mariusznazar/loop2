@@ -1,11 +1,12 @@
 import { paidNatureEnergy } from "./body.js";
-import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { combatDamage, natureEnergyCost } from "./program.js";
 import { practiced, skillBonus } from "./skills.js";
 import { wrapLeft } from "./spells.js";
 import type {
   Action,
   CharacterSkills,
+  CombatCreatureEffects,
   MapRun,
   Practice,
   RunCharacter,
@@ -15,9 +16,8 @@ import type {
 /**
  * What the turns of an encounter carry from one to the next: the health of both sides, the one reduction
  * waiting for the next damaging strike with whether a dodge set it (D-144), the practice gathered, the
- * character as its gear and backpack stand, its nature energy and its Otulina, the creature's next
- * actions „Zawierucha” takes
- * that have not come yet (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
+ * character as its gear and backpack stand, its nature energy and its Otulina, the lasting effects on
+ * the creature (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
  */
 export type Fight = {
   characterHealth: number;
@@ -29,8 +29,18 @@ export type Fight = {
   character: RunCharacter;
   natureEnergy: number;
   wrap: Wrap | null;
-  lostTurns: number;
+  lasting: LastingEffects;
   fled: boolean;
+};
+
+/**
+ * The lasting effects on a creature, at most one of a kind; `turns` of each are those still to come,
+ * and `takesNext` says whether slowing takes the next of them, every other one counted from the cast.
+ */
+export type LastingEffects = {
+  stun?: Extract<LastingEffect, { kind: "stun" }>;
+  burn?: Extract<LastingEffect, { kind: "burn" }>;
+  slow?: Extract<LastingEffect, { kind: "slow" }> & { takesNext: boolean };
 };
 
 /**
@@ -50,11 +60,12 @@ export function isCombatSpell(kind: Action["kind"]): boolean {
 /**
  * The fight after the character carried out a spell of combat in its turn, and the damage it dealt:
  * the nature energy of the spell taken in the turn, from what the turns before left (D-141), one
- * practice of the tree the spell grows (D-193, D-150), and its effect (D-144): „Iskra” its damage of
- * the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down to 0;
- * „Podmuch” the flight that ends the encounter (D-146); „Zawierucha” the creature's next actions,
- * set to the number of the data and never added to those still waiting (D-140). The caller picked
- * the spell, so the energy reaches its price. Inputs stay unchanged.
+ * practice of the tree the spell grows (D-193, D-150), and what it does at once (D-144): „Iskra” its
+ * damage of the data and the bought ranks of „Mocniejsza iskra”, taken off the creature's health down
+ * to 0; „Podmuch” the flight that ends the encounter (D-146); „Zawierucha”, „Żar” and „Szron” nothing
+ * at once, their effect being the one `leftOn` leaves. „Iskra” also deals the damage of „Kruchy lód” to
+ * a slowed creature, and with „Podsycenie” adds a turn to the burning of a creature it does not beat
+ * (D-581). The caller picked the spell, so the energy reaches its price. Inputs stay unchanged.
  */
 export function castInCombat(
   fight: Fight,
@@ -72,30 +83,107 @@ export function castInCombat(
   };
   if (effect !== undefined && "endsInFlight" in effect)
     return { fight: { ...paid, fled: true }, damage: 0 };
-  if (effect !== undefined && "losesTurns" in effect)
-    return { fight: { ...paid, lostTurns: effect.losesTurns }, damage: 0 };
   const base = combatDamage(action, null);
-  if (base === null)
+  if (base === null) {
+    if (effect?.leaves !== undefined) return { fight: paid, damage: 0 };
     throw new Error(`combat: ${action.kind} is no spell of combat`);
-  const damage = base + skillBonus(skills, "damage", action.kind);
+  }
+  const { burn, slow } = fight.lasting;
+  const damage =
+    base +
+    skillBonus(skills, "damage", action.kind) +
+    (slow ? skillBonus(skills, "slowedDamage", action.kind) : 0);
+  const creatureHealth = Math.max(0, fight.creatureHealth - damage);
+  const fed =
+    creatureHealth > 0 ? skillBonus(skills, "burnFeed", action.kind) : 0;
   return {
     fight: {
       ...paid,
-      creatureHealth: Math.max(0, fight.creatureHealth - damage),
+      creatureHealth,
+      lasting: burn
+        ? { ...fight.lasting, burn: { ...burn, turns: burn.turns + fed } }
+        : fight.lasting,
     },
     damage,
   };
 }
 
 /**
- * The fight with the creature's action of this turn lost to „Zawierucha”, one fewer of its lost turns
- * left (D-140); null where none waits and the creature acts. Where the character acts first, the
- * action of the turn in which it cast the spell is the first such action not yet come.
+ * The fight with the lasting effect an action of `kind` leaves on the creature, its numbers those of
+ * the data raised by the bought ranks of `skills` (D-581), its turns set and never added to those still
+ * to come (D-140); the very fight for an action that leaves none.
  */
-export function losingTurn(fight: Fight): Fight | null {
-  return fight.lostTurns > 0
-    ? { ...fight, lostTurns: fight.lostTurns - 1 }
-    : null;
+export function leftOn(
+  fight: Fight,
+  kind: Action["kind"],
+  skills: CharacterSkills,
+): Fight {
+  const leaves = (ACTIONS[kind] as ActionDef).combat?.leaves;
+  if (leaves === undefined) return fight;
+  const left = raisedBy(leaves, skills);
+  return { ...fight, lasting: { ...fight.lasting, [leaves.kind]: left } };
+}
+
+/** The effect of the data as the character's bought ranks leave it on the creature. */
+function raisedBy(leaves: LastingEffect, skills: CharacterSkills) {
+  if (leaves.kind === "burn")
+    return {
+      ...leaves,
+      damage: leaves.damage + skillBonus(skills, "burnDamage"),
+      turns: leaves.turns + skillBonus(skills, "burnTurns"),
+    };
+  if (leaves.kind === "slow")
+    return {
+      ...leaves,
+      turns: leaves.turns + skillBonus(skills, "slowTurns"),
+      takesNext: true,
+    };
+  return leaves;
+}
+
+/**
+ * The start of a turn of the creature under its lasting effects (D-140): the fire takes its damage
+ * before the creature does anything, its health never below 0; a stun takes the turn, and slowing its
+ * first, third, fifth… turn, so a turn both take is lost once and counted by both. Each effect has one
+ * turn fewer to come afterwards. A creature the fire beat does nothing and no other effect counts the
+ * turn. `effects` is what the record holds of burning and slowing, absent where neither acted.
+ */
+export function startedTurn(fight: Fight): {
+  fight: Fight;
+  lost: boolean;
+  effects: CombatCreatureEffects | undefined;
+} {
+  const { stun, burn, slow } = fight.lasting;
+  const effects: CombatCreatureEffects = {};
+  let { creatureHealth } = fight;
+  if (burn !== undefined) {
+    const damage = Math.min(burn.damage, creatureHealth);
+    creatureHealth -= damage;
+    const ends = burn.turns === 1;
+    effects.burn = { damage, creatureHealth, ends };
+  }
+  if (creatureHealth === 0)
+    return { fight: { ...fight, creatureHealth }, lost: false, effects };
+  const lasting: LastingEffects = {};
+  if (stun !== undefined && stun.turns > 1)
+    lasting.stun = { ...stun, turns: stun.turns - 1 };
+  if (burn !== undefined && burn.turns > 1)
+    lasting.burn = { ...burn, turns: burn.turns - 1 };
+  if (slow !== undefined) {
+    const takesTurn = slow.takesNext && stun === undefined;
+    effects.slow = { takesTurn, ends: slow.turns === 1 };
+    if (slow.turns > 1)
+      lasting.slow = {
+        ...slow,
+        turns: slow.turns - 1,
+        takesNext: !slow.takesNext,
+      };
+  }
+  return {
+    fight: { ...fight, creatureHealth, lasting },
+    lost: stun !== undefined || slow?.takesNext === true,
+    effects: burn === undefined && slow === undefined ? undefined : effects,
+  };
 }
 
 /**

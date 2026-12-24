@@ -57,6 +57,7 @@ import type {
   Chest,
   CombatCharacterAction,
   CombatCreatureAction,
+  CombatCreatureEffects,
   CombatExchange,
   CombatOutcome,
   CombatResult,
@@ -106,7 +107,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 28;
+export const SAVED_GAME_VERSION = 29;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -353,6 +354,8 @@ const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   spark: true,
   gust: true,
   gale: true,
+  ember: true,
+  frost: true,
 };
 
 function isCombatVerb(
@@ -1011,11 +1014,55 @@ function characterAction(value: unknown): CombatCharacterAction {
   };
 }
 
-/** A turn of a combat record: the creature's part, or none, and the character's action, or none. */
-function exchange(value: unknown): CombatExchange {
-  const read = fields(value, ["creatureAction", "characterAction"]);
-  const creature = read.creatureAction;
+/** What the fire did in a turn of a combat record. */
+function burnEffect(
+  value: unknown,
+): NonNullable<CombatCreatureEffects["burn"]> {
+  const read = fields(value, ["damage", "creatureHealth", "ends"]);
   return {
+    damage: finite(read.damage, 0),
+    creatureHealth: finite(read.creatureHealth, 0),
+    ends: flag(read.ends),
+  };
+}
+
+/** What slowing did in a turn of a combat record. */
+function slowEffect(
+  value: unknown,
+): NonNullable<CombatCreatureEffects["slow"]> {
+  const read = fields(value, ["takesTurn", "ends"]);
+  return { takesTurn: flag(read.takesTurn), ends: flag(read.ends) };
+}
+
+/** What burning and slowing did in a turn: one of them at least, each present where it acted. */
+function creatureEffects(value: unknown): CombatCreatureEffects {
+  const object = plainObject(value);
+  const acted = (["burn", "slow"] as const).filter((key) =>
+    Object.hasOwn(object, key),
+  );
+  if (acted.length === 0) refuse();
+  const read = fields(object, acted);
+  return {
+    ...(acted.includes("burn") && { burn: burnEffect(read.burn) }),
+    ...(acted.includes("slow") && { slow: slowEffect(read.slow) }),
+  };
+}
+
+/**
+ * A turn of a combat record: the creature's part, or none, the character's action, or none, and what
+ * burning and slowing did, where they acted. A turn slowing took is a lost turn, and a creature the
+ * fire left with no health has no part in the turn (D-213).
+ */
+function exchange(value: unknown): CombatExchange {
+  const object = plainObject(value);
+  const affected = Object.hasOwn(object, "creatureEffects");
+  const keys = ["creatureAction", "characterAction"] as const;
+  const read = fields(
+    object,
+    affected ? [...keys, "creatureEffects" as const] : keys,
+  );
+  const creature = read.creatureAction;
+  const turn: CombatExchange = {
     creatureAction:
       creature === null
         ? null
@@ -1026,14 +1073,36 @@ function exchange(value: unknown): CombatExchange {
       read.characterAction === null
         ? null
         : characterAction(read.characterAction),
+    ...(affected && {
+      creatureEffects: creatureEffects(read.creatureEffects),
+    }),
   };
+  const { burn, slow } = turn.creatureEffects ?? {};
+  if (slow?.takesTurn === true && turn.creatureAction?.kind !== "lost")
+    refuse();
+  if (burn?.creatureHealth === 0 && turn.creatureAction !== null) refuse();
+  return turn;
 }
 
 /**
- * The turns of an encounter. A turn holds no action of the creature only where the character acted
- * first and its own action ended the encounter, beating the creature or fleeing (D-140, D-146), so
- * only as the last turn and with an action of the character: the turns agree with the record's own
- * `first` and `outcome`, reading no game data (D-213).
+ * Whether the fire beat the creature before its action in this turn: it left 0 health, slowing did not
+ * act, no effect ended, and a character that acts after the creature did not act.
+ */
+function burnedDown(turn: CombatExchange, first: boolean): boolean {
+  const { burn, slow } = turn.creatureEffects ?? {};
+  return (
+    burn?.creatureHealth === 0 &&
+    !burn.ends &&
+    slow === undefined &&
+    (first || turn.characterAction === null)
+  );
+}
+
+/**
+ * The turns of an encounter. A turn holds no action of the creature only as the last turn: where the
+ * character acted first and its own action ended the encounter, beating the creature or fleeing, or
+ * where the fire beat the creature before its action (D-140, D-146). The turns agree with the record's
+ * own `first` and `outcome`, reading no game data (D-213).
  */
 function exchanges(
   value: unknown,
@@ -1044,13 +1113,12 @@ function exchanges(
   const endedByCharacter =
     first && (outcome === "creatureDefeated" || outcome === "characterFled");
   turns.forEach((turn, index) => {
-    if (
-      turn.creatureAction === null &&
-      (!endedByCharacter ||
-        index !== turns.length - 1 ||
-        turn.characterAction === null)
-    )
-      refuse();
+    if (turn.creatureAction !== null) return;
+    if (index !== turns.length - 1) refuse();
+    // Where the character's action ended the encounter, no effect started the creature's turn.
+    const unstarted = turn.creatureEffects === undefined;
+    if (unstarted && endedByCharacter && turn.characterAction !== null) return;
+    if (outcome !== "creatureDefeated" || !burnedDown(turn, first)) refuse();
   });
   return turns;
 }

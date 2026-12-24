@@ -1,4 +1,4 @@
-// The carried versions: one full document each of versions 24, 25, 26 and 27 carried into a new game,
+// The carried versions: one full document each of versions 24 to 28 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -25,6 +25,7 @@ import {
   DOCUMENT_OF_25,
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
+  DOCUMENT_OF_28,
 } from "./carried-documents.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -172,63 +173,134 @@ test("a second mage with practice in the gone skill is named once beside the fir
   ]);
 });
 
-test("the document of version 27 keeps its characters, skills and programs, and the ready pieces of its runs reach the chest with no mark", () => {
-  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
-  const { state, report } = carried(DOCUMENT_OF_27);
-  assert.equal(report.rescued, false);
-  assert.equal(report.outingEnded, true);
-  assert.deepEqual(report.lost, []);
-  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
-  assert.deepEqual(programNames(state), [
-    "Program",
-    "Las nocą",
-    "Trzy czasowniki",
-    "Program 2 (z wyprawy)",
-  ]);
-  const [ala, , ewa] = state.team.characters;
-  assert.deepEqual(ala.skills.tending, {
-    practice: 110,
-    ranks: { strongerRoll: 1, pressure: 1 },
-  });
-  assert.deepEqual(ewa.skills.weaponCrafting, {
-    practice: 5,
-    ranks: { strongBinding: 1 },
-  });
-  // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
-  assert.deepEqual(state.team.chestPieces, [
-    { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
-    { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
-    { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
-    { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
-    { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
-    { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
-    { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
-  ]);
-  assert.equal(state.team.chest.pieces.club, 3);
-  assert.equal(state.team.chest.pieces.stoneHatchet, 1);
-});
+/**
+ * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and in version 28
+ * the 1 of the loop's run too.
+ */
+const ROPES = { 27: 3, 28: 4 };
 
-test("a solved order of version 27 that is not settled yet is settled first and does not perish", () => {
-  // decision: D-546 "A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying"
-  // The reader reads no solving condition, so the completion of the run on „Głęboki las” stands for
-  // the solved order, with what a completion leaves in the game before its settlement.
-  const document = edited(DOCUMENT_OF_27, (game) => {
-    game.run.completion = { minute: 212 };
-    game.solvedMaps.push("forestDeep");
-    game.team.characters[0].completedMaps.push("forestDeep");
+/**
+ * Practice and bought ranks in the craftsman's four trees. The practice earns the points the ranks cost
+ * (D-495, D-496, D-562): 6 for 5 in the first tree, 5 for 5, 5 for 4 and 5 for 5 in the others.
+ */
+const CRAFTS = {
+  weaponCrafting: {
+    practice: 60,
+    ranks: { strongBinding: 1, weaponNimbleHands: 1, repair: 1 },
+  },
+  toolCrafting: {
+    practice: 57,
+    ranks: { toolNimbleHands: 1, sturdyTools: 1, sharpening: 1 },
+  },
+  clothingCrafting: {
+    practice: 43,
+    ranks: { clothingNimbleHands: 1, warmWeave: 2, durableSeams: 1 },
+  },
+  fireStriking: { practice: 61, ranks: { quickFlint: 2, dryTinder: 1 } },
+};
+
+for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
+  test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
+    // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
+    const { state, report } = carried(older);
+    assert.equal(report.rescued, false);
+    assert.equal(report.outingEnded, true);
+    assert.deepEqual(report.lost, []);
+    assert.deepEqual(report.emptiedTrees, []);
+    // The programs that hold a gone part (D-547) are named as such, not as lost.
+    assert.deepEqual(report.programsWithGone, [
+      "Las nocą",
+      "Trzy czasowniki",
+      "Program 2 (z wyprawy)",
+    ]);
+    assert.deepEqual(report.programsPassedOver, []);
+    assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
+    assert.deepEqual(programNames(state), [
+      "Program",
+      "Las nocą",
+      "Trzy czasowniki",
+      "Program 2 (z wyprawy)",
+    ]);
+    // Every skill of the document is kept; the carried game may hold empty ones beside them. Ola's
+    // loop closes with the carrying: it gives the 12 and 30 waiting in it and the 2 of its run going on.
+    const fromTheLoop = {
+      exploration: { practice: 14, ranks: {} },
+      smallItemGathering: { practice: 30, ranks: {} },
+    };
+    older.game.team.characters.forEach((character, at) => {
+      const kept = state.team.characters[at];
+      const skills = {
+        ...character.skills,
+        ...(character.name === "Ola" ? fromTheLoop : {}),
+      };
+      for (const [id, skill] of Object.entries(skills)) {
+        assert.deepEqual(kept.skills[id], skill, `${character.name} ${id}`);
+      }
+    });
+    const [ala, , ewa] = state.team.characters;
+    assert.deepEqual(ala.skills.tending, {
+      practice: 110,
+      ranks: { strongerRoll: 1, pressure: 1 },
+    });
+    assert.deepEqual(ewa.skills.weaponCrafting, {
+      practice: 5,
+      ranks: { strongBinding: 1 },
+    });
+    // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
+    assert.deepEqual(state.team.chestPieces, [
+      { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+      { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
+      { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
+      { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+      { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
+      { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0 },
+      { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
+    ]);
+    assert.equal(state.team.chest.pieces.club, 3);
+    assert.equal(state.team.chest.pieces.stoneHatchet, 1);
+    assert.equal(state.team.chest.pieces.rope, ROPES[older.version]);
   });
-  const { state } = carried(document);
-  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest", "forestDeep"]);
-  assert.deepEqual(state.team.characters[0].completedMaps, [
-    "forestEdge",
-    "forest",
-    "forestDeep",
-  ]);
-  // The settlement of the first completion gives a use of the resurrection back, 2 spent to 1.
-  assert.equal(state.team.resurrectionUsesSpent, 1);
-  // The run that ended gives its backpack to the chest no second time.
-  assert.equal(state.team.chest.pieces.stoneHatchet, undefined);
-});
+
+  test(`a craftsman of version ${older.version} keeps the practice and the bought ranks of its three trees of making and its tree of lighting a fire`, () => {
+    // decision: D-545 "In every other case, a change of a number of the tree or a new branch among them, the tree stays bought whole."
+    const document = edited(older, (game) => {
+      const ewa = game.team.characters[2];
+      assert.equal(ewa.archetypeId, "craftsman", "precondition");
+      Object.assign(ewa.skills, structuredClone(CRAFTS));
+    });
+    const { state, report } = carried(document);
+    const ewa = state.team.characters[2];
+    assert.equal(ewa.archetypeId, "craftsman");
+    for (const [id, skill] of Object.entries(CRAFTS)) {
+      assert.deepEqual(ewa.skills[id], skill, id);
+      assert.ok(state.understanding.trees.includes(id), id);
+    }
+    assert.deepEqual(report.emptiedTrees, []);
+    assert.deepEqual(report.lost, []);
+  });
+
+  test(`a solved order of version ${older.version} that is not settled yet is settled first and does not perish`, () => {
+    // decision: D-546 "A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying"
+    // The reader reads no solving condition, so the completion of the run on „Głęboki las” stands for
+    // the solved order, with what a completion leaves in the game before its settlement.
+    const document = edited(older, (game) => {
+      game.run.completion = { minute: 212 };
+      game.solvedMaps.push("forestDeep");
+      game.team.characters[0].completedMaps.push("forestDeep");
+    });
+    const { state } = carried(document);
+    assert.deepEqual(state.solvedMaps, ["forestEdge", "forest", "forestDeep"]);
+    assert.deepEqual(state.team.characters[0].completedMaps, [
+      "forestEdge",
+      "forest",
+      "forestDeep",
+    ]);
+    // The settlement of the first completion gives a use of the resurrection back, 2 spent to 1.
+    assert.equal(state.team.resurrectionUsesSpent, 1);
+    // The run that ended gives its backpack to the chest no second time.
+    assert.equal(state.team.chest.pieces.stoneHatchet, undefined);
+  });
+}
 
 /**
  * The identifiers the document of version 24 holds, by catalogue: the actions, conditions and
@@ -363,6 +435,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_25,
       DOCUMENT_OF_26,
       DOCUMENT_OF_27,
+      DOCUMENT_OF_28,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),

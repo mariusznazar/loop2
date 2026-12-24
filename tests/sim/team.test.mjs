@@ -41,12 +41,14 @@ const ZERO_SKILLS = {
   kicking: { practice: 0, ranks: {} },
   dodging: { practice: 0, ranks: {} },
   tending: { practice: 0, ranks: {} },
-  // The five spell trees of the mage, none practised by a new character (D-379).
+  // The spell trees of the mage after „Płomyk”, none practised by a new character.
   wrapSpell: { practice: 0, ranks: {} },
   sparkSpell: { practice: 0, ranks: {} },
   gustSpell: { practice: 0, ranks: {} },
   senseSpell: { practice: 0, ranks: {} },
   renewSpell: { practice: 0, ranks: {} },
+  emberSpell: { practice: 0, ranks: {} },
+  frostSpell: { practice: 0, ranks: {} },
 };
 /** The gear of a new character: each slot of the data holding none (D-456). */
 const EMPTY_GEAR = {

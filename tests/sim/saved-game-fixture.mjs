@@ -41,7 +41,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 12 trees, 18 actions, 10 conditions, 8 items and 1 creature.
+ * which are 16 trees, 18 actions, 10 conditions, 8 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -56,7 +56,7 @@ export const SEEN = {
  * optional branch the game state has.
  */
 export const DOCUMENT = {
-  version: 28,
+  version: 29,
   game: {
     programs: [
       {
@@ -198,11 +198,21 @@ export const DOCUMENT = {
                   condition: { gone: "Zapas poniżej 8 szt. · tłuk" },
                   action: { gone: "Wytwórz — tłuk" },
                 },
+                {
+                  id: 5,
+                  condition: { kind: "always" },
+                  action: { kind: "ember" },
+                },
+                {
+                  id: 6,
+                  condition: { kind: "always" },
+                  action: { kind: "frost" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 5,
+          nextRuleId: 7,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -218,6 +228,8 @@ export const DOCUMENT = {
         "smallItemGathering",
         "campfireCrafting",
         "flameSpell",
+        "emberSpell",
+        "frostSpell",
         "oneHandedCombat",
         "kicking",
         "dodging",
@@ -290,6 +302,14 @@ export const DOCUMENT = {
             campfireCrafting: { practice: 12, ranks: {} },
             eating: { practice: 0, ranks: {} },
             flameSpell: { practice: 6, ranks: { quickHand: 1 } },
+            emberSpell: {
+              practice: 130,
+              ranks: { strongerEmber: 1, emberFeeding: 1 },
+            },
+            frostSpell: {
+              practice: 130,
+              ranks: { longerFrost: 1, brittleIce: 1 },
+            },
             oneHandedCombat: { practice: 31, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -342,6 +362,8 @@ export const DOCUMENT = {
             campfireCrafting: { practice: 0, ranks: {} },
             eating: { practice: 0, ranks: {} },
             flameSpell: { practice: 0, ranks: {} },
+            emberSpell: { practice: 0, ranks: {} },
+            frostSpell: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -671,6 +693,14 @@ export const DOCUMENT = {
           campfireCrafting: { practice: 12, ranks: {} },
           eating: { practice: 0, ranks: {} },
           flameSpell: { practice: 6, ranks: { quickHand: 1 } },
+          emberSpell: {
+            practice: 130,
+            ranks: { strongerEmber: 1, emberFeeding: 1 },
+          },
+          frostSpell: {
+            practice: 130,
+            ranks: { longerFrost: 1, brittleIce: 1 },
+          },
           oneHandedCombat: { practice: 31, ranks: {} },
           kicking: { practice: 0, ranks: {} },
           dodging: { practice: 0, ranks: {} },
@@ -776,6 +806,9 @@ export const DOCUMENT = {
           outcome: "creatureDeparted",
           exchanges: [
             {
+              creatureEffects: {
+                burn: { damage: 4, creatureHealth: 18, ends: false },
+              },
               creatureAction: {
                 kind: "strike",
                 damage: 7,
@@ -792,6 +825,10 @@ export const DOCUMENT = {
               },
             },
             {
+              creatureEffects: {
+                burn: { damage: 4, creatureHealth: 14, ends: true },
+                slow: { takesTurn: false, ends: false },
+              },
               creatureAction: {
                 kind: "strike",
                 damage: 7,
@@ -808,6 +845,7 @@ export const DOCUMENT = {
               },
             },
             {
+              creatureEffects: { slow: { takesTurn: false, ends: true } },
               creatureAction: {
                 kind: "strike",
                 damage: 7,
@@ -1380,6 +1418,8 @@ export const DOCUMENT = {
               campfireCrafting: { practice: 0, ranks: {} },
               eating: { practice: 0, ranks: {} },
               flameSpell: { practice: 0, ranks: {} },
+              emberSpell: { practice: 0, ranks: {} },
+              frostSpell: { practice: 0, ranks: {} },
               oneHandedCombat: { practice: 0, ranks: {} },
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },
@@ -1490,6 +1530,10 @@ export const DOCUMENT = {
                   characterAction: null,
                 },
                 {
+                  creatureEffects: {
+                    burn: { damage: 3, creatureHealth: 21, ends: true },
+                    slow: { takesTurn: true, ends: false },
+                  },
                   creatureAction: { kind: "lost" },
                   characterAction: {
                     ruleId: 1,
@@ -1641,7 +1685,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 28,
+  version: 29,
   game: {
     programs: [
       {
@@ -1696,6 +1740,8 @@ export const HEADQUARTERS = {
             campfireCrafting: { practice: 0, ranks: {} },
             eating: { practice: 0, ranks: {} },
             flameSpell: { practice: 0, ranks: {} },
+            emberSpell: { practice: 0, ranks: {} },
+            frostSpell: { practice: 0, ranks: {} },
             oneHandedCombat: { practice: 0, ranks: {} },
             kicking: { practice: 0, ranks: {} },
             dodging: { practice: 0, ranks: {} },
@@ -1943,6 +1989,8 @@ export const HEADQUARTERS = {
               campfireCrafting: { practice: 0, ranks: {} },
               eating: { practice: 0, ranks: {} },
               flameSpell: { practice: 0, ranks: {} },
+              emberSpell: { practice: 0, ranks: {} },
+              frostSpell: { practice: 0, ranks: {} },
               oneHandedCombat: { practice: 0, ranks: {} },
               kicking: { practice: 0, ranks: {} },
               dodging: { practice: 0, ranks: {} },

@@ -745,7 +745,11 @@ function happened(
   if (backpackIsFull(after)) found.push({ kind: "backpackFull" });
 
   const attacked = eventOf(events, "attacked");
-  if (attacked) found.push({ kind: "attacked", creature: attacked.creature });
+  if (attacked)
+    found.push(
+      { kind: "attackedByAny" },
+      { kind: "attacked", creature: attacked.creature },
+    );
   // The turns of an encounter resolve beaten in this minute: the creature of the encounter is beaten (D-128).
   const resolved = eventOf(events, "combatEnded");
   if (resolved?.outcome === "creatureDefeated" && after.lastCombat)

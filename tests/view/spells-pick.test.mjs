@@ -80,7 +80,7 @@ function programWith(action) {
 }
 
 test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj” and „Odnów” in that order", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
     groups.map((named) => named.label),
@@ -100,8 +100,8 @@ test("each spell of „Czary” shows its price in brackets after its name, „O
   assert.equal(cells.renew.label, "Odnów (15 energii natury)");
 });
 
-test("„Iskra”, „Podmuch” and „Zawierucha” stand in „Żywność i walka” after „Odskocz” and before „Ucisk”, with „Załóż” ending the group", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+test("the spells of combat stand in „Żywność i walka” after „Odskocz” and before „Ucisk”, „Żar” and „Szron” after „Zawierucha”, with „Załóż” ending the group", () => {
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
     group(groups, "Żywność i walka").map((cell) => cell.value),
@@ -114,18 +114,22 @@ test("„Iskra”, „Podmuch” and „Zawierucha” stand in „Żywność i w
       "spark",
       "gust",
       "gale",
+      "ember",
+      "frost",
       "pressure",
       "equip",
     ],
   );
 });
 
-test("each spell of combat shows its price in brackets: „Iskra” 10, „Podmuch” 20 and „Zawierucha” 30 energii natury", () => {
+test("each spell of combat shows its price in brackets: „Iskra” 10, „Podmuch” 20, „Zawierucha” 30, „Żar” 15 and „Szron” 25 energii natury", () => {
   // decision: D-363 "The rule panel shows beside an action what it costs, read from the game's data, in brackets after the action's name, in the same text as the name, so that it takes the name's role and dims with a greyed cell — such as „Wytwórz — ognisko (6 patyków)” — at every cell of its pick, a greyed one included, save the cell of an action whose price its target gives"
   const cells = cellsOf(actionPickGroups(runningGame(), EXPLORE));
   assert.equal(cells.spark.label, "Iskra (10 energii natury)");
   assert.equal(cells.gust.label, "Podmuch (20 energii natury)");
   assert.equal(cells.gale.label, "Zawierucha (30 energii natury)");
+  assert.equal(cells.ember.label, "Żar (15 energii natury)");
+  assert.equal(cells.frost.label, "Szron (25 energii natury)");
 });
 
 test("a rank of „Tańsza otulina” in a map run makes „Otul” cost 20 energii natury", () => {
@@ -201,6 +205,8 @@ test("the spells' icons are the names of the game-icons.net pictures the task gi
       ACTIONS.spark.icon,
       ACTIONS.gust.icon,
       ACTIONS.gale.icon,
+      ACTIONS.ember.icon,
+      ACTIONS.frost.icon,
     ],
     [
       "heat-haze",
@@ -209,6 +215,8 @@ test("the spells' icons are the names of the game-icons.net pictures the task gi
       "spark-spirit",
       "wind-slap",
       "whirlwind",
+      "burning-embers",
+      "frozen-orb",
     ],
   );
 });

@@ -1,5 +1,15 @@
 import type { ActionId } from "./actions.js";
-import type { ItemId, PieceNumberName } from "./items.js";
+import {
+  BLOW_UNIT,
+  DAMAGE_LESS_UNIT,
+  DAMAGE_MORE_UNIT,
+  DAMAGE_UNIT,
+  EXTRA_BLOW_UNIT,
+  TURN_UNIT,
+  type BranchEffect,
+  type UnitForms,
+} from "./branch-effects.js";
+import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
 
 /**
@@ -138,7 +148,7 @@ const skills = {
     grownBy: [{ action: "flintCampfire" }, { action: "flintItem" }],
     thresholds: [2, 6, 14, 30, 60],
   },
-  // The six spell trees, after the trees above, in the order of the spells' data (D-379).
+  // The eight spell trees, after the trees above, in the order of the spells' data (D-379).
   flameSpell: {
     name: "Rzucanie czaru Płomyk",
     grownBy: [{ action: "lightCampfire" }, { action: "lightItem" }],
@@ -170,83 +180,20 @@ const skills = {
     grownBy: [{ action: "renew" }],
     thresholds: [5, 15, 35, 80, 140],
   },
+  emberSpell: {
+    name: "Rzucanie czaru Żar",
+    grownBy: [{ action: "ember" }],
+    thresholds: [5, 15, 30, 55, 90],
+  },
+  frostSpell: {
+    name: "Rzucanie czaru Szron",
+    grownBy: [{ action: "frost" }],
+    thresholds: [5, 15, 30, 55, 90],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;
 export const SKILLS = skills satisfies Record<string, SkillDef>;
-
-export type BranchEffect =
-  | { kind: "duration"; actions: readonly ActionId[]; amount: number }
-  /**
-   * Shortens the actions named, for a target alone whose pair of verb and target the branch's own
-   * skill grows (`grownBy`): the targets come from the skill's data, so an item that joins its
-   * pairs is shortened with no change of the branch.
-   */
-  | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
-  | { kind: "damage"; actions: readonly ActionId[]; amount: number }
-  /**
-   * Weakens the creature's next damaging strike after the actions named carry out a blow, by `amount` for
-   * each rank, as „Odskocz” sets its reduction; the strike takes it, and it gives no practice of the dodge
-   * (D-144, D-498).
-   */
-  | { kind: "weakening"; actions: readonly ActionId[]; amount: number }
-  /**
-   * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
-   */
-  | { kind: "spellEnergy"; actions: readonly ActionId[]; amount: number }
-  /**
-   * Adds to the satiety the actions named give from their food, by `amount` for each rank, not above
-   * the starting satiety (D-379).
-   */
-  | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
-  | {
-      kind:
-        | "gatherChance"
-        | "gatherAmount"
-        | "fuel"
-        | "reduction"
-        | "healing"
-        | "healthRegain"
-        | "bindingBlows";
-      amount: number;
-    }
-  /**
-   * Gives a finished „Skrzesaj” a chance, `amount` for each rank, that it takes no use of the flint
-   * (D-562); the draw of that chance has its own generator (D-22).
-   */
-  | { kind: "flintSpare"; amount: number }
-  /**
-   * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
-   * number, by `amount` for each rank its maker holds at the making (D-473). A piece won has no maker and
-   * gets none, and a piece keeps the raise for good.
-   */
-  | { kind: "pieceNumber"; number: PieceNumberName; amount: number }
-  /**
-   * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
-   * only while the character holds no shield in the second hand (D-144, D-498).
-   */
-  | { kind: "dodgeDamage"; amount: number }
-  | {
-      kind:
-        | "wrapMinutes"
-        | "wrapEnergy"
-        | "senseRadius"
-        | "senseTiles"
-        | "renewBlows";
-      amount: number;
-    }
-  | { kind: "lastingWrap"; blows: number }
-  | { kind: "cleanFlame" | "scout" | "firstStrike" }
-  /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
-  | { kind: "cleanFlint" }
-  | { kind: "action"; action: ActionId };
-
-/**
- * The three Polish forms of a unit that stands after a whole number and inflects with it: the form
- * after 1, after 2 to 4 (not 12 to 14) and after every other number. The view picks the form by the
- * value it shows.
- */
-export type UnitForms = { one: string; few: string; many: string };
 
 export type BranchDef = {
   skill: SkillId;
@@ -278,37 +225,6 @@ export type BranchDef = {
      */
     atMost?: boolean;
   };
-};
-
-/** The unit of points of damage after a number: 1 obrażenie, 2 obrażenia, 5 obrażeń. */
-const DAMAGE_UNIT: UnitForms = {
-  one: "obrażenie",
-  few: "obrażenia",
-  many: "obrażeń",
-};
-
-/** The unit of points of damage more after a number: 1 obrażenie więcej, 5 obrażeń więcej. */
-const DAMAGE_MORE_UNIT: UnitForms = {
-  one: "obrażenie więcej",
-  few: "obrażenia więcej",
-  many: "obrażeń więcej",
-};
-
-/** The unit of points of damage less after a number: 1 obrażenie mniej, 2 obrażenia mniej, 5 obrażeń mniej. */
-const DAMAGE_LESS_UNIT: UnitForms = {
-  one: "obrażenie mniej",
-  few: "obrażenia mniej",
-  many: "obrażeń mniej",
-};
-
-/** The unit of blows after a number: 1 cios, 2 ciosy, 5 ciosów. */
-const BLOW_UNIT: UnitForms = { one: "cios", few: "ciosy", many: "ciosów" };
-
-/** The unit of blows more after a number: 1 dodatkowy cios, 5 dodatkowych ciosów. */
-const EXTRA_BLOW_UNIT: UnitForms = {
-  one: "dodatkowy cios",
-  few: "dodatkowe ciosy",
-  many: "dodatkowych ciosów",
 };
 
 export const BRANCHES = {
@@ -876,6 +792,58 @@ export const BRANCHES = {
     costs: [2, 3],
     effect: { kind: "duration", actions: ["renew"], amount: 3 },
     preview: { base: 10, step: -3, unit: "min", minimum: 1 },
+  },
+  strongerEmber: {
+    skill: "emberSpell",
+    tier: 1,
+    name: "Mocniejszy żar",
+    description: "Żar parzy mocniej",
+    costs: [1, 1],
+    effect: { kind: "burnDamage", amount: 1 },
+    preview: { base: 3, step: 1, unit: DAMAGE_UNIT },
+  },
+  longerEmber: {
+    skill: "emberSpell",
+    tier: 2,
+    name: "Dłuższy żar",
+    description: "Żar tli się dłużej",
+    costs: [1, 2],
+    effect: { kind: "burnTurns", amount: 1 },
+    preview: { base: 4, step: 1, unit: TURN_UNIT },
+  },
+  emberFeeding: {
+    skill: "emberSpell",
+    tier: 5,
+    name: "Podsycenie",
+    description: "Iskra podsyca żar",
+    costs: [3],
+    effect: { kind: "burnFeed", actions: ["spark"], amount: 1 },
+  },
+  cheaperFrost: {
+    skill: "frostSpell",
+    tier: 1,
+    name: "Tańszy szron",
+    description: "Szron kosztuje mniej energii natury",
+    costs: [1, 1],
+    effect: { kind: "spellEnergy", actions: ["frost"], amount: 5 },
+    preview: { base: 25, step: -5, unit: "energii natury" },
+  },
+  longerFrost: {
+    skill: "frostSpell",
+    tier: 2,
+    name: "Dłuższy szron",
+    description: "Szron trzyma dłużej",
+    costs: [1, 2],
+    effect: { kind: "slowTurns", amount: 2 },
+    preview: { base: 2, step: 2, unit: TURN_UNIT },
+  },
+  brittleIce: {
+    skill: "frostSpell",
+    tier: 5,
+    name: "Kruchy lód",
+    description: "Iskra mocniej rani spowolnione stworzenie",
+    costs: [3],
+    effect: { kind: "slowedDamage", actions: ["spark"], amount: 3 },
   },
 } as const satisfies Record<string, BranchDef>;
 

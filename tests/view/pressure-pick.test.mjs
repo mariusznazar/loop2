@@ -71,7 +71,7 @@ function withPressureBought(state) {
 }
 
 test("„Ucisk” stands in „Żywność i walka” after the spells of combat and before „Załóż”, with the icon of „Opatrz”", () => {
-  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
+  // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const groups = actionPickGroups(newKnowingGame(), EXPLORE);
   const food = groups.find((group) => group.label === "Żywność i walka");
   assert.ok(food, "the group „Żywność i walka” is in the pick");
@@ -83,6 +83,8 @@ test("„Ucisk” stands in „Żywność i walka” after the spells of combat 
     "Iskra (10 energii natury)",
     "Podmuch (20 energii natury)",
     "Zawierucha (30 energii natury)",
+    "Żar (15 energii natury)",
+    "Szron (25 energii natury)",
     "Ucisk",
     "Załóż",
   ]);

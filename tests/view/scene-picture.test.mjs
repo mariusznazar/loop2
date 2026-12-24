@@ -83,7 +83,16 @@ const MAGE_AT_HERB = 187;
 const MAGE_AT_FIRE = 80;
 const CLEARING = 144;
 const RIGHT_EDGE = 275;
-const COMBAT_KINDS = ["strike", "kick", "dodge"];
+const COMBAT_KINDS = [
+  "strike",
+  "kick",
+  "dodge",
+  "spark",
+  "gust",
+  "gale",
+  "ember",
+  "frost",
+];
 const NO_UNDERSTANDING_ITEMS = {
   trees: [],
   actions: [],

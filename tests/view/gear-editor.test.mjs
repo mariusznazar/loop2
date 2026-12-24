@@ -214,6 +214,8 @@ test("„Załóż” sits at the end of „Żywność i walka”, after „Odsko
       "Iskra (10 energii natury)",
       "Podmuch (20 energii natury)",
       "Zawierucha (30 energii natury)",
+      "Żar (15 energii natury)",
+      "Szron (25 energii natury)",
       "Ucisk",
       "Załóż",
     ],

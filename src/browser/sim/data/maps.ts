@@ -800,6 +800,8 @@ const ROWS = {
       "gustSpell",
       "senseSpell",
       "renewSpell",
+      "emberSpell",
+      "frostSpell",
     ],
   },
   // The rungs of Martwa strefa keep its suppressed spells and its heat, as every rung keeps what its opener
