@@ -21,6 +21,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
 | `src/browser/sim/data/creature-movements.ts` | copy | — |
+| `src/browser/sim/data/fight-effects.ts` | copy | — |
 | `src/browser/sim/data/figure-parts.ts` | copy | — |
 | `src/browser/sim/data/figures.ts` | copy | — |
 | `src/browser/sim/data/former-names.ts` | copy | D-549 |

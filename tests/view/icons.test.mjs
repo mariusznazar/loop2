@@ -748,6 +748,8 @@ const PACK_OF_SPRITE = {
   "craftsman-run.png": OWN_DRAWING,
   "dry-grass.png": OWN_DRAWING,
   "dust.png": "Smoke & Fire Animated Particle [16x16]",
+  "fight-signs.png": OWN_DRAWING,
+  "fight-spells.png": OWN_DRAWING,
   "fire-small.png": "Pixel Crawler",
   "fire.png": "Pixel Crawler",
   "forest-ground.png": "Pixel Crawler",
