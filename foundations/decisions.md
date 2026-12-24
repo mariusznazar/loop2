@@ -1929,7 +1929,7 @@ GitHub Actions runs the one command of tests on a pull request (D-413) on severa
 - **Scope:** build-tools
 - **Based on:** none
 - **Relations:** derives from D-77 · derives from D-406
-- **Verification:** tests: the files running at the same time with no setting, in the full gate and in the part, and no more than 4 of them; the setting giving more processes than 4, and one file after another at 1; the files that need Docker never running beside one another.
+- **Verification:** tests: 4 files running at the same time with no setting, in the full gate and in the part, and no more than 4 of them; the setting giving more processes than 4, and one file after another at 1; the files that need Docker never running beside one another.
 - **Origin:** none
 
 *Rationale:* these tests are the longest directory of the gate, about 20 minutes on the computer of the product's owner beside other work, a measurement that is the product's own and whose record is not open to a reader of the repository, and an agent waits for them before every request. The number is small because several sessions often work on that computer at the same time, and each process may build a copy of the game of its own, which takes time and memory; the setting lets a computer with less free memory take fewer. The tests that use Docker stay in one process, since beside one another they would share one daemon and its builds.
