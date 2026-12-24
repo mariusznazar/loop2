@@ -13,9 +13,10 @@ This inspection adds to what a person checks and replaces none of it. Nothing of
 repository of loop2: no script, no frame, no snapshot, no screenshot. The permanent tests in a real
 browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
 the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
-a rule dragged to another group, the focus after a change of the address, and a save whose answer
-was lost. You still look at what no test of them sees: whether the changed screen looks right and
-reads well, its other states, the motion, and every act of the player outside that list. Passed
+a rule dragged to another group, the focus after a change of the address, a save whose answer was
+lost, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You still look at
+what no test of them sees: whether the changed screen looks right and reads well, its other states,
+the motion, and every act of the player outside that list. Passed
 tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
 (`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
 show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the

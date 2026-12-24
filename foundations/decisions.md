@@ -5364,7 +5364,8 @@ item of the chest are (D-503); it closes with „✕”, with a click outside it
   last control of Siedziba, outside the cards of its tabs, opening the window of the credits with
   its heading and its list unfolded in the middle of the screen in the computer layout and as a
   sheet over a layer in the phone layout, the window closing with „✕”, with a click outside it,
-  with Escape and when the player leaves Siedziba.
+  with Escape and when the player leaves Siedziba; the list of the window scrolling in it where it is
+  longer than the window.
   For where
   the icons' source files stand and where the game draws its icons from, and for the list the
   window of Siedziba shows, an agent compares the change with the part no invariant and no test
