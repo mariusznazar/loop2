@@ -34,6 +34,33 @@ export const CREATURE_BOXES: Record<
   fox: { left: 7, right: 63, top: 17, bottom: 48 },
 };
 
+/**
+ * How many pixels the back of each creature lies lower than where it stands, under the fire of
+ * `EFFECT_SIGNS`, in each frame of a sheet; 0 where it lies as high or higher. A sign goes down by it, or
+ * it would hang in the air over a creature that crouches or falls. The sheets left out sink no sign:
+ * `idle` is how the creature stands, and no effect is on one that runs in or off.
+ */
+export const CREATURE_BACKS: Record<
+  CreatureId,
+  Partial<Record<CreatureImage["sheet"], readonly number[]>>
+> = {
+  wolf: {
+    bite: [0, 3, 0, 2, 1],
+    death: [0, 5, 10, 14],
+    poses: [0, 1, 4, 1, 9, 0, 0, 0, 0, 2, 1],
+  },
+  bear: {
+    bite: [0, 3, 0],
+    death: [3, 5, 11, 17],
+    poses: [1, 1, 1, 0, 14, 0, 0, 4, 4, 0, 5],
+  },
+  fox: {
+    bite: [0, 0, 1, 0],
+    death: [1, 3, 11, 10],
+    poses: [0, 0, 1, 1, 0, 0, 0, 4, 4, 0, 0],
+  },
+};
+
 export type CreatureImage = {
   /** One of the creature's sheets in `SCENE_CREATURES`, or `poses`, its sheet in `CREATURE_POSES`. */
   sheet: keyof SceneCreatureSheets | "poses";

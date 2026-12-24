@@ -4,11 +4,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import {
+  CREATURE_BACKS,
   CREATURE_BOXES,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
 } from "../../dist/browser/sim/data/creature-movements.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { EFFECT_SIGNS } from "../../dist/browser/sim/data/fight-effects.js";
 import { SCENE_CREATURES } from "../../dist/browser/sim/data/scene.js";
 import {
   movementImage,
@@ -200,4 +202,29 @@ test("each creature has the box of its figure standing, measured on its first id
       boundsOf(framePixels(SCENE_CREATURES[creature].idle, 0)),
       creature,
     );
+});
+
+test("each creature has how far its back sinks in every frame of a bite, a fall and a pose", () => {
+  // decision: D-833 "An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts"
+  for (const [creature, sheets] of Object.entries(CREATURE_BACKS)) {
+    const { left, right } = CREATURE_BOXES[creature];
+    const middle =
+      left + EFFECT_SIGNS.burn.images[0].place.along * (right - left);
+    // The fire is some 20 pixels wide, so the back is the highest pixel of the 10 to each side.
+    const back = (sheet, frame) =>
+      framePixels(sheetsOf(creature)[sheet], frame).findIndex((row) =>
+        row.some(([, , , alpha], x) => alpha > 0 && Math.abs(x - middle) <= 10),
+      );
+    const standing = back("idle", 0);
+    for (const sheet of ["bite", "death", "poses"]) {
+      const { frames } = sheetsOf(creature)[sheet];
+      assert.deepEqual(
+        sheets[sheet],
+        Array.from({ length: frames }, (_, frame) =>
+          Math.max(0, back(sheet, frame) - standing),
+        ),
+        `${creature} ${sheet}`,
+      );
+    }
+  }
 });

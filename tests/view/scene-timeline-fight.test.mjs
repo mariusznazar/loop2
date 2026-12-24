@@ -26,6 +26,8 @@ const EXPLORE = { kind: "explore" };
 const KICK = { kind: "kick" };
 const SPARK = { kind: "spark" };
 const GALE = { kind: "gale" };
+const EMBER = { kind: "ember" };
+const FROST = { kind: "frost" };
 const GUST = { kind: "gust" };
 const STRIKE = { kind: "strike", item: "stick" };
 
@@ -233,6 +235,22 @@ test("a sign stands on the wolf, mirrored with it, behind the mage", () => {
     assert.deepEqual(marked(shown, "sign").map(placed), [expected]);
     assert.equal(shown.things.at(-1), shown.character);
   }
+});
+
+test("the fire goes down with the back of a wolf that falls, and the ice stays at its feet", () => {
+  // decision: D-833 "An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts"
+  const turns = turnsOf(EMBER, FROST, did(KICK, { creatureHealth: 0 }));
+  turns.result.outcome = "creatureDefeated";
+  const scene = attacked(turns);
+  const signs = (ms) => {
+    const shown = scene.at(ms);
+    const lines = marked(shown, "sign").map(({ y }) => Number(y.toFixed(2)));
+    return [fileOf(wolfOf(shown)), wolfOf(shown).frame, ...lines];
+  };
+  // Of the box of 32 the fire is on three quarters and the ice on the line 136, each cell reaching 2
+  // below its place; the back of the lying wolf is 14 lower than that of the standing one.
+  assert.deepEqual(signs(5645), ["wolf-idle.png", 0, 114, 138]);
+  assert.deepEqual(signs(5990), ["wolf-death.png", 3, 128, 138]);
 });
 
 test("the weapon is in the hand until it breaks, and its halves then lie behind the mage", () => {

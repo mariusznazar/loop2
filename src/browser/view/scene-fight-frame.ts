@@ -8,6 +8,7 @@
  */
 import type { ActionId, LastingEffect } from "../sim/data/actions.js";
 import {
+  CREATURE_BACKS,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
   type CreatureDoing,
@@ -63,6 +64,8 @@ export type FightCreature = {
   frame: number;
   /** Whole pixels, the way the creature faces and up, by which it stands off its place. */
   shift: { forward: number; up: number };
+  /** How much lower its back lies than where it stands. */
+  sunk: number;
 };
 
 /**
@@ -124,7 +127,8 @@ export function creatureImage(
   const picture =
     sheet === "poses" ? CREATURE_POSES[id] : SCENE_CREATURES[id][sheet];
   const shift = ("shift" in image && image.shift) || { forward: 0, up: 0 };
-  return { picture: spriteOf(picture), frame, shift };
+  const sunk = CREATURE_BACKS[id][sheet]?.[frame] ?? 0;
+  return { picture: spriteOf(picture), frame, shift, sunk };
 }
 
 /** What the creature does in a step; null where it only stands. */

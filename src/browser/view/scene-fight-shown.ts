@@ -135,18 +135,22 @@ function spellThings(
   });
 }
 
-/** The signs on the creature, which go where its movement takes it. */
+/**
+ * The signs on the creature, which go where its movement takes it and down with its back; one at its feet
+ * stays on the ground.
+ */
 function signThings(
-  { signs, creature: { shift } }: FightFrame,
+  { signs, creature: { shift, sunk } }: FightFrame,
   id: CreatureId,
   { creature }: FightPlace,
 ): SceneThing[] {
   const { column, height } = bodyOf(id, creature);
   const moved = ahead(creatureFaces(creature)) * shift.forward;
   return signs.map((sign) => {
+    const up = Math.max(0, sign.place.up * height - sunk);
     const at = {
       x: column(sign.place.along) + moved,
-      y: SCENE.groundLine - sign.place.up * height - shift.up,
+      y: SCENE.groundLine - up - shift.up,
     };
     return effectThing(sign, at, creature.side, "sign");
   });
