@@ -269,7 +269,8 @@ A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, which takes i
 `picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
 between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
 as a figure facing right holds it. Quarter turns give the eight directions; a thing that looks the
-same both ways names one cell twice. The grip falls on the arm's `hand`, and the thing lies just
+same both ways names one cell twice, and one never held aslant may show in `slanted` another state of
+itself, such as the belt worn. The grip falls on the arm's `hand`, and the thing lies just
 behind its arm.
 
 - The movement names the hand in `holds`, with the thing's identifier or `null`.

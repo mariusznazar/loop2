@@ -1,7 +1,8 @@
 /**
  * The things a character holds while it does what is neither a fight nor a gathering (D-720), one
  * drawing file for each, so that a later drawing takes the place of one alone. A thing that is never
- * shown aslant, or looks the same both ways, names one cell twice. What seems to glow gives no light:
+ * shown aslant, or looks the same both ways, names one cell twice, or shows another state of itself in
+ * the second, such as the block being struck or the belt worn. What seems to glow gives no light:
  * the scene lights it as any held thing.
  */
 import type { Things } from "./figures.js";
