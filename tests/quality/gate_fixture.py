@@ -2,12 +2,15 @@
 
 A stand-in of a stage writes its marker file with the arguments it was given."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 NPM = ROOT / "node_modules/npm/bin/npm-cli.js"
@@ -35,6 +38,17 @@ appendFileSync("stages-run", "browser-install\\n");
 if (existsSync("exit-browser-install"))
   process.exitCode = Number(readFileSync("exit-browser-install", "utf8"));
 """
+
+
+def gate_parts():
+    """The parts `scripts/test.py` divides the gate into, by name."""
+    path = ROOT / "scripts/test.py"
+    spec = importlib.util.spec_from_file_location("loop2_gate", path)
+    module = importlib.util.module_from_spec(spec)
+    # The script imports the module beside it, as a direct run of it does.
+    with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+        spec.loader.exec_module(module)
+    return module.PARTS
 
 
 class GateFixture:
