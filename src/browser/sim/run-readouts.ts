@@ -2,12 +2,12 @@
 // „Teraz” and „Potem”, and the turns of the attack under way. They read the state and change
 // nothing, so they change with the screen and not with the commands of `game.ts`, from which they
 // take only the span of the game, to read ahead.
+import { attackContext } from "./combat.js";
 import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf } from "./understanding.js";
-import { CREATURES } from "./data/creatures.js";
 import type { CombatResult, GameMapRun, GameState, RuleId } from "./types.js";
 
 /**
@@ -32,15 +32,9 @@ export type RuleSigns = {
 export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
   if (!run) return null;
-  const combat = run.activeCombat
-    ? {
-        health: run.body.health,
-        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
-      }
-    : undefined;
   const judgement = judgeProgram(run, run.copy.program, {
     reach: reachOf(state),
-    combat,
+    combat: attackContext(run),
   });
   const current = run.current;
   const carried =

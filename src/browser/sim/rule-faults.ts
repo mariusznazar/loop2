@@ -9,6 +9,7 @@ import {
   type RunView,
 } from "./program.js";
 import { newGear } from "./character.js";
+import { attackContext } from "./combat.js";
 import { ACTIONS } from "./data/actions.js";
 import { CREATURES } from "./data/creatures.js";
 import { GEAR_SLOTS } from "./data/gear.js";
@@ -331,19 +332,9 @@ function wouldStart(
   const raised = { ...run, character: { ...run.character, backpack } };
   const judgement = judgeProgram(raised, judgedProgram, {
     reach,
-    combat: combatContext(run),
+    combat: attackContext(run),
   });
   return judgement.rules[ruleId]?.bar === "go";
-}
-
-/** What a turn of combat adds to the judging in the minutes of an attack, as the signs of the rules take it. */
-function combatContext(run: RunView & Pick<MapRun, "activeCombat">) {
-  return run.activeCombat
-    ? {
-        health: run.body.health,
-        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
-      }
-    : undefined;
 }
 
 /**
@@ -373,7 +364,7 @@ export function faultInSight(
   if (fault.kind === "covered") {
     const judgement = judgeProgram(run, program, {
       reach,
-      combat: combatContext(run),
+      combat: attackContext(run),
     });
     return (
       judgement.rules[ruleId]?.bar === "go" && judgement.winner?.id === fault.by
