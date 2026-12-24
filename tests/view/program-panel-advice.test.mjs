@@ -151,7 +151,7 @@ test("the step's text names the condition of the rule it marks, also once the fi
         ).textContent;
         const text = sharedConditionAdvice(
           reports.reduce(nextShared, null).advice,
-          HINTS.sharedCondition.texts,
+          HINTS.sharedCondition,
         );
         assert.ok(
           text.includes(`„${condition}”`),

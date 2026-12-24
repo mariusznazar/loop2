@@ -377,7 +377,7 @@ function partOf(
           key: `${id} ${def.element}`,
           element,
           later: true,
-          text: [{ text: sharedConditionAdvice(advice, def.texts) }],
+          text: [{ text: sharedConditionAdvice(advice, def) }],
         },
       };
     }

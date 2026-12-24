@@ -160,12 +160,19 @@ export type HintBracketWindow = HintWindowBase & {
 
 /**
  * A step of the advice of a common condition (D-810): one step at its element like a later moment, whose text
- * depends on the place of the rules that share the condition. Each of the texts of `texts` holds the placeholders
- * `{reguły}` and `{warunek}`, which the view fills with the rules' phrase and the condition.
+ * depends on the place of the rules that share the condition. Each of the texts of `texts` holds the placeholder
+ * `{warunek}`, which the view fills with the condition. The texts of the start and the end also hold `{reguły}`,
+ * filled with the number of the rules and the words of `ruleWords` in the form that number takes; `numberWords`
+ * gives the numbers written as words, and every other number stands in digits.
  */
 export type HintAdvice = Omit<HintMomentStep, "kind" | "text"> & {
   kind: "advice";
   texts: Record<SharedPlace, string>;
+  numberWords: Readonly<Partial<Record<number, string>>>;
+  ruleWords: Record<
+    Exclude<SharedPlace, "whole">,
+    { one: string; few: string; many: string }
+  >;
 };
 
 /** A step of a later moment: one step at its element, with the small heading „Podpowiedź”. */
@@ -563,7 +570,20 @@ export const HINTS = {
         "{reguły} ten sam warunek: „{warunek}”. Możesz dodać nad nią grupę z tym warunkiem i przenieść je tam w tej samej kolejności. W samych regułach wystarczy wtedy „Zawsze”.",
       end: "{reguły} ten sam warunek: „{warunek}”. Możesz dodać pod nią grupę z tym warunkiem i przenieść je tam w tej samej kolejności. W samych regułach wystarczy wtedy „Zawsze”.",
       whole:
-        "{reguły} ten sam warunek: „{warunek}”. Możesz wpisać go w warunku grupy. W samych regułach wystarczy wtedy „Zawsze”.",
+        "Wszystkie reguły tej grupy mają ten sam warunek: „{warunek}”. Możesz wpisać go w warunku grupy. W samych regułach wystarczy wtedy „Zawsze”.",
+    },
+    numberWords: { 3: "Trzy", 4: "Cztery" },
+    ruleWords: {
+      start: {
+        one: "pierwsza reguła tej grupy ma",
+        few: "pierwsze reguły tej grupy mają",
+        many: "pierwszych reguł tej grupy ma",
+      },
+      end: {
+        one: "ostatnia reguła tej grupy ma",
+        few: "ostatnie reguły tej grupy mają",
+        many: "ostatnich reguł tej grupy ma",
+      },
     },
     buttons: { main: understood },
   },
