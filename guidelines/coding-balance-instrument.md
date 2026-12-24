@@ -171,7 +171,10 @@ silnika.
 `balance/cli.mjs` odmawia tego, co człowiek wpisał źle, zdaniem dla niego,
 błędem `UsageError` bez śladu stosu; każdy inny błąd wychodzi jako błąd kodu.
 Polecenia oddają to, co ma być wypisane, i listę plików do zapisania, a zapisuje
-je jedna funkcja, `main`.
+je jedna funkcja, `main`. Osobno zapisuje tylko szybki pomiar `progression`: swoje
+zapisane wyniki kładzie w katalogu z flagi `--saved` już w trakcie liczenia,
+funkcją `writeSaved` z tego samego pliku, żeby przerwany pomiar zostawił to, co
+policzył.
 
 ### Komentarz na początku pliku
 

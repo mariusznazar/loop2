@@ -638,7 +638,7 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-`progression` over every map, the 29 maps of the game with the 45 reference programs, on seeds 1-500
+`progression` over every map, the 29 maps of the game with the 47 reference programs, on seeds 1-500
 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
