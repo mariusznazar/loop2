@@ -414,3 +414,9 @@ A carrying is the act by which the reader of saved game states puts what it unde
 An element that does not work in this version is what stands in a program in the place of an action, a condition, a part of a condition, a list of conditions or an item of the trip plan that the game's data no longer hold, holding its former name alone and, in the trip plan, its count.
 
 - **Not:** none
+
+## order map
+
+An order map is a game map whose solving condition asks for pieces of an item made on it in the map run.
+
+- **Not:** none

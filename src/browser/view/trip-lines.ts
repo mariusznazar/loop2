@@ -2,18 +2,26 @@ import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapDef } from "../sim/data/maps.js";
 import { workingEntries } from "../sim/gone-parts.js";
 import { sameData } from "../sim/programs.js";
-import { sendTake, tripEntryCut, tripLoot } from "../sim/trip.js";
+import { sendTake, tripEntryCut, tripKeepsOut, tripLoot } from "../sim/trip.js";
 import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
+import { keptOutSentence } from "./map-lines.js";
 
-/** A map cuts the requested equipment below what the character could carry. */
-export function tripWarning(
+/**
+ * What the trip plan loses at an entry to the map, as sentences in the order they stand (D-188): the
+ * clipped plan, where the map cuts the requested equipment below what the character could carry, then
+ * the list of the items the map keeps out, where the take list names one, whatever the chest holds.
+ * Empty where the plan loses nothing. Pure.
+ */
+export function tripWarnings(
   plan: TripPlan,
   height: number,
   map: MapDef,
-): string | null {
-  return tripEntryCut(plan, height, map)
+): string[] {
+  const clipped = tripEntryCut(plan, height, map)
     ? `Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej ${map.carryIn} sztuk.`
     : null;
+  const keptOut = tripKeepsOut(plan, map) ? keptOutSentence(map) : null;
+  return [clipped, keptOut].filter((sentence) => sentence !== null);
 }
 
 /**

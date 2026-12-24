@@ -589,7 +589,7 @@ test("a chest beside characters nobody can read is kept, and the team is named",
   assert.deepEqual(report.lost, [{ kind: "part", name: "Drużyna", count: 1 }]);
 });
 
-test("a flint of the chest of a save of version 27 is kept with its uses, its shortening of 0 and its wear", () => {
+test("a flint of the chest of a save of the current version is kept with its uses, its shortening of 0 and its wear", () => {
   // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is"
   // decision: D-121 "The first gathered stone brings the hatchet and the flint as well."
   const { state, report } = carried(structuredClone(DOCUMENT));
@@ -601,7 +601,7 @@ test("a flint of the chest of a save of version 27 is kept with its uses, its sh
   assert.deepEqual(lossesOf(report, "item"), []);
 });
 
-test("a flint of the chest of a save of version 27 with a part nobody can read is carried as the club beside it is", () => {
+test("a flint of the chest of a save of the current version with a part nobody can read is carried as the club beside it is", () => {
   // decision: D-206 "A saved game state of an older version, from 24 up, is carried into the game in parts, for every player: a reader of its own, beside the load, puts what it understands into a new game, passes over the rest and names to the player what was lost (D-96)"
   // decision: D-469 "The flint is a tool kept piece by piece as the hatchet is"
   const whole = carried(structuredClone(DOCUMENT));

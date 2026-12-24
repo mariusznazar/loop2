@@ -235,8 +235,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 28 is the current version since the raise, so 27, 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other
-  // ones.
+  // D-206: 29 is the current version since the raise, so 28, 27, 26, 25, 24, 23, 22, 21, 20, 19 and 14
+  // are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 28 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 27 }), {
     ok: false,
     reason: "version",
@@ -693,6 +697,10 @@ const DOCUMENT_OF_VERSION = {
   },
   27: {
     version: 27,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  28: {
+    version: 28,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };

@@ -459,6 +459,11 @@ export type MapRun = {
   /** Row-major: row 0 col 0, row 0 col 1, ... */
   tiles: Tile[];
   character: RunCharacter;
+  /**
+   * For each counted item made in this map run that still counts as made here, its number, at
+   * least 1 (D-136, D-469); empty at the start of every map run.
+   */
+  madeHereCounts: Partial<Record<ItemId, number>>;
   body: Body;
   /**
    * The character's nature energy, with which spells are paid: from 0 up to the cap of the data, the
@@ -627,8 +632,8 @@ export type SeedResult =
 /**
  * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of
  * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
- * height of the character's backpack (D-64) and the map's entry cap, none of which leaves the
- * chest), and for each seed the most health its runs took from the map's creature in one fight
+ * height of the character's backpack (D-64), the map's list of items that do not go in (D-187) and
+ * its entry cap, none of which leaves the chest), and for each seed the most health its runs took from the map's creature in one fight
  * (D-440), 0 where no fight resolved.
  */
 export type Judging = {
