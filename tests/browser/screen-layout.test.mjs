@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import vm from "node:vm";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { advanceMinutes } from "../../dist/browser/sim/game.js";
+import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { SCREEN_KINDS } from "../../dist/browser/view/screen-address.js";
 import { knownGame } from "./known-game.mjs";
 import {
@@ -17,6 +19,7 @@ import {
   withLocalGame,
 } from "./local-game.mjs";
 import { chosen, openTabs, SCREENS } from "./screens.mjs";
+import { COVERED, sent } from "../sim/fault-marks-fixture.mjs";
 
 const MEASURE = new URL(
   "../../.claude/skills/loop2-play/phone-measure.js",
@@ -73,11 +76,20 @@ async function faults(page, layout, screen, part) {
 const measured = (found) => assert.equal(found.join("\n"), "");
 
 const state = knownGame();
+// A made state with a standing fault: the covered rule of `COVERED`, 15 real seconds into the run (D-305).
+// The hints are shown, as in `knownGame`, so no tutorial layer covers the screen.
+const faulty = {
+  ...advanceMinutes(sent(COVERED), 40).state,
+  hints: { shown: Object.keys(HINTS), restored: false },
+};
 let owner;
+let withFault;
 const game = withLocalGame(async () => {
   owner = await game.newPlayer();
   game.operate("account-role", "owner", owner.email);
   await owner.putState(state);
+  withFault = await game.newPlayer();
+  await withFault.putState(faulty);
 });
 
 /** Opens the pick of the action of the first rule whose action takes a target, so both steps stand. */
@@ -167,6 +179,20 @@ for (const layout of Object.keys(LAYOUTS)) {
       await page.getByLabel("Nowe hasło").waitFor();
       await look("„Ustaw nowe hasło”");
       measured(found);
+    });
+  });
+}
+
+for (const layout of Object.keys(LAYOUTS)) {
+  // Catches a mark or an explanation that widens its row, or a touch field under 48 px in the phone layout.
+  test(`the run with a mark standing and its explanation unfolded fits the ${layout} layout`, async () => {
+    // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+    // decision: D-305 "A problem is in sight from the start of the map run for conditions that cannot hold together, or from the change that made them so, and for the other two reasons once the rule would start but for the rule above or for the missing pieces alone."
+    await game.onPage({ layout, player: withFault }, async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.run);
+      await page.locator(`${OPEN_SCREEN} .rule-fault-mark button`).first().click();
+      await page.locator(`${OPEN_SCREEN} .rule-fault-explain`).first().waitFor();
+      measured(await faults(page, layout, "run", "the explanation of a mark"));
     });
   });
 }
