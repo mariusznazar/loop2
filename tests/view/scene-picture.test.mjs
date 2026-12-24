@@ -921,6 +921,10 @@ test("no effect where an action that takes pieces out of the backpack ended in t
     "lightItem",
     "feedCampfire",
     "eat",
+    "enchantFlame",
+    "enchantEmber",
+    "enchantFrost",
+    "enchantWarmth",
   ])
     assert.equal(
       effectOf("stick", 2, 2, [finished(STICK), finished({ kind })]),

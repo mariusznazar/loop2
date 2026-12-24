@@ -556,9 +556,8 @@ export const ACTIONS = {
     iconTitle: "Glowing hands icon",
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
-  // The four „Zaklnij” put a power into their target (D-792). Until they have icons of their own they
-  // show that of „Odnów”. „Zaklnij żarem” and „Zaklnij szronem” come with the tree of the skill that
-  // the four grow (D-195).
+  // The four „Zaklnij” put a power into their target (D-792). „Zaklnij żarem” and „Zaklnij szronem”
+  // come with the tree of the skill that the four grow (D-195).
   enchantFlame: {
     label: "Zaklnij płomykiem",
     question: "Co zakląć?",
@@ -569,8 +568,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "flame",
     revealedBy: { kind: "craftedAny", property: "enchantable" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "candle-flame",
+    iconTitle: "Candle flame icon",
     description:
       "Długi czar, który wkłada w broń płomyk: raz na walkę oślepia on stworzenie i osłabia jego cios.",
   },
@@ -584,8 +583,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "ember",
     revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "flaming-arrow",
+    iconTitle: "Flaming arrow icon",
     description:
       "Długi czar, który wkłada w broń żar: raz na walkę podpala on stworzenie.",
   },
@@ -599,8 +598,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "frost",
     revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "ice-spear",
+    iconTitle: "Ice spear icon",
     description:
       "Długi czar, który wkłada w broń szron: raz na walkę zabiera on stworzeniu turę.",
   },
@@ -614,8 +613,8 @@ export const ACTIONS = {
     natureEnergy: 40,
     enchants: "warmth",
     revealedBy: { kind: "craftedAny", property: "clothing" },
-    icon: "glowing-hands",
-    iconTitle: "Glowing hands icon",
+    icon: "sun",
+    iconTitle: "Sun icon",
     description:
       "Długi czar, który wkłada w ubranie ciepło: grzeje ono na początku wyprawy.",
   },
