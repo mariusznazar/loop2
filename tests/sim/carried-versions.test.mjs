@@ -1,7 +1,8 @@
-// The carried versions: one full document each of versions 24 to 28 carried into a new game,
+// The carried versions: one full document each of versions 24 to 29 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
-// D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
+// D-549). The documents of versions 24 to 28 stand in `carried-documents.mjs`, and that of version 29
+// in `carried-document-29.mjs`, whole and unchanged.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -27,6 +28,7 @@ import {
   DOCUMENT_OF_27,
   DOCUMENT_OF_28,
 } from "./carried-documents.mjs";
+import { DOCUMENT as DOCUMENT_OF_29 } from "./carried-document-29.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -302,6 +304,53 @@ for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
   });
 }
 
+test("the document of version 29 keeps its characters and its programs, names nothing as lost, and the carried game holds no fault of a rule", () => {
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
+  const { state, report } = carried(DOCUMENT_OF_29);
+  assert.equal(report.rescued, false);
+  assert.equal(report.outingEnded, true);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(report.emptiedTrees, []);
+  // The programs that hold a gone part (D-547) are named as such, not as lost.
+  assert.deepEqual(report.programsWithGone, [
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  assert.deepEqual(report.programsPassedOver, []);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
+  assert.deepEqual(programNames(state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Program 2 (z wyprawy)",
+  ]);
+  // Version 29 has no field for the faults of rules, so the carried game starts with none, as a new game does.
+  assert.deepEqual(state.ruleFaults, { rules: {}, outing: null });
+});
+
+test("every skill of the document of version 29 is kept with its practice and its ranks", () => {
+  const { state } = carried(DOCUMENT_OF_29);
+  // Ola's loop closes with the carrying: it gives the 12 and 30 waiting in it and the 2 of its run going on.
+  const fromTheLoop = {
+    exploration: { practice: 14, ranks: {} },
+    smallItemGathering: { practice: 30, ranks: {} },
+  };
+  DOCUMENT_OF_29.game.team.characters.forEach((character, at) => {
+    const skills = {
+      ...character.skills,
+      ...(character.name === "Ola" ? fromTheLoop : {}),
+    };
+    for (const [id, skill] of Object.entries(skills)) {
+      assert.deepEqual(
+        state.team.characters[at].skills[id],
+        skill,
+        `${character.name} ${id}`,
+      );
+    }
+  });
+});
+
 /**
  * The identifiers the document of version 24 holds, by catalogue: the actions, conditions and
  * connectives of its programs, its skills, archetypes, items and maps, and the discovered ones.
@@ -436,6 +485,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_26,
       DOCUMENT_OF_27,
       DOCUMENT_OF_28,
+      DOCUMENT_OF_29,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
