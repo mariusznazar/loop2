@@ -4,8 +4,12 @@
 // ground line on row 136 of a frame 336 pixels wide.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Scene } from "three";
+import { Scene, Vector3 } from "three";
 import { spriteOf } from "../../dist/browser/view/scene-sprite.js";
+import {
+  createStageCamera,
+  frameCamera,
+} from "../../dist/browser/view/stage-camera.js";
 import { addThings } from "../../dist/browser/view/stage-things.js";
 import {
   characterOf,
@@ -64,10 +68,10 @@ const stone = {
 };
 
 /** The meshes that show, from the lowest to the topmost. */
-function drawn(shown, pixel = 1) {
+function drawn(shown, pixel = 1, view = undefined) {
   const scene = new Scene();
   const stage = addThings(scene, { pictures: PICTURES, look: LOOK });
-  stage.show({ character: null, glow: null, ...shown }, pixel);
+  stage.show({ character: null, glow: null, ...shown }, pixel, view);
   const meshes = [];
   scene.traverse((object) => {
     if (object.isMesh && object.visible) meshes.push(object);
@@ -273,6 +277,56 @@ test("the glow lies under a character of one picture, whatever its address", () 
     glow: { x: 90, y: 148, width: 51, height: 56, lying: false },
   });
   assert.equal(meshes[0].material.map.isDataTexture, true);
+});
+
+// The closer view against the right side of the scene: 336 / 1.28 by 152 / 1.28 pixels.
+const CLOSE = { x: 73.5, y: 33.25, width: 262.5, height: 118.75 };
+
+/** The edges of a card on a canvas of 672 × 304 pixels, as the camera that looks at the view sees them. */
+function onCanvas(mesh, view) {
+  const camera = createStageCamera();
+  if (view !== undefined) frameCamera(camera, view);
+  camera.updateMatrixWorld();
+  const at = (x, y) => {
+    const { position, scale } = mesh;
+    const corner = new Vector3(
+      position.x + x * scale.x,
+      position.y + y * scale.y,
+      position.z,
+    ).project(camera);
+    return [(corner.x + 1) * 336, (1 - corner.y) * 152];
+  };
+  const [left, top] = at(-0.5, 1);
+  const [right, bottom] = at(0.5, 0);
+  return { left, right, top, bottom };
+}
+
+const isNear = (actual, expected) =>
+  assert.ok(Math.abs(actual - expected) < 1e-3, `${actual} ${expected}`);
+
+// Catches a camera that shows another part than the one asked for, and a figure rounded to whole pixels
+// of the usual view, which lies between two pixels of the closer one.
+test("seen through the closer view a figure's card is enlarged and lies on whole pixels of the canvas", () => {
+  const figure = figureOf([layer(BODY, 0, 6)]);
+  const [card] = drawn({ things: [figure] }, 2, CLOSE);
+  const { left, right, top, bottom } = onCanvas(card, CLOSE);
+  // The feet's left end is (100 - 73.5) * 2.56 = 67.84 and (136 - 33.25) * 2.56 = 263.04 on the canvas.
+  // The card is 6 × 10 pixels of the scene, 2.56 of the canvas each, and its left edge is settled by
+  // 1/64 of a pixel of the scene, 0.04 of the canvas.
+  isNear(left, 68 - 0.04);
+  isNear(bottom, 263);
+  isNear(right, 68 - 0.04 + 15.36);
+  isNear(top, 263 - 25.6);
+});
+
+test("a camera given the whole frame again shows it as one given no view", () => {
+  const [card] = drawn({ things: [figureOf([layer(BODY, 0, 6)])] }, 2);
+  const whole = { x: 0, y: 0, width: 336, height: 152 };
+  for (const view of [undefined, whole]) {
+    const { left, bottom } = onCanvas(card, view);
+    isNear(left, 200 - 1 / 32);
+    isNear(bottom, 272);
+  }
 });
 
 // --- the character the timeline names --------------------------------------------------------------

@@ -6,6 +6,7 @@
  */
 import { PerspectiveCamera, Vector3 } from "three";
 import { SCENE } from "../sim/data/scene.js";
+import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import { HORIZON_LINE, depthOfLine } from "./scene-depth.js";
 
 /** How far the plane of the characters is from the camera. */
@@ -42,6 +43,17 @@ export function groundPlace(x: number, line: number): GroundPlace {
  * The frame reaches farther above the horizon than below it, so it is the upper part of a view that
  * reaches equally far both ways.
  */
+/**
+ * Makes the camera draw a rectangle of the scene on its whole canvas. The camera stays where it stands
+ * and draws a smaller part of the same view, so near and far things grow by the same share (D-835).
+ */
+export function frameCamera(
+  camera: PerspectiveCamera,
+  { x, y, width, height }: ViewRect,
+): void {
+  camera.setViewOffset(SCENE.width, 2 * HORIZON_LINE, x, y, width, height);
+}
+
 export function createStageCamera(): PerspectiveCamera {
   const viewHeight = 2 * HORIZON_LINE;
   const opening = 2 * Math.atan(HORIZON_LINE / DISTANCE);
@@ -51,14 +63,7 @@ export function createStageCamera(): PerspectiveCamera {
     DISTANCE / 2,
     2 * depthOfLine(FARTHEST_LINE),
   );
-  camera.setViewOffset(
-    SCENE.width,
-    viewHeight,
-    0,
-    0,
-    SCENE.width,
-    SCENE.height,
-  );
+  frameCamera(camera, USUAL_VIEW);
   camera.position.set(0, SCENE.groundLine - HORIZON_LINE, DISTANCE);
   return camera;
 }

@@ -20,6 +20,7 @@ import {
 } from "three";
 import type { Camera, IUniform, Scene, WebGLRenderer } from "three";
 import { SCENE } from "../sim/data/scene.js";
+import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
 
@@ -33,7 +34,7 @@ const GLOW_FROM = 2.3;
 /** How far a glow spreads: the standard deviation of its fall, in pixels of the scene. */
 const GLOW_SPREAD = 6;
 
-/** The line under which nothing is blurred; the tallest figure reaches line 72. */
+/** The line of the scene under which nothing is blurred; the tallest figure reaches line 72. */
 const BLUR_LINE = 64;
 
 /** How many places of the picture one place of the blur is made of. */
@@ -88,6 +89,8 @@ uniform sampler2D picture;
 uniform sampler2D glow;
 uniform float glowStrength;
 uniform float blurStrength;
+// The line of the scene at the upper edge of the canvas, and how many of its lines the canvas holds.
+uniform vec2 seenLines;
 uniform vec3 hue;
 uniform float hueOpacity;
 uniform vec3 chill;
@@ -102,7 +105,7 @@ vec3 lightAt( const in vec2 at ) {
 
 // One way out: with an early one Direct3D warns in the console of a value it may not have (X4000).
 vec3 blurred() {
-  float line = ( 1.0 - place.y ) * ${SCENE.height.toFixed(1)};
+  float line = seenLines.x + ( 1.0 - place.y ) * seenLines.y;
   float up = max( 1.0 - line / ${BLUR_LINE.toFixed(1)}, 0.0 );
   vec3 light = lightAt( place );
   if ( up > 0.0 ) {
@@ -168,11 +171,12 @@ class StageFinishError extends Error {
 export type StageFinish = {
   /** Fits the finish to the canvas; asked for after each change of its size and each regain of its context. */
   fit: () => void;
-  /** Draws the scene on the canvas as the finish leaves it. */
+  /** Draws the scene on the canvas as the finish leaves it; `view` is the part of the scene seen. */
   draw: (
     scene: Scene,
     camera: Camera,
     strengths: SceneShown["strengths"],
+    view?: ViewRect,
   ) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
@@ -248,6 +252,7 @@ export function createFinish(
     glow: { value: glow.texture },
     glowStrength: { value: glowStrength },
     blurStrength: { value: blurStrength },
+    seenLines: { value: new Vector2(USUAL_VIEW.y, USUAL_VIEW.height) },
     hue: { value: warmthColour },
     hueOpacity: { value: 0 },
     chill: { value: writtenColour(chill.colour) },
@@ -288,7 +293,8 @@ export function createFinish(
           throw new StageFinishError();
       }
     },
-    draw(scene, camera, strengths) {
+    draw(scene, camera, strengths, view = USUAL_VIEW) {
+      uniforms.seenLines.value.set(view.y, view.height);
       // The gold takes the place of the warmth, so a completion looks the same after any streak.
       const solved = strengths.gold > 0;
       uniforms.hue.value = solved ? goldColour : warmthColour;

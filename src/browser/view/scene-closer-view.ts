@@ -22,7 +22,8 @@ export type ViewRect = {
   height: number;
 };
 
-const USUAL: ViewRect = {
+/** The usual view: the whole frame. */
+export const USUAL_VIEW: ViewRect = {
   x: 0,
   y: 0,
   width: SCENE.width,
@@ -88,7 +89,7 @@ export function viewRead(
 ): CloserView {
   const close =
     middle !== null && (standing === "going" || standing === "paused");
-  const to = close ? closerAt(middle) : USUAL;
+  const to = close ? closerAt(middle) : USUAL_VIEW;
   if (before === null) return { from: to, to, gone: MOVE_MS, standing, times };
   const gone = goneAt(before, times);
   if (to.x === before.to.x && to.width === before.to.width)
@@ -101,7 +102,7 @@ export function viewSeen(
   view: CloserView,
   instant: SceneTimes & { reducedMotion: boolean },
 ): ViewRect {
-  if (instant.reducedMotion) return USUAL;
+  if (instant.reducedMotion) return USUAL_VIEW;
   return along(view, goneAt(view, instant));
 }
 

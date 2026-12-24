@@ -3,7 +3,8 @@
  * archetype, the glow of Otulina, the character and the cloud of a scuffle, each a card with its picture.
  * They are drawn after the landscape in the order the timeline gives, with no test for depth, so no tree
  * covers any of them. A card has the place and the size the scene's pixels give it however far away it
- * stands, so its pixels stay equal (D-349). A figure of layers is a card for each layer, all in the plane
+ * stands, so its pixels stay equal while the camera is not closer (D-349). A figure of layers is a card for
+ * each layer, all in the plane
  * of the line the figure stands on (D-711).
  */
 import {
@@ -18,9 +19,15 @@ import {
 import type { Scene, Texture } from "three";
 import type { QuarterTurns } from "../sim/data/figure-parts.js";
 import { SCENE } from "../sim/data/scene.js";
+import {
+  USUAL_VIEW,
+  placeInFrame,
+  placeInScene,
+  type ViewRect,
+} from "./scene-closer-view.js";
 import type { FigureLayer } from "./scene-figure.js";
 import type { SceneLook } from "./scene-look.js";
-import { spriteOf } from "./scene-sprite.js";
+import { spriteOf, type ScenePoint } from "./scene-sprite.js";
 import type {
   SceneFigure,
   SceneGlow,
@@ -60,8 +67,11 @@ type Card = Pick<SceneThing, "x" | "y" | "mirrored"> & {
 const WHOLE = { x: 0, y: 0 };
 
 export type StageThings = {
-  /** Sets the cards for one instant; `pixel` is how many pixels of the canvas one pixel of the scene takes. */
-  show: (shown: SceneShown, pixel: number) => void;
+  /**
+   * Sets the cards for one instant; `pixel` is how many pixels of the canvas one pixel of the frame takes,
+   * and `view` the rectangle of the scene the frame shows, the whole of it without one.
+   */
+  show: (shown: SceneShown, pixel: number, view?: ViewRect) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
 };
@@ -189,16 +199,28 @@ function kept<Value>(
   return made;
 }
 
+/** The place of the scene nearest to the given one that the view shows on a whole pixel of the canvas. */
+function onWholePixel(
+  place: ScenePoint,
+  pixel: number,
+  view: ViewRect,
+): ScenePoint {
+  const { x, y } = placeInFrame(place, view);
+  const whole = (at: number) => Math.round(at * pixel) / pixel;
+  return placeInScene({ x: whole(x), y: whole(y) }, view);
+}
+
 /**
  * Puts a card at its place. The edges of its thing are rounded to whole pixels of the canvas, so a figure
  * on its way keeps equal pixels, and the card lies whole pixels of the scene from them, so no layer of a
  * figure parts from another. What stands below the ground line, such as the sheet of a creature with empty rows
  * under its feet, stands in the plane of the characters and only reaches lower.
  */
-function setCard(mesh: Mesh, card: Card, pixel: number): void {
+function setCard(mesh: Mesh, card: Card, pixel: number, view: ViewRect): void {
   const { width, height, mirrored } = card;
-  const x = Math.round(card.x * pixel) / pixel - EDGE_SETTLED + card.inThing.x;
-  const stood = Math.round(card.y * pixel) / pixel;
+  const whole = onWholePixel(card, pixel, view);
+  const x = whole.x - EDGE_SETTLED + card.inThing.x;
+  const stood = whole.y;
   const y = stood + card.inThing.y;
   const line = Math.min(stood, SCENE.groundLine);
   const { position, perPixel } = groundPlace(x + width / 2, line);
@@ -318,7 +340,7 @@ export function addThings(
   }
 
   return {
-    show(shown, pixel) {
+    show(shown, pixel, view = USUAL_VIEW) {
       const cards = cardsOf(shown);
       while (meshes.length < cards.length) {
         const mesh = new Mesh();
@@ -329,7 +351,7 @@ export function addThings(
       meshes.forEach((mesh, index) => {
         const card = cards.at(index);
         mesh.visible = card !== undefined;
-        if (card !== undefined) setCard(mesh, card, pixel);
+        if (card !== undefined) setCard(mesh, card, pixel, view);
       });
     },
     release() {
