@@ -15273,9 +15273,7 @@ The comparison of a map with the map that opens it (D-448) needs a best share an
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-448 · derives from D-468 · derives from D-488
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a quick measurement in which a program that can still draw with the best plays on, and one that would stay below the best with every seed left solved stops and has no row in the first table; the command asked for the full measurement printing a row for every program on every map, with every seed counted
-  - violates: a quick measurement that tries every program on the first 50 seeds and plays only the few best of them on; a row of the first table with the part of the seeds a stopped program was counted on; a full measurement that takes a result from the directory of saved results or writes one into it
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* every change of the game's numbers waits for this measurement, and its work grows with the maps and with the programs at once, since a new map brings programs of its own. Most of that work goes into programs that can no longer be the best of a map, and leaving those map runs out changes no answer, while a trial on a part of the seeds would: a map's best program gives the practice and the stock with which the maps after it are measured, so one wrong choice passes on to them. In the product's own measurement of 2026-12-24, whose record is not open to a reader of the repository, a full measurement of 29 maps with 45 programs on the seeds 1 to 500 took 55 minutes and 44 seconds on 4 threads beside other work on the computer; and in a simulation the product made on the result of that measurement, with 40 random orders of the seeds a map, stopping a program only once it cannot match the best left about 21 % of the map runs of the main table. How many seeds a stopped program was counted on depends on the number of threads, so its row would differ from one measurement to the next (D-483), and the first table leaves it out. The full measurement stays as the check of the quick one, which is why it touches no saved result. Accepted with it: the quick measurement does not show how far the other programs stand behind the best, and on a map whose best program solves a small share almost every map run is counted all the same.
@@ -15288,9 +15286,7 @@ The balance instrument takes a saved result in place of counting only where the 
 - **Scope:** balance-tools
 - **Based on:** esbuild-metafile-inputs
 - **Relations:** derives from D-980
-- **Verification:** No invariant and no test checks that the fingerprint covers the code of the game that a map run loads and the code of the instrument. An agent compares a change with that part:
-  - complies: every result counted anew after a change of a file of the game's code that a map run loads
-  - violates: a saved result taken after a change of that code because its author marked the change as one that leaves the game as it was, because of its date or because of its commit
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* most changes leave most of what a measurement counts as it was, so the same map runs were counted again at each of them, while a saved result taken wrongly gives no symptom: the table looks right and speaks of another game. So the result is held to everything it was counted from, and where the two pull apart, soundness goes before reuse. The code a map run loads is the list of files the bundler gives, import after import. In the product's own count, whose record is not open to a reader of the repository, of 63 merges from 2026-12-01 to 2026-12-24, 34 touched neither the code a map run loads nor its data, 4 changed the data alone and 25 the code. Accepted with it: a change of any file of code that a map run loads throws every saved result away, also where it changes no map run; and a saved result is only as sound as the fingerprint, which the full measurement, taking no saved result (D-980), stands behind.

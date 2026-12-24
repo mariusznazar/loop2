@@ -271,6 +271,7 @@ function assertSameButFirstTable(quick, full, message) {
 // program written after the opener left without the stock of the opener's list.
 // decision: D-980 "On each map the quick measurement plays the reference programs that count there (D-438), and in the comparison of a wall the program with the thing too (D-468), and it stops a program only once that program, were it to solve every seed left, could no longer match the share of the best of the programs it is chosen among."
 // decision: D-980 "The first table of the quick measurement shows of each map its best program alone."
+// decision: D-980 "The mode `progression` of the balance instrument makes a quick measurement unless its command asks for a full one, and the best program of each map, its share of solved map runs and what the measurement says of each condition a map has to meet (D-438, D-448, D-488) are the same in both."
 // invariant: balance-instrument-threads
 test("the quick measurement gives what the full one does under its first table, and there the best program's row, on one thread and on three", async () => {
   const alone = {

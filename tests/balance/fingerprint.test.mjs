@@ -213,6 +213,7 @@ test("the starts the progression builds for every reference program have a key",
   }
 });
 
+// decision: D-981 "The balance instrument takes a saved result in place of counting only where the result has the same fingerprint, a digest of what it was counted from, as the count it replaces: of the code of the game that a map run loads, the code of the instrument"
 test("a changed byte in a loaded file of the game or in any file of the instrument changes every key, and one in a file no run loads changes none", async (t) => {
   const root = treeCopy(t);
   const before = keysOf(await takeFingerprint({ root }));

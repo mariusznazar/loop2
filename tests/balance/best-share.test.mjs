@@ -135,6 +135,7 @@ test("a program that cannot be counted rejects the best share with its error, ev
 
 // Catches the comparison with the opener counting a hopeless program on every seed, and the rows of the
 // first table, which show every program's own figures, cut short with it.
+// decision: D-980 "The comparison of a map with the map that opens it (D-448) needs a best share and not the program that has it, so in both measurements it may stop a program once that program can no longer solve a larger share than the best."
 test("with the opener's character a program that solves nothing is not counted on every seed, while its row of the table still stands on all of them", async () => {
   const seeds = seedRange(1, 24);
   const withOpener = {};
