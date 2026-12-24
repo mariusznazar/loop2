@@ -423,8 +423,9 @@ export function checkAction(
       return { kind: "kick" };
     case "dodge":
       return { kind: "dodge" };
-    // The spells that name nothing: „Otul” and those of combat.
+    // The spells that name nothing: „Otul”, „Wielka odnowa” and those of combat.
     case "wrap":
+    case "greatRenewal":
     case "spark":
     case "gust":
     case "gale":

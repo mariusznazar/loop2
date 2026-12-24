@@ -180,6 +180,7 @@ function startActivity(
       case "wrap":
       case "sense":
       case "renew":
+      case "greatRenewal":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":

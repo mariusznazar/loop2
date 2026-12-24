@@ -51,7 +51,11 @@ import {
 } from "./gone-parts.js";
 import { blowsLostIn, repairedPiece, repairedWear } from "./wear.js";
 import { patchRefusal, sharpenRefusal } from "./mending.js";
-import { campfireHere, dismantleRefusal } from "./branch-actions.js";
+import {
+  campfireHere,
+  dismantleRefusal,
+  greatRenewalRefusal,
+} from "./branch-actions.js";
 import type {
   Action,
   Activity,
@@ -694,6 +698,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       );
     case "dismantleCampfire":
       return dismantleRefusal(run);
+    case "greatRenewal":
+      return greatRenewalRefusal(run.character);
     case "feedCampfire":
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";

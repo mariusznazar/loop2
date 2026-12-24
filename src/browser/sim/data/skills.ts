@@ -179,8 +179,8 @@ const skills = {
   },
   renewSpell: {
     name: "Rzucanie czaru Odnowa",
-    grownBy: [{ action: "renew" }],
-    thresholds: [5, 15, 35, 80, 140],
+    grownBy: [{ action: "renew" }, { action: "greatRenewal" }],
+    thresholds: [5, 15, 35, 80, 140, 220, 325],
   },
   emberSpell: {
     name: "Rzucanie czaru Żar",
@@ -649,6 +649,7 @@ export const BRANCHES = {
     effect: { kind: "renewBlows", amount: 2 },
     preview: { base: 4, step: 2, unit: BLOW_UNIT },
   },
+  greatRenewing: BRANCHES_WITHOUT_NUMBER.greatRenewing,
   quickRenew: {
     skill: "renewSpell",
     tier: 5,

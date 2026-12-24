@@ -18,7 +18,7 @@ import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { patched, sharpened } from "./mending.js";
-import { campfireHere, dismantled } from "./branch-actions.js";
+import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
 import type {
@@ -330,6 +330,10 @@ function landUse<T extends Landing>(
     case "renew": {
       const renewal = renewed(character, action.item, skills);
       return renewal === null ? state : { ...state, character: renewal };
+    }
+    case "greatRenewal": {
+      const mended = greatRenewed(character);
+      return mended === null ? state : { ...state, character: mended };
     }
     default:
       return state;

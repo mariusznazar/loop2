@@ -1,10 +1,14 @@
 // The actions that a branch which is no number opens (D-770): their refusals and their effects. It
-// imports only the data and the backpack helpers, so the program can take its refusals and effects
-// in without a cycle of imports.
+// imports only the data, the pieces, the wear and the backpack helpers, so the program can take its
+// refusals and effects in without a cycle of imports.
 import { backpackRoom } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
+import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
+import { ITEMS } from "./data/items.js";
 import { sameHex } from "./hex.js";
-import type { Campfire, MapRun } from "./types.js";
+import { wearLimit, type Piece } from "./pieces.js";
+import type { Campfire, MapRun, RunCharacter } from "./types.js";
+import { isWeapon, lessWorn } from "./wear.js";
 
 /** The part of a map run these actions read and change. */
 type ActionState = Pick<MapRun, "campfires" | "character">;
@@ -47,4 +51,60 @@ export function dismantled(run: ActionState): ActionState | null {
       backpack: { ...backpack, [item]: backpack[item] + taken },
     },
   };
+}
+
+/**
+ * The pieces in the hands „Wielka odnowa” can mend (D-773): the weapon kept piece by piece in the main
+ * hand and the shield in the second hand, each with its slot.
+ */
+function mendable(
+  character: Pick<RunCharacter, "gearPieces">,
+): { slot: GearSlot; piece: Piece }[] {
+  const weapon = character.gearPieces[WIELDING_SLOT];
+  const shield = character.gearPieces.secondHand;
+  const held: { slot: GearSlot; piece: Piece }[] = [];
+  if (weapon !== null && isWeapon(weapon.kind))
+    held.push({ slot: WIELDING_SLOT, piece: weapon });
+  if (shield !== null && ITEMS[shield.kind].shield !== undefined)
+    held.push({ slot: "secondHand", piece: shield });
+  return held;
+}
+
+/** The blows of wear „Wielka odnowa” leaves in a piece: half of the blows it withstands, rounded down. */
+function halfOfWear(piece: Piece): number {
+  return Math.floor(wearLimit(piece) / 2);
+}
+
+/**
+ * Why „Wielka odnowa” cannot mend anything now (D-773, D-380): null where it can. The reasons come in
+ * this order: neither a weapon kept piece by piece in the main hand nor a shield in the second hand,
+ * „nic do naprawy”; neither has borne more than half of its blows, „zużycie poniżej połowy”.
+ */
+export function greatRenewalRefusal(
+  character: Pick<RunCharacter, "gearPieces">,
+): string | null {
+  const held = mendable(character);
+  if (held.length === 0) return "nic do naprawy";
+  return held.some(({ piece }) => piece.wear > halfOfWear(piece))
+    ? null
+    : "zużycie poniżej połowy";
+}
+
+/**
+ * The character after „Wielka odnowa” mended what its hands hold (D-773): each of the weapon and the
+ * shield that has borne more than half of its blows brought down to that half, the other as it was;
+ * null where it cannot be carried out, in the cases `greatRenewalRefusal` names. The input is not
+ * changed.
+ */
+export function greatRenewed<C extends Pick<RunCharacter, "gearPieces">>(
+  character: C,
+): C | null {
+  if (greatRenewalRefusal(character) !== null) return null;
+  const gearPieces = { ...character.gearPieces };
+  for (const { slot, piece } of mendable(character)) {
+    const half = halfOfWear(piece);
+    if (piece.wear > half)
+      gearPieces[slot] = lessWorn(piece, piece.wear - half);
+  }
+  return { ...character, gearPieces };
 }

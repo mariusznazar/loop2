@@ -12,4 +12,13 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "action", action: "dismantleCampfire" },
   },
+  greatRenewing: {
+    skill: "renewSpell",
+    tier: 4,
+    name: "Wielka odnowa",
+    description:
+      "Jeden długi czar naprawia naraz broń i tarczę, najwyżej do połowy zużycia",
+    costs: [3],
+    effect: { kind: "action", action: "greatRenewal" },
+  },
 } as const;

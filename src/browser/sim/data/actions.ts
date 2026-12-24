@@ -578,4 +578,18 @@ export const ACTIONS = {
     iconTitle: "Glowing hands icon",
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
   },
+  // „Wielka odnowa”, which the branch of the same name opens, takes nothing and names nothing (D-773).
+  // Its icon is borrowed from „Odnów”.
+  greatRenewal: {
+    label: "Wielka odnowa",
+    group: "spells",
+    status: "Odnawia broń i tarczę",
+    minutes: 40,
+    natureEnergy: 30,
+    revealedBy: { kind: "treeDiscovered", skill: "renewSpell" },
+    icon: "glowing-hands",
+    iconTitle: "Glowing hands icon",
+    description:
+      "Długi czar, który naprawia naraz broń i tarczę w rękach postaci, ale tylko do połowy zużycia.",
+  },
 } as const satisfies Record<string, ActionDef>;
