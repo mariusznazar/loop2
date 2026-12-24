@@ -395,6 +395,7 @@ test("entering a map asks for the common set and that of its kind alone", async 
 });
 
 test("a run on a map of another kind releases the stage and opens one on the same context once its pictures have come", async () => {
+  // decision: D-550 "The library three.js draws the scene of a map run, on one canvas in the browser"
   // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place"
   const bench = await onForest();
   const [first] = bench.opened;
@@ -415,6 +416,7 @@ test("a run on a map of another kind releases the stage and opens one on the sam
 });
 
 test("back on a map whose pictures have come, the new stage draws at once with no request", async () => {
+  // decision: D-552 "Until the pictures the scene needs for the map have loaded, the still picture of the map's kind of place"
   const bench = await onForest();
   bench.host.read(onMap("forestDeep"), []);
   await bench.arrive();
@@ -429,6 +431,7 @@ test("back on a map whose pictures have come, the new stage draws at once with n
 });
 
 test("each map's stage is opened with the look of that map's own time of day and weather", async () => {
+  // decision: D-620 "The light and the weather of the scene come from the map"
   const bench = setUp({
     readLook: ({ time, weather }) => `${time} ${weather}`,
   });

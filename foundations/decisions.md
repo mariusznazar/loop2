@@ -467,9 +467,9 @@ Siedziba, the screen Postać and the scene show a standing figure from the same 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** tests: one canvas serving every entry to the screen of a map run and every game; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the sets of pictures, the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
-  - complies: one common set of pictures, of the characters, the creatures, the campfire, the props and the dust, and one set for each kind of place (D-314), each set asked for when a map first needs it and kept for every later map run; the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
-  - violates: the pictures of all twelve kinds of place asked for at the entry to one map; a second canvas for another kind of place; a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene put together in code while Siedziba shows it from a file
+- **Verification:** tests: one canvas serving every entry to the screen of a map run, every game and a map of another kind of place (D-314); of the scene's pictures, one common set and one set for each kind of place, a map asking for the common set and its own kind's alone, and each set fetched once and kept; the figure of a character on the screen Postać drawn from the same idle sheet of its archetype as that character in the picture band. For the library, what the scene remembers and the other figures of the screens, an agent compares a change with the part no invariant and no test holds:
+  - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas; a new archetype whose sheet of standing is one file for the scene, the picture band and the screen Postać; the figure of a described movement, which Siedziba and Postać never show, put together in code from its part drawings (D-711)
+  - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next; a standing figure of the scene put together in code while Siedziba shows it from a file
 - **Origin:** none
 
 *Rationale:* the human played a trial on a phone, where the scene ran at almost always 60 frames a second, and chose its look. The library is free under the licence MIT, needs nothing on the server and has types that the game's compiler accepts. Lacks taken: it needs WebGL 2; it ships no types of its own; its site shows no documentation of older versions; every release from 178 to 188 asks something of callers and may change the picture, so it is updated on purpose, with a look at the scenes; the code the player downloads at every opening of the game grows from about 224 to about 380 kB compressed, as measured on the trial, a measurement of the product's own whose record is not open to a reader of the repository. Risks taken, each a hypothesis: agents check a picture other than the player's; the trial leaned on the earlier scene, so its removal may bring stuck walks and unfinished moments; the look liked in a snowy forest may not carry over to other places, figures and clothes; choosing drawings may take more of the human's time than there is; movements that differ in the data may look alike on a phone in dark weather; two checks of one moment give different pictures, so motion is hard to judge; the scene may grow into one dense file that nobody changes safely.
@@ -5634,14 +5634,13 @@ at least 3:1 against the ground it lies on.
 - **Based on:** pixel-crawler-terms · smoke-fire-particle-licence · cc-by-3-adaptation-credit
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
-  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
+  the files of the smaller flame, of the mage's death, of the wolf, of the still picture of every kind of place and of the clearing and
   chest of the picture band holding pixels alone; the outline or the fill of the frost standing out by
   3:1 or more from the worst colour measured under the frost on each map that cools, at streak 0, at the
   full streak, at a completion and after a death of cold; the specks of light
   rising over the open ground of the clearing alone; the chest of the picture band one still
   picture, the same empty and full; every picture file of the sprites having an assignment to a pack
-  or to the game's own drawings in the table of its test, which does not judge whether the
-  assignment is right, and every pack that table assigns a file to, where its licence asks for a
+  or to the game's own drawings in the table of its test, which does not judge whether the assignment is right, or being named in the game's data as an own drawing of a kind of place, and every kind of place but the forest naming no picture of a pack, and every pack that table assigns a file to, where its licence asks for a
   credit, having a line among the game's credits. For where the pictures come from, the sprite files
   no test reads, what the view draws without a file and the colours of the effects, an agent
   compares a change with the part no invariant and no test holds:
@@ -5663,8 +5662,7 @@ at least 3:1 against the ground it lies on.
     few colours the pack's things have; the specks standing out from the ground they rise over, snow
     or dark earth; the picture of each region composed of sprites of Pixel Crawler, every pixel of
     them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
-  - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a picture of a
-    pack in the landscape of another kind of place than the forest; a green forest, or a tree of the
+  - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
     forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
     recoloured by a filter of the
     browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a sprite file no
@@ -6869,9 +6867,9 @@ The page of a map and the tab „Co daje” of the catalog of the screen Mapy sh
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-24 · derives from D-136 · derives from D-448 · derives from D-542
-- **Verification:** tests: a rung's row taking the numbers it gives and the rest from the map that opens it, its resources and attackers matched by identifier, a resource of density 0 kept in its place and placed on no tile, and a row that gives no number composing a rung with the numbers of that map and the three sentences of the row; each rung of the game's data opened by the map its row names, with the resources in the same order, the attackers and the kinds of solving condition of the map that opens it, and with a sentence of the solving condition, a short sentence of what it demands and a completion text other than that map's; a row that adds a resource, an attacker or a kind of solving condition that map lacks, or names a resource or an attacker twice, refused; the completion text of each rung naming the rung's composed name; the rungs of Zbocze carrying no figure of an archetype. An agent compares a change with the part no test holds:
-  - complies: „Las — głębiej II” taking the kind of its place from Las — głębiej and giving in its row a layout, a time of day and a weather of its own; the first rung whose row gives moss the density 0 brought with a change of the view after which its page, the search and „Co daje” leave moss out
-  - violates: a rung whose row gives no weather, or no layout, so that it comes silently from the map that opens it; a rung whose row names another kind of place than that map's; a rung that changes the wolf's health or strike; a rung whose row gives moss the density 0 while its page shows moss with „≈ 0 z 25 kafelków”
+- **Verification:** tests: a rung's row taking the numbers it gives and the rest from the map that opens it, its resources and attackers matched by identifier, a resource of density 0 kept in its place and placed on no tile, and a row that gives no number composing a rung with the numbers of that map and the three sentences of the row; every row of a rung giving a layout, a time of day and a weather and never a kind of place, which the rung takes from the map that opens it; each rung of the game's data opened by the map its row names, with the resources in the same order, the attackers and the kinds of solving condition of the map that opens it, and with a sentence of the solving condition, a short sentence of what it demands and a completion text other than that map's; a row that adds a resource, an attacker or a kind of solving condition that map lacks, or names a resource or an attacker twice, refused; the completion text of each rung naming the rung's composed name; the rungs of Zbocze carrying no figure of an archetype. An agent compares a change with the part no test holds:
+  - complies: the first rung whose row gives moss the density 0 brought with a change of the view after which its page, the search and „Co daje” leave moss out
+  - violates: a rung that changes the wolf's health or strike; a rung whose row gives moss the density 0 while its page shows moss with „≈ 0 z 25 kafelków”
 - **Origin:** none
 
 *Rationale:* each rung is a short row written by hand, its numbers chosen for it alone and seen in the data, so a rung that fails its check of the balance instrument is put right in its one row. Harder maps of one place would otherwise look the same, so the row gives the look of its scene too. Besides that look and its three sentences the row only overrides numbers of the map that opens it, which keeps the mechanism the simplest one: a map that brings something its opener lacks, such as Las, which has moss and fiber that Skraj lasu does not, still differs from its opener by its numbers alone (D-448), but it stands as a full row of the data and is no rung. A rung changes no creature, because a change of the wolf changes D-144 and with it Las — głębiej. A rung carries no figure of an archetype: the rungs of Zbocze stand after Zbocze — grań in the order of the rows, and the craftsman is met before that wall (D-542). The three sentences a player reads are written by hand as every map's are, since a rung whose streak or beaten attacks rise would otherwise show the hours and attacks of the map that opens it. Accepted with it: a long ladder costs a row written by hand for each of its rungs.
@@ -13756,9 +13754,9 @@ The background of the scene shows the landscape of the kind of place the map is,
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-271
-- **Verification:** tests: the forest made of six pictures of trees, each a file of its own that at least one tree of the scene stands in, on one tile of snow. For the landscapes of the kinds and the kind of each map, an agent compares a change with the part no invariant and no test holds:
-  - complies: a map added to the data as a ravine, drawn with the walls, the roots and the stream of the ravine in a layout of its own; the rungs of a map showing the kind of place of the map that opens them
-  - violates: Martwa strefa drawn on snow or among the trees of the forest; two ravines in one layout; a map whose kind of place is named in the code of the browser view
+- **Verification:** tests: every map of the data with a kind of place and with a layout that holds elements, a rung taking its kind from the map that opens it, and each layout used by one map alone; the forest made of six pictures of trees, each a file of its own that at least one tree of the scene stands in, on one tile of snow. For what the landscapes of the kinds show and for the code of the view, an agent compares a change with the part no invariant and no test holds:
+  - complies: a map added to the data as a ravine, drawn with the walls, the roots and the stream of the ravine
+  - violates: Martwa strefa drawn on snow or among the trees of the forest; a map whose kind of place is named in the code of the browser view
 - **Origin:** none
 
 *Rationale:* the maps are different places and one snowy forest hides it, in a zone of 37 °C too. A landscape for each kind tells the places apart, and the layout tells apart the maps of one kind. The things of a landscape stand in the scene by themselves, so that what is farther away can be smaller (D-349) and light and shadow fall on each of them (D-315). Accepted with it: four times the drawing that a landscape for each region would take; frost shows worse on white, and snow lies also on maps of 25 °C, the edge of the forest and the forest.
@@ -13776,8 +13774,7 @@ the frost.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-314 · derives from D-620
-- **Verification:** tests: the still picture of the forest holding no colour but that of the sky and
-  those of the pictures of the snow and of the trees, so no light, shadow, haze or warmth. For the pictures of the landscapes themselves, and for what of the drawn scene stands in the light and the warmth, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the still picture of every kind of place holding no colour but that of the sky and those of the pictures of its kind, so no light, shadow, haze or warmth. For the pictures of the landscapes themselves, and for what of the drawn scene stands in the light and the warmth, an agent compares a change with the part no invariant and no test holds:
   - complies: the pictures of the trees and of the snow of the forest as light as the pack's and in their colours, and those of the other landscapes in the full light of the day, with no hour, no warmth, no shadow on the ground and no haze in them; the props, a burning and an extinguished campfire,
     the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
     in the same colours at noon and at night, at streak 0 and at a completion, as are the specks and the frost; the cold layer over the light and the warmth, and under the frost
@@ -13925,11 +13922,11 @@ Weather is a state of the whole scene and brings no flash, so no lightning light
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every move and the return of the light after a loss of the streak at its end at once, a short effect standing still at its place for
   300 ms and then gone, and a moment on its last image at once; a described movement standing there
-  on the image its description names. For the state of the whole scene, the weather and a flash of the whole
+  on the image its description names, and the weather standing still at its first image. For the state of the whole scene, the weather and a flash of the whole
   area, an agent compares a change with the part no invariant and no test holds:
-  - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; snow that falls while the scene goes on and hangs still in it under the setting for reduced motion; the cold layer changing the hue of the scene and leaving its brightness as
+  - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
     it is; an effect of the scene that changes a part of its area
-  - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; snow falling under the setting for reduced motion; a cold
+  - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; a cold
     layer that comes in as a flash of the whole frame; an effect of an ordinary event added to the
     scene that lasts 500 ms
 - **Origin:** none
@@ -14261,13 +14258,14 @@ edge is ragged, so its thickness is the depth of its deepest teeth, and where th
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-271
 - **Verification:** tests: the frost's thickness in whole pixels of the scene, none at 37 °C,
-  growing evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, following the
+  growing evenly as the body cools, 8 at 36 °C and the full 16 at 35 °C and below, starting at 2 with the outline and the fill
+  together, following the
   body's temperature and not the streak, and taken back reading by reading as the body warms at a
-  fire. For where the frost lies on the frame, its start, the shape of its inner edge and its place over the light, an agent compares a change with the part no invariant and no test holds:
+  fire. For where the frost lies on the frame, the shape of its inner edge and its place over the light, an agent compares a change with the part no invariant and no test holds:
   - complies: a frost on the four edges of the frame whose deepest teeth reach 8 pixels of the scene
-    from each edge at 36 °C and 16 at 35 °C; its inner edge ragged; the first frost two pixels thick, the outline with the fill, on a map in daylight and on a map at night; the frost in its own colours over the light, at streak 0 and at a completion alike
+    from each edge at 36 °C and 16 at 35 °C; its inner edge ragged; the frost in its own colours over the light, at streak 0 and at a completion alike
   - violates: a frost over the whole area of the scene; a frost whose inner edge is straight, every
-    part of it at the full thickness; a first frost of one pixel, the outline alone or the fill alone; a frost drawn before the light, which then colours it
+    part of it at the full thickness; a frost drawn before the light, which then colours it
 - **Origin:** none
 
 *Rationale:* the frost warns before the character starts losing health, which comes below 35 °C, and
@@ -14330,9 +14328,9 @@ An error in the scene's own code ends the same way and leaves the rest of the sc
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-314
-- **Verification:** tests: where the browser cannot draw the scene, the map run going on to its end, and the still picture, with nothing laid over it, and the sentence under it standing before and after that end, in full colour in the player's pause too; the scene that can be drawn again coming back by itself at the current moment; an error in the scene's own code leaving the screen standing with the still picture and the sentence, and the scene tried again only at the next entry to the screen. For the look of what stands in the place of the scene, an agent compares a change with the part no invariant and no test holds:
-  - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first; a night map with its kind's picture in the full light of the day
-  - violates: the still picture of the forest on Zbocze; a still picture with an hour, a weather, a prop or the campfire drawn in; the still picture dimmed after a death; the sentence straight on the picture; the earlier scene of page elements kept as a spare
+- **Verification:** tests: where the browser cannot draw the scene, the map run going on to its end, and the still picture, with nothing laid over it, and the sentence under it standing before and after that end, in full colour in the player's pause too; the scene that can be drawn again coming back by itself at the current moment; an error in the scene's own code leaving the screen standing with the still picture and the sentence, and the scene tried again only at the next entry to the screen; one still picture for each kind of place, drawn from the layout of the first map of the kind in the order of the data and holding no colour but that of the sky and those of the kind's own pictures. For the look of what stands in the place of the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first
+  - violates: the still picture of the forest on Zbocze; the still picture dimmed after a death; the sentence straight on the picture; the earlier scene of page elements kept as a spare
 - **Origin:** none
 
 *Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. The picture is in the full light of the day, since the light stands in no file (D-315). Accepted with it: such a player loses the animations the earlier scene gave and sees a map at night in the light of the day and without its weather, and on a device that never draws the scene „now” promises an animation that does not come.
@@ -14347,9 +14345,9 @@ Where some of the scene's pictures do not load, the game asks once more for the 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-551
-- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; the still picture standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
-  - complies: the first entry to the screen of a map run on a slow connection showing the still picture of the map's kind of place and then the scene, on „Las” no tree moving at the change; each of the twelve still pictures standing in the built code of the game; on „Las — jar II” the walls and the roots of the still picture changing place when the scene comes
-  - violates: an empty place between the still picture and the first frame of the scene; a landscape that jumps to another place at the change on the first map of its kind, or to another size on any map; the still picture shown again for a moment on a return to a map whose pictures have loaded
+- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; each of the twelve still pictures standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again; on a return to a map whose pictures have loaded, the scene drawn at once with no request. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
+  - complies: the first entry to the screen of a map run on a slow connection showing the still picture of the map's kind of place and then the scene, on „Las” no tree moving at the change; on „Las — jar II” the walls and the roots of the still picture changing place when the scene comes
+  - violates: an empty place between the still picture and the first frame of the scene; a landscape that jumps to another place at the change on the first map of its kind, or to another size on any map
 - **Origin:** none
 
 *Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry; the code of the game grows by the twelve still pictures, which the player downloads at every opening of the game, since the server forbids the browser to keep the game's files; on the maps that are not the first of their kind the things of the landscape change place when the scene comes, and a map at night darkens then.
@@ -14362,7 +14360,7 @@ The colours and the strengths of the scene's light and of its weather stand in t
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-43 · derives from D-620
-- **Verification:** tests: each colour and each strength of the light the scene reads coming from a custom property of its own in the file of design tokens, and a property that is missing there named by an error. For what no code reads from there, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: each colour and each strength of the light and of the weather the scene reads coming from a custom property of its own in the file of design tokens, and a property that is missing there named by an error; every map of the data naming its time of day and its weather by a known word. For what no code reads from there, an agent compares a change with the part no invariant and no test holds:
   - complies: the direction of the sun, which is geometry, in the code of the scene; a map whose data say noon and falling snow, the brightness of that noon and the opacity of that snow standing in the file of tokens
   - violates: a colour of the light or of the weather among the scene's data or in the data of a map; the strength of the haze or the opacity of the snow written as a number in the code of the scene
 - **Origin:** none
@@ -14392,9 +14390,9 @@ No light and no weather of a map greys the scene as the pause does or lays blue 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-317 · derives from D-322
-- **Verification:** an agent compares a change with the decision:
-  - complies: „Las — wataha III” at night from its first game minute to its last, with the same rules as at noon; the warmth at half of its strength at half of the streak the condition asks for, and at its full strength while the streak grows on past it; a warmth lost in the player's pause going back over 2 s from „Wznów”; a load at the full streak showing the full warmth in the first frame; snow falling at a steady rhythm at 1× and at 16×, standing in the pause and at a discovery, a death and a completion, and the same in every opening of the same moment; a cloudy noon softer and dimmer than a clear one
-  - violates: a night that brightens as game minutes pass; a night in which a wolf attacks more often than the data of the map say; the light turned full gold at the streak the condition asks for; a sunset, at the full streak too, that looks like a completion; a warmth that jumps back in one frame at a loss while the scene goes on; a night made by greying the finished picture, or by a layer in the blue of a death of cold; a gold that lights a night map up to the brightness of the day
+- **Verification:** tests: each map's data giving one time of day and one weather, and the scene of a map opened with the look of these two; the warmth going evenly from none at streak 0 to its full strength at the streak the condition asks for and staying there, and the gold at a completion alone; the warmth going back over 2 s after a loss of the streak, the return waiting in the player's pause and at a discovery, and the warmth standing at once where it belongs at a death, at a completion, at the start of a map run, after „Restart” and after a load. For the rules of the game and the look of the picture, an agent compares a change with the part no invariant and no test holds:
+  - complies: „Las — wataha III” at night from its first game minute to its last, with the same rules as at noon; snow falling at the same steady rhythm at 1× and at 16×; a cloudy noon softer and dimmer than a clear one
+  - violates: a night that brightens as game minutes pass; a night in which a wolf attacks more often than the data of the map say; a sunset, at the full streak too, that looks like a completion; a night made by greying the finished picture, or by a layer in the blue of a death of cold; a gold that lights a night map up to the brightness of the day
 - **Origin:** none
 
 *Rationale:* a light of its own tells one map from another, and a light that turned warm with every long streak would make all maps alike. The streak keeps a trace in the picture, so its loss is still seen with no text, while its bar in the header says it exactly. Full gold waits for a completion, so the required streak does not look like a win. A step that changes the hue alone lets the hour keep its own darkness, so one time of day does not look like another at a long streak. Blue says cold, which the frost says, and grey says that time stands still, which the pause says (D-322). A loss of the streak takes the warmth back over 2 s because a change of the scene's state may last longer than an effect (D-317), and in the pause the return waits for „Wznów” so that the loss is seen going. Accepted with it: the streak shows in the scene more weakly than a tint of the whole scene would show it; a change of hue is subtler than a change of brightness, and at 16× the warmth may still be going back when the streak grows again.
@@ -14407,9 +14405,7 @@ Two maps of one kind of place (D-314) never have the same time of day together w
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-314 · derives from D-620
-- **Verification:** an agent compares a change with the decision:
-  - complies: a ravine and Zbocze both at noon in thick snow; two ravines both in mist, one at noon and one at dusk
-  - violates: a further rung of „Las — jar” at noon in mist, as „Las — jar” is; a test that refuses the same pair on maps of different kinds
+- **Verification:** tests: no two maps of one kind of place in the data with the same time of day together with the same weather, and the same pair passing on maps of different kinds.
 - **Origin:** none
 
 *Rationale:* maps of one kind share a landscape, so in the same light two of them would differ only by where its things stand, while maps of different kinds are told apart by their landscapes.
@@ -14426,9 +14422,9 @@ Each layout gives one point on the left and one on the right of the clearing, ea
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349
-- **Verification:** an agent compares a change with the decision:
-  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; a rock of Zbocze standing behind the berry bush; a frozen stream lying under the place of a prop; a ravine whose wall takes a part of the room named beside the check with five props left; logs of the clearcut drawn much thicker than the sticks and with cut faces
-  - violates: a tree given a size of its own in the data; a layout drawn at random at each entry; two maps of one kind with the same elements in the same places and other points of the plaques alone; a rock in the room for the props with no exception named; an exception that lets a wall stand in front of the campfire or of a prop; a rock that a player would take for a stone to gather
+- **Verification:** tests: an element holding no size, drawn whole in its place at both scales, and leaving the frame only by an edge its kind allows; each layout of its map's kind and used by one map, and no two maps of one kind with the same elements in the same places; no standing thing, wall or far strip over a figure, the campfire, a prop or the paths of the specks; the room for seven props kept free of all but marks, or the part a wall takes and the number of props left named as an exception that keeps every other rule; the two points of the plaques, one on each side, each on an upright element. For how a layout comes about and what its things look like, an agent compares a change with the part no invariant and no test holds:
+  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces
+  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
 *Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for seven because each of the seven resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props.

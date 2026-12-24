@@ -48,6 +48,7 @@ const coloursIn = (name) => [
 ];
 
 test("the committed still pictures, one for each kind of the data, are what the script draws", async (t) => {
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind"
   const directory = scratchDirectory(t);
   const result = runScript(script, [directory]);
   assert.equal(result.status, 0, result.stderr);
@@ -68,6 +69,7 @@ test("the committed still pictures, one for each kind of the data, are what the 
 // Catches a light, a shadow, a fog or a tint laid over a picture, and a smoothing between pixels:
 // each would bring a colour that no source holds.
 test("every pixel of a still picture is opaque and holds the sky's colour or a colour of a picture of its kind, unchanged", () => {
+  // decision: D-551 "Where the browser cannot draw the scene, or stops being able to during a map run, the map run goes on, and in the place of the scene stands a still picture of the landscape of the map's kind of place, one file for each kind"
   // decision: D-315 "The light and the warmth of the scene fall on everything the scene draws and stand in no picture's file."
   for (const { still, ground, pictures } of KINDS) {
     const picture = readPicture(join(sprites, still));
@@ -121,6 +123,7 @@ test("the sky fills the top of the forest's picture and the snow its foot", () =
 });
 
 test("the picture of a kind shows the layout of its first map in the order of the maps", () => {
+  // decision: D-551 "The still picture shows the layout of the first map of its kind in the order of the game's data"
   const maps = {
     a: { kind: "ravine", layout: "ravine2" },
     b: { kind: "forest", layout: "forest1" },

@@ -109,6 +109,7 @@ function failing(rows, maps = composeMaps(rows)) {
 }
 
 test("every row of the game gives known words, and each first map a kind that no rung gives", () => {
+  // decision: D-553 "The data of a map name its time of day and its weather by a word alone"
   // decision: D-314 "The game's data give each map its kind"
   // decision: D-620 "The light and the weather of the scene come from the map: the game's data give each map one time of day and one weather"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it and gives only those numbers of the map's data in which the rung differs from that map — the grid, the entrance, the ambient temperature, the game minutes to enter a tile, the density, stock and renewal of a resource, the chance and cooldown of an attacker, the solving condition and the caps of what is carried in and out — together with its layout of the landscape, its time of day and its weather"
@@ -185,6 +186,7 @@ function without(row, field) {
 }
 
 test("a composed rung has the kind of its opener and the layout, time and weather of its row", () => {
+  // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   // decision: D-314 "The game's data give each map its kind, and maps of one kind share its landscape in a layout of their own."
   const { fieldRung } = composeMaps(
     madeUp({}, { layout: "forestEdge1", time: "night", weather: "fog" }),

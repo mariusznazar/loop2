@@ -869,6 +869,7 @@ const BOG = {
 
 // invariant: sprite-credits
 test("a kind of place other than the forest names only own drawings, so a picture of a pack in it is refused", () => {
+  // decision: D-271 "The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings"
   assert.deepEqual(packFilesOfOwnKinds(SCENE_KINDS), []);
   const withForest = (bog) => ({ ...SCENE_KINDS, bog });
   assert.deepEqual(packFilesOfOwnKinds(withForest(BOG)), []);
