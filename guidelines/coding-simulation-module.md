@@ -39,6 +39,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/document-checks.ts`         | copy        | —        |
 | `src/browser/sim/element-words.ts`           | copy        | —        |
 | `src/browser/sim/enchanting.ts`              | copy        | —        |
+| `src/browser/sim/fault-marks.ts`             | copy        | —        |
 | `src/browser/sim/first-rule.ts`              | copy        | —        |
 | `src/browser/sim/former-names-lookup.ts`     | copy        | —        |
 | `src/browser/sim/game.ts`                    | exemplar    | D-35     |
@@ -67,11 +68,14 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/random.ts`                  | copy        | —        |
 | `src/browser/sim/reset-scope.ts`             | copy        | —        |
 | `src/browser/sim/resurrection.ts`            | copy        | —        |
+| `src/browser/sim/rule-conditions.ts`         | copy        | —        |
+| `src/browser/sim/rule-faults.ts`             | copy        | —        |
 | `src/browser/sim/run-end.ts`                 | copy        | —        |
 | `src/browser/sim/run-readouts.ts`            | copy        | —        |
 | `src/browser/sim/run-record.ts`              | copy        | —        |
 | `src/browser/sim/run.ts`                     | copy        | —        |
 | `src/browser/sim/safe-moment.ts`             | copy        | —        |
+| `src/browser/sim/shared-condition.ts`        | copy        | —        |
 | `src/browser/sim/skills.ts`                  | do not copy | —        |
 | `src/browser/sim/solving.ts`                 | copy        | —        |
 | `src/browser/sim/spells.ts`                  | copy        | —        |

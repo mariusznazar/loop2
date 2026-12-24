@@ -18,6 +18,7 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import { filledAt } from "./layout-rules.mjs";
 import { decodePng } from "./png-pixels.mjs";
 
 // The room a prop has, in the pixels of the 336 × 152 frame: the frost is 16 pixels deep at its
@@ -120,32 +121,6 @@ test("every prop stands between the line of the berry bush and the mage's line, 
   }
 });
 
-const decoded = new Map();
-/** The pixels of a picture, read once for all the images it shows in. */
-const pixelsOf = (file) => {
-  if (!decoded.has(file)) decoded.set(file, decodePng(file).pixels);
-  return decoded.get(file);
-};
-
-/** The filled pixels of a picture placed in the scene, as keys, each cell of it `width` wide. */
-function filledAt(
-  { file, width, height },
-  cell,
-  left,
-  top,
-  place = (x, y) => [x, y],
-) {
-  const pixels = pixelsOf(file);
-  const filled = [];
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (pixels[y][cell * width + x][3] > 0) {
-        const [right, down] = place(x, y);
-        filled.push([left + right, top + down]);
-      }
-  return filled;
-}
-
 /** The pixels a character fills in an image of a movement at a place, in the scene's. */
 const figurePixels = (figure, image, { mageAt, mageFaces }) =>
   figureLayers(figure, image, {}, {}, mageFaces).flatMap((layer) => {
@@ -204,7 +179,7 @@ test("in every image of its movement, at both places, each character is whole in
   }
 });
 
-test("a creature beside the mage at a prop stands whole in the frame, on the right but at the far side of the berry bush", () => {
+test("a creature beside the mage at a prop stands whole in the frame, on the right but at both sides of the berry bush and the far side of the mushroom", () => {
   for (const [resource, spot] of props)
     for (const { mageAt } of [spot, spot.across]) {
       const { side, x } = creaturePlace(
@@ -213,8 +188,10 @@ test("a creature beside the mage at a prop stands whole in the frame, on the rig
         CREATURE_WIDTH,
         SCENE.width,
       );
-      const far = resource === "berry" && mageAt === spot.across.mageAt;
-      assert.equal(side, far ? "left" : "right", `${resource} at ${mageAt}`);
+      const left =
+        resource === "berry" ||
+        (resource === "mushroom" && mageAt === spot.across.mageAt);
+      assert.equal(side, left ? "left" : "right", `${resource} at ${mageAt}`);
       assert.ok(x >= 0 && x + CREATURE_WIDTH <= SCENE.width, resource);
     }
 });

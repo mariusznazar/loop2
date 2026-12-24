@@ -7,7 +7,7 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 
 // The common set of D-552's pictures, written out: the sheets of both archetypes, the creatures, the
-// props, both flames and the dust.
+// props, both flames, the dust, the animals' poses and the pictures of the spells and the signs.
 const COMMON = [
   "mage-idle",
   "mage-run",
@@ -39,6 +39,11 @@ const COMMON = [
   "fire",
   "fire-small",
   "dust",
+  "wolf-poses",
+  "bear-poses",
+  "fox-poses",
+  "fight-spells",
+  "fight-signs",
 ].map((name) => `/sprites/${name}.png`);
 
 const picture = (name) => ({
@@ -348,4 +353,23 @@ test("a broken picture of one kind fails that kind alone", async () => {
     [DUNES],
   );
   assert.equal(of(MARSH), null);
+});
+
+// --- the pictures of a fight -----------------------------------------------------------------------
+
+test("an invented pose sheet, spell and sign of the fight's data are among the pictures the scene loads", () => {
+  const effect = (name) => ({ picture: picture(name) });
+  const files = picturesOfScene(
+    { movements: MOVEMENTS, plays: {}, things: THINGS },
+    FIGURES,
+    {
+      poses: { newt: picture("newt-poses") },
+      spells: {
+        hex: { steady: effect("hex-steady"), flash: effect("hex-flash") },
+      },
+      signs: { dazed: effect("daze") },
+    },
+  ).map(({ file }) => file);
+  for (const name of ["newt-poses", "hex-steady", "hex-flash", "daze"])
+    assert.ok(files.includes(`${name}.png`), name);
 });

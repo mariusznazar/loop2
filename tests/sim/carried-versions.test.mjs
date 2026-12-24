@@ -1,7 +1,8 @@
-// The carried versions: one full document each of versions 24 to 30 carried into a new game,
+// The carried versions: one full document each of versions 24 to 31 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
-// D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
+// D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
+// versions 30 and 31 in `carried-document-30.mjs` and `carried-document-31.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -28,8 +29,9 @@ import {
   DOCUMENT_OF_27,
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
-  DOCUMENT_OF_30,
 } from "./carried-documents.mjs";
+import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
+import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
 const NOW = 1_760_000_100_000;
@@ -176,15 +178,18 @@ test("a second mage with practice in the gone skill is named once beside the fir
   ]);
 });
 
-/** The enchantments of the chest's own club and of the loop's one, held from version 30 on (D-791). */
-const enchantmentOf = (version, enchantment) =>
-  version < 30 ? {} : { enchantment };
-
 /**
  * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and from version 28
  * on the 1 of the loop's run too.
  */
-const ROPES = { 27: 3, 28: 4, 29: 4, 30: 4 };
+const ROPES = { 27: 3, 28: 4, 29: 4, 30: 4, 31: 4 };
+
+/** The powers of the two enchanted clubs of a document from version 30 on (D-791); no older one has any. */
+const POWERS = [
+  { enchantment: { kind: "flame", value: 4 } },
+  { enchantment: { kind: "ember", value: 5 } },
+];
+const ENCHANTED = { 30: POWERS, 31: POWERS };
 
 /**
  * Practice and bought ranks in the craftsman's four trees. The practice earns the points the ranks cost
@@ -211,6 +216,7 @@ for (const older of [
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
   DOCUMENT_OF_30,
+  DOCUMENT_OF_31,
 ]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
@@ -226,6 +232,8 @@ for (const older of [
       "Program 2 (z wyprawy)",
     ]);
     assert.deepEqual(report.programsPassedOver, []);
+    // The faults of rules are not carried, so the carried game starts with none, as a new game does.
+    assert.deepEqual(state.ruleFaults, { rules: {}, outing: null });
     assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa"]);
     assert.deepEqual(programNames(state), [
       "Program",
@@ -259,23 +267,14 @@ for (const older of [
       ranks: { strongBinding: 1 },
     });
     // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
+    const [ownClub, runClub] = ENCHANTED[older.version] ?? [{}, {}];
     assert.deepEqual(state.team.chestPieces, [
-      {
-        kind: "club",
-        numbers: { damage: 11, blows: 19 },
-        wear: 4,
-        ...enchantmentOf(older.version, { kind: "flame", value: 4 }),
-      },
+      { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4, ...ownClub },
       { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
       { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
       { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
       { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
-      {
-        kind: "club",
-        numbers: { damage: 13, blows: 24 },
-        wear: 0,
-        ...enchantmentOf(older.version, { kind: "ember", value: 5 }),
-      },
+      { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0, ...runClub },
       { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
     ]);
     assert.equal(state.team.chest.pieces.club, 3);
@@ -324,7 +323,7 @@ for (const older of [
   });
 }
 
-/** The seven trees of the branches that are no number (D-772), as the mage of version 30 holds them. */
+/** The seven trees of the branches that are no number (D-772), as the mage of version 31 holds them. */
 const SEVEN_TREES = {
   campfireCrafting: {
     practice: 900,
@@ -338,9 +337,9 @@ const SEVEN_TREES = {
   renewSpell: { practice: 15, ranks: { deeperRenew: 2 } },
 };
 
-test("a mage of version 30 keeps the practice and the bought ranks of the seven trees of the branches that are no number", () => {
+test("a mage of version 31 keeps the practice and the bought ranks of the seven trees of the branches that are no number", () => {
   // decision: D-545 "In every other case, a change of a number of the tree or a new branch among them, the tree stays bought whole."
-  const { state, report } = carried(DOCUMENT_OF_30);
+  const { state, report } = carried(DOCUMENT_OF_31);
   assert.equal(report.rescued, false);
   const [ala] = state.team.characters;
   assert.equal(ala.archetypeId, "elementalMage");
@@ -352,11 +351,11 @@ test("a mage of version 30 keeps the practice and the bought ranks of the seven 
   assert.deepEqual(report.lost, []);
 });
 
-test("a mage of version 30 has the point of the new threshold of „Wytwarzanie ogniska” that its practice has passed", () => {
+test("a mage of version 31 has the point of the new threshold of „Wytwarzanie ogniska” that its practice has passed", () => {
   // Practice 900 reaches the eighth threshold, new with the branches that are no number: 8 points, of
   // which the 2 ranks of „Oszczędne dorzucanie” (1 and 1) and one each of „Zgrabna konstrukcja” and
   // „Szybkie dorzucanie” (1 each) spend 4.
-  const [ala] = carried(DOCUMENT_OF_30).state.team.characters;
+  const [ala] = carried(DOCUMENT_OF_31).state.team.characters;
   assert.deepEqual(skillProgress(ala.skills, "campfireCrafting"), {
     level: 9,
     next: 1200,
@@ -382,7 +381,7 @@ function assertAddedUnseen(document, state, list, ids) {
 
 /**
  * The actions the branches that are no number open in the trees each document knows, in the order of
- * the data: the documents of versions 24 to 29 know no tree of „Wyczucie” and of „Odnowa”.
+ * the data: the documents of versions 24 to 30 know no tree of „Wyczucie” and of „Odnowa”.
  */
 const OPENED_IN_OLDER = ["dismantleCampfire", "throwWeapon", "kickPaw"];
 const OPENED_ACTIONS = [
@@ -392,7 +391,8 @@ const OPENED_ACTIONS = [
   [DOCUMENT_OF_27, OPENED_IN_OLDER],
   [DOCUMENT_OF_28, OPENED_IN_OLDER],
   [DOCUMENT_OF_29, OPENED_IN_OLDER],
-  [DOCUMENT_OF_30, [...OPENED_IN_OLDER, "summon", "greatRenewal"]],
+  [DOCUMENT_OF_30, OPENED_IN_OLDER],
+  [DOCUMENT_OF_31, [...OPENED_IN_OLDER, "summon", "greatRenewal"]],
 ];
 
 for (const [document, actions] of OPENED_ACTIONS) {
@@ -405,7 +405,7 @@ for (const [document, actions] of OPENED_ACTIONS) {
 }
 
 test("a game that knows no tree of „Wyczucie” gets no „Przywołaj”", () => {
-  const document = edited(DOCUMENT_OF_30, (game) => {
+  const document = edited(DOCUMENT_OF_31, (game) => {
     const { understanding } = game;
     understanding.trees = understanding.trees.filter(
       (tree) => tree !== "senseSpell",
@@ -424,7 +424,7 @@ test("a game that knows no tree of „Wyczucie” gets no „Przywołaj”", () 
 test("a game that knows no creature and no tree of „Unik przed ciosem” gets no „Napaść możliwa za mniej niż”", () => {
   // Any held creature adds that tree (D-143), so the game holds none, and no action or practice that
   // grows it.
-  const document = edited(DOCUMENT_OF_30, (game) => {
+  const document = edited(DOCUMENT_OF_31, (game) => {
     const { understanding } = game;
     understanding.creatures = [];
     understanding.trees = understanding.trees.filter(
@@ -579,6 +579,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_28,
       DOCUMENT_OF_29,
       DOCUMENT_OF_30,
+      DOCUMENT_OF_31,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),

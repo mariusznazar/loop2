@@ -445,18 +445,18 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407).
 
-The scene also draws from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
+The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
 - **Verification:** tests: the screen Mapy drawing the mark beside „Program” from the judging the browser keeps in its lasting storage, under the account's identifier and the moment the game state names its game by, again after a reload and none under another account or another game's moment; the setting of the switch „Objaśnienia” read anew from the browser's lasting storage by a setting opened anew on the same storage, off and on again. An agent compares a change with the part no test holds:
-  - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing
-  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save
+  - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
+  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none
 
-*Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
-*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server.
+*Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, which turns of a fight have had their time, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
+*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered.
 
 ### D-550 — What draws the scene of a map run?
 
@@ -5674,7 +5674,7 @@ at least 3:1 against the ground it lies on.
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
     the game's own drawings, traced from no picture of a pack; the cloud of dust a sprite file made
     from the smoke of Smoke & Fire Animated Particle [16x16], a light beige body in a
-    dark brown rim, in colours the scene's pictures hold, which the cloud of a scuffle is too; the
+    dark brown rim, in colours the scene's pictures hold; the
     smaller flame of the campfire a sprite file made from the frames of the pack's fire with the
     flame cut down by hand; the light of the scene with its shadows, the sky, the specks of light
     after a completion and the frost on the edges of the frame drawn by the code of the view with no
@@ -6022,7 +6022,7 @@ A fault of the phone layout is fixed where a window of its width that is taller 
 - **Scope:** browser-view, agent-workflow
 - **Based on:** playwright-firefox-webkit-releases · android-touch-target-size
 - **Relations:** none
-- **Verification:** tests: every screen, the login card and the open pick of an action measured in Chromium in both layouts on the state of D-691, the page not scrolling to the side in either and, in the phone layout, no frame scrolling to the side save the two the decision names, no text over its frame and every control but a link inside a sentence taking its touch over at least 48 px each way; the name of a cell of a pick free, by the stylesheets, to wrap beside its icon and to break where no space helps, in an element of its own between the icon and the reason; the collapser drawn 40 px wide in the phone layout, its row taking the touch over at least 48 px, and the switch of a setting holding the touch target of the phone layout; the row of a rule holding no button and the header of a group its collapser alone, and no arrow, no deletion and no „✕” standing in the list at a page area 360 px wide. An agent compares a change with the part no invariant and no test holds, the layout of a screen in a state other than the measured ones included:
+- **Verification:** tests: every screen, the login card and the open pick of an action measured in Chromium in both layouts on the state of D-691, the page not scrolling to the side in either and, in the phone layout, no frame scrolling to the side save the two the decision names, no text over its frame and every control but a link inside a sentence taking its touch over at least 48 px each way; the name of a cell of a pick free, by the stylesheets, to wrap beside its icon and to break where no space helps, in an element of its own between the icon and the reason; the collapser drawn 40 px wide in the phone layout, its row taking the touch over at least 48 px, and the switch of a setting holding the touch target of the phone layout; the row of a rule without the mark of D-305 holding no button and the header of a group without it its collapser alone, and no arrow, no deletion and no „✕” standing in the list at a page area 360 px wide; in the phone layout the mark of D-305, in the row of a rule and in the header of a folded group, taking its touch over at least 48 px each way. An agent compares a change with the part no invariant and no test holds, the layout of a screen in a state other than the measured ones included:
   - complies: a check of a change in Chromium at a page area of 1280 × 720 px and, for the phone layout, at a page area 360 px wide in an upright window; a fix of a name crossing the border of its frame in the phone layout at a page area 1100 px wide; a table of the phone layout laid out to fit the width of its frame at a page area 360 px wide; a button of the phone layout 48 px high and 48 px wide or larger at a page area 360 px wide; a link of the credits inside a running sentence at the size of its text in the phone layout; the four tabs of Wiedza scrolling sideways inside their bar at a page area 360 px wide, the page not scrolling; a collapser drawn 40 px wide whose row takes its touch over at least 48 px
   - violates: a screen of the phone layout that scrolls to the side at a page area 360 px wide; a frame of the phone layout, other than a bar of tabs or the strip of a region, whose content scrolls to the side inside it; a control of the phone layout with a touch target smaller than 48 px in height or in width, a link that stands by itself as a control among them; an action of the phone layout done only by dragging with a mouse or by hovering; a change that is known to break in Firefox at a page area of 1280 × 720 px and is left so; a check of a change at a screen resolution of 1280 × 720 px; a layout of its own for a window narrower than 1280 px and wider than a phone; a change made only to fix a fault seen in a phone turned sideways that a window of the same width taller than it is wide does not show
 - **Origin:** none
@@ -7877,7 +7877,7 @@ The minutes of a warm meal (D-58) stand still during M+1 through M+5 too.
   minutes of a warm meal standing still through an encounter.
 - **Origin:** none
 
-*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is reading the actions afterwards instead of watching them unfold. The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
+*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
 *Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed; for the minutes of a warm meal, what was weighed is unknown.
 
 ### D-142 — When can a creature attack a map run?
@@ -8172,9 +8172,7 @@ The power of an enchanted weapon (D-791) has a sentence of its own right after t
 - **Origin:** none
 
 *Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). From the resolution minute „Teraz” says what the character does: the next action is under way in that minute and the scene shows it, so where the game stands paused there, as at the discovery after a first beaten wolf, the words of the fight would contradict the picture. Accepted with it: in an ordinary fight the words of the fight leave a game minute earlier, 1 s at the pace 1x. Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice. A throw names its weapon as a blow does, so the player sees which weapon is lost.
-*Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; an effect over turns shown by a
-sign on the scene beside the creature as well — the turns of a combat resolve in one game minute, so a
-sign does not show the run turn by turn; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
+*Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
 no declension, but it reads as a technical note, and the instrumental of the data stays unused; no weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
 check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the
 sentence of a weapon's power, what was weighed is unknown.
@@ -10065,7 +10063,7 @@ subject to the same reset on a change of a rule's content.
 - **Origin:** none
 
 *Rationale:* The count is the sign that a program rule is dead — one standing too low is caught
-by one above it and stays silent for a whole map run, giving no other sign of it. The game's whole diagnostics stands on the same program giving the same result. A bare „1×” reads as a limit of one. A new player had no information about how the program works, so the line over the rules says both that they are checked from the top and which rule wins, the first group and the first rule in it whose condition holds, on Programy too, where the player writes them. A folded rule group says nothing without the sum of its rules. A program rule whose content changed is
+by one above it and stays silent for a whole map run, and a mark with an explanation says why only where D-305 is certain of the cause. The game's whole diagnostics stands on the same program giving the same result. A bare „1×” reads as a limit of one. A new player had no information about how the program works, so the line over the rules says both that they are checked from the top and which rule wins, the first group and the first rule in it whose condition holds, on Programy too, where the player writes them. A folded rule group says nothing without the sum of its rules. A program rule whose content changed is
 another program rule, so its count starts again, while its group and its place arrange when the
 same rule can act. Keeping the last run's counts lets the player inspect the program after that
 run ends, whichever way it ends, the run that solved a map included. Accepted with it: a count
@@ -11466,25 +11464,25 @@ How the player writes, groups, folds, moves and deletes program rules in the pro
 
 ### D-288 — How does the player write a program rule?
 
-One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or of a rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small heading in `accent`, and at its bottom „Usuń regułę” and the main button „Gotowe” (D-306); the editing of a rule group holds its name and its condition in the same form (D-296).
+One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small heading in `accent`, and at its bottom „Usuń regułę” and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296).
 
 In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”. Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses. From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top.
 
-The open row of a condition and the line at the left of its pick, the chosen name of a group of a pick and the chosen cell stand in `selected`. The frames of the editing, a condition and a bracket set no text apart (D-279).
+The open row of a condition and the line left of its pick, the chosen name of a group of a pick and the chosen cell stand in `selected`. The frames of the editing, a condition and a bracket set no text apart (D-279).
 
 The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition. The sentence at the top of the editing and the chronicle give it in the same form.
 
-Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group, a line „tu wyląduje” showing where they land: with a mouse a press that moves a few pixels starts the drag and a press with no movement opens the editing, and on a touch screen a hold of the finger of 0.4 s starts it while a plain swipe scrolls. Rows and headers hold no arrow and no deletion in any layout (D-297).
+Rules, within a rule group and between groups, and whole groups move by a drag of the whole row of the rule or header of the group, a line „tu wyląduje” showing where they land: with a mouse a press that moves a few pixels starts the drag and a press with no movement opens the editing, and on a touch screen a hold of the finger of 0.4 s starts it while a plain swipe scrolls. Rows and headers hold no arrow and no deletion in any layout (D-297). The mark of D-305, a row's only button, unfolds its explanation under the row, opening no editing.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-40 · derives from D-44 · derives from D-491 · narrows D-499
-- **Verification:** tests: one program panel with its rule list on Programy and on the screen of a map run; a rule's row reading „Zapas poniżej 8 szt. · Patyk” and „Zbierz — Patyk” with the arrow between them; the conditions as cells which the arrow keys reach; a cell that may not be picked greyed with its reason; „W nawias” of a row and of a list of two parts or more putting it into a new bracket, the moves of a row taking it one place within its list, past a bracket whole, and standing off at its ends, and „Usuń warunek” and „Usuń nawias” deleting at once, the only row of a condition of one row kept; „Usuń nawias” of a bracket holding the whole condition taking off its parentheses alone, its rows and their connective kept, the open row staying open; the indent of a list in a list growing to the fourth list and no further, in the editing, with „poziom {n}” at the top of a deeper list; the chronicle giving a condition of several in one string; the editing of a rule and of a rule group put in place of the list of rules by a click on a row or a header, on Programy and on the screen of a map run, on `panel` framed in `accent` with no shadow, with „← Program” and the breadcrumb at its top, the rule as one sentence on `highlight`, the sections „Kiedy” and „Co robi” under small headings in `accent`, and „Usuń regułę” or „Usuń z regułami” and „Gotowe” at its bottom, „Gotowe” and „← Program” bringing back the list, the list of rules in sight under or beside it nowhere; the row of a rule and the header of a group giving a condition of several as one sentence that wraps, the action „→ …” under it, and holding no arrow, no deletion and no „✕”; the condition as a frame on `highlight` with its edge in `divider`, a bracket on `bracket` with a dashed edge in `bracket-border`, the switch „wszystkie / którykolwiek” and its line over a list of two parts or more, and the moves, „W nawias” and „Usuń warunek” of a row under its „⋯”; a rule and a group moved by a drag of the whole row or header, with the mouse and, on a touch screen, after a hold of 0.4 s, the line „tu wyląduje” standing where it lands, a press with no movement opening the editing, and a plain swipe moving nothing, with no handle and no arrow moving them. For the cells of actions and targets reached by the keyboard and for the phone layout, an agent compares a change with the part no invariant and no test holds:
-  - complies: the arrow keys moving among the cells of the action and of its target as they do among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text alone and the header of a group its collapser at the start of the row and its text, and the editing as wide as the area of the program; the open row of a condition with the chosen cell of its pick in `selected`
+- **Verification:** tests: one program panel with its rule list on Programy and on the screen of a map run; a rule's row reading „Zapas poniżej 8 szt. · Patyk” and „Zbierz — Patyk” with the arrow between them; the conditions as cells which the arrow keys reach; a cell that may not be picked greyed with its reason; „W nawias” of a row and of a list of two parts or more putting it into a new bracket, the moves of a row taking it one place within its list, past a bracket whole, and standing off at its ends, and „Usuń warunek” and „Usuń nawias” deleting at once, the only row of a condition of one row kept; „Usuń nawias” of a bracket holding the whole condition taking off its parentheses alone, its rows and their connective kept, the open row staying open; the indent of a list in a list growing to the fourth list and no further, in the editing, with „poziom {n}” at the top of a deeper list; the chronicle giving a condition of several in one string; the editing of a rule and of a rule group put in place of the list of rules by a click on a row or a header, on Programy and on the screen of a map run, on `panel` framed in `accent` with no shadow, with „← Program” and the breadcrumb at its top, the rule as one sentence on `highlight`, the sections „Kiedy” and „Co robi” under small headings in `accent`, and „Usuń regułę” or „Usuń z regułami” and „Gotowe” at its bottom, „Gotowe” and „← Program” bringing back the list, the list of rules in sight under or beside it nowhere; the row of a rule and the header of a group giving a condition of several as one sentence that wraps, the action „→ …” under it, and holding no arrow, no deletion and no „✕”; the condition as a frame on `highlight` with its edge in `divider`, a bracket on `bracket` with a dashed edge in `bracket-border`, the switch „wszystkie / którykolwiek” and its line over a list of two parts or more, and the moves, „W nawias” and „Usuń warunek” of a row under its „⋯”; a rule and a group moved by a drag of the whole row or header, with the mouse and, on a touch screen, after a hold of 0.4 s, the line „tu wyląduje” standing where it lands, a press with no movement opening the editing, and a plain swipe moving nothing, with no handle and no arrow moving them; the mark of D-305 as the only button of its rule's row, unfolding the explanation under the row and opening no editing. For the cells of actions and targets reached by the keyboard and for the phone layout, an agent compares a change with the part no invariant and no test holds:
+  - complies: the arrow keys moving among the cells of the action and of its target as they do among the conditions; in the phone layout at a page area 360 px wide the row of a rule its text alone, save the mark of D-305, and the header of a group its collapser at the start of the row and its text, save that mark on a folded group (D-295), and the editing as wide as the area of the program; the open row of a condition with the chosen cell of its pick in `selected`
   - violates: the cells of the actions reached by the mouse alone; in the phone layout the editing narrower than the area of the program
 - **Origin:** none
 
-*Rationale:* To a new player the editor was one big block in which something clicked made something appear and something vanish, it did not close when the player finished, and the grouping of conditions by „i” and „lub” made it worse, so the editing of a rule takes the whole column of the program in place of the list: the condition gets the most room, the breadcrumb says which rule of which group is open, the rule read as one sentence says what it does, and „Gotowe” ends the editing and brings back the list. The editing of a group takes the same form, so that the player sees from the breadcrumb and the fields whether a group or a rule is being changed. Accepted with it: while a rule is written no other rule and none of their bars is in sight, and another rule takes „Gotowe” or „← Program” first, two clicks in place of one. In Factorio, since its 2.0 edition, and in Gladiabots the writing and the watching of the state happen in one place, not on separate screens, so one editor stands on both screens, and on the screen of a map run the world stays in sight while a rule is written. The condition stands as frames because a list with one connective (D-491) reads as one box that says „wszystkie” or „którykolwiek” with a line of what that means, and a bracket as a box set in within it, so the shape of the condition shows with no parentheses to count. In the row of a rule and the header of a group a condition of several reads as one sentence wrapped by the width, since a long condition has its readable form in the editing, where its conditions stand as frames, each with its state. Accepted with it: in the row the border between two conditions shows only by the word of the connective, and the shape of a deep condition only by its round brackets. The indent stops growing at the fourth list, since at a page area 360 px wide a fifth list set in once more left the switch of the window wider than its frame and the text of a row too narrow for „Temperatura poniżej” on one line (D-396); this was measured in the game by the product's own agents, and the record of the measurement is not open to a reader of the repository. Accepted with it: past the fourth list the depth shows only by „poziom {n}” in the editing. A row is taken into a bracket and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczapa” is made from „Patyk i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”, and the controls of a row stand under its „⋯”, so that a row stays one line long. Accepted with it: a row goes from one bracket to another only by its deletion and a new pick. A bracket that holds the whole condition cannot be deleted, since nothing would be left, so its „Usuń nawias” takes off its parentheses and keeps its rows: „W nawias” pressed by mistake is undone without deleting the rows and picking them again. Accepted with it: one destructive button does two things, and where it takes off parentheses it keeps the look of a deletion. Rules and groups move by a drag of the line itself, with the line „tu wyląduje” showing where they land, since dragging needs a preview of where the rule drops, as Outlook's does, and on a touch screen a hold tells a drag from the scrolling of the list, so a phone moves a rule as a computer does. In the phone layout a line of buttons under each row took stray taps: a tap in the margin to the right of „Usuń” deleted a rule, and a tap under the last rule of a group moved it to the next group, so the rows hold no buttons. Accepted with it: no arrow moves a rule or a group, so the keyboard moves none, a rule far from its place takes a drag that scrolls the list, and a press that slips by a few pixels drags a rule where a click was meant. Cells give a condition one click and keep one control for every pick. What may not be picked stands greyed with its reason, as in loop; Factorio 2.0 keeps its controls and greys them instead of hiding them, since its old interface had things popping out of thin air, and users of Unreal who found nodes missing from a filtered menu asked for those that do not fit to be greyed rather than hidden. The reasons from other games are carried over to this one by inference: no source measured how long a rule takes to write or how many clicks it costs in any game. The complaints of players about the program editors of other games concern the mechanics of editing, such as an editor worked by mouse alone, not the model of rules. Accepted with it: the pickers need keyboard handling that native lists gave for free, and long names of conditions wrap into two lines. The editing stands on `panel` framed in `accent`, and the small headings of its sections take the accent, which leads the eye through it, while the open row of a condition, its pick and the chosen cell keep `selected`, so that the accent leads to where the player is and not to every choice inside the editing (D-40); the editing casts no shadow, since it lies over nothing. A bracket stands lighter than the condition it is set in, as its mockup draws it, with what stands in it framed in the frame of a bracket, since `control-border` falls below 3:1 on that background (D-40). Accepted with it: a control in a bracket darkens under the pointer, to `highlight`, where everywhere else in the game it lightens.
+*Rationale:* To a new player the editor was one big block in which something clicked made something appear and something vanish, it did not close when the player finished, and the grouping of conditions by „i” and „lub” made it worse, so the editing of a rule takes the whole column of the program in place of the list: the condition gets the most room, the breadcrumb says which rule of which group is open, the rule read as one sentence says what it does, and „Gotowe” ends the editing and brings back the list. The editing of a group takes the same form, so that the player sees from the breadcrumb and the fields whether a group or a rule is being changed. Accepted with it: while a rule is written no other rule and none of their bars is in sight, and another rule takes „Gotowe” or „← Program” first, two clicks in place of one. In Factorio, since its 2.0 edition, and in Gladiabots the writing and the watching of the state happen in one place, not on separate screens, so one editor stands on both screens, and on the screen of a map run the world stays in sight while a rule is written. The condition stands as frames because a list with one connective (D-491) reads as one box that says „wszystkie” or „którykolwiek” with a line of what that means, and a bracket as a box set in within it, so the shape of the condition shows with no parentheses to count. In the row of a rule and the header of a group a condition of several reads as one sentence wrapped by the width, since a long condition has its readable form in the editing, where its conditions stand as frames, each with its state. Accepted with it: in the row the border between two conditions shows only by the word of the connective, and the shape of a deep condition only by its round brackets. The indent stops growing at the fourth list, since at a page area 360 px wide a fifth list set in once more left the switch of the window wider than its frame and the text of a row too narrow for „Temperatura poniżej” on one line (D-396); this was measured in the game by the product's own agents, and the record of the measurement is not open to a reader of the repository. Accepted with it: past the fourth list the depth shows only by „poziom {n}” in the editing. A row is taken into a bracket and moved without picking its condition again, so „(Patyk i Jagoda) lub Szczapa” is made from „Patyk i Jagoda” by taking the whole condition into a bracket and adding „Szczapa”, and the controls of a row stand under its „⋯”, so that a row stays one line long. Accepted with it: a row goes from one bracket to another only by its deletion and a new pick. A bracket that holds the whole condition cannot be deleted, since nothing would be left, so its „Usuń nawias” takes off its parentheses and keeps its rows: „W nawias” pressed by mistake is undone without deleting the rows and picking them again. Accepted with it: one destructive button does two things, and where it takes off parentheses it keeps the look of a deletion. Rules and groups move by a drag of the line itself, with the line „tu wyląduje” showing where they land, since dragging needs a preview of where the rule drops, as Outlook's does, and on a touch screen a hold tells a drag from the scrolling of the list, so a phone moves a rule as a computer does. In the phone layout a line of buttons under each row took stray taps: a tap in the margin to the right of „Usuń” deleted a rule, and a tap under the last rule of a group moved it to the next group, so the rows hold no button but the mark of D-305, a tap on which changes nothing in the program. The explanation stands under its row, so that the player reads why beside the rule it speaks of. Accepted with it: no arrow moves a rule or a group, so the keyboard moves none, a rule far from its place takes a drag that scrolls the list, and a press that slips by a few pixels drags a rule where a click was meant. Cells give a condition one click and keep one control for every pick. What may not be picked stands greyed with its reason, as in loop; Factorio 2.0 keeps its controls and greys them instead of hiding them, since its old interface had things popping out of thin air, and users of Unreal who found nodes missing from a filtered menu asked for those that do not fit to be greyed rather than hidden. The reasons from other games are carried over to this one by inference: no source measured how long a rule takes to write or how many clicks it costs in any game. The complaints of players about the program editors of other games concern the mechanics of editing, such as an editor worked by mouse alone, not the model of rules. Accepted with it: the pickers need keyboard handling that native lists gave for free, and long names of conditions wrap into two lines. The editing stands on `panel` framed in `accent`, and the small headings of its sections take the accent, which leads the eye through it, while the open row of a condition, its pick and the chosen cell keep `selected`, so that the accent leads to where the player is and not to every choice inside the editing (D-40); the editing casts no shadow, since it lies over nothing. A bracket stands lighter than the condition it is set in, as its mockup draws it, with what stands in it framed in the frame of a bracket, since `control-border` falls below 3:1 on that background (D-40). Accepted with it: a control in a bracket darkens under the pointer, to `highlight`, where everywhere else in the game it lightens.
 *Rejected:* the window under the row of the rule, lying over the rows below it, leading through the rule in three steps, „Kiedy”, „Co robi” and „Sprawdź”, with „Wstecz” and „Dalej”, and closed by „Gotowe” — less room for the condition than the whole column gives; the rule unfolding in place in the list, the rows under it moving down, with the condition and the action at once and „Gotowe” folding it — less room for the condition than the whole column gives, and the editing stays among the rows of the list; a handle at each row and each header, and „↑” and „↓” in the row of a rule and in the header of a group with „Usuń” of the rule and „✕” of the group beside them in the computer layout and in the window in the phone layout — no cost to the product known; the panel beside the list, as in loop, in the column beside the rows on Programy and on
 the screen of a map run, and under the row in the phone layout — the column of the panel takes the
 width of the program on the screen of a map run, 174 px of a browser window 1280 px wide where it has 526
@@ -11526,7 +11524,7 @@ later are cheap; besides, a row moved from one bracket to another, by a drag or 
 and a drag at a width of 360 px already drew a remark from a walk through the game, of rules
 flickering as they were dragged, cheap to undo in the code; for a bracket that holds the whole
 condition, a button of its own, „Zdejmij nawias” — one control more in the editing; „Usuń nawias”
-left off there — a bracket put in by mistake goes only with its rows, picked again after.
+left off there — a bracket put in by mistake goes only with its rows, picked again after; for the mark as the only button of a row and its explanation under the row, unknown.
 
 ### D-292 — How does the program editor number rule groups and program rules?
 
@@ -11608,22 +11606,28 @@ new version of the save; the groups folded at the start — a new player does no
 ### D-295 — What does a folded rule group show, and where does a rule dropped on it land?
 
 A folded rule group shows its name, its condition and the number of its program rules, and a
-program rule dropped on it lands at its end while the group stays folded.
+program rule dropped on it lands at its end while the group stays folded. While one of its program rules
+has the mark of a rule that surely will not start (D-305), its header shows that mark too, and a click on
+it opens no editing and unfolds the group, as otherwise only the collapser of the header does (D-500),
+with the explanation of the first rule from the top that has the mark.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-288
+- **Relations:** derives from D-288 · narrows D-500
 - **Verification:** tests: a folded group showing its header alone, with its name and the number of
   its rules; a rule dropped on a folded group landing at its end, the line standing under its header
-  and the group staying folded. For the condition a folded group shows, an agent compares a change
+  and the group staying folded; a folded group showing one mark for its rules that have one, a click on it opening no editing and unfolding the group and the explanation of the first of them from the top. For the condition a folded group shows, an agent compares a change
   with the part no invariant and no test holds:
   - complies: a folded group under „Temperatura poniżej 35 °C” showing that condition in its header
     beside its name and „3 reguły”
   - violates: the condition left out of the header of a folded group
 - **Origin:** none
 
-*Rationale:* a group that stays folded keeps the list where it stood under the pointer.
-*Rejected:* the group unfolding at the drop — the list runs from under the pointer.
+*Rationale:* a group that stays folded keeps the list where it stood under the pointer. The mark
+of a rule in a folded group would be out of sight without the mark in the header, and a click on it asks
+for the explanation, which stands under a row the folded group hides, so it unfolds the group.
+*Rejected:* the group unfolding at the drop — the list runs from under the pointer; for
+the mark in the header and its click, unknown.
 
 ### D-296 — Where does the player change and delete a rule group?
 
@@ -11633,7 +11637,7 @@ A click with no movement on the header of a rule group opens the editing of the 
 - **Based on:** none
 - **Relations:** derives from D-288
 - **Verification:** tests: a click on the header of a rule group asking to open the group, on Programy and on the screen of a map run; a click on the bare header and on a gap between its buttons asking once to open the group, and a click on its button asking nothing of it; the header covered outside its buttons by elements that take a click and hold no button; „Usuń z regułami” deleting the group with its rules; a click on the header of a rule group putting its editing in place of the list, with the field of its name, its condition and „Usuń z regułami”, drawn as the destructive button, at its bottom, and „Usuń z regułami” and „✕” standing in no header. For the phone layout and a tap on the header as a real phone gives it, an agent compares a change with the part no test holds:
-  - complies: in the phone layout at a page area 360 px wide a tap with no hold at the centre of a group's header and on its text opening the group and moving no group; the header holding its collapser at the start of the row and its text alone, „Usuń z regułami” standing at the bottom of the editing of the group; the editing of a group standing in place of the list in the phone layout at a page area 360 px wide as in the computer layout
+  - complies: in the phone layout at a page area 360 px wide a tap with no hold at the centre of a group's header and on its text opening the group and moving no group; the header holding its collapser at the start of the row and its text alone, save the mark a folded group may show (D-295), „Usuń z regułami” standing at the bottom of the editing of the group; the editing of a group standing in place of the list in the phone layout at a page area 360 px wide as in the computer layout
   - violates: a tap at the centre of a group's header in the phone layout landing on its collapser and folding the group; in a header of two lines or more in the phone layout a strip above or below the collapser that is neither the collapser nor a part taking the tap of its own, so that a tap there folds the group
 - **Origin:** none
 
@@ -11741,22 +11745,73 @@ the list.
 ### D-305 — Does the program editor mark a program rule that does not fire?
 
 The program editor shows no mark „⊘”, no count „N reguł nie zadziała” and no amber „0×” at a program
-rule or a rule group.
+rule or a rule group. At a program rule that surely will not start in the manual map run, judged from
+the whole program and its trip plan, the character's branches, backpack and gear and the map, it shows
+a mark, during that map run and after it, with an explanation that says why; that a rule has not
+started so far gives no mark.
 
-- **Scope:** browser-view
+The explanation names one reason, the first that holds of these three: the conditions of the rule and
+of its rule group can never hold together; one rule „Wędruj” above it, whose conditions hold whenever
+this rule's do, always wins, which is said of no rule that can start in combat; or the condition „Mam co
+najmniej” or the action asks for more pieces of an item than the character has or can gather, every
+rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”. Where
+the game is not certain it shows no mark: where the missing pieces may come otherwise than by
+gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or
+the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered
+or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej
+0”. A rule that has started in this map run with its present condition and action gets no mark, nor
+does one that names a reason of a rule outside the repertoire or of an element that does not work in
+this version (D-310).
+
+The mark comes 15 real seconds, at any pace, after the first moment of the map run at which the problem
+was in sight, a pause holding the count and the problem going out of sight for a while not setting it
+back, and where the map run ends earlier, in a death, a completion or „Zakończ”, it comes at once at
+each rule whose problem was in sight in it. A problem is in sight from the start of the map run for
+conditions that cannot hold together, or from the change that made them so, for a covered rule once it would start but for the rule above, and for a threshold once no rule gathers a missing item any more and the rule would start but for the missing pieces alone. The mark
+never stops the map run, and a map run of an earning loop and a judging give none.
+
+The mark stands in the game state, so that a reload of the page keeps it, as long and beside the same
+program as the counts „Wykonano {n}×” (D-93): until the next send, map run restart or switch of the
+character to another program. It goes earlier, at once, when the rule starts or when its cause is gone,
+by a change of that rule or of anything else the cause rests on, such as another rule, the trip plan or
+a bought branch, while a change that leaves the cause leaves the mark.
+
+- **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-93
 - **Verification:** tests: no „⊘”, no „nie zadziała” and no element of the class `warning` in a
-  rule list whose rules all fired 0 times. For an amber „0×” drawn by a style of the count itself,
-  an agent compares a change with the part no invariant and no test holds:
+  rule list whose rules all fired 0 times and bear no mark; the one reason an explanation names and its words, the silences, when a problem is in sight, the 15 real seconds and the end of the map run, the mark kept in the game state and going with its cause or with the start of its rule, and no mark from an earning loop or a judging. For an amber „0×” drawn by a style of the count itself, an agent compares a change with the part no invariant and no test
+  holds:
   - complies: a rule that has not fired in the map run showing „Wykonano 0×” as any count does
   - violates: a style rule of the count giving „Wykonano 0×” the colour `warning`
 - **Origin:** none
 
 *Rationale:* the state a program rule shows during a map run is given by its backgrounds and its bar
-(D-308), and these marks would double it.
+(D-308), and „⊘”, the count of rules and an amber „0×” would double it. The mark says another thing:
+the backgrounds and the bar speak of this minute, the mark of the whole program. A new player did not
+know why her program did not do what she expected: a campfire asks for 6 sticks and the program stopped
+gathering them earlier, and „Wykonano 0×” says that the rule does not start and not why. A mark at a
+rule that would have started in time teaches the player something untrue, so the game stays silent
+wherever it is not certain, and a rule whose item no rule gathers has its reason, such as „brakuje 6 ×
+patyk” (D-310). The 15 seconds do not start again, since in a program in which the problem comes and
+goes the mark would never come. A short map run is the case in which the
+player most needs the reason, so its end brings the mark at once. The mark lives as long as the count
+beside it, so the two signs of one map run come and go together. Accepted with it: a rule covered by
+several rules together, or by a rule of another action than „Wędruj”, gets no mark.
 *Rejected:* „⊘”, „N reguł nie zadziała” and an amber „0×”, as in loop — they double the state a
-program rule shows during a map run, which D-308 gives.
+program rule shows during a map run, which D-308 gives; for the rule above that always wins: „Zawsze →
+Wędruj” alone — the game stays silent at „Zapas poniżej 8 szt. · Patyk → Wędruj” over „Zapas poniżej 4
+szt. · Patyk → Zbierz — Patyk”, though the second never starts either; the same action repeated below
+under a narrower condition too — a sentence of its own and a mark at a rule whose silence spoils nothing
+for the player; a mark at a rule whose item no rule of the program gathers, in a sentence of its own —
+false marks where the player means to use the stock from the chest alone; the 15 seconds counted only
+while the problem is in sight without a break — in a program in which it comes and goes the mark never
+comes; no mark where the map run ends before the 15 seconds — who plays fast and dies learns nothing;
+that mark after a death and a completion alone, not after „Zakończ” — who breaks off a map run because
+the program does not work does not learn why; the mark standing until the player removes the cause or
+the rule starts, through later map runs and beside other programs — a mark kept with every saved
+program, the largest change of the saved game and the hardest to undo; the mark in the page's memory
+alone — a reload of the page takes it off while „Wykonano” stays beside it.
 
 ### D-423 — Which item do the conditions „Zapas poniżej” and „Mam co najmniej” start with in the program editor?
 
@@ -11814,6 +11869,34 @@ The switch „wszystkie / którykolwiek” of a list of a condition is the share
 
 *Rationale:* The control of a whole list stands at the list, in the line that holds its switch, and in the frame of a bracket in the place of „Usuń nawias”, so the controls that act on a list stand where the list begins and those that act on a row under its „⋯”. Accepted with it: the top line of a list holds a control its mockup does not draw, and in the frame of a bracket it holds four things, so at a page area 360 px wide it may break into two lines. The switch and „⋯” of the editing are the shared controls of their kind, so a change of a shared control reaches them, and the decision of the place that uses a shared control says so (D-508).
 *Rejected:* under „⋯” of each row a second item, such as „Lista w nawias” — the menu of a row acts on something other than its row, and in a list of five rows the same item stands in five menus; no „W nawias” of a list — „(Patyk i Jagoda)” has to be put together again from its rows; „W nawias” of a list in the line under it, beside „+ warunek” and „+ nawias” — „+ nawias” and „W nawias”, two names the player may confuse, stand side by side.
+
+### D-811 — How does the program editor set apart the two rules an explanation of the mark speaks of?
+
+„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the
+row of that rule and the row of the rule that is the cause apart with a line in `warning` inside the
+edge of each row, until the explanation is folded, and changes the background of neither row. The line
+speaks of the two rules and not of the text in their rows, so it is no frame at a text and no mark of the
+one chosen in the sense of D-279, and it is the one use of `warning` as a line round a row.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-305 · derives from D-308 · derives from D-499 · narrows D-39
+- **Verification:** tests: „Pokaż obie reguły” setting apart the row of the rule and the row of
+  its cause, and no other, until the explanation is folded. An agent compares a change with the part
+  no test holds:
+  - complies: the row that wins now keeping the background `rule-winning` and its bar while the line
+    in `warning` stands inside its edge
+  - violates: either row set apart by a background, `rule-winning` and `rule-running` among them; the
+    line in `accent`
+- **Origin:** none
+
+*Rationale:* the mark stands in `warning`, which says that something is not carried out (D-39), so the
+line of the two rows reads as belonging to it. The backgrounds of a row say which rule wins and which
+one runs (D-308), so a background here would read as a state of the rule, while a line inside the edge
+leaves the background and the bar in sight; `accent` stands only where D-499 names it. `warning` already
+keeps the contrast of a text on every background of a row (D-39), so the line adds no pair of colours
+to check.
+*Rejected:* unknown.
 
 ## Rule panel and the signs of a rule
 
@@ -12011,6 +12094,8 @@ before the streak goes.
 
 A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule. A click on a row of a condition opens under it the pick of that condition — the groups of conditions, their cells, and the number field and the target where the condition has them — and a click on the row of the action opens under it the pick of the action in two steps, „1 Czynność” and, where the action takes a target, „2” under the question its data give, such as „Co zebrać?”; one pick stands open at a time, and „Gotowe z warunkiem”, „Gotowe z czynnością” or a click on the row it stands under folds it. Each pick changes the rule at once, while a pick of the value already picked changes nothing, Enter or leaving the number field confirms the number, and in the grid of a pick the arrow keys move between the cells, a greyed one included so that its reason can be read, Enter picking and doing nothing on a greyed cell.
 
+A click on the mark of a rule that surely will not start (D-305) is the one click on a rule's row that opens no editing.
+
 „Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does.
 
 In the second step of the pick of an action each target that may be picked stands with a note under its name of what the map run holds of it, whether „Objaśnienia” (D-486) is on or off: „leży na tej mapie” at a target the action seeks on the map that the map holds, „{n} w plecaku” at a target the action takes from the backpack that the backpack holds, and „brak w plecaku — reguła poczeka” at one the backpack does not hold. Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note. While the game holds no map run, and at a target of any other action, a target stands with no note, and a target that may not be picked stands greyed with its reason (D-289).
@@ -12034,7 +12119,7 @@ In the second step of the pick of an action each target that may be picked stand
   under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target
   of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map
   run; the note of the backpack under a target of „Skrzesaj” and none under one of „Naostrz” or
-  „Załataj”; „leży na tej mapie” under a target of „Przywołaj” that the map holds, and no note under a target of „Rzuć”. The targets of the four actions „Zaklnij” standing with no note are held too. For the
+  „Załataj”; „leży na tej mapie” under a target of „Przywołaj” that the map holds, and no note under a target of „Rzuć”. The targets of the four actions „Zaklnij” standing with no note are held too, as are a click on the mark of a rule's row unfolding its explanation and opening no editing, while a click beside the mark opens it. For the
   number confirmed by leaving its field and the tap of a real phone, an agent compares a change with
   the part no invariant and no test holds:
   - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk”
@@ -12045,8 +12130,8 @@ In the second step of the pick of an action each target that may be picked stand
     tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
-*Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
-*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the notes at „Przywołaj” and „Rzuć”, what was weighed is unknown; for the targets of the four actions „Zaklnij”, what was weighed is unknown.
+*Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. The mark answers why a rule does not start and is no wish to change the rule, so a click on it leaves the list where it is. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
+*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the notes at „Przywołaj” and „Rzuć”, what was weighed is unknown; for the targets of the four actions „Zaklnij”, what was weighed is unknown; for the click on the mark, unknown.
 
 ### D-308 — What state does a program rule show during a map run?
 
@@ -13378,7 +13463,9 @@ the plaque of a discovery and the badge over the mage's head, stay readable at e
 size of their own, independent of the scale of the scene, where shrunk with it they are not.
 
 The scene draws its landscape in perspective, what stands farther away in it smaller, so a pixel of the landscape and of the weather, farther away or nearer than the character, may take an uneven number of pixels of the
-screen at all times, while the characters, the creatures, the campfire and the props keep equal pixels.
+screen at all times, while the characters, the creatures, the campfire and the props keep equal pixels whenever the camera does not stand closer.
+
+In a fight the camera of the scene comes closer, up to 1.28 times, and goes back when the fight ends, and until it is back a pixel of any picture in the scene may take an uneven number of pixels of the screen. It comes closer and goes back smoothly, in the same time of the clock at every pace. The frost and the badge over the head do not move with the camera, and under the system's setting for reduced motion the camera stays where it is.
 
 - **Scope:** browser-view
 - **Based on:** media-query-width-and-scrollbar
@@ -13387,20 +13474,18 @@ screen at all times, while the characters, the creatures, the campfire and the p
   the computer layout, in different states of the game and also where the browser cannot draw it,
   with no size from an attribute of its own or from its place; the place of the scene in the phone
   layout reaching over the padding of the card that holds it; the badge over the mage's head at one
-  size of its own at both sizes of the scene; a tree drawn smaller the farther away it stands. For
-  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things and
-  the effects of the scene, an agent compares a change with the part no invariant and no test holds:
+  size of its own at both sizes of the scene; a tree drawn smaller the farther away it stands; the camera coming closer in a fight alone, to 1.28 times, in the same time at every pace, and staying where it is under reduced motion. For
+  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and the frost under its camera, an agent compares a change with the part no invariant and no test holds:
   - complies: the scene drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide,
     its sides cropped slightly only where the place is narrower, the mage standing at the right edge
     of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
     legible at 336 × 152 px, at a size of its own; an effect of the scene made for these two sizes;
     the berry bush, which stands farther away than the character, keeping its size and equal pixels,
-    while those of the landscape and of the falling snow are uneven
+    while those of the landscape and of the falling snow are uneven; the frost still at the edges of the frame
   - violates: a style rule that draws the scene at another multiple of its frame, such as one and a
     half times or three times; a crop that hides the mage at the edge of the forest or a creature; a
     small element of the scene shrunk with it to a size that is hard to read; an effect of the scene
-    made for a third size of it; a prop, a creature or a campfire drawn smaller because it stands
-    farther away than the character
+    made for a third size of it; a prop, a creature or a campfire drawn smaller because it stands farther away than the character; the frost growing with the picture in a fight
 - **Origin:** none
 
 *Rationale:* what counts is the width of the program of the original loop, not the
@@ -13415,7 +13500,7 @@ few pixels at the sides rather than its equal pixels or the scene altogether, th
 game; two sizes leave the effects of the scene two sizes to be made for, both whole multiples of the same frame. A small element drawn at its own size does not follow the scale of the scene, so it is
 as legible at the smaller scene as at the larger one. The perspective is the one of the trial the
 human played, the model of the look of the scene, and it gives the landscape its depth; the figures and
-the things the player acts with keep equal pixels, so nothing that moves shakes. Accepted with it:
+the things the player acts with keep equal pixels, so nothing that moves shakes while the camera stands at its usual distance. Blows are small on a phone, and coming closer makes them legible; the human saw it in the trial and accepted uneven pixels in it. The camera takes the same time at every pace, since one that sped up with the pace would make the picture jump at 16×. Accepted with it:
 pixels of the landscape and of the weather are uneven all the time, and a change of the perspective means setting each landscape anew, save a return to one scale for all of it, at which each of them stays whole (D-622); a few pixels of the landscape at the sides of the scene are cropped in the phone layout, and the scene is drawn smaller there than
 the width of a wide phone layout would allow, since it has two sizes and no more; the place of the
 scene is counted with a classic scrollbar in the width of the window, since the width a media query
@@ -13440,7 +13525,7 @@ small one in a narrower window of the computer layout — the content is at most
 the large scene the program never has more than a narrow column, and the way ends in a small scene
 all the same; the landscape as a flat picture, as before — nothing farther away is smaller, no haze
 thickens with distance and no tree casts a shadow; the things of the landscape standing apart but all
-at one scale — pixels always even, the depth weaker than in the trial.
+at one scale — pixels always even, the depth weaker than in the trial; no coming closer — pixels always even, the small movements of a fight hard to see at 360 px; for the time the camera takes: unknown.
 
 ### D-368 — What does the end-of-run window say, and how does it open and close?
 
@@ -14173,7 +14258,7 @@ the frost.
 - **Relations:** derives from D-314 · derives from D-620
 - **Verification:** tests: the still picture of every kind of place holding no colour but that of the sky and those of the pictures of its kind, so no light, shadow, haze or warmth. For the pictures of the landscapes themselves, and for what of the drawn scene stands in the light and the warmth, an agent compares a change with the part no invariant and no test holds:
   - complies: the pictures of the trees and of the snow of the forest as light as the pack's and in their colours, and those of the other landscapes in the full light of the day, with no hour, no warmth, no shadow on the ground and no haze in them; the props, a burning and an extinguished campfire,
-    the character, the creature, the cloud of the scuffle, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
+    the character, the creature, the weapons and the things held in a hand, the pictures of the spells, those that flash too, the signs of the effects that last over turns, the dust and the glow of Otulina in the light of the map and in its warmth; the badge, the plaques of a discovery and the flying icon on its plaque
     in the same colours at noon and at night, at streak 0 and at a completion, as are the specks and the frost; the cold layer over the light and the warmth, and under the frost
   - violates: a file of a landscape darkened, as the picture behind the login card is, or tinted; a night or a warmth drawn by putting another file in place of a picture; an extinguished campfire or the glow
     of Otulina left out of the light; a plaque of a discovery, or the plaque of the flying icon,
@@ -14191,47 +14276,37 @@ light.
 
 ### D-316 — What does the scene show, and from what does it draw?
 
-The scene draws the character, its campfire, what attacks it and the moment of the map run from the game
-state, its previous reading and the events the simulation returned, and it holds no state of the game,
+The scene draws the character, its campfire, what attacks it and the moment of the map run from the game state, its previous reading, the events and the turns of a fight the simulation returned, and it holds no state of the game,
 the picture of each resource, creature and archetype it shows standing in the game's data. The props of the resources the map holds, and no others, always stand in the scene, and the campfire only while it stands on the
 character's tile, burning with a fire that moves or extinguished, the same picture in `grayscale(1)
 brightness(0.55)` and without motion.
 
-What attacks the character stands beside the mage through the
-minutes of the combat: it runs in from the right edge of the frame and stands on the right of the
-mage, facing it, or on its left where the mage stands at the right edge, and the mage turns toward it;
-a death of the character or the solving of the map within the run leaves it standing beside the mage.
-The two scuffle, the creature in the frames of its bite and the mage in those of its idle sheet, with a
-small cloud of dust between them and no flash. A defeated creature falls where it stood and is gone, a
-creature that departs runs off to the right edge it came from, and after the character's death in the
-combat the creature stays beside the mage, standing still, as it does where the map run is solved in
-the minutes of a combat.
+What attacks the character stands on the right of the character, facing it, or on its left where its frame does not fit inside the scene on the right, and it runs in from the edge of the frame on the side it stands on, the character turning toward it. A defeated creature falls where it stood and is gone, and where a discovery or a completion comes in that game minute it lies on the last image of the moment and is gone when the moment ends; a creature that departs runs off to the edge of the frame on the side it stands on, or is blown off to it where a spell drove it away, and stands on no such image; after a death of the character, or the solving of the map before the fight is resolved, the creature stays beside the character, standing still. The fall of a defeated creature ends before the effect of a discovery or of a completion begins, and where the fight left no time for the fall, the creature lies there at once.
+
+While a defeated creature lies on the last image of a moment, the character faces it, also where its next action would turn it the other way. At a discovery it also stands ready beside that creature, as before a blow of a fight, in place of the movement of its next action, and takes that movement up at „Wznów”.
 
 The scene is drawn anew frame by frame while time goes on, its movements at a beat of their own that
-does not follow the pace, and it stands still where D-322 says. The scuffle pictures no single blow.
+does not follow the pace, those of a fight apart, whose turns divide its time, and it stands still where D-322 says.
 
-While Otulina lasts the scene draws its lasting effect around the mage from the game state, and the spells of combat stay in the scuffle with no flash of their own.
+While Otulina lasts the scene draws its lasting effect around the mage from the game state.
 
-The figure of an archetype the player meets (D-541) stands at the stop of that discovery beside the place where the scene draws the character, on its right or, where the figure does not fit in the frame there, on its left, the two facing each other, and at „Wznów” it runs off to the right edge of the frame, as a creature that departs does. Where a creature attacks the character in the same game minute, the creature stands where it stands at every attack and the figure on the other side of the character or, where it does not fit in the frame there, behind the creature, no figure standing on another.
+The figure of an archetype the player meets (D-541) stands at the stop of that discovery beside the place where the scene draws the character, on its right or, where the figure does not fit in the frame there, on its left, the two facing each other, and at „Wznów” it runs off to the right edge of the frame. Where a creature attacks the character in the same game minute, the creature stands where it stands at every attack and the figure on the other side of the character or, where it does not fit in the frame there, behind the creature, no figure standing on another.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-18 · derives from D-271
+- **Relations:** derives from D-04 · derives from D-18 · derives from D-271 · derives from D-830 · narrows D-720
 - **Verification:** invariants: loop2-container-sprites. tests: the scene drawing from its previous
   reading and from the events of the simulation call — the place the mage keeps, a map run started,
   the attack and the moment; the props of the resources of each map in its scene and no others, also on a tile holding none of them, and the campfire only on the character's tile, burning with a fire that changes its frame every 160 ms, or extinguished in the same picture, grey and still; the wolf through the minutes of the
-  combat, running in from the right edge at the reading of its attack, standing on the mage's right
-  facing it, or on its left at the right edge, the mage turned toward it, and left standing beside
-  the mage by a death or a completion within its run; the wolf in the frames of its bite with a
-  small cloud of dust between it and the mage; a defeated wolf falling where it stood and gone, a
-  departing one running off to the right edge, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, the look of its motion and the spells of combat, an agent compares a change with the part no
+  combat, standing on the mage's right
+  facing it, or on its left where its frame does not fit inside the scene on the right, as at the right edge and at the berry bush, running in from the edge of the frame on the side it stands on at the reading of its attack, the mage turned toward it, and left standing beside the mage by a death or a completion; a defeated wolf falling where it stood and gone, a
+  departing one running off to the edge of the frame on its side, and the wolf standing still in its idle frame beside the mage after a death in the combat and after a completion in it; the two sides drawn through a fight from its turns; a beaten wolf lying on the last image of a discovery or a completion of the same minute, at once where the fight left no time for its fall, and gone when the moment ends; the mage facing the lying wolf until „Wznów” and then the way it goes on, also ahead of the walk, of the prop it goes on gathering at and in a scene drawn first at the moment, and at a discovery standing ready there on one still picture, whatever it does next; a wolf that a spell drove away blown off to its edge; while Otulina lasts its glow standing around the character, also while blows of „Druga skóra” are left and at every stop, and gone when Otulina ends; the craftsman at its meeting on the right of the mage, or on its left at the right edge, the two facing each other also where the next action leads the mage the other way, running off to the right edge at „Wznów”, and with a wolf attacking in the same minute standing on the other side of the mage or, at the right edge, behind the wolf. For what the scene holds, the source of its pictures, the value of the grey of an extinguished campfire, and the look of its motion, an agent compares a change with the part no
   invariant and no test holds:
   - complies: the place where the mage stands kept by the scene and not in the game state; the file and the place of the props and of the wolf read from the files of the game's
-    data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the mage in the frames of
-    its idle sheet while it scuffles; a spell of combat leaving no flash in the scuffle; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
+    data; an extinguished campfire greyed with `grayscale(1) brightness(0.55)`; the frames of the mage's sprite changing at the same beat at 1× and at 16×; the craftsman of a meeting at its place beside the mage that has not begun to walk to its next action
   - violates: the picture of a resource named in the code of the browser view; the picture or the file
-    of the wolf named in the code of the browser view; a blow shown by a flash or a mark of its own; a
-    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace; the place where the mage stands kept in the game
+    of the wolf named in the code of the browser view; a
+    movement of the scene that jumps from one reading of the game to the next; the beat of the frames following the pace outside a fight; the place where the mage stands kept in the game
     state; the craftsman of a meeting left in the scene after „Wznów”, or standing at the place the next action leads the mage to while the mage still stands elsewhere
 - **Origin:** none
 
@@ -14250,21 +14325,10 @@ burning one without colour and without motion. Accepted with it: at 16× the mag
 walking when its action ends. The wolf has the creature's place in the data, as the props have, so
 that the code of the view names no creature. The combat lasts five game minutes, five seconds at 1×,
 and a fight with no picture was minutes of text alone: the creature runs in from the edge of the frame
-in the time of an effect, so that it is in place at every pace, and the two scuffle in a loop of frames
-at the beat of the scene, with a small cloud of dust between them that shows that they fight and not
-which blow falls. A cloud that hides both would hide the figures for the whole combat, and a flash in
-the cloud would picture a single blow and bring the flashes D-317 watches. The creature that is
-defeated, that departs, or that stays after the mage's death says in the picture how the combat
-ended, and nothing beyond it remains. The creature stands on the side of the mage where its frame lies
-inside the picture, which at every place the mage stands at but the right edge is the right. The view
-reads the game every 200 ms, so the reading that shows a combat decided, 312.5 ms after the attack at
-16×, can come 200 ms after the reading that showed the attack, and a completion can come in any
-earlier minute of the combat; a death or a completion can thus fall within the 300 ms of the run, and a
-scene that then stands still for good would hold the creature on its way; it stands beside the mage
-instead. Accepted with it: at the right edge the creature runs in past
-the mage to its left; a mage that falls toward the middle of the frame can lie over the nose of the
-wolf that stands there. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character; the spells of combat go on in the scuffle, since a flash of a spell would picture a single blow, which a scuffle does not. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight.
-*Rejected:* the scene moved by CSS alone, as before — no engine to carry, but neither light nor a
+in the time of an effect, so that it is in place at every pace, and then the turns of the fight are played (D-830), whose division of its time takes the place of the beat apart from the pace. The creature that is
+defeated, that departs, or that stays after the mage's death says in the picture how the combat ended, and nothing beyond it remains but the defeated creature on the last image of a discovery or a completion of the same minute, which shows what the player has just won against. The character faces it for that image, since a character that fought at the right edge would otherwise turn its back on what it has just beaten. At a discovery it stands ready, since in the movement of a gathering, turned away from its prop, it would reach into empty air; that is an answer of the day's advisor for the human, whom the human has not yet confirmed. Its fall ends before the effect of that moment, since nothing but the effect and a camera going back moves then (D-322). The creature stands on the side of the mage where its frame lies
+inside the picture, which is the left at the right edge, at both places of the berry bush and at the far place of the mushroom, and the right at every other place the mage stands at. It runs in from the edge of the frame on its own side, so that it does not pass through the character. After a death, or a completion before the turns, the scene stands still for good, so the creature stands at its place beside the mage and never on its way. Otulina lasts an hour of game minutes, and the scene shows it around the mage so that the player sees what acts on the character. Accepted with it: the effect of Otulina is one picture and one check more of the scene, with the checks each new picture passes. The figure of an archetype just met leaves as a departing creature does, since it goes to the camp and the map run goes on without it. Accepted with it: somebody the player has just met runs out of the frame, which may look like flight.
+*Rejected:* a creature that stands on the left running in from the right edge — it would run through the character; the scene moved by CSS alone, as before — no engine to carry, but neither light nor a
 movement for each action;
 a prop standing only while its resource lies on the character's tile — it would bring in a piece of a
 scene showing the character's tile, as a sketch of the scene does, and the scene would change at
@@ -14273,24 +14337,22 @@ as the shorter of 640 ms and the time of the action — its length would follow 
 rhythm is to be apart from it; a walk of 300 ms — the mage jumps across the frame; a walk whose time
 follows the distance — it does not fit 16×; a creature
 that stands at once beside the mage as in loop, with no run in — the player would not see where the
-creature came from; a cloud of the scuffle that covers both — at 1× neither the
-wolf nor the mage would be seen for five seconds; a cloud with flashes of the blows — a flash pictures
-a single blow, which a scuffle does not, and adds the risk of flashes that D-317 watches; a defeated
-wolf lying in its last frame until the next attack or the end of the map run — a dead wolf would lie
+creature came from; a defeated wolf lying in its last frame until the next attack or the end of the map run — a dead wolf would lie
 in the scene for the rest of the map run, while the mage goes for sticks; no effect of the outcome, the
-wolf gone in the minute the combat is decided — the scene would not show how the combat ended; no picture or effect for the new spells, the mage standing where it stands with the icon of the spell and the bar over its head — Otulina lasts an hour of game minutes and, but for the note under the temperature, nothing in the scene would show it; an effect of its own for each new spell in the scene, a flash of „Iskra”, the wind of „Podmuch”, the Otulina, the revealing of „Wyczuj” and the renewal — the most pictures and checks, and a flash of a spell of combat would change the sentence that the scuffle has no flash; for the meeting of an archetype: its icon alone on the plaque and on the tile, nobody new in the scene — the player meets an icon, not a character; what was weighed for the place of the figure is unknown.
+wolf gone in the minute the combat is decided — the scene would not show how the combat ended; no picture or effect for the new spells, the mage standing where it stands with the icon of the spell and the bar over its head — Otulina lasts an hour of game minutes and, but for the note under the temperature, nothing in the scene would show it; an effect of its own for each new spell outside a fight too, the revealing of „Wyczuj” and the renewal beside the Otulina — the most pictures and checks; for the meeting of an archetype: its icon alone on the plaque and on the tile, nobody new in the scene — the player meets an icon, not a character; what was weighed for the place of the figure is unknown; for the fall that ends before the effect of the moment, and for a creature blown off: unknown; for the edge a departing creature leaves by: unknown; for the way the character faces beside a creature that lies: unknown; for how it stands there at a discovery: the held movement of its next action — the hands of a gathering reach into empty air, the prop behind the back.
 
 ### D-317 — How long do the scene's effects last?
 
 An effect of an ordinary event is a short sign of one event at the character or in a part of the
 scene — the flight of an icon, a cloud of dust, the run of a wolf, the outcome of a combat — and
 lasts at most 300 ms and shows no text at 8× and 16×, and an effect overdue when its turn comes is
-dropped. What the character does through an action, such as the movement of a gathering or the
-scuffle through a combat, and a state of the whole scene, such as the light, the cold layer and the frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
+dropped. What the character does through an action, such as the movement of a gathering or a turn of a fight, and a state of the whole scene, such as the light, the cold layer and the frost, are no effect: the first lasts as long as the action, and the second changes at the rate set for
 it. The three moments in which time stands still — a discovery, a death and the solving of a map —
 have no such limit: the effect of each plays once, and then the scene stands on its last image until
 the moment ends with „Wznów”, „Restart” or „Zakończ”, and a scene drawn again on the same moment
 shows that image at once.
+
+The run of a creature to the character it attacks shortens with the pace of the game: it lasts 300 ms divided by the pace.
 
 The effect that Otulina shows around the mage is no effect of an ordinary event: it lasts as long as Otulina lasts.
 
@@ -14302,25 +14364,22 @@ movement stands on under that setting.
 
 The scene shows no flash of its whole area.
 
-Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture.
+Weather is a state of the whole scene and brings no flash, so no lightning lights it, and under the setting for reduced motion the weather stands still as a picture. The blows and spells of a fight flash at most three times in a second, and under that setting the movements of a fight stand still as pictures.
 
 - **Scope:** browser-view
 - **Based on:** wcag-three-flashes · https://www.w3.org/TR/2024/REC-WCAG22-20241212/ § general flash and red flash thresholds — "the combined area of flashes occurring concurrently occupies no more than a total of .006 steradians within any 10 degree visual field on the screen (25% of any 10 degree visual field on the screen) at typical viewing distance" · same glossary entry, Note 1 of the WCAG text — "For general software or web content, using a 341 x 256 pixel rectangle anywhere on the displayed screen area when the content is viewed at 1024 x 768 pixels will provide a good estimate of a 10 degree visual field"; read 2026-11-12
 - **Relations:** none
-- **Verification:** tests: the flight of an icon, a cloud of dust, the wolf's run in, its fall and
-  its run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
+- **Verification:** tests: the flight of an icon, a cloud of dust and the wolf's run off each lasting 300 ms, with no text and gone when their time is over; an effect overdue
   when its turn comes dropped — in a reading that carries several ends of a gathering, at a stop,
   after a load and at a reading that carries no attack; those effects cut by leaving the screen of
-  the run over at once, and not played again from their start on the return; the movement of a
-  gathering and the scuffle through a combat lasting as the action does; the effect of a discovery,
+  the run over at once, and not played again from their start on the return; the movement of a gathering lasting as the action does; the effect of a discovery,
   a death and a completion playing once, longer than 300 ms, the scene then standing on its last
   image until the moment ends, and a scene drawn again on the same moment showing that image at
   once; the glow of Otulina standing while Otulina lasts whatever the reading, in the player's pause
   and at a discovery, a death and a completion, and gone at the reading that ends it, as no effect
   of an ordinary event does; under the system's setting for reduced motion the frames still, every move and the return of the light after a loss of the streak at its end at once, a short effect standing still at its place for
   300 ms and then gone, and a moment on its last image at once; a described movement standing there
-  on the image its description names, and the weather standing still at its first image. For the state of the whole scene, the weather and a flash of the whole
-  area, an agent compares a change with the part no invariant and no test holds:
+  on the image its description names, and the weather standing still at its first image; the run of a creature lasting 300 ms divided by the pace; the spells of a fight flashing at most three times in a second, and under the setting for reduced motion a fight standing as still pictures. For the state of the whole scene, the weather and a flash of the whole area, an agent compares a change with the part no invariant and no test holds:
   - complies: the warmth of the light, the cold layer and the frost changing at the rate set for each and never dropped as an effect; the cold layer changing the hue of the scene and leaving its brightness as
     it is; an effect of the scene that changes a part of its area
   - violates: an effect that lights or darkens the whole area of the scene for a moment; a lightning, or a gust that brightens the whole scene at once; a cold
@@ -14345,8 +14404,7 @@ character's action about 1.8 times a second at 16×, a pace the eye can follow, 
 anything longer than half a second could no longer be read. What the effect is, a sign of one event,
 leaves out what the character does through a whole action, which limited to 300 ms would leave the
 mage without a movement for the rest of a gathering that lasts ten seconds at 1×, and what a whole scene is in, which is no event but a state, as its light and its weather are; Otulina lasts game minutes as a state of the character does, so what it shows around the mage lasts with it. The run of the
-wolf is an effect, since a combat lasts about 625 ms at 8× and 312 ms at 16×, so that a run of 640 ms
-would come after the combat it begins. Effects of different parts of the scene, such as the flight of an
+wolf is an effect, since a combat lasts about 625 ms at 8× and 312 ms at 16×, so that a run of 640 ms would come after the combat it begins, and one of 300 ms at every pace would take half of the combat at 8× from its turns; divided by the pace, it takes the same small share of the combat at each. Effects of different parts of the scene, such as the flight of an
 icon and the run of the wolf, play together where one reading carries both events, since a game minute
 can end a gathering and bring an attack. An effect whose turn has passed would show
 something that is no longer so; that happens when the player steps down from 16× or returns to a tab
@@ -14359,9 +14417,7 @@ walk of the mage does, a short effect of an ordinary event still at its place fo
 last, so that the player still sees what the event came to, and the effect of a moment its last image.
 On its first image a character often still only stands, so a movement held there would not show what the
 character does, and its description names the image that does.
-The cloud of a scuffle and the frames of the wolf change a part of the scene alone: a frame of the
-wolf is 8,192 pixels at the scene's size and the cloud 1,024, both under the 21,824 pixels of the
-general flash threshold.
+The picture with which a spell flashes changes a part of the scene alone, at most 64 × 64 of its pixels, as a creature's frame does. In the larger scene seen from the closest camera (D-349) that is about 26,800 pixels of the screen, more than the 21,824 of the general flash threshold, so its area alone does not keep a fight within the criterion, and the count of at most three flashes in a second does.
 *Rejected:* an effect that is everything the scene shows in answer to an event but the mage's walk —
 the simplest rule, but it loses the single bend at the end of a gathering, so that at 1× the mage
 stands ten seconds without a movement, and it changes D-317 for the darkening of the whole scene to
@@ -14372,7 +14428,7 @@ another, and the decision would gather the exceptions one by one; under the syst
 reduced motion no effect of an ordinary event at all, the wolf standing at once beside the mage and
 the outcome of a combat not shown by an effect — the fewest stimuli, but a player with the setting
 would read the outcome of a gathering and of a combat only from the numbers and from „Teraz”; for the weather: none considered; for
-the image a movement stands on under that setting: unknown.
+the image a movement stands on under that setting: unknown; for a turn of a fight and the flashes of a fight: none considered; for the run that shortens with the pace: unknown.
 
 ### D-318 — Where does the character go for each action?
 
@@ -14460,19 +14516,20 @@ in `positive` on a track in `highlight`. While the character waits no icon, no w
 and in combat neither an icon nor words do. Under the system's setting for reduced motion the bar jumps at the
 readings of the clock instead of filling smoothly between them.
 
+While the camera of the scene goes back from a fight (D-349) no badge stands over the head, and it appears where the camera has come back.
+
 The fill of the bar, in `positive`, a role of the kind text, though it is no text, has a contrast ratio of at least 3:1 against what it stands on.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-291 · derives from D-316 · narrows D-39
+- **Relations:** derives from D-291 · derives from D-316 · derives from D-349 · narrows D-39
 - **Verification:** invariants: design-token-contrast. tests: the badge over the mage's head, walking with it, holding the icon of the
   current action, the one of its rule's row, as a mask, and the progress bar of that
   action, its fill as long as the progress and a new action's bar starting empty; the badge standing
   at a pause and at a discovery; no badge while the character waits and in combat; the words of the
   action and its target beside the icon, „Zbierz · patyk” and „Eksploruj” alone, in `text-strong`
   at one size, and the bar's fill in `positive` on a track in `highlight`; the bar jumping at the
-  readings of the clock under the system's setting for reduced motion. For the background of the
-  badge, an agent compares a change with the part no invariant and no test holds:
+  readings of the clock under the system's setting for reduced motion; no badge while the camera goes back from a fight. For the background of the badge, an agent compares a change with the part no invariant and no test holds:
   - complies: the mage gathering a stick with the badge on `panel` over its head
   - violates: the badge with no background of its own, its icon or its words standing straight on the trees or the rocks
 - **Origin:** none
@@ -14485,13 +14542,13 @@ apart, and it fills
 smoothly between the readings of the clock, which come every 200 ms, by CSS, which under the system's
 setting for reduced motion gives way to a jump at each reading. The icon is the one the action has
 in the row of a rule (D-291), and the words of the action and its target stand beside it, so that a new player reads what the character does where the player looks, without knowing the icons yet, and gathering a stick tells from gathering a berry over the head. The icon takes the colour of the words beside it, `text-strong`, as an icon drawn as a mask does (D-43), the colour the action has in a running row and the icons of the drawing of the map have. Waiting lasts 0.06 s at the fastest
-pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the landscape over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign.
+pace (16×), so a sign for it would only flicker. Accepted with it: the badge, wider by its words, hides more of the landscape over the head, and at a fast pace its words change as quickly as the actions; in combat the mage stands without a sign, and for the moment the camera takes to go back after it too, since the badge does not move with the camera (D-349) and at its usual place would then stand beside the head or over the face.
 *Rejected:* the icon of the target where the action has one — „Idź — patyk” and „Zbierz — patyk”
 look alike; an icon of combat with a bar to the minute the fight is decided — an icon that later
 work on combat may drop; the bar in `text-strong` — it does not tell from the icon; the icon
 and the bar straight on the picture — on a light tree the icon can vanish and no test finds it; the
 icon in `text` — darker than the icon in the row of a rule and than the icons on the map, though
-both values read well; the icon alone, with no words beside it — a new player reads nothing from an icon not yet known, and gathering a stick and gathering a berry look alike over the head.
+both values read well; the icon alone, with no words beside it — a new player reads nothing from an icon not yet known, and gathering a stick and gathering a berry look alike over the head; for the badge while the camera goes back: unknown.
 
 ### D-321 — Does a click on the scene do anything?
 
@@ -14518,7 +14575,9 @@ alone — it says what the grey and „Wznów” already say.
 
 While the player's pause holds a map run, or the same pause in which the first map run of a game begins or the animation of the pick holds it, the scene is greyed with `grayscale(1) brightness(0.5)` and all its motion, the fire and the mage together, stands still.
 
-In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the landscape on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, in the full gold of the light. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the scuffle begins at „Wznów”.
+In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once and then stands on its last image until the moment ends with „Wznów”, „Restart” or „Zakończ”, and nothing but the effect, and a camera going back from a fight, moves while it plays, the fire standing as at every stop, and the mage too at a discovery and a completion: at a discovery the scene keeps its colours (D-122) and the icon of each thing discovered that the game's data gives an icon, each icon once, comes out of the landscape on a plaque on `panel` with a frame in `discovery`, like the badge over the mage's head (D-320), and stands over the clearing, „Wznów” cutting the effect short; after a death no badge stands over the head, the mage falls in the frames of its death sheet, toward the middle of the frame so that it lies inside the picture, and lies grey with `grayscale(1) brightness(0.55)`, and after a death of cold a blue layer lies over the whole scene, above the light and under the frost (D-315), which after a death of hunger or in a fight stands nowhere; after a completion no badge stands there, the mage stands in colour and specks of light rise over the clearing and go out, in the full gold of the light. At the stop at a discovery that the first attack makes, the creature already stands beside the mage, with no run in, and the turns of the fight begin, and the camera comes closer, at „Wznów”.
+
+Where one of these moments finds the camera still closer from a fight, the one it ends included, the camera goes back to its usual distance (D-349) together with the effect, and the last image stands at that distance.
 
 At the discovery of an archetype (D-541) the icon of the archetype comes out on a plaque as the icon of every other thing discovered does, and the figure of the archetype already stands beside the character in the frames of standing, as D-316 places it, with no run in. Where the map run ends in that game minute, the scene shows no such figure.
 
@@ -14528,25 +14587,23 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · narrows D-39 · narrows D-40
+- **Relations:** derives from D-04 · derives from D-62 · derives from D-122 · derives from D-132 · derives from D-316 · derives from D-317 · derives from D-271 · derives from D-349 · derives from D-830 · narrows D-39 · narrows D-40
 - **Verification:** invariants: design-token-contrast. tests: the player's pause greying the scene with `grayscale(1) brightness(0.5)`,
-  the light and the frost with it, and holding all its motion — the mage, the fire, the badge, the return of the light after a loss of the streak, an effect that runs, the wolf and its cloud; the effect of a discovery, a death and a
+  the light and the frost with it, and holding all its motion — the mage, the fire, the badge, the return of the light after a loss of the streak, an effect that runs and the wolf; the effect of a discovery, a death and a
   completion playing once, at the reading whose events carry the moment, and the scene then standing
   on its last image, nothing but the effect moving at its stop; at a discovery the scene in colour
   and the icon of each thing discovered that the data gives an icon, each icon once, coming out one after another and standing over the clearing until „Wznów” takes it away; after a death no badge, the
   mage falling toward the middle of the frame in the frames of its death sheet, six for the mage, and lying grey, and the cold layer coming in after a death of cold alone; after a completion no badge, the mage in colour in the full gold, and specks rising
   over a part of the clearing and gone at the last image; at the stop at a discovery that the first
-  attack makes, the wolf beside the mage with no run in and its scuffle held until the scene goes on,
-  and the plaque of the wolf's head over the clearing; at the stop at the meeting of the craftsman its icon on a plaque and the craftsman standing beside the mage in the frames of its idle sheet, also in a scene drawn first at that stop, and neither where the map run ends in that minute;
+  attack makes, the wolf beside the mage with no run in, and the plaque of the wolf's head over the clearing; at the stop at the meeting of the craftsman its icon on a plaque and the craftsman standing beside the mage in the frames of its idle sheet, also in a scene drawn first at that stop, and neither where the map run ends in that minute;
   a death or a completion in the game minute of a discovery showing the effect of the end alone, and
-  a scene drawn again on a moment, or under the system's setting for reduced motion, showing its last image at once. For the colours of the plaques and
-  of the cold layer, its place among the layers, the value of the grey of a dead mage and the pause in which the first map run
+  a scene drawn again on a moment, or under the system's setting for reduced motion, showing its last image at once; the turns of a fight and the camera coming closer waiting for „Wznów” after an attack that is a discovery; the camera going back together with the effect of a moment. For the colours of the plaques and
+  of the cold layer, its place among the layers, the value of the grey of a dead mage, the camera of a fight at a death and a completion, and the pause in which the first map run
   of a game begins or the animation of the pick holds the map run, an agent compares a change with the
   part no invariant and no test holds:
   - complies: the plaques of a discovery on `panel` framed in `discovery`, with a contrast ratio of at least 3:1 against `panel`, the icon on each in `text-strong`, which the plaque sets and the mask takes with `currentColor`; the layer over the scene
     after a death of cold blue, over the light and under the frost; the dead mage greyed with `grayscale(1) brightness(0.55)`; the first map run of a game, standing at its first game minute until „Wznów”, with
-    the scene grey and the fire and the mage still, and the same scene while the animation of the
-    pick plays
+    the scene grey and the fire and the mage still, and the same scene while the animation of the pick plays; after a death in a fight the camera going back while the mage falls
   - violates: plaques of a discovery with no frame, or framed in another role than `discovery`,
     `text-strong` or `warning` among them, so that a discovery in the scene looks like an ordinary
     badge; the icon on a plaque of a discovery in `text` or in a colour the plaque takes from no role
@@ -14554,8 +14611,7 @@ The frame of the plaque of a discovery stands in `discovery`, a role of the kind
     the pause in which the first map run begins or while the animation of the pick plays; a craftsman that runs in at the stop of its meeting, or a meeting that shows its plaque alone
 - **Origin:** none
 
-*Rationale:* a scene that moves while game time stands still would contradict the pause, so only the
-effect of a moment moves, once and for less than three seconds. The grey, the one loop gave a paused scene, says that the game stands still, and
+*Rationale:* a scene that moves while game time stands still would contradict the pause, so only the effect of a moment moves, once and for less than three seconds, and with it a camera on its way back from a fight. The camera goes back in the same way at all three moments, so the last blow is seen from close by and the plaques and the specks keep their places, and it waits for „Wznów” where the attack is itself a discovery, so that the plaque stands over the usual picture. Accepted with it: the camera draws away while the character falls, so a death is less striking than it would be from close by. The grey, the one loop gave a paused scene, says that the game stands still, and
 a stop at a discovery stays in colour so that the moment of the reward is not dimmed. After a death
 the grey mage tells the end from a pause, and a completion shows in the scene as a stop does. The effect of each of the three moments plays once and the scene then stands on its last image, so the player who looks sees the moment arrive and the player who comes back to the screen, reloads or loads sees where it ended up, as the mage stands at once at its place (D-319), and no reload repeats a reward or kills the mage a second time. The plaques put what was discovered into the scene, where the band over the program names
 all of it, and take the badge's solid `panel` so that no icon stands straight on the landscape (D-320);
@@ -14585,7 +14641,7 @@ nowhere to go; no effect of its own for a completion, the full gold alone — th
 each of the three moments would not be met; a wolf that runs in at the stop at the first attack — the world would move while game time stands, as it does not at a stop; a wolf that waits at the edge of the frame and runs in at „Wznów” — it would stand motionless at the edge, away from the mage, for the whole discovery, and at 16× the run after „Wznów” would hardly fit in the combat; the plaques of a discovery and the effect of the end
 together in the game minute of both — two moments in one frame; the scene alive while the effect
 plays, the fire burning and the mage breathing — the world would move while game time stands, and the
-scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character.
+scene would stand out visibly when the effect ends; at the meeting of an archetype, its icon on the tile and on the plaque alone, with nobody new in the scene — the player meets an icon, not a character; the camera close by until the moment ends — a death and a completion are larger, but the plaques and the specks have to be laid out anew for the close picture; the camera back already in the last turn — the most important blow is seen from a camera drawing away, and at the fastest paces the camera has to jump; the camera close by after a death alone — two behaviours in place of one; for the camera that waits for „Wznów”: unknown.
 
 ### D-364 — How does the character show a gathering?
 
@@ -14847,7 +14903,7 @@ The own wolf, bear and fox have ready frames, and a pose they lack is drawn in.
   - violates: a frame of the mage or of the craftsman drawn whole by hand; a garment drawn anew for every frame of the mage; a movement of the wolf, of the bear or of the fox composed of shifted parts
 - **Origin:** none
 
-*Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and animals taking the movements described apart from a drawing only in part.
+*Rationale:* a character of parts takes every movement described apart from its drawing and wears clothes, and a garment drawn once serves every movement. An animal that runs and jumps is hard to compose of parts so that it moves fluidly, so the animals have ready frames. Accepted with it: two ways of drawing, a new pose drawn where a movement of an animal needs one, and a description of its own for the movements of each animal (D-834).
 *Rejected:* both of parts — an animal in a run or a jump is hard to compose so that it looks fluid; both of ready frames — clothes alone are about 140 drawings for one figure, each new movement adds more, and the movements of combat would pass to it only in part; for the place a worn item takes: unknown.
 
 ### D-710 — How is a character's movement described?
@@ -14873,14 +14929,14 @@ Given less time than its length, the whole movement goes faster, and given more 
 
 The scene puts the figure of a described movement (D-710) together from the part drawings of its archetype, moved by whole pixels and turned by quarter turns alone, and the figure is one for its shadow, for the glow of Otulina and for the badge over its head. A held thing is a picture of its own, held by its grip at the hand.
 
-An animal takes from a description what its own frames allow. A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
+An animal moves by a description of its own, made of its own frames (D-834). A figure that lacks a drawing the movement needs looks as it does with no movement, never half drawn.
 
 The part drawings and the pictures of the held things are among the pictures the scene loads (D-552) only while the game's data play a described movement.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710
-- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; an animal taking what its own frames allow; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement. For the part no invariant and no test holds, an agent compares a change with the decision:
+- **Relations:** derives from D-349 · derives from D-550 · derives from D-552 · derives from D-710 · derives from D-834
+- **Verification:** tests: the figure put together from the part drawings of its archetype by whole pixels and quarter turns, one for its shadow, for the glow of Otulina and for the badge over its head; a held thing held by its grip at the hand; a figure that lacks a drawing shown as with no movement; the part drawings and the pictures of the held things loaded only while a play names a described movement; an animal moving by the frames of its own description. For the part no invariant and no test holds, an agent compares a change with the decision:
   - complies: a new weapon drawn as a picture of its own, the drawings of the arms unchanged
   - violates: a weapon painted into the drawing of an arm
 - **Origin:** none
@@ -14890,26 +14946,152 @@ The part drawings and the pictures of the held things are among the pictures the
 
 ### D-720 — How does the scene show what the character does?
 
+The scene shows every action of a fight by a movement of its own and, where the action uses a thing, by that thing held in the hand (D-832), and an action of a fight that uses no thing, as „Kopnij” and „Odskocz”, by a movement alone, so that a player who reads no word tells one action from another at 1×. The game's data name the movement of each action of a fight, a movement for each thing a creature does and a picture of each weapon, and each of these enters the game together with them.
+
+One action a fight holds departs from this: at „Załóż” the character draws a belt round its waist and buckles it, in a fight as outside it, and that movement and the belt in its hands are the same whatever it puts on.
+
 The scene shows „Zbierz” and „Obchód” by the movement and the prop of the resource they gather, where „Obchód” also walks between spots around the prop and „Zbierz” stays at it, so that a player who reads no word tells one action from another at 1×. The game's data name the movement and the prop of each resource, the prop being the thing it is gathered from in the scene, and both enter the game together with the resource.
 
 Outside a fight the scene shows every action but „Zbierz” and „Obchód” by a movement and a prop of its own, so that a player who reads no word tells one of them from another at 1×. The game's data name the movement and the prop of each of these actions, and both enter the game together with the action. The four „Zaklnij” (D-792) are the exception to a movement and a prop of an action's own: all four show those of „Otul”, so neither their movement nor their prop tells them from one another or from „Otul”.
 
-The prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
+At these actions the prop is held in the hand and tells which action the character does, not which item is its target; only at „Opatrz” does it differ with the item. At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts.
 
 Outside a fight a movement that repeats keeps its own beat at every pace, so at a faster pace it may be cut short, show as a glimpse or not show at all.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710
-- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: scene-picture-coverage. tests: „Zbierz” and „Obchód” of one resource playing the same movement, „Zbierz” staying at its spot and „Obchód” walking between the two sides of the prop; the movement of a gathering keeping its beat at every pace; every action of a fight playing a movement of its own, and one that strikes or heals holding the picture of its thing, where an action that uses no thing holds none; every creature having a movement for each thing it does or meets in a fight; the bandage or the poultice held at „Opatrz”, and at no other action a thing that differs with the target; the character facing the campfire at the actions done there and right at the edge, and walking on in place there at the three actions of walking; „Załóż” showing the same movement and the same belt whatever is put on. For what a player tells apart at 1×, an agent compares a change with the part no invariant and no test holds:
   - complies: a new resource whose movement kneels and digs with both hands, unlike every other
   - violates: a new resource whose movement is that of the sticks at a beat a little slower, which a player takes for the sticks
   - complies: a new action at a furnace, at which the character stands bent and works a bellows with both hands
   - violates: a new action whose held thing is the hammer of „Wytwórz” in another colour
 - **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the exception of the four „Zaklnij”
 
-*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. Accepted with it: each new resource and each new action costs a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and four actions of enchanting that the picture does not tell apart.
-*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time; for the four „Zaklnij”: a movement and a prop of their own for each, since movements may repeat.
+*Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource, each new action and each new creature costs a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and four actions of enchanting that the picture does not tell apart.
+*Rejected:* for the prop of each action: things that stand beside the character, such as a stump or a grindstone — a clearer workshop, but on top of the props and the campfire, and with new code in the scene; a thing for each item an action has as its target — dozens of drawings, and one more with each new item; for the right edge: the character stands there, as it did before — nothing walks on the spot, but for most of the action nobody sees that it walks; it goes back to the left and crosses the scene again — a real walk, but it changes where the character goes (D-318) and looks like walking up to a prop; for the prop of each resource: none considered; for the movement of each resource and the walk of „Obchód”: the ways D-364 rejects; for the beat outside a fight: a sentence that every movement outside a fight keeps its beat and is cut short, with dressing described as a movement that repeats — in a short turn of a fight dressing would break off half way, and the sentence would go against D-710, by which a movement that does not repeat fits into a shorter time; for an action of a fight that uses no thing: a made-up prop, such as a streak of the movement — a thing the game does not hold; an exception for „Kopnij” and „Odskocz” alone, by their names — it has to be written again with the next such action; for the four „Zaklnij”: a movement and a prop of their own for each, since movements may repeat.
+
+### D-830 — What does the scene show of a fight?
+
+Through the minutes of a fight the scene shows its real turns one after another: each strike, kick, dodge, spell and other action the character's program picked and each action of the creature, in the order the encounter gives them and with their outcome. It reads them from a function of the simulation that gives, at the attack, the turns the fight resolves to with the program as it stands, computed anew after every change of the program, and it invents no blow; the turns take effect when D-141 says.
+
+An attack whose end lies farther ahead than a fight lasts, which only a saved game state changed by hand holds (D-386), gets no turns from that function.
+
+The turns divide the time of the fight among them, so here a movement is played faster the more turns there are, and a turn too short to show is passed over. When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and the turns still to be shown divide the time that is left. After a load in a fight, or a return to the screen of the map run, the turns divide its whole time as usual.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-04 · derives from D-140 · derives from D-386 · narrows D-141
+- **Verification:** tests: the scene showing the turns of a real fight one after another, the actions of both sides in the order the game then resolves them to, and no blow where none falls; the turns given by the simulation at the attack and anew after a change of the rules or of the program; an attack that ends farther ahead than a fight lasts getting no turns; the turns dividing the time of the fight; a change of the program going back to the first turn that changed, or going on where that turn's time has not begun; a load in a fight dividing its whole time. An agent compares a change with the part no invariant and no test holds:
+  - complies: the turns asked anew of the simulation after a load and kept by the scene in the page alone
+  - violates: the turns written into the save so that the scene can show them
+- **Origin:** none
+
+*Rationale:* the player wrote the rules of the fight and wants to see them carried out. A fight draws nothing at random, its minutes leave the body, the nature energy and Otulina standing, and in them the campfire burns down and the resources renew by their rules, so the turns are known at the attack once those minutes are counted in. In a measurement of 3894 fights with the wolf, the bear and the fox, played by the reference programs on the maps with attacks, the turns computed at the attack were the turns the game resolved five minutes later, in every one of them; the measurement is the product's own and its record is not open to a reader of the repository. The rules of the game stay as they are. Accepted with it: a fight of 40 turns, the most the data allow, leaves an eighth of a second for a turn at 1×. Up to the first turn that a change of the program changes, both fights are the same, so going back to that turn takes the player through the whole new fight and repeats none of the turns before it. Accepted with it: after a change in the last second of a fight some turns show as a glimpse or not at all.
+*Rejected:* blows the scene makes up — cheap and pretty, but the mage may throw „Iskra” where the program picked a kick, against the goal of the scene; the scuffle under a cloud of dust, as before — it shows that the two fight and not what the program does; after a change of the program, the new fight from its first turn — the player sees the unchanged blows twice, and all the turns are pressed into the time that is left; the new turns from the same moment on — what the player saw does not agree with the chronicle, and a part of the new fight never shows; both sides standing ready until the outcome — the player who has just changed the rules of the fight does not see what they did.
+
+### D-831 — How does the scene give a turn of a fight its time?
+
+In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them, and no movement goes slower than its own length. A turn longer than its movements begins with the threat of both sides, the creature swaying with its head down and its teeth bared and the character standing ready, and ends with the movements; in a shorter one all the movements go faster by one share and no threat stands before them. After the last turn its last image stands until the outcome of the fight comes.
+
+A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready. Where the character acts first and its spell takes the turn of the creature away in that same turn, the creature stands still until the spell and shows the loss from the spell on. Where the power of its weapon takes that turn away (D-791), the creature stands still until the blow, is hit by it and shows the loss once the blow is over.
+
+Where no blow falls because the map is solved before the fight is resolved, both sides threaten each other until then. A turn too short for a player to tell its actions is passed over and never made up for, the last one too, and through its time both sides threaten each other, also where the creature loses that turn.
+
+A change of the pace takes back no turn and plays none twice: a movement that has begun ends at the new pace, no slower than its own length, and only the free time before the movements still to come changes. A turn counts as changed by a change of the program (D-830) where what the scene shows of it has changed, and not where only the number of a rule or an amount of health has.
+
+Under the system's setting for reduced motion (D-317) a turn shows one still picture for each of its actions, in their order, with no threat before them and no flash, and the still picture of the threat stands only where no turn is shown.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-317 · derives from D-710 · derives from D-791 · derives from D-830
+- **Verification:** tests: each side's action played with the other side's answer in the order of the fight; a longer turn beginning with the threat, a shorter one going faster by one share with none, and the last image of the last turn standing; a creature that loses its turn not threatening, and standing still until the spell that takes that same turn, or until the blow whose weapon takes it, the loss then following the hit; both sides threatening where the map is solved first and through turns too short, which are never made up for; a change of the pace taking back no turn and playing none twice; a turn counting as changed by what the scene shows of it; under reduced motion one still picture for each action. An agent compares a change with the part no invariant and no test holds:
+  - complies: a threat in which the creature sways with its head down and its teeth bared while the character stands ready
+  - violates: a threat that is one still frame of the creature standing
+- **Origin:** none
+
+*Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds a threat that tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it is getting up or stuck in the rime, and a threat there would say otherwise. A loss shown before the blow that causes it would turn cause and effect round, and the hit is a part of the blow, so the loss waits for its end. A passed-over turn shown later would put the picture behind the fight. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns and the threat before the blows are answers of the day's advisor for the human, whom the human has not yet confirmed.
+*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image, the spell or the blow that takes the turn of the same turn and the still pictures: unknown.
+
+### D-832 — What does the character hold in a blow or while it dresses a wound?
+
+While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with, and while it dresses its wounds with „Ucisk” in a fight the very bandage or compress it uses, for the time of the action. A thing of „Ucisk” whose picture the game's data do not hold leaves the hand empty, and the movement plays all the same. At „Załóż” in a fight the character holds no weapon, whatever it puts on.
+
+A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn.
+
+At „Rzuć” the character holds the very weapon it throws until the hand lets it go; the weapon then flies whole to the creature, and the hand stays empty. Under reduced motion the one still picture shows the weapon in the hand drawn back.
+
+Neither the hand nor the thing in it covers the face of the character.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-144 · derives from D-711 · derives from D-720 · derives from D-774
+- **Verification:** tests: the very weapon, bandage or compress held for the action; an empty hand where the data hold no picture of the thing; no weapon at „Załóż”; a weapon that breaks falling in two pieces at the end of the blow, the hand empty to the end of the turn; the thrown weapon held until the hand lets it go, then on its way to the creature, with no flight under reduced motion; no hand and no thing over the skin or the eyes of a face, or over the craftsman's beard. An agent compares a change with the part no invariant and no test holds:
+  - complies: a weapon held clear of the mage's beard
+  - violates: a thing in a hand that stands over the mage's beard
+- **Origin:** none
+
+*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human. A throw loses its weapon (D-774), so the player has to see which weapon goes and where; the flight of a thrown weapon is the choice of the change's maker.
+*Rejected:* for the thrown weapon: gone from the hand with no flight — a throw then looks like a thrust after which the weapon vanishes; for the weapon in a blow: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon and for the face: unknown.
+
+### D-833 — How is one blow or spell of a fight told from another?
+
+Blows, kicks and bites bring no flash and are read from the movement of both sides, and only the spells of a fight flash. Each spell has besides its flash a movement and a picture that does not flash, by which it is known also where its flash is left out (D-317). At „Podmuch” the creature loses its balance in the turn, which looks different from its running off.
+
+A creature's bite that takes no health looks different in the scene from one that takes health, and the character has one movement for a blow it takes and another for a blow that takes it no health.
+
+An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts, the lost turns of „Zawierucha”, the fire of „Żar” and the slowing of „Szron” each with another, and every sign goes with the end of the fight. Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it, after the character's action where that action comes in the same turn. A reduction that waits for the next blow, as after „Odskocz”, has no sign of its own.
+
+The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight.
+
+An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow or the throw lands, and it brings no picture of a spell and no flash. „Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from then to the end of that turn alone, and on a creature that already burns it shows nothing more.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-140 · derives from D-317 · derives from D-720 · derives from D-771 · derives from D-791 · derives from D-830
+- **Verification:** tests: a flash for the spells alone, each with a picture besides it that does not flash; a bite that takes no health looking different, and the character's two movements for a blow; a sign of its own for each lasting effect, standing while it lasts and gone with the fight; a creature the fire beats falling from it, after the character's action of that turn; the sign of each power of a weapon from the moment its blow or its throw lands, for as long as its effect lasts and for „płomyk” to the end of the turn, with no picture of a spell and no flash. An agent compares a change with the part no invariant and no test holds:
+  - complies: „Iskra” told from „Żar” with the flashes of both left out; a creature at „Podmuch” losing its balance so that a player does not take it for running off
+  - violates: two spells whose pictures that do not flash differ by their colour alone; a creature flinching as from a blow each time the fire takes its health
+- **Origin:** none
+
+*Rationale:* the scene keeps to three flashes in a second (D-317), so what flashes at every hit would lose a part of its flashes in a longer fight, and a spell whose flash falls out has to be known all the same. A bite that looks the same with the shield and without it would hide what the shield did. An effect the player cannot see on the creature leaves a lost turn or a fall with no cause in the picture. A power acts by itself at a blow that looks like any other, so its sign alone tells that it acted, and the sign the player knows from the spell needs no new drawing. „Płomyk” is a little flame that dazzles the creature, so of the three signs the fire is the nearest: the stars and the ice both say that a turn is lost, which it does not take. Accepted with it: the fire of „płomyk” may be read as a burning that takes health, and only its going with the turn tells it from „żar”. Accepted with it: a blow is less striking than with a flash. That only the spells flash, and that the powers of a weapon show by the signs of the spells, are answers of the day's advisor for the human, whom the human has not yet confirmed; the sign of „płomyk” is the choice of the change's maker. „Kopnij w łapę” takes no health and cannot be done a second time in a fight, so without a sign the player would see neither what it did nor why its rule is passed over; that sign is the choice of the change's maker as well.
+*Rejected:* a flash at every hit — a blow strikes the eye more, but it needs drawings of the hits, and in a longer fight the limit of three flashes in a second takes a part of them away; for the rest: unknown.
+
+### D-834 — In what form do the data hold an animal's movements?
+
+The game's data give each creature a description of its own for each thing it does or meets in a fight: a bite that takes health, a bite held off, a dodge, a hit, a lost turn, a threat, a loss of balance, a fall, running in, running off and being blown off, also for one that no fight of the game brings that creature today. Such a description shares with that of a character's movement (D-710) the rhythm, whether the movement repeats and the image it stands on under the system's setting for reduced motion, and each of its images is a frame of that animal's own sheets moved by whole pixels, with no parts, no turning and nothing held in a hand.
+
+A pose the sheets of an animal lack is drawn from the drawing of that same animal.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-415 · derives from D-640 · derives from D-710
+- **Verification:** tests: a description for each creature and each thing it does or meets in a fight, its images frames of that creature's own sheets moved by whole pixels, timed and repeated as a character's movement is. An agent compares a change with the part no invariant and no test holds:
+  - complies: a missing pose of the bear drawn from the bear's own drawing
+  - violates: a dodge of the bear drawn from the drawing of the wolf; the timing of the wolf's bite written in the code of the browser view
+- **Origin:** none
+
+*Rationale:* an animal is one shape of fur drawn in ready frames (D-640), so a description made of parts, arms and held things says nothing of it, while the rhythm of a movement means the same for both, and what picks an image by the time serves both. A row for every creature and every thing it does lets a missing one be found before a player meets it. Accepted with it: about eleven descriptions for each creature, and two forms of description in the data.
+*Rejected:* unknown
+
+### D-835 — How does the camera of the scene come closer?
+
+The camera comes closer by showing a smaller part of the frame, enlarged to the whole picture, so everything in the scene, near or far, grows by the same share. The lower edge of that part lies on the lower edge of the frame and its middle at the middle between the two sides of the fight, moved no farther than the edges of the frame allow.
+
+The camera stands closer while a fight is under way and time goes on or the player's pause holds it, and at its usual distance otherwise, so at a stop in the middle of a fight it goes back and at „Wznów” it comes closer again. Each of its moves begins from what is seen at that moment, so a fight that ends before the camera has come close makes no jump. After a load in a fight, or a return to the screen of the map run, it stands closer at once.
+
+The icon that flies to the character after a gathering (D-365) keeps its size and flies between the places where the prop and the character are seen, while the plaques of a discovery (D-322) and the specks of light after a completion keep their places in the frame.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-316 · derives from D-322 · derives from D-349
+- **Verification:** tests: the closer view a smaller part of the frame on its lower edge, round the middle of the two sides and inside the frame; closer while a fight is under way or the player's pause holds it, and at the usual distance otherwise; each move from what is seen; close at once after a load or a return; the icon of a gathering flying between the places as they are seen. An agent compares a change with the part no invariant and no test holds:
+  - complies: the trees near and far growing by the same share in a fight; a plaque of a discovery at its place in the frame whatever the camera does
+  - violates: a camera that moves into the landscape, so that near trees slide past the far ones; a flying icon that grows with the picture; the finished picture enlarged together with the frost
+- **Origin:** none
+
+*Rationale:* a layout of a landscape is checked for one place of the camera (D-622), and a part of the frame shows nothing that was not checked, on every landscape alike, while a camera that moved into the landscape would show the edges of its things. The lower edge stays because the figures stand near it. The frost, the badge and the plaques belong to the picture and not to the place it shows, so they stay out of the enlargement. Accepted with it: less depth than from a camera that really comes nearer, since the landscape does not slide behind the figures.
+*Rejected:* unknown
 
 ## Balance measurement
 
@@ -16099,6 +16281,52 @@ When a step of a first visit or of the first map run stands at its element, the 
 
 *Rationale:* The descriptions of the commits that shaped the code give these reasons, quoted. Commit e61fe235: „On the page of a map at 360 x 740 the step „Cel mapy” lay on the bar pinned to the bottom with „Wejdź →”: under, stuck and above all lay on the bar or the header and the frame fell back under. When a step stands it now scrolls the page as near the middle as lets the frame stand whole in the window off its element and every zone”. Commit 4f273830: „of the scrolls that leave as much of the element out of the window, the step takes the one that leaves the least above it, so the program is read from its top”. Commit a63c18e7: a step of a later moment scrolls „as little as shows the element with its frame, so a chill or a discovery no longer takes the header of the map run with „Pauza” out of the window”. The comment of the code at the scroll of a step of a later moment: „An element of which only a small part stands in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a sliver of what the step is about (D-482).” The comment of the code at the two distances gives their source: „The distance between the frame and its element, 12 px, and the least distance between the frame and an edge of the window, 8 px, as the mockup places its step (`samouczek.html`, `showPop`): the steps `--space-m` and `--space-s` of the spacing scale”; and the comment at the scroll of a step: „How far the page scrolls, in px, when a step stands at its element, as the mockup scrolls the element to the middle of the window (`samouczek.html`, `scrollIntoView({ block: 'center' })`)”. Why the phone layout sticks the frame to the bottom of the window before it stands above its element is unknown. The frame keeps off a sentence of a loss since that sentence stands light with its „Zamknij” in reach (D-529), which a frame over it would cover.
 *Rejected:* a step of a later moment scrolling its element to the middle of the window, as a step of a first visit does — „a chill or a discovery” took „the header of the map run with „Pauza” out of the window” (commit a63c18e7); for the zone of a sentence of a loss, the hint waiting until the player closes that sentence — a player who never closes it never sees the tutorial; for the rest, unknown.
+
+### D-810 — When does the game advise writing a common condition of program rules in a rule group?
+
+When an editing of a program rule or of a rule group closes (D-288), a step of the tutorial (D-482)
+advises writing in the condition of a rule group the condition that at least three program rules
+standing directly one after another share, where these rules stand at the start or at the end of a rule
+group with the condition „Zawsze” or fill it whole, and where the shared condition is another than
+„Zawsze” and has in each of them the same parts in the same order. The advice says where the condition
+goes so that the program, once the advice is carried out, acts as before, the same rule winning in the
+same situation: into a new rule group above that one for rules at its start, into a new one below it for
+rules at its end, the rules moved there in the same order, and into the condition of the group itself
+where they fill it, the start being named where both the start and the end fit. At rules in the middle
+of a rule group the game says nothing and the advice is not used up, and a drag alone or an entry to a
+screen brings no advice.
+
+The step stands at the first of these rules, on the screen of a map run and on Programy alike, on
+Programy also while no map run goes on, unlike the other steps of a later moment, and it stops no map
+run. As every hint of the tutorial it comes once in a game and again only after the player brings the
+hints back (D-280).
+
+- **Scope:** simulation, browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · narrows D-482
+- **Verification:** tests: the advice for three or more rules with one condition at the start, at
+  the end or filling a group „Zawsze”, its words saying where the condition goes, the program
+  acting as before once it is carried out; no advice for two such rules, for rules split by another
+  one, in the middle of a group, under „Zawsze” or in a group with another condition; the step
+  begun by a closed editing, standing at the first of the rules on Programy and on the screen of a
+  map run, and counting as shown once closed. An agent compares a change with the part no test
+  holds:
+  - complies: a map run going on while the step stands
+  - violates: the step pausing the map run; the advice at three rules that hold the parts of a
+    condition in another order each; the advice brought by a drag alone
+- **Origin:** none
+
+*Rationale:* a condition repeated in each of several rules is written once in the condition of their
+group, and the rules under it then need only „Zawsze”. The
+advice speaks to a beginner, so carrying it out must not quietly spoil a program that works: rule groups
+do not nest and are read from the top, so rules taken out of the middle of a group change their order
+against the rest, while those at its start or its end keep it. Three rules are the least, since a pair
+such as gathering a thing and going to it under one condition stands in good programs too. The player
+writes programs on Programy as well as during a map run, so the step stands on both.
+*Rejected:* the advice at rules at any place of the group, with the sentence „Zachowaj kolejność:
+program sprawdza grupy od góry.” — it warns and does not say how to do it; the advice at rules at any
+place of the group, which says only that the rules can go into a group and the condition be written once
+— a player who follows it may quietly spoil a program that works.
 
 ## Withdrawn identifiers
 

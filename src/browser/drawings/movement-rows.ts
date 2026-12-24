@@ -140,7 +140,8 @@ export function movementRows(
   if (!Object.hasOwn(data.figures, character)) return [];
   const figure = data.figures[character];
   const missing = onceByFile(partPictures([figure])).map(({ file }) => file);
-  return playedMovements(data.movements, data.plays).map((played) => ({
+  const { movements, plays, things } = data;
+  return playedMovements(movements, plays, things).map((played) => ({
     key: JSON.stringify([played.id, played.held.near, played.held.far]),
     label: labelOf(played.by, data.names),
     cells: [

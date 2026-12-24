@@ -12,13 +12,21 @@ import type { ItemId, TargetProperty } from "./items.js";
 export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
 
 /**
+ * How an action adds an item to the backpack (see `ActionDef.addsToBackpack`): a gathering, a making,
+ * the putting back of the piece a gear place held, the giving back of what a thing was made of, the
+ * bringing of an item from another tile, or none of them.
+ */
+export type BackpackSource =
+  "gathers" | "makes" | "putsBack" | "returns" | "brings" | "none";
+
+/**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
  * (D-146); a throw of its item target, whose piece the main hand holds, for the damage of that piece
- * times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature; an
- * action whose combat holds `leaves` alone deals no damage.
+ * times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is the lasting
+ * effect the action leaves on the creature; an action whose combat holds `leaves` alone deals no damage.
  */
 export type CombatEffect = (
   | { damage: number }
@@ -57,6 +65,13 @@ export type ActionDef = {
   status: string;
   /** Fixed duration in game minutes; null = taken from the target tile; see `ActionMinutes`. */
   minutes: ActionMinutes;
+  /**
+   * How the action adds an item to the backpack: `gathers` takes pieces from the character's tile,
+   * `makes` makes its item target, `putsBack` puts back the piece that lay in the place of its target,
+   * `returns` puts in the pieces of the field `returns`, `brings` brings its resource target from a tile,
+   * and `none` is every other action. Required, so a new kind says it here.
+   */
+  addsToBackpack: BackpackSource;
   /**
    * Present for an action that takes an item as its target: the property of the items' rows that
    * gives it its targets, so the targets are the items whose row holds it. Absent for an action
@@ -157,6 +172,7 @@ export const ACTIONS = {
     group: "move",
     status: "Eksploruje",
     minutes: 20,
+    addsToBackpack: "none",
     icon: "binoculars",
     iconTitle: "Binoculars icon",
     description:
@@ -167,6 +183,7 @@ export const ACTIONS = {
     group: "move",
     status: "Wędruje",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "chilled" },
     icon: "hiking",
     iconTitle: "Hiking icon",
@@ -179,6 +196,7 @@ export const ACTIONS = {
     group: "move",
     status: "Idzie po",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "explored" },
     icon: "direction-sign",
     iconTitle: "Direction sign icon",
@@ -190,6 +208,7 @@ export const ACTIONS = {
     group: "move",
     status: "Idzie do ogniska",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "campfireCrafted" },
     icon: "direction-sign",
     iconTitle: "Direction sign icon",
@@ -201,6 +220,7 @@ export const ACTIONS = {
     group: "gather",
     status: "Zbiera",
     minutes: 10,
+    addsToBackpack: "gathers",
     revealedBy: { kind: "explored" },
     icon: "grab",
     iconTitle: "Grab icon",
@@ -213,6 +233,7 @@ export const ACTIONS = {
     group: "gather",
     status: "Robi obchód po",
     minutes: 40,
+    addsToBackpack: "gathers",
     revealedBy: { kind: "treeDiscovered", skill: "smallItemGathering" },
     icon: "grab",
     iconTitle: "Grab icon",
@@ -227,6 +248,7 @@ export const ACTIONS = {
     group: "gather",
     status: "Wyrzuca",
     minutes: 1,
+    addsToBackpack: "none",
     itemTargets: { property: "keeping" },
     revealedBy: { kind: "backpackFull" },
     icon: "trash-can",
@@ -238,6 +260,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Wytwarza ognisko",
     minutes: 20,
+    addsToBackpack: "none",
     revealedBy: { kind: "gathered", item: "stick" },
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
@@ -250,6 +273,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala ognisko",
     minutes: 5,
+    addsToBackpack: "none",
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
     icon: "match-tip",
@@ -263,6 +287,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala",
     minutes: 5,
+    addsToBackpack: "none",
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
@@ -278,6 +303,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala ognisko",
     minutes: 5,
+    addsToBackpack: "none",
     revealedBy: { kind: "crafted", item: "flint" },
     icon: "sparkles",
     iconTitle: "Sparkles icon",
@@ -289,6 +315,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala",
     minutes: 5,
+    addsToBackpack: "none",
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "crafted", item: "flint" },
     icon: "sparkles",
@@ -303,6 +330,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zasila",
     minutes: 5,
+    addsToBackpack: "none",
     itemTargets: { property: "fuel" },
     revealedBy: { kind: "kindled" },
     icon: "logging",
@@ -317,6 +345,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Rozbiera ognisko",
     minutes: 10,
+    addsToBackpack: "returns",
     returns: { item: "stick", count: 3 },
     revealedBy: { kind: "treeDiscovered", skill: "campfireCrafting" },
     icon: "crowbar",
@@ -332,6 +361,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Je",
     minutes: { fromTarget: "food" },
+    addsToBackpack: "none",
     itemTargets: { property: "food" },
     revealedBy: { kind: "gathered", item: "berry" },
     icon: "meal",
@@ -345,6 +375,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Opatruje",
     minutes: 10,
+    addsToBackpack: "none",
     itemTargets: { property: "healing" },
     revealedBy: { kind: "crafted", item: "bandage" },
     icon: "bandage-roll",
@@ -360,6 +391,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Uderza",
     minutes: null,
+    addsToBackpack: "none",
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
@@ -375,6 +407,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca",
     minutes: null,
+    addsToBackpack: "none",
     itemTargets: { property: "weapon", keptPieceByPiece: true },
     revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
     combat: { throws: "target", multiplier: 3 },
@@ -388,6 +421,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Kopie",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
     icon: "boot-kick",
@@ -401,6 +435,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Kopie w łapę",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "treeDiscovered", skill: "kicking" },
     combat: {
       leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
@@ -415,6 +450,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Odskakuje",
     minutes: null,
+    addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
@@ -428,6 +464,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca iskrę",
     minutes: null,
+    addsToBackpack: "none",
     natureEnergy: 10,
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 6 },
@@ -440,6 +477,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca podmuch",
     minutes: null,
+    addsToBackpack: "none",
     natureEnergy: 20,
     revealedBy: { kind: "attackedByAny" },
     combat: { endsInFlight: true },
@@ -453,6 +491,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca zawieruchę",
     minutes: null,
+    addsToBackpack: "none",
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
     combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
@@ -467,6 +506,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca żar",
     minutes: null,
+    addsToBackpack: "none",
     natureEnergy: 15,
     revealedBy: { kind: "attacked", creature: "bear" },
     combat: {
@@ -482,6 +522,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Rzuca szron",
     minutes: null,
+    addsToBackpack: "none",
     natureEnergy: 25,
     revealedBy: { kind: "attacked", creature: "bear" },
     combat: { leaves: { kind: "slow", turns: 2, recast: "refused" } },
@@ -498,6 +539,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Uciska ranę",
     minutes: null,
+    addsToBackpack: "none",
     itemTargets: { property: "healing" },
     revealedBy: { kind: "treeDiscovered", skill: "tending" },
     combat: { heals: "target", place: "pocket" },
@@ -513,6 +555,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Zakłada",
     minutes: 1,
+    addsToBackpack: "putsBack",
     itemTargets: { property: "fits" },
     revealedBy: { kind: "attackedByAny" },
     alsoInCombat: true,
@@ -529,6 +572,7 @@ export const ACTIONS = {
     group: "crafting",
     status: "Wytwarza",
     minutes: { fromTarget: "recipe" },
+    addsToBackpack: "makes",
     itemTargets: { property: "recipe" },
     revealedBy: { kind: "ingredientCollected" },
     icon: "claw-hammer",
@@ -543,6 +587,7 @@ export const ACTIONS = {
     group: "crafting",
     status: "Naprawia",
     minutes: 10,
+    addsToBackpack: "none",
     itemTargets: { property: "repair" },
     revealedBy: { kind: "treeDiscovered", skill: "weaponCrafting" },
     icon: "auto-repair",
@@ -558,6 +603,7 @@ export const ACTIONS = {
     group: "crafting",
     status: "Ostrzy",
     minutes: 10,
+    addsToBackpack: "none",
     itemTargets: { property: "sharpen" },
     revealedBy: { kind: "treeDiscovered", skill: "toolCrafting" },
     icon: "stone-wheel",
@@ -573,6 +619,7 @@ export const ACTIONS = {
     group: "crafting",
     status: "Łata",
     minutes: 10,
+    addsToBackpack: "none",
     itemTargets: { property: "patch" },
     revealedBy: { kind: "treeDiscovered", skill: "clothingCrafting" },
     icon: "sewing-needle",
@@ -586,6 +633,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Otula",
     minutes: 5,
+    addsToBackpack: "none",
     natureEnergy: 25,
     spell: { lastingMinutes: 60, warmth: 0.1 },
     revealedBy: { kind: "chilled" },
@@ -599,6 +647,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Wyczuwa",
     minutes: 5,
+    addsToBackpack: "none",
     natureEnergy: 10,
     spell: { radius: 2, tiles: 1 },
     revealedBy: { kind: "explored" },
@@ -614,6 +663,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Przywołuje jedzenie",
     minutes: 5,
+    addsToBackpack: "brings",
     natureEnergy: 35,
     resourceTargets: { food: true },
     revealedBy: { kind: "treeDiscovered", skill: "senseSpell" },
@@ -628,6 +678,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Odnawia",
     minutes: 10,
+    addsToBackpack: "none",
     itemTargets: { property: "repair" },
     natureEnergy: 15,
     spell: { blows: 4 },
@@ -642,6 +693,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Odnawia broń i tarczę",
     minutes: 40,
+    addsToBackpack: "none",
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "renewSpell" },
     icon: "anvil-impact",
@@ -657,6 +709,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Zaklina",
     minutes: 60,
+    addsToBackpack: "none",
     itemTargets: { property: "enchantable" },
     natureEnergy: 40,
     enchants: "flame",
@@ -672,6 +725,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Zaklina",
     minutes: 60,
+    addsToBackpack: "none",
     itemTargets: { property: "enchantable" },
     natureEnergy: 40,
     enchants: "ember",
@@ -687,6 +741,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Zaklina",
     minutes: 60,
+    addsToBackpack: "none",
     itemTargets: { property: "enchantable" },
     natureEnergy: 40,
     enchants: "frost",
@@ -702,6 +757,7 @@ export const ACTIONS = {
     group: "spells",
     status: "Zaklina",
     minutes: 60,
+    addsToBackpack: "none",
     itemTargets: { property: "clothing" },
     natureEnergy: 40,
     enchants: "warmth",

@@ -1,10 +1,9 @@
 /**
- * How each character and animal draws the common parts of `figure-parts.ts` (D-711), and the things
+ * How each character draws the common parts of `figure-parts.ts` (D-711), and the form of a thing
  * a hand can hold. A figure made of finished frames is the same form with fewer parts: a cell with
  * the body whole stands in the place of the torso, and the parts painted into it are null.
  */
 import type { ArchetypeId } from "./archetypes.js";
-import type { CreatureId } from "./creatures.js";
 import type {
   FIGURE_PARTS,
   FigurePart,
@@ -13,8 +12,7 @@ import type {
   PartKind,
 } from "./figure-parts.js";
 import type { ThingId } from "./movements.js";
-import { SCENE_CREATURES, SCENE_FIGHT, type ScenePicture } from "./scene.js";
-import { DOING_THINGS } from "./things-doings.js";
+import type { ScenePicture } from "./scene.js";
 
 /** A pixel of a cell, from its left and top edges. */
 export type CellPixel = { x: number; y: number };
@@ -82,8 +80,6 @@ export type HeldThing = {
 };
 
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
-
-export const THINGS: Things = { ...DOING_THINGS };
 
 /**
  * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that
@@ -418,52 +414,3 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
     },
   },
 };
-
-const WOLF = SCENE_CREATURES.wolf;
-
-/** The animals that take from a description what their own frames allow. */
-export const CREATURE_FIGURES = {
-  // Its hips stand over one column in both cells, so that facing left it is drawn as its sheets are.
-  wolf: {
-    drawnFacing: "left",
-    frame: { width: WOLF.idle.width, height: WOLF.idle.height },
-    baseColumn: 18,
-    sink: SCENE_FIGHT.sink.wolf,
-    torso: {
-      upright: {
-        picture: WOLF.idle,
-        cell: 0,
-        points: {
-          base: { x: 45, y: 15 },
-          neck: { x: 19, y: 11 },
-          nearShoulder: { x: 22, y: 15 },
-          farShoulder: { x: 26, y: 15 },
-          nearHip: { x: 47, y: 15 },
-          farHip: { x: 43, y: 15 },
-        },
-        box: { left: 1, top: 0, right: 62, bottom: 31 },
-      },
-      // The lunge of the bite, the head low and the mouth open.
-      leaning: {
-        picture: WOLF.bite,
-        cell: 2,
-        points: {
-          base: { x: 45, y: 13 },
-          neck: { x: 18, y: 11 },
-          nearShoulder: { x: 18, y: 15 },
-          farShoulder: { x: 22, y: 15 },
-          nearHip: { x: 47, y: 13 },
-          farHip: { x: 43, y: 13 },
-        },
-        box: { left: 0, top: 2, right: 62, bottom: 31 },
-      },
-    },
-    parts: {
-      farArm: null,
-      farLeg: null,
-      nearLeg: null,
-      head: null,
-      nearArm: null,
-    },
-  },
-} as const satisfies Partial<Record<CreatureId, Figure>>;

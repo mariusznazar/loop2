@@ -67,9 +67,9 @@ export type SceneDrawing = {
    */
   fire: (ScenePlacedSprite & { burning: boolean }) | null;
   /**
-   * The creature that attacks: scuffling with the mage through the minutes of the combat, and standing
-   * beside it where the combat ended with the mage's death or the map run was solved in it; null where
-   * none stands (D-316).
+   * The creature that attacks: standing beside the mage through the minutes of the combat, and where
+   * the combat ended with the mage's death or the map run was solved in it; null where none stands
+   * (D-316).
    */
   creature: SceneCreature | null;
   /** The archetype met at the stop the scene stands at; null at any other time (D-316, D-322). */

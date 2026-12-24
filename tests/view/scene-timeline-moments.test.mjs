@@ -356,10 +356,6 @@ test("under reduced motion the scene moves while a short effect stands, so that 
       still(carrying(doing(STICKS), 0), carrying(doing(STICKS), 1), [ENDED]),
     "a cloud of dust": () =>
       still(carrying(doing(STICKS), 2), carrying(doing(STICKS), 2), [ENDED]),
-    "the fall of a creature": () =>
-      still(fighting(), fought("creatureDefeated"), [
-        { kind: "combatEnded", minute: 186, outcome: "creatureDefeated" },
-      ]),
     "the run off of a creature": () =>
       still(fighting(), fought("creatureDeparted"), [
         { kind: "combatEnded", minute: 186, outcome: "creatureDeparted" },

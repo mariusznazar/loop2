@@ -1,8 +1,8 @@
 /**
  * The pictures of the scene and the loading of them (D-550, D-552): one common set, of what every map
- * shows, and one set for each kind of place. A map needs the common set and that of its kind. Each
- * picture is fetched once and kept. The still picture of a kind comes with the code of the game and is
- * in no set.
+ * shows, a fight's among them, and one set for each kind of place. A map needs the common set and that
+ * of its kind. Each picture is fetched once and kept. The still picture of a kind comes with the code
+ * of the game and is in no set.
  */
 import {
   SCENE_CREATURES,
@@ -14,6 +14,8 @@ import {
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure, PictureCell } from "../sim/data/figures.js";
 import type { ScenePicture } from "../sim/data/scene.js";
+import { CREATURE_POSES } from "../sim/data/creature-movements.js";
+import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { SCENE_KINDS } from "../sim/data/scene-landscape.js";
 import type { SceneKind } from "../sim/data/scene-landscape.js";
 import { GAME_MOVEMENTS, playedMovements } from "./scene-movement.js";
@@ -54,6 +56,38 @@ export const onceByFile = (
   ...new Map(pictures.map((picture) => [picture.file, picture])).values(),
 ];
 
+/** The data of a fight that bring pictures of their own. */
+export type FightPictureData = {
+  poses: Readonly<Record<string, ScenePicture>>;
+  spells: Readonly<
+    Partial<
+      Record<
+        string,
+        {
+          steady: { picture: ScenePicture };
+          flash: { picture: ScenePicture };
+        }
+      >
+    >
+  >;
+  signs: Readonly<Record<string, { picture: ScenePicture }>>;
+};
+
+const GAME_FIGHT: FightPictureData = {
+  poses: CREATURE_POSES,
+  spells: SPELL_PICTURES,
+  signs: EFFECT_SIGNS,
+};
+
+/** The poses of the animals and the pictures of the spells and the signs. */
+const fightPictures = ({ poses, spells, signs }: FightPictureData) => [
+  ...Object.values(poses),
+  ...Object.values(spells).flatMap((spell) =>
+    spell === undefined ? [] : [spell.steady.picture, spell.flash.picture],
+  ),
+  ...Object.values(signs).map(({ picture }) => picture),
+];
+
 /**
  * The pictures the scene of every map needs for these data, whatever its kind of place, each file
  * once. While a play names a described movement, they hold the parts of these figures and the things
@@ -63,8 +97,9 @@ export const onceByFile = (
 export function picturesOfScene(
   { movements, plays, things }: MovementData,
   figures: Readonly<Record<string, Figure>>,
+  fight: FightPictureData = GAME_FIGHT,
 ): ScenePicture[] {
-  const played = playedMovements(movements, plays);
+  const played = playedMovements(movements, plays, things);
   const described =
     played.length === 0
       ? []
@@ -74,7 +109,7 @@ export function picturesOfScene(
             Object.values(held).flatMap((id) => things[id]?.picture ?? []),
           ),
         ];
-  return onceByFile([...SHEET_PICTURES, ...described]);
+  return onceByFile([...SHEET_PICTURES, ...fightPictures(fight), ...described]);
 }
 
 const COMMON_PICTURES = picturesOfScene(GAME_MOVEMENTS, ARCHETYPE_FIGURES);

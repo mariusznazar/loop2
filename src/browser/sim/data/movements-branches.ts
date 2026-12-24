@@ -10,6 +10,7 @@ import {
   PASSING_FAR,
   STANDING,
 } from "./movement-legs.js";
+import { withTargetInHand } from "./movements-fight.js";
 import type {
   DescribedMovement,
   MovementImage,
@@ -198,7 +199,7 @@ const RAISES_LIGHT: DescribedMovement = {
 
 /**
  * „Rzuć”: draws the weapon back over the shoulder, steps in and flings it, and the hand stays empty. The
- * play gives the hand the weapon thrown, as the pictures of the weapons come with the turns of a fight.
+ * play gives the hand the weapon thrown. Where the last image with it ends, the scene lets it fly.
  */
 const THROWS: DescribedMovement = {
   kind: "described",
@@ -224,7 +225,19 @@ const THROWS: DescribedMovement = {
         farArm: BEHIND_LEVEL,
         ...ASTRIDE,
       },
-      beats: 4,
+      things: { near: AHEAD },
+      shift: { forward: 5, up: 0 },
+      order: FACE_FREE,
+    },
+    {
+      parts: {
+        torso: { drawing: "stooped" },
+        head: { drawing: "level" },
+        nearArm: LEVEL,
+        farArm: BEHIND_LEVEL,
+        ...ASTRIDE,
+      },
+      beats: 3,
       shift: { forward: 5, up: 0 },
       order: FACE_FREE,
     },
@@ -314,6 +327,9 @@ export const BRANCH_PLAYS = {
   dismantleCampfire: { movements: "pryHearth" },
   summon: { movements: "ringBell" },
   greatRenewal: { movements: "raiseLight" },
-  throwWeapon: { movements: "throwWeapon" },
+  throwWeapon: {
+    movements: "throwWeapon",
+    targets: withTargetInHand("weapon", "piece-by-piece"),
+  },
   kickPaw: { movements: "kickPaw" },
 } as const satisfies Plays<keyof typeof BRANCH_MOVEMENTS>;

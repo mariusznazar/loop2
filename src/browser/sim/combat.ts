@@ -41,6 +41,7 @@ import type {
   CombatExchange,
   CombatOutcome,
   CombatResult,
+  ConditionContext,
   MapRun,
   Program,
   RunCharacter,
@@ -48,6 +49,21 @@ import type {
 } from "./types.js";
 import { isWeapon, struck } from "./wear.js";
 import { shieldBlow, shieldReduction } from "./worn.js";
+
+/**
+ * The context the program is judged in during the minutes of an attack, as a turn of combat takes it,
+ * at the health of both sides as the attack finds them; undefined outside those minutes.
+ */
+export function attackContext(
+  run: Pick<MapRun, "activeCombat" | "body">,
+): ConditionContext | undefined {
+  return run.activeCombat
+    ? {
+        health: run.body.health,
+        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
+      }
+    : undefined;
+}
 
 function chooseCreatureAction(
   run: RunView,

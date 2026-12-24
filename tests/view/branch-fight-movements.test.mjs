@@ -1,5 +1,5 @@
 // The movements of the two actions of a fight that a branch with no number opens, „Rzuć” and „Kopnij w
-// łapę” (D-772), from the game's data alone. The scene does not play them yet.
+// łapę” (D-772), from the game's data alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
@@ -47,7 +47,7 @@ test("„Rzuć” shows the thing of its hand before the fling and in no image a
   assert.deepEqual(holds, { near: null });
   assert.deepEqual(
     images.map(({ things }) => things?.near !== undefined),
-    [true, false, false],
+    [true, true, false, false],
   );
   assert.ok(images[still].things.near, "the image under reduced motion");
 });

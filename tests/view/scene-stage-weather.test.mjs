@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Scene, ShaderLib } from "three";
 import { spriteOf } from "../../dist/browser/view/scene-sprite.js";
+import { createFinish } from "../../dist/browser/view/stage-finish.js";
 import { addLandscape } from "../../dist/browser/view/stage-landscape.js";
 import { addThings } from "../../dist/browser/view/stage-things.js";
 import {
@@ -201,6 +202,49 @@ test("in the heat the shader of the landscape is given the shift of each line at
   assert.equal(shifts.value.length, 62);
   assert.equal(shifts.value[40], heatShift(80, 700));
   assert.equal(shifts.value[61], 0);
+});
+
+const CLOSE = { x: 73.5, y: 33.25, width: 262.5, height: 118.75 };
+
+test("the heat is told the part of the scene that is seen, and the whole frame with none", () => {
+  const { weather } = weatherOn({ weather: "heat", grain: null, band: null });
+  const shader = {
+    vertexShader: ShaderLib.lambert.vertexShader,
+    uniforms: {},
+  };
+  weather.bend(shader);
+  const seen = () => shader.uniforms.heatSeen?.value.toArray();
+  weather.show({ weatherTime: 700 }, 2, CLOSE);
+  assert.deepEqual(seen(), [73.5, 33.25, 262.5, 118.75]);
+  weather.show({ weatherTime: 700 }, 2);
+  assert.deepEqual(seen(), [0, 0, 336, 152]);
+});
+
+// Catches a blur that stays at the top of the canvas and so reaches the heads of the figures.
+test("the blur of the top is told the lines of the scene that the canvas holds", () => {
+  let lines;
+  const renderer = {
+    setRenderTarget() {},
+    render(drawnNow) {
+      const told = drawnNow.material?.uniforms?.seenLines;
+      if (told !== undefined) lines = told.value.toArray();
+    },
+  };
+  const layer = { colour: 0, opacity: 0 };
+  const finish = createFinish(renderer, {
+    glowStrength: 1,
+    blurStrength: 1,
+    warmth: layer,
+    gold: layer,
+    chill: layer,
+  });
+  const strengths = { warmth: 0, gold: 0, cold: 0 };
+  finish.draw(new Scene(), null, strengths, CLOSE);
+  // The line at the upper edge of the canvas, and how many lines the canvas holds.
+  assert.deepEqual(lines, [33.25, 118.75]);
+  finish.draw(new Scene(), null, strengths);
+  assert.deepEqual(lines, [0, 152]);
+  finish.release();
 });
 
 const PICTURE = { file: "made.png", width: 20, height: 40, frames: 1 };

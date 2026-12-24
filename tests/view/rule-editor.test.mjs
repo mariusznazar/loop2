@@ -505,7 +505,7 @@ test("a click on a row asks to open that rule, on a header that group, and a cli
 });
 
 // Breaks: a click on a part of the row or of the header that asks nothing, or asks twice; the whole
-// line takes a click now that it holds no button, so a part that stays dead is a tap that does nothing.
+// line takes a click where it holds no button, so a part that stays dead is a tap that does nothing.
 test("a click anywhere on a row or a header outside its collapser — its number, its sentence, its action, its time, its count, its bare area — asks once to open it", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
   // decision: D-296 "A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well."
@@ -566,7 +566,7 @@ test("Enter and Space on a row or a header ask to open it, and other keys and th
 // Breaks: an arrow, a „Usuń” or a „✕” left in a row or a header in either layout, the phone layout
 // included, or a button beside the collapser of a header.
 for (const width of LAYOUTS) {
-  test(`at a page area ${width} px wide a row holds no button and a header holds its collapser alone, and no arrow, no „Usuń” and no „✕” stands in the list`, async () => {
+  test(`at a page area ${width} px wide a row with no mark holds no button and a header holds its collapser alone, and no arrow, no „Usuń” and no „✕” stands in the list`, async () => {
     // decision: D-288 "Rows and headers hold no arrow and no deletion in any layout (D-297)."
     // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
     await withPage(async (page) => {

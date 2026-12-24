@@ -368,7 +368,7 @@ const NAMED = [
 // gives, and the change the files of the game made to it, with its page and its licence linked. Of the
 // two packs of the pictures only the dust's, Smoke & Fire Animated Particle [16x16], asks for one.
 const PACK_LINES = [
-  "Kurz i obłok walki: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
+  "Kurz: „Smoke & Fire Animated Particle [16x16]”, KnoblePersona, opengameart.org, CC BY 3.0, zmienione (przekolorowane)",
 ];
 const PACK_PAGES = [
   "https://opengameart.org/content/smoke-fire-animated-particle-16x16",
@@ -552,7 +552,7 @@ test("the section credits the magnifying glass of the search field, by Lorc, aft
     /^href="https:\/\/game-icons\.net\/1x1\/lorc\/magnifying-glass\.html"/,
   );
   assert.match(textOfMarkup(items[at + 1]), /^kłódka mapy: /);
-  assert.match(textOfMarkup(items[at + 2]), /^Kurz i obłok walki: /);
+  assert.match(textOfMarkup(items[at + 2]), /^Kurz: /);
 });
 
 test("the section credits the padlock of a map not open yet, by Lorc, right after the magnifying glass's and before the dust's", () => {
@@ -754,6 +754,7 @@ const PACK_OF_SPRITE = {
   "bear-bite.png": OWN_DRAWING,
   "bear-death.png": OWN_DRAWING,
   "bear-idle.png": OWN_DRAWING,
+  "bear-poses.png": OWN_DRAWING,
   "bear-run.png": OWN_DRAWING,
   "berry-bush.png": "Pixel Crawler",
   "camp-clearing.png": "Pixel Crawler",
@@ -765,6 +766,8 @@ const PACK_OF_SPRITE = {
   "craftsman-run.png": OWN_DRAWING,
   "dry-grass.png": OWN_DRAWING,
   "dust.png": "Smoke & Fire Animated Particle [16x16]",
+  "fight-signs.png": OWN_DRAWING,
+  "fight-spells.png": OWN_DRAWING,
   "fire-small.png": "Pixel Crawler",
   "fire.png": "Pixel Crawler",
   "forest-ground.png": "Pixel Crawler",
@@ -778,6 +781,7 @@ const PACK_OF_SPRITE = {
   "fox-bite.png": OWN_DRAWING,
   "fox-death.png": OWN_DRAWING,
   "fox-idle.png": OWN_DRAWING,
+  "fox-poses.png": OWN_DRAWING,
   "fox-run.png": OWN_DRAWING,
   "held-bandage.png": OWN_DRAWING,
   "held-basket.png": OWN_DRAWING,
@@ -810,6 +814,7 @@ const PACK_OF_SPRITE = {
   "held-spyglass.png": OWN_DRAWING,
   "held-staff.png": OWN_DRAWING,
   "held-tinder-branch.png": OWN_DRAWING,
+  "held-weapons.png": OWN_DRAWING,
   "held-whetstone.png": OWN_DRAWING,
   "held-wood-block.png": OWN_DRAWING,
   "herb.png": OWN_DRAWING,
@@ -829,6 +834,7 @@ const PACK_OF_SPRITE = {
   "wolf-bite.png": OWN_DRAWING,
   "wolf-death.png": OWN_DRAWING,
   "wolf-idle.png": OWN_DRAWING,
+  "wolf-poses.png": OWN_DRAWING,
   "wolf-run.png": OWN_DRAWING,
 };
 

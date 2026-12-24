@@ -26,10 +26,16 @@ const read = (
   state,
   { scene = 0, moment = 0, reached = notRead, events = [] } = {},
 ) =>
-  advanceMemory(memory, state, sceneDrawing(state), events, reached, {
-    scene,
-    moment,
-  });
+  advanceMemory(
+    memory,
+    state,
+    sceneDrawing(state),
+    events,
+    reached,
+    { scene, moment },
+    undefined,
+    { kind: "noEncounter" },
+  );
 
 /** The memory of a scene first drawn on `state`. */
 const firstDraw = (state) => read(firstMemory(state, []), state);
@@ -237,6 +243,7 @@ test("ending what runs drops the creature's effect and the run off too", () => {
 });
 
 test("ending what runs changes nothing where nothing runs", () => {
-  const still = firstDraw(doing(GATHER));
+  // The view is dropped by the first end, so the second has nothing left to end.
+  const still = runsEnded(firstDraw(doing(GATHER)));
   assert.equal(runsEnded(still), still);
 });
