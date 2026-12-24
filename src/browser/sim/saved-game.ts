@@ -22,6 +22,7 @@ import {
   listWithoutHoles,
   ownData,
 } from "./document-checks.js";
+import { FAULT_WAIT_MS } from "./fault-marks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
@@ -503,9 +504,6 @@ const FAULT_REASONS: Record<RuleFaultReason, true> = {
   covered: true,
   threshold: true,
 };
-
-/** The real milliseconds a fault of a rule counts up to, where its mark stands. */
-const FAULT_WAIT_MS = 15_000;
 
 /** The map and the character of the run that ended with the faults, or none; a character of the team. */
 function outingOf(

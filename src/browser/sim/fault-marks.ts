@@ -29,7 +29,7 @@ import type {
 const MS_PER_SECOND = 1000;
 
 /** The real milliseconds an entry counts up to, where its mark stands. */
-const FAULT_WAIT_MS = 15_000;
+export const FAULT_WAIT_MS = 15_000;
 
 type Entries = RuleFaults["rules"];
 
