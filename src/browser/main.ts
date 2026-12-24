@@ -7,6 +7,8 @@ import forestStill from "../../assets/sprites/forest-scene.png";
 import lairStill from "../../assets/sprites/lair-scene.png";
 import packStill from "../../assets/sprites/pack-scene.png";
 import ravineStill from "../../assets/sprites/ravine-scene.png";
+import ridgeStill from "../../assets/sprites/ridge-scene.png";
+import slopeStill from "../../assets/sprites/slope-scene.png";
 import wastelandStill from "../../assets/sprites/wasteland-scene.png";
 import type { SceneStillFile } from "./sim/data/scene-landscape.js";
 import { startApp } from "./view/app.js";
@@ -25,5 +27,7 @@ const stillPictures: Readonly<Record<SceneStillFile, string>> = {
   "wasteland-scene.png": wastelandStill,
   "den-scene.png": denStill,
   "dead-zone-scene.png": deadZoneStill,
+  "slope-scene.png": slopeStill,
+  "ridge-scene.png": ridgeStill,
 };
 startApp(document.body, undefined, undefined, stillPictures);

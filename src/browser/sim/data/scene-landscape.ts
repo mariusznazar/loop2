@@ -10,6 +10,8 @@ import { FOREST_EDGE, FOREST_EDGE_LAYOUTS } from "./landscape-edge.js";
 import { LAIR, LAIR_LAYOUTS } from "./landscape-lair.js";
 import { PACK_GROUND, PACK_GROUND_LAYOUTS } from "./landscape-pack.js";
 import { RAVINE, RAVINE_LAYOUTS } from "./landscape-ravine.js";
+import { RIDGE, RIDGE_LAYOUTS } from "./landscape-ridge.js";
+import { SLOPE, SLOPE_LAYOUTS } from "./landscape-slope.js";
 import { WASTELAND, WASTELAND_LAYOUTS } from "./landscape-wasteland.js";
 import type { LandscapeKind, LandscapeLayout } from "./landscape-words.js";
 import type { ScenePicture } from "./scene.js";
@@ -159,12 +161,14 @@ const DRAWN_KINDS = {
   wasteland: WASTELAND,
   den: DEN,
   deadZone: DEAD_ZONE,
+  slope: SLOPE,
+  ridge: RIDGE,
 } as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
 
 type DrawnStill = (typeof DRAWN_KINDS)[keyof typeof DRAWN_KINDS]["still"];
 
 /**
- * The names of the still pictures of the kinds drawn so far, each of which the game's entry has to
+ * The names of the still pictures of the kinds of place, each of which the game's entry has to
  * import. Where a kind widens its name to any string, this is a name no picture has, so that the
  * entry stops compiling instead of letting a kind go without its picture.
  */
@@ -172,11 +176,11 @@ export type SceneStillFile = string extends DrawnStill
   ? "a kind widens the name of its still picture"
   : DrawnStill;
 
-/** The kinds of place drawn so far, by key; the data may lack kinds. */
+/** The kinds of place, by key: all twelve are drawn, though the type lets the data lack some. */
 export const SCENE_KINDS: Readonly<Partial<Record<LandscapeKind, SceneKind>>> =
   DRAWN_KINDS;
 
-/** The layouts drawn so far, by key; a map names its own. */
+/** The layouts of the maps, by key; a map names its own. */
 export const SCENE_LAYOUTS: Readonly<
   Partial<Record<LandscapeLayout, SceneLayout>>
 > = {
@@ -198,4 +202,6 @@ export const SCENE_LAYOUTS: Readonly<
   ...WASTELAND_LAYOUTS,
   ...DEN_LAYOUTS,
   ...DEAD_ZONE_LAYOUTS,
+  ...SLOPE_LAYOUTS,
+  ...RIDGE_LAYOUTS,
 };

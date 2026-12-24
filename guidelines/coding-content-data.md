@@ -34,6 +34,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-lair.ts` | copy | — |
 | `src/browser/sim/data/landscape-pack.ts` | copy | — |
 | `src/browser/sim/data/landscape-ravine.ts` | copy | — |
+| `src/browser/sim/data/landscape-ridge.ts` | copy | — |
+| `src/browser/sim/data/landscape-slope.ts` | copy | — |
 | `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
