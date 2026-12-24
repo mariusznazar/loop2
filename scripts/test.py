@@ -4,17 +4,27 @@ The parts split the gate between machines, so that a pull request waits for the 
 not for the sum (D-950). A test file belongs to a part by where it stands, never by a list of
 files, so a new one enters a part by itself.
 
+The tests of the invariants, the longest directory, run in several processes at once (D-951): 4, or
+as many as the environment variable LOOP2_INVARIANT_PROCESSES says, 1 for one test after another.
+`npm test -- --part 1` runs them alone.
+
 A run gives the Python tests one state file of `docker_gate`, so that a test that needs Docker
 starts Docker Desktop when no daemon answers, and the directories that run at the same time
 start it and await it once.
 """
 
+import concurrent.futures
+from concurrent.futures.process import BrokenProcessPool
+from contextlib import redirect_stderr, redirect_stdout
 import fnmatch
 import importlib.util
+import io
+import multiprocessing
 import os
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
+import time
 from typing import NamedTuple
 import unittest
 
@@ -39,6 +49,13 @@ INSTALL_BROWSER = [
     "chromium",
 ]
 PYTHON_RUNNER = ".the-way/gate/run_tests.py"
+INVARIANTS = "tests/invariants"
+# Small, because several sessions often work on one computer at the same time, and each process may
+# build a copy of the game for its tests, which takes memory.
+INVARIANT_PROCESSES = 4
+PROCESSES_VARIABLE = "LOOP2_INVARIANT_PROCESSES"
+# A test that needs a Docker daemon asks for it by this call (D-390).
+DOCKER_CALL = "require_daemon"
 # The Node test files, in the order of their names, are dealt one by one to this many shares.
 NODE_SHARES = 3
 
@@ -56,7 +73,7 @@ class Part(NamedTuple):
 # Weighed so that the parts end at about the same time. The directory of invariants takes about as
 # long as all the Node tests, so it stands alone.
 PARTS = {
-    "1": Part(python_directories=("tests/invariants",)),
+    "1": Part(python_directories=(INVARIANTS,)),
     "2": Part(node_shares=(2,), python_directories=("tests/quality",)),
     "3": Part(node_shares=(0, 1)),
     "4": Part(rest=True),
@@ -124,9 +141,7 @@ def gate_stages(node, browser, python, checks):
 
 
 def whole_gate():
-    # Given no directory, the runner runs them all at the same time (D-406).
-    python = [lambda: command(sys.executable, "-B", PYTHON_RUNNER)]
-    return run_stages(gate_stages(NODE_TESTS, browser=True, python=python, checks=True))
+    return run_stages(gate_stages(NODE_TESTS, browser=True, python=[python_tests], checks=True))
 
 
 def node_files(shares):
@@ -137,25 +152,116 @@ def node_files(shares):
     return [name for index, name in enumerate(files) if index % NODE_SHARES in shares]
 
 
-def python_files(part):
-    """The Python test files of the part by directory. The rule of what is one, a file git tracks
-    and the disk holds, is that of the runner, which finds the directories of the whole gate."""
+def python_files():
+    """The Python test files of the gate by directory: those git tracks and the disk holds, the
+    rule by which the runner finds its directories too."""
     listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True)
-    named = {directory for other in PARTS.values() for directory in other.python_directories}
     found = {}
     for name in sorted(listed.stdout.decode("utf-8").split("\0")):
         path = PurePosixPath(name)
-        directory = str(path.parent)
-        mine = directory in part.python_directories or (part.rest and directory not in named)
-        if mine and fnmatch.fnmatchcase(path.name, "test_*.py") and (ROOT / name).is_file():
-            found.setdefault(directory, []).append(name)
+        if fnmatch.fnmatchcase(path.name, "test_*.py") and (ROOT / name).is_file():
+            found.setdefault(str(path.parent), []).append(name)
     return found
 
 
-def python_directory(directory):
-    """Run the tests of one directory. The runner given a directory leaves its exit code as the
-    only answer, and a test that ends the process with 0 would pass unseen, so the report has to
-    end with OK, as the runner itself asks of each directory of a whole run."""
+def part_python_files(part):
+    """The Python test files of the part by directory."""
+    named = {directory for other in PARTS.values() for directory in other.python_directories}
+    return {
+        directory: names
+        for directory, names in python_files().items()
+        if directory in part.python_directories or (part.rest and directory not in named)
+    }
+
+
+def python_tests():
+    """Run every directory of Python tests, all at the same time (D-406), each to its end."""
+    directories = python_files()
+    if not directories:
+        print("No directory holds a test_*.py file git tracks.", file=sys.stderr)
+        return 1
+    with concurrent.futures.ThreadPoolExecutor(len(directories)) as pool:
+        codes = list(pool.map(python_directory, directories, directories.values()))
+    failed = [directory for directory, code in zip(directories, codes, strict=True) if code]
+    if failed:
+        print(f"Directories of Python tests that failed: {', '.join(failed)}.", file=sys.stderr)
+    return 1 if failed else 0
+
+
+def invariant_processes():
+    """How many processes the tests of the invariants run in, or None where the setting is no
+    whole number of at least 1."""
+    text = os.environ.get(PROCESSES_VARIABLE, "")
+    if not text:
+        return INVARIANT_PROCESSES
+    return int(text) if text.isascii() and text.isdigit() and int(text) else None
+
+
+def run_test_files(names):
+    """Run Python test files one after another in this process, a process of the pool. Gives the
+    report, the number of tests run and whether all passed."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    report, ran, passed = "", 0, True
+    for name in names:
+        path = ROOT / name
+        started = time.monotonic()
+        output = io.TextIOWrapper(
+            io.BytesIO(), encoding="utf-8", errors="backslashreplace", write_through=True
+        )
+        with redirect_stdout(output), redirect_stderr(output):
+            try:
+                suite = unittest.TestLoader().discover(str(path.parent), pattern=path.name)
+                result = unittest.TextTestRunner(stream=output).run(suite)
+            except SystemExit:
+                result = None
+        count = result.testsRun if result else 0
+        report += f"{name}: {count} tests, {time.monotonic() - started:.1f} s\n"
+        if result is None:
+            report += "It exited before producing a test result.\n"
+        for test, reason in result.skipped if result else ():
+            report += f"skipped: {test.id()}: {reason}\n"
+        if result is None or not result.wasSuccessful():
+            report += output.buffer.getvalue().decode("utf-8")
+            passed = False
+        ran += count
+    return report, ran, passed
+
+
+def split_directory(directory, names):
+    """Run the test files of one directory in several processes, each taking the next file as it
+    ends one, so that no list of times is kept. The files whose tests need Docker go to one process
+    together, first, so that they never run beside each other."""
+    docker = [n for n in names if DOCKER_CALL in (ROOT / n).read_text(encoding="utf-8")]
+    groups = ([docker] if docker else []) + [[name] for name in names if name not in docker]
+    processes = min(invariant_processes(), len(groups))
+    started = time.monotonic()
+    report, ran, passed = f"== {directory}, processes: {processes}\n", 0, True
+    # A new process and not a copy of this one, on every system: this one has threads.
+    context = multiprocessing.get_context("spawn")
+    with concurrent.futures.ProcessPoolExecutor(processes, mp_context=context) as pool:
+        pending = {pool.submit(run_test_files, group): group for group in groups}
+        for done in concurrent.futures.as_completed(pending):
+            try:
+                text, count, good = done.result()
+            except BrokenProcessPool:
+                text = f"No result, since a process died: {', '.join(pending[done])}\n"
+                count, good = 0, False
+            report, ran, passed = report + text, ran + count, passed and good
+    passed = passed and ran > 0
+    # The closing lines of `unittest`, by which the tests of every directory are counted.
+    report += f"\nRan {ran} tests in {time.monotonic() - started:.3f}s\n\n"
+    sys.stdout.buffer.write((report + ("OK\n" if passed else "FAILED\n")).encode())
+    sys.stdout.flush()
+    return 0 if passed else 1
+
+
+def python_directory(directory, names):
+    """Run the tests of one directory, of which `names` are the files. The runner given a directory
+    leaves its exit code as the only answer, and a test that ends the process with 0 would pass
+    unseen, so the report has to end with OK."""
+    if directory == INVARIANTS:
+        return split_directory(directory, names)
     done = subprocess.run(
         [sys.executable, "-B", PYTHON_RUNNER, directory],
         cwd=ROOT,
@@ -177,14 +283,14 @@ def run_part(part):
     """Run the stages of the gate the part holds, in their order, after naming its test files."""
     node = node_files(part.node_shares)
     browser = sorted(BROWSER_TESTS.glob("*.test.mjs")) if part.rest else []
-    python = python_files(part)
+    python = part_python_files(part)
     files = node + [path.relative_to(ROOT).as_posix() for path in browser]
     files += [name for names in python.values() for name in names]
     if not files:
         print("The selected part holds no test file.", file=sys.stderr)
         return 1
     print(*(f"test file: {name}" for name in files), sep="\n", flush=True)
-    directories = [lambda directory=directory: python_directory(directory) for directory in python]
+    directories = [lambda item=item: python_directory(*item) for item in python.items()]
     return run_stages(gate_stages(node, browser, directories, checks=part.rest))
 
 
@@ -208,6 +314,9 @@ def python_file(path):
 
 
 def main(arguments):
+    if invariant_processes() is None:
+        print(f"Expected a whole number of at least 1 in {PROCESSES_VARIABLE}.", file=sys.stderr)
+        return 2
     if not arguments:
         return whole_gate()
     if len(arguments) == 2 and arguments[0] == "--part":
