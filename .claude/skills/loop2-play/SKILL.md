@@ -584,9 +584,14 @@ playwright-cli --raw run-code --filename .playwright-cli/loss.js
 While lost there is no canvas, the still picture and the sentence stand and the console holds the
 line `code=context-lost`; restored, the canvas is back with neither of the two.
 
-**Block the pictures.** The pictures of the scene come inside the script of the page, so no request can
-block them: make the decoding of a picture fail in the page instead, before the first entry to the
-screen, since pictures once loaded are kept until a reload. The game tries once more after 3 s. Run
+**Block the pictures.** The still pictures come inside the script of the page and cannot be blocked;
+every other picture of the scene is a file of its own under `/sprites/`. The first entry to a map asks
+for the pictures every map shows and those of its kind of place, and the page keeps what it has loaded
+until a reload, so block before that entry. To block one kind of place alone, stop the requests of its
+files, whose names stand at the kind in `src/browser/sim/data/`, for example every
+picture of the slope with `await page.route("**/sprites/slope-*", (route) => route.abort())`, and let
+them through again with `page.unroute` and the same pattern. To block every picture, the script below
+makes the decoding of a picture fail in the page. The game tries once more after 3 s. Run
 this with a map run open:
 
 ```sh
