@@ -457,6 +457,77 @@ test("a throw names its weapon with the instrumental of the item's name, for eac
   }
 });
 
+// Catches a kick in the paw read as a plain kick, one that names a weapon, and one that takes the
+// creature's health from another creature.
+// decision: D-771 "„Kopnij w łapę”, an action of combat with no target and no item that the bought branch „Kop w łapę” opens, deals no damage and lowers each blow of the creature, from its next one to the end of the encounter, by a third of the damage the creature's data give the blow, rounded down."
+test("a kick in the paw reads „Mag kopie w łapę” with the creature's health, and names no weapon", () => {
+  const text = mageText({
+    ...creature,
+    creatureId: "bear",
+    result: {
+      characterHealth: 93,
+      creatureHealth: 70,
+      outcome: "creatureDeparted",
+      ruleStarts: { 1: 1 },
+      exchanges: [
+        {
+          creatureAction: null,
+          characterAction: {
+            ruleId: 1,
+            action: { kind: "kickPaw" },
+            refill: false,
+            damage: 0,
+            creatureHealth: 70,
+            characterHealth: 93,
+            broke: false,
+          },
+        },
+      ],
+    },
+  });
+  assert.ok(
+    text.endsWith(" Mag kopie w łapę: niedźwiedź 70/70 · Niedźwiedź odszedł."),
+    text,
+  );
+});
+
+// Catches a weapon taken from the backpack that is named once instead of twice, and a throw that reads
+// a break, though a thrown weapon is lost and never breaks.
+// decision: D-340 "The refill of an empty slot of the gear (D-457) gives one entry of its own, „Bierze {przedmiot} z plecaka do ręki” for the main hand, {przedmiot} being the name of the item in the accusative, such as „Bierze tłuk z plecaka do ręki” and „Bierze włócznię z plecaka do ręki”, with no name of an actor, at the game minute the turns of its encounter resolve."
+// decision: D-147 "A throw of „Rzuć” names its weapon by the same instrumental from the same data, as „Mag rzuca kamiennym nożem: niedźwiedź 46/70”."
+test("a throw of a weapon taken from the backpack names it twice, and a throw never reads a break", () => {
+  const text = mageText({
+    ...creature,
+    creatureId: "bear",
+    result: {
+      characterHealth: 93,
+      creatureHealth: 46,
+      outcome: "creatureDeparted",
+      ruleStarts: { 1: 1 },
+      exchanges: [
+        {
+          creatureAction: null,
+          characterAction: {
+            ruleId: 1,
+            action: { kind: "throwWeapon", item: "stoneKnife" },
+            refill: true,
+            damage: 24,
+            creatureHealth: 46,
+            characterHealth: 93,
+            broke: false,
+          },
+        },
+      ],
+    },
+  });
+  assert.ok(
+    text.endsWith(
+      " Mag bierze kamienny nóż z plecaka do ręki · Mag rzuca kamiennym nożem: niedźwiedź 46/70 · Niedźwiedź odszedł.",
+    ),
+    text,
+  );
+});
+
 // Catches the condition of a creature's rule written without the item it names.
 test("the condition „Mam co najmniej” of a creature's program names its item", () => {
   const before = CREATURES.wolf.rules;

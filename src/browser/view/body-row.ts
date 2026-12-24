@@ -8,16 +8,17 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/maps.js";
+import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
-import type { Body, MapRun, RunCharacter } from "../sim/types.js";
+import type { Body, MapRun, RunCharacter, WarmMeal } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import {
+  coolingTakenAway,
   insulatedCooling,
   nothingWorn,
   type Worn,
-  wornInsulation,
 } from "../sim/worn.js";
 
 /**
@@ -283,6 +284,7 @@ export function bodyExplanation(
   id: BodyCellId,
   map: MapDef,
   character: Worn & Partial<Pick<RunCharacter, "skills">> = nothingWorn(),
+  meal: WarmMeal | null = null,
 ): string {
   const rules = BALANCE.body;
   switch (id) {
@@ -293,14 +295,21 @@ export function bodyExplanation(
           Math.max(0, rules.startTemperature - map.ambientTemperature)
         ).toFixed(6),
       );
-      const cooling = insulatedCooling(mapCooling, wornInsulation(character));
+      const cooling = insulatedCooling(
+        mapCooling,
+        coolingTakenAway(character, meal),
+      );
       const clothed = wearsClothing(character)
         ? " w tym, co postać ma na sobie"
         : "";
+      const mealWords =
+        meal === null
+          ? ""
+          : ` Po ciepłym posiłku ciało jeszcze przez ${meal.minutesLeft} min stygnie o ${BRANCHES.warmMeal.effect.percent} % wolniej.`;
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${plain(map.ambientTemperature)} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${mealWords}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":
