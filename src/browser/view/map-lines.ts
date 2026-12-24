@@ -90,24 +90,34 @@ export function stateTag(solved: boolean): StateTag {
     : { text: "● czeka", role: "accent" };
 }
 
-/** A bar of „Cel”: the name of the requirement as the header of a map run writes it, and its numbers at zero. */
-export type GoalBar = { name: string; numbers: string };
+/**
+ * A bar of „Cel”: the name of the requirement as the header of a map run writes it, its numbers at zero,
+ * and on a bar of an order the icon file of the item the bar asks for.
+ */
+export type GoalBar = { name: string; numbers: string; icon?: string };
 
 /**
  * The bars of „Cel” (D-327, D-133): one for each requirement present in the map's solving condition, in
  * the order of the header of a map run — the streak, the beaten attacks, the pieces of an item in the
- * backpack — with the name the header gives it, and „0 / {required}”, the streak in hours or in minutes
- * where it is not a whole number of hours; a condition that lacks a requirement gives no bar for it. The
- * page knows no map run, so every bar stands at zero. Pure.
+ * backpack, the pieces made on the map — with the name the header gives it, and „0 / {required}”, the
+ * streak in hours or in minutes where it is not a whole number of hours; a condition that lacks a
+ * requirement gives no bar for it. An order gives a bar for each of its items, in the data's order, each
+ * named by its item and not by the kit (D-327), with the item's icon. The page knows no map run, so every
+ * bar stands at zero. Pure.
  */
 export function goalBars(map: MapDef): GoalBar[] {
-  const { streak, defeatedAttacks, backpackItem } = map.solving;
+  const { streak, defeatedAttacks, backpackItem, madeHere } = map.solving;
   const bars: GoalBar[] = [];
-  const add = (requirement: SolvingRequirement, required: string) => {
+  const add = (
+    requirement: SolvingRequirement,
+    required: string,
+    icon?: string,
+  ) => {
     const header = requirementText(requirement);
     bars.push({
       name: header.slice(0, header.lastIndexOf(" ")),
       numbers: `0 / ${required}`,
+      ...(icon === undefined ? {} : { icon }),
     });
   };
   if (streak !== undefined)
@@ -136,6 +146,19 @@ export function goalBars(map: MapDef): GoalBar[] {
       },
       `${backpackItem.count}`,
     );
+  for (const { item, count } of madeHere?.items ?? [])
+    add(
+      {
+        kind: "madeHere",
+        parts: [{ item, count: 0, required: count }],
+        kit: undefined,
+        count: 0,
+        required: count,
+        met: false,
+      },
+      `${count}`,
+      ITEMS[item].icon,
+    );
   return bars;
 }
 
@@ -144,7 +167,7 @@ export function streakText(minutes: number): string {
   return minutes % 60 === 0 ? `${minutes / 60} h` : `${minutes} min`;
 }
 
-/** The sentence under the row of the pieces to hold: the stock counts in the minute the streak closes (D-327). */
+/** The sentence under the pieces a map asks for: the stock counts in the minute the streak closes (D-327). */
 const HOLD_SENTENCE =
   "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz";
 
@@ -166,6 +189,28 @@ export function holdRow(map: MapDef): HoldRow | null {
     text: `${backpackItem.count} × ${item.name} w plecaku`,
     sentence: HOLD_SENTENCE,
   };
+}
+
+/**
+ * The sentence of the same minute under the bars of an order (D-327), written once for all its bars; null
+ * on a map with no order, and where the map asks pieces in the backpack too, whose row carries the
+ * sentence already. Pure.
+ */
+export function orderSentence(map: MapDef): string | null {
+  const { madeHere, backpackItem } = map.solving;
+  return madeHere === undefined || backpackItem !== undefined
+    ? null
+    : HOLD_SENTENCE;
+}
+
+/**
+ * The sentence of the items that do not go in (D-187, D-188), with the whole list and the names of the
+ * items from their data; null on a map that lists none. Pure.
+ */
+export function keptOutSentence(map: MapDef): string | null {
+  if (map.keepsOut === undefined) return null;
+  const names = map.keepsOut.map((item) => ITEMS[item].name).join(", ");
+  return `Na tę mapę nie wniesiesz: ${names}.`;
 }
 
 /**
@@ -276,7 +321,8 @@ export function attackerLines(
 }
 
 /**
- * The lines of „Odbiera” (D-327): the entry cap and the exit cap, and after them „gasi: {umiejętność}”
+ * The lines of „Odbiera” (D-327): the entry cap and the exit cap, the sentence of the items that do not
+ * go in (D-188), and after them „gasi: {umiejętność}”
  * for each skill the map suppresses, in the order of the map's data, with the skill's name from the data;
  * each on its own line in `warning`. A cap the map does not set gives no line, and a zero cap counts. Pure.
  */
@@ -286,6 +332,8 @@ export function capLines(map: MapDef): PageLine[] {
     lines.push({ text: `wnosisz najwyżej ${map.carryIn}`, warning: true });
   if (map.carryOut !== undefined)
     lines.push({ text: `wynosisz najwyżej ${map.carryOut}`, warning: true });
+  const keptOut = keptOutSentence(map);
+  if (keptOut !== null) lines.push({ text: keptOut, warning: true });
   for (const skill of map.suppresses ?? [])
     lines.push({ text: `gasi: ${SKILLS[skill].name}`, warning: true });
   return lines;

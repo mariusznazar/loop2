@@ -23,6 +23,8 @@ const REAL_MS = 1760000000000;
 const ALWAYS = { kind: "always" };
 const SATIETY = { kind: "satietyBelow", value: 50 };
 const GUST = { kind: "gust" };
+const EMBER = { kind: "ember" };
+const FROST = { kind: "frost" };
 const SPARK = { kind: "spark" };
 const CRAFT_CLUB = { kind: "craft", item: "club" };
 const CRAFT_ROPE = { kind: "craft", item: "rope" };
@@ -116,10 +118,17 @@ test("outside a map run the offer is the predispositions of every archetype the 
 test("a rule whose action the craftsman's archetype does not teach gives the reason „robi to mag”, the data's word of the archetype that teaches it", () => {
   // decision: D-310 "A rule outside the repertoire for more than one of these causes names the first of „jeszcze nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, in that order."
   const state = sentAs("craftsman", [
-    group(1, ALWAYS, [rule(1, ALWAYS, GUST), rule(2, ALWAYS, SPARK)]),
+    group(1, ALWAYS, [
+      rule(1, ALWAYS, GUST),
+      rule(2, ALWAYS, SPARK),
+      rule(3, ALWAYS, EMBER),
+      rule(4, ALWAYS, FROST),
+    ]),
   ]);
   assert.equal(reasonOf(state, 1), "robi to mag");
   assert.equal(reasonOf(state, 2), "robi to mag");
+  assert.equal(reasonOf(state, 3), "robi to mag");
+  assert.equal(reasonOf(state, 4), "robi to mag");
 });
 
 test("a mage's rule whose thing the craftsman makes names „robi to rzemieślnik” from the first thing it makes, before the Understanding holds the craftsman", () => {

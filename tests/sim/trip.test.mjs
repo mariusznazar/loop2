@@ -31,6 +31,7 @@ import { backpackCount } from "../../dist/browser/sim/character.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { buyBranch } from "../../dist/browser/sim/skills.js";
 import {
   clipTrip,
@@ -170,9 +171,17 @@ test("editing or discarding only a trip plan preserves solving progress and rule
     tripPlan: state.run.copy.program.tripPlan,
   }).state;
   state = saveCopyIntoProgram(state).state;
+  // A made hatchet in the backpack and two made cords, which the trip plan leaves counted (D-131).
+  const hatchet = { ...pieceOfKind("stoneHatchet"), madeHere: true };
   state = {
     ...state,
-    run: { ...state.run, streak: 123, defeatedAttacks: 2 },
+    run: {
+      ...state.run,
+      streak: 123,
+      defeatedAttacks: 2,
+      madeHereCounts: { rope: 2 },
+      character: { ...state.run.character, backpackPieces: [hatchet] },
+    },
     ruleCounts: { 1: 4 },
   };
   const changed = setProgram(state, {
@@ -182,6 +191,8 @@ test("editing or discarding only a trip plan preserves solving progress and rule
   assert.equal(changed.run.streak, 123);
   assert.equal(changed.run.defeatedAttacks, 2);
   assert.deepEqual(changed.ruleCounts, { 1: 4 });
+  assert.deepEqual(changed.run.madeHereCounts, { rope: 2 });
+  assert.deepEqual(changed.run.character.backpackPieces, [hatchet]);
   assert.equal(copyHasUnsavedChanges(changed), true);
   assert.deepEqual(changed.run.bringPlan, [
     entry("berry", 9),
@@ -191,6 +202,8 @@ test("editing or discarding only a trip plan preserves solving progress and rule
   assert.equal(discarded.run.streak, 123);
   assert.equal(discarded.run.defeatedAttacks, 2);
   assert.deepEqual(discarded.ruleCounts, { 1: 4 });
+  assert.deepEqual(discarded.run.madeHereCounts, { rope: 2 });
+  assert.deepEqual(discarded.run.character.backpackPieces, [hatchet]);
   assert.equal(copyHasUnsavedChanges(discarded), false);
 });
 test("completion deposits the frozen list once, and end never deposits again", () => {
@@ -285,7 +298,7 @@ test("exit spends chest room and map capacity in snapshot order, with partial ro
 
 test("warnings compare desired pieces and the height of the backpack to the map, ignoring stock", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent."
   const plan = equipped().programs[0].program.tripPlan;
   assert.equal(tripEntryCut(plan, 15, MAPS.forest), false);
   assert.equal(tripEntryCut(plan, 15, { ...MAPS.forest, carryIn: 15 }), false);

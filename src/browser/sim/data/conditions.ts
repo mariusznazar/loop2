@@ -189,7 +189,7 @@ export const CONDITIONS = {
     target: "none",
     description: "Spełniony, gdy postać ma mniej zdrowia, niż podano.",
     place: 3,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
     defaultValue: 50,
     min: 0,
@@ -203,7 +203,7 @@ export const CONDITIONS = {
     description:
       "Spełniony w walce, gdy stworzenie ma mniej zdrowia, niż podano.",
     place: 1,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     unit: "pkt",
     defaultValue: 10,
     min: 0,
@@ -224,6 +224,6 @@ export const CONDITIONS = {
     target: "gear",
     description: "Spełniony, gdy wybrane miejsce wyposażenia jest puste.",
     place: 5,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
   },
 } as const satisfies Record<string, ConditionDef>;

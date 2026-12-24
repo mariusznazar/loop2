@@ -1,13 +1,17 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the document of version 26 are checked the same way, under that version.
+// The fields of the documents of versions 26, 27 and 28 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
-import { DOCUMENT_OF_26 } from "./carried-documents.mjs";
+import {
+  DOCUMENT_OF_26,
+  DOCUMENT_OF_27,
+  DOCUMENT_OF_28,
+} from "./carried-documents.mjs";
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 import { editedAt, placesIn } from "./saved-game-fixture.mjs";
 
@@ -16,7 +20,7 @@ const NOW = 1_760_000_100_000;
 
 /** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
 const TABLES =
-  /^game\.(pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear)$/;
+  /^game\.(pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest)$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
 
 /** The name of the field that the place `path` of `document` stands for. */
 function fieldOf(document, path) {
@@ -109,7 +113,7 @@ const SKIPPED = [
     "game.loops.*.run.current",
   ),
   ...branches(
-    "the encounter ends with the run",
+    "the encounter ends with the run, the turns of its effects (`creatureEffects`) with it",
     "game.run.activeCombat",
     "game.run.lastCombat",
     "game.loops.*.run.activeCombat",
@@ -189,6 +193,13 @@ const SKIPPED = [
     "game.run.deposited.*",
     "game.run.deposited.*.item",
     "game.run.deposited.*.count",
+  ),
+  ...inBothRuns(
+    "the mark and the number of made pieces end with the map run",
+    "character.backpackPieces.*.madeHere",
+    "character.gearPieces.*.madeHere",
+    "madeHereCounts",
+    "madeHereCounts.*",
   ),
   ...inBothRuns(
     BY_TEAM,
@@ -337,14 +348,15 @@ test("every field of a full document of the current version is carried or listed
   assert.deepEqual(faults(observed(made), SKIPPED), []);
 });
 
-test("every field of the document of version 26 is carried or listed as skipped", () => {
+/** A test of the fields of one frozen document, under its version. */
+const fieldsOfVersion = (frozen) => () => {
   // invariant: saved-game-reader
   // The document alone leaves many fields equal to what a new game holds, so the full documents of
-  // the current version stand beside it under its version: only a carrying of version 26 shows that
-  // the reader carries a field of that version.
-  const own = observed([DOCUMENT_OF_26]);
+  // the current version stand beside it under its version: only a carrying of that older version
+  // shows that the reader carries a field of it.
+  const own = observed([frozen]);
   const beside = observed(
-    made.map((document) => ({ ...document, version: 26 })),
+    made.map((document) => ({ ...document, version: frozen.version })),
   );
   const unaccounted = [...own].filter(([name, field]) => {
     const listed = SKIPPED.some(
@@ -358,4 +370,10 @@ test("every field of the document of version 26 is carried or listed as skipped"
     unaccounted.map(([name]) => name),
     [],
   );
-});
+};
+
+for (const frozen of [DOCUMENT_OF_26, DOCUMENT_OF_27, DOCUMENT_OF_28])
+  test(
+    `every field of the document of version ${frozen.version} is carried or listed as skipped`,
+    fieldsOfVersion(frozen),
+  );

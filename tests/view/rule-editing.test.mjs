@@ -6,16 +6,19 @@
 // bar that stays at the top of the column while it scrolls, and a real tap are the browser check's
 // (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import { hatchets } from "../sim/order-fixture.mjs";
 import { test } from "node:test";
 import {
   createCharacter,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { editProgram } from "../../dist/browser/sim/programs.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { declared, rulesUnder } from "./stylesheet-rules.mjs";
+import { withLaidMap } from "../sim/laid-map.mjs";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -28,6 +31,9 @@ const rule = (id, condition, action) => ({ id, condition, action });
 const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000000;
 const COPY_NOTE = "Zmiana zeruje passę tego przejścia.";
+const ORDER_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
+// Forest laid as an order: its solving condition asks for three stone hatchets made there.
+const ORDER = { solving: { ...MAPS.forest.solving, ...hatchets(3) } };
 const GROUP_SENTENCE =
   "Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.";
 
@@ -435,6 +441,59 @@ test("the bottom of the editing of the copy reads „Zmiana zeruje passę tego p
       ),
     );
   });
+});
+
+// Breaks: the bottom of the copy on an order saying the streak alone, as on the other maps, or the count
+// named in the place of the sentence of the copy where the map is no order.
+test("the bottom of the editing of a rule in the copy on an order reads „Zmiana zeruje passę i licznik zamówienia.” in the place of the sentence of the copy, then „Usuń regułę” and „Gotowe”", async () => {
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts."
+  await withLaidMap("forest", ORDER, () =>
+    withPage(async (page) => {
+      const game = await wiredPanel(page, runningWith(), "run");
+      await openRule(game.root, 1);
+      const editing = editingOf(game.root);
+      const note = textElement(editing, ORDER_NOTE);
+      const remove = buttonNamed(editing, "Usuń regułę");
+      const done = buttonNamed(editing, "Gotowe");
+      assert.ok(
+        note && remove && done,
+        "the sentence of the order and the bottom stand",
+      );
+      assert.equal(
+        textElement(editing, COPY_NOTE),
+        null,
+        "not the sentence of the other maps",
+      );
+      assert.ok(follows(actionRowOf(game.root), note), "at the bottom");
+      assert.ok(follows(note, remove), "the sentence, then the deletion");
+      assert.ok(follows(remove, done), "the deletion, then „Gotowe”");
+    }),
+  );
+});
+
+// Breaks: the bottom of the editing of a group in the copy on an order keeping the sentence of the other maps.
+test("the bottom of the editing of a group in the copy on an order reads „Zmiana zeruje passę i licznik zamówienia.” above „Usuń z regułami” and „Gotowe”", async () => {
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts."
+  await withLaidMap("forest", ORDER, () =>
+    withPage(async (page) => {
+      const game = await wiredPanel(page, runningWith(), "run");
+      await press(headerOf(game.root, 2));
+      const editing = editingOf(game.root);
+      const sentence = textElement(editing, GROUP_SENTENCE);
+      const note = textElement(editing, ORDER_NOTE);
+      const remove = buttonNamed(editing, "Usuń z regułami");
+      const done = buttonNamed(editing, "Gotowe");
+      assert.ok(sentence && note && remove && done, "the bottom stands");
+      assert.equal(
+        textElement(editing, COPY_NOTE),
+        null,
+        "not the sentence of the other maps",
+      );
+      assert.ok(follows(sentence, note), "under the sentence of the condition");
+      assert.ok(follows(note, remove), "the sentence, then the deletion");
+      assert.ok(follows(remove, done), "the deletion, then „Gotowe”");
+    }),
+  );
 });
 
 // Breaks: the editing of a group left in the shape of the window — a heading of its own, „✕”, a field

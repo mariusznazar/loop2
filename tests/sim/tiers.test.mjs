@@ -138,6 +138,16 @@ const TIERS = {
     ["deeperRenew", 1],
     ["quickRenew", 5],
   ],
+  emberSpell: [
+    ["strongerEmber", 1],
+    ["longerEmber", 2],
+    ["emberFeeding", 5],
+  ],
+  frostSpell: [
+    ["cheaperFrost", 1],
+    ["longerFrost", 2],
+    ["brittleIce", 5],
+  ],
 };
 
 test("each branch of today's trees holds the tier of D-496, and a tree stands by tier in today's order", () => {
@@ -169,7 +179,7 @@ test("every branch of the data holds a whole tier from level 1", () => {
 
 test("the first tier is reached at practice 0, and a tier opens at the threshold that gives its level", () => {
   // decision: D-494 "The level comes from practice and never from the points spent, a skill whose first threshold the practice has not reached standing at level 1"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   const cases = [
     // [skill, branch, practice, reached]
     ["smallItemGathering", "keenEye", 0, true],
@@ -193,7 +203,7 @@ test("the first tier is reached at practice 0, and a tier opens at the threshold
 
 test("a rank of a tier of level 4 is refused at level 3 with the points to pay it, and bought at level 4", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   const atLevelThree = characterAt("tending", 59);
   assert.equal(
     skillProgress(atLevelThree.team.characters[0].skills, "tending").level,
@@ -221,7 +231,7 @@ test("a rank of a tier of level 4 is refused at level 3 with the points to pay i
 test("the purchase refuses a branch whose tier is not reached although its points pay it, and buys it at the tier", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives, and below that level the game refuses the rank as it refuses one that the points do not pay"
   // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   const below = characterAt("exploration", 199);
   assert.equal(
     skillProgress(below.team.characters[0].skills, "exploration").points,

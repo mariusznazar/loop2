@@ -1,6 +1,7 @@
 // The words of a turn of combat that a spell of the character or a turn the creature lost to „Zawierucha”
 // gives in the paragraph of an encounter (D-147, D-140, D-146): the spells' lines, the lost turn, the end
-// after „Podmuch”, and the order of the turns, the character first where `characterFirst` says so. Each
+// after „Podmuch”, the turns of burning and slowing and their ends, and the order of the turns, the
+// character first where `characterFirst` says so. Each
 // expectation is written out by hand from the words of the task (To do 5, Q8 point 1), and the one case
 // that starts from a saved game reads the same words back after a load (D-213).
 import assert from "node:assert/strict";
@@ -204,7 +205,7 @@ test("with the character first, a strike's refill and break come before the crea
         exchanges: [turn(BLOW, strike)],
       }),
     ),
-    `${INTRO} Mag bierze patyk z plecaka do ręki · Mag uderza: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Wilk odszedł.`,
+    `${INTRO} Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 12/24 · Patyk pękł · Wilk gryzie: −7 · Wilk odszedł.`,
   );
 });
 
@@ -276,5 +277,111 @@ test("an encounter loaded from a saved game reads the same words, the character'
   assert.equal(
     mageText(loaded.run.lastCombat),
     `${INTRO} Mag rzuca zawieruchę: wilk 24/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 18/24 · Wilk zbiera się z ziemi · Mag rzuca iskrę: wilk 0/24 · Wilk pokonany.`,
+  );
+});
+
+/** A turn with what burning and slowing did in it, written out by hand. */
+const effectTurn = (creatureAction, characterAction, creatureEffects) => ({
+  ...turn(creatureAction, characterAction),
+  creatureEffects,
+});
+
+/** An encounter with the bear, the creature first unless the case says otherwise. */
+const withBear = (exchanges, { characterFirst = false, outcome } = {}) => ({
+  ...encounter({
+    characterFirst,
+    outcome: outcome ?? "creatureDeparted",
+    exchanges,
+  }),
+  creatureId: "bear",
+});
+
+const BEAR_INTRO = "Napada niedźwiedź (70/70). Niedźwiedź: Zawsze → Uderz.";
+const burn = (creatureHealth, ends = false) => ({
+  damage: 5,
+  creatureHealth,
+  ends,
+});
+const slow = (takesTurn, ends = false) => ({ takesTurn, ends });
+const BITE = { kind: "strike", damage: 12, characterHealth: 80 };
+
+// Catches a turn of an effect left out, the fire's sentence after the creature's action, the frost's
+// sentence after it, and a turn slowing took read as getting up from the ground.
+// decision: D-147 "The paragraph also gives each turn of an effect that lasts over turns (D-140) and the effect's end: a turn of burning reads „{creature} płonie: {creature} {health}/{most}” before the creature's action or its lost turn, a turn a slowing takes reads „{creature} grzęźnie w szronie”, a turn of a slowing in which the creature acts reads „{creature} brnie przez szron” before its action, and a turn a stunning takes reads „{creature} zbiera się z ziemi”, alone also where a slowing takes it too."
+test("the first three turns of a mage with frost and ember read the turns of both effects word for word", () => {
+  assert.equal(
+    mageText(
+      withBear([
+        turn(BITE, cast("frost", 70)),
+        effectTurn(LOST, cast("ember", 70), { slow: slow(true) }),
+        effectTurn(BITE, cast("spark", 53, 12), {
+          burn: burn(65),
+          slow: slow(false),
+        }),
+      ]),
+    ),
+    `${BEAR_INTRO} Niedźwiedź gryzie: −12 · Mag rzuca szron: niedźwiedź 70/70 · Niedźwiedź grzęźnie w szronie · Mag rzuca żar: niedźwiedź 70/70 · Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź brnie przez szron · Niedźwiedź gryzie: −12 · Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź odszedł.`,
+  );
+});
+
+// Catches a turn that a stun and slowing take together read with a sentence of the frost, and the
+// fire's sentence put after the lost turn.
+// decision: D-147 "The paragraph also gives each turn of an effect that lasts over turns (D-140) and the effect's end: a turn of burning reads „{creature} płonie: {creature} {health}/{most}” before the creature's action or its lost turn, a turn a slowing takes reads „{creature} grzęźnie w szronie”, a turn of a slowing in which the creature acts reads „{creature} brnie przez szron” before its action, and a turn a stunning takes reads „{creature} zbiera się z ziemi”, alone also where a slowing takes it too."
+test("a turn that a stun and slowing take together reads the getting up alone, the fire before it", () => {
+  assert.equal(
+    mageText(
+      withBear([
+        effectTurn(LOST, cast("spark", 53, 12), {
+          burn: burn(65),
+          slow: slow(false),
+        }),
+      ]),
+    ),
+    `${BEAR_INTRO} Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź zbiera się z ziemi · Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź odszedł.`,
+  );
+});
+
+// Catches an end of an effect missing, put after the character's next action, or the two ends in the
+// other order, in a turn the creature acts and in a turn it loses.
+// decision: D-147 "The last turn of a burning is closed by „{creature} gaśnie” and the last turn of a slowing by „{creature} otrząsa się ze szronu”, each right after the creature's part of that turn, the burning's first where both end together, and neither where that part ends the encounter."
+test("the last turn of burning and of slowing closes the creature's part with its end, the fire's first", () => {
+  assert.equal(
+    mageText(
+      withBear([
+        effectTurn(BITE, cast("spark", 53, 12), {
+          burn: burn(65, true),
+          slow: slow(false, true),
+        }),
+        effectTurn(LOST, cast("spark", 41, 12), { slow: slow(true, true) }),
+        effectTurn(BITE, cast("spark", 29, 12), { burn: burn(36, true) }),
+      ]),
+    ),
+    `${BEAR_INTRO} Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź brnie przez szron · Niedźwiedź gryzie: −12 · Niedźwiedź gaśnie · Niedźwiedź otrząsa się ze szronu · Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź grzęźnie w szronie · Niedźwiedź otrząsa się ze szronu · Mag rzuca iskrę: niedźwiedź 41/70 · Niedźwiedź płonie: niedźwiedź 36/70 · Niedźwiedź gryzie: −12 · Niedźwiedź gaśnie · Mag rzuca iskrę: niedźwiedź 29/70 · Niedźwiedź odszedł.`,
+  );
+  assert.equal(
+    mageText(
+      withBear(
+        [
+          effectTurn(BITE, cast("spark", 53, 12), {
+            burn: burn(65, true),
+          }),
+        ],
+        { characterFirst: true },
+      ),
+    ),
+    `${BEAR_INTRO} Mag rzuca iskrę: niedźwiedź 53/70 · Niedźwiedź płonie: niedźwiedź 65/70 · Niedźwiedź gryzie: −12 · Niedźwiedź gaśnie · Niedźwiedź odszedł.`,
+  );
+});
+
+// Catches the fire's turn left out where the creature has no action in it.
+// decision: D-147 "The last turn of a burning is closed by „{creature} gaśnie” and the last turn of a slowing by „{creature} otrząsa się ze szronu”, each right after the creature's part of that turn, the burning's first where both end together, and neither where that part ends the encounter."
+test("a fire that beats the creature reads its turn and then that the creature is beaten", () => {
+  assert.equal(
+    mageText(
+      withBear([effectTurn(null, null, { burn: burn(0), slow: slow(false) })], {
+        outcome: "creatureDefeated",
+      }),
+    ),
+    `${BEAR_INTRO} Niedźwiedź płonie: niedźwiedź 0/70 · Niedźwiedź pokonany.`,
   );
 });

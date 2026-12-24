@@ -30,18 +30,26 @@ const REQUIREMENT_NAMES = {
   defeatedAttacks: "Pokonane napaści",
 } as const;
 
-/** The name of a requirement in the header: the words of its kind, for the pieces the item's name and „ w plecaku”. */
+/**
+ * The name of a requirement in the header: the words of its kind, for the pieces in the backpack the
+ * item's name and „ w plecaku”, for those made here „Zrobione tutaj: ” and the kit's or item's name.
+ */
 function requirementName(requirement: SolvingRequirement): string {
   if (requirement.kind === "backpackItem")
     return `${capitalized(ITEMS[requirement.item].name)} w plecaku`;
+  if (requirement.kind === "madeHere") {
+    const name = requirement.kit?.name ?? ITEMS[requirement.parts[0].item].name;
+    return `Zrobione tutaj: ${name}`;
+  }
   return REQUIREMENT_NAMES[requirement.kind];
 }
 
 /**
  * The words of a requirement of the solving condition in the header: its name and its numbers,
  * „Passa {streak}/{required}” for a streak, „Pokonane napaści {count}/{required}” for beaten
- * attacks and „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such
- * as „Kamień w plecaku 7/10” (D-133). The count is the map run's current one, so after a death of
+ * attacks, „{Przedmiot} w plecaku {count}/{required}” for pieces of an item in the backpack, such
+ * as „Kamień w plecaku 7/10”, and „Zrobione tutaj: {przedmiot} {count}/{required}” for an order,
+ * such as „Zrobione tutaj: toporek 2/3” (D-133). The count is the map run's current one, so after a death of
  * cold the streak reads 0 and never the longest one (D-135). Pure.
  */
 export function requirementText(requirement: SolvingRequirement): string {

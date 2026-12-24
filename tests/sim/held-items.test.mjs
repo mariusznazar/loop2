@@ -69,7 +69,7 @@ function endingNext(run, action) {
 }
 
 test("a map asking for 10 stones alone is completed in the game minute that finds 10 stones in the backpack, not with 9", () => {
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const map = mapAsking(TEN_STONES);
   const met = stepMinute(runWith(map, { stone: 10 }), map, IDLE);
   assert.deepEqual(met.run.completion, { minute: 1 });
@@ -81,7 +81,7 @@ test("a map asking for 10 stones alone is completed in the game minute that find
 });
 
 test("with a streak of 480 and 10 stones the map run completes in the minute the streak reaches 480, and not with 9 stones in the backpack in that minute", () => {
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const map = mapAsking({ streak: 480, ...TEN_STONES });
   const complies = stepMinute(
     runWith(map, { stone: 10 }, {}, { streak: 479 }),
@@ -107,7 +107,7 @@ test("with a streak of 480 and 10 stones the map run completes in the minute the
 });
 
 test("a stone that left the backpack in the minute the streak is reached leaves the map run uncompleted, though 10 stood there the minute before", () => {
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect, completion is checked"
   // The club is made of one stone, one stick and one rope, and the making ends in the next minute.
   const map = mapAsking({ streak: 480, ...TEN_STONES });
@@ -123,7 +123,7 @@ test("a stone that left the backpack in the minute the streak is reached leaves 
 });
 
 test("pieces that come into the backpack after the streak was reached complete the map run in the next minute, and an earlier minute with 9 completed nothing", () => {
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const map = mapAsking({ streak: 480, ...TEN_STONES });
   const waiting = stepMinute(
     runWith(map, { stone: 9 }, {}, { streak: 479 }),
@@ -145,7 +145,7 @@ test("pieces that come into the backpack after the streak was reached complete t
 
 test("a piece in the gear is not counted: 2 sticks in the backpack and 1 in the main hand do not meet 3 sticks", () => {
   // decision: D-455 "The gear is no backpack: a piece in the gear takes no room of the backpack's cap (D-64), is counted by no condition „Zapas poniżej” and by no badge of the backpack on the screen of a map run (D-311)"
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const map = mapAsking({ backpackItem: { item: "stick", count: 3 } });
   const gear = { mainHand: "stick" };
   const run = runWith(map, { stick: 2 }, gear);
@@ -214,7 +214,7 @@ test("a map that asks the pieces alone gives that one requirement, and a map tha
 });
 
 test("a change of the program sets the streak to 0 and leaves the pieces in the backpack, so a requirement of pieces met before stays met", () => {
-  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, alone or together"
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const map = mapAsking({ streak: 480, ...TEN_STONES });
   const exploring = programFromRules({
     condition: { kind: "always" },

@@ -15,15 +15,26 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146); a spell that takes the creature's next turns (D-140).
+ * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature.
  */
-export type CombatEffect =
+export type CombatEffect = (
   | { damage: number }
   | { strikes: "target" }
   | { reducesNextDamageBy: number }
   | { heals: "target"; place: GearPlace }
   | { endsInFlight: true }
-  | { losesTurns: number };
+  | { leaves: LastingEffect }
+) & { leaves?: LastingEffect };
+
+/**
+ * An effect that stays on the creature for `turns` of its turns (D-140): a stun takes them, a burn
+ * takes `damage` health in each, a slow takes every other one. `recast` says what a second cast does
+ * while the effect lasts: it sets the turns anew, or it cannot be carried out.
+ */
+export type LastingEffect = {
+  turns: number;
+  recast: "refreshes" | "refused";
+} & ({ kind: "stun" } | { kind: "burn"; damage: number } | { kind: "slow" });
 
 export type ActionDef = {
   label: string;
@@ -315,7 +326,7 @@ export const ACTIONS = {
     status: "Uderza",
     minutes: null,
     itemTargets: { property: "weapon" },
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
     icon: "deadly-strike",
     iconTitle: "Deadly strike icon",
@@ -326,7 +337,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Kopie",
     minutes: null,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
@@ -337,7 +348,7 @@ export const ACTIONS = {
     group: "foodAndCombat",
     status: "Odskakuje",
     minutes: null,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { reducesNextDamageBy: 5 },
     icon: "dodge",
     iconTitle: "Dodge icon",
@@ -351,7 +362,7 @@ export const ACTIONS = {
     status: "Rzuca iskrę",
     minutes: null,
     natureEnergy: 10,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { damage: 6 },
     icon: "spark-spirit",
     iconTitle: "Spark spirit icon",
@@ -363,7 +374,7 @@ export const ACTIONS = {
     status: "Rzuca podmuch",
     minutes: null,
     natureEnergy: 20,
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     combat: { endsInFlight: true },
     icon: "wind-slap",
     iconTitle: "Wind slap icon",
@@ -377,10 +388,40 @@ export const ACTIONS = {
     minutes: null,
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
-    combat: { losesTurns: 2 },
+    combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
     icon: "whirlwind",
     iconTitle: "Whirlwind icon",
-    description: "Czar walki, który na chwilę odbiera stworzeniu ruch.",
+    description:
+      "Czar walki, który na chwilę odbiera stworzeniu ruch, a rzucony znowu, zanim stworzenie się pozbiera, odbiera mu go od nowa.",
+  },
+  // „Żar” burns and „Szron” slows the creature; neither is cast again while its effect lasts (D-582).
+  ember: {
+    label: "Żar",
+    group: "foodAndCombat",
+    status: "Rzuca żar",
+    minutes: null,
+    natureEnergy: 15,
+    revealedBy: { kind: "attacked", creature: "bear" },
+    combat: {
+      leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
+    },
+    icon: "burning-embers",
+    iconTitle: "Burning embers icon",
+    description:
+      "Czar walki, który podpala stworzenie, tak że przez kilka jego tur traci zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
+  },
+  frost: {
+    label: "Szron",
+    group: "foodAndCombat",
+    status: "Rzuca szron",
+    minutes: null,
+    natureEnergy: 25,
+    revealedBy: { kind: "attacked", creature: "bear" },
+    combat: { leaves: { kind: "slow", turns: 2, recast: "refused" } },
+    icon: "frozen-orb",
+    iconTitle: "Frozen orb icon",
+    description:
+      "Czar walki, który spowalnia stworzenie, tak że przez kilka jego tur traci co drugą, a póki szron trzyma, nie da się go rzucić znowu.",
   },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
@@ -406,7 +447,7 @@ export const ACTIONS = {
     status: "Zakłada",
     minutes: 1,
     itemTargets: { property: "fits" },
-    revealedBy: { kind: "attacked", creature: "wolf" },
+    revealedBy: { kind: "attackedByAny" },
     alsoInCombat: true,
     icon: "gloves",
     iconTitle: "Gloves icon",

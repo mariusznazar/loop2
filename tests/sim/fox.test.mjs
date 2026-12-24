@@ -71,10 +71,12 @@ test("the fox has its icon, 36 health, strikes for 8 and keeps one rule, a strik
   });
 });
 
-// Catches a fox revealed by the attack of another creature, an attack of the fox that reveals no fox,
-// and a fox revealed again once the Understanding holds it.
-test("the first attack of the fox reveals the fox alone, and an attack of the wolf does not", () => {
+// Catches a fox revealed by the attack of another creature, an attack of the fox that reveals no fox
+// or not the set of combat, the set brought again to one who holds it, and a fox revealed again once
+// the Understanding holds it.
+test("the first attack of the fox reveals the fox with the set of combat, alone to one who holds the set, and an attack of the wolf does not", () => {
   // decision: D-121 "The first gathered fibre brings the rope, the first gathered stone brings the club, and the first attack of the fox brings the fox; „Napraw” enters the Understanding together with its tree, „Wytwarzanie broni” (D-195), „Naostrz” with „Wytwarzanie narzędzi” and „Załataj” with „Wytwarzanie ubrań”, as „Ucisk” enters with its own."
+  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie poniżej” and „Przeciwnik ma poniżej” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   const foxAttack = discover(
     NOTHING_KNOWN,
     minuteRun,
@@ -83,9 +85,16 @@ test("the first attack of the fox reveals the fox alone, and an attack of the wo
   );
   assert.deepEqual(foxAttack.revealed.creatures, ["fox"]);
   assert.deepEqual(foxAttack.understanding.creatures, ["fox"]);
-  assert.deepEqual(foxAttack.revealed.actions, []);
+  assert.deepEqual(foxAttack.revealed.actions, [
+    "strike",
+    "kick",
+    "dodge",
+    "spark",
+    "gust",
+    "gale",
+    "equip",
+  ]);
   assert.deepEqual(foxAttack.revealed.items, []);
-
   const wolfAttack = discover(
     NOTHING_KNOWN,
     minuteRun,
@@ -93,9 +102,14 @@ test("the first attack of the fox reveals the fox alone, and an attack of the wo
     attacked("wolf"),
   );
   assert.deepEqual(wolfAttack.revealed.creatures, ["wolf"]);
-
-  const known = { ...NOTHING_KNOWN, creatures: ["fox"] };
-  assert.equal(discover(known, minuteRun, minuteRun, attacked("fox")), null);
+  const holdingSet = { ...foxAttack.understanding, creatures: [] };
+  const later = discover(holdingSet, minuteRun, minuteRun, attacked("fox"));
+  assert.deepEqual(later.revealed.creatures, ["fox"]);
+  assert.deepEqual(later.revealed.actions, []);
+  assert.equal(
+    discover(foxAttack.understanding, minuteRun, minuteRun, attacked("fox")),
+    null,
+  );
 });
 
 // Catches a fox that dodges or strikes for another number, or has another health: twelve kicks of 3

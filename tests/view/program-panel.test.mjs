@@ -516,7 +516,7 @@ test("the editing stays through the game's minutes and goes when the program sho
 // D-302. Catches the sentence missing from the panel of the copy, standing in the
 // panel of a saved program or on Programy, and a word of the counter in it.
 test("the rule panel of the copy says „Zmiana zeruje passę tego przejścia.”; that of a saved program and of Programy does not", async () => {
-  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, and it says nothing of the firing counts"
+  // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, and it says nothing of the firing counts"
   await withPage(async (page) => {
     const game = await wiredPanel(page, gameWithTwoPrograms(), "run");
     await game.change(send(game.state, SENT, REAL_MS));

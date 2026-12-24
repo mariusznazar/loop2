@@ -45,7 +45,8 @@ function fightDamage(run: MapRun): number {
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
  * reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
  * traits as they stand, and the take list cut by the chest, the height of the character's backpack
- * (D-64) and the map's entry cap, the same for all twelve, the pieces of the kinds kept piece by
+ * (D-64) and the map's entry cap, without the items the map's list keeps out (D-187), the same for
+ * all twelve, the pieces of the kinds kept piece by
  * piece that came first to the chest among them (D-179, D-474), and the gear the game keeps at the
  * character, the gear its manual map run entered with or its earning loop's next map run takes
  * (D-439), the same for all twelve, none of it

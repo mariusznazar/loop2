@@ -519,7 +519,7 @@ test("the chance is written with a decimal comma and at most one decimal, and th
 // warning role, and such a map getting a line.
 test("the entry and exit caps stand apart, each in warning; a zero cap counts; no cap and no suppressed skill give no line", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
+  // decision: D-327 "On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   assert.deepEqual(capLines(forest), []);
   assert.deepEqual(capLines({ ...forest, carryIn: 0, carryOut: 12 }), [
     { text: "wnosisz najwyżej 0", warning: true },
@@ -543,6 +543,8 @@ test("each skill the map suppresses gives a line „gasi:” in warning after th
     { text: "gasi: Rzucanie czaru Podmuch", warning: true },
     { text: "gasi: Rzucanie czaru Wyczucie", warning: true },
     { text: "gasi: Rzucanie czaru Odnowa", warning: true },
+    { text: "gasi: Rzucanie czaru Żar", warning: true },
+    { text: "gasi: Rzucanie czaru Szron", warning: true },
   ]);
   const capped = {
     ...forest,

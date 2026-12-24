@@ -1,9 +1,9 @@
-// The six spells of the mage as actions of a program: what the check of a program takes, the reasons
+// The eight spells of the mage as actions of a program: what the check of a program takes, the reasons
 // that refuse them and the price they ask in nature energy, the minutes an ordinary spell lasts and the
 // repertoire that counts the thing „Wyczuj” names. The expectations come from the decisions quoted at
 // each case and from the numbers of the task: „Otul” 25 nature energy and 5 game minutes, „Wyczuj —
-// {rzecz}” 10 and 5, „Odnów — {rzecz}” 15 and 10, „Iskra”, „Podmuch” and „Zawierucha” only in a fight;
-// a radius of 2 steps with one more for each rank of „Dalsze wyczucie”, and 5 nature energy less for
+// {rzecz}” 10 and 5, „Odnów — {rzecz}” 15 and 10, „Iskra”, „Podmuch”, „Zawierucha”, „Żar” and
+// „Szron” only in a fight; a radius of 2 steps with one more for each rank of „Dalsze wyczucie”, and 5 nature energy less for
 // each rank of „Tańsza otulina”.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -57,6 +57,8 @@ const WRAP = { kind: "wrap" };
 const SPARK = { kind: "spark" };
 const GUST = { kind: "gust" };
 const GALE = { kind: "gale" };
+const EMBER = { kind: "ember" };
+const FROST = { kind: "frost" };
 const sense = (resource) => ({ kind: "sense", resource });
 const renew = (item) => ({ kind: "renew", item });
 const EXPLORE = { kind: "explore" };
@@ -129,12 +131,12 @@ const revealedBut = (unrevealed) => (tile, at) => !unrevealed(tile, at);
 const MOSS = sense("moss");
 const CLUB = renew("club");
 
-test("each of the six spells is taken by the check of a program, „Wyczuj” with a resource of the maps and „Odnów” with a target of the mark of repair", () => {
+test("each of the eight spells is taken by the check of a program, „Wyczuj” with a resource of the maps and „Odnów” with a target of the mark of repair", () => {
   // decision: D-289 "A thing that lies on no map, such as the bandage, is no target of „Idź”, „Zbierz”, „Obchód”, „Tu leży mniej niż” or „Wyczuj”, in a map run or outside one."
   const checked = (action, run = null) =>
     checkProgram(programFromRules(rule(ALWAYS, action)), run).groups[0].rules[0]
       .action;
-  for (const bare of [WRAP, SPARK, GUST, GALE])
+  for (const bare of [WRAP, SPARK, GUST, GALE, EMBER, FROST])
     assert.deepEqual(checked(bare), bare, bare.kind);
   assert.deepEqual(checked(MOSS), MOSS);
   assert.deepEqual(checked(CLUB), CLUB);
@@ -387,9 +389,9 @@ test("a reason of the world stands before the lack of nature energy, and the lac
   );
 });
 
-test("„Iskra”, „Podmuch” and „Zawierucha” read „tylko w walce” outside combat, whatever the energy", () => {
+test("„Iskra”, „Podmuch”, „Zawierucha”, „Żar” and „Szron” read „tylko w walce” outside combat, whatever the energy", () => {
   // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the one of combat comes first, then the world and the backpack, then the nature energy, and a branch the character did not buy after them."
-  for (const action of [SPARK, GUST, GALE])
+  for (const action of [SPARK, GUST, GALE, EMBER, FROST])
     for (const energy of [0, 100]) {
       const run = mage({ energy });
       assert.equal(

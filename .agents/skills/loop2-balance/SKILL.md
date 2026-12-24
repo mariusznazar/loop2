@@ -129,7 +129,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (42 programs, about 1
+   It prints one row for each map the overlay adds and each reference program (45 programs, about 1
    minute 20 seconds for one map on 19 threads). Narrow it with `--maps <id>` and `--programs <id,id>`,
    or write the table with `--out <path>` outside the tracked files.
 3. The columns are: the map's name in the game's data, the program's label, the share solved on
@@ -400,8 +400,8 @@ which no rung carries (D-464). To add a rung:
    carried in and out (`carryIn`, `carryOut`), the resources and attackers, each matched to the
    opener's by identifier and given only the numbers that change, and the solving condition's numbers
    of the kind the opener has. A resource the rung does not give stays in the row with density 0, so
-   no map run places it. A row that adds a resource, an attacker or a kind of solving condition the
-   opener lacks is refused. A row changes no creature.
+   no map run places it. A row that adds a resource, an attacker, a kind of solving condition or an
+   item made there that the opener does not ask for is refused. A row changes no creature.
 3. The row writes no name. The game composes it from the name of the first map of the line that is no
    rung, and the Roman numeral of the rung's place in the line: II for the first rung, then III, IV
    and so on (D-465).
@@ -446,9 +446,9 @@ with the agent (D-428, D-429).
 ## Changes that need a full measurement before the merge
 
 A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498, D-562), of healing — the items that heal, „Opatrz”, „Ucisk” and the health a
-character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`, needs
-before its merge one full run of `progression`, as a new rung does above, in which every map passes
+D-495, D-496, D-497, D-498, D-562, D-581), of healing — the items that heal, „Opatrz”, „Ucisk” and the
+health a character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`,
+needs before its merge one full run of `progression`, as a new rung does above, in which every map passes
 every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
 the second table names no map. Such a change can move what the character built for a later map holds,
 as the practice that buys „Ucisk” for the reference program of Las — matecznik, with no test of the
