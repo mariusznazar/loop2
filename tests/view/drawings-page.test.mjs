@@ -30,7 +30,6 @@ const { SCENE_TINT } = await import(
   new URL("sim/data/scene.js", DRAWINGS_MODULES)
 );
 
-/** The page's own pictures, which the command puts under `pictures/` beside the page. */
 const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
 const MAGE = "elementalMage";

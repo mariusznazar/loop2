@@ -87,6 +87,8 @@ async function checkPicturesOfData(root, groups) {
       throw new Error(
         `the page cannot ask for ${address}: its name holds "#", "?" or "%"`,
       );
+    if (!address.startsWith("/sprites/"))
+      throw new Error(`the data name ${address}, which is not under /sprites/`);
     const name = address.slice("/sprites/".length);
     if (!names.has(name) || !name.endsWith(".png"))
       throw new Error(`assets/sprites/ holds no ${name}, which the data name`);

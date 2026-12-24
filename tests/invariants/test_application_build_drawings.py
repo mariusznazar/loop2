@@ -217,6 +217,16 @@ class DrawingsPageBuild(unittest.TestCase):
                 self.name_in_list(copy, "/sprites/" + name)
                 self.assert_stops_naming(copy, name)
 
+    def test_a_picture_the_list_names_where_none_lies_stops_the_command(self):
+        # decision: D-600 "The page shows everything the game's data give the scene to draw"
+        # The first name differs from the file's in the case of its letters alone, the second address
+        # names a file of `assets/sprites/` in a directory the page does not have.
+        for address in ("/sprites/Forest-tree-snow.png", "pictures/forest-tree-snow.png"):
+            with self.subTest(address):
+                copy = self.fresh_copy()
+                self.name_in_list(copy, address)
+                self.assert_stops_naming(copy, address.removeprefix("/sprites/"))
+
     def assert_build_refused_naming(self, copy, name):
         # invariant: application-build-drawings
         code, output = copy.npm("run", "build")

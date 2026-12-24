@@ -205,7 +205,7 @@ their drawings are in `src/browser/sim/data/figure-parts.ts`.
 
 Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
 with no line of the view changed (D-18). The movements of gathering stand in
-`src/browser/sim/data/movements-gathering.ts`, which `movements.ts` takes in.
+`src/browser/sim/data/movements-gathering.ts`, which `src/browser/sim/data/movements.ts` takes in.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on

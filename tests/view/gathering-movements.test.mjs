@@ -2,7 +2,6 @@
 // with no movement is named here, and the whole pixels every described movement of the data moves by.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import {
@@ -20,15 +19,23 @@ const movementOf = (kind, target) =>
 /** What a movement shows and at what beat, whatever its name: a copy under another name is the same. */
 const shownBy = ({ images, beatMs }) => JSON.stringify([images, beatMs]);
 
+/** The names of the movements a play can show: of its row and of each target's, on the way and at the place. */
+const movementsOf = ({ targets = {}, ...row }) =>
+  [row, ...Object.values(targets)]
+    .flatMap(({ movements = [] }) => movements)
+    .flatMap((named) =>
+      typeof named === "string" ? named : Object.values(named),
+    );
+
 // invariant: scene-picture-coverage
 test("every resource is gathered in a movement of its own, which no other resource and no other action plays", () => {
   // decision: D-720 "The game's data name the movement and the prop of each resource"
   const taken = new Map(
-    Object.keys(ACTIONS)
-      .filter((kind) => !GATHERINGS.includes(kind))
-      .map((kind) => [kind, movementOf(kind, null)])
-      .filter(([, movement]) => movement.kind === "described")
-      .map(([kind, movement]) => [shownBy(movement), kind]),
+    Object.entries(PLAYS)
+      .filter(([kind]) => !GATHERINGS.includes(kind))
+      .flatMap(([kind, play]) =>
+        movementsOf(play).map((id) => [shownBy(MOVEMENTS[id]), kind]),
+      ),
   );
   for (const resource of resources) {
     const movement = movementOf("gather", resource);
