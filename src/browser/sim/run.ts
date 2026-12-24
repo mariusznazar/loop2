@@ -44,6 +44,7 @@ import { lootBeaten, type LootEvent } from "./loot.js";
 import { askedItems } from "./made-here.js";
 import { nextRandom, streamState } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
+import { summoned } from "./branch-actions.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
 import { wornInsulation, wornMinute } from "./worn.js";
@@ -181,6 +182,7 @@ function startActivity(
       case "sense":
       case "renew":
       case "greatRenewal":
+      case "summon":
         minutes = ACTIONS[action.kind].minutes;
         break;
       case "craft":
@@ -405,6 +407,7 @@ function actionLanded(
   }
   if (action.kind === "explore") return explored(left, skills, minute);
   if (action.kind === "sense") return sensedHere(left, action, skills, minute);
+  if (action.kind === "summon") return summonedHere(left, action, skills);
   if (stepTo)
     return {
       left: { ...left, character: { ...left.character, at: { ...stepTo } } },
@@ -491,6 +494,29 @@ function sensedHere(
           : left.practice,
     },
     events: cast.events,
+  };
+}
+
+/**
+ * The landing of „Przywołaj”: the piece comes and its price leaves together, with its practice (D-775);
+ * short of its price, or with nothing to bring, it lands with no effect (D-177).
+ */
+function summonedHere(
+  left: ActivityLeft,
+  action: Extract<Action, { kind: "summon" }>,
+  skills: CharacterSkills,
+): Landed {
+  const cost = natureEnergyCost(action, skills);
+  const cast = summoned(left, action.resource, senseRadius(skills));
+  if (cast === null || left.natureEnergy < cost) return { left, events: [] };
+  return {
+    left: {
+      ...left,
+      ...cast,
+      natureEnergy: paidNatureEnergy(left.natureEnergy, cost),
+      practice: practiced(left.practice, action.kind),
+    },
+    events: [],
   };
 }
 

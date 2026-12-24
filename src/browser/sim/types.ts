@@ -120,6 +120,8 @@ export type Action =
   | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
+  /** „Przywołaj — {jedzenie}”: brings a piece of the food from a revealed tile within reach of „Wyczuj” (D-775). */
+  | { kind: "summon"; resource: ResourceId }
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
   | { kind: "renew"; item: ItemId }
   /** „Wielka odnowa”: mends the weapon and the shield in the hands down to half of their wear (D-773). */

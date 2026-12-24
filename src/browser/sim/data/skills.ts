@@ -174,8 +174,8 @@ const skills = {
   },
   senseSpell: {
     name: "Rzucanie czaru Wyczucie",
-    grownBy: [{ action: "sense" }],
-    thresholds: [10, 30, 70, 130, 220, 340],
+    grownBy: [{ action: "sense" }, { action: "summon" }],
+    thresholds: [10, 30, 70, 130, 220, 340, 500, 710],
   },
   renewSpell: {
     name: "Rzucanie czaru Odnowa",
@@ -631,6 +631,7 @@ export const BRANCHES = {
     effect: { kind: "senseTiles", amount: 1 },
     preview: { base: 1, step: 1, unit: "szt." },
   },
+  summoning: BRANCHES_WITHOUT_NUMBER.summoning,
   cheaperSense: {
     skill: "senseSpell",
     tier: 6,

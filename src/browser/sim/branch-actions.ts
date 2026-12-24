@@ -5,9 +5,10 @@ import { backpackRoom } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
-import { sameHex } from "./hex.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
+import { hexDistance, sameHex } from "./hex.js";
 import { wearLimit, type Piece } from "./pieces.js";
-import type { Campfire, MapRun, RunCharacter } from "./types.js";
+import type { Campfire, MapRun, RunCharacter, Tile } from "./types.js";
 import { isWeapon, lessWorn } from "./wear.js";
 
 /** The part of a map run these actions read and change. */
@@ -107,4 +108,74 @@ export function greatRenewed<C extends Pick<RunCharacter, "gearPieces">>(
       gearPieces[slot] = lessWorn(piece, piece.wear - half);
   }
   return { ...character, gearPieces };
+}
+
+/** The part of a map run „Przywołaj” reads and changes. */
+type SummonState = Pick<MapRun, "tiles" | "character">;
+
+/**
+ * The revealed tile „Przywołaj” takes a piece of `resource` from, however far: the nearest by steps of
+ * the grid from the character's tile, its own included, of equally near ones the earlier in the list of
+ * the map's tiles (D-775); undefined where no revealed tile holds a piece.
+ */
+function summonSource(
+  run: SummonState,
+  resource: ResourceId,
+): { tile: Tile; steps: number } | undefined {
+  let source: { tile: Tile; steps: number } | undefined;
+  for (const tile of run.tiles) {
+    if (!tile.revealed || (tile.stock[resource] ?? 0) <= 0) continue;
+    const steps = hexDistance(tile.at, run.character.at);
+    if (source === undefined || steps < source.steps) source = { tile, steps };
+  }
+  return source;
+}
+
+/**
+ * Why „Przywołaj — {jedzenie}” cannot bring a piece of `resource` now (D-775, D-380): null where it
+ * can. The reasons come in this order: no revealed tile holds the thing, „nie znasz miejsca, gdzie
+ * leży {rzecz}”; the nearest one lies beyond `reach` steps, „{rzecz} leży za daleko”; the backpack has
+ * no free place, „plecak pełny”. The caller gives the reach of „Wyczuj” (`senseRadius`) and refuses
+ * a shortage of nature energy.
+ */
+export function summonRefusal(
+  run: SummonState,
+  resource: ResourceId,
+  reach: number,
+): string | null {
+  const { name } = RESOURCES[resource];
+  const source = summonSource(run, resource);
+  if (source === undefined) return `nie znasz miejsca, gdzie leży ${name}`;
+  if (source.steps > reach) return `${name} leży za daleko`;
+  return backpackRoom(run.character) > 0 ? null : "plecak pełny";
+}
+
+/**
+ * The tiles and the character after „Przywołaj” brought one piece of `resource` from its source
+ * into the backpack, with no draw, the stock of the tile one lower, to renew as after a gathering
+ * (D-67, D-775); null where it cannot be carried out, in the cases `summonRefusal` names. The inputs
+ * are not changed.
+ */
+export function summoned(
+  run: SummonState,
+  resource: ResourceId,
+  reach: number,
+): SummonState | null {
+  if (summonRefusal(run, resource, reach) !== null) return null;
+  const { tile } = summonSource(run, resource)!;
+  const { backpack } = run.character;
+  return {
+    tiles: run.tiles.map((each) =>
+      each === tile
+        ? {
+            ...each,
+            stock: { ...each.stock, [resource]: each.stock[resource]! - 1 },
+          }
+        : each,
+    ),
+    character: {
+      ...run.character,
+      backpack: { ...backpack, [resource]: backpack[resource] + 1 },
+    },
+  };
 }

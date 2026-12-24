@@ -564,6 +564,22 @@ export const ACTIONS = {
     iconTitle: "Radar sweep icon",
     description: "Czar, który odkrywa w pobliżu kafelek z wybraną rzeczą.",
   },
+  // „Przywołaj”, which the branch „Przywołanie” opens, takes a food of the maps and brings a piece of
+  // it from a tile within the reach of „Wyczuj” (D-775). Its icon is borrowed from „Wyczuj”.
+  summon: {
+    label: "Przywołaj",
+    question: "Co przywołać?",
+    group: "spells",
+    status: "Przywołuje jedzenie",
+    minutes: 5,
+    natureEnergy: 35,
+    resourceTargets: { food: true },
+    revealedBy: { kind: "treeDiscovered", skill: "senseSpell" },
+    icon: "radar-sweep",
+    iconTitle: "Radar sweep icon",
+    description:
+      "Czar, który sprowadza do plecaka jedzenie ze znanego kafelka w pobliżu.",
+  },
   renew: {
     label: "Odnów",
     question: "Co odnowić?",

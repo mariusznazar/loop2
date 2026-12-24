@@ -12,6 +12,14 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "action", action: "dismantleCampfire" },
   },
+  summoning: {
+    skill: "senseSpell",
+    tier: 4,
+    name: "Przywołanie",
+    description: "Jedzenie ze znanego kafelka w pobliżu przylatuje do plecaka",
+    costs: [3],
+    effect: { kind: "action", action: "summon" },
+  },
   greatRenewing: {
     skill: "renewSpell",
     tier: 4,

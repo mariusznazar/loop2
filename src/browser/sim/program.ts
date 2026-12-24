@@ -55,6 +55,7 @@ import {
   campfireHere,
   dismantleRefusal,
   greatRenewalRefusal,
+  summonRefusal,
 } from "./branch-actions.js";
 import type {
   Action,
@@ -700,6 +701,12 @@ function worldRefusal(run: RunView, action: Action): string | null {
       return dismantleRefusal(run);
     case "greatRenewal":
       return greatRenewalRefusal(run.character);
+    case "summon":
+      return summonRefusal(
+        run,
+        action.resource,
+        senseRadius(run.character.skills),
+      );
     case "feedCampfire":
       if ((campfireHere(run)?.minutesLeft ?? 0) <= 0)
         return "tu nie płonie ognisko";
