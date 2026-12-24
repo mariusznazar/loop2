@@ -151,8 +151,9 @@ function countText(count: number, forms: Forms): string {
 }
 
 /**
- * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat and
- * the pieces to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data — what the
+ * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat, the
+ * pieces to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data, and the pieces
+ * to make on the map, „{n} × {Przedmiot} do zrobienia” or the kit's name for several items — what the
  * map takes, the terrain, and last the record of D-440 in the role `text` where one stands. The mark
  * „⊘” stands on the first of what the map takes only; the step is named only where it differs from the
  * usual one (D-333).
@@ -163,7 +164,7 @@ function rowFacts(
   record: number | null,
 ): CatalogFact[] {
   const facts: CatalogFact[] = [];
-  const { streak, defeatedAttacks, backpackItem } = map.solving;
+  const { streak, defeatedAttacks, backpackItem, madeHere } = map.solving;
   if (streak !== undefined)
     facts.push({ text: streakText(streak), warning: false });
   if (defeatedAttacks !== undefined)
@@ -173,6 +174,12 @@ function rowFacts(
       text: `${backpackItem.count} × ${capitalized(ITEMS[backpackItem.item].name)}`,
       warning: false,
     });
+  if (madeHere !== undefined) {
+    const { kit, items } = madeHere;
+    const [{ item, count }] = items;
+    const asked = kit?.name ?? `${count} × ${capitalized(ITEMS[item].name)}`;
+    facts.push({ text: `${asked} do zrobienia`, warning: false });
+  }
   const taken = [
     ...(map.carryIn === undefined ? [] : [`wnosisz ${map.carryIn}`]),
     ...(map.carryOut === undefined ? [] : [`wynosisz ${map.carryOut}`]),

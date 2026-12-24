@@ -227,10 +227,10 @@ test("Otulina and the nature energy of a result load at the edges of their range
 // D-206: the document of version 14 is discarded whole, whatever it holds; its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy and no order of the turns, and its
 // record of a manual map run no minutes of „Otul”, „Wyczuj” or „Odnów”. Version 15 is the one after it,
-// and versions 17 to 26 are earlier versions the current version 27 refuses too.
+// and versions 17 to 28 are earlier versions the current version 29 refuses too.
 test("a document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 27);
+  assert.equal(SAVED_GAME_VERSION, 29);
   assertRefused(
     "the game of the current version held under version 14",
     { ...documentWithSpells(), version: 14 },
@@ -289,6 +289,16 @@ test("a document of version 14 is refused as version, whatever its game holds", 
   assertRefused(
     "the game of the current version held under version 26",
     { ...documentWithSpells(), version: 26 },
+    "version",
+  );
+  assertRefused(
+    "the game of the current version held under version 27",
+    { ...documentWithSpells(), version: 27 },
+    "version",
+  );
+  assertRefused(
+    "the game of the current version held under version 28",
+    { ...documentWithSpells(), version: 28 },
     "version",
   );
   const withoutSpells = changed((game) => {
@@ -605,7 +615,7 @@ function spellTurn(kind, damage, extra = {}) {
   };
 }
 
-/** The three spells of combat with the damage each deals in the data: „Iskra” 6, „Podmuch” and „Zawierucha” none. */
+/** Three of the spells of combat with the damage each deals in the data: „Iskra” 6, „Podmuch” and „Zawierucha” none. */
 const COMBAT_SPELLS = [
   ["spark", 6],
   ["gust", 0],
@@ -613,7 +623,7 @@ const COMBAT_SPELLS = [
 ];
 
 /**
- * The document of `documentWithSpells` with a turn of each of the three spells of combat after its
+ * The document of `documentWithSpells` with a turn of each of those three spells after its
  * turns, the map run's character holding `gustSpell` as its skill of the tree of „Podmuch”, or none.
  */
 function documentWithSpellTurns(gustSpell) {
@@ -627,11 +637,11 @@ function documentWithSpellTurns(gustSpell) {
 }
 
 // invariant: save-version
-// Catches a load that keeps the three spells of combat off the verbs of a turn, so that a fight the mage
+// Catches a load that keeps these spells off the verbs of a turn, so that a fight the mage
 // won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
 test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  assert.equal(SAVED_GAME_VERSION, 27, "no second raise of the version");
+  assert.equal(SAVED_GAME_VERSION, 29, "no second raise of the version");
   const document = documentWithSpellTurns(GALE_BOUGHT);
   assertLoads("the three turns", structuredClone(document));
   const { state } = loadSavedGame(structuredClone(document));

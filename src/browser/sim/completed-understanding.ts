@@ -53,6 +53,9 @@ function revealedByHeld(revelation: Revelation | undefined, lists: Lists) {
       return lists.trees.includes(revelation.skill);
     case "attacked":
       return lists.creatures.includes(revelation.creature);
+    // A held creature proves that some creature has attacked (D-548).
+    case "attackedByAny":
+      return lists.creatures.length > 0;
     case "met":
       return lists.archetypes.includes(revelation.archetype);
     case "tileHolds":
@@ -116,7 +119,8 @@ function sizeOf(lists: Lists): number {
  * The Understanding of a carried game: `held` joined with `newGame` (what a new game holds from its
  * start, so the condition „Zawsze” and the action „Eksploruj” are in it), then completed until a
  * round adds nothing. Only a tree that a held pair of verb and target grows enters, and only an entry
- * whose event is the discovery of a held entry; no other event adds anything. Inputs are not changed.
+ * whose event is the discovery of a held entry, an attack of any creature among these events, which
+ * any held creature proves (D-548); no other event adds anything. Inputs are not changed.
  */
 export function completedUnderstanding(
   held: Understanding,

@@ -7,84 +7,20 @@
 // Where the page lies out in a real window, at the two sizes, is the browser check's (D-88): jsdom lays
 // nothing out and leaves the blocks of `@media` out.
 import { assert, inAct, withPage } from "./page-document.mjs";
-import { gameStylesheetText } from "./game-stylesheets.mjs";
+import {
+  all,
+  bars,
+  maskIcons,
+  maybePart,
+  mountPage,
+  part,
+  propsOf,
+  text,
+  texts,
+} from "./map-page-setup.mjs";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
-import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 
-const NOW = 1_800_000_000_000;
-
-/** The maps solved that open the map named, the map itself not among them (D-149). */
-const OPEN = {
-  forestEdge: [],
-  forest: ["forestEdge"],
-  forestDeep: ["forestEdge", "forest"],
-  slope: ["forestEdge", "forest", "forestDeep"],
-  wasteland: ["forestEdge", "forest"],
-  forestLair: ["forestEdge", "forest", "forestDeep", "forestPack"],
-  deadZone: [
-    "forestEdge",
-    "forest",
-    "forestDeep",
-    "forestPack",
-    "forestRavine",
-  ],
-};
-
-/** A game whose team holds Ala and whose solved maps are the given ones. */
-function gameWith(solvedMaps) {
-  return { ...createCharacter(newGame(), "Ala").state, solvedMaps };
-}
-
-/** What the page gives the screen when the address names `mapId`, with the maps solved that open it. */
-const propsOf = (mapId, solvedMaps = OPEN[mapId]) => ({
-  state: gameWith(solvedMaps),
-  nowMs: NOW,
-  mapId,
-  readRecord: () => null,
-  readMapRecord: () => null,
-});
-
-const CONTROLS = {
-  pick() {},
-  enter() {},
-  startLoop() {},
-  stop() {},
-  judge() {
-    throw new Error("these cases judge nothing");
-  },
-};
-
-/** Builds the screen in the page's body and gives the game's stylesheets to the page. */
-async function mountPage(page, props) {
-  const style = page.document.createElement("style");
-  style.textContent = gameStylesheetText();
-  page.document.head.append(style);
-  let screen = null;
-  await inAct(() => {
-    screen = createMapsScreen({ controls: CONTROLS, props });
-    page.root.append(screen.element);
-  });
-  return screen;
-}
-
-const all = (root, selector) => [...root.querySelectorAll(selector)];
-const text = (root, selector) => root.querySelector(selector)?.textContent;
-const texts = (root, selector) =>
-  all(root, selector).map((node) => node.textContent);
-/** The part of the page under the heading given, such as „Teren”, or undefined where the page has none. */
-const maybePart = (root, name) =>
-  all(root, ".map-page-part").find(
-    (candidate) =>
-      candidate.querySelector(".map-page-part-name").textContent === name,
-  );
-/** The part of the page under the heading given, which the page is to hold. */
-function part(root, name) {
-  const found = maybePart(root, name);
-  assert.ok(found, `the page holds the part „${name}”`);
-  return found;
-}
 /** The element the page is to hold at `selector`. */
 function must(root, selector) {
   const found = root.querySelector(selector);
@@ -103,16 +39,6 @@ const entries = (root) =>
     text(entry, ".map-page-entry-name"),
     texts(entry, ".map-page-detail").join(" | "),
   ]);
-/** The bars of „Cel” as [name, numbers]. */
-const bars = (root) =>
-  all(root, ".map-page-bar").map((bar) => [
-    text(bar, ".map-page-bar-name"),
-    text(bar, ".map-page-bar-numbers"),
-  ]);
-/** The icon files drawn as masks inside `root`. */
-const maskIcons = (root) =>
-  all(root, ".icon-mask").map((icon) => icon.style.getPropertyValue("--icon"));
-
 /**
  * The value the plain rules of the game's stylesheets declare for an element as the first of
  * `properties` a rule holds, or null: jsdom drops a declaration that holds `var()` in a shorthand from
@@ -472,12 +398,12 @@ test("a map with no attacker has no creature in „Co tu jest”", async () => {
 
 // --- „Odbiera” -----------------------------------------------------------------------------
 
-// D-327: „Odbiera” stands only on a map with a cap or a skill it suppresses, holds the caps and the
-// suppressed skills each in warning, and stands under the pair of „Teren” and „Co tu jest”, across the
+// D-327: „Odbiera” stands only on a map with a cap, a list of items that do not go in or a skill it
+// suppresses, holds the caps, the sentence of the list and the suppressed skills each in warning, and stands under the pair of „Teren” and „Co tu jest”, across the
 // column. Catches „Odbiera” on a map that takes nothing, a cap that is no line (a cap of 0 counts), a
 // suppressed skill left out, the lines in a role other than warning, and the part inside the pair.
 test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with a cap of nothing, and on Martwa strefa with each suppressed skill, each line in warning, and on no map that takes nothing", async () => {
-  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
+  // decision: D-327 "On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   // decision: D-327 "„Odbiera” holds after the caps „gasi: {umiejętność}” in `warning` for each skill the map suppresses, named from the data."
   await withPage(async (page) => {
     const screen = await mountPage(page, propsOf("forestEdge"));
@@ -504,15 +430,17 @@ test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with 
       "gasi: Rzucanie czaru Podmuch",
       "gasi: Rzucanie czaru Wyczucie",
       "gasi: Rzucanie czaru Odnowa",
+      "gasi: Rzucanie czaru Żar",
+      "gasi: Rzucanie czaru Szron",
     ]);
-    assert.deepEqual(roles(), Array(6).fill("var(--warning)"));
+    assert.deepEqual(roles(), Array(8).fill("var(--warning)"));
   });
 });
 
 // D-327: the entry cap and the exit cap each stand in their own line before the suppressed skills. The
 // case gives one map both caps for its length and restores the data.
 test("a map with both caps and a suppressed skill reads the entry cap, the exit cap and then the skill", async () => {
-  // decision: D-327 "On a map with a cap or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
+  // decision: D-327 "On a map with a cap, a list of items that do not go in (D-187) or a skill it suppresses, the section „Odbiera” stands after „Teren” and „Co tu jest”, with the entry cap and the exit cap, each in `warning`."
   const copy = structuredClone(MAPS.deadZone);
   try {
     MAPS.deadZone.carryIn = 5;

@@ -334,7 +334,7 @@ that names the icon's title as its page on game-icons.net gives it, the icon's a
 and the licence CC BY 3.0, and says how the icon file differs from its source.
 
 - **Method:** test
-- **Rests on:** game-icons-licence · game-icons-wood-stick-title · game-icons-berry-bush-title · game-icons-fern-title · game-icons-flax-title · game-icons-campfire-title · game-icons-binoculars-title · game-icons-hiking-title · game-icons-direction-sign-title · game-icons-grab-title · game-icons-claw-hammer-title · game-icons-match-tip-title · game-icons-logging-title · game-icons-meal-title · game-icons-deadly-strike-title · game-icons-boot-kick-title · game-icons-dodge-title · game-icons-wood-pile-title · game-icons-wolf-head-title · game-icons-bear-head-title · game-icons-bandage-roll-title · game-icons-first-aid-kit-title · game-icons-cultist-title · game-icons-magnifying-glass-title · game-icons-gloves-title · game-icons-rock-title · game-icons-rope-coil-title · game-icons-wood-club-title · game-icons-fox-head-title · game-icons-auto-repair-title · game-icons-heat-haze-title · game-icons-spark-spirit-title · game-icons-wind-slap-title · game-icons-whirlwind-title · game-icons-radar-sweep-title · game-icons-glowing-hands-title · game-icons-berries-bowl-title · game-icons-mushrooms-title · game-icons-log-title · game-icons-primitive-torch-title · game-icons-herbs-bundle-title · game-icons-arm-bandage-title · game-icons-animal-hide-title · game-icons-saber-tooth-title · game-icons-plain-dagger-title · game-icons-stone-spear-title · game-icons-bone-knife-title · game-icons-winter-hat-title · game-icons-poncho-title · game-icons-leather-vest-title · game-icons-fur-shirt-title · game-icons-trousers-title · game-icons-tribal-shield-title · game-icons-paw-title · game-icons-hatchet-title · game-icons-trash-can-title · game-icons-knapsack-title · game-icons-padlock-title · game-icons-anvil-title · game-icons-flint-spark-title · game-icons-sparkles-title · game-icons-stone-wheel-title · game-icons-sewing-needle-title
+- **Rests on:** game-icons-licence · game-icons-wood-stick-title · game-icons-berry-bush-title · game-icons-fern-title · game-icons-flax-title · game-icons-campfire-title · game-icons-binoculars-title · game-icons-hiking-title · game-icons-direction-sign-title · game-icons-grab-title · game-icons-claw-hammer-title · game-icons-match-tip-title · game-icons-logging-title · game-icons-meal-title · game-icons-deadly-strike-title · game-icons-boot-kick-title · game-icons-dodge-title · game-icons-wood-pile-title · game-icons-wolf-head-title · game-icons-bear-head-title · game-icons-bandage-roll-title · game-icons-first-aid-kit-title · game-icons-cultist-title · game-icons-magnifying-glass-title · game-icons-gloves-title · game-icons-rock-title · game-icons-rope-coil-title · game-icons-wood-club-title · game-icons-fox-head-title · game-icons-auto-repair-title · game-icons-heat-haze-title · game-icons-spark-spirit-title · game-icons-wind-slap-title · game-icons-whirlwind-title · game-icons-radar-sweep-title · game-icons-glowing-hands-title · game-icons-berries-bowl-title · game-icons-mushrooms-title · game-icons-log-title · game-icons-primitive-torch-title · game-icons-herbs-bundle-title · game-icons-arm-bandage-title · game-icons-animal-hide-title · game-icons-saber-tooth-title · game-icons-plain-dagger-title · game-icons-stone-spear-title · game-icons-bone-knife-title · game-icons-winter-hat-title · game-icons-poncho-title · game-icons-leather-vest-title · game-icons-fur-shirt-title · game-icons-trousers-title · game-icons-tribal-shield-title · game-icons-paw-title · game-icons-hatchet-title · game-icons-trash-can-title · game-icons-knapsack-title · game-icons-padlock-title · game-icons-anvil-title · game-icons-flint-spark-title · game-icons-sparkles-title · game-icons-stone-wheel-title · game-icons-sewing-needle-title · game-icons-burning-embers-title · game-icons-frozen-orb-title
 - **Derives from:** D-27
 - **Part:** browser-view · simulation
 - **Violated:** no
@@ -996,7 +996,7 @@ An action shortened by bought branches or by a tool lasts at least one game minu
 
 ## trip-transfer
 
-At each map-run start equipment is removed from the chest in take-list order up to stock, the backpack's height (D-64) and entry cap, and at completion items are deposited once from the entry-bound bring snapshot in its order up to backpack stock, the backpack's height, exit cap and free chest room.
+At each map-run start equipment is removed from the chest in take-list order, passing over each item the map's list keeps out (D-187), up to stock, the backpack's height (D-64) and entry cap, and at completion items are deposited once from the entry-bound bring snapshot in its order up to backpack stock, the backpack's height, exit cap and free chest room.
 
 - **Method:** test
 - **Rests on:** none
@@ -1016,7 +1016,7 @@ Death, the player's ending or restarting of an unfinished map run, or the player
 
 ## trip-plan-progress
 
-Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks and program-rule firing counts as they stood.
+Editing or discarding changes to the copy's trip plan alone leaves the run's streak, count of beaten attacks, count of pieces made on the map (D-136) and program-rule firing counts as they stood.
 
 - **Method:** test
 - **Rests on:** none

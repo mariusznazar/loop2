@@ -112,6 +112,10 @@ export type Action =
   | { kind: "gust" }
   /** „Zawierucha”: a spell of combat that takes the creature's next two turns and names nothing (D-140). */
   | { kind: "gale" }
+  /** „Żar”: a spell of combat that sets the creature burning and names nothing (D-582). */
+  | { kind: "ember" }
+  /** „Szron”: a spell of combat that slows the creature and names nothing (D-582). */
+  | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
   /** „Odnów — {rzecz}”: gives back blows of wear to the item in the main hand (D-145). */
@@ -202,8 +206,8 @@ export type CombatOutcome =
   "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
 /**
- * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha”, an entry of
- * its own among the turns (D-140).
+ * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha” or to slowing,
+ * an entry of its own among the turns (D-140).
  */
 export type CombatCreatureAction =
   | { kind: "strike"; damage: number; characterHealth: number }
@@ -221,7 +225,15 @@ export type Wrap =
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind =
-  "strike" | "kick" | "dodge" | "pressure" | "spark" | "gust" | "gale";
+  | "strike"
+  | "kick"
+  | "dodge"
+  | "pressure"
+  | "spark"
+  | "gust"
+  | "gale"
+  | "ember"
+  | "frost";
 
 /**
  * An action of the character in a combat turn: an action of combat, or „Załóż”, which takes a turn of
@@ -251,13 +263,26 @@ export type CombatCharacterAction = {
 };
 
 /**
+ * What burning and slowing did to the creature in a turn, each absent where that effect did not act.
+ * `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
+ */
+export type CombatCreatureEffects = {
+  /** The health the fire took and the creature's health after it. */
+  burn?: { damage: number; creatureHealth: number; ends: boolean };
+  /** `takesTurn` is true where slowing alone took the turn: one a stun took too is the stun's. */
+  slow?: { takesTurn: boolean; ends: boolean };
+};
+
+/**
  * A combat turn: the action of each side, at most one (D-146). The creature's part is none only in the
- * last turn of an encounter in which the character acts first, where the character's action beat the
- * creature or fled by „Podmuch” before the creature's response (D-140).
+ * last turn of an encounter, where the character, acting first, beat the creature or fled by „Podmuch”
+ * before its response (D-140), or where the fire beat the creature before its action.
  */
 export type CombatExchange = {
   creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
+  /** Present only for a turn in which burning or slowing acted on the creature. */
+  creatureEffects?: CombatCreatureEffects;
 };
 
 /**
@@ -434,6 +459,11 @@ export type MapRun = {
   /** Row-major: row 0 col 0, row 0 col 1, ... */
   tiles: Tile[];
   character: RunCharacter;
+  /**
+   * For each counted item made in this map run that still counts as made here, its number, at
+   * least 1 (D-136, D-469); empty at the start of every map run.
+   */
+  madeHereCounts: Partial<Record<ItemId, number>>;
   body: Body;
   /**
    * The character's nature energy, with which spells are paid: from 0 up to the cap of the data, the
@@ -602,8 +632,8 @@ export type SeedResult =
 /**
  * A judging of a program on a map (D-439): the result of each of the twelve seeds in the order of
  * the data's seeds, the equipment every run entered with (the take list cut by the chest, the
- * height of the character's backpack (D-64) and the map's entry cap, none of which leaves the
- * chest), and for each seed the most health its runs took from the map's creature in one fight
+ * height of the character's backpack (D-64), the map's list of items that do not go in (D-187) and
+ * its entry cap, none of which leaves the chest), and for each seed the most health its runs took from the map's creature in one fight
  * (D-440), 0 where no fight resolved.
  */
 export type Judging = {

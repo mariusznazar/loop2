@@ -36,7 +36,7 @@ export type ItemDef = {
   gender: Gender;
   /** The accusative of the name, as it follows „bierze” and „zakłada”. */
   accusative: string;
-  /** The instrumental of the name; no sentence writes it yet. */
+  /** The instrumental of the name; the paragraph of a fight names the weapon of a blow by it. */
   instrumental: string;
   /** The plural forms of the name, for a count; as `plural` of a resource row gives them. */
   plural: { few: string; many: string };
@@ -771,6 +771,14 @@ export type PieceKind = {
     ? K
     : never;
 }[ItemId];
+
+/**
+ * The identifier of an item a map's solving condition may ask to be made on the map (D-136): a kind
+ * kept piece by piece, whose pieces carry the mark of having been made there, and of the counted items
+ * the cord alone (D-469). A counted item that combat can take would need the lowering of its count of
+ * made pieces at the combat's result before it is added here.
+ */
+export type MadeHereKind = PieceKind | "rope";
 
 /**
  * The identifier of an item whose row carries a weapon and counts it in pieces (D-144, D-469): a kind of

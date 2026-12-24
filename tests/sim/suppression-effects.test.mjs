@@ -1,7 +1,7 @@
 // The branches of a suppressed skill on its map (D-120): on Martwa strefa, which suppresses every spell
 // tree of the mage, no bought branch of those trees changes anything, while on Las — jar, which
 // suppresses nothing, the same character gets what each branch gives; the bought ranks stay as they are.
-// A case of its own for each passive effect of a branch of the six spell trees; „Zawierucha”, the one
+// A case of its own for each passive effect of a branch of the eight spell trees; „Zawierucha”, the one
 // branch that opens an action, leaves the repertoire with its tree (`suppression.test.mjs`). The run of a
 // map takes the program as it is given, so a case gives it a rule of a spell, which the game itself would
 // pass over there, and what shows is what the run reads of the character's skills. Every number below is
@@ -331,4 +331,81 @@ test("„Głębsza odnowa” gives back no blow more on Martwa strefa: 4 blows t
   assert.equal(after(DEAD_ZONE).gearPieces.mainHand.wear, 3);
   assert.equal(after(RAVINE).gearPieces.mainHand.wear, 1);
   assert.deepEqual(after(DEAD_ZONE).skills, skills);
+});
+
+/** The turns of a fight with `creatureId` in a map run of `mapId`, a rule of each of `kinds` in order. */
+function spellTurns(mapId, skills, kinds, creatureId = "wolf", energy = 100) {
+  const run = standing(mapId, { skills, natureEnergy: energy });
+  const program = programFromRules(...kinds.map((kind) => rule({ kind })));
+  return resolveCombat(run, creatureId, program).exchanges;
+}
+
+/** The turn of a fight, counted from the cast's as 0, in which `effect` first ends. */
+const endsIn = (turns, effect) =>
+  turns.findIndex((turn) => turn.creatureEffects?.[effect]?.ends === true);
+
+// Catches the damage of „Mocniejszy żar” added on a map that suppresses its tree.
+test("„Mocniejszy żar” adds no damage to the fire on Martwa strefa: 3 a turn there, 4 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("emberSpell", 100, { strongerEmber: 1 });
+  const damage = (mapId) =>
+    spellTurns(mapId, skills, ["ember"])[1].creatureEffects.burn.damage;
+
+  assert.equal(damage(DEAD_ZONE), 3);
+  assert.equal(damage(RAVINE), 4);
+});
+
+// Catches the turn of „Dłuższy żar” added on a map that suppresses its tree.
+test("„Dłuższy żar” adds no turn to the fire on Martwa strefa: 4 turns there, 5 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("emberSpell", 100, { longerEmber: 1 });
+  const ends = (mapId) => endsIn(spellTurns(mapId, skills, ["ember"]), "burn");
+
+  assert.equal(ends(DEAD_ZONE), 4);
+  assert.equal(ends(RAVINE), 5);
+});
+
+// Catches the fire fed by „Podsycenie” on a map that suppresses its tree.
+test("„Podsycenie” feeds no fire on Martwa strefa: it ends after 4 turns there despite „Iskra”, not on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("emberSpell", 100, { emberFeeding: 1 });
+  const fifth = (mapId) =>
+    spellTurns(mapId, skills, ["ember", "spark"], "bear")[4].creatureEffects
+      .burn.ends;
+
+  assert.equal(fifth(DEAD_ZONE), true);
+  assert.equal(fifth(RAVINE), false);
+});
+
+// Catches the price of „Szron” lessened by „Tańszy szron” on a map that suppresses its tree.
+test("„Tańszy szron” takes nothing off the price of „Szron” on Martwa strefa: 25 nature energy there, 20 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("frostSpell", 100, { cheaperFrost: 1 });
+  const first = (mapId) =>
+    spellTurns(mapId, skills, ["frost"], "wolf", 22)[0].characterAction?.action
+      .kind;
+
+  assert.equal(first(DEAD_ZONE), undefined);
+  assert.equal(first(RAVINE), "frost");
+});
+
+// Catches the turns of „Dłuższy szron” added on a map that suppresses its tree.
+test("„Dłuższy szron” adds no turn to the frost on Martwa strefa: 2 turns there, 4 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("frostSpell", 100, { longerFrost: 1 });
+  const ends = (mapId) => endsIn(spellTurns(mapId, skills, ["frost"]), "slow");
+
+  assert.equal(ends(DEAD_ZONE), 2);
+  assert.equal(ends(RAVINE), 4);
+});
+
+// Catches the damage of „Kruchy lód” added on a map that suppresses its tree.
+test("„Kruchy lód” adds no damage to „Iskra” on a slowed wolf on Martwa strefa: 6 there, 9 on Las — jar", () => {
+  // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
+  const skills = bought("frostSpell", 100, { brittleIce: 1 });
+  const damage = (mapId) =>
+    spellTurns(mapId, skills, ["frost", "spark"])[1].characterAction.damage;
+
+  assert.equal(damage(DEAD_ZONE), 6);
+  assert.equal(damage(RAVINE), 9);
 });

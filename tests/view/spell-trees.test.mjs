@@ -1,4 +1,4 @@
-// The five spell trees of the mage on the screen Postać (D-199) and in the screen Wiedza (D-416): the
+// The spell trees of the mage on the screen Postać (D-199) and in the screen Wiedza (D-416): the
 // rows of the trees, the words, values and prices of their branches, and the line of steps of each
 // numeric branch. Every expected value is written out here from the decisions and the task's text,
 // not computed by the code under test.
@@ -29,9 +29,9 @@ const understanding = (trees) => ({
 
 // Catches a spell tree missing from the screen Postać, a first threshold read from anywhere but the
 // data, and a row that shows points or a waiting mark at practice 0.
-test("each of the five spell trees stands on the screen Postać as a row at level 1 with its first threshold", () => {
+test("each of the five spell trees from „Otulina” to „Odnowa” stands on the screen Postać as a row at level 1 with its first threshold", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   assert.deepEqual(treeRow(skilled("wrapSpell"), "wrapSpell", {}), {
     name: "Rzucanie czaru Otulina",
     level: "poziom 1",
@@ -78,7 +78,7 @@ test("each of the five spell trees stands on the screen Postać as a row at leve
 // name, and a bar that is not full, or still shows a next threshold, after the last one.
 test("a spell tree's row counts one level and one point for each threshold reached, and after the last threshold a full bar with „najwyższy”", () => {
   // decision: D-199 "Each known tree stands as a row in columns: its name, „poziom {p}”, a bar of its practice up to its next threshold with „{wprawa} / {próg}”, or after its last threshold a full bar with „najwyższy”"
-  // decision: D-495 "The eighteen character skills give a level and a point at each of these amounts of practice"
+  // decision: D-495 "The twenty character skills give a level and a point at each of these amounts of practice"
   // 15 practice of Podmuch reaches the thresholds 5 and 15: level 3 and two points, and 15 of the 30 the next asks.
   assert.deepEqual(treeRow(skilled("gustSpell", 15), "gustSpell", {}), {
     name: "Rzucanie czaru Podmuch",
@@ -239,7 +239,7 @@ test("the branches with no number of the spell trees give their description and 
 // Catches the five trees listed out of the order of the data, a branch of another tree in a row, a
 // line of steps given to a branch with no number, and a line of steps missing from a numeric branch
 // or its values or prices written wrongly.
-test("the five spell trees stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
+test("the five spell trees from „Otulina” to „Odnowa” stand in the screen Wiedza in the order of the data, each with its branches, and each numeric branch with its line of steps", () => {
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn"
   // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
   // decision: D-416 "An open tree shows each branch with its name, „{n} stopni”, its description from the data and the prices of all its steps in turn, and under the description, in both layouts, its steps as tiles: first the value with no step of the branch bought, then each step in turn with its price and the value it gives"
@@ -465,5 +465,68 @@ test("the tiles of the spell trees give their dots, their tier heading and reach
       tier: "od poziomu 1",
       tierReached: true,
     },
+  );
+});
+
+// Catches a unit of turns in one form for every number, a number of a branch other than the task's, and
+// a branch with no number that shows a value or a line of steps.
+test("the branches of „Żar” and „Szron” read their values and prices on the screen Postać, the two with no number a price alone", () => {
+  // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values."
+  const ember = skilled("emberSpell");
+  const frost = skilled("frostSpell");
+  assert.deepEqual(
+    [
+      branchWords(ember, "strongerEmber"),
+      branchWords(ember, "longerEmber"),
+      branchWords(ember, "emberFeeding"),
+      branchWords(frost, "cheaperFrost"),
+      branchWords(frost, "longerFrost"),
+      branchWords(frost, "brittleIce"),
+    ],
+    [
+      "Mocniejszy żar 0/2 — Żar parzy mocniej · teraz 3 obrażenia → po kupnie 4 obrażenia · cena 1",
+      "Dłuższy żar 0/2 — Żar tli się dłużej · teraz 4 tury → po kupnie 5 tur · cena 1",
+      "Podsycenie 0/1 — Iskra podsyca żar · cena 3",
+      "Tańszy szron 0/2 — Szron kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
+      "Dłuższy szron 0/2 — Szron trzyma dłużej · teraz 2 tury → po kupnie 4 tury · cena 1",
+      "Kruchy lód 0/1 — Iskra mocniej rani spowolnione stworzenie · cena 3",
+    ],
+  );
+});
+
+test("the trees of „Żar” and „Szron” stand in the screen Wiedza with tiles of steps at their numeric branches alone", () => {
+  // decision: D-416 "A branch whose data give no number shows its description and its prices with no steps as tiles."
+  const trees = knownTrees(understanding(["frostSpell", "emberSpell"]));
+  assert.deepEqual(
+    trees.map((tree) => [
+      tree.name,
+      tree.branchList.map((branch) => [
+        branch.name,
+        branch.costs,
+        branch.values?.steps.map((step) => step.value) ?? null,
+      ]),
+    ]),
+    [
+      [
+        "Rzucanie czaru Żar",
+        [
+          ["Mocniejszy żar", "1 · 1 pkt", ["4 obrażenia", "5 obrażeń"]],
+          ["Dłuższy żar", "1 · 2 pkt", ["5 tur", "6 tur"]],
+          ["Podsycenie", "3 pkt", null],
+        ],
+      ],
+      [
+        "Rzucanie czaru Szron",
+        [
+          [
+            "Tańszy szron",
+            "1 · 1 pkt",
+            ["20 energii natury", "15 energii natury"],
+          ],
+          ["Dłuższy szron", "1 · 2 pkt", ["4 tury", "6 tur"]],
+          ["Kruchy lód", "3 pkt", null],
+        ],
+      ],
+    ],
   );
 });

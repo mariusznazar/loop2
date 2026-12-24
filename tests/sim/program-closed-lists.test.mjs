@@ -148,6 +148,8 @@ const ACTION_KINDS = [
   "spark",
   "gust",
   "gale",
+  "ember",
+  "frost",
   "sense",
   "renew",
 ];
@@ -201,6 +203,8 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "spark" }),
   rule(ALWAYS, { kind: "gust" }),
   rule(ALWAYS, { kind: "gale" }),
+  rule(ALWAYS, { kind: "ember" }),
+  rule(ALWAYS, { kind: "frost" }),
   rule(ALWAYS, { kind: "sense", resource: "moss" }),
   rule(ALWAYS, { kind: "renew", item: "club" }),
 ]);

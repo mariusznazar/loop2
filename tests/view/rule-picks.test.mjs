@@ -136,6 +136,8 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "spark",
     "gust",
     "gale",
+    "ember",
+    "frost",
     "pressure",
     "equip",
   ]);

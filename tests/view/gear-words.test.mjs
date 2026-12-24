@@ -217,7 +217,7 @@ test("the paragraph of an encounter and the chronicle write the refill and the b
   });
   assert.ok(
     text.includes(
-      "Mag bierze włócznię z plecaka do ręki · Mag uderza: wilk 18/24 · Włócznia pękła",
+      "Mag bierze włócznię z plecaka do ręki · Mag uderza włócznią: wilk 18/24 · Włócznia pękła",
     ),
     text,
   );
@@ -279,7 +279,7 @@ test("a strike that refilled the empty main hand reads its refill as an element 
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza: wilk 18/24 · Wilk pokonany.",
+    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.",
   );
 });
 

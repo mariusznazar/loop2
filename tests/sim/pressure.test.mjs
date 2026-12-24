@@ -121,6 +121,8 @@ test("„Ucisk” stands in „Żywność i walka” after „Odskocz” and bef
       "spark",
       "gust",
       "gale",
+      "ember",
+      "frost",
       "pressure",
       "equip",
     ],

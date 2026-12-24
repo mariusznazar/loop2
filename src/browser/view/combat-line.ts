@@ -17,6 +17,7 @@ import { capitalized } from "./capitalized.js";
 import type {
   CombatCharacterAction,
   CombatCreatureAction,
+  CombatExchange,
   CombatOutcome,
   Condition,
   LastCombat,
@@ -83,6 +84,8 @@ function conditionText(condition: Condition): string {
     return `${def.label} ${number} ${RESOURCES[condition.resource].name}`;
   if (condition.kind === "itemBelow")
     return `${def.label} ${number} ${ITEMS[condition.item].name}`;
+  if (condition.kind === "itemAtLeast")
+    return `${def.label} ${number} ${capitalized(ITEMS[condition.item].name)}`;
   return `${def.label} ${number}`;
 }
 
@@ -101,21 +104,50 @@ function programText(creatureId: LastCombat["creatureId"]): string {
 }
 
 /**
- * The words of the creature's part of a turn, none where the turn holds none (D-146): its strike with
- * the health it took, or as a blocked blow where it took none (D-147), its dodge, or its turn lost to
- * „Zawierucha”, in which it gets up from the ground (D-140).
+ * The words of what the creature does in a turn: its strike with the health it took, or as a blocked
+ * blow where it took none (D-147), its dodge, or the turn it loses. A turn that slowing alone took
+ * reads the frost holding it; any other lost turn reads its getting up from the ground (D-140).
  */
-function creatureTurnWords(
-  blow: CombatCreatureAction | null,
-  name: string,
-): string[] {
-  if (blow === null) return [];
+function creatureActionWords(
+  blow: CombatCreatureAction,
+  subject: string,
+  slowingTook: boolean,
+): string {
   if (blow.kind === "strike") {
     const taken = blow.damage === 0 ? "cios zablokowany" : `−${blow.damage}`;
-    return [`${capitalized(name)} gryzie: ${taken}`];
+    return `${subject} gryzie: ${taken}`;
   }
-  if (blow.kind === "lost") return [`${capitalized(name)} zbiera się z ziemi`];
-  return [`${capitalized(name)} odskakuje`];
+  if (blow.kind === "dodge") return `${subject} odskakuje`;
+  return slowingTook
+    ? `${subject} grzęźnie w szronie`
+    : `${subject} zbiera się z ziemi`;
+}
+
+/**
+ * The words of the creature's part of a turn, none where the turn holds none (D-146): the fire before
+ * its action, the frost a slowed creature goes through to act, the action, and then the end of each
+ * effect whose last turn this is, the fire's first (D-147).
+ */
+function creatureTurnWords(
+  exchange: CombatExchange,
+  creature: { name: string; health: number },
+): string[] {
+  const blow = exchange.creatureAction;
+  const { burn, slow } = exchange.creatureEffects ?? {};
+  const subject = capitalized(creature.name);
+  const parts: string[] = [];
+  if (burn)
+    parts.push(
+      `${subject} płonie: ${creature.name} ${burn.creatureHealth}/${creature.health}`,
+    );
+  if (blow !== null) {
+    if (slow && blow.kind !== "lost")
+      parts.push(`${subject} brnie przez szron`);
+    parts.push(creatureActionWords(blow, subject, slow?.takesTurn === true));
+  }
+  if (burn?.ends) parts.push(`${subject} gaśnie`);
+  if (slow?.ends) parts.push(`${subject} otrząsa się ze szronu`);
+  return parts;
 }
 
 /**
@@ -148,8 +180,13 @@ function characterTurnWords(
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();
+    // An ordinary blow names its weapon; a kick and a spell use none (D-147, D-444).
+    const weapon =
+      character.action.kind === "strike"
+        ? ` ${ITEMS[character.action.item].instrumental}`
+        : "";
     actions.push(
-      `${words.capital} ${action}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
+      `${words.capital} ${action}${weapon}: ${creature.name} ${character.creatureHealth}/${creature.health}`,
     );
   }
   // The break follows the strike that caused it, before the next turn (D-147, D-340).
@@ -180,10 +217,7 @@ function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
   if (!result) return [];
   const creature = CREATURES[combat.creatureId];
   const lines = result.exchanges.flatMap((exchange) => {
-    const creatureWords = creatureTurnWords(
-      exchange.creatureAction,
-      creature.name,
-    );
+    const creatureWords = creatureTurnWords(exchange, creature);
     const characterWords =
       exchange.characterAction === null
         ? []

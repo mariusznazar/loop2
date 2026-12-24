@@ -51,11 +51,17 @@ function goingOn(game) {
     kind: "leatherTunic",
     numbers: { insulation: 27, minutes: 910 },
     wear: 3,
+    madeHere: true,
   };
   const { run } = game.loops[2];
   run.character.backpack.club = 1;
   run.character.backpackPieces = [
-    { kind: "club", numbers: { damage: 15, blows: 24 }, wear: 2 },
+    {
+      kind: "club",
+      numbers: { damage: 15, blows: 24 },
+      wear: 2,
+      madeHere: true,
+    },
   ];
   run.figure = { archetype: "craftsman", at: { q: 1, r: 1 } };
   run.campfires = [{ at: { q: 1, r: 1 }, minutesLeft: 7 }];

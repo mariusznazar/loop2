@@ -239,6 +239,16 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
     sourceUrl: "https://game-icons.net/1x1/lorc/whirlwind.html",
     changes: CHANGES,
   },
+  "burning-embers": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/burning-embers.html",
+    changes: CHANGES,
+  },
+  "frozen-orb": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/frozen-orb.html",
+    changes: CHANGES,
+  },
   "radar-sweep": {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/radar-sweep.html",

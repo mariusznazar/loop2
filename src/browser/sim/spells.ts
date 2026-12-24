@@ -1,6 +1,7 @@
 import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT } from "./data/gear.js";
-import { BRANCHES, type BranchEffect, type BranchId } from "./data/skills.js";
+import type { BranchEffect } from "./data/branch-effects.js";
+import { BRANCHES, type BranchId } from "./data/skills.js";
 import { hexDistance } from "./hex.js";
 import type { GameEvent } from "./run.js";
 import { branchRank, skillBonus } from "./skills.js";
