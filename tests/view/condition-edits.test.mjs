@@ -6,6 +6,7 @@
 // which must store it as it stands; the depth of 100 lists is written out.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import {
   createCharacter,
   send,
@@ -529,4 +530,29 @@ test("a move of a row sets the streak and the count of its rule to zero", () => 
   assert.deepEqual(after.ruleCounts, { 1: 0 });
   assert.equal(after.run.streak, 0);
   assert.equal(after.run.defeatedAttacks, 0);
+});
+
+test("a rule switched to the condition starts with 40, and it stands last in „Inne”", () => {
+  const program = programFromRules({
+    condition: ALWAYS,
+    action: { kind: "wander" },
+  });
+  const [group] = program.groups;
+  const changed = withConditionKind(
+    program,
+    group.id,
+    0,
+    "attackPossibleWithin",
+    [],
+    [],
+  );
+  assert.deepEqual(changed.groups[0].rules[0].condition, {
+    kind: "attackPossibleWithin",
+    value: 40,
+  });
+  const other = Object.entries(CONDITIONS)
+    .filter(([, def]) => def.group === "other")
+    .sort(([, a], [, b]) => a.place - b.place)
+    .map(([id]) => id);
+  assert.equal(other.at(-1), "attackPossibleWithin");
 });

@@ -4,7 +4,6 @@
 // minute 15.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { conditionHolds } from "../../dist/browser/sim/program.js";
 import {
@@ -12,7 +11,6 @@ import {
   checkStoredProgram,
 } from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
-import { withConditionKind } from "../../dist/browser/view/condition-edits.js";
 import { programFromRules } from "./program-fixture.mjs";
 
 const within = (value) => ({ kind: "attackPossibleWithin", value });
@@ -154,26 +152,4 @@ test("the program takes the numbers 1 to 240 in steps of 1 and a stored one keep
     assert.throws(() => checkProgram(program(value), null));
   assert.deepEqual(condition(checkStoredProgram(program(900))), within(900));
   assert.throws(() => checkStoredProgram(program("40")));
-});
-
-test("a rule switched to the condition starts with 40, and it stands last in „Inne”", () => {
-  const program = programFromRules({
-    condition: ALWAYS,
-    action: { kind: "wander" },
-  });
-  const [group] = program.groups;
-  const changed = withConditionKind(
-    program,
-    group.id,
-    0,
-    "attackPossibleWithin",
-    [],
-    [],
-  );
-  assert.deepEqual(changed.groups[0].rules[0].condition, within(40));
-  const other = Object.entries(CONDITIONS)
-    .filter(([, def]) => def.group === "other")
-    .sort(([, a], [, b]) => a.place - b.place)
-    .map(([id]) => id);
-  assert.equal(other.at(-1), "attackPossibleWithin");
 });
