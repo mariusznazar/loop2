@@ -1,5 +1,5 @@
 import type { ArchetypeId } from "./archetypes.js";
-import type { ItemId } from "./items.js";
+import type { ItemId, TargetProperty } from "./items.js";
 import type { CreatureId } from "./creatures.js";
 import type { SkillId } from "./skills.js";
 
@@ -23,6 +23,8 @@ export type Revelation =
   | { kind: "ingredientCollected" }
   /** The first piece of the item crafted with „Wytwórz”. */
   | { kind: "crafted"; item: ItemId }
+  /** The first piece crafted with „Wytwórz” of any item whose row holds the property (D-121). */
+  | { kind: "craftedAny"; property: TargetProperty }
   /** The first campfire crafted. */
   | { kind: "campfireCrafted" }
   /** The first finished „Zapal”, of a campfire or of an item: the spell lights a fire (D-121). */

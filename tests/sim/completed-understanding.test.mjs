@@ -1,8 +1,10 @@
 // The Understanding of a carried game (D-118, D-195, D-548): the held one joined with a new game's, then
-// completed by what follows from the discovery itself, until nothing new comes.
+// completed by what follows from the discovery itself and from a crafting a held action proves, until
+// nothing new comes.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { completedUnderstanding } from "../../dist/browser/sim/completed-understanding.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 
 const NOTHING = {
@@ -241,6 +243,65 @@ test("no other event adds anything, even for an item the player probably held", 
   );
   assert.ok(!result.items.includes("stone"));
   assert.ok(!result.actions.includes("gather"));
+});
+
+// Made-up data for the craftings: two actions revealed by the crafting of the club alone, as items and
+// conditions can be, entries revealed by the first crafting of any enchantable thing, which the club is,
+// and one by that of any piece of clothing, which it is not.
+const CRAFTINGS = {
+  actions: {
+    renew: { revealedBy: { kind: "crafted", item: "club" } },
+    swing: { revealedBy: { kind: "crafted", item: "club" } },
+    flame: { revealedBy: { kind: "craftedAny", property: "enchantable" } },
+    warmth: { revealedBy: { kind: "craftedAny", property: "clothing" } },
+  },
+  conditions: {
+    worn: { revealedBy: { kind: "craftedAny", property: "enchantable" } },
+  },
+  items: {
+    club: { enchantable: true },
+    tunic: { clothing: {} },
+    grip: { revealedBy: { kind: "crafted", item: "club" } },
+    thread: { revealedBy: { kind: "crafted", item: "tunic" } },
+  },
+  creatures: {},
+  skills: {},
+};
+
+test("a held action of a named crafting brings what that crafting reveals and what a list with the item reveals", () => {
+  // decision: D-548 "The crafting of one named item is such an event of an entry too: an action held that the data reveal by that crafting proves that the player crafted the item, so carrying adds also what the same crafting reveals"
+  const result = completedUnderstanding(
+    held({ actions: ["renew"] }),
+    NOTHING,
+    CRAFTINGS,
+  );
+  assert.deepEqual(result.actions, ["renew", "swing", "flame"]);
+  assert.deepEqual(result.conditions, ["worn"]);
+  assert.deepEqual(result.items, ["grip"]);
+});
+
+test("a held action of the crafting of any thing of a list proves no thing, and a held item no crafting", () => {
+  // decision: D-548 "An action that the data reveal by the crafting of any item of a list proves no item of it, and an item held proves no crafting."
+  const lists = { actions: ["flame"], items: ["club", "tunic"] };
+  const result = completedUnderstanding(held(lists), NOTHING, CRAFTINGS);
+  assert.deepEqual(result, held(lists));
+});
+
+test("the actions today's data reveal by the crafting of one named item are those carrying may take as its proof", () => {
+  // A held action of this list makes a carried game take its item as crafted (D-548). Whoever changes
+  // one, or gives one a second way in, decides whether the action still proves the crafting, and
+  // changes D-548 where it does not.
+  const byNamedCrafting = Object.fromEntries(
+    Object.entries(ACTIONS)
+      .filter(([, action]) => action.revealedBy?.kind === "crafted")
+      .map(([id, action]) => [id, action.revealedBy]),
+  );
+  assert.deepEqual(byNamedCrafting, {
+    flintCampfire: { kind: "crafted", item: "flint" },
+    flintItem: { kind: "crafted", item: "flint" },
+    tend: { kind: "crafted", item: "bandage" },
+    renew: { kind: "crafted", item: "club" },
+  });
 });
 
 test("the entries reveal one another until nothing new comes", () => {
