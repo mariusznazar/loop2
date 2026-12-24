@@ -3,8 +3,11 @@
 // and a tool of a pocket with the uses it has left (D-467). The same words of the wear of the weapon
 // serve the screen Postać (D-467), and the words of a piece, which follow its kind, serve its other
 // slots and the tiles of the chest of Siedziba (D-461, D-475).
+import type { EnchantmentKind } from "../sim/data/enchanting.js";
 import { GEAR_PLACES, GEAR_SLOTS, type GearSlot } from "../sim/data/gear.js";
 import { ITEMS, type CountedWeaponId, type ItemId } from "../sim/data/items.js";
+import type { MapId } from "../sim/data/maps.js";
+import { powerOf } from "../sim/enchanting.js";
 import { keptPieceByPiece, wearLimit, type Piece } from "../sim/pieces.js";
 import type { Gear, GearPieces, Wear } from "../sim/types.js";
 import { blowLimit, isCountedWeapon } from "../sim/wear.js";
@@ -58,15 +61,31 @@ function usesWords(piece: Piece): string {
 }
 
 /**
+ * The words of each power in a piece (D-467), with the number the piece keeps: „szron” says none, its
+ * number being the turns of the slowing.
+ */
+const ENCHANTMENT_WORDS: Record<EnchantmentKind, (value: number) => string> = {
+  flame: (value) => `płomyk ${value}`,
+  ember: (value) => `żar ${value} na turę`,
+  frost: () => "szron",
+  warmth: (value) => `ciepło ${value} min`,
+};
+
+/** „, {zaklęcie}”, which follows the numbers of an enchanted piece, and nothing for a piece with none. */
+function enchantmentWords({ enchantment }: Piece): string {
+  if (enchantment === undefined) return "";
+  return `, ${ENCHANTMENT_WORDS[enchantment.kind](enchantment.value)}`;
+}
+
+/**
  * The numbers of a piece kept piece by piece in the words of its kind, without its name (D-467, D-471): of a
  * weapon „16/22 ciosów, 14 obrażeń”, {d} its damage; of a piece of clothing „{n}/{limit} min, −{p} % chłodu”,
  * {p} its insulation; of a shield „{n}/{limit} ciosów, zdejmuje {r} obrażeń”, {r} the damage it takes off a
  * blow; of a tool „24/30 użyć, 4 min szybciej”, {m} the minutes by which it shortens, and of a tool that
  * shortens nothing „24/30 użyć”, with no minutes (D-467). {limit} is the piece's own blows, minutes or
- * uses (`wearLimit`) and {n} that limit less its wear. The details of an item write these alone, under
- * its name. Pure.
+ * uses (`wearLimit`) and {n} that limit less its wear. Pure.
  */
-export function pieceNumbers(piece: Piece): string {
+function kindNumbers(piece: Piece): string {
   const row = ITEMS[piece.kind];
   const left = `${leftOf(piece)}/${wearLimit(piece)}`;
   if (row.tool !== undefined) {
@@ -80,6 +99,14 @@ export function pieceNumbers(piece: Piece): string {
   if (row.shield !== undefined)
     return `${left} ciosów, zdejmuje ${damageCount(piece.numbers.reduction!)}`;
   return `${left} ciosów, ${damageCount(piece.numbers.damage!)}`;
+}
+
+/**
+ * The numbers of a piece and after them its enchantment (D-467), as in „16/22 ciosów, 14 obrażeń,
+ * płomyk 4”. The details of an item write these alone, under its name. Pure.
+ */
+export function pieceNumbers(piece: Piece): string {
+  return `${kindNumbers(piece)}${enchantmentWords(piece)}`;
 }
 
 /**
@@ -140,23 +167,37 @@ function pocketEntries(gear: Gear, gearPieces: GearPieces): GearEntry[] {
 }
 
 /**
- * The entries of the gear of a character of a map run: the main hand's piece with the words of its
- * place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in brackets right
- * after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), then what the pockets hold
- * (`pocketEntries`); none where the character holds nothing.
+ * „ tu nie działa” after the words of an enchanted piece whose power the map `mapId` silences (D-467,
+ * D-120), and nothing for a piece with no enchantment or with one that acts there.
  */
-function gearEntries(character: {
-  gear: Gear;
-  gearPieces: GearPieces;
-  wear: Wear;
-}): GearEntry[] {
+function silentWords(piece: Piece | null, mapId: MapId): string {
+  const silent =
+    piece?.enchantment !== undefined && powerOf(piece, mapId) === undefined;
+  return silent ? " tu nie działa" : "";
+}
+
+/**
+ * The entries of the gear of a character of a map run on the map `mapId`: the main hand's piece with the
+ * words of its place (for instance „patyk w ręku”) and, where the piece is a weapon, its words in
+ * brackets right after (for instance „tłuk w ręku (Tłuk — 14/20 ciosów, 12 obrażeń)”), with
+ * `silentWords` closing them, then what the pockets hold (`pocketEntries`); none where the character
+ * holds nothing.
+ */
+function gearEntries(
+  character: { gear: Gear; gearPieces: GearPieces; wear: Wear },
+  mapId: MapId,
+): GearEntry[] {
   const { gear, gearPieces, wear } = character;
   const entries: GearEntry[] = [];
   if (gear.mainHand !== null) {
     const worn = mainHandWords(gear.mainHand, gearPieces.mainHand, wear);
+    const words =
+      worn === null
+        ? ""
+        : ` (${worn}${silentWords(gearPieces.mainHand, mapId)})`;
     entries.push({
       item: gear.mainHand,
-      text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${worn === null ? "" : ` (${worn})`}`,
+      text: `${ITEMS[gear.mainHand].name} ${GEAR_PLACES.mainHand.line}${words}`,
     });
   }
   entries.push(...pocketEntries(gear, gearPieces));
@@ -164,16 +205,16 @@ function gearEntries(character: {
 }
 
 /**
- * The badges of the gear of a character of a map run (D-311, D-467): one for each entry of the line of
- * the gear, in its order, with the icon of its item; none where the character holds nothing, the „nic”
- * under the heading being the screen's. Pure: it reads the character and changes nothing.
+ * The badges of the gear of a character of a map run on the map `mapId` (D-311, D-467): one for each
+ * entry of the line of the gear, in its order, with the icon of its item; none where the character holds
+ * nothing, the „nic” under the heading being the screen's. Pure: it reads the character and changes
+ * nothing.
  */
-export function gearBadges(character: {
-  gear: Gear;
-  gearPieces: GearPieces;
-  wear: Wear;
-}): ItemBadge[] {
-  return gearEntries(character).map(({ item, text }) => ({
+export function gearBadges(
+  character: { gear: Gear; gearPieces: GearPieces; wear: Wear },
+  mapId: MapId,
+): ItemBadge[] {
+  return gearEntries(character, mapId).map(({ item, text }) => ({
     icon: ITEMS[item].icon,
     text,
   }));

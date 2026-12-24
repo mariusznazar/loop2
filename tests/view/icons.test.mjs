@@ -229,6 +229,10 @@ const TITLES = {
   sparkles: "Sparkles icon",
   "stone-wheel": "Stone wheel icon",
   "sewing-needle": "Sewing needle icon",
+  "candle-flame": "Candle flame icon",
+  "flaming-arrow": "Flaming arrow icon",
+  "ice-spear": "Ice spear icon",
+  sun: "Sun icon",
 };
 
 /**
@@ -306,6 +310,10 @@ const ACTION_ICONS = [
   { name: "Otul", icon: "heat-haze" },
   { name: "Wyczuj", icon: "radar-sweep" },
   { name: "Odnów", icon: "glowing-hands" },
+  { name: "Zaklnij płomykiem", icon: "candle-flame" },
+  { name: "Zaklnij żarem", icon: "flaming-arrow" },
+  { name: "Zaklnij szronem", icon: "ice-spear" },
+  { name: "Zaklnij ciepłem", icon: "sun" },
 ];
 
 /** The icons of the creatures, one line each after the actions' and in the order of the data: the wolf's, the bear's, then the fox's (creatures.ts). */

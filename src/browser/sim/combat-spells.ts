@@ -15,7 +15,9 @@ import type {
 
 /**
  * What the turns of an encounter carry from one to the next: the health of both sides, the one reduction
- * waiting for the next damaging strike with whether a dodge set it (D-144), the practice gathered, the
+ * waiting for the next damaging strike with whether a dodge set it (D-144), the damage a waiting
+ * „płomyk” takes off the creature's next blow and whether the one power of an enchanted weapon has
+ * acted (D-791), the practice gathered, the
  * character as its gear and backpack stand, its nature energy and its Otulina, the lasting effects on
  * the creature (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
  */
@@ -25,6 +27,9 @@ export type Fight = {
   pendingReduction: number;
   /** Whether the waiting reduction was set by „Odskocz”, the only one that gives practice of the dodge. */
   pendingDodge: boolean;
+  /** 0 where no „płomyk” waits. */
+  flame: number;
+  powerActed: boolean;
   practice: Practice;
   character: RunCharacter;
   natureEnergy: number;

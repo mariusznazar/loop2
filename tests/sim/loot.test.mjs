@@ -103,6 +103,24 @@ test("a beaten wolf with room puts its skin and its fang into the backpack in th
   });
 });
 
+// Catches a completion checked before the loot enters the backpack. No map of the data asks for a piece
+// of loot, so a solving condition that does is laid on Las.
+test("the loot of a beaten wolf can complete the map in the minute its turns resolve", () => {
+  // decision: D-71 "The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked."
+  const asking = {
+    ...MAPS.forest,
+    solving: { backpackItem: { item: "wolfHide", count: 1 } },
+  };
+  const { run, events } = stepMinute(
+    encounter({ program: KICK }),
+    asking,
+    KICK,
+  );
+
+  assert.equal(run.completion?.minute, 1);
+  assert.deepEqual(kindsOf(events).slice(-2), ["looted", "mapRunCompleted"]);
+});
+
 test("a beaten wolf with room for one piece takes the skin and loses the fang, in the order of the row", () => {
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."

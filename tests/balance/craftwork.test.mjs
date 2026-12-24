@@ -3,6 +3,8 @@ import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
+  canEnchant,
+  enchantWith,
   existsOnMap,
   isWorkOfAnother,
   makeFromStock,
@@ -216,4 +218,40 @@ test("an entry that is no work of another archetype is not made here", () => {
   const after = makeFromStock(stock, [{ item: "driedBerry", count: 1 }], MAGE);
   assert.equal(after.chest.berry, 3);
   assert.equal(after.chest.driedBerry ?? 0, 0);
+});
+
+// Catches a power that a branch opens put in by the instrument, a power put into a thing of the other
+// kind, and a power put into a thing that carries none.
+// decision: D-794 "Where a reference program names an enchanted thing, the balance instrument enchants the piece it made from the stock (D-477) as a mage at the first level does, with no branch and no chance, so it puts in „płomyk” or „ciepło”, and neither „żar” nor „szron”, which branches open (D-793)."
+test("a mage at the first level puts „płomyk” into a weapon and „ciepło” into clothing, and nothing else", () => {
+  assert.equal(canEnchant("club", "flame"), true);
+  assert.equal(canEnchant("fangKnife", "flame"), true);
+  assert.equal(canEnchant("leatherTunic", "warmth"), true);
+  for (const [item, power] of [
+    ["club", "ember"],
+    ["club", "frost"],
+    ["club", "warmth"],
+    ["leatherTunic", "flame"],
+    ["stick", "flame"],
+    ["hideCarrier", "warmth"],
+    ["club", "noSuchPower"],
+    ["club", "toString"],
+  ])
+    assert.equal(canEnchant(item, power), false, `${power} in ${item}`);
+});
+
+// Catches the base number not taken from the data, a rank of a branch counted, the fang not taken,
+// and a state changed in place.
+test("a worn club takes „płomyk” of 4 for one fang of the chest, and without a fang stays as it was", () => {
+  const club = { kind: "club", numbers: { damage: 12, blows: 20 }, wear: 0 };
+  const worn = { gear: { mainHand: "club" }, gearPieces: { mainHand: club } };
+  const snapshot = JSON.stringify(worn);
+  const made = enchantWith(worn, { wolfFang: 2, stick: 1 }, "club", "flame");
+  assert.deepEqual(made.gearPieces.mainHand, {
+    ...club,
+    enchantment: { kind: "flame", value: 4 },
+  });
+  assert.deepEqual(made.chest, { wolfFang: 1, stick: 1 });
+  assert.equal(JSON.stringify(worn), snapshot);
+  assert.equal(enchantWith(worn, { stick: 1 }, "club", "flame"), null);
 });

@@ -89,8 +89,10 @@ zawierać dokument, nie powoduje wyjątku. Kolejność
 powodów: wartość bez całkowitej `version` to `shape`, inna wersja niż bieżąca to
 `version`, postać o archetypie spoza danych to `archetype`, a dokument poza tym
 źle zbudowany to `shape`. Wczytanie odmawia tylko dokumentowi źle zbudowanemu
-i czyta go ściśle: każdy klucz obecny i żaden obcy (jedyny nieobowiązkowy to
-`madeHere` na egzemplarzu przebiegu mapy, niżej), tylko własne klucze, liczby
+i czyta go ściśle: każdy klucz obecny i żaden obcy (nieobowiązkowe są tylko
+`enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
+`creatureEffects` w turze walki i `power` w działaniu postaci w walce,
+niżej), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego
@@ -180,11 +182,26 @@ i wyposażeniu), a każde miejsce wyposażenia trzyma egzemplarz wtedy i tylko
 wtedy, gdy nazywa rodzaj trzymany egzemplarzami, i jest to egzemplarz tego
 rodzaju; inaczej dokument dostaje `shape`.
 
+Egzemplarz w każdym miejscu może nieść zaklęcie (D-791): klucz `enchantment`
+nieobecny, czyli egzemplarz niezaklęty, albo z dokładnie dwoma kluczami —
+`kind`, mocą z `src/browser/sim/data/enchanting.ts`, która wchodzi w ten rodzaj
+rzeczy (płomyk, żar i szron w broń trzymaną egzemplarzami, ciepło w ubranie), i
+`value`, liczbą całkowitą od 1. Czytnik zapisów poprzednich wersji przenosi
+zaklęcie z egzemplarzem, a złe zaklęcie zabiera ten jeden egzemplarz.
+
 Egzemplarz przebiegu mapy — w plecaku i wyposażeniu przebiegu oraz wyniku walki —
 może nieść znak zrobienia na tej mapie (D-136): klucz `madeHere` nieobecny albo
 `true`. W skrzynce i u postaci drużyny jest kluczem obcym. Liczby
 `madeHereCounts` przebiegu dotyczą tylko przedmiotów liczonych sztukami, a każda
 jest od 1 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu.
+
+Tura walki w zapisie wyniku walki (`exchange`) może nieść `creatureEffects`, czyli
+to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy
+żaden z nich nie działał; gdy jest, ma co najmniej jeden z kluczy `burn` i `slow`,
+a każdy obecny tam, gdzie działał, i żadnego innego. Działanie postaci w walce
+może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember`,
+`frost`, i tylko przy ciosie (`strike`), który zostawił stworzenie przy zdrowiu.
+Cios, który stworzenie zabił, i każde inne działanie nie niosą `power`.
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym

@@ -670,9 +670,9 @@ export const ROWS = {
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
   },
-  // Dead zone suppresses every spell tree of the mage: with Płomyk suppressed the mage lights no fire at
-  // all, so a mage lives through the map without fire, while a craftsman still lights one with
-  // „Skrzesaj”. At 37 °C the body does not cool (D-58). The
+  // Dead zone suppresses every spell tree of the mage and „Zaklinanie przedmiotów”, so that no magic in
+  // a thing acts there either (D-120): with Płomyk suppressed the mage lights no fire at all, so a mage
+  // lives through the map without fire, while a craftsman still lights one with „Skrzesaj”. At 37 °C the body does not cool (D-58). The
   // resources are those of Las; there is no stone and no cap in either direction, as in the predecessor game.
   // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
@@ -712,9 +712,10 @@ export const ROWS = {
       "renewSpell",
       "emberSpell",
       "frostSpell",
+      "enchanting",
     ],
   },
-  // The rungs of Martwa strefa keep its suppressed spells and its heat, as every rung keeps what its opener
+  // The rungs of Martwa strefa keep its suppressed skills and its heat, as every rung keeps what its opener
   // has, and grow harder as it does: the wolves come oftener and sooner, and the streak grows. The number
   // of attacks to beat grows with the streak and moves the share little, since the wolves come often enough
   // that the streak is what a character must live through. They stand after Martwa strefa and before the

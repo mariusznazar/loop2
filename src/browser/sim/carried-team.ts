@@ -143,14 +143,25 @@ function held(
   return answer.kind === "today" ? { id: answer.id } : { gone: answer.name };
 }
 
-/** A piece with its kind under today's identifier; its wear counts as a new piece's where unreadable (D-469). */
+/**
+ * A piece with its kind under today's identifier; its wear counts as a new piece's where unreadable
+ * (D-469). A wrong enchantment loses the piece, as a wrong number does.
+ */
 function carriedPiece(raw: unknown, source?: FormerSource): Read<Piece> {
   const kind = held("items", ownField(raw, "kind"), source);
   if (kind === undefined) return { lost: UNREADABLE };
   if ("gone" in kind) return { lost: kind.gone };
   const numbers = ownField(raw, "numbers");
+  const enchantment = ownField(raw, "enchantment");
   const whole = (wear: unknown) =>
-    orNothing(() => piece({ kind: kind.id, numbers, wear }));
+    orNothing(() =>
+      piece({
+        kind: kind.id,
+        numbers,
+        wear,
+        ...(enchantment !== undefined && { enchantment }),
+      }),
+    );
   const kept = whole(ownField(raw, "wear")) ?? whole(0);
   return kept ? { value: kept } : { lost: NAMES.items(kind.id) };
 }

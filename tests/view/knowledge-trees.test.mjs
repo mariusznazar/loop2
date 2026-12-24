@@ -484,3 +484,27 @@ test("the branches of a tree stand with no indent in the phone layout", async ()
     assert.equal(parseFloat(indent), 0, `the indent is ${indent}`);
   });
 });
+
+// Catches the tree of enchanting drawn anywhere but last, a count of its branches other than five, and
+// an open tree that drops one of them.
+test("the tree „Zaklinanie przedmiotów” is drawn last in the tab „Umiejętności” and opens to its five branches", async () => {
+  // decision: D-416 "The tab „Umiejętności” holds the trees the player knows in the order of the data"
+  await withPage(async (page) => {
+    await mount(page, stateKnowing({ trees: ["enchanting", "kicking"] }));
+    assert.deepEqual(texts(page.root, ".knowledge-tree-name"), [
+      "Kopanie",
+      "Zaklinanie przedmiotów",
+    ]);
+    await press(rowNamed(page.root, "Zaklinanie przedmiotów"));
+    assert.deepEqual(
+      branchesOf(page.root).map((branch) => branch.head),
+      [
+        "Mocniejszy płomyk · 2 stopnie",
+        "Dłuższe ciepło · 1 stopień · od poziomu 2",
+        "Żar w broni · 1 stopień · od poziomu 3",
+        "Szron w broni · 1 stopień · od poziomu 4",
+        "Tańsze zaklinanie · 2 stopnie · od poziomu 5",
+      ],
+    );
+  });
+});

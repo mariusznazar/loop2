@@ -302,7 +302,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Napraw",
       "Naostrz",
       "Załataj",
-      "Otul",
+      "Otul, Zaklnij płomykiem, Zaklnij żarem, Zaklnij szronem, Zaklnij ciepłem",
       "Wyczuj",
       "Odnów",
       "Uderz",

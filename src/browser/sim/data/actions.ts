@@ -1,3 +1,4 @@
+import type { EnchantmentKind } from "./enchanting.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
 import type { TargetProperty } from "./items.js";
@@ -83,6 +84,8 @@ export type ActionDef = {
     tiles?: number;
     blows?: number;
   };
+  /** The power the action puts into its target (D-792); absent for an action that enchants nothing. */
+  enchants?: EnchantmentKind;
   /** Combat-only effect; absent actions belong to ordinary map time. See `CombatEffect`. */
   combat?: CombatEffect;
   /**
@@ -552,5 +555,67 @@ export const ACTIONS = {
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
+  },
+  // The four „Zaklnij” put a power into their target (D-792). „Zaklnij żarem” and „Zaklnij szronem”
+  // come with the tree of the skill that the four grow (D-195).
+  enchantFlame: {
+    label: "Zaklnij płomykiem",
+    question: "Co zakląć?",
+    group: "spells",
+    status: "Zaklina",
+    minutes: 60,
+    itemTargets: { property: "enchantable" },
+    natureEnergy: 40,
+    enchants: "flame",
+    revealedBy: { kind: "craftedAny", property: "enchantable" },
+    icon: "candle-flame",
+    iconTitle: "Candle flame icon",
+    description:
+      "Długi czar, który wkłada w broń płomyk: raz na walkę oślepia on stworzenie i osłabia jego cios.",
+  },
+  enchantEmber: {
+    label: "Zaklnij żarem",
+    question: "Co zakląć?",
+    group: "spells",
+    status: "Zaklina",
+    minutes: 60,
+    itemTargets: { property: "enchantable" },
+    natureEnergy: 40,
+    enchants: "ember",
+    revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
+    icon: "flaming-arrow",
+    iconTitle: "Flaming arrow icon",
+    description:
+      "Długi czar, który wkłada w broń żar: raz na walkę podpala on stworzenie.",
+  },
+  enchantFrost: {
+    label: "Zaklnij szronem",
+    question: "Co zakląć?",
+    group: "spells",
+    status: "Zaklina",
+    minutes: 60,
+    itemTargets: { property: "enchantable" },
+    natureEnergy: 40,
+    enchants: "frost",
+    revealedBy: { kind: "treeDiscovered", skill: "enchanting" },
+    icon: "ice-spear",
+    iconTitle: "Ice spear icon",
+    description:
+      "Długi czar, który wkłada w broń szron: raz na walkę zabiera on stworzeniu turę.",
+  },
+  enchantWarmth: {
+    label: "Zaklnij ciepłem",
+    question: "Co zakląć?",
+    group: "spells",
+    status: "Zaklina",
+    minutes: 60,
+    itemTargets: { property: "clothing" },
+    natureEnergy: 40,
+    enchants: "warmth",
+    revealedBy: { kind: "craftedAny", property: "clothing" },
+    icon: "sun",
+    iconTitle: "Sun icon",
+    description:
+      "Długi czar, który wkłada w ubranie ciepło: grzeje ono na początku wyprawy.",
   },
 } as const satisfies Record<string, ActionDef>;

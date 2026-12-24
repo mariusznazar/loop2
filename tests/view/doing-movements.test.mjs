@@ -16,6 +16,14 @@ const actions = Object.keys(ACTIONS).filter(
   (kind) => ACTIONS[kind].combat === undefined && !GATHERINGS.includes(kind),
 );
 
+/** The actions that need no movement and no thing of their own, which every other action does (D-720). */
+const ENCHANTINGS = [
+  "enchantFlame",
+  "enchantEmber",
+  "enchantFrost",
+  "enchantWarmth",
+];
+
 const chosen = (kind, target = null, phase = "place") =>
   chooseMovement(MOVEMENTS, PLAYS, { kind, target }, phase, () => false);
 
@@ -52,6 +60,7 @@ test("every action outside a fight and gathering has a movement of its own, whic
       movement.kind === "described",
       `the action ${kind} has no movement in the scene; ${HOW_TO_ADD}`,
     );
+    if (ENCHANTINGS.includes(kind)) continue;
     const other = taken.get(shownBy(movement));
     assert.equal(
       other,
@@ -65,14 +74,25 @@ test("every action outside a fight and gathering has a movement of its own, whic
 // invariant: scene-picture-coverage
 test("every action outside a fight and gathering has a held thing that no other of them has", () => {
   // decision: D-720 "The game's data name the movement and the prop of each of these actions, and both enter the game together with the action"
+  const owners = actions.filter((kind) => !ENCHANTINGS.includes(kind));
   for (const kind of actions) {
     const others = new Set(
-      actions.filter((other) => other !== kind).flatMap(thingsOf),
+      owners.filter((other) => other !== kind).flatMap(thingsOf),
     );
     assert.ok(
-      thingsOf(kind).some((thing) => !others.has(thing)),
+      ENCHANTINGS.includes(kind)
+        ? thingsOf(kind).length > 0
+        : thingsOf(kind).some((thing) => !others.has(thing)),
       `the action ${kind} has no held thing of its own in the scene; ${HOW_TO_ADD}`,
     );
+  }
+});
+
+test("the four „Zaklnij” show the movement and the thing of „Otul”", () => {
+  // decision: D-720 "The four „Zaklnij” (D-792) are the exception to a movement and a prop of an action's own: all four show those of „Otul”"
+  for (const kind of ENCHANTINGS) {
+    assert.equal(chosen(kind).movement, chosen("wrap").movement, kind);
+    assert.deepEqual(chosen(kind).held, chosen("wrap").held, kind);
   }
 });
 

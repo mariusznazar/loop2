@@ -432,8 +432,10 @@ test("„Odbiera” stands on Pustkowie with its cap, on Las — matecznik with 
       "gasi: Rzucanie czaru Odnowa",
       "gasi: Rzucanie czaru Żar",
       "gasi: Rzucanie czaru Szron",
+      "gasi: Zaklinanie przedmiotów",
+      "zaklęte rzeczy działają tu jak zwykłe",
     ]);
-    assert.deepEqual(roles(), Array(8).fill("var(--warning)"));
+    assert.deepEqual(roles(), Array(10).fill("var(--warning)"));
   });
 });
 

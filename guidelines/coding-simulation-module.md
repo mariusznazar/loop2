@@ -36,6 +36,7 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | `src/browser/sim/completed-understanding.ts` | copy        | —        |
 | `src/browser/sim/document-checks.ts`         | copy        | —        |
 | `src/browser/sim/element-words.ts`           | copy        | —        |
+| `src/browser/sim/enchanting.ts`              | copy        | —        |
 | `src/browser/sim/first-rule.ts`              | copy        | —        |
 | `src/browser/sim/former-names-lookup.ts`     | copy        | —        |
 | `src/browser/sim/game.ts`                    | exemplar    | D-35     |

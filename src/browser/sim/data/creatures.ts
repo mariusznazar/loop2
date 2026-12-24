@@ -9,6 +9,8 @@ export type CreatureRule = {
 
 export type CreatureDef = {
   name: string;
+  /** The accusative of the name, for a sentence that names the creature as what is struck: „wilka”. */
+  accusative: string;
   /** The name after the preposition „z” („with”), in the form a sentence of the game gives it: „wilkiem”. */
   nameWith: string;
   /** File name in assets/icons, without the extension. */
@@ -30,6 +32,7 @@ export type CreatureDef = {
 export const CREATURES = {
   wolf: {
     name: "wilk",
+    accusative: "wilka",
     nameWith: "wilkiem",
     icon: "wolf-head",
     iconTitle: "Wolf head icon",
@@ -51,6 +54,7 @@ export const CREATURES = {
   },
   bear: {
     name: "niedźwiedź",
+    accusative: "niedźwiedzia",
     nameWith: "niedźwiedziem",
     icon: "bear-head",
     iconTitle: "Bear head icon",
@@ -66,6 +70,7 @@ export const CREATURES = {
   },
   fox: {
     name: "lis",
+    accusative: "lisa",
     nameWith: "lisem",
     icon: "fox-head",
     iconTitle: "Fox head icon",

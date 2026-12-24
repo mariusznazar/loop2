@@ -51,6 +51,8 @@ async (page) => {
           box.left = Math.max(box.left, frame.left);
           box.right = Math.min(box.right, frame.right);
         }
+        // A line clamp hides the lines that start under its box; a line cut partway stays measured.
+        if (style.webkitLineClamp !== "none" && style.overflowY !== "visible" && box.top >= frame.bottom) return null;
         if (scrolls(style.overflowY)) {
           box.top = Math.max(box.top, frame.top);
           box.bottom = Math.min(box.bottom, frame.bottom);
