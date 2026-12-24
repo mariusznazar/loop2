@@ -40,6 +40,7 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { causeOf } from "./rule-fault.js";
 import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
 import { phoneLayout } from "./over-screen.js";
@@ -101,6 +102,14 @@ export type RuleListProps = {
 };
 
 const NO_FAULTS: Record<RuleId, RuleFault> = {};
+const NO_APART: RuleId[] = [];
+
+/** The groups that hold one of the rules `ids`. */
+function groupsHolding(program: Program, ids: RuleId[]): GroupId[] {
+  return program.groups
+    .filter((group) => group.rules.some((rule) => ids.includes(rule.id)))
+    .map((group) => group.id);
+}
 
 export type RuleListHandlers = {
   /**
@@ -245,14 +254,65 @@ export function RuleListView({
   const pendingFocus = useRef<string[] | null>(null);
   const phone = usePhoneLayout();
   const [openFault, setOpenFault] = useState<RuleId | null>(null);
+  // The rule of the open explanation and its cause, set apart by „Pokaż obie reguły” (D-811).
+  const [apartPair, setApartPair] = useState<{
+    of: RuleId;
+    cause: RuleId;
+  } | null>(null);
+  // The pair to scroll to once the groups it stands in are unfolded.
+  const pendingScroll = useRef<{ of: RuleId; cause: RuleId } | null>(null);
   // An explanation goes with its mark: once the rule has no mark, its explanation folds (D-305).
   useEffect(() => {
-    if (openFault !== null && faults[openFault] === undefined)
+    if (openFault !== null && faults[openFault] === undefined) {
       setOpenFault(null);
+      setApartPair(null);
+    }
   }, [faults, openFault]);
 
+  // Both rows of the pair in sight where they fit the window, otherwise the cause alone (D-811).
+  useEffect(() => {
+    const pair = pendingScroll.current;
+    if (pair === null) return;
+    const rowOf = (id: RuleId) =>
+      root.current?.querySelector<HTMLElement>(`[data-rule="${id}"]`) ?? null;
+    const of = rowOf(pair.of);
+    const cause = rowOf(pair.cause);
+    if (of === null || cause === null) return;
+    pendingScroll.current = null;
+    if (typeof cause.scrollIntoView !== "function") return;
+    const rows = [of, cause].map((row) => row.getBoundingClientRect());
+    const top = Math.min(...rows.map((box) => box.top));
+    const bottom = Math.max(...rows.map((box) => box.bottom));
+    if (bottom - top <= window.innerHeight)
+      window.scrollBy({ top: (top + bottom) / 2 - window.innerHeight / 2 });
+    else cause.scrollIntoView({ block: "center" });
+  }, [folded, apartPair]);
+
   function toggleFault(id: RuleId): void {
+    setApartPair(null);
     setOpenFault((current) => (current === id ? null : id));
+  }
+
+  function showBoth(id: RuleId): void {
+    const fault = faults[id];
+    const cause = fault === undefined ? null : causeOf(fault);
+    if (cause === null) return;
+    const unfolded = folded.filter(
+      (each) => !groupsHolding(program, [id, cause]).includes(each),
+    );
+    setApartPair({ of: id, cause });
+    pendingScroll.current = { of: id, cause };
+    if (unfolded.length !== folded.length) onFoldedChange(unfolded);
+  }
+
+  // The mark of a folded header unfolds the group and the explanation of its first rule with a fault.
+  function openGroupFault(groupId: GroupId): void {
+    const group = program.groups.find((each) => each.id === groupId);
+    const first = group?.rules.find((each) => faults[each.id] !== undefined);
+    if (first === undefined) return;
+    setApartPair(null);
+    setOpenFault(first.id);
+    onFoldedChange(folded.filter((each) => each !== groupId));
   }
 
   function commit(next: Program, focus: string[], move?: MoveHint): void {
@@ -319,6 +379,12 @@ export function RuleListView({
     name,
     openFault,
     toggleFault,
+    apart:
+      apartPair !== null && apartPair.of === openFault
+        ? [apartPair.of, apartPair.cause]
+        : NO_APART,
+    showBoth,
+    openGroupFault,
     drag,
     track,
     onOpen,

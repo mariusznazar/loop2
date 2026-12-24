@@ -5,16 +5,20 @@
  * own under the rule's row, so a click on its words does not open the rule. The faults come from the
  * simulation (`standingMarks`) and their words from `rule-fault-words.ts`; this file only draws them.
  */
-import type { PointerEvent } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { isGonePart } from "../sim/gone-parts.js";
 import type { RuleFault } from "../sim/rule-faults.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
+  FAULT_MARK_GROUP,
   FAULT_MARK_RULE,
   ruleFaultWords,
   type CoveringRow,
 } from "./rule-fault-words.js";
+
+/** The button of an explanation that sets the rule and its cause apart (D-811). */
+export const FAULT_BOTH_RULES = "Pokaż obie reguły";
 
 /** The name of the character whose rule the explanations name: the character of the map run, or of the outing. */
 export function markedName(state: GameState): string {
@@ -65,8 +69,57 @@ export function faultWords(
 }
 
 /**
+ * The rule whose row an explanation sets apart with „Pokaż obie reguły” (D-811): the rule a threshold waits
+ * on to gather, or the rule that covers a covered one; null for a contradictory rule, which has no cause.
+ */
+export function causeOf(fault: RuleFault): RuleId | null {
+  if (fault.kind === "threshold") return fault.gatherer;
+  if (fault.kind === "covered") return fault.by;
+  return null;
+}
+
+/** The mark itself, shared by the mark of a rule and the mark of a folded group (D-305). */
+function MarkButton({
+  label,
+  open,
+  controls,
+  onToggle,
+}: {
+  label: string;
+  open?: boolean;
+  controls?: string;
+  onToggle: () => void;
+}) {
+  return (
+    <span
+      className="rule-fault-mark"
+      onPointerDown={(event: PointerEvent<HTMLSpanElement>) =>
+        event.stopPropagation()
+      }
+      onKeyDown={(event: KeyboardEvent<HTMLSpanElement>) =>
+        event.stopPropagation()
+      }
+      onClick={(event: MouseEvent<HTMLSpanElement>) =>
+        event.stopPropagation()
+      }
+    >
+      <ReactButton
+        text="!"
+        kind="secondary"
+        variant="square"
+        label={label}
+        expanded={open}
+        controls={controls}
+        onClick={onToggle}
+      />
+    </span>
+  );
+}
+
+/**
  * The mark of rule `id`: a button that unfolds or folds its explanation, and says so to the reader of the
- * screen. A press on it begins no drag of the row, so the pointer event stops at the mark.
+ * screen. A press on it begins no drag of the row, and a key or a click on it opens no editing, so the
+ * events stop at the mark.
  */
 export function FaultMark({
   id,
@@ -78,30 +131,47 @@ export function FaultMark({
   onToggle: () => void;
 }) {
   return (
-    <span
-      className="rule-fault-mark"
-      onPointerDown={(event: PointerEvent<HTMLSpanElement>) =>
-        event.stopPropagation()
-      }
-    >
-      <ReactButton
-        text="!"
-        kind="secondary"
-        variant="square"
-        label={FAULT_MARK_RULE}
-        expanded={open}
-        controls={open ? explanationId(id) : undefined}
-        onClick={onToggle}
-      />
-    </span>
+    <MarkButton
+      label={FAULT_MARK_RULE}
+      open={open}
+      controls={open ? explanationId(id) : undefined}
+      onToggle={onToggle}
+    />
   );
 }
 
-/** The explanation of a rule's fault, a row of its own under the rule's row (`rule-list-rules`). */
-export function FaultExplanation({ id, words }: { id: RuleId; words: string }) {
+/**
+ * The mark of a folded group whose rules have a fault: a press unfolds the group and the explanation of its
+ * first faulty rule, so it stands in the header and not in the row of a rule (D-305).
+ */
+export function GroupFaultMark({ onToggle }: { onToggle: () => void }) {
+  return <MarkButton label={FAULT_MARK_GROUP} onToggle={onToggle} />;
+}
+
+/**
+ * The explanation of a rule's fault, a row of its own under the rule's row (`rule-list-rules`). Where the
+ * fault has a cause (`causeOf`), it stands with „Pokaż obie reguły” (D-811), which `onBoth` answers.
+ */
+export function FaultExplanation({
+  id,
+  words,
+  onBoth,
+}: {
+  id: RuleId;
+  words: string;
+  onBoth: (() => void) | null;
+}) {
   return (
     <li className="rule-fault-explain" id={explanationId(id)}>
       {words}
+      {onBoth === null ? null : (
+        <ReactButton
+          text={FAULT_BOTH_RULES}
+          kind="action"
+          variant="small"
+          onClick={onBoth}
+        />
+      )}
     </li>
   );
 }

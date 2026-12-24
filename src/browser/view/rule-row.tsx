@@ -42,7 +42,13 @@ import {
   groupSummary,
   type SentencePiece,
 } from "./rule-sentence.js";
-import { FaultExplanation, FaultMark, faultWords } from "./rule-fault.js";
+import {
+  causeOf,
+  FaultExplanation,
+  FaultMark,
+  faultWords,
+  GroupFaultMark,
+} from "./rule-fault.js";
 import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
@@ -280,6 +286,12 @@ export type ListParts = {
   openFault: RuleId | null;
   /** Unfolds the explanation of a rule's fault, or folds it where it stands. */
   toggleFault: (id: RuleId) => void;
+  /** The rules set apart by „Pokaż obie reguły” while its explanation stands (D-811); empty where none is. */
+  apart: readonly RuleId[];
+  /** Sets the rule of an explanation and its cause apart, unfolding the groups of both (D-811). */
+  showBoth: (id: RuleId) => void;
+  /** Unfolds a folded group and the explanation of its first rule with a fault (the mark of its header). */
+  openGroupFault: (groupId: GroupId) => void;
   drag: RuleDrag;
   /** The ref of a control the focus may need to reach, kept under its key while it stands. */
   track: (key: string) => (element: HTMLElement | null) => void;
@@ -424,7 +436,9 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
       <li
         className={`rule-list-row${standing}${
           judged === undefined ? "" : ` bar-${judged.bar}`
-        }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}`}
+        }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}${
+          parts.apart.includes(each.id) ? " rule-apart" : ""
+        }`}
         data-rule={each.id}
         {...(parts.amber === each.id
           ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
@@ -500,7 +514,13 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
         </RowText>
       </li>
       {explained && words !== null ? (
-        <FaultExplanation id={each.id} words={words} />
+        <FaultExplanation
+          id={each.id}
+          words={words}
+          onBoth={
+            causeOf(fault) === null ? null : () => parts.showBoth(each.id)
+          }
+        />
       ) : null}
     </Fragment>
   );
@@ -522,6 +542,10 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const { counts, folded, signs, drag, track, onOpen, edits, pick } = parts;
   const summary = groupSummary(group, counts);
   const isFolded = folded.includes(group.id);
+  // The mark stands in a folded header only, when one of the group's rules has a fault (D-305).
+  const groupFault = isFolded
+    ? group.rules.find((each) => parts.faults[each.id] !== undefined)
+    : undefined;
   const openGroup = () => onOpen({ groupId: group.id, ruleId: null });
   const bar = signs?.judgement.groups[group.id];
   const mark = pick?.marks.get(`group:${group.id}`);
@@ -567,6 +591,11 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
               <span className="rule-list-size">
                 {ruleCountText(summary.ruleCount)}
               </span>
+              {groupFault === undefined ? null : (
+                <GroupFaultMark
+                  onToggle={() => parts.openGroupFault(group.id)}
+                />
+              )}
               {summary.executed === null ? null : (
                 <span className="rule-list-count">
                   {countText(summary.executed)}

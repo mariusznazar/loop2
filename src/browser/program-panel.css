@@ -529,6 +529,15 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * The two rules „Pokaż obie reguły” sets apart (D-811): an outline in `warning` inside the edge of each
+ * row, and no background, so the background and the bar of a rule that wins or runs stay in sight.
+ */
+.rule-list-row.rule-apart {
+  outline: var(--frame-width) solid var(--warning);
+  outline-offset: calc(var(--frame-width) * -1);
+}
+
 @media (width < 1280px) {
   .rule-fault-mark .button {
     min-width: 48px;
