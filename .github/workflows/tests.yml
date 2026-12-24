@@ -18,7 +18,8 @@ name: tests
 # read-only token and no secret, and no step uses the text of the request (its title, its branch
 # name, its description). The actions stand at the commits of their releases, so that a moved tag
 # changes nothing. Beside `npm test` no other command checks anything: the steps before it set the
-# machine up, the job `tests` only reads how the parts ended, and nothing in the file scans for secrets, which GitHub's own scan does.
+# machine up, the job `tests` only reads how the parts ended, and nothing in the file scans for
+# secrets, which GitHub's own scan does.
 on:
   pull_request:
     branches: [main]

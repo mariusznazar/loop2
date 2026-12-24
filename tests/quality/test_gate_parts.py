@@ -130,6 +130,46 @@ class GateParts(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
         self.assertEqual(self.gate.stages_run(), ["foundation-stage"])
 
+    def test_a_part_builds_the_game_before_its_node_tests_and_fails_where_one_of_them_fails(self):
+        # decision: D-405 "A part of the full gate (D-77) runs the stages it holds in the same order and ends at the first that fails, and builds the game only where it holds Node tests or browser tests"
+        # Breaking it: run the Node tests of a part without the build, or let the part go on and pass
+        # whatever they gave.
+        names = [f"tests/{name}.test.mjs" for name in ("one", "two", "three", "browser/page")]
+        parts = [name for name, part in gate_parts().items() if part.node_shares or part.rest]
+        for name in names:
+            self.gate.node_test(name)
+        self.gate.track_files()
+        for part in parts:
+            with self.subTest(part=part, tests="pass"):
+                (self.gate.root / "built").unlink(missing_ok=True)
+                result = self.run_part(part)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([n for n in names if not (self.gate.root / (n + ".ran")).exists()], [])
+        for name in names:
+            self.gate.write(
+                name,
+                'import test from "node:test"; test("fails", () => { throw new Error("no"); });',
+            )
+        (self.gate.root / "stages-run").unlink()
+        for part in parts:
+            with self.subTest(part=part, tests="fail"):
+                result = self.run_part(part)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.gate.stages_run(), ["browser-install"])
+
+    def test_a_part_runs_its_directories_of_python_tests_one_after_another(self):
+        # decision: D-406 "A part of the full gate (D-77) runs its directories of Python tests one after another and starts none after one that fails"
+        # Breaking it: start the directories of a part at the same time, or go on after one that
+        # failed: the second directory then begins.
+        self.gate.write(
+            "tests/another/test_first.py",
+            PASSES.replace("pass\n", 'import time; time.sleep(2); self.fail("no")\n'),
+        )
+        result = self.part_with(PASSES.replace("pass\n", 'open("second-began", "w").close()\n'))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("== tests/another", result.stdout)
+        self.assertFalse((self.gate.root / "second-began").exists())
+
     def test_a_directory_whose_tests_end_with_no_result_fails_the_part(self):
         # A test that ends the process with 0 gives no result, and the exit code alone hides it.
         # Breaking it: take the exit code of the runner for the whole answer.

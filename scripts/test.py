@@ -109,18 +109,24 @@ def run_stages(stages):
     return 0
 
 
+def gate_stages(node, browser, python, checks):
+    """The stages in the order of D-405. The whole gate and each part take theirs from here, so
+    that a stage added later cannot enter the whole gate and be left out of the parts."""
+    stages = [build] if node or browser else []
+    if node:
+        stages.append(lambda: command("node", "--test", *node))
+    if browser:
+        stages.append(browser_tests)
+    stages += python
+    if checks:
+        stages += [foundation_check, instructions_check]
+    return stages
+
+
 def whole_gate():
-    return run_stages(
-        [
-            build,
-            lambda: command("node", "--test", *NODE_TESTS),
-            browser_tests,
-            # The directories of tests run at the same time (D-406).
-            lambda: command(sys.executable, "-B", PYTHON_RUNNER),
-            foundation_check,
-            instructions_check,
-        ]
-    )
+    # Given no directory, the runner runs them all at the same time (D-406).
+    python = [lambda: command(sys.executable, "-B", PYTHON_RUNNER)]
+    return run_stages(gate_stages(NODE_TESTS, browser=True, python=python, checks=True))
 
 
 def node_files(shares):
@@ -178,15 +184,8 @@ def run_part(part):
         print("The selected part holds no test file.", file=sys.stderr)
         return 1
     print(*(f"test file: {name}" for name in files), sep="\n", flush=True)
-    stages = [build] if node or browser else []
-    if node:
-        stages.append(lambda: command("node", "--test", *node))
-    if browser:
-        stages.append(browser_tests)
-    stages += [lambda directory=directory: python_directory(directory) for directory in python]
-    if part.rest:
-        stages += [foundation_check, instructions_check]
-    return run_stages(stages)
+    directories = [lambda directory=directory: python_directory(directory) for directory in python]
+    return run_stages(gate_stages(node, browser, directories, checks=part.rest))
 
 
 def python_file(path):

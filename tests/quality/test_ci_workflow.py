@@ -5,6 +5,7 @@ The workflow is read as text, like those of `tests/deploy/`: no real run is poss
 pull request that carries it, and no test reaches GitHub.
 """
 
+import itertools
 import json
 import re
 import unittest
@@ -130,12 +131,21 @@ class TestsWorkflow(unittest.TestCase):
 
     def test_the_machines_run_every_part_of_the_gate_once_and_are_at_most_four(self):
         # decision: D-950 "GitHub Actions runs the one command of tests on a pull request (D-413) on several standard machines at the same time, at most 4 for one request, each running one part of `npm test` (D-77)"
-        # Breaking it: drop a part from the matrix, or add a part to `scripts/test.py` alone.
-        line = next(line for line in job("part") if line.strip().startswith("part:"))
-        self.assertEqual(json.loads(line.split(":", 1)[1]), list(gate_parts()))
+        # Breaking it: drop a part from the matrix, by its list or by `exclude`, or add a part to
+        # `scripts/test.py` alone.
+        lines = [line for line in job("part") if line.strip()]
+        start = lines.index("    strategy:") + 1
+        strategy = itertools.takewhile(lambda line: line.startswith("      "), lines[start:])
+        self.assertEqual(
+            list(strategy),
+            [
+                "      fail-fast: false",
+                "      matrix:",
+                f"        part: {json.dumps(list(gate_parts()))}",
+            ],
+        )
         self.assertLessEqual(len(gate_parts()), 4)
         self.assertEqual(steps()[-1]["env"], {"PART": "${{ matrix.part }}"})
-        self.assertNotIn("max-parallel", code())
 
     def test_a_part_that_fails_stops_no_other_and_a_new_push_cancels_the_run_before_it(self):
         # Breaking it: drop `fail-fast: false`, whose default cancels the other parts, or
