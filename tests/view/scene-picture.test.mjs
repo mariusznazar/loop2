@@ -225,6 +225,26 @@ test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal —
   );
 });
 
+test("Rozbierz — ognisko walks the mage to the place of the fire, while Wielka odnowa and Przywołaj leave it where it stands", () => {
+  // decision: D-318 "With „Rozbierz — ognisko” it goes to the place of the campfire too."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
+  assert.deepEqual(
+    goalOf(doing({ kind: "dismantleCampfire" })),
+    at(MAGE_AT_FIRE),
+    "dismantleCampfire",
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "greatRenewal" })),
+    STAYS,
+    "greatRenewal",
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "summon", resource: "berry" })),
+    STAYS,
+    "summon",
+  );
+});
+
 test("Skrzesaj — Patyk, Napraw, Naostrz and Załataj leave the mage where it stands, as Zapal — Patyk does", () => {
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const actions = [
@@ -916,6 +936,7 @@ test("no effect where an action that takes pieces out of the backpack ended in t
     "lightItem",
     "feedCampfire",
     "eat",
+    "dismantleCampfire",
   ])
     assert.equal(
       effectOf("stick", 2, 2, [finished(STICK), finished({ kind })]),
@@ -979,6 +1000,41 @@ test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering,
 
 // D-367. Catches „Wyrzuć” left out of the actions that take pieces out of the backpack: it takes one
 // piece too, so a gathering that ends with it in the same reading has no net change that tells a hit.
+// D-365, D-367. Catches a „Przywołaj” that flies from the mage's place, one that shows a miss, or one that
+// is shown beside another gathering in the same reading. The berry bush and the mushroom are the props of the data.
+test("the end of „Przywołaj” flies the thing from its prop to the mage, as a gathering of it does, and shows no miss", () => {
+  // decision: D-365 "At the end of „Przywołaj” the icon of the thing it brings flies to the mage in the same way, from where it flies at a gathering of that thing."
+  // decision: D-367 "„Przywołaj” counts here as a gathering, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
+  const summon = (resource) => ({ kind: "summon", resource });
+  // The bush at 252 × 122, 29 × 27, the mage at 224: as in the gathering of the berry.
+  assert.deepEqual(effectOf("berry", 1, 2, [finished(summon("berry"))], 224), {
+    kind: "flight",
+    href: "/icons/berry-bush.svg",
+    from: { x: 266.5, y: 108.5 },
+    to: { x: 256, y: 118 },
+  });
+  // The mushroom at 233 × 132, 16 × 16: its middle is 241 and its top 124; the mage at 191: body 223.
+  assert.deepEqual(
+    effectOf("mushroom", 0, 1, [finished(summon("mushroom"))], 191),
+    {
+      kind: "flight",
+      href: "/icons/mushrooms.svg",
+      from: { x: 241, y: 124 },
+      to: { x: 223, y: 118 },
+    },
+  );
+  assert.equal(
+    effectOf("berry", 1, 1, [finished(summon("berry"))], 224),
+    null,
+    "nothing brought, no miss shown",
+  );
+  assert.equal(
+    effectOf("berry", 1, 2, [finished(summon("berry")), finished(STICK)], 224),
+    null,
+    "beside another gathering",
+  );
+});
+
 test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the other actions that take pieces out do", () => {
   // decision: D-367 "The scene shows an effect of the end of a gathering"
   // decision: D-367 "Any other reading starts none"

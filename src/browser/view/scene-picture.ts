@@ -1,3 +1,4 @@
+import { campfireHere } from "../sim/branch-actions.js";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { BALANCE } from "../sim/data/balance.js";
@@ -17,7 +18,6 @@ import {
   SCENE_TINT,
 } from "../sim/data/scene.js";
 import type { SceneGlowBoxes, ScenePicture } from "../sim/data/scene.js";
-import { sameHex } from "../sim/hex.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
@@ -213,7 +213,7 @@ function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
 function fireOf(
   run: GameMapRun,
 ): (ScenePlacedSprite & { burning: boolean }) | null {
-  const campfire = run.campfires.find((c) => sameHex(c.at, run.character.at));
+  const campfire = campfireHere(run);
   if (campfire === undefined) return null;
   const burning = campfire.minutesLeft > 0;
   const low = burning && campfire.minutesLeft <= SCENE_FIRE.low.lastMinutes;
