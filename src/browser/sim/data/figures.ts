@@ -11,7 +11,7 @@ import type {
   PartDrawing,
   PartKind,
 } from "./figure-parts.js";
-import type { PartPose, ThingId } from "./movements.js";
+import type { ThingId } from "./movements.js";
 import type { ScenePicture } from "./scene.js";
 
 /** A pixel of a cell, from its left and top edges. */
@@ -41,15 +41,6 @@ export type PartCell<Kind extends PartKind> = PictureCell & {
   points: PointsOf<Kind>;
 } & (Kind extends "torso" | "leg" ? { box: FilledBox } : unknown);
 
-/** A posture of the legs, their quarter turns counted from the torso's own turn. */
-export type LegsPosture = {
-  near: PartPose<"nearLeg">;
-  far: PartPose<"farLeg">;
-};
-
-/** A cell with `legs` shows for that posture of the legs alone, one without them for any other. */
-export type TorsoCell = PartCell<"torso"> & { legs?: LegsPosture };
-
 type DrawingsOf<Kind extends PartKind> = Readonly<
   Partial<Record<PartDrawing<Kind>, PartCell<Kind>>>
 >;
@@ -63,9 +54,7 @@ export type Figure = {
   baseColumn: number;
   /** How many rows of the frame lie below the line the figure stands on. */
   sink: number;
-  torso: Readonly<
-    Partial<Record<PartDrawing<"torso">, readonly [TorsoCell, ...TorsoCell[]]>>
-  >;
+  torso: DrawingsOf<"torso">;
   /** The drawings of the other parts; null for a part the figure does not draw apart. */
   parts: {
     readonly [Part in Exclude<FigurePart, "torso">]: DrawingsOf<
@@ -175,51 +164,45 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
     baseColumn: 32,
     sink: 0,
     torso: {
-      upright: [
-        {
-          picture: MAGE_PARTS,
-          cell: 12,
-          points: {
-            base: { x: 24, y: 30 },
-            neck: { x: 24, y: 22 },
-            nearShoulder: { x: 21, y: 24 },
-            farShoulder: { x: 27, y: 24 },
-            nearHip: { x: 22, y: 29 },
-            farHip: { x: 26, y: 29 },
-          },
-          box: { left: 15, top: 20, right: 28, bottom: 38 },
+      upright: {
+        picture: MAGE_PARTS,
+        cell: 12,
+        points: {
+          base: { x: 24, y: 30 },
+          neck: { x: 24, y: 22 },
+          nearShoulder: { x: 21, y: 24 },
+          farShoulder: { x: 27, y: 24 },
+          nearHip: { x: 22, y: 29 },
+          farHip: { x: 26, y: 29 },
         },
-      ],
-      leaning: [
-        {
-          picture: MAGE_PARTS,
-          cell: 13,
-          points: {
-            base: { x: 24, y: 30 },
-            neck: { x: 27, y: 22 },
-            nearShoulder: { x: 23, y: 24 },
-            farShoulder: { x: 29, y: 24 },
-            nearHip: { x: 22, y: 29 },
-            farHip: { x: 26, y: 29 },
-          },
-          box: { left: 10, top: 20, right: 31, bottom: 36 },
+        box: { left: 15, top: 20, right: 28, bottom: 38 },
+      },
+      leaning: {
+        picture: MAGE_PARTS,
+        cell: 13,
+        points: {
+          base: { x: 24, y: 30 },
+          neck: { x: 27, y: 22 },
+          nearShoulder: { x: 23, y: 24 },
+          farShoulder: { x: 29, y: 24 },
+          nearHip: { x: 22, y: 29 },
+          farHip: { x: 26, y: 29 },
         },
-      ],
-      stooped: [
-        {
-          picture: MAGE_PARTS,
-          cell: 14,
-          points: {
-            base: { x: 24, y: 30 },
-            neck: { x: 32, y: 25 },
-            nearShoulder: { x: 29, y: 26 },
-            farShoulder: { x: 32, y: 27 },
-            nearHip: { x: 22, y: 29 },
-            farHip: { x: 26, y: 29 },
-          },
-          box: { left: 12, top: 21, right: 34, bottom: 33 },
+        box: { left: 10, top: 20, right: 31, bottom: 36 },
+      },
+      stooped: {
+        picture: MAGE_PARTS,
+        cell: 14,
+        points: {
+          base: { x: 24, y: 30 },
+          neck: { x: 32, y: 25 },
+          nearShoulder: { x: 29, y: 26 },
+          farShoulder: { x: 32, y: 27 },
+          nearHip: { x: 22, y: 29 },
+          farHip: { x: 26, y: 29 },
         },
-      ],
+        box: { left: 12, top: 21, right: 34, bottom: 33 },
+      },
     },
     parts: {
       farArm: {
@@ -303,51 +286,45 @@ export const ARCHETYPE_FIGURES: Readonly<Record<ArchetypeId, Figure>> = {
     baseColumn: 32,
     sink: 0,
     torso: {
-      upright: [
-        {
-          picture: CRAFTSMAN_PARTS,
-          cell: 12,
-          points: {
-            base: { x: 20, y: 30 },
-            neck: { x: 22, y: 21 },
-            nearShoulder: { x: 18, y: 24 },
-            farShoulder: { x: 25, y: 24 },
-            nearHip: { x: 18, y: 29 },
-            farHip: { x: 23, y: 29 },
-          },
-          box: { left: 14, top: 19, right: 25, bottom: 32 },
+      upright: {
+        picture: CRAFTSMAN_PARTS,
+        cell: 12,
+        points: {
+          base: { x: 20, y: 30 },
+          neck: { x: 22, y: 21 },
+          nearShoulder: { x: 18, y: 24 },
+          farShoulder: { x: 25, y: 24 },
+          nearHip: { x: 18, y: 29 },
+          farHip: { x: 23, y: 29 },
         },
-      ],
-      leaning: [
-        {
-          picture: CRAFTSMAN_PARTS,
-          cell: 13,
-          points: {
-            base: { x: 20, y: 30 },
-            neck: { x: 25, y: 21 },
-            nearShoulder: { x: 20, y: 24 },
-            farShoulder: { x: 27, y: 24 },
-            nearHip: { x: 19, y: 29 },
-            farHip: { x: 21, y: 29 },
-          },
-          box: { left: 15, top: 19, right: 28, bottom: 32 },
+        box: { left: 14, top: 19, right: 25, bottom: 32 },
+      },
+      leaning: {
+        picture: CRAFTSMAN_PARTS,
+        cell: 13,
+        points: {
+          base: { x: 20, y: 30 },
+          neck: { x: 25, y: 21 },
+          nearShoulder: { x: 20, y: 24 },
+          farShoulder: { x: 27, y: 24 },
+          nearHip: { x: 19, y: 29 },
+          farHip: { x: 21, y: 29 },
         },
-      ],
-      stooped: [
-        {
-          picture: CRAFTSMAN_PARTS,
-          cell: 14,
-          points: {
-            base: { x: 20, y: 30 },
-            neck: { x: 30, y: 25 },
-            nearShoulder: { x: 26, y: 26 },
-            farShoulder: { x: 29, y: 27 },
-            nearHip: { x: 18, y: 29 },
-            farHip: { x: 22, y: 29 },
-          },
-          box: { left: 15, top: 21, right: 30, bottom: 32 },
+        box: { left: 15, top: 19, right: 28, bottom: 32 },
+      },
+      stooped: {
+        picture: CRAFTSMAN_PARTS,
+        cell: 14,
+        points: {
+          base: { x: 20, y: 30 },
+          neck: { x: 30, y: 25 },
+          nearShoulder: { x: 26, y: 26 },
+          farShoulder: { x: 29, y: 27 },
+          nearHip: { x: 18, y: 29 },
+          farHip: { x: 22, y: 29 },
         },
-      ],
+        box: { left: 15, top: 21, right: 30, bottom: 32 },
+      },
     },
     parts: {
       farArm: {

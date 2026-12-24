@@ -40,7 +40,7 @@ const SHEET_PICTURES: readonly ScenePicture[] = [
 export const partPictures = (figures: readonly Figure[]) =>
   figures.flatMap(({ torso, parts }) =>
     [
-      ...Object.values<readonly PictureCell[]>(torso).flat(),
+      ...Object.values<PictureCell>(torso),
       ...Object.values(parts).flatMap((drawings) =>
         drawings === null ? [] : Object.values<PictureCell>(drawings),
       ),

@@ -10,7 +10,6 @@ import {
   settle,
   withPage,
 } from "./page-document.mjs";
-import { existsSync } from "node:fs";
 import { test } from "node:test";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 import { sceneSurroundings } from "./scene-surroundings-fixture.mjs";
@@ -28,9 +27,6 @@ const { PACK_CREDITS } = await import(
   new URL("view/credits.js", DRAWINGS_MODULES)
 );
 
-/** The page's own pictures, which the command puts under `pictures/` beside the page. */
-const OWN_PICTURES = new URL("../../src/browser/drawings/", import.meta.url);
-const TRIAL_LABEL = "ruch próbny";
 const CANNOT = "Rysunków nie da się teraz pokazać.";
 const NO_LIST = "Nie udało się wczytać listy rysunków.";
 const MAGE = "elementalMage";
@@ -311,45 +307,6 @@ test("a variant that lacks a part shows a gap with its words and no picture", ()
       0,
       "no picture in the gap",
     );
-  }));
-
-test("the trial's row stands at both characters in both sizes, with a gap at a variant and its thing from the page's own pictures", () =>
-  withPage(async ({ window, document, root }) => {
-    const browser = fakeBrowser();
-    browser.penOn(window);
-    const asked = [];
-    await mount(root, browser, {
-      variants: [variantOf("characters", MAGE, "Wariant A", MAGE_SHEETS)],
-      loadPicture: async (address) => {
-        asked.push(address);
-        return { src: address };
-      },
-    });
-
-    for (const [identifier, labels] of [
-      [MAGE, ["obecny", "Wariant A"]],
-      ["craftsman", ["obecny"]],
-    ]) {
-      const { name } = GAME_DRAWINGS.names.characters[identifier];
-      const row = rowNamed(groupNamed(document, name), TRIAL_LABEL);
-      const cells = cellsOf(row);
-      assert.deepEqual(cells.map(labelOf), labels);
-      const scales = [...cells[0].querySelectorAll("canvas")].map(
-        (canvas) => canvas.dataset.scale,
-      );
-      assert.deepEqual(scales, ["1", "2"], name);
-      for (const cell of cells.slice(1)) {
-        const gaps = [...cell.querySelectorAll(".drawing-gap")];
-        assert.equal(gaps.length, 2, "one gap for each size");
-        for (const gap of gaps)
-          assert.equal(gap.textContent, "Brakuje: mage-parts.png");
-      }
-    }
-    const own = asked.filter((address) => !address.startsWith("sprite"));
-    assert.equal(own.length, 1, "the trial brings one picture of its own");
-    const [, file] = own[0].match(/^pictures\/(.+)$/) ?? [];
-    assert.ok(file, `${own[0]} is no picture of the page's own`);
-    assert.ok(existsSync(new URL(file, OWN_PICTURES)), file);
   }));
 
 test("the map reaches every row but the backgrounds, and the streak reaches all of them", () =>

@@ -28,7 +28,6 @@ import type {
   DrawnMap,
   Variant,
 } from "./drawings-list.js";
-import { TRIAL } from "./trial-movement.js";
 
 export type DrawingsPageDeps = Omit<DrawingUnitDeps, "pictures" | "tell"> & {
   /** Loads one picture by its address relative to the page, ready to be drawn; rejects where it cannot. */
@@ -219,13 +218,7 @@ export function createDrawingsPage(
   element.className = "app-main drawings-page";
   const root = createRoot(element);
   // Made once: the unit knows a row and a cell by the object itself.
-  // The trial stands here alone. The change that first gives both characters a real movement, for an
-  // action, a resource or a turn of a fight, removes it: this argument, `trial-movement.ts` and
-  // `trial-thing.png`; in `movement-rows.ts` the type `Trial`, `TRIAL_ID`, `trialOf`, the field
-  // `trial` and what only they use; in `scripts/drawings.mjs` the copying of that picture and the
-  // trial its guard reads; the picture's pattern in the trust boundary of the part map, since a
-  // pattern with no file fails the foundation check; and the tests of the trial.
-  const groups = drawingsList({ ...data, trial: TRIAL }, variants);
+  const groups = drawingsList(data, variants);
   const maps = drawnMaps(data);
   flushSync(() => {
     root.render(<Page {...{ deps, maps, groups }} />);
