@@ -5635,8 +5635,9 @@ at least 3:1 against the ground it lies on.
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. tests:
   the files of the smaller flame, of the mage's death, of the wolf, of the still picture of the forest and of the clearing and
-  chest of the picture band holding pixels alone; the outline of the frost, and after a death of cold its outline or its fill, standing out by 3:1 or more
-  from the colours of the snow and of the sky measured where the frost lies; the specks of light
+  chest of the picture band holding pixels alone; the outline or the fill of the frost standing out by
+  3:1 or more from the worst colour measured under the frost on each map that cools, at streak 0, at the
+  full streak, at a completion and after a death of cold; the specks of light
   rising over the open ground of the clearing alone; the chest of the picture band one still
   picture, the same empty and full; every picture file of the sprites having an assignment to a pack
   or to the game's own drawings in the table of its test, which does not judge whether the
