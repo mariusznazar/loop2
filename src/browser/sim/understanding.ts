@@ -26,7 +26,12 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
-import { branchActionAvailable, skillsGrowing, targetItem } from "./skills.js";
+import {
+  branchActionAvailable,
+  branchConditionAvailable,
+  skillsGrowing,
+  targetItem,
+} from "./skills.js";
 import { sameHex, tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
 import type {
@@ -188,9 +193,10 @@ export function skillsOn(
  * Understanding is in it where a skill among the predispositions grows its pair of verb and target,
  * or where no skill grows it; an action that takes an item stays where at least one of its pairs is
  * open, and `actionInRepertoire` judges each of its pairs through the predispositions the repertoire
- * keeps. A condition and an item are in it whatever the predispositions. A skill among `suppressed`,
- * the skills a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
- * predispositions, and its bought branches open no action (D-120).
+ * keeps. A condition and an item are in it whatever the predispositions, but a condition that a
+ * branch opens stays only where that branch is bought (D-119). A skill among `suppressed`, the skills
+ * a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
+ * predispositions, and its bought branches open no action and no condition (D-120).
  */
 export function repertoireOf(
   understanding: Understanding,
@@ -206,7 +212,9 @@ export function repertoireOf(
         pairTargets(kind).some((item) => pairOpen(kind, item, open)) &&
         branchActionAvailable(usable, kind),
     ),
-    conditions: [...understanding.conditions],
+    conditions: understanding.conditions.filter((kind) =>
+      branchConditionAvailable(usable, kind),
+    ),
     items: [...understanding.items],
     creatures: [...understanding.creatures],
     archetypes: [...understanding.archetypes],
@@ -298,6 +306,7 @@ function actionHeld(repertoire: Repertoire, action: Action): boolean {
     case "gather":
     case "patrol":
     case "sense":
+    case "summon":
       return repertoire.items.includes(action.resource);
     default: {
       const item = targetItem(action);
@@ -320,6 +329,7 @@ export function actionInRepertoire(
     case "gather":
     case "patrol":
     case "sense":
+    case "summon":
       return repertoire.items.includes(action.resource);
     default: {
       const item = targetItem(action);
@@ -496,7 +506,8 @@ function undiscoveredActionPart(
     (action.kind === "walkTo" ||
       action.kind === "gather" ||
       action.kind === "patrol" ||
-      action.kind === "sense") &&
+      action.kind === "sense" ||
+      action.kind === "summon") &&
     !repertoire.items.includes(action.resource)
   )
     return RESOURCES[action.resource].name;
@@ -509,12 +520,12 @@ function undiscoveredActionPart(
 /**
  * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
  * inside. The first of these that holds is given (D-310): a gone part, „nie działa w tej wersji:
- * {name}”, then a thing the Understanding does not hold yet,
- * „jeszcze nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
- * {archetyp}”, then an action of a branch the character did not buy, „gałąź niewykupiona”, then an
- * action of a skill the map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three
- * repertoires these are judged by (`reachOf`); `skills` are the character's own, bought branches
- * included, and `mapId` the map of the map run, outside a run none.
+ * {name}”, then a thing the Understanding does not hold yet, „jeszcze nieodkryte: {name}”, then an
+ * action the archetype of the character does not teach, „robi to {archetyp}”, then an action or a
+ * condition of a branch the character did not buy, „gałąź niewykupiona”, then one of a skill the
+ * map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three repertoires
+ * these are judged by (`reachOf`); `skills` are the character's own, bought branches included, and
+ * `mapId` the map of the map run, outside a run none.
  */
 export function outsideReason(
   reach: Reach,
@@ -527,7 +538,36 @@ export function outsideReason(
   if (ruleInRepertoire(reach.repertoire, rule)) return null;
   if (undiscoveredConditionPart(reach.known, rule.condition) !== null)
     return `jeszcze nieodkryte: ${undiscoveredPart(reach.known, rule)}`;
-  return actionReason(reach, rule.action, skills, mapId);
+  const action = actionReason(reach, rule.action, skills, mapId);
+  // A branch not bought comes before the suppression, whether the action or the condition has it.
+  if (action !== null && action !== SUPPRESSED_ON_MAP) return action;
+  return conditionReason(reach.repertoire, rule.condition, skills) ?? action;
+}
+
+/** Whether the character of `skills` bought every branch that a condition of one or of several needs. */
+function conditionBranchesBought(
+  skills: CharacterSkills,
+  condition: JoinedCondition,
+): boolean {
+  if (isGonePart(condition)) return true;
+  return "kind" in condition
+    ? branchConditionAvailable(skills, condition.kind)
+    : condition.parts.every((part) => conditionBranchesBought(skills, part));
+}
+
+/**
+ * Why a condition the Understanding knows lies outside the repertoire, which only a branch not bought
+ * or a suppressed skill can cause (D-120, D-310); null where it lies inside.
+ */
+function conditionReason(
+  repertoire: Repertoire,
+  condition: JoinedCondition,
+  skills: CharacterSkills,
+): string | null {
+  if (joinedConditionInRepertoire(repertoire, condition)) return null;
+  return conditionBranchesBought(skills, condition)
+    ? SUPPRESSED_ON_MAP
+    : BRANCH_NOT_BOUGHT;
 }
 
 /** The start of the reason „robi to {archetyp}”, which the pick of the rule panel recognizes (D-289). */
@@ -736,15 +776,15 @@ function craftingsOfAny(item: ItemId): Revelation[] {
  * step; a full backpack from the map run after the minute, as the chill is, though not in the minute
  * of a death; a finished exploration from its revealed tile and the items that tile holds; a landing
  * „Wyczuj” from the items the tiles it revealed hold, with no exploration (D-25); either of the two
- * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering
- * from the pieces that entered the backpack; a crafting from the campfire put on the tile, and a
- * „Wytwórz” from the piece of its target that entered the backpack; a lighting by the spell from its
- * successful effect, which reveals the condition and a fire started, and a lighting by the flint from
- * its successful effect, which reveals a fire started alone (D-121); a piece of an item some recipe uses
- * from the pieces that entered the backpack by a gathering or a patrol, or that the loot of a beaten
- * creature took into it, and not from loot lost for want of room (D-121, D-480). The effect of an
- * action takes hold only where the character lives, so in the minute of death only the body's event
- * happens.
+ * also the meeting of an archetype whose figure stands on a tile it revealed (D-541); a gathering,
+ * or a „Przywołaj”, from the pieces that entered the backpack; a crafting from the campfire put on the
+ * tile, and a „Wytwórz” from the piece of its target that entered the backpack; a lighting by the
+ * spell from its successful effect, which reveals the condition and a fire started, and a lighting by
+ * the flint from its successful effect, which reveals a fire started alone (D-121); a piece of an item
+ * some recipe uses from the pieces that entered the backpack by a gathering, a patrol or a
+ * „Przywołaj”, or that the loot of a beaten creature took into it, and not from loot lost for want of
+ * room (D-121, D-480). The effect of an action takes hold only where the character lives, so in the
+ * minute of death only the body's event happens.
  */
 function happened(
   before: MapRun,
@@ -785,8 +825,10 @@ function happened(
     case "sense":
       found.push(...tileHoldings(after, events), ...meetings(after, events));
       break;
+    // A summoned piece reveals what the same thing gathered reveals (D-121).
     case "gather":
     case "patrol":
+    case "summon":
       {
         const entered = (Object.keys(ITEMS) as ItemId[]).filter(
           (item) =>
@@ -893,23 +935,27 @@ function newlyRevealed(
       ) ||
         revealing((SKILLS[id] as SkillDef).revealedBy)),
   );
-  const unlocked = (Object.keys(ACTIONS) as Action["kind"][]).filter((kind) => {
-    const revelation = (ACTIONS[kind] as ActionDef).revealedBy;
-    return (
-      revelation?.kind === "treeDiscovered" &&
-      trees.includes(revelation.skill) &&
-      !understanding.actions.includes(kind)
-    );
-  });
+  // What a branch of a tree opens enters with the tree (D-195).
+  const entersWithTree = (revelation: Revelation | undefined) =>
+    revelation?.kind === "treeDiscovered" && trees.includes(revelation.skill);
+  const unlocked = (Object.keys(ACTIONS) as Action["kind"][]).filter(
+    (kind) =>
+      entersWithTree((ACTIONS[kind] as ActionDef).revealedBy) &&
+      !understanding.actions.includes(kind),
+  );
   return {
     actions: (Object.keys(ACTIONS) as Action["kind"][]).filter(
       (kind) => actions.includes(kind) || unlocked.includes(kind),
     ),
     trees,
     conditions: (Object.keys(CONDITIONS) as Condition["kind"][]).filter(
-      (kind) =>
-        !understanding.conditions.includes(kind) &&
-        revealing((CONDITIONS[kind] as ConditionDef).revealedBy),
+      (kind) => {
+        const revelation = (CONDITIONS[kind] as ConditionDef).revealedBy;
+        return (
+          !understanding.conditions.includes(kind) &&
+          (revealing(revelation) || entersWithTree(revelation))
+        );
+      },
     ),
     items,
     creatures,

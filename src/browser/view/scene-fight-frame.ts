@@ -1,12 +1,17 @@
 /**
  * What stands in the scene of both sides of a fight at an instant of its plan (D-831): the image of the
  * creature, the movement of the character with what it holds, the signs on the creature, the picture of
- * a spell and the pieces of a weapon that broke, and how long the steps of the turns are, which the plan
+ * a spell and the pieces of a weapon that broke or was thrown, and how long the steps of the turns are, which the plan
  * takes. It says nothing of where the sides stand in the scene.
  * It names no creature, action or thing: they come from the plan, the sides and the data (D-18). Pure:
  * no page and no clock, so a plan and an instant always give the same answer.
  */
-import type { ActionId, LastingEffect } from "../sim/data/actions.js";
+import {
+  ACTIONS,
+  type ActionDef,
+  type ActionId,
+  type LastingEffect,
+} from "../sim/data/actions.js";
 import {
   CREATURE_BACKS,
   CREATURE_MOVEMENTS,
@@ -23,7 +28,11 @@ import {
   type SpellPlace,
 } from "../sim/data/fight-effects.js";
 import type { CellPixel, Figure } from "../sim/data/figures.js";
-import type { DescribedMovement, Movement } from "../sim/data/movements.js";
+import type {
+  DescribedMovement,
+  Movement,
+  MovementImage,
+} from "../sim/data/movements.js";
 import { SCENE_CREATURES, type ScenePicture } from "../sim/data/scene.js";
 import {
   fightAt,
@@ -51,6 +60,10 @@ import type { CharacterStep, TurnLook, TurnStep } from "./scene-turn-looks.js";
 
 /** How far each half of a broken weapon drifts from where it broke, in the scene's pixels. */
 const APART_PX = 3;
+
+/** How far a thrown weapon flies from the hand to the creature, in the scene's pixels, and how long. */
+const FLIGHT_PX = 14;
+const FLIGHT_MS = 100;
 
 /** The two sides of a fight: the creature, and the character's figure and the way it faces. */
 export type FightSides = {
@@ -109,7 +122,7 @@ export type FightFrame = {
   character: FightCharacter;
   signs: (FightEffect<SignPlace> & { kind: LastingEffect["kind"] })[];
   spell: FightSpell | null;
-  /** The pieces of the weapon that broke in the turn. */
+  /** The pieces of the weapon that broke in the turn, or the whole weapon in the flight of a throw. */
   pieces: FightPiece[];
 };
 
@@ -220,10 +233,61 @@ function blowEnds(movement: DescribedMovement): number {
   return movementLength({ ...movement, images });
 }
 
-/** How far into a movement its blow lands: where the image it stands on under reduced motion begins. */
-function blowLands(movement: DescribedMovement): number {
+const throws = (step: TurnStep): boolean => {
+  if (step.side !== "character") return false;
+  const { combat }: ActionDef = ACTIONS[step.action];
+  return combat !== undefined && "throws" in combat;
+};
+
+/** Where the hand of a throw lets the weapon go: the last image that shows it, and when it ends. */
+function letsGo(movement: DescribedMovement): { at: number; ends: number } {
+  const [first, ...rest] = movement.images;
+  const at = movement.images.reduce(
+    (last, { things }, index) => (things === undefined ? last : index),
+    -1,
+  );
+  const images = [first, ...rest.slice(0, at)] as const;
+  return { at, ends: movementLength({ ...movement, images }) };
+}
+
+/**
+ * How far into the movement of a step its blow lands: where the image it stands on under reduced motion
+ * begins, and at a throw where the weapon ends its flight.
+ */
+function blowLands(step: TurnStep, movement: DescribedMovement): number {
+  if (throws(step)) return letsGo(movement).ends + FLIGHT_MS;
   const { images, still, beatMs } = movement;
   return blowEnds(movement) - (images[still].beats ?? 1) * beatMs;
+}
+
+/** The layer of the thing in the hand in an image, and the way ahead of the figure; none where it shows none. */
+function heldLayer(
+  image: MovementImage,
+  held: HeldThings,
+  { figure, faces, data = GAME_MOVEMENTS }: FightSides,
+): { layer: FigureLayer | undefined; ahead: number } {
+  const layers = figureLayers(figure, image, held, data.things, faces) ?? [];
+  const files = Object.values(held).map((id) => data.things[id]?.picture.file);
+  return {
+    layer: layers.find(({ picture }) => files.includes(picture.file)),
+    ahead: faces === "right" ? 1 : -1,
+  };
+}
+
+/** The weapon on its way from the hand to the creature, `ms` into a throw; none under reduced motion. */
+function flying(
+  { movement, held }: FightCharacter,
+  ms: number | null,
+  sides: FightSides,
+): FightPiece[] {
+  if (movement.kind !== "described" || ms === null) return [];
+  const { at, ends } = letsGo(movement);
+  if (at < 0 || ms < ends || ms >= ends + FLIGHT_MS) return [];
+  const { layer, ahead } = heldLayer(movement.images[at], held, sides);
+  if (layer === undefined) return [];
+  const { width, height } = layer.picture;
+  const x = layer.x + ahead * Math.round((FLIGHT_PX * (ms - ends)) / FLIGHT_MS);
+  return [{ ...layer, x, part: { left: 0, top: 0, width, height } }];
 }
 
 /**
@@ -234,17 +298,15 @@ function halves(
   movement: DescribedMovement,
   held: HeldThings,
   fallen: number,
-  { figure, faces, data = GAME_MOVEMENTS }: FightSides,
+  sides: FightSides,
 ): FightPiece[] {
+  const { figure } = sides;
   const image = movement.images[movement.still];
-  const layers = figureLayers(figure, image, held, data.things, faces) ?? [];
-  const files = Object.values(held).map((id) => data.things[id]?.picture.file);
-  const layer = layers.find(({ picture }) => files.includes(picture.file));
+  const { layer, ahead } = heldLayer(image, held, sides);
   if (layer === undefined) return [];
   const { width, height } = layer.picture;
   const half = height / 2;
   const floor = figure.frame.height - figure.sink - 1;
-  const ahead = faces === "right" ? 1 : -1;
   return [0, half].map((top) => {
     // The lowest row of the half in the cell as turned.
     const bottom = [top + half - 1, width - 1, height - 1 - top, width - 1][
@@ -335,7 +397,8 @@ function stepSigns(
   if (step.side !== "character" || !step.power || ms === null)
     return step.signs;
   const { movement } = characterMovement(characterDoing(step), ms, sides);
-  const swings = movement.kind === "described" && ms < blowLands(movement);
+  const swings =
+    movement.kind === "described" && ms < blowLands(step, movement);
   return swings ? step.power.signsBefore : step.signs;
 }
 
@@ -379,7 +442,10 @@ function stepFrame(
   const spell =
     now.side === "character" ? spellAt(now.action, steps[step], ms) : null;
   if (!breaks(now)) {
-    const pieces = lying(look.steps.slice(0, step), sides);
+    const pieces = [
+      ...lying(look.steps.slice(0, step), sides),
+      ...(throws(now) ? flying(character, ms, sides) : []),
+    ];
     return { creature, character, spell, pieces };
   }
   const { held, pieces } = broken(character, ms, sides);

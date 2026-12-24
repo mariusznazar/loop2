@@ -100,6 +100,7 @@ import type {
   Tile,
   TripEntry,
   Understanding,
+  WarmMeal,
   WeaponPower,
   Wear,
   Wrap,
@@ -116,7 +117,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 31;
+export const SAVED_GAME_VERSION = 32;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -357,7 +358,9 @@ const COMBAT_OUTCOMES: Record<CombatOutcome, true> = {
 /** The actions only a fight carries out (D-140): no game minute outside one counts to any of them. */
 const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   strike: true,
+  throwWeapon: true,
   kick: true,
+  kickPaw: true,
   dodge: true,
   pressure: true,
   spark: true,
@@ -960,6 +963,18 @@ function wrap(value: unknown): Wrap | null {
   return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](value);
 }
 
+/**
+ * The warm meal that lasts, or none (D-58): its whole minutes left, from 1. How long a meal lasts is
+ * not compared, since a change of the data would otherwise refuse a save the game itself wrote
+ * (D-213, D-386).
+ */
+function warmMeal(value: unknown): WarmMeal | null {
+  if (value === null) return null;
+  return {
+    minutesLeft: identity(fields(value, ["minutesLeft"]).minutesLeft),
+  };
+}
+
 /** Nature energy from 0; above the cap of the data it reads as full (D-386). */
 function natureEnergy(value: unknown): number {
   return finite(value, 0);
@@ -1077,7 +1092,7 @@ const CREATURE_ACTIONS: {
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
  * character holds. Its damage and marks agree with its own kind, as fields of one record that read
  * no game data (D-213): „Załóż” deals none (D-144), only a strike breaks a weapon (D-145), and only a
- * strike that left the creature alive holds the power of a weapon (D-791). What
+ * strike or a throw that left the creature alive holds the power of a weapon (D-791, D-774). What
  * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
  * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
  * save the game itself wrote (D-213).
@@ -1103,7 +1118,8 @@ function characterAction(value: unknown): CombatCharacterAction {
   if (broke && acted.kind !== "strike") refuse();
   const creatureHealth = finite(read.creatureHealth, 0);
   const power = powered ? oneOf(read.power, WEAPON_POWERS) : undefined;
-  if (power && (acted.kind !== "strike" || creatureHealth === 0)) refuse();
+  const strikes = acted.kind === "strike" || acted.kind === "throwWeapon";
+  if (power && (!strikes || creatureHealth === 0)) refuse();
   return {
     ruleId: identity(read.ruleId),
     action: acted,
@@ -1436,6 +1452,7 @@ const MAP_RUN_KEYS = [
   "hasNatureEnergy",
   "figure",
   "wrap",
+  "warmMeal",
   "campfires",
   "burningItems",
   "current",
@@ -1610,6 +1627,7 @@ function plainMapRun(
     hasNatureEnergy: flag(read.hasNatureEnergy),
     figure: archetypeFigure(read.figure, onMap),
     wrap: wrap(read.wrap),
+    warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
     current,

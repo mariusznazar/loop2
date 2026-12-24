@@ -1,5 +1,6 @@
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { TRAITS, type Traits } from "./data/traits.js";
 import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
 import type { Piece } from "./pieces.js";
@@ -32,6 +33,11 @@ export function holds(
 /** The name of an item as the game writes it, in lower case: read from the item's row. */
 export function itemName(item: ItemId): string {
   return ITEMS[item].name;
+}
+
+/** „nie znasz miejsca, gdzie leży {rzecz}”: no known tile holds the resource. */
+export function unknownPlace(resource: ResourceId): string {
+  return `nie znasz miejsca, gdzie leży ${RESOURCES[resource].name}`;
 }
 
 /** „brakuje {how many} × {item}”: what the backpack lacks of the pieces `need` names. */

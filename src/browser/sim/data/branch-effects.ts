@@ -1,4 +1,5 @@
 import type { ActionId } from "./actions.js";
+import type { CONDITIONS } from "./conditions.js";
 import type { PieceNumberName } from "./items.js";
 
 export type BranchEffect =
@@ -79,10 +80,17 @@ export type BranchEffect =
    */
   | { kind: "flameWeakening" | "warmthMinutes"; amount: number }
   | { kind: "lastingWrap"; blows: number }
+  /**
+   * Food eaten at a burning campfire takes `percent` of the cooling of the body away for `minutes`
+   * game minutes, under the cap of clothing, „Ciepły posiłek” (D-58).
+   */
+  | { kind: "warmMeal"; percent: number; minutes: number }
   | { kind: "cleanFlame" | "scout" | "firstStrike" }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
   | { kind: "cleanFlint" }
-  | { kind: "action"; action: ActionId };
+  | { kind: "action"; action: ActionId }
+  /** Opens a condition of the program to the character that bought the branch (D-119, D-120). */
+  | { kind: "condition"; condition: keyof typeof CONDITIONS };
 
 /**
  * The three Polish forms of a unit that stands after a whole number and inflects with it: the form

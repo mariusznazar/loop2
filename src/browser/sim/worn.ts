@@ -1,12 +1,14 @@
 // What the gear of a character does in a map run by being worn, with no action of the character:
 // clothing takes a share of the cooling of the body away (D-58) and wears by the game minutes it is
-// worn (D-481). Each function reads what it is given and changes nothing passed to it.
+// worn (D-481). A warm meal takes its share of the same cooling under the same cap, so it stands here
+// with the minutes it lasts. Each function reads what it is given and changes nothing passed to it.
 import { gearSlots, newGear, newGearPieces } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { GearSlot } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
+import { BRANCHES } from "./data/skills.js";
 import type { Piece } from "./pieces.js";
-import type { GearPieces, RunCharacter } from "./types.js";
+import type { GearPieces, RunCharacter, WarmMeal } from "./types.js";
 import { wornOnce } from "./wear.js";
 
 /** What a character has on: the slots of its gear and the pieces they hold. */
@@ -41,7 +43,22 @@ export function wornInsulation(worn: Worn): number {
 }
 
 /**
- * What is left of the `cooling` of a game minute where the clothing takes `insulation` percent of it
+ * The share of the cooling of the body, in whole percents, that what is worn and a warm meal that
+ * lasts take away together, up to the one cap of the body's data (D-58).
+ */
+export function coolingTakenAway(worn: Worn, meal: WarmMeal | null): number {
+  const ofMeal = meal === null ? 0 : BRANCHES.warmMeal.effect.percent;
+  return Math.min(BALANCE.body.insulationCap, wornInsulation(worn) + ofMeal);
+}
+
+/** The warm meal after a game minute in which the step of the body runs; none once its last passed. */
+export function mealMinute(meal: WarmMeal | null): WarmMeal | null {
+  if (meal === null || meal.minutesLeft <= 1) return null;
+  return { minutesLeft: meal.minutesLeft - 1 };
+}
+
+/**
+ * What is left of the `cooling` of a game minute where `insulation` percent of it is taken
  * away (D-58); the caller keeps the result at the decimal places of the body.
  */
 export function insulatedCooling(cooling: number, insulation: number): number {

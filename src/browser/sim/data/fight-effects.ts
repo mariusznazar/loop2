@@ -1,5 +1,5 @@
 /**
- * The pictures of the spells of a fight and the signs of the effects that last over turns (D-833), by
+ * The pictures of the spells of a fight and the signs of the effects that last over turns or to the end of the fight (D-833), by
  * the identifiers of the data. A place is told as a share of the way to the creature and of its body, so
  * that one row serves a creature of any size and a new one needs no line here (D-18). Every row is drawn
  * with the caster on the left; with the caster on the right it is mirrored.
@@ -62,7 +62,7 @@ const SIGNS = {
   file: "fight-signs.png",
   width: 28,
   height: 16,
-  frames: 10,
+  frames: 12,
 } as const satisfies ScenePicture;
 
 const MIDDLE: CellPixel = { x: 24, y: 20 };
@@ -187,13 +187,17 @@ const sign = (
   still: 0,
 });
 
-/** The sign of each effect that lasts on a creature: stars round its head, fire on its back, ice at its feet. */
+/**
+ * The sign of each effect that lasts on a creature: stars round its head, fire on its back, ice at its
+ * feet, and short strokes round a hurt fore paw where its blows are cut.
+ */
 export const EFFECT_SIGNS: Readonly<
   Record<LastingEffect["kind"], EffectPicture<SignPlace>>
 > = {
   stun: sign({ along: 0.2, up: 1 }, 150, 0, 1, 2, 3),
   burn: sign({ along: 0.6, up: 0.75 }, 150, 4, 5, 6),
   slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
+  blowCut: sign({ along: 0.33, up: 0 }, 300, 10, 11),
 };
 
 /**

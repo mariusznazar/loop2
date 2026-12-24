@@ -6,7 +6,7 @@
  * told apart on a phone. An action plays once and ends on the place it began at, so that the next turn
  * starts from there; a blow and a kick leap over the gap to the creature and back.
  */
-import type { TargetProperty } from "./items.js";
+import type { ItemDef, TargetProperty } from "./items.js";
 import { ITEMS } from "./items.js";
 import { ASTRIDE, CROUCHED, KNEELING, STANDING } from "./movement-legs.js";
 import type {
@@ -395,14 +395,20 @@ export const FIGHT_MOVEMENTS = {
 
 /**
  * The near hand given to the thing the action is done with, for every item whose row holds the property
- * that gives the action its targets, so that a new item needs no line here (D-832).
+ * that gives the action its targets, so that a new item needs no line here (D-832); with `kept` only for
+ * those the game keeps that way.
  */
-const withTargetInHand = (
+export const withTargetInHand = (
   property: TargetProperty,
+  kept?: ItemDef["keeping"],
 ): Record<string, Pick<PlayRow, "targetInHand">> =>
   Object.fromEntries(
     Object.entries(ITEMS)
-      .filter(([, item]) => item[property] !== undefined)
+      .filter(
+        ([, item]) =>
+          item[property] !== undefined &&
+          (kept === undefined || item.keeping === kept),
+      )
       .map(([id]) => [id, { targetInHand: "near" }]),
   );
 

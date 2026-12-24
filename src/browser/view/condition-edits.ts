@@ -106,6 +106,7 @@ function newCondition(
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":
+    case "attackPossibleWithin":
       return { kind, value };
     default:
       return null;

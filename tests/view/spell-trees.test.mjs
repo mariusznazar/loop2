@@ -259,8 +259,8 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
       ["Rzucanie czaru Otulina", "4 gałęzie"],
       ["Rzucanie czaru Iskra", "3 gałęzie"],
       ["Rzucanie czaru Podmuch", "3 gałęzie"],
-      ["Rzucanie czaru Wyczucie", "3 gałęzie"],
-      ["Rzucanie czaru Odnowa", "2 gałęzie"],
+      ["Rzucanie czaru Wyczucie", "4 gałęzie"],
+      ["Rzucanie czaru Odnowa", "3 gałęzie"],
     ],
   );
   assert.deepEqual(
@@ -389,6 +389,7 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
             ],
           },
         ],
+        ["Przywołanie", "1 stopień", "3 pkt", null],
         [
           "Tańsze wyczucie",
           "2 stopnie",
@@ -416,6 +417,7 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
             ],
           },
         ],
+        ["Wielka odnowa", "1 stopień", "3 pkt", null],
         [
           "Szybka odnowa",
           "2 stopnie",

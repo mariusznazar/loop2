@@ -178,4 +178,19 @@ export const DOING_THINGS = {
     straight: { cell: 0, grip: { x: 2, y: 14 } },
     slanted: { cell: 0, grip: { x: 2, y: 14 } },
   },
+  crowbar: {
+    picture: { file: "held-crowbar.png", width: 8, height: 18, frames: 1 },
+    straight: { cell: 0, grip: { x: 3, y: 5 } },
+    slanted: { cell: 0, grip: { x: 3, y: 5 } },
+  },
+  bell: {
+    picture: { file: "held-bell.png", width: 12, height: 15, frames: 2 },
+    straight: { cell: 0, grip: { x: 5, y: 1 } },
+    slanted: { cell: 1, grip: { x: 2, y: 1 } },
+  },
+  lightHoop: {
+    picture: { file: "held-light-hoop.png", width: 21, height: 21, frames: 1 },
+    straight: { cell: 0, grip: { x: 10, y: 2 } },
+    slanted: { cell: 0, grip: { x: 10, y: 2 } },
+  },
 } as const satisfies Things;

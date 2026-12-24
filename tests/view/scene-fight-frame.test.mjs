@@ -221,15 +221,15 @@ test("a sign stands from the action that leaves it to the last turn it takes", (
   assert.equal(sign.picture.file, "fight-signs.png");
 });
 
-/** One turn at 1× in which the character first strikes with a club whose `power` acts, then `answer`. */
-const poweredTurn = (power, answer, creatureEffects) => {
+/** One turn at 1× in which the character first does `kind` with a club whose `power` acts, then `answer`. */
+const poweredTurn = (power, answer, creatureEffects, kind = "strike") => {
   const looks = turnLooks({
     exchanges: [
       {
         creatureAction: answer,
         characterAction: {
           ruleId: 1,
-          action: { kind: "strike", item: "club" },
+          action: { kind, item: "club" },
           refill: false,
           damage: 5,
           creatureHealth: 20,
@@ -287,6 +287,81 @@ test("a blow at which a power of the weapon acts shows its sign and no picture o
     assert.deepEqual(kindsOf(frameAt(plan, 4400)), [sign], power);
     assert.deepEqual(kindsOf(frameAt(plan, 4900)), [sign], power);
   }
+});
+
+test("a thrown weapon leaves the hand, flies ahead whole, and its power leaves its sign as it lands", () => {
+  // decision: D-832 "At „Rzuć” the character holds the very weapon it throws until the hand lets it go"
+  // decision: D-833 "An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow or the throw lands"
+  const bitten = { kind: "strike", damage: 3, characterHealth: 47 };
+  for (const [power, sign] of [
+    ["flame", "burn"],
+    ["ember", "burn"],
+    ["frost", "slow"],
+  ]) {
+    const plan = poweredTurn(power, bitten, undefined, "throwWeapon");
+    // The hand lets go 250 ms into the throw and the weapon lands 100 ms later.
+    const { begins } = plan.turns[0].steps[0];
+    const [held, gone, near, landed] = [249, 250, 340, 350].map((ms) =>
+      frameAt(plan, begins + ms),
+    );
+    assert.deepEqual(mage(held)[1], { near: "club" }, power);
+    assert.deepEqual(held.pieces, []);
+    assert.equal(gone.pieces.length, 1);
+    const [{ picture, part }] = gone.pieces;
+    assert.equal(picture.file, "held-weapons.png");
+    assert.deepEqual(
+      [part.width, part.height],
+      [picture.width, picture.height],
+    );
+    assert.ok(near.pieces[0].x > gone.pieces[0].x, "it flies to the creature");
+    assert.deepEqual(landed.pieces, []);
+    const signs = [held, near, landed].map(kindsOf);
+    assert.deepEqual(signs, [[], [], [sign]], power);
+  }
+});
+
+test("a thrown weapon flies to the left where the character faces left, and shows no flight under reduced motion", () => {
+  const throwing = character("throwWeapon", "hurt", { thing: "club" });
+  const looks = [turnOf(throwing).look];
+  const plan = planOf(fightTurns(looks, "wolf"));
+  const left = { ...SIDES, faces: "left" };
+  const from = plan.turns[0].steps[0].begins + 250;
+  const [gone, near] = [from, from + 90].map((at) => frameAt(plan, at, left));
+  assert.ok(near.pieces[0].x < gone.pieces[0].x);
+  assert.deepEqual(stillAt(plan, from).pieces, []);
+});
+
+test("the sign of „Kopnij w łapę” stands at the fore paw to the end of the fight", () => {
+  // decision: D-833 "The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight."
+  const looks = turnLooks({
+    exchanges: [
+      {
+        creatureAction: null,
+        characterAction: {
+          ruleId: 1,
+          action: { kind: "kickPaw" },
+          refill: false,
+          damage: 0,
+          creatureHealth: 24,
+          characterHealth: 50,
+          broke: false,
+        },
+      },
+      {
+        creatureAction: { kind: "strike", damage: 3, characterHealth: 47 },
+        characterAction: null,
+      },
+    ],
+    characterFirst: true,
+    outcome: "creatureDeparted",
+  });
+  assert.deepEqual(
+    looks.map(({ startsWith }) => startsWith),
+    [[], ["blowCut"]],
+  );
+  const plan = planOf(fightTurns(looks, "wolf"));
+  assert.deepEqual(kindsOf(frameAt(plan, 4999)), ["blowCut"]);
+  assert.deepEqual(kindsOf(frameAt(plan, 5000)), []);
 });
 
 test("no sign stands on the last image of a fight", () => {

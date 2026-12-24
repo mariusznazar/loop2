@@ -226,4 +226,18 @@ export const CONDITIONS = {
     place: 5,
     revealedBy: { kind: "attackedByAny" },
   },
+  attackPossibleWithin: {
+    label: "Napaść możliwa za mniej niż",
+    group: "other",
+    target: "none",
+    description:
+      "Spełniony, gdy do chwili, od której stworzenie może napaść, zostało mniej minut, niż podano.",
+    place: 2,
+    revealedBy: { kind: "treeDiscovered", skill: "dodging" },
+    unit: "min",
+    defaultValue: 40,
+    min: 1,
+    max: 240,
+    step: 1,
+  },
 } as const satisfies Record<string, ConditionDef>;

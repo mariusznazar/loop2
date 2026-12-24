@@ -72,6 +72,25 @@ test("each spell has its icon and the title its game-icons.net page gives", () =
   );
 });
 
+test("the five actions name their own icon file and the title its game-icons.net page gives", () => {
+  assert.deepEqual(
+    [
+      "dismantleCampfire",
+      "kickPaw",
+      "greatRenewal",
+      "throwWeapon",
+      "summon",
+    ].map((id) => [ACTIONS[id].icon, ACTIONS[id].iconTitle]),
+    [
+      ["crowbar", "Crowbar icon"],
+      ["foot-trip", "Foot trip icon"],
+      ["anvil-impact", "Anvil impact icon"],
+      ["thrown-knife", "Thrown knife icon"],
+      ["magnet", "Magnet icon"],
+    ],
+  );
+});
+
 test("each spell is revealed by the event of its row in To do 9", () => {
   // decision: D-143 "The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
@@ -134,7 +153,8 @@ test("the spells' status words read as the combat record and the pick need them"
   assert.equal(ACTIONS.renew.status, "Odnawia");
 });
 
-test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells and the four enchantings, last", () => {
+test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordinary spells with the two that branches open and the four enchantings, last", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
@@ -150,7 +170,9 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
     [
       "wrap",
       "sense",
+      "summon",
       "renew",
+      "greatRenewal",
       "enchantFlame",
       "enchantEmber",
       "enchantFrost",
@@ -160,6 +182,7 @@ test("the group Czary is the sixth, after Wytwarzanie, and holds the three ordin
 });
 
 test("the combat spells stand in Żywność i walka after Odskocz and before Ucisk, Załóż still last", () => {
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "foodAndCombat"),
@@ -167,7 +190,9 @@ test("the combat spells stand in Żywność i walka after Odskocz and before Uci
       "eat",
       "tend",
       "strike",
+      "throwWeapon",
       "kick",
+      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -202,8 +227,8 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
       ["Rzucanie czaru Otulina", [5, 15, 35, 80, 140, 220]],
       ["Rzucanie czaru Iskra", [10, 30, 70, 130, 220]],
       ["Rzucanie czaru Podmuch", [5, 15, 30, 55, 90]],
-      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340]],
-      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140]],
+      ["Rzucanie czaru Wyczucie", [10, 30, 70, 130, 220, 340, 500, 710]],
+      ["Rzucanie czaru Odnowa", [5, 15, 35, 80, 140, 220, 325]],
       ["Rzucanie czaru Żar", [5, 15, 30, 55, 90]],
       ["Rzucanie czaru Szron", [5, 15, 30, 55, 90]],
     ],
@@ -213,7 +238,10 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
     { action: "gale" },
   ]);
   assert.deepEqual(SKILLS.wrapSpell.grownBy, [{ action: "wrap" }]);
-  assert.deepEqual(SKILLS.renewSpell.grownBy, [{ action: "renew" }]);
+  assert.deepEqual(SKILLS.renewSpell.grownBy, [
+    { action: "renew" },
+    { action: "greatRenewal" },
+  ]);
   assert.deepEqual(SKILLS.emberSpell.grownBy, [{ action: "ember" }]);
   assert.deepEqual(SKILLS.frostSpell.grownBy, [{ action: "frost" }]);
 });

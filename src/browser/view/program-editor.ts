@@ -1,5 +1,9 @@
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
-import { itemTargets, takesItem } from "../sim/action-targets.js";
+import {
+  itemTargets,
+  resourceTargets,
+  takesItem,
+} from "../sim/action-targets.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
@@ -158,6 +162,20 @@ export function offeredResources(state: GameState): ResourceId[] {
 }
 
 /**
+ * The resources of `resources` a kind of action may take as its target: all of them, unless the data
+ * narrow the kind's targets, as they narrow „Przywołaj” to the food (D-775). Pure.
+ */
+export function targetableResources(
+  kind: ActionKind,
+  resources: readonly ResourceId[],
+): ResourceId[] {
+  if ((ACTIONS[kind] as ActionDef).resourceTargets === undefined)
+    return [...resources];
+  const allowed = resourceTargets(kind);
+  return resources.filter((id) => allowed.includes(id));
+}
+
+/**
  * The number field's commit rule, by the number the rule's condition kind takes: text holding no
  * finite number keeps the previous value and commits nothing; otherwise the number is rounded to
  * the kind's step, clamped to its range and kept as the decimal the program check keeps, and
@@ -211,7 +229,7 @@ export function removeRule(
 
 /**
  * The rule's action switched to `kind`; an action that names a resource takes the first of
- * `resources`, and one that names an item the first of the action's targets that `items` holds, in
+ * `resources` its kind may target, and one that names an item the first of the action's targets that `items` holds, in
  * the data's order. A gone action is replaced by the kind (D-547). Null when the kind is already
  * chosen, and where an action that names a target has none offered.
  */
@@ -238,7 +256,7 @@ export function withActionKind(
   }
   if (!takesResource(kind))
     return replaceRule(program, groupId, index, { ...rule, action: { kind } });
-  const resource = resources[0];
+  const resource = targetableResources(kind, resources)[0];
   if (resource === undefined) return null;
   return replaceRule(program, groupId, index, {
     ...rule,

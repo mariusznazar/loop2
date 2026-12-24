@@ -54,6 +54,7 @@ const TIERS = {
   campfireCrafting: [
     ["carefulFeeding", 1],
     ["neatConstruction", 2],
+    ["dismantling", 4],
     ["quickFeeding", 6],
   ],
   exploration: [
@@ -69,19 +70,23 @@ const TIERS = {
   ],
   oneHandedCombat: [
     ["strongerStrike", 1],
+    ["weaponThrow", 4],
     ["parry", 5],
   ],
   kicking: [
     ["heavierKick", 1],
     ["legSweep", 4],
+    ["pawKick", 4],
   ],
   dodging: [
     ["agileDodge", 1],
     ["counter", 4],
+    ["vigilance", 4],
   ],
   eating: [
     ["quickMeal", 1],
     ["nourishingMeal", 4],
+    ["warmMeal", 4],
   ],
   tending: [
     ["strongerRoll", 1],
@@ -132,10 +137,12 @@ const TIERS = {
   senseSpell: [
     ["furtherSense", 1],
     ["widerSense", 3],
+    ["summoning", 4],
     ["cheaperSense", 6],
   ],
   renewSpell: [
     ["deeperRenew", 1],
+    ["greatRenewing", 4],
     ["quickRenew", 5],
   ],
   emberSpell: [

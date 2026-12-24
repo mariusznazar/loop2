@@ -5,8 +5,8 @@ import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { BRANCHES } from "./data/skills.js";
 import { healingOf, skillBonus, targetItem } from "./skills.js";
-import { sameHex } from "./hex.js";
 import {
   campfireLightCount,
   equipped,
@@ -19,6 +19,7 @@ import { madeInBackpack } from "./pieces.js";
 import { nextRandom } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { patched, sharpened } from "./mending.js";
+import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { enchanted } from "./enchanting.js";
 import { wornOnce } from "./wear.js";
 import { castWrap, renewed } from "./spells.js";
@@ -137,11 +138,27 @@ export type Landing = Pick<
   | "body"
   | "natureEnergy"
   | "wrap"
+  | "warmMeal"
   | "campfires"
   | "burningItems"
   | "pieceRandom"
   | "flintRandom"
 >;
+
+/**
+ * The warm meal after food is eaten: with „Ciepły posiłek” on a tile whose campfire burns in this
+ * moment, the minutes of the branch set anew, whatever was left of an earlier meal; otherwise the
+ * meal as it was (D-58).
+ */
+function mealEaten(
+  state: Landing,
+  skills: CharacterSkills,
+): MapRun["warmMeal"] {
+  const here = campfireHere(state);
+  return skillBonus(skills, "warmMeal") > 0 && here && here.minutesLeft > 0
+    ? { minutesLeft: BRANCHES.warmMeal.effect.minutes }
+    : state.warmMeal;
+}
 
 /**
  * The end of crafting, lighting, feeding or eating, step 5 of D-71: its effect takes hold and the
@@ -160,7 +177,7 @@ function landUse<T extends Landing>(
 ): T {
   const { character } = state;
   const at = character.at;
-  const here = state.campfires.find((campfire) => sameHex(campfire.at, at));
+  const here = campfireHere(state);
   const backpack = character.backpack;
   const using = (item: ItemId, count: number) => ({
     ...character,
@@ -201,6 +218,10 @@ function landUse<T extends Landing>(
             : campfire,
         ),
       };
+    }
+    case "dismantleCampfire": {
+      const apart = dismantled(state);
+      return apart === null ? state : { ...state, ...apart };
     }
     case "lightItem":
     case "flintItem": {
@@ -248,6 +269,7 @@ function landUse<T extends Landing>(
           state.body,
           food.satiety + skillBonus(skills, "nourishment", "eat"),
         ),
+        warmMeal: mealEaten(state, skills),
       };
     }
     case "craft": {
@@ -335,6 +357,10 @@ function landUse<T extends Landing>(
     case "renew": {
       const renewal = renewed(character, action.item, skills);
       return renewal === null ? state : { ...state, character: renewal };
+    }
+    case "greatRenewal": {
+      const mended = greatRenewed(character);
+      return mended === null ? state : { ...state, character: mended };
     }
     default:
       return state;

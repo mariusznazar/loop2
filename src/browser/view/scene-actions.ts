@@ -48,6 +48,7 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "lightCampfire":
     case "flintCampfire":
     case "feedCampfire":
+    case "dismantleCampfire":
       return at(SCENE_FIRE.mageAt, SCENE_FIRE.mageFaces);
     case "explore":
     case "wander":

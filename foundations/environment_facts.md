@@ -477,6 +477,36 @@ The page of Lorc's icon `frozen-orb` on game-icons.net names the icon "Frozen or
 
 - **Source:** https://game-icons.net/1x1/lorc/frozen-orb.html (archived: https://web.archive.org/web/20260924202133/https://game-icons.net/1x1/lorc/frozen-orb.html, 2026-09-24) § heading — "Frozen orb icon"; read 2026-12-23
 
+## game-icons-crowbar-title
+
+The page of Delapouite's icon `crowbar` on game-icons.net names the icon "Crowbar icon".
+
+- **Source:** https://game-icons.net/1x1/delapouite/crowbar.html (archived: https://web.archive.org/web/20260905081451/https://game-icons.net/1x1/delapouite/crowbar.html, 2026-09-05) § heading — "Crowbar icon"; read 2026-12-24
+
+## game-icons-foot-trip-title
+
+The page of Lorc's icon `foot-trip` on game-icons.net names the icon "Foot trip icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/foot-trip.html (archived: https://web.archive.org/web/20260622013714/https://game-icons.net/1x1/lorc/foot-trip.html, 2026-06-22) § heading — "Foot trip icon"; read 2026-12-24
+
+## game-icons-anvil-impact-title
+
+The page of Lorc's icon `anvil-impact` on game-icons.net names the icon "Anvil impact icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/anvil-impact.html (archived: https://web.archive.org/web/20261025095027/https://game-icons.net/1x1/lorc/anvil-impact.html, 2026-10-25) § heading — "Anvil impact icon"; read 2026-12-24
+
+## game-icons-thrown-knife-title
+
+The page of Lorc's icon `thrown-knife` on game-icons.net names the icon "Thrown knife icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/thrown-knife.html (archived: https://web.archive.org/web/20250814211602/https://game-icons.net/1x1/lorc/thrown-knife.html, 2025-08-14) § heading — "Thrown knife icon"; read 2026-12-24
+
+## game-icons-magnet-title
+
+The page of Lorc's icon `magnet` on game-icons.net names the icon "Magnet icon".
+
+- **Source:** https://game-icons.net/1x1/lorc/magnet.html (archived: https://web.archive.org/web/20260801161256/https://game-icons.net/1x1/lorc/magnet.html, 2026-08-01) § heading — "Magnet icon"; read 2026-12-24
+
 ## game-icons-candle-flame-title
 
 The page of Lorc's icon `candle-flame` on game-icons.net names the icon "Candle flame icon".

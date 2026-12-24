@@ -66,6 +66,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   campfireLeftBelow: 0,
   healthBelow: 0,
   opponentHealthBelow: 0,
+  attackPossibleWithin: 0,
 };
 
 function isBelow(condition: Condition): condition is BelowCondition {

@@ -1,4 +1,4 @@
-/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg` from their pages. */
+/** Credits of the icon files in assets/icons, which come from game-icons.net: from its source repository, and `wood-pile.svg`, `hatchet.svg`, `trash-can.svg`, `knapsack.svg`, `crowbar.svg`, `foot-trip.svg`, `anvil-impact.svg`, `thrown-knife.svg` and `magnet.svg` from their pages. */
 export type IconCredit = {
   /** Author, as the source repository's licence file names the contributor of the icon's folder. */
   author: string;
@@ -17,7 +17,7 @@ const CHANGES = "zmienione (bez tła, jasny kolor)";
  */
 const COLOUR_CHANGED = "zmienione (zmieniony kolor)";
 
-/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg`, `hatchet.svg`, `trash-can.svg` and `knapsack.svg` excepted: they were taken from their pages on game-icons.net. */
+/** Commit of https://github.com/game-icons/icons the icon files were copied from, `wood-pile.svg`, `hatchet.svg`, `trash-can.svg`, `knapsack.svg`, `crowbar.svg`, `foot-trip.svg`, `anvil-impact.svg`, `thrown-knife.svg` and `magnet.svg` excepted: they were taken from their pages on game-icons.net. */
 export const ICON_SOURCE_COMMIT = "82d948812bfe3f269ef8f731dcdb07b08160edc4";
 
 export const ICON_LICENCE = {
@@ -379,6 +379,31 @@ export const ICON_CREDITS: Readonly<Record<string, IconCredit>> = {
   "sewing-needle": {
     author: "Lorc",
     sourceUrl: "https://game-icons.net/1x1/lorc/sewing-needle.html",
+    changes: CHANGES,
+  },
+  crowbar: {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/crowbar.html",
+    changes: CHANGES,
+  },
+  "foot-trip": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/foot-trip.html",
+    changes: CHANGES,
+  },
+  "anvil-impact": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/anvil-impact.html",
+    changes: CHANGES,
+  },
+  "thrown-knife": {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/thrown-knife.html",
+    changes: CHANGES,
+  },
+  magnet: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/magnet.html",
     changes: CHANGES,
   },
   "candle-flame": {

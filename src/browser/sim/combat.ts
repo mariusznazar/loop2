@@ -1,8 +1,10 @@
 import { tendedBody } from "./body.js";
+import { thrownAway } from "./branch-actions.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import {
   actsFirst,
   castInCombat,
+  cutBlow,
   type Fight,
   isCombatSpell,
   leftOn,
@@ -99,10 +101,11 @@ function withPiece(
 }
 
 /**
- * The character after `action` dealt its blow: for a strike, with the weapon it struck with worn by
- * one blow, in its piece where it is kept piece by piece, and broken out of its slot at its limit, the
- * piece with it (D-145, D-471), and whether it broke;
- * for an action that strikes with no weapon, as „Kopnij” does, the very character.
+ * The character after `action` dealt its blow: for a throw, with the piece thrown gone from its
+ * slot (D-774); for a strike, with the weapon it struck with worn by one blow, in its piece where
+ * it is kept piece by piece, and broken out of its slot at its limit, the piece with it (D-145,
+ * D-471), and whether it broke; for an action that strikes with no weapon, as „Kopnij” does, the
+ * very character.
  */
 function afterBlow(
   character: RunCharacter,
@@ -112,6 +115,8 @@ function afterBlow(
   const piece = combatPiece(character, action);
   if (item === null || piece === null || !isWeapon(item))
     return { character, broke: false };
+  if ("throws" in (ACTIONS[action.kind] as ActionDef).combat!)
+    return { character: thrownAway(character, piece.slot), broke: false };
   return struck(character, item, piece.slot);
 }
 
@@ -150,12 +155,12 @@ function viewOf(run: MapRun, fight: Fight): RunView {
 
 /**
  * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
- * pending reduction, then the waiting „płomyk” (D-791) and then the shield's reduction, its damage
- * floored at zero, one practice of the
- * dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
- * the shield one blow more worn where the blow reached it with damage above 0 after the pending reduction
- * (D-481), and one blow of Otulina with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the
- * reduction and „płomyk” pending (D-144, D-791).
+ * pending reduction, then the waiting „płomyk” (D-791), then the shield's reduction and last the cut
+ * of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored at zero, one practice of the dodge where
+ * a reduction of „Odskocz” took some of it (D-144, D-193), the shield one blow more worn where the
+ * blow reached it with damage above 0 after the pending reduction (D-481), and one blow of Otulina
+ * with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the reduction and
+ * „płomyk” pending (D-144, D-791).
  */
 function creatureAction(
   run: MapRun,
@@ -174,9 +179,13 @@ function creatureAction(
     0,
     creature.strikeDamage - fight.pendingReduction,
   );
-  const damage = Math.max(
-    0,
-    afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
+  const damage = cutBlow(
+    fight.lasting,
+    creature.strikeDamage,
+    Math.max(
+      0,
+      afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
+    ),
   );
   const characterHealth = Math.max(0, fight.characterHealth - damage);
   const dodged =
@@ -269,10 +278,12 @@ function counterDamage(
  * The character's part of a turn: no action where it finds no feasible rule (D-146); otherwise the
  * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
  * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
- * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its damage
- * with the bought ranks and wears its weapon (D-457, D-145), after which the power of that weapon acts
- * (D-791); „Odskocz” sets the reduction of the next
- * damaging strike and, with „Kontra”, deals the damage of `counterDamage` (D-144). Whatever the action,
+ * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its
+ * damage with the bought ranks and wears its weapon (D-457, D-145); „Rzuć” takes its weapon the
+ * same way, deals its damage and loses it (D-774); after either the power of that weapon acts
+ * (D-791); „Odskocz” sets the reduction of the next damaging strike and, with „Kontra”, deals the
+ * damage of `counterDamage` (D-144); „Kopnij w łapę” deals no damage, wears nothing and gives one
+ * practice of its tree (D-771). Whatever the action,
  * it then leaves on the creature the lasting effect its data give it (D-140).
  */
 function characterTurn(
@@ -364,6 +375,12 @@ function characterTurn(
         pendingReduction:
           effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
         pendingDodge: true,
+      };
+    } else if (!("strikes" in effect)) {
+      // An action that only leaves its effect, „Kopnij w łapę”: no damage, one practice of its tree.
+      next = {
+        ...fight,
+        practice: practiced(fight.practice, action.kind),
       };
     } else {
       throw new Error("combat: selected strike has no weapon to strike with");

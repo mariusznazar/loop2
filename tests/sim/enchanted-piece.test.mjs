@@ -87,7 +87,7 @@ const PLACES = [
   ["game.run.character.backpackPieces.0", "frost"],
   ["game.loops.2.run.character.gearPieces.mainHand", "ember"],
   ["game.run.lastCombat.result.backpackPieces.0", "flame"],
-  ["game.run.lastCombat.result.gearPieces.mainHand", "ember"],
+  ["game.loops.2.run.lastCombat.result.gearPieces.mainHand", "ember"],
 ];
 
 /** The full document with `enchantment` on the piece at `place`. */
@@ -181,7 +181,7 @@ test("a weapon enchanted on a map run of an older save is its character's enchan
   // invariant: saved-game-reader
   const enchanted = club({ kind: "frost", value: 1 });
   const document = structuredClone(DOCUMENT);
-  document.version = 30;
+  document.version = 31;
   const [character] = document.game.team.characters;
   assert.equal(document.game.run.character.id, character.id, "precondition");
   character.gear.mainHand = "club";
@@ -221,7 +221,7 @@ function afterAction(piece, slot, action, items) {
 }
 
 test("„Odnów”, „Napraw” and „Załataj” leave the enchantment as it was", () => {
-  // decision: D-791 "„Odnów”, „Napraw” and „Załataj” leave the enchantment as it was."
+  // decision: D-791 "„Odnów”, „Wielka odnowa”, „Napraw” and „Załataj” leave the enchantment as it was."
   const worn = () => ({ ...club({ kind: "flame", value: 4 }), wear: 15 });
   for (const [kind, item, slot, piece, items] of [
     ["renew", "club", "mainHand", worn(), {}],

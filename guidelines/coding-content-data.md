@@ -18,6 +18,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
+| `src/browser/sim/data/branches-of-making.ts` | copy | — |
+| `src/browser/sim/data/branches-without-number.ts` | copy | — |
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
 | `src/browser/sim/data/creature-movements.ts` | copy | — |
@@ -47,6 +49,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/maps.ts` | copy | — |
 | `src/browser/sim/data/movement-legs.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
+| `src/browser/sim/data/movements-branches.ts` | copy | — |
 | `src/browser/sim/data/movements-doings.ts` | copy | — |
 | `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |

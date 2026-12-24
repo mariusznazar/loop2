@@ -9,17 +9,18 @@ import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
+import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
-import type { Body, MapRun, RunCharacter } from "../sim/types.js";
+import type { Body, MapRun, RunCharacter, WarmMeal } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import {
+  coolingTakenAway,
   insulatedCooling,
   nothingWorn,
   type Worn,
-  wornInsulation,
 } from "../sim/worn.js";
 
 /**
@@ -279,7 +280,10 @@ function wearsClothing(worn: Worn): boolean {
 }
 
 /** What of a map run the explanation of temperature reads for what warms the character. */
-export type WarmedRun = Pick<MapRun, "mapId" | "minute" | "character" | "wrap">;
+export type WarmedRun = Pick<
+  MapRun,
+  "mapId" | "minute" | "character" | "wrap" | "warmMeal"
+>;
 
 /**
  * The sentence of the worn enchanted clothing that warms in `run`, led by its space; empty where
@@ -294,12 +298,25 @@ function clothingSentence(run: WarmedRun | undefined): string {
 }
 
 /**
+ * The sentence of the warm `meal`, led by its space; empty where none lasts and where the clothing
+ * `worn` alone reaches the cap of D-58, so that the meal slows nothing (D-450).
+ */
+function mealSentence(worn: Worn, meal: WarmMeal | null): string {
+  if (
+    meal === null ||
+    coolingTakenAway(worn, meal) === coolingTakenAway(worn, null)
+  )
+    return "";
+  return ` Po ciepłym posiłku ciało jeszcze przez ${meal.minutesLeft} min stygnie o ${BRANCHES.warmMeal.effect.percent} % wolniej.`;
+}
+
+/**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
  * data and, for temperature, of the map's and of the clothing `character` wears, none by default: the
  * fall of temperature it names is that of a character in what it wears (D-58), and where that holds
- * clothing the words say so. On a map that cools the body they then tell the warmth of the enchanted
- * clothing of `run`, where it is given. For health, what lowers it and how fast, outside combat and in it, and
+ * clothing the words say so. On a map that cools the body the fall counts the warm meal of `run`,
+ * where it is given, and the words then tell the warmth of its enchanted clothing and the meal. For health, what lowers it and how fast, outside combat and in it, and
  * how fast it comes back: the data's regain with the ranks bought in the `skills` of `character`,
  * none where it is given no skills (D-387). The skills count as given, so the caller leaves out those
  * the map of the run suppresses (D-120). Pure.
@@ -313,20 +330,24 @@ export function bodyExplanation(
   const rules = BALANCE.body;
   switch (id) {
     case "temperature": {
+      const meal = run?.warmMeal ?? null;
       const mapCooling = Number(
         (
           rules.coolingPerDegreeBelow *
           Math.max(0, rules.startTemperature - map.ambientTemperature)
         ).toFixed(6),
       );
-      const cooling = insulatedCooling(mapCooling, wornInsulation(character));
+      const cooling = insulatedCooling(
+        mapCooling,
+        coolingTakenAway(character, meal),
+      );
       const clothed = wearsClothing(character)
         ? " w tym, co postać ma na sobie"
         : "";
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${plain(map.ambientTemperature)} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":

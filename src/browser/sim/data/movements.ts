@@ -11,6 +11,7 @@ import {
   type QuarterTurns,
 } from "./figure-parts.js";
 import type { ItemId } from "./items.js";
+import { BRANCH_MOVEMENTS, BRANCH_PLAYS } from "./movements-branches.js";
 import { DOING_MOVEMENTS, DOING_PLAYS } from "./movements-doings.js";
 import { FIGHT_MOVEMENTS, FIGHT_PLAYS } from "./movements-fight.js";
 import {
@@ -110,6 +111,7 @@ export const MOVEMENTS = {
   ...GATHERING_MOVEMENTS,
   ...DOING_MOVEMENTS,
   ...FIGHT_MOVEMENTS,
+  ...BRANCH_MOVEMENTS,
 } as const satisfies Movements;
 
 /** The states of a doing that are no action. */
@@ -175,4 +177,5 @@ export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
   },
   ...DOING_PLAYS,
   ...FIGHT_PLAYS,
+  ...BRANCH_PLAYS,
 };

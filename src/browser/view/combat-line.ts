@@ -49,9 +49,10 @@ const POWER_ACTED: Record<WeaponPower, string> = {
 /**
  * The words of the refill of an empty slot that a turn of combat takes its piece from (D-457): the
  * words of the place the action takes its piece from, the place of its item target for „Ucisk” and
- * the main hand for a strike, which takes its weapon from there (D-456), with the accusative of the
- * name of the item the action names, from its data, where the words mark it (D-340). Used by the paragraph of an
- * encounter and by the chronicle alike, so they name the same place and the same piece.
+ * the main hand for a strike or a throw, which take their weapon from there (D-456, D-774), with the
+ * accusative of the name of the item the action names, from its data, where the words mark it
+ * (D-340). Used by the paragraph of an encounter and by the chronicle alike, so they name the same
+ * place and the same piece.
  */
 export function refillWords(action: CombatCharacterAction["action"]): string {
   const def: ActionDef = ACTIONS[action.kind];
@@ -189,9 +190,10 @@ function characterTurnWords(
     );
   } else {
     const action = ACTIONS[character.action.kind].status.toLowerCase();
-    // An ordinary blow names its weapon; a kick and a spell use none (D-147, D-444).
+    // An ordinary blow and a throw name their weapon; a kick and a spell use none (D-147, D-444).
     const weapon =
-      character.action.kind === "strike"
+      character.action.kind === "strike" ||
+      character.action.kind === "throwWeapon"
         ? ` ${ITEMS[character.action.item].instrumental}`
         : "";
     actions.push(

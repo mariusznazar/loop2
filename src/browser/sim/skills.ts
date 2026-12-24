@@ -23,6 +23,7 @@ import type {
   Action,
   CharacterId,
   CharacterSkills,
+  Condition,
   GameState,
   Practice,
 } from "./types.js";
@@ -213,19 +214,44 @@ export function actionMinutes(
   );
 }
 
+/**
+ * Whether the character bought every branch whose effect `opens` picks out; true where no branch does.
+ * The branches are walked with no list made of them, as in `skillBonus`.
+ */
+function openingsBought(
+  skills: CharacterSkills,
+  opens: (effect: BranchEffect) => boolean,
+): boolean {
+  for (const id in BRANCHES) {
+    if (
+      opens(BRANCHES[id as BranchId].effect) &&
+      branchRank(skills, id as BranchId) === 0
+    )
+      return false;
+  }
+  return true;
+}
+
 /** An action opened by a branch requires the character's purchase. */
 export function branchActionAvailable(
   skills: CharacterSkills,
   action: Action["kind"],
 ): boolean {
-  return Object.entries(BRANCHES).every(([id, branch]) => {
-    const effect: BranchEffect = branch.effect;
-    return (
-      effect.kind !== "action" ||
-      effect.action !== action ||
-      branchRank(skills, id as BranchId) > 0
-    );
-  });
+  return openingsBought(
+    skills,
+    (effect) => effect.kind === "action" && effect.action === action,
+  );
+}
+
+/** A condition of the program opened by a branch requires the character's purchase (D-119). */
+export function branchConditionAvailable(
+  skills: CharacterSkills,
+  condition: Condition["kind"],
+): boolean {
+  return openingsBought(
+    skills,
+    (effect) => effect.kind === "condition" && effect.condition === condition,
+  );
 }
 
 /** The item an action names as its target; undefined for an action that takes no item. */

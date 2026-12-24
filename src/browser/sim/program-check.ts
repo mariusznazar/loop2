@@ -1,4 +1,8 @@
-import { itemTargets, type ItemAction } from "./action-targets.js";
+import {
+  itemTargets,
+  resourceTargets,
+  type ItemAction,
+} from "./action-targets.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { type MapDef } from "./data/map-defs.js";
@@ -53,6 +57,19 @@ function checkResource(
     );
   }
   return value as ResourceId;
+}
+
+/** A resource of the map that „Przywołaj” takes as its target: one the data mark as food (D-775). */
+function checkFoodResource(
+  value: unknown,
+  allowed: ReadonlySet<string>,
+): ResourceId {
+  const resource = checkResource(value, allowed);
+  if (!resourceTargets("summon").includes(resource))
+    throw new ProgramCheckError(
+      `program: resource ${resource} is not a target of the action kind summon`,
+    );
+  return resource;
 }
 
 /** An item of the data, bound to no map. */
@@ -237,15 +254,16 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
         value: number,
       };
     }
-    // The body's conditions, nature energy's and those on the campfire name nothing: the
-    // simulation reads the character's body and energy, and the campfire on its tile or the
-    // nearest one.
+    // The body's conditions, nature energy's, those on the campfire and on the next attack name
+    // nothing: the simulation reads the character's body and energy, the campfire on its tile or
+    // the nearest one, and the quiet of the map run.
     case "temperatureBelow":
     case "satietyBelow":
     case "natureEnergyBelow":
     case "campfireLeftBelow":
     case "healthBelow":
     case "opponentHealthBelow":
+    case "attackPossibleWithin":
       return {
         kind: value.kind,
         value: reading.number(value.kind, value.value),
@@ -391,6 +409,12 @@ export function checkAction(
         kind: value.kind,
         resource: checkResource(value.resource, allowed),
       };
+    // „Przywołaj” takes only the resources its row marks as its targets, the foods (D-775).
+    case "summon":
+      return {
+        kind: "summon",
+        resource: checkFoodResource(value.resource, allowed),
+      };
     // A verb with a target names an item among the verb's targets, and the action is built from the
     // two fields alone.
     case "drop":
@@ -403,6 +427,7 @@ export function checkAction(
     case "pressure":
     case "equip":
     case "strike":
+    case "throwWeapon":
     case "repair":
     case "sharpen":
     case "patch":
@@ -420,14 +445,19 @@ export function checkAction(
       return { kind: "craftCampfire" };
     case "lightCampfire":
       return { kind: "lightCampfire" };
+    case "dismantleCampfire":
+      return { kind: "dismantleCampfire" };
     case "flintCampfire":
       return { kind: "flintCampfire" };
     case "kick":
       return { kind: "kick" };
+    case "kickPaw":
+      return { kind: "kickPaw" };
     case "dodge":
       return { kind: "dodge" };
-    // The spells that name nothing: „Otul” and those of combat.
+    // The spells that name nothing: „Otul”, „Wielka odnowa” and those of combat.
     case "wrap":
+    case "greatRenewal":
     case "spark":
     case "gust":
     case "gale":

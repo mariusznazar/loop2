@@ -153,6 +153,17 @@ test("the explanation of temperature tells the warmth of the clothing after the 
   assert.doesNotMatch(explain(runOf(), WARM), /Ciepłe ubranie/);
 });
 
+// Catches the sentence of the meal put before that of the clothing, or one that drops the other.
+test("the warmth of the clothing is told before the warm meal, which ends the explanation", () => {
+  // decision: D-450 "While worn enchanted clothing warms the body (D-58), the explanation of temperature says after its sentence of the campfire by how much a minute and for how many minutes more"
+  // decision: D-450 "While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”"
+  const run = runOf({ fields: { warmMeal: { minutesLeft: 37 } } });
+  assert.match(
+    bodyExplanation("temperature", DEEP, run.character, run),
+    /ognisko podnosi ją .* °C\. Ciepłe ubranie ogrzewa ciało o 0,1 °C na minutę, jeszcze przez 60 min\. Po ciepłym posiłku ciało jeszcze przez 37 min stygnie o 50 % wolniej\.$/,
+  );
+});
+
 // Catches the row not giving the explanation the map run it needs.
 test("the explanation a click on the temperature cell opens tells the warmth of the clothing", async () => {
   // decision: D-450 "While worn enchanted clothing warms the body (D-58), the explanation of temperature says after its sentence of the campfire by how much a minute and for how many minutes more"

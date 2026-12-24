@@ -111,6 +111,7 @@ test("each new branch stands after the branches of its tree of its tier, in the 
   assert.deepEqual(orderOf("senseSpell"), [
     "furtherSense",
     "widerSense",
+    "summoning",
     "cheaperSense",
   ]);
 });

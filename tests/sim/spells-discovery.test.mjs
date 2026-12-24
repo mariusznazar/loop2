@@ -131,6 +131,7 @@ test("the first club crafted brings Odnów and Zaklnij płomykiem with their tre
   // The club is a weapon that can be enchanted too, the first one crafted here.
   assert.deepEqual(found[0].actions, [
     "renew",
+    "greatRenewal",
     "enchantFlame",
     "enchantEmber",
     "enchantFrost",

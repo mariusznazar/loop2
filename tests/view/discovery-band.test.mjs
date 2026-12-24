@@ -153,6 +153,21 @@ test("the first finished exploration of a tile with sticks and berries gives the
   });
 });
 
+test("the discovery of a tree whose branch opens a condition names the condition in the band", async () => {
+  // decision: D-195 "A condition that a branch of a tree opens enters the Understanding with the tree, as such an action does."
+  await withPage(async ({ document }) => {
+    const discovery = completeRevelation({
+      conditions: ["attackPossibleWithin"],
+      trees: ["dodging"],
+    });
+    const { container } = await draw(document, { ...chilled(), discovery });
+    assert.equal(
+      textOf(container),
+      "Odkryto: drzewo umiejętności Unik przed ciosem. W regułach można teraz sprawdzić: Napaść możliwa za mniej niż … min.",
+    );
+  });
+});
+
 test("the first chill of a new game gives the text of the discovery and the sentence naming the group Program, with no number of the rule", async () => {
   // decision: D-122 "A band in the role `discovery` above the program names what was discovered and the program rule the game wrote"
   // decision: D-312 "Where a band names the discovery at which the game wrote a program rule"

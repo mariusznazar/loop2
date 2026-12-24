@@ -549,9 +549,11 @@ test("the first club crafted brings Odnów and Zaklnij płomykiem with their tre
   const found = discoveries(made.events);
   assert.equal(found.length, 1);
   assert.equal(found[0].minute, 1);
-  // The club is a weapon that can be enchanted too, the first one crafted here.
+  // „Wielka odnowa” is the other action of the tree of Odnów (D-773), so the tree brings it with Odnów,
+  // and the club is a weapon that can be enchanted too, the first one crafted here.
   assert.deepEqual(found[0].actions, [
     "renew",
+    "greatRenewal",
     "enchantFlame",
     "enchantEmber",
     "enchantFrost",

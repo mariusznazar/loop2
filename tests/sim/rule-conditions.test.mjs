@@ -53,14 +53,23 @@ function programOf(...groups) {
 const oneGroup = (...rules) => programOf(group(ALWAYS, ...rules));
 
 /** The answer for the rule `ruleId`, in a game that knows everything but for `lacking`. */
-function faultOf(program, ruleId, lacking = {}) {
+function faultOf(program, ruleId, lacking = {}, skills = {}) {
   const state = newKnowingGame();
   for (const [list, names] of Object.entries(lacking))
     state.understanding[list] = state.understanding[list].filter(
       (name) => !names.includes(name),
     );
-  return ruleConditionFault(program, ruleId, reachOf(state));
+  const run = { mapId: "forestEdge", character: { id: 0, skills } };
+  const reach = reachOf({ ...state, run });
+  return ruleConditionFault(program, ruleId, reach, skills);
 }
+
+/** The branches that open „Rzuć”, „Kopnij w łapę” and „Napaść możliwa za mniej niż”, bought. */
+const OPENED = {
+  oneHandedCombat: { practice: 0, ranks: { weaponThrow: 1 } },
+  kicking: { practice: 0, ranks: { pawKick: 1 } },
+  dodging: { practice: 0, ranks: { vigilance: 1 } },
+};
 
 const contradiction = (belowValue, belowPlace, atLeastValue, atLeastPlace) => ({
   kind: "contradictory",
@@ -283,19 +292,30 @@ test("a rule that can start in combat is never covered, but can contradict itsel
     { kind: "strike", item: "stick" },
     { kind: "kick" },
     { kind: "equip", item: "club" },
+    { kind: "throwWeapon", item: "club" },
+    { kind: "kickPaw" },
   ];
   for (const action of actions)
     await t.test(action.kind, () => {
       const covered = oneGroup(wander(ALWAYS), rule(ALWAYS, action));
-      assert.equal(faultOf(covered, 2), null);
+      assert.equal(faultOf(covered, 2, {}, OPENED), null);
       const contradictory = oneGroup(
         rule(all(stockBelow(4), atLeast(6)), action),
       );
-      assert.equal(faultOf(contradictory, 1).kind, "contradictory");
+      const fault = faultOf(contradictory, 1, {}, OPENED);
+      assert.equal(fault.kind, "contradictory");
     });
 });
 
-// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej 0”."
+test("„Napaść możliwa za mniej niż” is covered by the same condition of a higher number alone", () => {
+  const within = (minutes) => below("attackPossibleWithin", minutes);
+  const under = (above) => oneGroup(wander(within(above)), rule(within(20)));
+  const covered = { kind: "covered", by: 1 };
+  assert.deepEqual(faultOf(under(60), 2, {}, OPENED), covered);
+  assert.equal(faultOf(under(10), 2, {}, OPENED), null);
+});
+
+// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej 0”."
 test("a number nothing is below switches the rule off, so there is no answer", async (t) => {
   const offs = [
     stockBelow(0),

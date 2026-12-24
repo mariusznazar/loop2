@@ -152,11 +152,14 @@ test("an entry revealed by an attack of any creature enters with any held creatu
 });
 
 // The set of combat (D-143) with the two spells of the bear (D-150), their trees, and „Zawierucha”,
-// which the tree of „Podmuch” reveals.
+// which the tree of „Podmuch” reveals; with the branches of its trees that open an action or a
+// condition (D-771, D-772, D-774), which enter with the trees.
 const SET_OF_COMBAT = {
   actions: [
     "strike",
     "kick",
+    "kickPaw",
+    "throwWeapon",
     "dodge",
     "spark",
     "gust",
@@ -165,7 +168,13 @@ const SET_OF_COMBAT = {
     "ember",
     "frost",
   ],
-  conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
+  // „Napaść możliwa za mniej niż” is the condition that „Czujność” of the dodging tree opens (D-772).
+  conditions: [
+    "healthBelow",
+    "opponentHealthBelow",
+    "emptyPlace",
+    "attackPossibleWithin",
+  ],
   trees: [
     "oneHandedCombat",
     "kicking",
@@ -206,6 +215,28 @@ test("a carried game that knows no creature gets nothing of the set of combat", 
   const carried = completedUnderstanding(held(), newUnderstanding());
   for (const [list, ids] of Object.entries(SET_OF_COMBAT))
     for (const id of ids) assert.ok(!carried[list].includes(id), id);
+});
+
+test("a held tree brings what its branch opens when the game is carried, and a tree not held brings none", () => {
+  // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens"
+  // decision: D-548 "Carrying adds to the Understanding of the document what a new game holds from its start"
+  // The branches of today's trees that open an action (D-772): the tree, then the action its branch opens.
+  const OPENED_BY_BRANCH = [
+    ["campfireCrafting", "dismantleCampfire"],
+    ["kicking", "kickPaw"],
+    ["oneHandedCombat", "throwWeapon"],
+    ["senseSpell", "summon"],
+    ["renewSpell", "greatRenewal"],
+  ];
+  for (const [tree, action] of OPENED_BY_BRANCH) {
+    const holding = completedUnderstanding(
+      held({ trees: [tree] }),
+      newUnderstanding(),
+    );
+    assert.ok(holding.actions.includes(action), `${tree} brings ${action}`);
+    const without = completedUnderstanding(held({}), newUnderstanding());
+    assert.ok(!without.actions.includes(action), `no ${tree}, no ${action}`);
+  }
 });
 
 test("an entry revealed by the meeting of a held archetype enters with it", () => {

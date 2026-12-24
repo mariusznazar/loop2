@@ -6385,6 +6385,8 @@ In each game minute of combat the body, the return of nature energy and Otulina 
 
 Discoveries of a manual map run enter the Understanding where their cause occurs — body, ending action or attack — and the following effects and picks read that updated Understanding and program, a rule written by a discovery included, with discoveries collected once for the whole minute and the pause taken after that minute has finished.
 
+In the step of the body outside combat a warm meal slows the cooling with the worn clothing (D-58), from the game minute after the one in which it was eaten, and one of its minutes passes in that same step. The minutes of a warm meal stand still in each game minute of combat.
+
 Worn clothing enchanted with „ciepło” (D-58) warms the body in the step of the body, in which a minute of Otulina passes, and warms nothing in the minutes of combat, though they count among the minutes of its warmth.
 
 - **Scope:** simulation
@@ -6412,20 +6414,22 @@ Worn clothing enchanted with „ciepło” (D-58) warms the body in the step of 
   in combat the turns taking the nature energy of the combat spells they carry out, a mage with 15
   nature energy carrying out one „Iskra” and passing over its next rule with „Iskra” for a later
   one, each turn reading what the turns before it left, and the creature's blows counting against
-  the Otulina of „Druga skóra”, a blow a dodge brought to zero included. Worn clothing with „ciepło”
+  the Otulina of „Druga skóra”, a blow a dodge brought to zero included; in the body's step a warm meal slowing the cooling from the minute after it was eaten and one minute of it passing, none in a minute of combat. Worn clothing with „ciepło”
   warming the body in game minutes outside combat and in none of an encounter. Worn clothing
   slowing the cooling in the step of the body, each worn piece bearing the wear of that minute
   before the ending action takes effect; the loot of a beaten wolf standing in the backpack when
-  the completion of that minute is checked. For the place of that
-  warmth before the ending action, which no test holds, an agent compares a change with the
-  decision:
+  the completion of that minute is checked, and counting there on a map that asks for it. For the place of that
+  warmth before the ending action and for the wear in a minute of death, which no test holds, an
+  agent compares a change with the decision:
   - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the
-    ending action takes effect
-  - violates: the warmth of enchanted clothing added after the ending action
+    ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in
+    the same step
+  - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not
+    wear in the minute in which the step of the body ends the run in death
 - **Origin:** none
 
-*Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved.
-*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown.
+*Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot.
+*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown.
 
 ### D-129 — How long does the pace the player picks stay?
 
@@ -7100,6 +7104,8 @@ Worn clothing slows the cooling of the body: the insulation of each worn piece, 
 
 While Otulina lasts, the body gains 0.1 °C in each game minute, wherever the character stands. „Otul” gives 60 minutes of Otulina, which ends with the map run, and with „Druga skóra” bought Otulina does not pass with time but breaks after 3 blows.
 
+Food that a character with „Ciepły posiłek” finishes eating on a tile whose campfire burns at that moment slows the cooling of its body by 50 % for 60 game minutes, wherever it goes, and those 50 percent add to the insulation of the worn clothing under the same cap. Another such meal sets the 60 minutes anew and adds nothing more, and the meal ends with the map run.
+
 Worn clothing enchanted with „ciepło” (D-791) warms the body by 0.1 °C in each game minute outside combat among the first 60 of the map run, 90 where the mage that enchanted it held „Dłuższe ciepło” (D-793), counted from the start of the map run, so that taking the piece off and putting it on again renews nothing. The warmth of two such pieces is not added together, the one that lasts longer giving it, and is not added to that of Otulina, whose minutes pass as they do without it.
 
 - **Scope:** simulation
@@ -7117,7 +7123,10 @@ Worn clothing enchanted with „ciepło” (D-791) warms the body by 0.1 °C in 
   clothing worn on the head, the torso and the legs adding, and the body cooling by the cooling of
   its map times 100 less their sum, divided by 100; pieces whose percents add up past the cap of the
   body's data taking away the cap and no more; and a piece of clothing carried in the backpack and a
-  shield held in the second hand leaving the body cooling as with nothing worn. worn clothing with
+  shield held in the second hand leaving the body cooling as with nothing worn; a meal at a burning
+  campfire slowing the cooling by 50 % for 60 minutes and none at a burning torch or at a campfire
+  that is out, a second meal setting the 60 minutes anew, the meal and the clothing together up to
+  the cap, and „Restart” leaving no warm meal. Worn clothing with
   „ciepło” warming the body by 0.1 °C a game minute through the first 60 minutes of a map run, 90
   with a rank of „Dłuższe ciepło”, and no longer, clothing put on in minute 30 through minute 60
   alone, two such pieces warming no more than one and the longer of them deciding, their warmth
@@ -7126,8 +7135,8 @@ Worn clothing enchanted with „ciepło” (D-791) warms the body by 0.1 °C in 
   the backpack warming nothing.
 - **Origin:** none
 
-*Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. The warmth of enchanted clothing equals that of Otulina and lasts for the first part of a map run alone, so on every cold map the character still needs fire.
-*Rejected:* one ambient temperature in the game's balance for every game map — a colder game map would take a change beyond its own data; other numbers or words of Otulina given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the body cooling by the air of its map alone — the places of the gear for them stay empty, nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo; for the warmth of enchanted clothing, the ways weighed for an enchantment stand in D-791.
+*Rationale:* The cold of a game map is among what makes it hard, so a colder game map is made by a change of its own data, as D-18 sets for the game's content, and one rule of cooling makes a mild game map gentle and a cold one harsh. The list of what a game map's data holds in D-24 does not name the ambient temperature, and does not rule it out. Otulina warms the body wherever the character stands, as the wrap of the predecessor game does, so the warmth is of every tile and of every map run in which the spell is cast. Clothing slows the cooling, so the places of the gear for the head, the torso and the legs give the character something against the cold, and the percents of the worn pieces add up, so what a piece adds reads from its own number, up to a cap that bounds what clothing takes away however much is worn. Accepted with it: a mage that casts „Otul” needs a campfire less on every map with cold, the first map included, whose result the invariant first-map-balance keeps. A warm meal slows the cooling as clothing does and does not warm, so it stands under the cap of clothing and apart from Otulina, and a body never almost stops cooling by the two together. Accepted with it: by a reckoning a good program with this branch alone, with fire and no clothing, can pass all five maps of Pustkowie, where the fire has still to be lit and berries found; no measurement of the maps sees it, so play shows whether they stay hard, and where they do not, the time of the meal is the first number to change. The warmth of enchanted clothing equals that of Otulina and lasts for the first part of a map run alone, so on every cold map the character still needs fire.
+*Rejected:* one ambient temperature in the game's balance for every game map — a colder game map would take a change beyond its own data; other numbers or words of Otulina given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the body cooling by the air of its map alone — the places of the gear for them stay empty, nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo; for a branch of „Jedzenie” other than the warm meal, the ways weighed stand in D-772; for the meal: 30 minutes in place of 60 — a weaker meal on every cold map; the taking apart of a campfire ending the meal — a rule the player does not guess; for the warmth of enchanted clothing, the ways weighed for an enchantment stand in D-791.
 
 ### D-59 — How far do warming and eating raise a character's warmth and satiety?
 
@@ -7439,6 +7448,8 @@ These numbers are requirements of the game, held in its data (D-18), that tests 
 
 „Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are. A hatchet leaves „Obchód — Patyk” and the gathering of other resources as they are. Every hatchet shortens it by at least one game minute: the interval from which a maker of the first level (D-472) draws the minutes of a hatchet, around a preliminary centre of 4 minutes, reaches no lower than 1 minute, and a tuning of the numbers of the hatchet keeps it so.
 
+That cooling is the one of a body with no warm meal either (D-58).
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-58 · derives from D-60 · derives from D-472
@@ -7599,16 +7610,20 @@ A tile holding fewer pieces of a resource than its starting stock gains one piec
 
 A campfire that burns out stays on its tile, extinguished, and can be lit again.
 
+It stays so until the character takes it apart: „Rozbierz — ognisko”, which the bought branch „Rozbiórka” opens, takes from the tile of the character a campfire that does not burn, burnt out or not yet lit, in 10 game minutes and using nothing up. The campfire is then gone and 3 sticks come into the backpack, those with no room being lost with no entry of the chronicle.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: a campfire whose minutes of burning run out staying on its tile with no
   minutes left, which the list of revealed tiles reads as extinguished; „Zapal — ognisko” feasible
-  at a campfire with no minutes left.
+  at a campfire with no minutes left; „Rozbierz — ognisko” taking a campfire that does not burn off
+  the tile in 10 minutes, the 3 sticks in the backpack, those with no room lost with no entry of the
+  chronicle, and a new campfire then made on the tile.
 - **Origin:** none
 
-*Rationale:* A campfire built from sticks stays a place the character can return to and light again for less than building anew, and a program can lead the character back to it as to a known campfire.
-*Rejected:* a campfire that disappears when it burns out — every fire would have to be built again.
+*Rationale:* A campfire built from sticks stays a place the character can return to and light again for less than building anew, and a program can lead the character back to it as to a known campfire. Three is the largest number of sticks at which making and taking apart one campfire over and over gives practice no cheaper than feeding does, and at which the sticks of one campfire make no second one on Pustkowie, whose map stays a wall without fire. Accepted with it: the three sticks, lit one by one at the end, lengthen the longest time without being chilled on Pustkowie from 189 to 205 minutes, over the 196 that map asks for, where one rank of „Oszczędne dorzucanie” opens it too.
+*Rejected:* a campfire that disappears when it burns out — every fire would have to be built again; for a branch of „Wytwarzanie ogniska” other than the one that takes a campfire apart, the ways weighed stand in D-772; for the sticks given back: one — taking apart alone then gives 195 minutes on Pustkowie, and a branch of 3 points gives back almost nothing, so few buy it.
 
 ### D-69 — How much does feeding add to a burning campfire?
 
@@ -7779,6 +7794,8 @@ creature's turns, before the creature acts, also in a turn the creature loses; a
 first, the third, the fifth and every further odd one of those turns. A turn that a stunning and a
 slowing take together is lost once, and the slowing counts it.
 
+An effect on the creature may also have no number of turns and last to the end of the encounter, as the weakening of „Kopnij w łapę” does (D-771).
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
@@ -7800,9 +7817,10 @@ slowing take together is lost once, and the slowing counts it.
   turn lost to „Zawierucha”; an effect over turns counting the creature's turns from the first one
   after the cast; a burning taking health at the start of each of them before the creature acts, in
   a turn a stunning takes too; a slowing taking the first and the third of four; a turn that a
-  stunning and a slowing take together lost once and counted by the slowing. For where a creature's
-  behaviour comes from and for the end of an effect with its encounter, which no test holds yet, an
-  agent compares a change with the part no test and no invariant holds:
+  stunning and a slowing take together lost once and counted by the slowing; the weakening of
+  „Kopnij w łapę” lasting to the end of the encounter. For where a creature's behaviour comes from
+  and for the end of an effect with its encounter, which no test holds yet, an agent compares a
+  change with the part no test and no invariant holds:
   - complies: a new creature added to data together with its pairs of condition and action, which
     the engine reads as it reads the wolf's
   - violates: a wolf's behaviour written as a branch of the engine, though it gives the same turns
@@ -7830,13 +7848,15 @@ burning alone, with one new spell — the mage gets one new offensive spell wher
 spells that differ by their effects; a slowing that lowers each blow of the creature by a fixed
 number for some turns — a fifth source of weakening beside „Odskocz”, the shield, „Parowanie” and
 „Podcięcie”, which one pending reduction does not hold; a slowing that has the character act first
-for some turns, as with „Rozbłysk” — it gives a character with „Rozbłysk” nothing.
+for some turns, as with „Rozbłysk” — it gives a character with „Rozbłysk” nothing; for an effect with no number of turns, the ways weighed stand in D-772.
 
 ### D-141 — When do combat turns take effect?
 
 An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards. During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5. Editing the program during the encounter leaves its resolution minute, attack generator and cooldown intact, and resets solving progress as D-131 gives.
 
 The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there.
+
+The minutes of a warm meal (D-58) stand still during M+1 through M+5 too.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -7851,13 +7871,14 @@ The turns take in M+5 the nature energy of the spells they carry out, each turn 
   still through the five minutes of an encounter, its minutes and the body's temperature as they
   were, and passing again in the minute after it; a mage with 15 nature energy carrying out one
   „Iskra” in its turns, taking 10 of it, and passing over its next rule of „Iskra” for the next
-  rule, each turn reading the energy the turns before it left; the creature's blows counting against the Otulina of
-  „Druga skóra”, a blow a dodge brought to 0 included, an encounter that ends right after the third
-  blow leaving no Otulina, and an Otulina of minutes keeping its minutes.
+  rule, each turn reading the energy the turns before it left; the creature's blows counting against
+  the Otulina of „Druga skóra”, a blow a dodge brought to 0 included, an encounter that ends right
+  after the third blow leaving no Otulina, and an Otulina of minutes keeping its minutes; the
+  minutes of a warm meal standing still through an encounter.
 - **Origin:** none
 
 *Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
-*Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed.
+*Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed; for the minutes of a warm meal, what was weighed is unknown.
 
 ### D-142 — When can a creature attack a map run?
 
@@ -7893,6 +7914,8 @@ The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”
 
 The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well.
 
+With them come „Kopnij w łapę”, „Rzuć” and the condition „Napaść możliwa za mniej niż”, which branches of the trees that enter then open (D-195).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-128 · derives from D-141 · derives from D-458 · derives from D-459
@@ -7903,9 +7926,10 @@ The first attack of any creature brings the spells „Iskra” and „Podmuch”
   the Understanding with them, neither known before it; the first wolf attack bringing „Iskra” and
   „Podmuch” with their trees in its minute, neither known before it; the first attack of the bear or
   of the fox, met before any wolf, bringing the set of combat and that creature, the wolf's after
-  the bear's bringing the wolf alone, and the fox's bringing the fox alone to one who holds the set.
-  For a later attack in a minute that discovers something else, which no test holds yet, an agent
-  compares a change with the part no test holds:
+  the bear's bringing the wolf alone, and the fox's bringing the fox alone to one who holds the set;
+  „Kopnij w łapę”, „Rzuć” and „Napaść możliwa za mniej niż” coming with the set of combat. For a
+  later attack in a minute that discovers something else, which no test holds yet, an agent compares
+  a change with the part no test holds:
   - complies: an attack of the known wolf in the game minute a finished exploration reveals a new
     item, the game stopping for that discovery
   - violates: such a minute running on without the stop because the attacking creature is already
@@ -7913,7 +7937,7 @@ The first attack of any creature brings the spells „Iskra” and „Podmuch”
 - **Origin:** none
 
 *Rationale:* The encounter teaches the player what its counter can use; keeping the program theirs accepts that resuming with no combat rule can kill the character. „Załóż” and „Puste” come with the encounter, together with the strike, the kick and the dodge, and so do the spells of combat „Iskra” and „Podmuch”. Accepted with it: before the first attack the player puts pieces on the gear on the screen Postać alone, and a program does not put bandages into the pockets by itself. The set comes with whichever creature attacks first, so a player who meets the bear before the wolf gets the actions of combat and can write a rule against it. Accepted with it: the first fight may be with a creature stronger than the wolf, and the player gets the whole set at once.
-*Rejected:* adding a combat rule automatically — changes the program on the player’s behalf and resets progress; revealing the health conditions at another occasion — separates the counter from the encounter that needs it; „Załóż” and „Puste” known from the start of the game — two entries of the editor before the player has anything to use them for; the den of the bear opening only after a map with the wolf — one row of data, the tests of the order of the maps and a measurement of difficulty, and the same gap may come back with the next map; the set left with the wolf alone and the decision saying that this is an accepted cost — some players reach a map that cannot be passed in practice and do not learn why.
+*Rejected:* adding a combat rule automatically — changes the program on the player’s behalf and resets progress; revealing the health conditions at another occasion — separates the counter from the encounter that needs it; „Załóż” and „Puste” known from the start of the game — two entries of the editor before the player has anything to use them for; the den of the bear opening only after a map with the wolf — one row of data, the tests of the order of the maps and a measurement of difficulty, and the same gap may come back with the next map; the set left with the wolf alone and the decision saying that this is an accepted cost — some players reach a map that cannot be passed in practice and do not learn why; for „Kopnij w łapę”, „Rzuć” and „Napaść możliwa za mniej niż”, what was weighed is unknown.
 
 ### D-144 — What actions does a character use in combat?
 
@@ -7933,7 +7957,7 @@ What an enchanted weapon adds, D-791 gives.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471
+- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-771 · derives from D-774
 - **Verification:** tests: „Uderz — Patyk” dealing 6, „Uderz — Tłuk” with a club piece of the kind's
   numbers dealing its 12, a strike with a club dealing the damage of the piece in the main hand,
   whatever damage the other clubs of the character hold, „Kopnij” dealing 3 with no item and
@@ -8001,6 +8025,8 @@ How a flint wears and what „Naostrz” and „Załataj” give back, D-561 giv
 „Opatrz — {rzecz}” uses up one piece of the thing, an item the data give a healing, and gives back that healing to health whatever took it — cold, hunger or a blow of combat — never above full health. It is not carried out in combat and cannot be carried out at full health, and where health is full when it ends, the piece stays in the backpack and the action ends with no effect. The health „Opatrz — {rzecz}” gives back is the healing the data give the thing, increased by the bought ranks of „Mocniejszy zwój”.
 
 The spell „Odnów — {rzecz}”, whose targets are the items the game's data mark for a repair with rope, the club and the spear and not the stick or a knife, works outside combat on the piece in the main hand and gives back 4 blows of its wear. It is not carried out with no such piece in the main hand or with a piece that has lost no blow, and it waits for no number of lost blows.
+
+„Wielka odnowa” gives back wear too, of the knives and of a shield as well (D-773), and a weapon thrown by „Rzuć” leaves the main hand unbroken and is lost (D-774).
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8104,6 +8130,8 @@ first where both end together, and neither where that part ends the encounter.
 A blow of „Uderz” names its weapon by the instrumental of that item's name that the items' data give
 (D-444), as „Mag uderza włócznią: wilk 18/24”, and a kick names no weapon.
 
+A throw of „Rzuć” names its weapon by the same instrumental from the same data, as „Mag rzuca kamiennym nożem: niedźwiedź 46/70”.
+
 The power of an enchanted weapon (D-791) has a sentence of its own right after the blow at which it acts, „Płomyk z broni oślepia {creature}”, „Broń podpala {creature}” or „Broń mrozi {creature}”, with the form of the creature's name that its data give, as „Broń mrozi niedźwiedzia”, while of a power that only waits the paragraph says nothing. The break of the weapon at that blow stays an entry of its own after the paragraph (D-340).
 
 - **Scope:** simulation · browser-view
@@ -8127,9 +8155,11 @@ The power of an enchanted weapon (D-791) has a sentence of its own right after t
   name, and a blow of 1 reading „−1”; each turn of burning and of slowing and their ends in the
   order of this decision, a turn that a stunning and a slowing take reading the getting up alone,
   and no end after a fire that beats the creature; a blow of „Uderz” naming each weapon by its
-  instrumental and a kick none. Each of the three powers of a weapon has its sentence right after
+  instrumental and a kick none; a throw naming each of the four weapons by its instrumental, and a
+  weapon that the throw takes out of the backpack named both as it is taken and as it is thrown. Each of the three powers of a weapon has its sentence right after
   the blow, with the accusative of the creature's name, before the break of the weapon and the next
-  turn, and a power that only waited has none. For the wrapping of the paragraph, the frozen screen
+  turn, and a power that only waited has none. For
+  a second list of instrumentals and for the wrapping of the paragraph, the frozen screen
   and the window after a load, which no test holds yet, an agent compares a change with the part no
   test and no invariant holds:
   - complies: a paragraph longer than the width of the chronicle going on onto further lines; after
@@ -8138,13 +8168,13 @@ The power of an enchanted weapon (D-791) has a sentence of its own right after t
     encounter in its own section
   - violates: the paragraph cut off on one line; the paragraph gone from the chronicle at a death or
     a completion; the window after a load leaving out the paragraph the facts of the saved state
-    give
+    give; a second list of instrumentals kept for the throw
 - **Origin:** none
 
-*Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). From the resolution minute „Teraz” says what the character does: the next action is under way in that minute and the scene shows it, so where the game stands paused there, as at the discovery after a first beaten wolf, the words of the fight would contradict the picture. Accepted with it: in an ordinary fight the words of the fight leave a game minute earlier, 1 s at the pace 1x. Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice.
+*Rationale:* The player can read the opponent and the reason for the result, even after death; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). From the resolution minute „Teraz” says what the character does: the next action is under way in that minute and the scene shows it, so where the game stands paused there, as at the discovery after a first beaten wolf, the words of the fight would contradict the picture. Accepted with it: in an ordinary fight the words of the fight leave a game minute earlier, 1 s at the pace 1x. Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice. A throw names its weapon as a blow does, so the player sees which weapon is lost.
 *Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
 no declension, but it reads as a technical note, and the instrumental of the data stays unused; no weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
-check what the character struck with; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the
+check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the
 sentence of a weapon's power, what was weighed is unknown.
 
 ### D-148 — Where is an attacking creature pictured today?
@@ -8170,6 +8200,8 @@ An attacking creature appears in the encounter's text and in the scene, and the 
 
 „Żar” grows „Rzucanie czaru Żar” and „Szron” grows „Rzucanie czaru Szron”, both trees standing among the elemental mage’s predispositions.
 
+„Kopnij w łapę” grows „Kopanie”, and „Rzuć — {broń}”, with every target, grows „Walka bronią jednoręczną”.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-144
@@ -8182,11 +8214,12 @@ An attacking creature appears in the encounter's text and in the scene, and the 
   practice for each spell carried out, and the trees „Rzucanie czaru Iskra” and „Rzucanie czaru
   Podmuch” among the elemental mage's predispositions; „Żar” growing „Rzucanie czaru Żar” and
   „Szron” „Rzucanie czaru Szron”, one practice for each spell carried out, both trees among those
-  predispositions.
+  predispositions; „Kopnij w łapę” growing „Kopanie” and „Rzuć” growing „Walka bronią jednoręczną”,
+  one practice each.
 - **Origin:** none
 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it. „Iskra”, „Podmuch” and „Zawierucha” are spells, so each grows the tree of its spell, and „Zawierucha”, the action that the branch of the tree of „Podmuch” opens, grows that tree as „Ucisk — {rzecz}” grows the tree of the branch that opens it, so that the spells are open to the mage through its predispositions too (D-120). Accepted with it: „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch”, which costs 20.
-*Rejected:* making the combat actions skill-free — opens them to every archetype rather than through its predispositions; the strike with another weapon in the hand swapping it itself in the same turn — it widens D-457, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — against D-443, and each later weapon is another kind of action in several files of code and of tests; the making of the bandage as a skill of its own — a second new tree in which there is nothing to buy until a branch is made for it, cheap to undo; only „Opatrz — Opatrunek” and „Ucisk” growing the tree — it grows about half as slowly, since the making gives nothing, cheap to undo; „Zawierucha” growing the tree of another skill or none — the same row of data and test with another tree, but with none an action that no skill grows is open to every character (D-120), so „Zawierucha” would escape the rule that the trees of the mage open its spells; „Żar” and „Szron” as branches of today's spell trees, as „Zawierucha” is of that of „Podmuch” — it changes trees just laid out and their share of about two thirds, and a new spell shares the points of a tree with today's branches.
+*Rejected:* making the combat actions skill-free — opens them to every archetype rather than through its predispositions; the strike with another weapon in the hand swapping it itself in the same turn — it widens D-457, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — against D-443, and each later weapon is another kind of action in several files of code and of tests; the making of the bandage as a skill of its own — a second new tree in which there is nothing to buy until a branch is made for it, cheap to undo; only „Opatrz — Opatrunek” and „Ucisk” growing the tree — it grows about half as slowly, since the making gives nothing, cheap to undo; „Zawierucha” growing the tree of another skill or none — the same row of data and test with another tree, but with none an action that no skill grows is open to every character (D-120), so „Zawierucha” would escape the rule that the trees of the mage open its spells; „Żar” and „Szron” as branches of today's spell trees, as „Zawierucha” is of that of „Podmuch” — it changes trees just laid out and their share of about two thirds, and a new spell shares the points of a tree with today's branches; for the skills that „Kopnij w łapę” and „Rzuć” grow, what was weighed is unknown.
 
 ### D-151 — Whose health do combat conditions compare?
 
@@ -8221,7 +8254,7 @@ an entry of its own (D-340).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-71 · derives from D-146 · derives from D-64 · derives from D-469
+- **Relations:** derives from D-71 · derives from D-146 · derives from D-64 · derives from D-469 · derives from D-71
 - **Verification:** tests: the loot of the wolf and of the bear standing in their rows of the data as
   pieces of counted items, and a fox leaving none; a beaten wolf putting its skin and its fang, and a
   beaten bear its fur, into the backpack in the minute its turns resolve, with no action of the
@@ -8295,6 +8328,44 @@ The burning or the slowing that the power of a weapon left on the creature (D-79
 
 *Rationale:* A burning or a slowing cast again while it lasts would be cast in every turn by a program such as „Zawsze → Żar; Zawsze → Iskra”; refusing it lets the next rule act, so the player joins the new spells with others by the order of the rules alone, with no condition that reads an effect. „Zawierucha” keeps its refreshing. The numbers of the two spells are preliminary. A base of 2 turns takes one turn of the creature, so „Szron” gains its strength from the ranks of „Dłuższy szron”; with a base of 4 a mage with no bought branch solves Las — wataha II more often than the best program of Las — wataha solves that map, against D-448. Accepted with it: the player learns two patterns of a spell cast again instead of one.
 *Rejected:* a base of 4 turns for „Szron”, at 25 nature energy or at 30 — with either, Las — wataha II is not harder than Las — wataha; „Zawierucha” refused during its stunning too — one pattern for every spell, at the price of a sentence of D-140 and of a chain „Zawsze → Zawierucha; Zawsze → Iskra” with no condition on energy that beats the wolf after its first bite at full energy; a spell cast again refreshing its effect, with a condition that reads the effect, such as „Przeciwnik pod skutkiem — {skutek}” — a new condition with its discovery and its place in the pick of the rule panel; a spell cast again refreshing its effect with no such condition — „Zawsze → Żar; Zawsze → Iskra” casts „Żar” in every turn, and the new spells join others only through a condition on energy or on the creature's health; the refusal together with that condition — the cost of both; one new effect, the burning, and one spell — the aim speaks of new spells; a third spell with an effect on the character, under which a creature that hits it loses health — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; a slowing that lowers each blow of the creature — a fifth source of weakening that one waiting reduction does not hold; a slowing that has the character act first — it gives a character with „Rozbłysk” nothing; for an effect that a weapon left, the ways weighed stand in D-791.
+
+### D-771 — What does „Kopnij w łapę” do in combat?
+
+„Kopnij w łapę”, an action of combat with no target and no item that the bought branch „Kop w łapę” opens, deals no damage and lowers each blow of the creature, from its next one to the end of the encounter, by a third of the damage the creature's data give the blow, rounded down. The third is taken off after the waiting reduction and after the shield (D-144), and it never brings a blow to zero by itself: a blow that would still take at least 1 without it takes at least 1. It is no waiting reduction, so no blow uses it up and it takes the place of none, and it is carried out once in an encounter.
+
+The fraction stands in the data of the action (D-18).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-120 · derives from D-140 · derives from D-144
+- **Verification:** tests: „Kopnij w łapę” as an action of combat of its branch with no target,
+  dealing no damage; the third of each creature's blow taken off every blow after it, after the
+  waiting reduction and after the shield, never bringing a blow to zero by itself; no blow using it
+  up, and one kick in an encounter. For the place of the fraction, which no test holds, an agent
+  compares a change with the part no test holds:
+  - complies: the third read from the data of the action
+  - violates: the third written into the code of the simulation
+- **Origin:** none
+
+*Rationale:* Another creature then asks for another opening: with a club the kick saves health against the bear and costs some against the wolf, since it takes a turn. A third of the blow does that, where a fixed 3 off every blow would favour the kick against the wolf. It stands last in the order and never takes the last point, so an ordinary bite of the wolf does not fall to zero where it does not today. Accepted with it: a third kind of weakening beside the waiting reduction and the shield; with a shield and „Parowanie” the sum is large, which play is to judge.
+*Rejected:* for the kick and its name, the ways weighed stand in D-772.
+
+### D-774 — What does „Rzuć” do with a weapon?
+
+„Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece, the club, the stone knife, the fang knife or the spear, and never the stick, which is counted in pieces. It deals three times the damage of the piece thrown, to which neither „Mocniejszy cios” nor „Parowanie” adds anything and from which the wear of the piece takes nothing. The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile.
+
+The weapon flies from the main hand, and into an empty main hand it comes from the backpack in the same turn, the piece that came there first (D-457, D-474), while with another weapon in the hand the throw is not carried out, as „Uderz” is not. After the throw the main hand is empty. The three stands in the data of the action (D-18).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-120 · derives from D-144 · derives from D-443 · derives from D-457 · derives from D-471 · derives from D-474
+- **Verification:** tests: „Rzuć” taking the weapons kept piece by piece and never the stick; three times the damage of the piece, with nothing from „Mocniejszy cios”, „Parowanie” or the wear; the piece lost from the hand and the backpack; the weapon that came first flying from an empty main hand, and none thrown with another weapon in it. For the place of the multiplier, which no test holds, an agent compares a change with the part no test holds:
+  - complies: the three read from the data of the action
+  - violates: the three written into the code of the simulation
+- **Origin:** none
+
+*Rationale:* The program decides on which creature to spend a weapon that the craftsman made and the mage got from it. Three knives of a beginner and then a club beat the bear for about 36 health where the club alone takes about 72, and at twice the damage they would save one turn alone. The throw multiplies the whole damage of the piece, so a better maker's weapon is worth more in it too. Accepted with it: a character with a chest full of knives wins a fight by its stock alone, held back by the craftsman's work and by the room of the backpack; a trained craftsman with „Ostra krawędź” mostly needs two knives for the bear and not three; a weapon almost worn out is worth throwing before it breaks. Where play shows it too easy, the three is the first number to change.
+*Rejected:* a throw of the stick too — it works from the first map, but sticks grow back and take the place of the craftsman's weapons; „Zamach”, a turn of preparing and then a stronger blow — mainly for a mage that can hold the creature still; „Ogłuszenie”, a blow that takes a turn of the creature — simple, but the mage has such a spell; for the strength: the maker's addition counted once, the damage of the piece and twice the number of its kind — three knives take the bear for 36 health in anyone's hand, but the player cannot guess the rule and a better knife changes almost nothing in the throw; twice the damage — three knives of a beginner and a club mostly cost 60 health in place of 36.
 
 ## Character skills and nature energy
 
@@ -8521,19 +8592,23 @@ A manual map run holds the practice it gathers separately by character skill and
 
 A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill. The band of a discovery names the tree beside the action, as „Odkryto: Zbierz, drzewo umiejętności Zbieranie małych przedmiotów.”, followed by the sentence naming newly discovered conditions when the same game minute reveals one. In a game carried from a saved game state (D-206) a tree enters also as D-548 gives, with no band of a discovery.
 
+A condition that a branch of a tree opens enters the Understanding with the tree, as such an action does.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-122
-- **Verification:** tests: the tree of a character skill entering the Understanding in the game minute that discovers the first action it grows, the gathering tree together with „Obchód”, and the tree of Eksploracja, whose first action the Understanding holds from the start, with the first finished exploration, in the simulation and in the data of the trees and actions; a tree whose first action is a pair of verb and item entering with the pair whose verb and item the Understanding holds after the minute, one of them new in it, and by neither the verb nor the item alone; the band of a discovery naming each tree beside the actions and items, followed by the sentence of the conditions; a tree standing in a carried game whose Understanding held the action it grows. An agent compares a change with the part no test holds:
+- **Verification:** tests: the tree of a character skill entering the Understanding in the game minute that discovers the first action it grows, the gathering tree together with „Obchód”, and the tree of Eksploracja, whose first action the Understanding holds from the start, with the first finished exploration, in the simulation and in the data of the trees and actions; a tree whose first action is a pair of verb and item entering with the pair whose verb and item the Understanding holds after the minute, one of them new in it, and by neither the verb nor the item alone; the band of a discovery naming each tree beside the actions and items, followed by the sentence of the conditions; a tree standing in a carried game whose Understanding held the action it grows; the condition that a branch opens entering with its tree, and the band naming it. An agent compares a change with the part no test holds:
   - violates: the band of a discovery shown for a tree a carrying added
 - **Origin:** none
 
 *Rationale:* Discovery tells the player what the action can grow before the first point is earned. The trees come up by the gate the skills panel of the predecessor game used: the branches show once the player knows an action the skill grows. A tree whose first action the Understanding holds from the start comes up instead with the first finished action of that skill, since the Understanding holds from the start only the condition „Zawsze”, the action „Eksploruj” and the archetype of the mage, and every branch enters it only when discovered in play (D-118). Accepted with it: longer bands of a discovery at the first discoveries, and known actions that no character can yet carry out.
-*Rejected:* revealing a branch action on the first purchase, as the predecessor game did — discovery would depend on a character’s purchase, and the action would enter the Understanding otherwise than when discovered in play (D-118); showing the tree only at the first point; leaving the tree unnamed; for a tree that enters by a carrying, the ways weighed stand in D-548.
+*Rejected:* revealing a branch action on the first purchase, as the predecessor game did — discovery would depend on a character’s purchase, and the action would enter the Understanding otherwise than when discovered in play (D-118); showing the tree only at the first point; leaving the tree unnamed; for a tree that enters by a carrying, the ways weighed stand in D-548; for the condition of a branch, the ways weighed stand in D-772.
 
 ### D-196 — Which branch actions does the program editor offer outside a map run?
 
 Outside a map run the program editor offers the repertoire computed from the Understanding through the predispositions of every archetype the Understanding holds, all of them together; bought branches contribute no actions to that editor's offer. During a map run, a manual map run that waits in a pause and one that has ended and waits for „Restart” or „Zakończ” included, both the copy editor and the saved-program editor of Programy use the repertoire of the map run's character, including the branches it had bought at the start of that map run.
+
+The same holds of a condition that a branch opens.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -8742,7 +8817,7 @@ On Las a program built of the closed lists of conditions and actions solves the 
 *Rationale:* Las is passed by writing a program, so the data of Las leave room for a program that passes it, and a test of the simulation shows that one does by the map being solved, not by the mage staying alive: a program that survives the streak without completing the map would show nothing of whether Las can be passed, and a change of numbers that made Las unsolvable by any such program is then reported by the test. Lighting cost sticks alone until the spell took nature energy as well, and Las was then easier than it is meant to be; the price in nature energy changes the action that the program lights with, so the same check stands after it. One seed says little of the difficulty of the map: the share of seeds a program solves is measured by the balance instrument over many seeds, and this test names one. Accepted with it: Las — głębiej carries no such requirement, so no one requires that a program with nature energy can close it.
 *Rejected:* only replacing the program, the test going on checking survival alone — the program solves Las, but nothing guards that; leaving the test as it is — it goes on suggesting that a program which only survives passes the map.
 
-### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581 and D-793 give?
+### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581, D-772 and D-793 give?
 
 Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18).
 
@@ -8801,6 +8876,8 @@ The making and the use of an item grow the character skill of its kind — food 
 A skill that grows by an action whatever its target, as „Rzucanie czaru Płomyk” does by a lighting
 and „Zbieranie małych przedmiotów” by a gathering, grows by it with every item.
 
+The taking apart of a campfire, „Rozbierz — ognisko”, grows „Wytwarzanie ogniska” too.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193
@@ -8809,12 +8886,12 @@ and „Zbieranie małych przedmiotów” by a gathering, grows by it with every 
   a garment, the shield, the rope and the item of „Plecy” among them, and the dressing and the repair the
   data pair with an item standing in the tree of its kind, and the feeding of the campfire, the
   lighting, the gathering, the eating and the strike standing in pairs with no target, so that they
-  take every item; the making of weapons, of tools and of clothing growing three skills of the craftsman and none of the mage, the rope, the item of „Plecy” and the repair growing one of them.
+  take every item; the making of weapons, of tools and of clothing growing three skills of the craftsman and none of the mage, the rope, the item of „Plecy” and the repair growing one of them; „Rozbierz — ognisko” growing „Wytwarzanie ogniska”.
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage cooks, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat.
 *Rejected:* one skill of making for the craftsman, with one deep tree — two craftsmen differ less; the mage making the rope with a small skill of its own — one more tree, while the rope goes only into the craftsman's work; the mage giving up only what is made from loot — skin, fangs and fur — and keeping the rope, the club, the hatchet and the things of fibre — the boundary between what is made from loot and from what lies on a map has to be readable in the game, and the mage does not know making well enough to make a hatchet; a tree of its own for the dressing of what a hunt leaves, with branches of its own — more to design, a change of the curves and branches of the skills, of middling cost to undo; the actions of the new items growing no character skill — the maker does not grow, while the
-numbers of a piece come from the skills its maker holds at the making, of little cost to undo.
+numbers of a piece come from the skills its maker holds at the making, of little cost to undo; for the skill that the taking apart of a campfire grows, what was weighed is unknown.
 
 ### D-489 — Whose first completion of a map pays practice?
 
@@ -8911,22 +8988,26 @@ The twenty-one character skills give a level and a point at each of these amount
 
 „Wytwarzanie broni”, „Wytwarzanie narzędzi” and „Wytwarzanie ubrań” are the three skills of making of the craftsman (D-479), and no other character skill grows by the making of a weapon, a tool or clothing. The making of the rope and of the hide carrier grows „Wytwarzanie narzędzi”, the repair of a weapon „Wytwarzanie broni” and the making of the hide shield „Wytwarzanie ubrań”.
 
+Seven of these skills give a level and a point at two amounts more, in the same data: „Wytwarzanie ogniska” at 900 and 1200; „Jedzenie” at 360 and 540; „Walka bronią jednoręczną” at 1270 and 1760; „Kopanie” at 170 and 260; „Unik przed ciosem” at 110 and 175; „Rzucanie czaru Wyczucie” at 500 and 710; and „Rzucanie czaru Odnowa” at 220 and 325.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493
 - **Verification:** tests: the thresholds of the twenty-one character skills, each giving a level
-  and a point. For where the thresholds stand, which no test holds yet, an agent compares a change
+  and a point; the two amounts more of seven of them. For where the thresholds stand, which no test holds yet, an agent compares a change
   with the decision:
   - complies: the thresholds read by the simulation from the data of the character skills
   - violates: a threshold written into the code of the simulation rather than into the data
 - **Origin:** none
 
-*Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. The thresholds of „Zaklinanie przedmiotów” are low, since each enchanting is a long action with a price and one thing gives at most two practices. Accepted with it: full practice takes 24 enchantings, with as many fangs and hours.
-*Rejected:* other curves for the skills given by the human instead of the old loop game's data; the old game's combat numbers kept and watched through a count of blows, kicks and dodges in the measurement of each new map — the combat trees nearly dead in the first weeks; thresholds about four times lower (6 · 20 · 50, 5, 3 · 8) — too generous; a fourth threshold kept for a future branch — a free point with nothing to buy; a fourth threshold dropped; for the craftsman's skills of making: the rope in the tree of tools, the hide carrier in that of clothing and the shield in that of weapons — weapons and clothing with six things each and tools with two, so a specialist of tools has the least to do; the rope in the tree of weapons, the hide carrier in that of clothing and the shield in that of weapons — tools with one thing beside the flint, and a specialist of tools needs the rope of a specialist of weapons for a hatchet; the names „Wytwarzanie prostej broni”, „Wytwarzanie prostych narzędzi” and „Wytwarzanie prostych ubrań” — „simple” in the names of trees that are deep from the start, and longer names that take more room at 360 px; for the depth of the craftsman's trees, a measure of its own, deeper than that of the mage's — a second measure to settle and to keep at every later tree; for „Rzucanie czaru Żar” and „Rzucanie czaru Szron”, the thresholds of „Rzucanie czaru Iskra”, 10, 30, 70, 130 and 220 — „Podsycenie” and „Kruchy lód” only after about 130 fights; for the thresholds of „Zaklinanie przedmiotów”, what was weighed is unknown.
+*Rationale:* the first thresholds of the skills outside combat are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and the character skills grow at the rate that game balanced (D-191). The first thresholds of the three combat trees are not that game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. The first thresholds of the five spell trees are that game's, preliminary numbers like the others. The thresholds after those are set for this game, so that a deep tree is bought to about two thirds with all its points (D-493). The fourth threshold of „Rzucanie czaru Otulina” stands above the practice of it that the character the balance instrument builds holds on the last map, so that a point more does not change what that character buys for a reference program (a measurement of the product's own people, whose record is not open to a reader of the repository). The craftsman's three trees of making stand in place of one, „Wytwarzanie prostych narzędzi”, whose first threshold was 5: those of weapons and of clothing start lower, since each tree grows on its own things alone, and that of tools at 5, since it grows on the rope, which is made the most often. The trees of tools and of clothing have two thresholds more than they would without their branch that is no number, which costs 3 points, and „Krzesanie ognia” has the thresholds of „Rzucanie czaru Płomyk”. Accepted with it: no measurement of the maps sees the curves of the craftsman's trees, so play shows whether they are too generous or too mean; the highest thresholds of tools and of clothing take hundreds of things made; a player may seek the shield, which wears by blows, in the tree of weapons. „Rzucanie czaru Żar” and „Rzucanie czaru Szron” have the thresholds of „Rzucanie czaru Podmuch”: a spell cast once in a fight grows as another rarely cast spell does, and the player reaches the branches that change a program within days. Accepted with it: the player reaches the strongest setting of the two trees sooner, and the balance measurement does not see it. Each of the seven trees has two thresholds more for its branch that is no number, which costs 3 points (D-772), each further from the one before it than that one is from its own, so that the points still buy about two thirds of the tree. Accepted with it: the new thresholds are far, so the player reaches them late. The thresholds of „Zaklinanie przedmiotów” are low, since each enchanting is a long action with a price and one thing gives at most two practices. Accepted with it: full practice takes 24 enchantings, with as many fangs and hours.
+*Rejected:* other curves for the skills given by the human instead of the old loop game's data; the old game's combat numbers kept and watched through a count of blows, kicks and dodges in the measurement of each new map — the combat trees nearly dead in the first weeks; thresholds about four times lower (6 · 20 · 50, 5, 3 · 8) — too generous; a fourth threshold kept for a future branch — a free point with nothing to buy; a fourth threshold dropped; for the craftsman's skills of making: the rope in the tree of tools, the hide carrier in that of clothing and the shield in that of weapons — weapons and clothing with six things each and tools with two, so a specialist of tools has the least to do; the rope in the tree of weapons, the hide carrier in that of clothing and the shield in that of weapons — tools with one thing beside the flint, and a specialist of tools needs the rope of a specialist of weapons for a hatchet; the names „Wytwarzanie prostej broni”, „Wytwarzanie prostych narzędzi” and „Wytwarzanie prostych ubrań” — „simple” in the names of trees that are deep from the start, and longer names that take more room at 360 px; for the depth of the craftsman's trees, a measure of its own, deeper than that of the mage's — a second measure to settle and to keep at every later tree; for „Rzucanie czaru Żar” and „Rzucanie czaru Szron”, the thresholds of „Rzucanie czaru Iskra”, 10, 30, 70, 130 and 220 — „Podsycenie” and „Kruchy lód” only after about 130 fights; for the two thresholds more of the seven trees: none, the branch costing 3 points or 1 — the ways weighed stand in D-772; for the thresholds of „Zaklinanie przedmiotów”, what was weighed is unknown.
 
 ### D-496 — At which level of its skill does the tier of each branch open?
 
 Each branch stands in the tier of the level of its character skill given after its name: „Eksploracja” holds „Wprawny krok” 1, „Długi krok” 2, „Zwiad” 5 and „Czujny krok” 7; „Zbieranie małych przedmiotów” „Wprawne oko” 1, „Pełna garść” 4, „Obchód” 4 and „Zwinne palce” 6; „Wytwarzanie ogniska” „Oszczędne dorzucanie” 1, „Zgrabna konstrukcja” 2 and „Szybkie dorzucanie” 6; „Jedzenie” „Szybki posiłek” 1 and „Pożywny posiłek” 4; „Rzucanie czaru Płomyk” „Szybka ręka” 1, „Czysty płomień” 4 and „Tańszy płomyk” 5; „Walka bronią jednoręczną” „Mocniejszy cios” 1 and „Parowanie” 5; „Kopanie” „Cięższy kop” 1 and „Podcięcie” 4; „Unik przed ciosem” „Zwinny odskok” 1 and „Kontra” 4; „Opatrywanie małych ran” „Mocniejszy zwój” 1, „Wprawna dłoń” 1, „Ucisk” 2 and „Szybkie gojenie” 4; „Rzucanie czaru Otulina” „Dłuższa otulina” 1, „Tańsza otulina” 2, „Druga skóra” 4 and „Trwała otulina” 6; „Rzucanie czaru Iskra” „Mocniejsza iskra” 1, „Tańsza iskra” 4 and „Rozbłysk” 5; „Rzucanie czaru Podmuch” „Tańszy podmuch” 1, „Zawierucha” 5 and „Tańsza zawierucha” 6; „Rzucanie czaru Wyczucie” „Dalsze wyczucie” 1, „Szersze wyczucie” 3 and „Tańsze wyczucie” 6; „Rzucanie czaru Odnowa” „Głębsza odnowa” 1 and „Szybka odnowa” 5; „Wytwarzanie broni” „Mocne wiązanie” 1, „Sprawne ręce” 1, „Naprawa” 4 and „Ostra krawędź” 6; „Wytwarzanie narzędzi” „Sprawne ręce” 1, „Wytrzymałe narzędzia” 3, „Ostrzenie” 4 and „Ostrzejsze narzędzia” 5; „Wytwarzanie ubrań” „Sprawne ręce” 1, „Ciepły splot” 2, „Trwałe szwy” 4, „Łatanie” 5 and „Mocna tarcza” 6; „Krzesanie ognia” „Wprawne krzesanie” 1, „Oszczędne krzesanie” 3 and „Sucha hubka” 5; „Rzucanie czaru Żar” „Mocniejszy żar” 1, „Dłuższy żar” 2 and „Podsycenie” 5; and „Rzucanie czaru Szron” „Tańszy szron” 1, „Dłuższy szron” 2 and „Kruchy lód” 5. These levels stand in the data of the character skills (D-18).
+
+Each of the seven branches of D-772 stands in the tier of level 4 of its skill: „Rozbiórka”, „Ciepły posiłek”, „Rzut bronią”, „Kop w łapę”, „Czujność”, „Przywołanie” and „Wielka odnowa”.
 
 „Zaklinanie przedmiotów” holds „Mocniejszy płomyk” 1, „Dłuższe ciepło” 2, „Żar w broni” 3, „Szron w broni” 4 and „Tańsze zaklinanie” 5, in the same data.
 
@@ -8935,11 +9016,11 @@ Each branch stands in the tier of the level of its character skill given after i
 - **Relations:** derives from D-18 · derives from D-494
 - **Verification:** tests: the level of the tier of each branch in the data of the character skills,
   and the order of the branches of each tree by it; a rank of a branch refused below its tier and
-  bought at it.
+  bought at it; each of the seven branches of D-772 standing in the tier of level 4 of its skill.
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow.
-*Rejected:* unknown; for the shape of the tiers of the trees of „Żar”, „Szron” and „Zaklinanie przedmiotów”, the ways weighed stand in D-494
+*Rejected:* unknown; for the shape of the tiers of the trees of „Żar”, „Szron” and „Zaklinanie przedmiotów”, the ways weighed stand in D-494; for the tier of the seven branches of D-772, what was weighed is unknown.
 
 ### D-497 — What do the branches that make Płomyk, Iskra, Podmuch, Zawierucha, Wyczucie, Szron and enchanting cheaper give, and at what prices?
 
@@ -9038,6 +9119,76 @@ Each rank of a branch below gives the effect named, and the ranks of a branch co
 *Rationale:* Each tree holds branches of numbers, which deepen its spell, and one branch that is no number, which changes what an effect does when „Iskra” meets it, so that a program gains from the order of its rules and not only a better number. „Podsycenie” and „Kruchy lód” cost 3 as „Obchód” does. The three numerical branches bring three new kinds of effect of a branch, the damage of a burning a turn, the turns of a burning and the turns of a slowing.
 *Rejected:* trees of the new spells with branches of numbers alone — the least code, but after buying a branch the program is the same program, only better; the effect passing to an ordinary action of combat with no nature energy, „Płonąca broń” by which „Uderz” sets burning and „Mroźny kop” by which „Kopnij” slows — no new action and cheap to undo, but the effect returns with every blow and strengthens programs of one rule; a branch that opens a second spell, such as „Wybuch żaru” — two new actions with icons, discovery and a place in the panel, each of which would have to be the best spell somewhere; for the shape of the trees and the share of a tree its points buy, the ways weighed stand in D-494 and D-493.
 
+### D-770 — Does every tree of a character skill have a branch that is no number?
+
+Every tree of a character skill has at least one branch that is no number, one that the screen Postać shows with no „teraz → po kupnie” (D-199), after which a program is written otherwise and not only better.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-191 · derives from D-493
+- **Verification:** an agent compares a change with the decision:
+  - complies: a new tree with three branches that raise a number and one that opens an action, opens a condition of the program or changes a rule
+  - violates: a new tree whose every branch raises or lowers a number
+- **Origin:** none
+
+*Rationale:* The game is to give variety and combinations. After a branch that raises a number the same program works better, but the player has nothing new to write into it; a new action, a new condition or a changed rule gives the player another program to write. A tree added later, with no such rule written, could be made of numbers alone.
+*Rejected:* unknown
+
+### D-772 — What do the branches that are no number give in the seven trees, and at what prices?
+
+Each branch below is no number, has one rank at the price of 3 points and gives what follows its name: „Rozbiórka” of „Wytwarzanie ogniska” opens „Rozbierz — ognisko” (D-68); „Ciepły posiłek” of „Jedzenie” has food eaten at a burning campfire slow the cooling of the body (D-58); „Kop w łapę” of „Kopanie” opens „Kopnij w łapę” (D-771); „Czujność” of „Unik przed ciosem” opens the condition „Napaść możliwa za mniej niż” (D-376); „Rzut bronią” of „Walka bronią jednoręczną” opens „Rzuć — {broń}” (D-774); „Przywołanie” of „Rzucanie czaru Wyczucie” opens „Przywołaj — {jedzenie}” (D-775); and „Wielka odnowa” of „Rzucanie czaru Odnowa” opens the action of the same name (D-773). These prices stand in the data of the character skills (D-18).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-191 · derives from D-493 · derives from D-770
+- **Verification:** tests: each of the seven branches in the data with one rank at 3 points and what
+  it opens or changes. For the place of the prices, which no test holds, an agent compares a change
+  with the part no test holds:
+  - complies: the price of each of the seven read from the data of the character skills
+  - violates: a price of one of the seven written into the code of the simulation
+- **Origin:** none
+
+*Rationale:* These are the seven trees that had branches of numbers alone (D-770). A price of 3 is that of „Obchód” and of the other branches that are no number, and with the two thresholds more in each of the seven trees (D-495) the points of all the levels buy 64 to 70 % of a tree, about two thirds (D-493). Four of the branches open an ordinary action or a spell of their own, two act in combat, one opens a condition, the first condition a character has to buy, and one changes a rule and opens nothing. The name „Kopnij w łapę” says what the character does and is not taken for „Podcięcie”, a branch of the same tree. Accepted with it: level 4 comes at a different pace, after 35 uses in „Unik przed ciosem” and in „Rzucanie czaru Odnowa” and after 110 in „Wytwarzanie ogniska”; the balance measurement buys none of the seven, since no reference program names one, so play shows whether they are too strong or too weak; „Czujność” sounds like „Czujny krok” of „Eksploracja”; „Kopnij w łapę” does not fit a creature with no paws, which the game does not have.
+*Rejected:* for the price: 3 points with no new thresholds — the share of a tree that its points buy falls to 44 to 50 %, so the seven trees have another measure than the rest and the aim of D-493 changes; 1 point with no new thresholds — a share of 56 to 62.5 %, but everyone buys a branch of 1 point, so it is no choice. For „Wytwarzanie ogniska”: „Przysyp — ognisko”, a fire that stops warming and burning its fuel and is raked open later with no lighting — a new state of the campfire with its icon, its place in the saved game and a second action, the dearest way; a campfire that warms the neighbouring tiles too — it changes D-26, and an unchanged program only works better. For „Jedzenie”: eating in combat, a turn for some health — it does what „Ucisk” does with a bandage, and with many berries healing gets cheaper; „Uczta”, one long action that feeds the character full — eating takes 5 minutes today, so little is gained. For „Kopanie”: the same weakening under the name „Podetnij”, today's „Podcięcie” taking another name — a change of a name in the data, the tests and four decisions; „Podetnij” beside „Podcięcie” — no further work, but the player takes one for the other in one tree. For „Unik przed ciosem”: „Wymknij się”, an action that ends a fight by flight with no spell, „Czujność” left for a later archetype — the mage gets for free what „Podmuch” gives it already. For the trees of „Walka bronią jednoręczną”, „Rzucanie czaru Wyczucie” and „Rzucanie czaru Odnowa”, the ways weighed stand in D-774, D-775 and D-773.
+
+### D-773 — What does „Wielka odnowa” mend, and at what price?
+
+„Wielka odnowa”, a spell with no target that the bought branch of the same name opens, mends outside combat, in 40 game minutes and for 30 nature energy, both the weapon kept piece by piece in the main hand and the shield in the second hand. Each of the two that has borne more than half of the blows its own piece withstands ends with half of them borne, rounded down, a piece that has borne half or less stays as it is, and one of the two worn by more than half is enough for the spell to be carried out. It mends no clothing, no tool, no stick and no piece that lies in the backpack, in a pocket of the belt or in the chest.
+
+The whole effect comes in the last game minute, and the nature energy leaves with it, so an attack that interrupts the action loses the work done and takes no energy (D-71, D-177). „Głębsza odnowa” and „Szybka odnowa” do not change it. One finished „Wielka odnowa” gives one practice of „Rzucanie czaru Odnowa”, also where it mended both pieces.
+
+„Wielka odnowa” and the enchanting of a piece have each a limit of its own that acts on a map with no attacks too, for „Wielka odnowa” the half of the wear. The time of such an action, or its interruption by an attack, is no such limit.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-71 · derives from D-120 · derives from D-145 · derives from D-177 · derives from D-193 · derives from D-471 · derives from D-481
+- **Verification:** tests: „Wielka odnowa” mending the weapon and the shield of the hands worn by more than half down to half, the other left as it is, no clothing and no piece of the backpack; its 40 minutes and 30 nature energy, whatever the branches of „Odnów”; the whole effect in the last minute, an interruption leaving the wear and the energy; one practice. For a piece of a pocket of the belt or of the chest, which no test holds, an agent compares a change with the part no test holds:
+  - complies: a worn hatchet of the belt and a worn club of the chest left as they are
+  - violates: a club of the chest mended by „Wielka odnowa”
+- **Origin:** none
+
+*Rationale:* A program with one long action has to look for a quiet and warm time: right after a fight, by a fire. The time alone holds nothing back on the easiest maps, where nothing attacks, so the limit is in the piece: a repeated spell adds nothing once a piece stands at half. The price keeps the spell from being cheaper than a developed „Odnów”, about 1.7 nature energy for a blow at its best against 1.5 with every rank of „Głębsza odnowa”; what it gives is what „Odnów” does not, the shield and the knives, at once. Accepted with it: a piece mended after every fight almost never breaks, so the mage seldom needs another shield from the craftsman; the spell refuses by itself until more than half is worn, so a rule „Zawsze → Wielka odnowa” at the top of a program starts by itself, mostly right after a fight, and the choice left to the player is where to spend 40 minutes without being chilled. Play shows whether the shield lasts too long.
+*Rejected:* „Odnów” for the shield and clothing too — cheap, but only one more rule of mending; a healing of the body, the mage dressing wounds with energy — convenient, but bandages lose their sense for the mage; energy taken out of a weapon — to keep energy from being endless a whole club gives little more than one berry; for the limit: a piece mended to no wear, each mending taking a quarter of its blows for good — the craftsman stays needed, a shield breaking between the fifth and the eighth fight with the bear, but the spell also spoils the club, which „Odnów” mends with no loss; a weapon mended with no loss and only the shield losing a quarter of its blows at each mending — refused for now, two rules in one spell, and the first to weigh where play shows that the shield lasts too long.
+
+### D-775 — What does „Przywołaj” bring, from where and at what price?
+
+„Przywołaj — {jedzenie}”, a spell outside combat that the bought branch „Przywołanie” opens, brings into the backpack one piece of a food that lies on the map, the berry or the mushroom, and never a stick, a stone or another thing that is no food. It takes the piece from the nearest revealed tile that holds the thing within the radius of „Wyczuj” (D-25), the bought ranks of „Dalsze wyczucie” and the tile of the character included, and of tiles equally near from the one earlier in the list of the map's tiles. It always brings the piece, where a gathering may miss (D-66), and the stock of the tile falls and renews as after a gathering (D-67).
+
+It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes, so an attack that interrupts it takes neither energy nor a piece, and „Tańsze wyczucie” does not lower the price. The price stands clearly above the nature energy that one berry gives back, with every rank of „Pożywny posiłek” bought too.
+
+One finished „Przywołaj” gives one practice of „Rzucanie czaru Wyczucie” and none of „Zbieranie małych przedmiotów”.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-25 · derives from D-67 · derives from D-120 · derives from D-177 · derives from D-193 · derives from D-443
+- **Verification:** tests: „Przywołaj” bringing one berry or mushroom, never another thing, from the nearest revealed tile within the radius of „Wyczuj”, always; its 5 minutes and 35 nature energy, which leaves when the piece comes, untouched by „Tańsze wyczucie”; an interruption taking neither; one practice of „Rzucanie czaru Wyczucie” and no gathering. For the renewal of the tile it takes from, which no test holds, an agent compares a change with the part no test holds:
+  - complies: a tile emptied by „Przywołaj” renewing as after a gathering
+  - violates: a tile emptied by „Przywołaj” never holding the thing again
+- **Origin:** none
+
+*Rationale:* Nature energy comes back only to a mage fed well enough, so a program has to call for food before the mage gets hungry, while for sticks it still walks. A berry gives back at most 21 nature energy, 29 with every rank of „Pożywny posiłek”, so a spell that costs less is food for nothing, and at 30 the difference is so small that a mage with every rank of it sees no end of food. Accepted with it: the walk for food, a large part of the puzzle of the cold maps, falls away, and on Pustkowie, which holds berries alone, the mage hardly moves; with cheap branches of „Rzucanie czaru Otulina” a mage may sit out every map of Pustkowie, as it does today with four berries it carried in. The price has to be right, and play shows whether it is.
+*Rejected:* sticks and stones brought too — stronger, but the mage may never get up from the fire; „Znak”, a marked tile that a program can go back to — little gained, since a program already goes to the nearest thing; the sensing of the whole map — cheap, but it takes the exploring away; for the price: 30 — the most convenient for the player, but with every rank of „Pożywny posiłek”, 4 points, food is free in practice; 40 — sitting in one place then asks for good branches, but a mage with full energy brings two berries and waits, and a spell nobody uses comes easily.
+
 ### D-790 — Who enchants a piece of an item?
 
 Enchanting is a character skill among the predispositions of the mage: the mage enchants a piece of an item that the craftsman made, and what the enchantment gives stays with that piece.
@@ -9120,18 +9271,21 @@ discovers enters it for every character. A character's repertoire is computed fr
 Understanding through its archetype's predispositions and the branches the character has bought, and is never saved; an action or item of a bought branch is open only to the character that bought it. That one computation is
 at once what the program editor offers and what the simulation lets the character carry out.
 
+A condition that a branch opens is open only to the character that bought the branch, as such an action is.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
 - **Verification:** tests: the Understanding one for all characters, what a character's manual map
   run discovers entering the map run of the character sent next and the next pick of another
   character's earning loop; the Understanding left as it was by a character's death, „Restart”,
-  „Zakończ”, a send, a pause and a change of the program; a character's repertoire computed from
-  the Understanding through the predispositions and the branches the character has bought, anew at
-  each pick, so that an action leaves it as soon as the Understanding loses it, and a branch action
-  as soon as a death has taken the branch; an action of a bought branch open only to the character that
-  bought it, in the program editor and in the simulation alike. For one computation serving both
-  the program editor and the simulation, an agent compares a change with the part no test holds:
+  „Zakończ”, a send, a pause and a change of the program; a character's repertoire computed from the
+  Understanding through the predispositions and the branches the character has bought, anew at each
+  pick, so that an action leaves it as soon as the Understanding loses it, and a branch action as
+  soon as a death has taken the branch; an action of a bought branch open only to the character that
+  bought it, in the program editor and in the simulation alike; the condition of a branch open only
+  to the character that bought it. For one computation serving both the program editor and the
+  simulation, an agent compares a change with the part no test holds:
   - complies: the program editor and the simulation both asking one function for a character's
     repertoire
   - violates: an editor that filters by archetype while the simulation does not
@@ -9144,7 +9298,7 @@ simulation: a program moved between characters cannot get round it, and the edit
 what the character will not carry out. The discovery of a branch is a fact of the world and stays with the player, while the character skill goes with the character that paid for it: a fresh character cannot carry out „Obchód”, for which it has not paid with a single execution.
 *Rejected:* the Understanding saved with each character — a new character would go through the whole chain of discoveries from the start, which with characters not limited in number is a tutorial played for the fifth time, and the knowledge would die with the character; a filter in the editor alone — a program
 moved between characters gets round it; a filter in the simulation alone — the editor offers what
-never runs, and the player learns of it from an empty run; a bought branch open to every character — one character's tree becomes everyone's.
+never runs, and the player learns of it from an empty run; a bought branch open to every character — one character's tree becomes everyone's; for the condition of a branch, the ways weighed stand in D-772.
 
 ### D-120 — What does an archetype open to a character?
 
@@ -9157,6 +9311,8 @@ On a map whose data list a character skill as suppressed, a character in a map r
 neither the actions of that skill nor its branches, though it has them, as if the skill did not
 stand among the predispositions of its archetype, and a program rule with such an action is passed
 over as a rule outside the repertoire (D-126).
+
+A branch may open a condition of the program. For a character that has not bought the branch, and on a map that suppresses its skill, a program rule or a rule group that holds the condition, also as a part of a joined one, behaves and shows as one with an action of such a branch: it is passed over and stays in the program (D-126, D-127), its reason is the one D-310 gives, and the sign beside the condition is ✗ (D-300).
 
 Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchanted piece (D-791) does not act there either, in a weapon or in clothing, whichever character uses the piece, and the piece keeps its enchantment, whose power acts again on another map.
 
@@ -9183,7 +9339,9 @@ Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchante
   that a skill the map does not suppress grows too staying unsuppressed, each beside the same on a
   map that suppresses nothing. On a map that suppresses „Zaklinanie przedmiotów”, a craftsman's
   weapon with „płomyk” taking nothing off the creature's blow and taking it off on Las, and clothing
-  with „ciepło” warming nothing while it keeps its enchantment. For „żar” and „szron” on such a map,
+  with „ciepło” warming nothing while it keeps its enchantment; a rule, a joined condition and a rule group with the condition of a
+  branch passed over without the branch and on a map that suppresses its skill, with their reasons
+  and ✗. For „żar” and „szron” on such a map,
   which no test holds, an agent compares a change with the decision:
   - complies: a craftsman's club with „szron” taking no turn of a creature on a map that suppresses
     „Zaklinanie przedmiotów”, and taking one on Las after it
@@ -9193,9 +9351,9 @@ Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchante
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
 the pair of verb and target names the character skill the action belongs to, and an action that no character skill grows, such as moving or wandering, is common to all. Items are things of
 the world: a character eats, burns and carries what it would not make itself, and without that the
-team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”. A map can ask for a program without spells only where the spells a character has do not act on it, so the map's data name the skills it suppresses and the character stands on it as one whose archetype lacks them, as in loop, where a suppressed tree takes away both its actions and what its branches give. On a map that suppresses enchanting the power in things is silent too, so that the map keeps asking for a program with no magic, and the piece still strikes, wears and warms as one with no enchantment, so no item is filtered. Accepted with it: the craftsman, which casts nothing, loses the power as well, so the screens have to say it (D-327, D-467), and a well prepared player gains nothing there.
+team's chest would mean nothing. The one filter on items is the gate of a bought branch (D-119). An action opened by a branch is open to the character that bought it and to no other: the program editor offers it in that character's map run and outside a map run does not (D-196), and for a character without the branch a rule with it is skipped and stays in the program (D-126). Accepted with it: the player sees in the Understanding an action that nobody yet can carry out, and a rule with such an action can be added only in the map run of the character that bought the branch; added in the copy it resets the streak and the number of attacks beaten (D-131) and reaches the program with „Zapisz w programie”, while without losing the streak it can be added in minute zero or in a saved program edited during the map run, which acts from the next entry onto a map other than „Restart”. A map can ask for a program without spells only where the spells a character has do not act on it, so the map's data name the skills it suppresses and the character stands on it as one whose archetype lacks them, as in loop, where a suppressed tree takes away both its actions and what its branches give. A condition bought in a tree follows the pattern of an action bought there, so the player learns no second one. On a map that suppresses enchanting the power in things is silent too, so that the map keeps asking for a program with no magic, and the piece still strikes, wears and warms as one with no enchantment, so no item is filtered. Accepted with it: the craftsman, which casts nothing, loses the power as well, so the screens have to say it (D-327, D-467), and a well prepared player gains nothing there.
 *Rejected:* no map suppressing a skill, Martwa strefa standing as a map of combat that asks for the club and the bandages at once — data alone, with no code, but the map would ask for nothing new, since Las — jar asks for the club and Las — wataha for the bandage, and no map would ask for a program without spells; cheap to undo; reading the predisposition condition as only necessary while leaving this decision's sentence unchanged — its plain reading would admit „Obchód” without buying the branch; outside a map run the editor offering such an action when any character of the team has bought the branch; the action of a branch entering the Understanding at the first purchase of the branch, as in the game this one follows — it breaks D-118; a filter on verbs — cannot express „Wytwórz”; a filter on items — an item is a thing of
-the world, not a capacity of the character; „Wytwórz — ognisko” open to every archetype — it changes the data, the tests and the curve of practice of D-495, and it gives nothing, since both archetypes have „Wytwarzanie ogniska”; an enchanted thing acting on a map that suppresses enchanting, the spells going out and not the things — it rewards preparation and the work of two characters with no new rule, but the best answer to a map without magic is then magic brought from outside.
+the world, not a capacity of the character; „Wytwórz — ognisko” open to every archetype — it changes the data, the tests and the curve of practice of D-495, and it gives nothing, since both archetypes have „Wytwarzanie ogniska”; for the condition of a branch, the ways weighed stand in D-772; an enchanted thing acting on a map that suppresses enchanting, the spells going out and not the things — it rewards preparation and the work of two characters with no new rule, but the best answer to a map without magic is then magic brought from outside.
 
 ### D-121 — What brings each action, item and condition of the first maps into the Understanding?
 
@@ -9222,6 +9380,8 @@ The first beaten attack of a wolf (D-128) brings the hide carrier too, and the f
 The first flint crafted brings „Skrzesaj — ognisko” and „Skrzesaj”, and with them their tree, „Krzesanie ognia” (D-195). The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”.
 
 „Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing. The same event brings the condition „Mam co najmniej”.
+
+A piece that „Przywołaj” brings (D-775) brings into the Understanding what the same thing gathered brings, „Wytwórz” and „Mam co najmniej” included. „Rozbierz — ognisko”, „Przywołaj” and „Wielka odnowa” enter with their trees (D-195).
 
 The first piece crafted of a weapon that can be enchanted (D-792), the club, the stone knife, the spear or the fang knife, brings „Zaklnij płomykiem”, and the first piece of clothing crafted brings „Zaklnij ciepłem”. Whichever of the two comes first brings their tree, „Zaklinanie przedmiotów” (D-195), and with the tree come „Zaklnij żarem” and „Zaklnij szronem”.
 
@@ -9270,12 +9430,12 @@ The first piece crafted of a weapon that can be enchanted (D-792), the club, the
   condition „Mam co najmniej” coming with the same event as „Wytwórz”, in the data, with a gathered
   stick, a stone a patrol brings and a piece looted from a creature, and not with a piece no recipe
   uses; the first finished „Skrzesaj” bringing „Zasil” alone, and the first gathered stone not
-  bringing „Skrzesaj”. The first club, stone knife, spear or fang knife crafted bringing „Zaklnij
+  bringing „Skrzesaj”; „Rozbierz — ognisko”, „Przywołaj” and „Wielka odnowa” entering with their trees; a summoned berry bringing „Zjedz”, „Wytwórz” and „Mam co najmniej”. The first club, stone knife, spear or fang knife crafted bringing „Zaklnij
   płomykiem”, the tree „Zaklinanie przedmiotów”, „Zaklnij żarem” and „Zaklnij szronem” in the game
   minute the craft ends, and the first piece of clothing crafted, of each of its kinds, „Zaklnij
   ciepłem”, the tree, „Zaklnij żarem” and „Zaklnij szronem”, are held too, as are a later first
   piece of the other kind bringing its own action alone, a second piece of a kind bringing nothing,
-  and a hatchet and a flint bringing none of them. For what reveals the mushroom and the herb by a
+  and a hatchet and a flint bringing none of them. For „Sytość poniżej” and the dried berry that a summoned berry brings and for what reveals the mushroom and the herb by a
   tile that holds them, for the discovery of a bear beaten in a map run, for „Wyrzuć” where the loot
   of a beaten attack fills the backpack or a character enters a map with it full, and for the hide
   carrier brought in a map run, which no test holds yet, an agent compares a change with the part no
@@ -9286,10 +9446,10 @@ The first piece crafted of a weapon that can be enchanted (D-792), the club, the
     game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide
     carrier with its other things in the game minute its turns resolve; the first flint crafted
     bringing „Skrzesaj — ognisko”, „Skrzesaj” and the tree „Krzesanie ognia” in the game minute the
-    craft ends
+    craft ends; a first berry brought by „Przywołaj” bringing „Sytość poniżej” and the dried berry
   - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed
     tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the
-    first wolf beaten in a manual map run bringing its other things and not the hide carrier
+    first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the
@@ -9325,7 +9485,7 @@ but the player gets „Opatrz” before having a bandage and one discovery names
 the condition „Zdrowie poniżej” brought by the first bandage too — it changes D-143 and the data,
 where a thing has one revealing event today, and D-143 refused to reveal the conditions on health
 on another occasion, since it parts the player's answer from the attack that asks for it; the club
-brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo; the flint made of what lies on Las, such as sticks and fibre, and brought by the first gathered fibre — the craftsman lights a fire from the first map with fibre, but a thing of sticks and fibre is no flint, and Skraj lasu has no fibre; stone laid on Las too, thinly — it changes the numbers of Las and the measurement of Las and of every map after it, and the club and the hatchet come much earlier, dear to undo; the first finished „Skrzesaj” bringing nothing — the player is left with a campfire it cannot feed; the first finished „Skrzesaj” bringing both „Zasil” and „Energia natury poniżej”, as „Zapal” does — a condition that never works for the craftsman; for the event that brings „Żar” and „Szron”, what was weighed is unknown; for the events that bring the four actions „Zaklnij”, what was weighed is unknown.
+brought by the first rope crafted — the player learns the club before Zbocze; „Odnów” brought by the first wolf attack, as in the predecessor game — the player knows a spell that has nothing to use it on until the first club; „Wyrzuć” known from the start of a new game, with no discovery — a new player on Skraj lasu sees an action it does not need for long, against the way the game teaches; „Mam co najmniej” brought by the first finished exploration, with „Zapas poniżej” — the player sees it from the first game minutes, before anything is made, and the pick of conditions of a new player is one cell longer from the start, cheap to undo; the flint made of what lies on Las, such as sticks and fibre, and brought by the first gathered fibre — the craftsman lights a fire from the first map with fibre, but a thing of sticks and fibre is no flint, and Skraj lasu has no fibre; stone laid on Las too, thinly — it changes the numbers of Las and the measurement of Las and of every map after it, and the club and the hatchet come much earlier, dear to undo; the first finished „Skrzesaj” bringing nothing — the player is left with a campfire it cannot feed; the first finished „Skrzesaj” bringing both „Zasil” and „Energia natury poniżej”, as „Zapal” does — a condition that never works for the craftsman; for the event that brings „Żar” and „Szron”, what was weighed is unknown; for what a summoned piece brings, what was weighed is unknown; for the events that bring the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-122 — What does a map run do, and what does the player see, when something is discovered?
 
@@ -9752,6 +9912,8 @@ only from a revealed tile, as much as lies on it.
 
 „Wyczuj — {rzecz}” reveals the nearest unrevealed tile within 2 steps of the character, the tile it stands on included, on which the thing lies, with the discoveries of an exploration. It is carried out where any unrevealed tile lies within those 2 steps, and one that found nothing takes the energy and gives no practice. Of tiles equally near it reveals the one earlier in the list of the map's tiles.
 
+„Przywołaj — {jedzenie}” reaches over the same radius, and what it brings from a revealed tile D-775 gives.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
@@ -9992,7 +10154,7 @@ act all the same and one with „którykolwiek” does, cheap to undo.
 *Rationale:* „Wędruj” is the move with no target, and the design of the game has it go in a random direction, onto a tile not yet revealed where it can. The old loop game's tests hold the same preference, the choice of any neighbour when all are revealed, „Wędruj” being possible while the tile has a neighbour, and a check of that which leaves the generator alone; the one draw for a choice of step is of the design of the game as well. Accepted with it: which neighbour a draw picks, by what formula, and the order in which the candidates are taken are left to the code, so a change of the picking that keeps the rules above is no change of this decision.
 *Rejected:* unknown
 
-### D-376 — What numbers does a condition on the body, the backpack, the campfire and the tile accept?
+### D-376 — What numbers does a condition on the body, the backpack, the campfire, the tile and the next attack accept?
 
 A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it: „Temperatura poniżej” from 30.0 to 37.0 °C in steps of 0.1, with 36.5 at first; „Sytość poniżej” from 0 to 100 %, with 50; „Zapas poniżej” and „Tu leży mniej niż” from 0 to 50 pieces, with 8 and 1; „Zostało mniej niż — ognisko” from 0 to 120 minutes, with 20; „Energia natury poniżej” from 0 to 100 points, with 30; each of these but the first in steps of 1; the condition of the next paragraph is the exception to holding below the number and holds from the number up. The program check refuses a number that is no finite number, lies outside the range or off the step, and keeps a number on the step as the decimal with as many places as the step has, 36.6 and not 36.60000000000001. „Zdrowie poniżej” and „Przeciwnik ma poniżej” take the numbers D-151 gives.
 
@@ -10000,24 +10162,28 @@ The condition on the number of pieces of a thing in the backpack that making ask
 
 A number that a stored program already holds is read by the program check as the load of a saved game state reads it (D-213), as any finite number kept as it stands, whether the load reads it or an edit leaves it as it was, an edit leaving a number as it was where the program before the edit holds that number in a condition of the same kind; a number the player writes or changes meets the range and the step above.
 
+„Napaść możliwa za mniej niż” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes. It goes on holding from then until an encounter, and it holds neither in combat nor on a map with no attacks.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-23 · derives from D-175 · derives from D-213
 - **Verification:** tests: each condition that takes a number holding while the value it reads is
   below the number and not at it, „Mam co najmniej” alone holding while the count it reads is at the
-  number or above it; the program check taking each such condition's numbers from its
-  minimum to its maximum on its step, refusing a number off the step, outside the range or no
-  finite number, and keeping a temperature as the decimal with tenths, in a rule and in a group's
-  condition; the number field of the rule panel taking each condition's range and step; the number
-  each condition starts with in the program editor and in the rule a discovery adds; „Zdrowie
-  poniżej” and „Przeciwnik ma poniżej” taking 0 to 100 by 1, from 50 and 10; a saved program with
-  a number beyond its condition's range or off its step loading as it stands, an edit of another
-  rule of a loaded program, on the list and in the copy of a map run, keeping that number, and the
-  same edit refusing the number changed to one beyond the range.
+  number or above it; the program check taking each such condition's numbers from its minimum to its
+  maximum on its step, refusing a number off the step, outside the range or no finite number, and
+  keeping a temperature as the decimal with tenths, in a rule and in a group's condition; the number
+  field of the rule panel taking each condition's range and step; the number each condition starts
+  with in the program editor and in the rule a discovery adds; „Zdrowie poniżej” and „Przeciwnik ma
+  poniżej” taking 0 to 100 by 1, from 50 and 10; a saved program with a number beyond its
+  condition's range or off its step loading as it stands, an edit of another rule of a loaded
+  program, on the list and in the copy of a map run, keeping that number, and the same edit refusing
+  the number changed to one beyond the range; „Napaść możliwa za mniej niż” reading the minutes left
+  to the first possible attack, the shortest of several creatures, holding until an encounter,
+  neither in combat nor on a map with no attacks, and drawing nothing.
 - **Origin:** none
 
-*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes.
-*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, unlike the conditions that guard a need, which hold below it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Napaść możliwa za mniej niż” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”.
+*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej” starting with 5 and not 1 — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo; for „Napaść możliwa za mniej niż”, the ways weighed stand in D-772.
 
 ### D-380 — Which reason does a refused action name before another?
 
@@ -10029,6 +10195,8 @@ The four actions „Zaklnij” (D-792) name first the thing to enchant, where th
 
 „Ucisk” whose thing lies in the backpack, with full pockets, names „kieszenie pełne” and not „brakuje …”. „zdrowie pełne” stands before „kieszenie pełne”. „Załóż” of a second hatchet is refused.
 
+At „Rozbierz — ognisko” and at „Przywołaj” a reason about the place, the campfire on the tile or where the thing lies, stands before „plecak pełny”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792
@@ -10038,12 +10206,12 @@ The four actions „Zaklnij” (D-792) name first the thing to enchant, where th
   „Ucisk”, the full pockets named where its thing lies in the backpack, and full health before the
   full pockets; „Załóż” of a second hatchet refused; for „Naostrz” and „Załataj”, the place of the
   gear before the wear and the wear before the lack in the backpack; for „Skrzesaj”, the lack of the
-  pieces before that of the flint. for the four actions „Zaklnij”, the thing to enchant before the
+  pieces before that of the flint; at „Rozbierz — ognisko” and at „Przywołaj” the reason about the place before „plecak pełny”. for the four actions „Zaklnij”, the thing to enchant before the
   enchantment the piece carries, and that before the lack of the fang.
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas poniżej” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place.
-*Rejected:* „brakuje 1 × opatrunek” before „zdrowie pełne” — an order unlike that of the campfire; „Napraw — {rzecz}” with an empty hand taking the club from the backpack and repairing it, as the strike takes its weapon, with no „w ręku: nic” — a refill of the hand outside combat, an entry of the chronicle at it that D-340 does not give, a change of the verification of D-457, of middling cost to undo; one reason „nic do naprawy” for another weapon in the hand, an empty hand and a club worn by fewer than 10 blows, then the lack of the rope — a player with a club worn by 5 blows reads „nic do naprawy” and does not know how many are lacking; „Ucisk” with no pocket empty or holding its thing reading „brakuje 1 × {rzecz}” though the thing lies in the backpack — the backpack would count toward the lack only where a pocket is empty, the character loses the dressing and the player reads a reason about a lack, cheap to undo; „Ucisk” swapping, putting the item of the first pocket into the backpack and taking the thing into that pocket in the same turn — a change of the actions of combat, of the refill of an empty slot, of these reasons and of the entries of the chronicle, and of „Załóż” where it swaps too, a rule of which pocket to empty, and the hatchet back in its pocket only by a rule after the fight, though the dressing is not lost, of middling cost to undo; „Ucisk” taking the thing straight from the backpack where no pocket gives it — a change of the action of combat and of its test, the lack counted in the backpack without a pocket to refill, and a case in which „Ucisk” takes a bandage from the backpack and not from a pocket, though the dressing is not lost, cheap to undo; „Załóż” putting every further piece of a pocket item kept piece by piece into a free pocket, with „kieszenie pełne” once all are taken — the hatchets of a rule fill the pockets and „Ucisk” then dresses no wound from the backpack, cheap to undo; the refusal „już założone” following a mark of its own in the items' data in place of the mark of a kind kept piece by piece — one property more in the data with its test, cheap to undo; the entry split in two, one for the reasons of the world and the campfire and one for those of the items, the gear and the spells, each keeping the list of its words — cheaper, but the list keeps growing with each action; for the order of „Naostrz”, „Załataj” and „Skrzesaj”, what was weighed is unknown; for the order of the four actions „Zaklnij”, what was weighed is unknown.
+*Rejected:* „brakuje 1 × opatrunek” before „zdrowie pełne” — an order unlike that of the campfire; „Napraw — {rzecz}” with an empty hand taking the club from the backpack and repairing it, as the strike takes its weapon, with no „w ręku: nic” — a refill of the hand outside combat, an entry of the chronicle at it that D-340 does not give, a change of the verification of D-457, of middling cost to undo; one reason „nic do naprawy” for another weapon in the hand, an empty hand and a club worn by fewer than 10 blows, then the lack of the rope — a player with a club worn by 5 blows reads „nic do naprawy” and does not know how many are lacking; „Ucisk” with no pocket empty or holding its thing reading „brakuje 1 × {rzecz}” though the thing lies in the backpack — the backpack would count toward the lack only where a pocket is empty, the character loses the dressing and the player reads a reason about a lack, cheap to undo; „Ucisk” swapping, putting the item of the first pocket into the backpack and taking the thing into that pocket in the same turn — a change of the actions of combat, of the refill of an empty slot, of these reasons and of the entries of the chronicle, and of „Załóż” where it swaps too, a rule of which pocket to empty, and the hatchet back in its pocket only by a rule after the fight, though the dressing is not lost, of middling cost to undo; „Ucisk” taking the thing straight from the backpack where no pocket gives it — a change of the action of combat and of its test, the lack counted in the backpack without a pocket to refill, and a case in which „Ucisk” takes a bandage from the backpack and not from a pocket, though the dressing is not lost, cheap to undo; „Załóż” putting every further piece of a pocket item kept piece by piece into a free pocket, with „kieszenie pełne” once all are taken — the hatchets of a rule fill the pockets and „Ucisk” then dresses no wound from the backpack, cheap to undo; the refusal „już założone” following a mark of its own in the items' data in place of the mark of a kind kept piece by piece — one property more in the data with its test, cheap to undo; the entry split in two, one for the reasons of the world and the campfire and one for those of the items, the gear and the spells, each keeping the list of its words — cheaper, but the list keeps growing with each action; for the order of „Naostrz”, „Załataj” and „Skrzesaj”, what was weighed is unknown; for the order of „Rozbierz — ognisko” and „Przywołaj”, what was weighed is unknown; for the order of the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-443 — How does an action name what it acts on?
 
@@ -10059,7 +10227,7 @@ An action is a verb with a target, and the targets a verb takes follow from the 
   do not give; the targets of „Ucisk” following the healing property of the items in the data, a
   second item laid in a test becoming one, and the check of a program refusing „Ucisk” with another
   item or none; and the price of „Zjedz”, „Zasil”, „Zapal”, „Opatrz” and „Ucisk” given an item the verb does not take
-  holding no piece and no nature energy; „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}” two kinds of action. An agent compares a change with the part no test holds:
+  holding no piece and no nature energy; „Skrzesaj — ognisko” and „Skrzesaj — {rzecz}” two kinds of action; a weapon kept piece by piece and a food that lies on a map, laid in a test alone, becoming targets of „Rzuć” and of „Przywołaj”. An agent compares a change with the part no test holds:
   - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206)
   - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states
 - **Origin:** none
@@ -11518,16 +11686,18 @@ it keeps the plain button D-44 gives it (D-275).
 
 In the editing of a rule or rule group of the copy, during a manual map run and on its screen after its end, until „Restart” or „Zakończ”, as the bars of D-308 stand, ✓ in `positive` stands beside each condition of the closed list that holds now and ✗ in `text-label` beside each that does not, as the function of the simulation that picks the rule gives it; beside a saved program, on Programy and in an earning loop no such mark stands. No current value, such as „teraz 3”, stands beside a condition, in the row of a rule or in its editing.
 
+Beside the condition of a branch that the character of the map run has not bought, the sign is always ✗, whether or not what the condition asks holds.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-308
-- **Verification:** invariants: rule-state-from-pick. tests: no „teraz” in the editing open on the pick of conditions outside a map run; ✓ named „spełniony teraz” or ✗ named „niespełniony teraz” beside each condition of a rule of the copy in its editing during a manual map run, a condition in a bracket and one after a part that decided its list too, as the function that picks the rule gives it, and beside the conditions of a rule group, the marks standing on the screen after the end of the map run; no mark and no place for one on Programy and beside a saved program, and the program panel drawing no mark in the editing of a saved program picked on its list during a map run, on Programy while a map run stands, and on Programy while a character runs an earning loop. For a rule's row and for the editing during a map run, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: rule-state-from-pick. tests: no „teraz” in the editing open on the pick of conditions outside a map run; ✓ named „spełniony teraz” or ✗ named „niespełniony teraz” beside each condition of a rule of the copy in its editing during a manual map run, a condition in a bracket and one after a part that decided its list too, as the function that picks the rule gives it, and beside the conditions of a rule group, the marks standing on the screen after the end of the map run; no mark and no place for one on Programy and beside a saved program, and the program panel drawing no mark in the editing of a saved program picked on its list during a map run, on Programy while a map run stands, and on Programy while a character runs an earning loop; ✗ beside the condition of a branch not bought, whether or not what it asks holds. For a rule's row and for the editing during a map run, an agent compares a change with the part no invariant and no test holds:
   - complies: „Zapas poniżej 8 szt. · Patyk” with ✓ beside it in the editing during a map run while the backpack holds 3 sticks, and with nothing beside it in its row
   - violates: „teraz 3” beside a condition in a rule's row or in the editing during a map run; ✗ beside a condition that the view works out from the backpack apart from the pick
 - **Origin:** none
 
-*Rationale:* On the screen of a map run a character began to die at once while the player had no information about how the program works, so beside each condition of the rule being written stands whether it holds now: the player sees which condition keeps a rule from winning without working it out from the world. The mark comes from the function that picks the rule, as the bars of the rules do (rule-state-from-pick), so the mark and the rule the character carries out never disagree, and it stands where those bars stand, so outside a map run, where nothing is picked, no mark stands. A current value takes another reading of the game state and an answer to what to show outside a map run, so a condition shows only whether it holds. Accepted with it: the function that picks the rule gives the state of each condition of every rule and rule group, a condition after one that already decided its list included, where the pick alone would stop at the first that decides.
-*Rejected:* nothing beside a condition, as the editor stood before — the player had no information about how the program works; the current value beside a condition, such as „teraz 3”, which only a design sketch of the editor shows and loop's editor does not — another reading and the question of what to show outside a map run.
+*Rationale:* On the screen of a map run a character began to die at once while the player had no information about how the program works, so beside each condition of the rule being written stands whether it holds now: the player sees which condition keeps a rule from winning without working it out from the world. The mark comes from the function that picks the rule, as the bars of the rules do (rule-state-from-pick), so the mark and the rule the character carries out never disagree, and it stands where those bars stand, so outside a map run, where nothing is picked, no mark stands. A current value takes another reading of the game state and an answer to what to show outside a map run, so a condition shows only whether it holds. Accepted with it: the function that picks the rule gives the state of each condition of every rule and rule group, a condition after one that already decided its list included, where the pick alone would stop at the first that decides. The sign beside the condition of a branch not bought tells nothing of what the branch sells, since ✓ would give it for free.
+*Rejected:* nothing beside a condition, as the editor stood before — the player had no information about how the program works; the current value beside a condition, such as „teraz 3”, which only a design sketch of the editor shows and loop's editor does not — another reading and the question of what to show outside a map run; for the condition of a branch, the ways weighed stand in D-772.
 
 ### D-301 — What does an empty rule group say?
 
@@ -11586,8 +11756,8 @@ this rule's do, always wins, which is said of no rule that can start in combat; 
 najmniej” or the action asks for more pieces of an item than the character has or can gather, every
 rule that gathers the item and can itself start stopping below that number by „Zapas poniżej”. Where
 the game is not certain it shows no mark: where the missing pieces may come otherwise than by
-gathering, from crafting, a creature of the map, a change of gear or the list „Zabierz”; where no rule
-of the program gathers the item; where the rule above needs something the character has not discovered
+gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or
+the list „Zabierz”; where no rule of the program gathers the item; where the rule above needs something the character has not discovered
 or bought or the map suppresses (D-120); and at a condition no value fulfils, such as „Zapas poniżej
 0”. A rule that has started in this map run with its present condition and action gets no mark, nor
 does one that names a reason of a rule outside the repertoire or of an element that does not work in
@@ -11754,6 +11924,8 @@ celu”, not with „wygaszone na tej mapie”.
 
 In a map run an action or a target that the archetype of the map run's character does not teach stands greyed with „robi to {archetyp}”, {archetyp} being the word by which the archetype that teaches it stands in the game's sentences, as „robi to mag”, and that reason stands before every other reason of the cell. It names the archetype also where the Understanding does not hold that archetype yet. The cell of an action that takes an item as its target stands greyed so only where the archetype teaches the action with no target of the game's data; where it teaches the action with any, the cell stays open and the single targets it does not teach stand greyed so.
 
+The condition of a branch that the character of the map run has not bought stands greyed as such an action does, with „gałąź niewykupiona”, and with „wybierzesz w przejściu postaci, która ją kupiła” while the game holds no map run. Once their branches are bought, „Rzuć” with no known weapon kept piece by piece and „Przywołaj” with no known food that lies on a map stand greyed with „nie znasz jeszcze celu”, also where the stick is known. A thing that lies on no map is no target of „Przywołaj”.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-120 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119
@@ -11775,7 +11947,7 @@ In a map run an action or a target that the archetype of the map run's character
   action; in a map run on a map that suppresses skills, the actions of those skills greyed with
   „wygaszone na tej mapie”, a branch action of one not bought with „gałąź niewykupiona” and one with
   no target to point at with „nie znasz jeszcze celu”, the other actions open, and with no map run
-  and on a map that suppresses nothing those actions open; in the map run of a craftsman the spells of the mage greyed with „robi to mag”, before every other reason; the craftsman's actions greyed whole for a mage before the craftsman is met, and „nie znasz jeszcze celu” at „Naostrz” with no hatchet known. An agent compares a change with the part no test holds:
+  and on a map that suppresses nothing those actions open; in the map run of a craftsman the spells of the mage greyed with „robi to mag”, before every other reason; the craftsman's actions greyed whole for a mage before the craftsman is met, and „nie znasz jeszcze celu” at „Naostrz” with no hatchet known; the condition of a branch not bought greyed with its reason, in a map run and with none; „Rzuć” and „Przywołaj” greyed with „nie znasz jeszcze celu” with no known target, also where the stick is known. An agent compares a change with the part no test holds:
   - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its
     skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”
   - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed
@@ -11800,11 +11972,13 @@ reaches; a thing that lies on no map among the targets of „Idź”, „Zbierz�
 mniej niż”, as every known thing is — outside a map run the player picks and saves a rule that no
 map run ever carries out, and in one the pick shows the thing greyed for ever with „nie ma go na tej
 mapie”, a reason that suggests another map holds it; for an action of a character skill the map of
-the map run suppresses, unknown; for what the archetype does not teach: such actions and targets left out of the pick, the row of the rule alone saying „robi to {archetyp}” — a shorter pick, but the player does not learn from it that the thing exists; the pick with no such things and the rule reading „jeszcze nieodkryte” — a reason untrue to a player who has discovered the action; the full name of the archetype in lower case, „robi to mag żywiołów” — a longer reason in a narrow cell on a phone; for an archetype the Understanding does not hold yet: a reason that does not name it — the player sees who makes the thing only after the meeting.
+the map run suppresses, unknown; for what the archetype does not teach: such actions and targets left out of the pick, the row of the rule alone saying „robi to {archetyp}” — a shorter pick, but the player does not learn from it that the thing exists; the pick with no such things and the rule reading „jeszcze nieodkryte” — a reason untrue to a player who has discovered the action; the full name of the archetype in lower case, „robi to mag żywiołów” — a longer reason in a narrow cell on a phone; for an archetype the Understanding does not hold yet: a reason that does not name it — the player sees who makes the thing only after the meeting; for the condition of a branch, the ways weighed stand in D-772; for the reasons of „Rzuć” and „Przywołaj”, what was weighed is unknown.
 
 ### D-290 — How does the pick of the rule panel group its cells?
 
 The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”. The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej. Each pick shows the names of its groups in a row over the cells of one group at a time, the group of the value the rule holds shown when the pick opens, the cells in two columns in the computer layout and in one in the phone layout.
+
+„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -11823,7 +11997,7 @@ The pick of an action sets the actions in six named groups: Ruch — „Eksploru
   poniżej” and „Przeciwnik ma poniżej” in Inne, the pick of a condition opening on the group the
   rule holds, the names of the four groups standing in a row over the cells of that group alone;
   „Skrzesaj — ognisko” and „Skrzesaj” in „Ogień”, and „Naostrz” and „Załataj” in „Wytwarzanie” after
-  „Napraw”. „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem” and „Zaklnij ciepłem” ending
+  „Napraw”; the places of the five actions and of the condition that branches open. „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem” and „Zaklnij ciepłem” ending
   „Czary” in this order, each with its price in brackets, are held too. For the columns of the cells
   of a pick, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
@@ -11841,7 +12015,7 @@ names of conditions wrap into two lines. Both „Skrzesaj” stand after „Zapa
 React a new control as well, though one needed anyway for programs and the trip plan; a list of
 conditions of its own, as in loop — a second control and a second keyboard handling; „Wytwórz”
 and „Opatrz” together in a new group „Wytwarzanie i leczenie” — the same fifth group and the same
-two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown.
+two „Wytwórz”, with „Opatrz” standing far from „Zjedz”, though both care for the body; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Ucisk” right after „Opatrz” — the two dressings stand side by side, but „Ucisk” then parts „Opatrz” from the actions of combat, cheap to undo; „Napraw” in „Żywność i walka”, beside the strike — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Kopnij w łapę”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown.
 
 ### D-291 — Which icon stands for an action?
 
@@ -11926,6 +12100,8 @@ A click on the mark of a rule that surely will not start (D-305) is the one clic
 
 In the second step of the pick of an action each target that may be picked stands with a note under its name of what the map run holds of it, whether „Objaśnienia” (D-486) is on or off: „leży na tej mapie” at a target the action seeks on the map that the map holds, „{n} w plecaku” at a target the action takes from the backpack that the backpack holds, and „brak w plecaku — reguła poczeka” at one the backpack does not hold. Of the actions that take a target, „Idź”, „Zbierz”, „Obchód” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk” and „Wytwórz” count as neither, so their targets take no note. While the game holds no map run, and at a target of any other action, a target stands with no note, and a target that may not be picked stands greyed with its reason (D-289).
 
+„Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
@@ -11943,7 +12119,8 @@ In the second step of the pick of an action each target that may be picked stand
   under a target of „Wyrzuć”, „Zapal”, „Zasil”, „Zjedz”, „Opatrz” or „Załóż”, no note under a target
   of „Uderz”, „Napraw”, „Odnów”, „Ucisk” or „Wytwórz”, and no note under any target outside a map
   run; the note of the backpack under a target of „Skrzesaj” and none under one of „Naostrz” or
-  „Załataj”. The targets of the four actions „Zaklnij” standing with no note are held too, as are a click on the mark of a rule's row unfolding its explanation and opening no editing, while a click beside the mark opens it. For the number confirmed by leaving its field and the tap of a real phone, an agent compares a change with
+  „Załataj”; „leży na tej mapie” under a target of „Przywołaj” that the map holds, and no note under a target of „Rzuć”. The targets of the four actions „Zaklnij” standing with no note are held too, as are a click on the mark of a rule's row unfolding its explanation and opening no editing, while a click beside the mark opens it. For the
+  number confirmed by leaving its field and the tap of a real phone, an agent compares a change with
   the part no invariant and no test holds:
   - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk”
     with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap
@@ -11954,7 +12131,7 @@ In the second step of the pick of an action each target that may be picked stand
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. The mark answers why a rule does not start and is no wish to change the rule, so a click on it leaves the list where it is. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry.
-*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the targets of the four actions „Zaklnij”, what was weighed is unknown; for the click on the mark, unknown.
+*Rejected:* each pick moving on by itself to the next field — condition, number, target of the condition, action and target of the action — in a window that holds every field — something clicked makes something appear and something vanish, which a new player could not follow; the editing keeping its changes until „Gotowe” writes them into the program in one move and „✕” drops them — a control more to drop the changes, for a mistaken pick that could be dropped before it resets the streak and an edit giving one entry of the chronicle; the editing closing by itself after the last field — a fix takes opening it again; greyed cells out of the keyboard's reach; a condition composed as blocks in one row, with „i” or „lub” between every two and brackets as blocks of their own that the player puts in, „i” binding before „lub” — the player learns an order of operations the screen does not show, puts brackets in and moves them with a finger at a width of 360 px and looks for a bracket with no pair, costly to undo; the notes of the backpack at the targets of „Uderz” and „Ucisk” too — „brak w plecaku — reguła poczeka” stands while the weapon is in the hand or the dressing in the pocket, and the rule does not wait at all, so the note says what is untrue; a pick of the value already picked taken as a change — no cost to the product known; for the notes at „Przywołaj” and „Rzuć”, what was weighed is unknown; for the targets of the four actions „Zaklnij”, what was weighed is unknown; for the click on the mark, unknown.
 
 ### D-308 — What state does a program rule show during a map run?
 
@@ -12050,6 +12227,8 @@ stands on `rule-winning` as that of a combat rule does.
 
 In a later turn of combat, a rule with „Żar” or „Szron” whose effect still lasts on the creature (D-582) has the reason „trwa walka” too, with no words of its own, and the signs of the rules, which read the first turn, do not show it.
 
+A rule with „Kopnij w łapę” that was carried out in the encounter has the reason „trwa walka” in the same way for the rest of that encounter (D-771).
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-140 · derives from D-141
@@ -12061,8 +12240,9 @@ In a later turn of combat, a rule with „Żar” or „Szron” whose effect st
   walce”; a rule with „Załóż” amber with neither „trwa walka” nor „tylko w walce”, in the minutes of
   an attack and outside them, and winning in the minutes where the turn would choose it; a rule with
   „Żar” or „Szron” whose effect lasts having the reason „trwa walka”, before the lack of nature
-  energy. For the mage's health the signs read, and the backgrounds of those minutes, an agent
-  compares a change with the part no invariant and no test holds:
+  energy; a rule with „Kopnij w łapę” carried out in the encounter having the reason „trwa walka”.
+  For the mage's health the signs read, and the backgrounds of those minutes, an agent compares a
+  change with the part no invariant and no test holds:
   - complies: in the minutes of an attack „Odskocz” under „Zdrowie poniżej 50 pkt” winning while the
     mage has 40 health, its row on `rule-winning`
   - violates: the signs of an attack counted at the mage's full health; the row of the combat rule
@@ -12082,7 +12262,7 @@ rule, and outside a fight every combat rule whose condition holds shows amber.
 not seen what the mage will start the fight with, and D-308 would need an exception; the words
 „czynność walki — tylko przy napaści” and „trwa walka — działają tylko reguły walki” — a longer text
 in a narrow column; for „Żar” and „Szron” while their effect lasts, the words „żar trwa” and „szron
-trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them.
+trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them; for the reason at „Kopnij w łapę”, what was weighed is unknown.
 
 ### D-310 — How does a program rule that cannot start name its reason?
 
@@ -12099,6 +12279,8 @@ The reason „robi to {archetyp}” names the archetype also where the Understan
 
 A rule with an element that does not work in this version (D-547) in its action or anywhere in its condition names the reason „nie działa w tej wersji: {name}”, before every other reason of this decision. Where it holds several, the first in reading order, the condition before the action, gives the name.
 
+A condition that a branch opens gives its rule the same reasons as such an action does, „gałąź niewykupiona” and „wygaszone na tej mapie” (D-120).
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
@@ -12113,7 +12295,7 @@ A rule with an element that does not work in this version (D-547) in its action 
   nieodkryte: {name}”, „robi to {archetyp}”, „gałąź niewykupiona” and „wygaszone na tej mapie”, on a
   map that suppresses and on one that does not; „robi to mag” for a rule with a spell of the mage in
   the map run of a craftsman; a rule with a gone action and an undiscovered item in its condition
-  reading the reason of the gone element alone; „robi to rzemieślnik” for a rule with a thing of the craftsman before the craftsman is met. For the place of combat in the order of the reasons,
+  reading the reason of the gone element alone; „robi to rzemieślnik” for a rule with a thing of the craftsman before the craftsman is met; the reasons of the condition of a branch. For the place of combat in the order of the reasons,
   an agent compares a change with the part no invariant and no test holds:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
     on a tile with no moss in the minutes of an attack reading „trwa walka”
@@ -12131,7 +12313,7 @@ reasons of a rule outside the repertoire are those of loop as well, so a discove
 suppressed skill reads as suppressed, never as undiscovered. An action the archetype does not teach is discovered too, so the rule says who does it, and since no branch of the character opens it, that reason stands before the one of the branch. An element that does not work in this version is the one cause no play removes, so its reason stands before the others and tells the player to change the rule. The reason names the archetype before the player has met it, as the greyed cell of the pick does (D-289), so the two never differ.
 *Rejected:* the reasons written by the author of the work itself and judged only when the work is
 merged; a table with corrections of chosen rows; for the reason „wygaszone na tej mapie” and the order
-of the reasons of a rule outside the repertoire, unknown; for an action the archetype does not teach: the reason „jeszcze nieodkryte: {name}”, as before — untrue to a player who has discovered the action; for the reason of an element that does not work in this version: the same reason with no name — the author of a change writes nothing, but the player does not know what stood there; for an archetype the Understanding does not hold yet: a reason that does not name it — a rule and the pick of the same action would say two things.
+of the reasons of a rule outside the repertoire, unknown; for an action the archetype does not teach: the reason „jeszcze nieodkryte: {name}”, as before — untrue to a player who has discovered the action; for the reason of an element that does not work in this version: the same reason with no name — the author of a change writes nothing, but the player does not know what stood there; for an archetype the Understanding does not hold yet: a reason that does not name it — a rule and the pick of the same action would say two things; for the condition of a branch, the ways weighed stand in D-772.
 
 ### D-350 — How does the editing of a rule meet the folding of the rule group of its rule?
 
@@ -12160,16 +12342,18 @@ An action whose price its target gives, „Wytwórz” and „Opatrz” with an 
 
 The price of „Skrzesaj — ognisko” and of „Skrzesaj — {rzecz}”, which its target gives, holds after the pieces the use of the flint, „1 użycie krzesiwa”, for a character with „Oszczędne krzesanie” too: „Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)”, in a map run of a character with „Sucha hubka” „Skrzesaj — ognisko (1 użycie krzesiwa)”, and „Skrzesaj — Patyk (1 patyk, 1 użycie krzesiwa)”. The use of a hatchet at a gathering is no price. The target gives the price of „Naostrz” and „Załataj” too, such as „Naostrz — Toporek (1 kamień)” and „Załataj — Czapka z włókna (2 włókna)”.
 
+„Rzuć” is an action whose price its target gives too, one piece of the target, such as „Rzuć — Kamienny nóż (1 kamienny nóż)”.
+
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443 · derives from D-560 · derives from D-561
-- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target; and for „Zjedz”, „Zasil” and „Zapal” in the editor, no price at their cells of the pick of actions, the price of each target in the pick of its target and the price its target gives for the action chosen; in the simulation, for „Wyrzuć” with the stick or the club as the target, one piece of the target as the price and no nature energy, and no piece and no nature energy with no target; in the editor, for „Wyrzuć” with the stick as the target, its cell of the pick showing no price, the pick of its target showing „Patyk (1 patyk)” and the action chosen in the panel „Wyrzuć — Patyk (1 patyk)” beside the time of 1 minute; „1 użycie krzesiwa” after the pieces in the price of „Skrzesaj”, and the price of „Naostrz” and „Załataj” at their targets and none at their cells. For the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, and for the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, which no test holds yet, an agent compares a change with the part no test holds:
+- **Verification:** tests: the price in brackets in the name of each action cell of the pick, a greyed one and one the rule holds outside the pick included, and in the value shown for the action field beside the time of one execution; no price in the row of a rule; the pieces before the nature energy, each name in the form its count takes, the forms of every resource's name in the data and „energia natury” in its three forms; no price for an action that uses up nothing; during a map run the price of the character of the map run, „10 energii natury” for „Zapal — ognisko” with „Czysty płomień”, and outside one the data's; for „Wytwórz” and „Opatrz” with an item as the target, no price at their cells of the pick of actions, the price of the action with each target, the recipe's pieces for „Wytwórz” and one piece of the target for „Opatrz”, in brackets after the target's name in the pick of its target, the price of the chosen target in the action field, and no price in the row of the rule; the same for „Ucisk” with an item as the target, its price one piece of the target, its cell of the pick showing no price, the pick of its target showing „Opatrunek (1 opatrunek)” and the action chosen in the panel „Ucisk — Opatrunek (1 opatrunek)”; the same for „Napraw”, its cell of the pick showing no price, the pick of its target showing „Tłuk (1 sznur)” and the stick as no target, and the action chosen in the panel „Napraw — Tłuk (1 sznur)”; „Uderz” with no price at its cell and at its targets; in the simulation, for „Zjedz”, „Zasil” and „Zapal” with a target laid in a test, one piece of the target as the price, with 10 nature energy for „Zapal”, and no piece and no nature energy for any of the three with no target; and for „Zjedz”, „Zasil” and „Zapal” in the editor, no price at their cells of the pick of actions, the price of each target in the pick of its target and the price its target gives for the action chosen; in the simulation, for „Wyrzuć” with the stick or the club as the target, one piece of the target as the price and no nature energy, and no piece and no nature energy with no target; in the editor, for „Wyrzuć” with the stick as the target, its cell of the pick showing no price, the pick of its target showing „Patyk (1 patyk)” and the action chosen in the panel „Wyrzuć — Patyk (1 patyk)” beside the time of 1 minute; „1 użycie krzesiwa” after the pieces in the price of „Skrzesaj”, and the price of „Naostrz” and „Załataj” at their targets and none at their cells; „Rzuć” with no price at its cell and the price at each of its targets. For the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, and for the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, which no test holds yet, an agent compares a change with the part no test holds:
   - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick
   - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”
 - **Origin:** none
 
 *Rationale:* the four verbs of a campfire stand side by side, and a player who sees no price learns it only after the fact, so a rule that waits for a missing stick looks like a fault. In a trial of 2026-10-31 an agent playing in the role of a new player had the four verbs „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” side by side with no price anywhere: it counted that a campfire takes 6 sticks only when they left the backpack, counted the price of lighting from the screen, did not know how many sticks were needed or how the two lightings differ, and did not know that nature energy is a fuel; with 3 sticks in the backpack both rules of the campfire stayed at „0×” and the game did not say what was missing. The price stands where the action is picked, as the time does; the row of a rule does not grow, and a rule that waits for a stick is explained there by its reason (D-310). A price read as a sentence, as the row of a rule is (D-288), with the names of things in the form their count takes and the energy by its full name, as the reason does (D-310), is the form of the example „Wytwórz — ognisko (6 patyków)” that the binding sentence gives, and every new thing will need those forms; the price stands in the same text as the name, so it needs no new role of the style guide. The price follows the character of the map run, so it tells the truth about what leaves the backpack and agrees with the reason at the rule. Accepted with it: reading a program, the player sees no prices without opening the panel, which is poorer in that row than the old loop, and the same rule shows another price on two screens. „Zjedz”, „Zasil” and „Zapal” take their piece from their target, so their price is read at the target too and names no item the rule does not use. „Wyrzuć” uses up the piece of its target as „Zjedz” does, so its price is read where that of „Zjedz” is. „Ucisk” uses up the piece of its target as „Opatrz” does, so its price is read where that of „Opatrz” is, and „Napraw” uses up a rope with its target, so its price is read at the target in the same way, its cell in the pick of actions showing none, as at „Wytwórz”, „Opatrz” and „Ucisk”. An action whose price its target gives shows the price at each target, so the player compares the targets before choosing one; while a verb has a single target, that gives the player nothing more than the chosen action does. The price of „Skrzesaj” names the use of the flint, since a price says without what an action does not start, as the energy does for the mage, and it gives the highest cost, while the chance of „Oszczędne krzesanie” is read at the branch. A gathering goes on without a hatchet, so its use is no price. Accepted with it: with „Oszczędne krzesanie” a lighting may take no use though the price names one, and the two tools read differently.
-*Rejected:* a price at the cell of a verb that takes a piece of fuel, of food or of a thing to light, naming the first item the data mark for that use — exact only while one item serves each use; the price in the row of a rule as well, hidden where the reason says what is missing, as in the old loop — a longer row, which more often wraps to two lines; the price with a „×” sign, „(6 × patyk)”, as the reason at a rule is written — it needs no new data, but it reads as a list, not as a sentence; the price always from the data, „(2 patyki, 10 energii natury)” on every screen — one price and simpler code, but the panel would name sticks that lighting will not take from a character with „Czysty płomień”; the price of an action with a target only at the chosen action, after the choice of the target — the player cannot compare the targets before choosing, which matters little with a single target and shows with more; the price of „Skrzesaj” without the flint, „(2 patyki)” — with „Sucha hubka” the lighting of a campfire has no price in a map run, as if it were free, and the player learns of the flint only from the description or the reason of a rule that does not start; „(2 patyki, krzesiwo)”, with no number — the one part of a price with no number, which can be read as the whole flint going at one lighting.
+*Rejected:* a price at the cell of a verb that takes a piece of fuel, of food or of a thing to light, naming the first item the data mark for that use — exact only while one item serves each use; the price in the row of a rule as well, hidden where the reason says what is missing, as in the old loop — a longer row, which more often wraps to two lines; the price with a „×” sign, „(6 × patyk)”, as the reason at a rule is written — it needs no new data, but it reads as a list, not as a sentence; the price always from the data, „(2 patyki, 10 energii natury)” on every screen — one price and simpler code, but the panel would name sticks that lighting will not take from a character with „Czysty płomień”; the price of an action with a target only at the chosen action, after the choice of the target — the player cannot compare the targets before choosing, which matters little with a single target and shows with more; the price of „Skrzesaj” without the flint, „(2 patyki)” — with „Sucha hubka” the lighting of a campfire has no price in a map run, as if it were free, and the player learns of the flint only from the description or the reason of a rule that does not start; „(2 patyki, krzesiwo)”, with no number — the one part of a price with no number, which can be read as the whole flint going at one lighting; for the price of „Rzuć”, what was weighed is unknown.
 
 ### D-486 — How does the player read what the colours of a program's rules mean and what an action, a condition and an item are before picking one?
 
@@ -13496,6 +13680,8 @@ and the text stand where they reached, a marker that comes while it stands, as t
 blow does, standing at its first frame, and they go on when time goes on; under the system's
 setting for reduced motion the cell does not shake and the text stands still and goes.
 
+While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal. Where the worn clothing alone takes away the cap of D-58, so that the meal slows nothing, the explanation says nothing of the meal.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-04
@@ -13518,7 +13704,7 @@ setting for reduced motion the cell does not shake and the text stands still and
   the explanation of health, with the losses of chill and of hunger, the regain and the combat from
   the game's data, the regain that of the map run's character with its bought ranks of „Szybkie
   gojenie” and without them on a map that suppresses their skill; a second click on it closing it,
-  and a click on another of those cells switching between its explanation and theirs. While worn
+  and a click on another of those cells switching between its explanation and theirs; while a warm meal lasts, its sentence at the end of the explanation of temperature, after that of enchanted clothing, and its part in the fall of temperature, and neither on a map that does not cool the body nor where the worn clothing alone reaches the cap. While worn
   enchanted clothing warms the body, the explanation of temperature saying after its sentence of the
   campfire by how much a minute and for how many minutes more, and nothing of it under Otulina, on a
   map that does not cool the body or with unenchanted clothing.
@@ -13550,7 +13736,7 @@ cells become buttons built from the shared button, with a touch target of 48 × 
 and new texts of the explanations; a marker for each blow apart, several one
 after another, as „−7 · wilk” three times — the texts would have to be spread over time the combat
 does not have, since they come at once; the marker only at 1×, as in loop — at 2× and 4× a blow
-shows only by a shorter bar; for the sentence of enchanted clothing, what was weighed is unknown.
+shows only by a shorter bar; for the sentence of the warm meal, what was weighed is unknown; for the sentence of enchanted clothing, what was weighed is unknown.
 
 ### D-509 — How does the body row of a map run apply the roles of the browser view?
 
@@ -14253,6 +14439,8 @@ fuel to the place of the campfire, with „Eksploruj”, „Wędruj”, „Idź�
 edge of the scene, and while it waits, no program rule fitting, to the middle of the clearing. At every
 other action, and in a fight, it stays where it stands.
 
+With „Rozbierz — ognisko” it goes to the place of the campfire too.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316
@@ -14264,7 +14452,7 @@ other action, and in a fight, it stays where it stands.
   mage where it stands, with no movement of a gathering, as „Zjedz” does, and the end of either starting no
   effect of a gathering; „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving the mage where it
   stands, with no walk; „Wyrzuć — Patyk” and „Wyrzuć — Opatrunek” leaving the mage where it
-  stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
+  stands; „Skrzesaj — ognisko” to the place of the campfire, and „Skrzesaj — {rzecz}”, „Napraw”, „Naostrz” and „Załataj” leaving the mage where it stands; „Rozbierz — ognisko” taking the mage to the place of the campfire, and „Wielka odnowa” and „Przywołaj” leaving it where it stands. For „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick and „Zjedz” with a food other than the berry, which no test holds, an agent compares a change with the part no test holds:
   - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands
   - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”
 - **Origin:** none
@@ -14283,7 +14471,7 @@ campfire. The staying is one rule for every action the decision gives no place, 
 *Rejected:* fibre, mushrooms, herbs and stone gathered where the character stands, as before — a movement of gathering with nothing to gather; the sticks and the campfire alone, the mage standing at the rest — less than loop has,
 and „Eksploruj” gives no motion; the mage walking to a chosen place, or an effect of dressing in the
 scene, for „Wytwórz” and „Opatrz” — a new picture or effect, with the checks each new picture
-of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added.
+of the scene passes, where the movement in place shows the action already; a list of the actions at which the character stays — it grows with every action and leaves out those nobody added; for the place of „Rozbierz — ognisko”, what was weighed is unknown.
 
 ### D-319 — How does the mage walk to its place?
 
@@ -14476,16 +14664,18 @@ When a gathering ends with a piece more in the backpack, the icon of the gathere
 
 The icon on its plaque stands in `text-strong`, a role of the kind text, though it is no text and no text stands beside it, the role the icon in the badge over the mage's head takes too (D-320).
 
+At the end of „Przywołaj” the icon of the thing it brings flies to the mage in the same way, from where it flies at a gathering of that thing.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-317 · derives from D-320 · narrows D-40
-- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; „Obchód” sending one icon for its whole result. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** tests: the end of a gathering with a piece more in the backpack sending the icon of the resource that the data gives, as a mask on a plaque, from the middle of its prop in an arc to the body of the mage that gathered, with no text, gone when its flight ends, and none where no piece came, the icon on its plaque in `text-strong`; „Obchód” sending one icon for its whole result; the end of „Przywołaj” sending the icon of the thing it brings from its prop to the mage, with no miss. For the background of the plaque, an agent compares a change with the part no invariant and no test holds:
   - complies: the icon of a stick in `text-strong` on a plaque in `panel` over the snow and over the mage
   - violates: the icon on a plaque with no background of its own, straight on the picture of the landscape
 - **Origin:** none
 
 *Rationale:* the icon is the picture of the resource that the player knows from the map, and the plaque keeps it legible on the forest, as the badge over the head keeps the icon of an action; the icon takes `text-strong` there, as the icon in that badge does, since no text stands beside it to give its colour (D-43). Nothing new enters the game's files for it. Every resource has a prop, so every icon has a thing to fly from.
-*Rejected:* the icon alone on the forest, with no plaque — it takes `text-strong` and on a light ground it can vanish, for the reason D-320 puts the icon over the head on a plaque; a pixel picture of the resource from a pack in place of the icon — a new cut-out picture for each resource, the pack holds none of fibre
+*Rejected:* the icon alone on the forest, with no plaque — it takes `text-strong` and on a light ground it can vanish, for the reason D-320 puts the icon over the head on a plaque; a pixel picture of the resource from a pack in place of the icon — a new cut-out picture for each resource, the pack holds none of fibre; for the flight at „Przywołaj”, what was weighed is unknown.
 
 ### D-366 — Where does the dust of a miss stand?
 
@@ -14504,10 +14694,12 @@ When „Zbierz” ends with no piece more in the backpack, a cloud of dust stand
 
 The scene shows an effect of the end of a gathering, D-365 or D-366, only in a reading of a map run that goes on, drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, and which a map run started does not accompany; it places the effect at the place the mage stands or walks to at the previous reading, or, with „Obchód”, which walks between the two sides of its prop (D-364), at the place the character has reached, and the icon of D-365 goes on with a character whose „Obchód” goes on. Any other reading starts none, so that an effect overdue when its turn comes, one at a stop or in a reading that carries several ends, is dropped; an effect already running finishes, standing still while the scene does, unless the map run is left, the scene is hidden — by leaving the screen of the run or by the end-of-run window that stands in its place (D-370) — or a new map run starts, and an effect of a gathering that comes while another still runs takes its place, while the effects of the wolf (D-316), which belong to another part of the scene, are neither taken by it nor take it.
 
+„Przywołaj” counts here as a gathering, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-317 · derives from D-364 · derives from D-365 · derives from D-366
-- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere, and with „Obchód” the icon landing on the character at the place it has reached, on a crossing too, and going on with it where „Obchód” goes on; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again.
+- **Verification:** tests: an effect of the end of a gathering only in a reading drawn from a previous reading of the same map run, in which exactly one gathering ended and no action that takes pieces out of the backpack ended, „Wyrzuć” among them, and none at a first draw, as on an entry to the screen of the map run, where a map run started, with no end, with two ends or at a stop; the effect placed at the mage that gathered, though the next action walks elsewhere, and with „Obchód” the icon landing on the character at the place it has reached, on a crossing too, and going on with it where „Obchód” goes on; an effect that runs standing still with the scene at the pause, gone when its time is over, dropped where a map run starts and taken over by the next effect of a gathering, while the wolf's run in neither takes it nor is taken by it; the flight of an icon and the cloud of dust, cut because the scene is hidden, over at once, and not played from their start when the scene is drawn again; „Przywołaj” counting as a gathering, and „Rozbierz — ognisko” shutting the effect out as an action that takes pieces out of the backpack does.
 - **Origin:** none
 
 *Rationale:* the scene has no event of a hit or a miss, so the backpack of the previous reading and the reading now tell the result, and that holds only where one gathering ended and nothing else took pieces out of the backpack. An effect of an ordinary event is a short sign of one event, so one whose turn has passed, at a stop or among several ends, would show something that is no longer so, and the effect belongs to the mage that gathered, so it stands where that mage stood or was walking to at the previous reading. „Obchód” walks on for as long as it lasts, so there the target of a walk is no place the character is at, and an icon that did not follow it would land beside it.
@@ -14827,18 +15019,20 @@ While it strikes with „Uderz” the character holds in its hand the very weapo
 
 A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty to the end of the turn.
 
+At „Rzuć” the character holds the very weapon it throws until the hand lets it go; the weapon then flies whole to the creature, and the hand stays empty. Under reduced motion the one still picture shows the weapon in the hand drawn back.
+
 Neither the hand nor the thing in it covers the face of the character.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-144 · derives from D-711 · derives from D-720
-- **Verification:** tests: the very weapon, bandage or compress held for the action; an empty hand where the data hold no picture of the thing; no weapon at „Załóż”; a weapon that breaks falling in two pieces at the end of the blow, the hand empty to the end of the turn; no hand and no thing over the skin or the eyes of a face, or over the craftsman's beard. An agent compares a change with the part no invariant and no test holds:
+- **Relations:** derives from D-144 · derives from D-711 · derives from D-720 · derives from D-774
+- **Verification:** tests: the very weapon, bandage or compress held for the action; an empty hand where the data hold no picture of the thing; no weapon at „Załóż”; a weapon that breaks falling in two pieces at the end of the blow, the hand empty to the end of the turn; the thrown weapon held until the hand lets it go, then on its way to the creature, with no flight under reduced motion; no hand and no thing over the skin or the eyes of a face, or over the craftsman's beard. An agent compares a change with the part no invariant and no test holds:
   - complies: a weapon held clear of the mage's beard
   - violates: a thing in a hand that stands over the mage's beard
 - **Origin:** none
 
-*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human.
-*Rejected:* for the weapon: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon and for the face: unknown.
+*Rationale:* the thing in the hand tells a blow from another movement and one weapon from another, and shows the moment the weapon is used up and breaks. „Ucisk” with a bandage and with a compress would look alike as a movement of the hands alone. Two pieces of the weapon's own picture need no second drawing, so a new weapon brings its picture and nothing more. Accepted with it: a drawing for each weapon. The human confirmed the weapon in the hand on 2026-12-23; the thing of „Ucisk” is the answer of the day's advisor for the human. A throw loses its weapon (D-774), so the player has to see which weapon goes and where; the flight of a thrown weapon is the choice of the change's maker.
+*Rejected:* for the thrown weapon: gone from the hand with no flight — a throw then looks like a thrust after which the weapon vanishes; for the weapon in a blow: always the stick — four drawings fewer, but a character with a spear strikes in the picture with a stick; nothing, the movement of the arm alone — the cheapest, but a blow is hard to tell from other movements, and a weapon that wears out and breaks is not seen; for the thing of „Ucisk”, for „Załóż”, for the pieces of a broken weapon and for the face: unknown.
 
 ### D-833 — How is one blow or spell of a fight told from another?
 
@@ -14848,17 +15042,19 @@ A creature's bite that takes no health looks different in the scene from one tha
 
 An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts, the lost turns of „Zawierucha”, the fire of „Żar” and the slowing of „Szron” each with another, and every sign goes with the end of the fight. Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it, after the character's action where that action comes in the same turn. A reduction that waits for the next blow, as after „Odskocz”, has no sign of its own.
 
-An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow lands, and the blow brings no picture of a spell and no flash. „Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from its blow to the end of that turn alone, and on a creature that already burns it shows nothing more.
+The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight.
+
+An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow or the throw lands, and it brings no picture of a spell and no flash. „Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from then to the end of that turn alone, and on a creature that already burns it shows nothing more.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-317 · derives from D-720 · derives from D-791 · derives from D-830
-- **Verification:** tests: a flash for the spells alone, each with a picture besides it that does not flash; a bite that takes no health looking different, and the character's two movements for a blow; a sign of its own for each lasting effect, standing while it lasts and gone with the fight; a creature the fire beats falling from it, after the character's action of that turn; the sign of each power of a weapon from the moment its blow lands, for as long as its effect lasts and for „płomyk” to the end of the turn, with no picture of a spell and no flash. An agent compares a change with the part no invariant and no test holds:
+- **Relations:** derives from D-140 · derives from D-317 · derives from D-720 · derives from D-771 · derives from D-791 · derives from D-830
+- **Verification:** tests: a flash for the spells alone, each with a picture besides it that does not flash; a bite that takes no health looking different, and the character's two movements for a blow; a sign of its own for each lasting effect, standing while it lasts and gone with the fight; a creature the fire beats falling from it, after the character's action of that turn; the sign of each power of a weapon from the moment its blow or its throw lands, for as long as its effect lasts and for „płomyk” to the end of the turn, with no picture of a spell and no flash. An agent compares a change with the part no invariant and no test holds:
   - complies: „Iskra” told from „Żar” with the flashes of both left out; a creature at „Podmuch” losing its balance so that a player does not take it for running off
   - violates: two spells whose pictures that do not flash differ by their colour alone; a creature flinching as from a blow each time the fire takes its health
 - **Origin:** none
 
-*Rationale:* the scene keeps to three flashes in a second (D-317), so what flashes at every hit would lose a part of its flashes in a longer fight, and a spell whose flash falls out has to be known all the same. A bite that looks the same with the shield and without it would hide what the shield did. An effect the player cannot see on the creature leaves a lost turn or a fall with no cause in the picture. A power acts by itself at a blow that looks like any other, so its sign alone tells that it acted, and the sign the player knows from the spell needs no new drawing. „Płomyk” is a little flame that dazzles the creature, so of the three signs the fire is the nearest: the stars and the ice both say that a turn is lost, which it does not take. Accepted with it: the fire of „płomyk” may be read as a burning that takes health, and only its going with the turn tells it from „żar”. Accepted with it: a blow is less striking than with a flash. That only the spells flash, and that the powers of a weapon show by the signs of the spells, are answers of the day's advisor for the human, whom the human has not yet confirmed; the sign of „płomyk” is the choice of the change's maker.
+*Rationale:* the scene keeps to three flashes in a second (D-317), so what flashes at every hit would lose a part of its flashes in a longer fight, and a spell whose flash falls out has to be known all the same. A bite that looks the same with the shield and without it would hide what the shield did. An effect the player cannot see on the creature leaves a lost turn or a fall with no cause in the picture. A power acts by itself at a blow that looks like any other, so its sign alone tells that it acted, and the sign the player knows from the spell needs no new drawing. „Płomyk” is a little flame that dazzles the creature, so of the three signs the fire is the nearest: the stars and the ice both say that a turn is lost, which it does not take. Accepted with it: the fire of „płomyk” may be read as a burning that takes health, and only its going with the turn tells it from „żar”. Accepted with it: a blow is less striking than with a flash. That only the spells flash, and that the powers of a weapon show by the signs of the spells, are answers of the day's advisor for the human, whom the human has not yet confirmed; the sign of „płomyk” is the choice of the change's maker. „Kopnij w łapę” takes no health and cannot be done a second time in a fight, so without a sign the player would see neither what it did nor why its rule is passed over; that sign is the choice of the change's maker as well.
 *Rejected:* a flash at every hit — a blow strikes the eye more, but it needs drawings of the hits, and in a longer fight the limit of three flashes in a second takes a part of them away; for the rest: unknown.
 
 ### D-834 — In what form do the data hold an animal's movements?
@@ -15224,17 +15420,19 @@ A character has gear apart from its backpack: what it wears, what it wields and 
 
 „Skrzesaj” alone takes the piece it uses, the flint, from the backpack, where the flint lies, and none from the gear (D-560).
 
+„Wielka odnowa” mends the weapon of the main hand and the shield of the second hand, and no piece of the backpack or the chest (D-773).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-469
-- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was, and with an empty hand or another item in it renewing no club of the backpack; „Skrzesaj” taking its use from a flint of the backpack. For a club of the chest, which no
+- **Verification:** tests: a character holding gear apart from its backpack, in the game state and in the saved game state; the strike and the repair using the club the main hand holds, whatever clubs the backpack holds and whatever numbers they have; „Odnów — Tłuk” renewing the worn club in the main hand while a club of the backpack that has lost more blows stays as it was, and with an empty hand or another item in it renewing no club of the backpack; „Skrzesaj” taking its use from a flint of the backpack; „Wielka odnowa” leaving the pieces of the backpack as they were. For a club of the chest, which no
   test holds, an agent compares a change with the part no test holds:
   - complies: „Odnów — Tłuk” renewing only the club in the main hand while the chest holds a worn club
-  - violates: „Odnów — Tłuk” renewing a club of the chest
+  - violates: „Odnów — Tłuk” renewing a club of the chest; „Wielka odnowa” mending a club of the chest
 - **Origin:** none
 
 *Rationale:* It is the standard gear of a character: what the character has on, what it works with and what lies at hand, apart from what it carries. The spell of renewal acts on the piece the character wields, as the repair with rope does, so a player writes no rule that names another piece. A flint is what the character carries and uses up, and a lighting is no act of a fight that needs a thing at hand, so the flint takes no pocket from a bandage or a hatchet; accepted with it: its wear is read in the chest of Siedziba and not in the backpack of a map run.
-*Rejected:* a fixed rule of the game picking the piece, such as the best one — the player cannot say which piece is used up first; the program picking a piece by a property, such as the strongest — another choice at every action in the program editor; the program naming one piece — the rule of the program dies with the piece; for the flint: a flint in a pocket of the belt, as the hatchet — its wear is read as the hatchet's is, but a pocket is gear and not the backpack; a flint counted in pieces, each lighting using one up — each flint takes a place in the backpack and its numbers do not depend on its maker; a flint that does not wear — the craftsman's fire is almost free, where the mage pays nature energy, and there is nothing to renew.
+*Rejected:* a fixed rule of the game picking the piece, such as the best one — the player cannot say which piece is used up first; the program picking a piece by a property, such as the strongest — another choice at every action in the program editor; the program naming one piece — the rule of the program dies with the piece; for the flint: a flint in a pocket of the belt, as the hatchet — its wear is read as the hatchet's is, but a pocket is gear and not the backpack; a flint counted in pieces, each lighting using one up — each flint takes a place in the backpack and its numbers do not depend on its maker; a flint that does not wear — the craftsman's fire is almost free, where the mage pays nature energy, and there is nothing to renew; for „Wielka odnowa”, the ways weighed stand in D-773.
 
 ### D-452 — Whose is the gear, and where does the player put it on from?
 
@@ -15518,9 +15716,11 @@ chronicle, and the record of a turn of an encounter holds nothing of a shield's 
 
 The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making.
 
+„Wielka odnowa” takes back blows that a shield has borne, as D-773 gives.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144
+- **Relations:** derives from D-71 · derives from D-471 · derives from D-452 · derives from D-144 · derives from D-71
 - **Verification:** tests: each piece of clothing worn in a map run wearing one minute in each game
   minute outside combat in which the step of the body runs, on a map that does not cool the body
   too, the minute of a death and a minute in which a walk ends included, and none in the five
@@ -15559,7 +15759,7 @@ items gives an advantage and their stock still needs renewing; of little cost to
 the shield both wearing by the minutes they are worn in a map run — one unit for what is worn, and a
 shield wearing as much in a map run with no fight as in one with five wolves; of little cost to
 undo; the item of „Plecy” wearing by time as clothing does, with a raise drawn at its making — a new
-rule for an item that breaks while the backpack holds more than it then has room for.
+rule for an item that breaks while the backpack holds more than it then has room for; for the mending of a shield, the ways weighed stand in D-773.
 
 ## Items kept piece by piece
 
@@ -15745,9 +15945,9 @@ The bought branch „Łatanie” of „Wytwarzanie ubrań” opens „Załataj �
 
 An enchantment puts the power of a spell into a weapon kept piece by piece, „płomyk”, „żar” or „szron”, or into a piece of clothing, „ciepło”, and the power acts by itself in the hands of any character: in a weapon once an encounter, in clothing in the first minutes of a map run that D-58 gives. A map that suppresses enchanting silences the power (D-120). A shield, a tool and a counted item take no enchantment.
 
-A piece carries one enchantment for good: „płomyk” alone gives way, to „żar” or „szron”, and the power a piece carries is not put into it again, also where the mage has bought a branch since. „Odnów”, „Napraw” and „Załataj” leave the enchantment as it was.
+A piece carries one enchantment for good: „płomyk” alone gives way, to „żar” or „szron”, and the power a piece carries is not put into it again, also where the mage has bought a branch since. „Odnów”, „Wielka odnowa”, „Napraw” and „Załataj” leave the enchantment as it was.
 
-The power of a weapon acts at the first blow of „Uderz” with it at which nothing makes the power wait, after the damage of the blow and while the creature lives, also where the weapon breaks at that blow. One power acts in an encounter, and only a power that acted counts, so where the power of one weapon only waited, that of another acts. The acting of a power gives no practice.
+The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć” with it at which nothing makes the power wait, after the damage of the blow and while the creature lives, also where the weapon breaks at that blow or is lost by the throw (D-774). One power acts in an encounter, and only a power that acted counts, so where the power of one weapon only waited, that of another acts. The acting of a power gives no practice.
 
 „Płomyk” takes 4 damage off the creature's nearest blow and acts at the blow that carries it, so it spends the one power of the encounter at once, while the weakening waits for the creature's blow, goes with it and is lost at the end of the encounter. It stands beside the waiting reduction of D-144, neither replacing the other, and is taken off after that reduction and before the shield. By itself it never brings a blow to zero: a blow that takes at least 1 after the waiting reduction takes at least 1 after „płomyk” too.
 
@@ -15759,11 +15959,11 @@ The numbers of the powers stand in the game's data (D-18).
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-469 · derives from D-580 · derives from D-790
 - **Verification:** tests: the four powers and the kinds that take each, a shield, a tool and a
-  counted item taking none; „płomyk” alone giving way, no power put in twice; „Odnów”, „Napraw” and
-  „Załataj” leaving the enchantment; a power acting at the first blow of „Uderz” that does not make
-  it wait, also where the weapon breaks, not on a creature the blow beats nor at a kick or „Kontra”,
+  counted item taking none; „płomyk” alone giving way, no power put in twice; „Odnów”, „Wielka odnowa”, „Napraw” and
+  „Załataj” leaving the enchantment; a power acting at the first blow of „Uderz” or throw of „Rzuć” that does not make
+  it wait, also where the weapon breaks or is lost by the throw, not on a creature the blow beats nor at a kick or „Kontra”,
   one in an encounter and a waiting one not counted; „płomyk” beside the waiting reduction, before
-  the shield and never to zero by itself; „żar” burning 5 for 4 turns and „szron” taking one turn
+  the shield and the third of „Kopnij w łapę” (D-771) and never to zero by itself; „żar” burning 5 for 4 turns and „szron” taking one turn
   whatever the branches of those spells, „żar” giving no practice, each waiting as this decision
   says; the spell of the same effect refused meanwhile; and a map that suppresses enchanting
   silencing „płomyk” and „ciepło”. For „Podsycenie” on the burning of a weapon and for a weakening

@@ -22,7 +22,9 @@ measurement before the merge” w `.claude/skills/loop2-balance/SKILL.md`.
 | File                                         | Status      | Decision |
 | -------------------------------------------- | ----------- | -------- |
 | `src/browser/sim/action-targets.ts`          | copy        | —        |
+| `src/browser/sim/attack-cooldown.ts`         | copy        | —        |
 | `src/browser/sim/body.ts`                    | copy        | —        |
+| `src/browser/sim/branch-actions.ts`          | copy        | —        |
 | `src/browser/sim/carried-numbers.ts`         | copy        | —        |
 | `src/browser/sim/carried-outings.ts`         | copy        | —        |
 | `src/browser/sim/carried-programs.ts`        | copy        | —        |

@@ -268,7 +268,7 @@ const powered = (power) =>
   did({ kind: "strike", item: "club" }, { damage: 5, power });
 
 test("the power of a weapon that acts at a blow leaves the sign its spell leaves, for as long as its effect lasts", () => {
-  // decision: D-833 "An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow lands"
+  // decision: D-833 "An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow or the throw lands"
   const embers = looksOf([
     turn(bite(), powered("ember")),
     turn(bite(), did(KICK), burn(false)),
@@ -294,7 +294,7 @@ test("the power of a weapon that acts at a blow leaves the sign its spell leaves
 });
 
 test("„płomyk” shows the fire from its blow to the end of that turn alone, and takes away no fire that burns already", () => {
-  // decision: D-833 "„Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from its blow to the end of that turn alone"
+  // decision: D-833 "„Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from then to the end of that turn alone"
   for (const [characterFirst, first] of [
     [false, ["", "burn"]],
     [true, ["burn", "burn"]],
@@ -321,6 +321,21 @@ test("„żar” of a weapon that acts in the turn the fire of the spell ends ke
     turn(bite(), did(KICK), burn(false)),
   ]);
   assert.deepEqual(signsOf(looks)[2], ["burn", "burn"]);
+});
+
+test("a throw of an enchanted weapon leaves the sign a blow with it leaves", () => {
+  for (const power of ["flame", "ember", "frost"]) {
+    const thrown = did(
+      { kind: "throwWeapon", item: "club" },
+      { damage: 15, power },
+    );
+    const [[byThrow], [byBlow]] = [thrown, powered(power)].map((action) =>
+      looksOf([turn(bite(), action)]),
+    );
+    const [, own] = byThrow.steps;
+    assert.equal(own.thing, "club");
+    assert.deepEqual(own, { ...byBlow.steps[1], action: "throwWeapon" }, power);
+  }
 });
 
 test("a blow at which no power acted leaves no sign, and one at which a power acted looks different", () => {

@@ -4,11 +4,12 @@ import {
   DAMAGE_LESS_UNIT,
   DAMAGE_MORE_UNIT,
   DAMAGE_UNIT,
-  EXTRA_BLOW_UNIT,
   TURN_UNIT,
   type BranchEffect,
   type UnitForms,
 } from "./branch-effects.js";
+import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
+import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
 import { ENCHANTING_BRANCHES, ENCHANTING_SKILL } from "./enchanting.js";
 import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
@@ -59,32 +60,33 @@ const skills = {
     grownBy: [
       { action: "craftCampfire" },
       { action: "feedCampfire" },
+      { action: "dismantleCampfire" },
       { action: "craft", item: "firewood" },
       { action: "craft", item: "torch" },
     ],
-    thresholds: [20, 55, 110, 190, 300, 450, 650],
+    thresholds: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
   },
   eating: {
     name: "Jedzenie",
     // „Zjedz” with every food, and the making of dried berries (D-479).
     grownBy: [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
-    thresholds: [15, 40, 80, 140, 230],
+    thresholds: [15, 40, 80, 140, 230, 360, 540],
   },
   oneHandedCombat: {
     name: "Walka bronią jednoręczną",
-    // „Uderz” with every target.
-    grownBy: [{ action: "strike" }],
-    thresholds: [15, 40, 100, 300, 550, 870],
+    // „Uderz” and „Rzuć” with every target.
+    grownBy: [{ action: "strike" }, { action: "throwWeapon" }],
+    thresholds: [15, 40, 100, 300, 550, 870, 1270, 1760],
   },
   kicking: {
     name: "Kopanie",
-    grownBy: [{ action: "kick" }],
-    thresholds: [10, 30, 60, 105],
+    grownBy: [{ action: "kick" }, { action: "kickPaw" }],
+    thresholds: [10, 30, 60, 105, 170, 260],
   },
   dodging: {
     name: "Unik przed ciosem",
     grownBy: [{ action: "dodge" }],
-    thresholds: [4, 15, 35, 65],
+    thresholds: [4, 15, 35, 65, 110, 175],
   },
   tending: {
     name: "Opatrywanie małych ran",
@@ -173,13 +175,13 @@ const skills = {
   },
   senseSpell: {
     name: "Rzucanie czaru Wyczucie",
-    grownBy: [{ action: "sense" }],
-    thresholds: [10, 30, 70, 130, 220, 340],
+    grownBy: [{ action: "sense" }, { action: "summon" }],
+    thresholds: [10, 30, 70, 130, 220, 340, 500, 710],
   },
   renewSpell: {
     name: "Rzucanie czaru Odnowa",
-    grownBy: [{ action: "renew" }],
-    thresholds: [5, 15, 35, 80, 140],
+    grownBy: [{ action: "renew" }, { action: "greatRenewal" }],
+    thresholds: [5, 15, 35, 80, 140, 220, 325],
   },
   emberSpell: {
     name: "Rzucanie czaru Żar",
@@ -283,6 +285,7 @@ export const BRANCHES = {
     effect: { kind: "duration", actions: ["craftCampfire"], amount: 5 },
     preview: { base: 20, step: -5, unit: "min", minimum: 1 },
   },
+  dismantling: BRANCHES_WITHOUT_NUMBER.dismantling,
   quickFeeding: {
     skill: "campfireCrafting",
     tier: 6,
@@ -377,6 +380,7 @@ export const BRANCHES = {
     effect: { kind: "damage", actions: ["strike"], amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_MORE_UNIT },
   },
+  weaponThrow: BRANCHES_WITHOUT_NUMBER.weaponThrow,
   parry: {
     skill: "oneHandedCombat",
     tier: 5,
@@ -404,6 +408,7 @@ export const BRANCHES = {
     effect: { kind: "weakening", actions: ["kick"], amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
   },
+  pawKick: BRANCHES_WITHOUT_NUMBER.pawKick,
   agileDodge: {
     skill: "dodging",
     tier: 1,
@@ -422,6 +427,7 @@ export const BRANCHES = {
     effect: { kind: "dodgeDamage", amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_UNIT },
   },
+  vigilance: BRANCHES_WITHOUT_NUMBER.vigilance,
   quickMeal: {
     skill: "eating",
     tier: 1,
@@ -442,6 +448,7 @@ export const BRANCHES = {
     effect: { kind: "nourishment", actions: ["eat"], amount: 5 },
     preview: { base: 0, step: 5, unit: "% sytości więcej" },
   },
+  warmMeal: BRANCHES_WITHOUT_NUMBER.warmMeal,
   strongerRoll: {
     skill: "tending",
     tier: 1,
@@ -478,145 +485,7 @@ export const BRANCHES = {
     effect: { kind: "healthRegain", amount: 0.05 },
     preview: { base: 0.05, step: 0.05, unit: "zdrowia na minutę" },
   },
-  // The branches of the three trees of making, tree by tree and within a tree by tier (D-496, D-562).
-  strongBinding: {
-    skill: "weaponCrafting",
-    tier: 1,
-    name: "Mocne wiązanie",
-    description:
-      "Wiązana broń znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
-    costs: [1, 1, 2],
-    // The blows more go to each weapon whose row carries the mark of binding (items.ts), added to a
-    // piece of it at its making, from the ranks its maker holds then (D-473).
-    effect: { kind: "bindingBlows", amount: 5 },
-    preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
-  },
-  weaponNimbleHands: {
-    skill: "weaponCrafting",
-    tier: 1,
-    name: "Sprawne ręce",
-    description: "Krótsze wytwarzanie broni",
-    costs: [1, 2],
-    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
-    preview: { base: 0, step: 2, unit: "min skrócenia" },
-  },
-  repair: {
-    skill: "weaponCrafting",
-    tier: 4,
-    name: "Naprawa",
-    description: "Sznur cofa 10 ciosów zużycia tłuka albo włóczni.",
-    costs: [3],
-    effect: { kind: "action", action: "repair" },
-  },
-  keenEdge: {
-    skill: "weaponCrafting",
-    tier: 6,
-    name: "Ostra krawędź",
-    description:
-      "Wytwarzana broń zadaje większe obrażenia — stopień dodaje je przy wytworzeniu",
-    costs: [2],
-    effect: { kind: "pieceNumber", number: "damage", amount: 2 },
-    preview: {
-      base: 0,
-      step: 2,
-      unit: {
-        one: "dodatkowe obrażenie",
-        few: "dodatkowe obrażenia",
-        many: "dodatkowych obrażeń",
-      },
-    },
-  },
-  toolNimbleHands: {
-    skill: "toolCrafting",
-    tier: 1,
-    name: "Sprawne ręce",
-    description: "Krótsze wytwarzanie narzędzi",
-    costs: [1, 2],
-    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
-    preview: { base: 0, step: 2, unit: "min skrócenia" },
-  },
-  sturdyTools: {
-    skill: "toolCrafting",
-    tier: 3,
-    name: "Wytrzymałe narzędzia",
-    description:
-      "Wytwarzane narzędzie znosi więcej użyć — stopień dodaje je przy wytworzeniu",
-    costs: [1, 1, 2],
-    effect: { kind: "pieceNumber", number: "uses", amount: 5 },
-    preview: {
-      base: 0,
-      step: 5,
-      unit: {
-        one: "dodatkowe użycie",
-        few: "dodatkowe użycia",
-        many: "dodatkowych użyć",
-      },
-    },
-  },
-  sharpening: {
-    skill: "toolCrafting",
-    tier: 4,
-    name: "Ostrzenie",
-    description: "Kamień cofa 10 użyć zużycia toporka.",
-    costs: [3],
-    effect: { kind: "action", action: "sharpen" },
-  },
-  sharperTools: {
-    skill: "toolCrafting",
-    tier: 5,
-    name: "Ostrzejsze narzędzia",
-    description: "Wytwarzane narzędzie bardziej skraca swoją czynność",
-    costs: [2, 2],
-    effect: { kind: "pieceNumber", number: "shortening", amount: 1 },
-    preview: { base: 0, step: 1, unit: "min szybciej" },
-  },
-  clothingNimbleHands: {
-    skill: "clothingCrafting",
-    tier: 1,
-    name: "Sprawne ręce",
-    description: "Krótsze wytwarzanie ubrań i tarczy",
-    costs: [1, 2],
-    effect: { kind: "grownDuration", actions: ["craft"], amount: 2 },
-    preview: { base: 0, step: 2, unit: "min skrócenia" },
-  },
-  warmWeave: {
-    skill: "clothingCrafting",
-    tier: 2,
-    name: "Ciepły splot",
-    description:
-      "Wytwarzane ubranie lepiej chroni przed chłodem — stopień dodaje to przy wytworzeniu",
-    costs: [1, 1, 2],
-    effect: { kind: "pieceNumber", number: "insulation", amount: 2 },
-    preview: { base: 0, step: 2, unit: "% ocieplenia więcej" },
-  },
-  durableSeams: {
-    skill: "clothingCrafting",
-    tier: 4,
-    name: "Trwałe szwy",
-    description:
-      "Wytwarzane ubranie dłużej się nie niszczy — stopień dodaje to przy wytworzeniu",
-    costs: [1, 2],
-    effect: { kind: "pieceNumber", number: "minutes", amount: 120 },
-    preview: { base: 0, step: 120, unit: "min dłużej" },
-  },
-  patching: {
-    skill: "clothingCrafting",
-    tier: 5,
-    name: "Łatanie",
-    description: "Włókno cofa 120 minut zużycia noszonego ubrania.",
-    costs: [3],
-    effect: { kind: "action", action: "patch" },
-  },
-  strongShield: {
-    skill: "clothingCrafting",
-    tier: 6,
-    name: "Mocna tarcza",
-    description: "Wytwarzana tarcza znosi więcej ciosów",
-    costs: [2],
-    // The clothing draws no blows, so the raise reaches the shield alone.
-    effect: { kind: "pieceNumber", number: "blows", amount: 5 },
-    preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
-  },
+  ...BRANCHES_OF_MAKING,
   // The branches of the tree of lighting a fire with a flint (D-496, D-562).
   quickFlint: {
     skill: "fireStriking",
@@ -768,6 +637,7 @@ export const BRANCHES = {
     effect: { kind: "senseTiles", amount: 1 },
     preview: { base: 1, step: 1, unit: "szt." },
   },
+  summoning: BRANCHES_WITHOUT_NUMBER.summoning,
   cheaperSense: {
     skill: "senseSpell",
     tier: 6,
@@ -786,6 +656,7 @@ export const BRANCHES = {
     effect: { kind: "renewBlows", amount: 2 },
     preview: { base: 4, step: 2, unit: BLOW_UNIT },
   },
+  greatRenewing: BRANCHES_WITHOUT_NUMBER.greatRenewing,
   quickRenew: {
     skill: "renewSpell",
     tier: 5,

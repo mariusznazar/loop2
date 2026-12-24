@@ -10,7 +10,7 @@ import {
 } from "./program.js";
 import { newGear } from "./character.js";
 import { attackContext } from "./combat.js";
-import { ACTIONS } from "./data/actions.js";
+import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CREATURES } from "./data/creatures.js";
 import { GEAR_SLOTS } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -185,6 +185,21 @@ function canBePutBack(
   return swaps && (lies || takenToGear(inPlay, item));
 }
 
+/** Whether the action puts pieces of `item` into the backpack in a way that no number of a rule bounds. */
+function putsIn(action: Action, item: ItemId): boolean {
+  const def: ActionDef = ACTIONS[action.kind];
+  switch (def.addsToBackpack) {
+    case "makes":
+      return targetItem(action) === item;
+    case "returns":
+      return def.returns?.item === item;
+    case "brings":
+      return "resource" in action && action.resource === item;
+    default:
+      return false;
+  }
+}
+
 /** Whether `count` pieces of `item` can reach the backpack by another way than gathering. */
 function comesAnotherWay(
   inputs: FaultInputs,
@@ -192,11 +207,8 @@ function comesAnotherWay(
   own: Candidate,
   { item, needed }: Lack,
 ): boolean {
-  const made = inPlay.some(
-    (other) =>
-      other !== own &&
-      ACTIONS[other.rule.action.kind].addsToBackpack === "makes" &&
-      targetItem(other.rule.action) === item,
+  const putIn = inPlay.some(
+    (other) => other !== own && putsIn(other.rule.action, item),
   );
   const looted = (MAPS[inputs.mapId].attackers ?? []).some(({ id }) =>
     CREATURES[id].loot.some((piece) => piece.item === item),
@@ -205,7 +217,7 @@ function comesAnotherWay(
     (entry) =>
       !isGonePart(entry) && entry.item === item && entry.count >= needed,
   );
-  return made || looted || taken || canBePutBack(inputs, inPlay, item);
+  return putIn || looted || taken || canBePutBack(inputs, inPlay, item);
 }
 
 /** What the rule of `own` asks for and cannot get, and the supply of each such item. */

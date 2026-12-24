@@ -87,7 +87,9 @@ const CLEARING = 144;
 const RIGHT_EDGE = 275;
 const COMBAT_KINDS = [
   "strike",
+  "throwWeapon",
   "kick",
+  "kickPaw",
   "dodge",
   "spark",
   "gust",
@@ -227,6 +229,26 @@ test("Skrzesaj — ognisko walks the mage to the place of the fire, as Zapal —
     goalOf(doing({ kind: "flintCampfire" })),
     AT_THE_FIRE,
     "flintCampfire",
+  );
+});
+
+test("Rozbierz — ognisko walks the mage to the place of the fire, while Wielka odnowa and Przywołaj leave it where it stands", () => {
+  // decision: D-318 "With „Rozbierz — ognisko” it goes to the place of the campfire too."
+  // decision: D-318 "At every other action, and in a fight, it stays where it stands"
+  assert.deepEqual(
+    goalOf(doing({ kind: "dismantleCampfire" })),
+    AT_THE_FIRE,
+    "dismantleCampfire",
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "greatRenewal" })),
+    STAYS,
+    "greatRenewal",
+  );
+  assert.deepEqual(
+    goalOf(doing({ kind: "summon", resource: "berry" })),
+    STAYS,
+    "summon",
   );
 });
 
@@ -466,8 +488,8 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   // The verbs with a target get one of their own: the stick for „Zapal”, „Zasil”, „Wyrzuć” and „Skrzesaj”, the
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
   // the hatchet for „Naostrz” and the tunic for „Załataj” and „Zaklnij ciepłem”, the club for the other three
-  // „Zaklnij”; the words of the badge read the target of every action that names one, so each is given the one
-  // it names.
+  // „Zaklnij”; „Przywołaj” takes the berry as the food it brings (a resource, not an item); the words of the
+  // badge read the target of every action that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
     flintItem: "stick",
@@ -490,9 +512,11 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)
       ? { kind, resource: "stick" }
-      : TARGETS[kind]
-        ? { kind, item: TARGETS[kind] }
-        : { kind };
+      : kind === "summon"
+        ? { kind, resource: "berry" }
+        : TARGETS[kind]
+          ? { kind, item: TARGETS[kind] }
+          : { kind };
     const badge = sceneDrawing(doing(action)).badge;
     assert.equal(badge.href, `/icons/${ACTIONS[kind].icon}.svg`, kind);
   }
@@ -926,6 +950,7 @@ test("no effect where an action that takes pieces out of the backpack ended in t
     "lightItem",
     "feedCampfire",
     "eat",
+    "dismantleCampfire",
     "enchantFlame",
     "enchantEmber",
     "enchantFrost",
@@ -993,6 +1018,41 @@ test("the end of „Wytwórz” or „Opatrz” starts no effect of a gathering,
 
 // D-367. Catches „Wyrzuć” left out of the actions that take pieces out of the backpack: it takes one
 // piece too, so a gathering that ends with it in the same reading has no net change that tells a hit.
+// D-365, D-367. Catches a „Przywołaj” that flies from the mage's place, one that shows a miss, or one that
+// is shown beside another gathering in the same reading. The berry bush and the mushroom are the props of the data.
+test("the end of „Przywołaj” flies the thing from its prop to the mage, as a gathering of it does, and shows no miss", () => {
+  // decision: D-365 "At the end of „Przywołaj” the icon of the thing it brings flies to the mage in the same way, from where it flies at a gathering of that thing."
+  // decision: D-367 "„Przywołaj” counts here as a gathering, and „Rozbierz — ognisko”, which puts sticks into the backpack, shuts the effect out as an action that takes pieces out of the backpack does."
+  const summon = (resource) => ({ kind: "summon", resource });
+  // The bush at 252 × 122, 29 × 27, the mage at 224: as in the gathering of the berry.
+  assert.deepEqual(effectOf("berry", 1, 2, [finished(summon("berry"))], 224), {
+    kind: "flight",
+    href: "/icons/berry-bush.svg",
+    from: { x: 266.5, y: 108.5 },
+    to: { x: 256, y: 118 },
+  });
+  // The mushroom at 233 × 132, 16 × 16: its middle is 241 and its top 124; the mage at 191: body 223.
+  assert.deepEqual(
+    effectOf("mushroom", 0, 1, [finished(summon("mushroom"))], 191),
+    {
+      kind: "flight",
+      href: "/icons/mushrooms.svg",
+      from: { x: 241, y: 124 },
+      to: { x: 223, y: 118 },
+    },
+  );
+  assert.equal(
+    effectOf("berry", 1, 1, [finished(summon("berry"))], 224),
+    null,
+    "nothing brought, no miss shown",
+  );
+  assert.equal(
+    effectOf("berry", 1, 2, [finished(summon("berry")), finished(STICK)], 224),
+    null,
+    "beside another gathering",
+  );
+});
+
 test("the end of „Wyrzuć” beside a gathering starts no effect of it, as the other actions that take pieces out do", () => {
   // decision: D-367 "The scene shows an effect of the end of a gathering"
   // decision: D-367 "Any other reading starts none"

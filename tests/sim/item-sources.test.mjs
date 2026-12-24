@@ -9,6 +9,8 @@ const SOURCES = {
   patrol: "gathers",
   craft: "makes",
   equip: "putsBack",
+  dismantleCampfire: "returns",
+  summon: "brings",
 };
 
 test("every kind of action says how it adds an item to the backpack", () => {

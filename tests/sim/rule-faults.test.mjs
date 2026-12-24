@@ -309,7 +309,7 @@ test("of the pieces of a recipe the first the program does not gather enough of 
   });
 });
 
-// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
+// decision: D-305 "Where the game is not certain it shows no mark: where the missing pieces may come otherwise than by gathering, from crafting, „Rozbierz — ognisko”, „Przywołaj”, a creature of the map, a change of gear or the list „Zabierz”; where no rule of the program gathers the item"
 test("a threshold is silent where the item can come another way", async (t) => {
   const program = oneGroup(gather(4), campfire());
   await t.test("the chest gives as many as needed", () => {
@@ -326,6 +326,37 @@ test("a threshold is silent where the item can come another way", async (t) => {
       assert.deepEqual(faultsOf(made(satietyBelow(0)))[2], threshold(6, 4));
     });
   });
+  await t.test("„Rozbierz — ognisko” gives its sticks back", () => {
+    const with_ = (condition, action = { kind: "dismantleCampfire" }) =>
+      oneGroup(gather(4), campfire(), rule(condition, action));
+    const skills = {
+      campfireCrafting: { practice: 0, ranks: { dismantling: 1 } },
+      renewSpell: { practice: 0, ranks: { greatRenewing: 1 } },
+    };
+    assert.equal(faultsOf(with_(ALWAYS), { skills })[2], undefined);
+    // Its rule never starts, or its branch is not bought.
+    const off = faultsOf(with_(satietyBelow(0)), { skills });
+    assert.deepEqual(off[2], threshold(6, 4));
+    assert.deepEqual(faultsOf(with_(ALWAYS))[2], threshold(6, 4));
+    // An action that adds nothing leaves the mark.
+    const renewing = with_(ALWAYS, { kind: "greatRenewal" });
+    assert.deepEqual(faultsOf(renewing, { skills })[2], threshold(6, 4));
+  });
+  await t.test(
+    "„Przywołaj” of the item brings it, and of another does not",
+    () => {
+      const berries = (resource) =>
+        oneGroup(
+          rule(stockBelow(2, "berry"), { kind: "gather", resource: "berry" }),
+          rule(atLeast(5, "berry"), EXPLORE),
+          rule(ALWAYS, { kind: "summon", resource }),
+        );
+      const skills = { senseSpell: { practice: 0, ranks: { summoning: 1 } } };
+      assert.equal(faultsOf(berries("berry"), { skills })[2], undefined);
+      const other = faultsOf(berries("mushroom"), { skills })[2];
+      assert.deepEqual([other.kind, other.item], ["threshold", "berry"]);
+    },
+  );
   await t.test("a creature of the map leaves it", () => {
     const loot = [{ item: "stick", count: 1 }];
     withData(CREATURES.wolf, "loot", loot, () => {

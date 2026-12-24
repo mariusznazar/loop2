@@ -21,7 +21,7 @@ import type {
 export type Sign = LastingEffect["kind"];
 
 /** The order the signs stand in a look, so that equal sets of them are equal. */
-const SIGNS: readonly Sign[] = ["stun", "burn", "slow"];
+const SIGNS: readonly Sign[] = ["stun", "burn", "slow", "blowCut"];
 
 /** The effects that take turns of the creature, the very next one first. */
 const TAKES_TURNS: readonly Sign[] = ["stun", "slow"];
@@ -38,7 +38,7 @@ export type CreatureStep = {
 export type CharacterStep = {
   side: "character";
   action: ActionId;
-  /** The thing an action of combat is done with: the weapon of a strike, the bandage of „Ucisk”. */
+  /** The thing an action of combat is done with: the weapon of a strike or a throw, the bandage of „Ucisk”. */
   thing: ItemId | null;
   tookHealth: boolean;
   broke: boolean;
@@ -46,7 +46,7 @@ export type CharacterStep = {
   answer: "hurt" | "balanceLost" | "losingTurn" | "stands";
   signs: Sign[];
   /**
-   * Present only at a blow at which a power of the weapon left a sign: the signs that stand until the
+   * Present only at a blow or a throw at which a power of the weapon left a sign: the signs that stand until the
    * blow lands, and whether the power takes the turn of the creature that comes after the blow.
    */
   power?: { signsBefore: Sign[]; takesTurn: boolean };

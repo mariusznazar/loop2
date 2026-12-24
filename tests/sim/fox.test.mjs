@@ -88,12 +88,20 @@ test("the first attack of the fox reveals the fox with the set of combat, alone 
   assert.deepEqual(foxAttack.understanding.creatures, ["fox"]);
   assert.deepEqual(foxAttack.revealed.actions, [
     "strike",
+    "throwWeapon",
     "kick",
+    "kickPaw",
     "dodge",
     "spark",
     "gust",
     "gale",
     "equip",
+  ]);
+  assert.deepEqual(foxAttack.revealed.conditions, [
+    "healthBelow",
+    "opponentHealthBelow",
+    "emptyPlace",
+    "attackPossibleWithin",
   ]);
   assert.deepEqual(foxAttack.revealed.items, []);
   const wolfAttack = discover(

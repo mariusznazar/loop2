@@ -29,14 +29,21 @@ const START = completeUnderstanding({
 
 const SET_ACTIONS = [
   "strike",
+  "throwWeapon",
   "kick",
+  "kickPaw",
   "dodge",
   "spark",
   "gust",
   "gale",
   "equip",
 ];
-const SET_CONDITIONS = ["healthBelow", "opponentHealthBelow", "emptyPlace"];
+const SET_CONDITIONS = [
+  "healthBelow",
+  "opponentHealthBelow",
+  "emptyPlace",
+  "attackPossibleWithin",
+];
 const SET_TREES = [
   "oneHandedCombat",
   "kicking",
@@ -54,7 +61,9 @@ const SET = {
 const BEAR_WITH_SET = {
   actions: [
     "strike",
+    "throwWeapon",
     "kick",
+    "kickPaw",
     "dodge",
     "spark",
     "gust",
@@ -111,6 +120,7 @@ test("the first attack of the bear, met before any wolf, brings the set of comba
   // decision: D-143 "It brings the action „Załóż” and the condition „Puste” into the Understanding with them."
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-143 "The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well."
+  // decision: D-143 "With them come „Kopnij w łapę”, „Rzuć” and the condition „Napaść możliwa za mniej niż”, which branches of the trees that enter then open (D-195)."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
   const { before, state } = attackedBy("bear", START);
   assert.deepEqual(state.discovery, completeRevelation(BEAR_WITH_SET));

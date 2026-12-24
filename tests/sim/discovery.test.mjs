@@ -387,7 +387,8 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
     {
       kind: "discovered",
       minute: 104,
-      actions: ["walkTo", "gather", "patrol", "sense"],
+      // D-775: „Przywołaj” enters with its tree „Rzucanie czaru Wyczucie”, which the exploration reveals.
+      actions: ["walkTo", "gather", "patrol", "sense", "summon"],
       conditions: ["hereBelow", "itemBelow"],
       items: held,
       trees: ["exploration", "smallItemGathering", "senseSpell"],
@@ -412,6 +413,7 @@ test("the first finished exploration reveals Idź, Zbierz, Tu leży mniej niż, 
         "gather",
         "patrol",
         "sense",
+        "summon",
       ],
       conditions: ["always", "temperatureBelow", "hereBelow", "itemBelow"],
       items: held,
@@ -480,7 +482,14 @@ const ROWS = [
       current: ending(run, { kind: "gather", resource: "stick" }),
     }),
     // D-121: with the first piece of the stick, an item a recipe uses, comes „Wytwórz”.
-    actions: ["craftCampfire", "lightCampfire", "lightItem", "craft"],
+    // D-772: „Rozbierz — ognisko” enters with its tree „Wytwarzanie ogniska”, which the stick reveals (D-195).
+    actions: [
+      "craftCampfire",
+      "lightCampfire",
+      "lightItem",
+      "dismantleCampfire",
+      "craft",
+    ],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered stick brings the campfire and the firewood; the items of the data come first.
     items: ["firewood", "campfire"],
@@ -516,7 +525,8 @@ const ROWS = [
       gatherRandom: gatherRandomOf(true),
       current: ending(run, { kind: "gather", resource: "fiber" }),
     }),
-    actions: ["craft", "sharpen", "patch"],
+    // D-772, D-195: the fibre's torch brings the tree „Wytwarzanie ogniska”, and „Rozbierz — ognisko” with it.
+    actions: ["dismantleCampfire", "craft", "sharpen", "patch"],
     conditions: ["itemAtLeast"],
     // D-121: the first gathered fibre brings the rope, the torch and the three fibre garments.
     items: ["rope", "torch", "fiberCap", "fiberTunic", "fiberLeggings"],
@@ -586,7 +596,7 @@ const ROWS = [
       campfires: [{ at: { ...run.character.at }, minutesLeft: 0 }],
       current: ending(run, { kind: "lightCampfire" }),
     }),
-    actions: ["feedCampfire"],
+    actions: ["feedCampfire", "dismantleCampfire"],
     // D-121: with „Zasil”, in one discovery line.
     conditions: ["natureEnergyBelow"],
     items: [],
@@ -603,7 +613,7 @@ const ROWS = [
       },
       current: ending(run, { kind: "lightItem", item: "stick" }),
     }),
-    actions: ["feedCampfire"],
+    actions: ["feedCampfire", "dismantleCampfire"],
     conditions: ["natureEnergyBelow"],
     items: [],
     trees: ["campfireCrafting"],
@@ -622,7 +632,7 @@ const ROWS = [
       current: ending(run, { kind: "flintCampfire" }),
     }),
     // D-121: the first finished „Skrzesaj” brings „Zasil” and not the condition on nature energy.
-    actions: ["feedCampfire"],
+    actions: ["feedCampfire", "dismantleCampfire"],
     conditions: [],
     items: [],
     trees: ["campfireCrafting"],
@@ -639,10 +649,35 @@ const ROWS = [
       },
       current: ending(run, { kind: "flintItem", item: "stick" }),
     }),
-    actions: ["feedCampfire"],
+    actions: ["feedCampfire", "dismantleCampfire"],
     conditions: [],
     items: [],
     trees: ["campfireCrafting"],
+    creatures: [],
+    archetypes: [],
+  },
+  {
+    // D-121: the first club crafted brings „Odnów”, and its tree „Rzucanie czaru Odnowa” brings
+    // „Wielka odnowa” with it (D-195, D-773). It is the first weapon that can be enchanted too, so it
+    // brings „Zaklnij płomykiem” and the tree of enchanting. The club itself is not revealed by its making.
+    name: "the first crafted club",
+    prepare: (run) => ({
+      character: {
+        ...run.character,
+        backpack: { ...run.character.backpack, stone: 1, stick: 1, rope: 1 },
+      },
+      current: ending(run, { kind: "craft", item: "club" }),
+    }),
+    actions: [
+      "renew",
+      "greatRenewal",
+      "enchantFlame",
+      "enchantEmber",
+      "enchantFrost",
+    ],
+    conditions: [],
+    items: [],
+    trees: ["renewSpell", "enchanting"],
     creatures: [],
     archetypes: [],
   },
@@ -1101,7 +1136,15 @@ test("a gathering ending in the minute of the character's death reveals nothing,
   assert.equal(control.state.run.character.backpack.stick, 1);
   assert.deepEqual(
     discoveries(control.events).map((event) => event.actions),
-    [["craftCampfire", "lightCampfire", "lightItem", "craft"]],
+    [
+      [
+        "craftCampfire",
+        "lightCampfire",
+        "lightItem",
+        "dismantleCampfire",
+        "craft",
+      ],
+    ],
   );
 
   const dead = advanceMinutes(dying(0.2), 1);
@@ -1160,6 +1203,7 @@ test("the Understanding stands after death, Restart and Zakończ, and stands for
       "gather",
       "patrol",
       "sense",
+      "summon",
       "wander",
       "wrap",
     ],

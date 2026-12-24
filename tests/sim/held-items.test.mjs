@@ -13,6 +13,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {
   meetsSolving,
@@ -276,6 +277,67 @@ test("a rung keeps the pieces its opener asks, and a row cannot add that kind to
     () => composeRung(forest, row(TEN_STONES), "Las II"),
     /backpackItem, which its opener lacks/,
   );
+});
+
+const WOLF_FANG = { backpackItem: { item: "wolfFang", count: 1 } };
+const THROW_CLUB = programFromRules({
+  condition: { kind: "always" },
+  action: { kind: "throwWeapon", item: "club" },
+});
+const THROWER = {
+  oneHandedCombat: { practice: 550, ranks: { weaponThrow: 1 } },
+};
+
+test("the fang of a wolf beaten in the game minute the fight resolves counts in that minute, so the pieces asked are met then", () => {
+  // decision: D-71 "The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked."
+  // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
+  // A wolf has 24 health and a club thrown deals three times its damage, 36, so one throw beats it in
+  // its first turn; the wolf leaves one fang of its row.
+  const { run } = newMapRun(
+    mapAsking(WOLF_FANG),
+    3,
+    THROW_CLUB,
+    { mapId: "forest", characterId: 1 },
+    { skills: THROWER },
+  );
+  const base = runWith(
+    mapAsking(WOLF_FANG),
+    {},
+    { mainHand: "club" },
+    {
+      body: { ...HEALTHY, health: 500 },
+      activeCombat: {
+        creatureId: "wolf",
+        attackMinute: run.minute,
+        resolveMinute: run.minute + 1,
+      },
+    },
+  );
+  const fighting = {
+    ...base,
+    character: {
+      ...base.character,
+      gearPieces: {
+        ...base.character.gearPieces,
+        mainHand: pieceOfKind("club"),
+      },
+    },
+  };
+  const map = mapAsking(WOLF_FANG);
+  assert.equal(
+    fighting.character.backpack.wolfFang,
+    0,
+    "precondition: no fang yet",
+  );
+  assert.equal(meetsSolving(fighting, map), false, "precondition: not met yet");
+  const ended = stepMinute(fighting, map, THROW_CLUB).run;
+  assert.equal(
+    ended.lastCombat.result.outcome,
+    "creatureDefeated",
+    "precondition: the wolf beaten by the thrown club",
+  );
+  assert.equal(ended.character.backpack.wolfFang, 1);
+  assert.deepEqual(ended.completion, { minute: fighting.minute + 1 });
 });
 
 // Catches a rung's row that changes the item of the pieces its opener asks for, not only their count.

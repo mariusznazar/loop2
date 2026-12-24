@@ -83,6 +83,20 @@ test("each power of a weapon has its own sentence right after the blow, with the
     );
 });
 
+// Catches a power told after „Uderz” alone, or before the words of the throw.
+// decision: D-791 "The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć” with it at which nothing makes the power wait"
+test("a throw of an enchanted weapon reads the sentence of the power right after the throw", () => {
+  const thrown = blow(34, {
+    action: { kind: "throwWeapon", item: "club" },
+    damage: 36,
+    power: "ember",
+  });
+  assert.equal(
+    mageText(encounter("bear", [turn(thrown)])),
+    `${BEAR_INTRO} Mag rzuca tłukiem: niedźwiedź 34/70 · Broń podpala niedźwiedzia · Niedźwiedź odszedł.`,
+  );
+});
+
 // Catches the sentence of the power put after the break of the weapon or after the creature's part of
 // the next turn, and the sentences of the frost's turns changed by the power.
 // decision: D-147 "The power of an enchanted weapon (D-791) has a sentence of its own right after the blow at which it acts, „Płomyk z broni oślepia {creature}”, „Broń podpala {creature}” or „Broń mrozi {creature}”, with the form of the creature's name that its data give, as „Broń mrozi niedźwiedzia”, while of a power that only waits the paragraph says nothing."

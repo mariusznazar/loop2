@@ -101,7 +101,7 @@ test("the tab „Umiejętności” lists the known trees in the order of the dat
       [
         ["Eksploracja", "4 gałęzie"],
         ["Zbieranie małych przedmiotów", "4 gałęzie"],
-        ["Kopanie", "2 gałęzie"],
+        ["Kopanie", "3 gałęzie"],
       ],
     );
     assert.deepEqual(
@@ -296,12 +296,16 @@ test("the step tiles write the unit in the form of each value: 3 and 4 obrażeni
           ["I · 2 pkt", "2 obrażenia mniej"],
           ["II · 2 pkt", "4 obrażenia mniej"],
         ],
+        // „Kop w łapę” gives no number, so it shows no steps.
+        [],
         [
           ["bez gałęzi", "4 ciosy"],
           ["I · 1 pkt", "6 ciosów"],
           ["II · 1 pkt", "8 ciosów"],
           ["III · 1 pkt", "10 ciosów"],
         ],
+        // „Wielka odnowa” gives no number, so it shows no steps.
+        [],
         [
           ["bez gałęzi", "10 min"],
           ["I · 2 pkt", "7 min"],

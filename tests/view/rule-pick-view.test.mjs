@@ -276,7 +276,12 @@ test("a click on the row of a condition unfolds under it the names of the four g
       ],
       ["Liczba", "Cel warunku"],
     ],
-    [ALWAYS, "Inne", ["Zawsze", "Przeciwnik ma poniżej"], []],
+    [
+      ALWAYS,
+      "Inne",
+      ["Zawsze", "Przeciwnik ma poniżej", "Napaść możliwa za mniej niż"],
+      [],
+    ],
   ]) {
     await withPage(async (page) => {
       await mountPanel(page, programWith(held, EXPLORE));
@@ -492,6 +497,7 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
       "Skrzesaj — ognisko (2 patyki, 1 użycie krzesiwa)",
       "Skrzesaj",
       "Zasil",
+      "Rozbierz — ognisko",
     ]);
     assert.deepEqual(
       (await names("Żywność i walka")).map((name) =>
@@ -501,7 +507,9 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
         "Zjedz",
         "Opatrz",
         "Uderz",
+        "Rzuć",
         "Kopnij",
+        "Kopnij w łapę",
         "Odskocz",
         "Iskra",
         "Podmuch",
@@ -521,7 +529,9 @@ test("the six groups of the pick of an action hold the actions of D-290 in its o
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",
       "Wyczuj (10 energii natury)",
+      "Przywołaj (35 energii natury)",
       "Odnów (15 energii natury)",
+      "Wielka odnowa (30 energii natury)",
       "Zaklnij płomykiem (1 kieł wilka, 40 energii natury)",
       "Zaklnij żarem (1 kieł wilka, 40 energii natury)",
       "Zaklnij szronem (1 kieł wilka, 40 energii natury)",

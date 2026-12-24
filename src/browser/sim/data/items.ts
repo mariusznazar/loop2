@@ -36,7 +36,10 @@ export type ItemDef = {
   gender: Gender;
   /** The accusative of the name, as it follows „bierze” and „zakłada”. */
   accusative: string;
-  /** The instrumental of the name; the paragraph of a fight names the weapon of a blow by it. */
+  /**
+   * The instrumental of the name; the paragraph of a fight names the weapon of a blow or a throw by
+   * it.
+   */
   instrumental: string;
   /** The plural forms of the name, for a count; as `plural` of a resource row gives them. */
   plural: { few: string; many: string };
@@ -198,9 +201,10 @@ export type ItemDef = {
  * The properties of an item's row that give an action its item targets: the items an action takes
  * as its target are those whose row holds the property its row in actions.ts names. `fits`, the
  * place of the gear an item fits, gives „Załóż” its targets (D-458), and `weapon` gives „Uderz” its
- * targets (D-144), and `repair`, the mark of a repair with a piece, gives „Napraw” its targets
- * (D-145), and `sharpen`, the mark of a sharpening, gives „Naostrz” its targets (D-561), and `patch`,
- * the mark of a patching, gives „Załataj” its targets (D-561). `food`, `fuel`
+ * targets (D-144) and „Rzuć” those of them kept piece by piece (D-774), and `repair`, the mark of a
+ * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
+ * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
+ * targets (D-561). `food`, `fuel`
  * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
  * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an

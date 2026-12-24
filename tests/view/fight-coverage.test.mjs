@@ -16,9 +16,12 @@ const shownBy = ({ images, beatMs }) => JSON.stringify([images, beatMs]);
 
 /** The items an action of a fight is done with: those of its targets' property. */
 const usedBy = ({ combat, itemTargets }) =>
-  combat.strikes === "target" || combat.heals === "target"
+  [combat.strikes, combat.throws, combat.heals].includes("target")
     ? Object.keys(ITEMS).filter(
-        (id) => ITEMS[id][itemTargets.property] !== undefined,
+        (id) =>
+          ITEMS[id][itemTargets.property] !== undefined &&
+          (!itemTargets.keptPieceByPiece ||
+            ITEMS[id].keeping === "piece-by-piece"),
       )
     : [];
 
@@ -51,7 +54,7 @@ test("every action and every state of a fight has a movement of its own, which n
 });
 
 // invariant: scene-picture-coverage
-test("an action that strikes or heals has the picture of each thing it is done with in a hand, and no other action holds one", () => {
+test("an action that strikes, throws or heals has the picture of each thing it is done with in a hand, and no other action holds one", () => {
   // decision: D-832 "While it strikes with „Uderz” the character holds in its hand the very weapon it strikes with"
   for (const [kind, action] of COMBAT) {
     const used = usedBy(action);

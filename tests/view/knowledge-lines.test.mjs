@@ -70,7 +70,7 @@ test("the known trees stand in the order of the data, each with its branches, th
     [
       ["Eksploracja", "4 gałęzie"],
       ["Zbieranie małych przedmiotów", "4 gałęzie"],
-      ["Kopanie", "2 gałęzie"],
+      ["Kopanie", "3 gałęzie"],
     ],
   );
   assert.deepEqual(

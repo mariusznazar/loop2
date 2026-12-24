@@ -200,8 +200,9 @@ to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy
 żaden z nich nie działał; gdy jest, ma co najmniej jeden z kluczy `burn` i `slow`,
 a każdy obecny tam, gdzie działał, i żadnego innego. Działanie postaci w walce
 może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember`,
-`frost`, i tylko przy ciosie (`strike`), który zostawił stworzenie przy zdrowiu.
-Cios, który stworzenie zabił, i każde inne działanie nie niosą `power`.
+`frost`, i tylko przy ciosie (`strike`) albo rzucie (`throwWeapon`), który zostawił
+stworzenie przy zdrowiu. Cios albo rzut, który stworzenie zabił, i każde inne działanie
+nie niosą `power`.
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym

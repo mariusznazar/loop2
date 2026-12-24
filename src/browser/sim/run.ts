@@ -46,9 +46,10 @@ import { lootBeaten, type LootEvent } from "./loot.js";
 import { askedItems } from "./made-here.js";
 import { nextRandom, streamState } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
+import { summoned } from "./branch-actions.js";
 import { newWear } from "./wear.js";
 import { warmthAt, worldMinute } from "./world.js";
-import { wornInsulation, wornMinute } from "./worn.js";
+import { coolingTakenAway, mealMinute, wornMinute } from "./worn.js";
 import { skillsOn } from "./understanding.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
@@ -169,6 +170,7 @@ function startActivity(
       case "drop":
       case "craftCampfire":
       case "lightCampfire":
+      case "dismantleCampfire":
       case "lightItem":
       case "flintCampfire":
       case "flintItem":
@@ -181,6 +183,8 @@ function startActivity(
       case "wrap":
       case "sense":
       case "renew":
+      case "greatRenewal":
+      case "summon":
       case "enchantFlame":
       case "enchantEmber":
       case "enchantFrost":
@@ -238,9 +242,9 @@ export type MapRunOptions = {
 
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
- * generator of pieces started from the seed (D-22), and no Otulina (D-58). The character carries
- * the given traits, entry equipment, backpack pieces, gear, gear pieces and counts of blows,
- * copied, and a new character's where none are given (D-469, D-145).
+ * generator of pieces started from the seed (D-22), and no Otulina and no warm meal (D-58). The
+ * character carries the given traits, entry equipment, backpack pieces, gear, gear pieces and
+ * counts of blows, copied, and a new character's where none are given (D-469, D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -284,6 +288,7 @@ export function newMapRun(
     hasNatureEnergy,
     figure: figure && { ...figure, at: { ...figure.at } },
     wrap: null,
+    warmMeal: null,
     campfires: [],
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),
@@ -409,6 +414,7 @@ function actionLanded(
   }
   if (action.kind === "explore") return explored(left, skills, minute);
   if (action.kind === "sense") return sensedHere(left, action, skills, minute);
+  if (action.kind === "summon") return summonedHere(left, action, skills);
   if (stepTo)
     return {
       left: { ...left, character: { ...left.character, at: { ...stepTo } } },
@@ -499,16 +505,39 @@ function sensedHere(
 }
 
 /**
+ * The landing of „Przywołaj”: the piece comes and its price leaves together, with its practice (D-775);
+ * short of its price, or with nothing to bring, it lands with no effect (D-177).
+ */
+function summonedHere(
+  left: ActivityLeft,
+  action: Extract<Action, { kind: "summon" }>,
+  skills: CharacterSkills,
+): Landed {
+  const cost = natureEnergyCost(action, skills);
+  const cast = summoned(left, action.resource, senseRadius(skills));
+  if (cast === null || left.natureEnergy < cost) return { left, events: [] };
+  return {
+    left: {
+      ...left,
+      ...cast,
+      natureEnergy: paidNatureEnergy(left.natureEnergy, cost),
+      practice: practiced(left.practice, action.kind),
+    },
+    events: [],
+  };
+}
+
+/**
  * One game minute, in the order of D-71, up to the pick: the body (warmed by what burns and by
- * Otulina or warm clothing, its cooling slowed by the clothing worn, D-58, D-481), then the world,
- * then the finish of the current activity where it ends in this minute. Where the character dies the
- * step stops there: nothing else moves and no rule is picked. Combat minutes skip the body and the
- * ordinary action, advancing only the world and the streak. `finishMinute` must follow to resolve
- * combat, completion, attacks and the ordinary pick. The event of a lost streak comes first, in the minute
- * of a death too, ahead of the death; those of a campfire that went out follow, ahead of the
- * finished activity; the minute of a death passes no world, so it gives none. A map run that has
- * ended passes no minute. The body and the finish read the character's skills as the map lets them
- * act (D-120). Inputs stay unchanged.
+ * Otulina or warm clothing, its cooling slowed by the clothing worn and a warm meal, D-58, D-481),
+ * then the world, then the finish of the current activity where it ends in this minute. Where the
+ * character dies the step stops there: nothing else moves and no rule is picked. Combat minutes skip
+ * the body and the ordinary action, advancing only the world and the streak. `finishMinute` must
+ * follow to resolve combat, completion, attacks and the ordinary pick. The event of a lost streak
+ * comes first, in the minute of a death too, ahead of the death; those of a campfire that went out
+ * follow, ahead of the finished activity; the minute of a death passes no world, so it gives none.
+ * A map run that has ended passes no minute. The body and the finish read the character's skills as
+ * the map lets them act (D-120). Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
@@ -530,8 +559,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     warmthAt(run, run.character.at) + (warmth || clothingWarmth(run)),
     map,
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
-    wornInsulation(run.character),
+    coolingTakenAway(run.character, run.warmMeal),
   );
+  // A minute of the warm meal passes in the body's step, as the clothing wears (D-71).
+  const warmMeal = mealMinute(run.warmMeal);
   // The clothing that slowed this minute's cooling bears the minute, before an action lands (D-481).
   const character = wornMinute(run.character);
   // Nature energy comes back in the body's step, right after satiety falls (D-71).
@@ -549,6 +580,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         body: lived.body,
         natureEnergy,
         wrap,
+        warmMeal,
         streak: streakAfter(run.streak, lived.lostHealth),
         death: { minute, cause },
       },
@@ -579,6 +611,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
         body,
         natureEnergy,
         wrap,
+        warmMeal,
         streak,
         ...world,
       },
@@ -593,6 +626,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     body,
     natureEnergy,
     wrap,
+    warmMeal,
     campfires: world.campfires,
     burningItems: world.burningItems,
     pieceRandom: run.pieceRandom,

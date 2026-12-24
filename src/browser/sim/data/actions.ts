@@ -1,7 +1,7 @@
 import type { EnchantmentKind } from "./enchanting.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
-import type { TargetProperty } from "./items.js";
+import type { ItemId, TargetProperty } from "./items.js";
 
 /**
  * Where the game minutes of an action come from when it is no fixed number: `null` is the step of
@@ -13,20 +13,25 @@ export type ActionMinutes = number | null | { fromTarget: "recipe" | "food" };
 
 /**
  * How an action adds an item to the backpack (see `ActionDef.addsToBackpack`): a gathering, a making,
- * the putting back of the piece a gear place held, or none of them.
+ * the putting back of the piece a gear place held, the giving back of what a thing was made of, the
+ * bringing of an item from another tile, or none of them.
  */
-export type BackpackSource = "gathers" | "makes" | "putsBack" | "none";
+export type BackpackSource =
+  "gathers" | "makes" | "putsBack" | "returns" | "brings" | "none";
 
 /**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
  * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
  * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146). Beside that, or alone, `leaves` is the lasting effect the action leaves on the creature.
+ * (D-146); a throw of its item target, whose piece the main hand holds, for the damage of that piece
+ * times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is the lasting
+ * effect the action leaves on the creature; an action whose combat holds `leaves` alone deals no damage.
  */
 export type CombatEffect = (
   | { damage: number }
   | { strikes: "target" }
+  | { throws: "target"; multiplier: number }
   | { reducesNextDamageBy: number }
   | { heals: "target"; place: GearPlace }
   | { endsInFlight: true }
@@ -34,14 +39,18 @@ export type CombatEffect = (
 ) & { leaves?: LastingEffect };
 
 /**
- * An effect that stays on the creature for `turns` of its turns (D-140): a stun takes them, a burn
- * takes `damage` health in each, a slow takes every other one. `recast` says what a second cast does
- * while the effect lasts: it sets the turns anew, or it cannot be carried out.
+ * An effect that stays on the creature (D-140). For `turns` of its turns a stun takes them, a burn
+ * takes `damage` health in each and a slow takes every other one. A cut of its blows has no number of
+ * turns and lasts to the end of the fight: each blow loses the strength the creature's data give it
+ * divided by `divisor`, rounded down (D-771). `recast` says what a second cast does while the effect
+ * lasts: it sets the effect anew, or it cannot be carried out.
  */
-export type LastingEffect = {
-  turns: number;
-  recast: "refreshes" | "refused";
-} & ({ kind: "stun" } | { kind: "burn"; damage: number } | { kind: "slow" });
+export type LastingEffect = { recast: "refreshes" | "refused" } & (
+  | { kind: "stun"; turns: number }
+  | { kind: "burn"; turns: number; damage: number }
+  | { kind: "slow"; turns: number }
+  | { kind: "blowCut"; divisor: number }
+);
 
 export type ActionDef = {
   label: string;
@@ -59,6 +68,7 @@ export type ActionDef = {
   /**
    * How the action adds an item to the backpack: `gathers` takes pieces from the character's tile,
    * `makes` makes its item target, `putsBack` puts back the piece that lay in the place of its target,
+   * `returns` puts in the pieces of the field `returns`, `brings` brings its resource target from a tile,
    * and `none` is every other action. Required, so a new kind says it here.
    */
   addsToBackpack: BackpackSource;
@@ -67,7 +77,16 @@ export type ActionDef = {
    * gives it its targets, so the targets are the items whose row holds it. Absent for an action
    * that takes no item.
    */
-  itemTargets?: { property: TargetProperty };
+  itemTargets?: {
+    property: TargetProperty;
+    /** Where present, narrows the targets to the items kept piece by piece (D-469). */
+    keptPieceByPiece?: true;
+  };
+  /**
+   * Present for an action that takes a resource as its target: the resources that lie on a map of the
+   * data. `food`, where present, narrows them to the resources that are food (D-443).
+   */
+  resourceTargets?: { food?: true };
   /**
    * Present for an action that takes a target, an item or a resource: the question step 2 of the pick
    * puts above its cells, such as „Co zebrać?”. Absent for an action that takes no target.
@@ -84,6 +103,8 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /** The pieces of an item the action puts into the backpack when it ends (D-68). */
+  returns?: { item: ItemId; count: number };
   /**
    * The numbers of a spell's own effect that later code reads (D-18): the game minutes Otulina lasts
    * and the degrees Celsius it warms the body a game minute, the steps of radius and the tiles of
@@ -317,6 +338,21 @@ export const ACTIONS = {
     description:
       "Dokłada do płonącego ogniska paliwo, które przedłuża jego palenie.",
   },
+  // „Rozbierz — ognisko”, which the branch „Rozbiórka” opens, takes a campfire that does not burn
+  // apart and gives some of its sticks back (D-68).
+  dismantleCampfire: {
+    label: "Rozbierz — ognisko",
+    group: "fire",
+    status: "Rozbiera ognisko",
+    minutes: 10,
+    addsToBackpack: "returns",
+    returns: { item: "stick", count: 3 },
+    revealedBy: { kind: "treeDiscovered", skill: "campfireCrafting" },
+    icon: "crowbar",
+    iconTitle: "Crowbar icon",
+    description:
+      "Rozbiera na kafelku postaci ognisko, które się nie pali, i odzyskuje część patyków.",
+  },
   // „Zjedz” takes the targets of the items that are food, uses up a piece of its target, and takes its
   // minutes from the food row of that target (D-387).
   eat: {
@@ -363,6 +399,23 @@ export const ACTIONS = {
     iconTitle: "Deadly strike icon",
     description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
   },
+  // „Rzuć”, which the branch „Rzut bronią” opens, throws a weapon kept piece by piece for the damage
+  // of that piece times the multiplier, and the piece is lost (D-774).
+  throwWeapon: {
+    label: "Rzuć",
+    question: "Czym rzucić?",
+    group: "foodAndCombat",
+    status: "Rzuca",
+    minutes: null,
+    addsToBackpack: "none",
+    itemTargets: { property: "weapon", keptPieceByPiece: true },
+    revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
+    combat: { throws: "target", multiplier: 3 },
+    icon: "thrown-knife",
+    iconTitle: "Thrown knife icon",
+    description:
+      "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
+  },
   kick: {
     label: "Kopnij",
     group: "foodAndCombat",
@@ -374,6 +427,23 @@ export const ACTIONS = {
     icon: "boot-kick",
     iconTitle: "Boot kick icon",
     description: "W walce kopie stworzenie, bez żadnej broni.",
+  },
+  // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
+  // striking weaker by a third of its blow to the end of the fight (D-771).
+  kickPaw: {
+    label: "Kopnij w łapę",
+    group: "foodAndCombat",
+    status: "Kopie w łapę",
+    minutes: null,
+    addsToBackpack: "none",
+    revealedBy: { kind: "treeDiscovered", skill: "kicking" },
+    combat: {
+      leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
+    },
+    icon: "foot-trip",
+    iconTitle: "Foot trip icon",
+    description:
+      "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
   },
   dodge: {
     label: "Odskocz",
@@ -585,6 +655,23 @@ export const ACTIONS = {
     iconTitle: "Radar sweep icon",
     description: "Czar, który odkrywa w pobliżu kafelek z wybraną rzeczą.",
   },
+  // „Przywołaj”, which the branch „Przywołanie” opens, takes a food of the maps and brings a piece of
+  // it from a tile within the reach of „Wyczuj” (D-775).
+  summon: {
+    label: "Przywołaj",
+    question: "Co przywołać?",
+    group: "spells",
+    status: "Przywołuje jedzenie",
+    minutes: 5,
+    addsToBackpack: "brings",
+    natureEnergy: 35,
+    resourceTargets: { food: true },
+    revealedBy: { kind: "treeDiscovered", skill: "senseSpell" },
+    icon: "magnet",
+    iconTitle: "Magnet icon",
+    description:
+      "Czar, który sprowadza do plecaka jedzenie ze znanego kafelka w pobliżu.",
+  },
   renew: {
     label: "Odnów",
     question: "Co odnowić?",
@@ -599,6 +686,20 @@ export const ACTIONS = {
     icon: "glowing-hands",
     iconTitle: "Glowing hands icon",
     description: "Czar, który oddaje broni w ręce głównej część zużycia.",
+  },
+  // „Wielka odnowa”, which the branch of the same name opens, takes nothing and names nothing (D-773).
+  greatRenewal: {
+    label: "Wielka odnowa",
+    group: "spells",
+    status: "Odnawia broń i tarczę",
+    minutes: 40,
+    addsToBackpack: "none",
+    natureEnergy: 30,
+    revealedBy: { kind: "treeDiscovered", skill: "renewSpell" },
+    icon: "anvil-impact",
+    iconTitle: "Anvil impact icon",
+    description:
+      "Długi czar, który naprawia naraz broń i tarczę w rękach postaci, ale tylko do połowy zużycia.",
   },
   // The four „Zaklnij” put a power into their target (D-792). „Zaklnij żarem” and „Zaklnij szronem”
   // come with the tree of the skill that the four grow (D-195).

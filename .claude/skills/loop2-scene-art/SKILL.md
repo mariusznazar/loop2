@@ -214,8 +214,10 @@ Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by
 with no line of the view changed (D-18). The movements of gathering stand in
 `src/browser/sim/data/movements-gathering.ts` and those of the other actions outside a fight in
 `src/browser/sim/data/movements-doings.ts`, and those of a fight in
-`src/browser/sim/data/movements-fight.ts`, each with its plays; `src/browser/sim/data/movements.ts` takes
-all three in. The stances they share are in `src/browser/sim/data/movement-legs.ts`.
+`src/browser/sim/data/movements-fight.ts`, each with its plays; those of the actions that a branch with no
+number opens (D-772), outside a fight and in it, stand in `src/browser/sim/data/movements-branches.ts`.
+`src/browser/sim/data/movements.ts` takes all four in. The stances they share are in
+`src/browser/sim/data/movement-legs.ts`.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
@@ -324,11 +326,12 @@ An animal is no figure of parts: what it takes is in "An animal in a fight" belo
 Each action of a fight and each state in it has a movement of its own, unlike every other in the shape
 of the whole body, since a hand is not told apart on a phone (D-720, D-833). A new action adds:
 
-1. a described movement in `FIGHT_MOVEMENTS` of `src/browser/sim/data/movements-fight.ts`: it plays once
+1. a described movement in `FIGHT_MOVEMENTS` of `src/browser/sim/data/movements-fight.ts`, or, where a
+   branch with no number opens the action, in `src/browser/sim/data/movements-branches.ts`: it plays once
    and ends on the place it began at, so that the next turn starts from there; a `beatMs` of 50 keeps step
    with the other blows and spells; `still` names the image that says what it does; the hand and the thing
    leave the face free;
-2. its row in `FIGHT_PLAYS`, under the kind of the action. An action done with a thing of the target takes
+2. its row in `FIGHT_PLAYS` or `BRANCH_PLAYS`, under the kind of the action. An action done with a thing of the target takes
    `targetInHand` through the helper `withTargetInHand`, so that a new item needs no line there;
 3. for a spell, its pictures ("A spell and a sign" below).
 
@@ -365,7 +368,8 @@ and names a row whose still picture another row shows.
 A weapon is an item of `ITEMS` with `weapon` and a row of `THINGS` under the same identifier, its straight
 and its slanted drawing in two cells of `assets/sprites/held-weapons.png`: append them to the sheet and
 raise `frames` of `HELD_WEAPONS` in `src/browser/sim/data/held-things.ts`. „Uderz” holds the very weapon it
-strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line.
+strikes with, and a weapon that breaks falls into two halves of its own drawing, with no other line. A
+thrown weapon flies from the hand where the last image that shows it ends, also with no other line.
 `tests/view/held-things.test.mjs` names a weapon with no row. A thing „Ucisk” heals with is a row of
 `DOING_THINGS` under the item's identifier.
 

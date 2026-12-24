@@ -7,7 +7,8 @@
 // `99628910`, before the mark of a made piece. 28 is the full document of the test at version 28, copied
 // whole and unchanged from the same file at `7abc3c23`, with that mark and before the spells „Żar” and
 // „Szron”. 29 is the full document of the test at version 29, copied whole from `saved-game-fixture.mjs`
-// as it stood before the raise to version 30; version 30 is `carried-document-30.mjs`. They keep the shape of their version whatever the current one becomes.
+// as it stood before the raise to version 30. Versions 30 and 31 are `carried-document-30.mjs` and
+// `carried-document-31.mjs`. They keep the shape of their version whatever the current one becomes.
 
 export const DOCUMENT_OF_24 = {
   version: 24,

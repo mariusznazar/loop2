@@ -262,7 +262,12 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "Iskra · spokojny",
     "Iskra · błysk",
   ]);
-  assert.deepEqual(labels("signs"), ["Zawierucha", "Żar", "Szron"]);
+  assert.deepEqual(labels("signs"), [
+    "Zawierucha",
+    "Żar",
+    "Szron",
+    "Kopnij w łapę",
+  ]);
 });
 
 test("the names of the present data label the groups and their motions", () => {
@@ -324,6 +329,15 @@ test("the names of the present data label the groups and their motions", () => {
       "Przyjęty cios",
       "Zatrzymany cios",
       "Gotowość",
+      "Rozbierz — ognisko",
+      "Przywołaj",
+      "Wielka odnowa",
+      "Rzuć",
+      "Rzuć · tłuk",
+      "Rzuć · kamienny nóż",
+      "Rzuć · włócznia",
+      "Rzuć · nóż z kła",
+      "Kopnij w łapę",
     ],
   );
   const wolf = groupOf(list, "creatures", "wolf");

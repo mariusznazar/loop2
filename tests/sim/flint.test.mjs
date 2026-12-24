@@ -207,7 +207,7 @@ test("a finished „Skrzesaj” lights the fire and takes its pieces and one use
   assert.equal(thing.character.backpackPieces[0].wear, 1);
 });
 
-test("a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a finished „Zapal” of the same campfire also the condition on nature energy", () => {
+test("a finished „Skrzesaj — ognisko” reveals „Zasil” with its tree and „Rozbierz — ognisko”, and a finished „Zapal” of the same campfire also the condition on nature energy", () => {
   // decision: D-121 "The first finished „Skrzesaj”, of a campfire or of a thing to light, brings „Zasil” and not the condition „Energia natury poniżej”, which comes with the first finished „Zapal”"
   const flintCamp = endingNext(at({ campfires: unlit() }), CAMP);
   const flintLit = step(flintCamp);
@@ -217,7 +217,10 @@ test("a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a fin
     flintLit.run,
     flintLit.events,
   );
-  assert.deepEqual(flintFound.revealed.actions, ["feedCampfire"]);
+  assert.deepEqual(flintFound.revealed.actions, [
+    "feedCampfire",
+    "dismantleCampfire",
+  ]);
   assert.deepEqual(flintFound.revealed.conditions, []);
 
   const spellCamp = endingNext(at({ campfires: unlit() }), {
@@ -230,7 +233,10 @@ test("a finished „Skrzesaj — ognisko” reveals „Zasil” alone, and a fin
     spellLit.run,
     spellLit.events,
   );
-  assert.deepEqual(spellFound.revealed.actions, ["feedCampfire"]);
+  assert.deepEqual(spellFound.revealed.actions, [
+    "feedCampfire",
+    "dismantleCampfire",
+  ]);
   assert.deepEqual(spellFound.revealed.conditions, ["natureEnergyBelow"]);
 });
 

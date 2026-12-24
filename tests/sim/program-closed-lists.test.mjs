@@ -119,6 +119,7 @@ const CONDITION_KINDS = [
   "healthBelow",
   "opponentHealthBelow",
   "emptyPlace",
+  "attackPossibleWithin",
 ];
 const ACTION_KINDS = [
   "explore",
@@ -153,6 +154,11 @@ const ACTION_KINDS = [
   "frost",
   "sense",
   "renew",
+  "dismantleCampfire",
+  "throwWeapon",
+  "kickPaw",
+  "summon",
+  "greatRenewal",
   "enchantFlame",
   "enchantEmber",
   "enchantFrost",

@@ -1,13 +1,14 @@
 // The test of the fields (D-206): every field of the current saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The fields of the documents of versions 26 to 30 are checked the same way, under their versions.
+// The fields of the documents of versions 26 to 31 are checked the same way, under their versions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isDeepStrictEqual } from "node:util";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
 import { loadSavedGame } from "../../dist/browser/sim/saved-game.js";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
+import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import {
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
@@ -168,6 +169,8 @@ const SKIPPED = [
     "defeatedAttacks",
     "wrap",
     "wrap.kind",
+    "warmMeal",
+    "warmMeal.minutesLeft",
     "character.at",
     "character.at.q",
     "character.at.r",
@@ -381,6 +384,7 @@ for (const frozen of [
   DOCUMENT_OF_28,
   DOCUMENT_OF_29,
   DOCUMENT_OF_30,
+  DOCUMENT_OF_31,
 ])
   test(
     `every field of the document of version ${frozen.version} is carried or listed as skipped`,

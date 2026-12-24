@@ -157,8 +157,8 @@ function signThings(
 }
 
 /**
- * The character turned to the creature, in the movement of the frame. The halves of a broken weapon lie
- * behind the figure, so they never cover its face.
+ * The character turned to the creature, in the movement of the frame. The halves of a broken weapon
+ * and a thrown one are drawn behind the figure, so they never cover its face.
  */
 function characterOf(
   { character, pieces }: FightFrame,

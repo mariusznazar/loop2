@@ -211,6 +211,44 @@ test("a document of the current version loads into the state it describes", () =
     DOCUMENT.game.understanding.conditions.includes("itemAtLeast"),
     "precondition: the Understanding holds „Mam co najmniej”",
   );
+  // The seven branches that are no number (D-772), the actions and the condition they open in a
+  // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
+  const [alaOfDocument] = DOCUMENT.game.team.characters;
+  const bought = Object.values(alaOfDocument.skills).flatMap((skill) =>
+    Object.keys(skill.ranks),
+  );
+  for (const branch of [
+    "dismantling",
+    "warmMeal",
+    "pawKick",
+    "vigilance",
+    "weaponThrow",
+    "summoning",
+    "greatRenewing",
+  ])
+    assert.ok(bought.includes(branch), `precondition: ${branch} is bought`);
+  const rules = DOCUMENT.game.programs.flatMap((entry) =>
+    entry.program.groups.flatMap((group) => group.rules),
+  );
+  for (const kind of [
+    "dismantleCampfire",
+    "kickPaw",
+    "throwWeapon",
+    "summon",
+    "greatRenewal",
+  ])
+    assert.ok(
+      rules.some((rule) => rule.action.kind === kind),
+      `precondition: a program holds ${kind}`,
+    );
+  assert.ok(
+    rules.some((rule) => rule.condition.kind === "attackPossibleWithin"),
+    "precondition: a program holds „Napaść możliwa za mniej niż”",
+  );
+  const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
+    (turn) => turn.characterAction?.action.kind,
+  );
+  assert.ok(fought.includes("kickPaw") && fought.includes("throwWeapon"));
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,
@@ -235,8 +273,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 31 is the current version since the raise, so 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19
+  // D-206: 32 is the current version since the raise, so 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19
   // and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 31 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 30 }), {
     ok: false,
     reason: "version",
@@ -294,9 +336,9 @@ test("the server's save of the current version loads into the game it holds, its
 test("a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
   const lengths = {
-    trees: 16,
-    actions: 18,
-    conditions: 10,
+    trees: 19,
+    actions: 23,
+    conditions: 11,
     items: 8,
     creatures: 1,
   };
@@ -697,10 +739,10 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 31 is the current version, so 30 and the earlier ones stand in for another one.
+  // D-206: 32 is the current version, so 31 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, -1,
+    21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -802,6 +844,10 @@ const DOCUMENT_OF_VERSION = {
   },
   30: {
     version: 30,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  31: {
+    version: 31,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
@@ -1823,11 +1869,11 @@ const CRAFTED = {
     (document.game.team.characters[0].skills.exploration.ranks.longStep = 0),
   "a fractional rank": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks.practicedStep = 1.5),
-  // Jedzenie 15 gives one point, enough for Szybki posiłek, yet its tree is not known.
+  // Krzesanie ognia 2 gives one point, enough for Wprawne krzesanie, yet its tree is not known.
   "a rank bought in a tree the Understanding lacks": (document) =>
-    (document.game.team.characters[1].skills.eating = {
-      practice: 15,
-      ranks: { quickMeal: 1 },
+    (document.game.team.characters[1].skills.fireStriking = {
+      practice: 2,
+      ranks: { quickFlint: 1 },
     }),
   "ranks with an own __proto__": (document) =>
     (document.game.team.characters[0].skills.exploration.ranks = JSON.parse(
@@ -3660,8 +3706,8 @@ test("the document of the current version holds counts of blows, a strike that b
   assert.deepEqual(state.run.character.wear, { stick: 1 });
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });
   const { result } = state.run.lastCombat;
-  assert.deepEqual(result.wear, { stick: 1 });
-  // The first strike broke its stick; the second took another stick into the empty hand.
+  assert.deepEqual(result.wear, { stick: 0 });
+  // Both strikes broke their stick, so the throw took a club from the backpack into the empty hand.
   assert.deepEqual(
     result.exchanges.map(({ characterAction }) => [
       characterAction.action.kind,
@@ -3671,9 +3717,11 @@ test("the document of the current version holds counts of blows, a strike that b
     [
       ["strike", true, true],
       ["equip", false, false],
-      ["strike", true, false],
+      ["strike", true, true],
       ["pressure", false, false],
       ["pressure", true, false],
+      ["kickPaw", false, false],
+      ["throwWeapon", true, false],
     ],
   );
   for (const backpack of [state.run.character.backpack, result.backpack])

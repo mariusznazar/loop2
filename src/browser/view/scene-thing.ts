@@ -49,7 +49,8 @@ export type SceneThing = {
 
 /**
  * A layer of a figure. With `part`, counted in the cell as drawn, only those pixels of the cell show, at
- * the place where they stand in the whole layer: a half of a weapon that broke.
+ * the place where they stand in the whole layer: a half of a weapon that broke, or all
+ * of one that flies.
  */
 export type SceneLayer = FigureLayer & {
   part?: { left: number; top: number; width: number; height: number };

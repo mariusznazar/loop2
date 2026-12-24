@@ -450,3 +450,91 @@ test("with „Rozbłysk” a waiting power acts after the creature's last turn o
     burn: { damage: 5, creatureHealth: 49, ends: false },
   });
 });
+
+const throwing = (item) => ({ kind: "throwWeapon", item });
+const THROWER = {
+  oneHandedCombat: { practice: 550, ranks: { weaponThrow: 1 } },
+};
+
+test("a power acts at a throw as at a blow, and is lost with the weapon", () => {
+  // decision: D-791 "The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć” with it at which nothing makes the power wait, after the damage of the blow and while the creature lives, also where the weapon breaks at that blow or is lost by the throw (D-774)."
+  // Catches a throw that wakes no power, or one whose power reads the hand the throw has emptied.
+  const thrown = (power, value) =>
+    fight({
+      held: piece("club", 1, power, value),
+      creature: "bear",
+      skills: THROWER,
+      rules: [rule(throwing("club"))],
+    });
+  const flame = thrown("flame", 4);
+  const ember = thrown("ember", 5);
+  const frost = thrown("frost", 1);
+
+  assert.equal(flame.exchanges[0].characterAction.power, "flame");
+  assert.deepEqual(creatureParts(flame, 3), [12, 8, 12]);
+  assert.equal(ember.exchanges[0].characterAction.power, "ember");
+  // The throw takes 3 of the 70 and each turn of the burning 5.
+  assert.deepEqual(effects(ember, 2), [
+    undefined,
+    { burn: { damage: 5, creatureHealth: 62, ends: false } },
+  ]);
+  assert.equal(frost.exchanges[0].characterAction.power, "frost");
+  assert.deepEqual(creatureParts(frost, 3), [12, "lost", 12]);
+  for (const { gearPieces, backpackPieces } of [flame, ember, frost]) {
+    assert.equal(gearPieces.mainHand, null);
+    assert.deepEqual(backpackPieces, []);
+  }
+});
+
+test("a power that waited at a throw is not spent and leaves the one power to the next weapon thrown", () => {
+  // decision: D-791 "One power acts in an encounter, and only a power that acted counts, so where the power of one weapon only waited, that of another acts."
+  const result = fight({
+    held: piece("club", 1, "frost", 1),
+    spare: piece("stoneKnife", 1, "flame", 4),
+    creature: "bear",
+    natureEnergy: 30,
+    skills: THROWER,
+    rules: [
+      rule({ kind: "gale" }),
+      rule(throwing("club")),
+      rule(throwing("stoneKnife")),
+    ],
+  });
+
+  assert.deepEqual(powers(result, 3), [undefined, undefined, "flame"]);
+  assert.deepEqual(creatureParts(result, 4), [12, "lost", "lost", 8]);
+});
+
+test("a throw that beats the creature carries no power", () => {
+  const result = fight({
+    held: piece("club", 8, "flame", 4),
+    skills: THROWER,
+    rules: [rule(throwing("club"))],
+  });
+
+  assert.equal(result.outcome, "creatureDefeated");
+  assert.equal("power" in result.exchanges[0].characterAction, false);
+});
+
+test("the waiting reduction, „płomyk”, the shield and the third of „Kopnij w łapę” come off a blow in this order", () => {
+  // decision: D-791 "It stands beside the waiting reduction of D-144, neither replacing the other, and is taken off after that reduction and before the shield."
+  // decision: D-771 "The third is taken off after the waiting reduction and after the shield (D-144), and it never brings a blow to zero by itself"
+  const against = (creature) =>
+    creatureParts(
+      fight({
+        held: piece("club", 2, "flame", 4),
+        shield: shield(2),
+        creature,
+        skills: { ...PARRY, kicking: { practice: 105, ranks: { pawKick: 1 } } },
+        rules: [rule({ kind: "kickPaw" }), rule(CLUB)],
+      }),
+      4,
+    );
+
+  // The bear strikes 12 and a third of it is 4. Its third blow: 12 − 4 of „Parowanie” − 4 of „płomyk”
+  // − 2 of the shield leaves 2, from which the third takes 1; before the shield it would leave 0.
+  assert.deepEqual(against("bear"), [10, 6, 1, 2]);
+  // The wolf strikes 7 and a third of it is 2. Its third blow: 7 − 4 is 3, „płomyk” leaves 1 of it and
+  // the shield 0; a shield taken off before „płomyk” would leave 1.
+  assert.deepEqual(against("wolf"), [5, 3, 0, 1]);
+});
