@@ -180,8 +180,8 @@ export const DOING_THINGS = {
   },
   crowbar: {
     picture: { file: "held-crowbar.png", width: 8, height: 18, frames: 1 },
-    straight: { cell: 0, grip: { x: 3, y: 2 } },
-    slanted: { cell: 0, grip: { x: 3, y: 2 } },
+    straight: { cell: 0, grip: { x: 3, y: 5 } },
+    slanted: { cell: 0, grip: { x: 3, y: 5 } },
   },
   bell: {
     picture: { file: "held-bell.png", width: 12, height: 15, frames: 2 },

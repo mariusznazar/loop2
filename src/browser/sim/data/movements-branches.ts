@@ -38,9 +38,9 @@ const AHEAD: ThingPose = { drawing: "straight", turns: 1 };
 const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
 const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
 
-/** The near leg thrown out level at the paw of a creature, over a bent far one. */
+/** The near leg swept out low at the paw of a creature, over a bent far one. */
 const LEG_LOW_OUT: Legs = {
-  nearLeg: { drawing: "straight", turns: 1 },
+  nearLeg: { drawing: "ahead" },
   farLeg: { drawing: "bent" },
 };
 
