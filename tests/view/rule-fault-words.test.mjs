@@ -48,7 +48,7 @@ function thresholdByCondition(needed, neededBy, item = "stick", below = 4) {
 
 // Threshold, the rule's own action. The subject is the thing made; the count and its genitive stand after it.
 test("a threshold of the action names the thing made and the count of what it needs, then the stop of the gathering", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByAction(6, craftCampfire);
   assert.equal(
     ruleFaultWords(fault, context),
@@ -57,7 +57,7 @@ test("a threshold of the action names the thing made and the count of what it ne
 });
 
 test("a threshold of the action for a made item takes the item's name as the subject, with the count of its piece", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByAction(3, craftRope, "fiber");
   assert.equal(
     ruleFaultWords(fault, context),
@@ -66,7 +66,7 @@ test("a threshold of the action for a made item takes the item's name as the sub
 });
 
 test("a made item of the plural gender takes „wymagają” as its verb", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByAction(6, craftLeggings, "fiber");
   assert.equal(
     ruleFaultWords(fault, context),
@@ -75,7 +75,7 @@ test("a made item of the plural gender takes „wymagają” as its verb", () =>
 });
 
 test("lighting a campfire names the lighting as the subject, with the count of sticks it uses", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByAction(
     2,
     { kind: "lightCampfire" },
@@ -89,7 +89,7 @@ test("lighting a campfire names the lighting as the subject, with the count of s
 });
 
 test("a threshold of a condition names the count in the form of its number: „czeka na 6 patyków”, „czeka na 3 patyki”", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const six = thresholdByCondition(6, "rule");
   assert.equal(
     ruleFaultWords(six.fault, six.context),
@@ -103,7 +103,7 @@ test("a threshold of a condition names the count in the form of its number: „c
 });
 
 test("a threshold of a condition that the group holds names the group: „Jej grupa czeka na 6 patyków”", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByCondition(6, "group");
   assert.equal(
     ruleFaultWords(fault, context),
@@ -112,7 +112,7 @@ test("a threshold of a condition that the group holds names the group: „Jej gr
 });
 
 test("a covering rule that says „Zawsze → Wędruj” is quoted, and the wandering that can nearly always go on is named", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = { kind: "covered", by: "wander" };
   const covering = {
     condition: ALWAYS,
@@ -130,7 +130,7 @@ test("a covering rule that says „Zawsze → Wędruj” is quoted, and the wand
 });
 
 test("a covering rule with a condition of its own quotes that condition and says the covering one wins when this one could go", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = { kind: "covered", by: "wander" };
   const covering = {
     condition: stickBelow(8),
@@ -148,7 +148,7 @@ test("a covering rule with a condition of its own quotes that condition and says
 });
 
 test("where the covering rule is „Zawsze” and its group is not, the quote takes the group's condition", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = { kind: "covered", by: "wander" };
   const covering = {
     condition: ALWAYS,
@@ -166,7 +166,7 @@ test("where the covering rule is „Zawsze” and its group is not, the quote ta
 });
 
 test("where the rule and its group both have a condition, the quote joins them with „i”", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = { kind: "covered", by: "wander" };
   const covering = {
     condition: stickAtLeast(2),
@@ -184,7 +184,7 @@ test("where the rule and its group both have a condition, the quote joins them w
 });
 
 test("a contradiction inside the rule names both numbers, the lower one first", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
     kind: "contradictory",
     item: "stick",
@@ -198,7 +198,7 @@ test("a contradiction inside the rule names both numbers, the lower one first", 
 });
 
 test("a contradiction between the group's condition and the rule's: the group works below 4, the rule waits for at least 6", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
     kind: "contradictory",
     item: "stick",
@@ -212,7 +212,7 @@ test("a contradiction between the group's condition and the rule's: the group wo
 });
 
 test("a contradiction between the group's condition and the rule's: the group waits for at least 6, the rule works below 4", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
     kind: "contradictory",
     item: "stick",
@@ -226,7 +226,7 @@ test("a contradiction between the group's condition and the rule's: the group wa
 });
 
 test("a contradiction inside the group's condition names the condition of the group", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const fault = {
     kind: "contradictory",
     item: "stick",
@@ -240,7 +240,7 @@ test("a contradiction inside the group's condition names the condition of the gr
 });
 
 test("the mark of a rule and the mark of a folded group carry their own words", () => {
-  // decision: D-305 "a rule that can be carried out as far as the knowledge goes and that the player has not switched off"
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
   assert.equal(FAULT_MARK_RULE, "Dlaczego ta reguła nie ruszy");
   assert.equal(FAULT_MARK_GROUP, "Dlaczego reguła tej grupy nie ruszy");
 });
