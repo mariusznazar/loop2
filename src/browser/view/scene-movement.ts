@@ -13,11 +13,11 @@ import type {
   DoingTarget,
   Hand,
   Movement,
-  MovementImage,
   Movements,
   PlayRow,
   Plays,
   ThingId,
+  TimedMovement,
 } from "../sim/data/movements.js";
 import { lackedDrawings } from "./scene-figure.js";
 
@@ -87,7 +87,10 @@ export type PlayedMovement = {
 };
 
 /** How long all images of a described movement take, in milliseconds (D-710). */
-export function movementLength({ images, beatMs }: DescribedMovement): number {
+export function movementLength({
+  images,
+  beatMs,
+}: TimedMovement<{ beats?: number }>): number {
   return images.reduce((sum, image) => sum + (image.beats ?? 1) * beatMs, 0);
 }
 
@@ -97,11 +100,11 @@ export function movementLength({ images, beatMs }: DescribedMovement): number {
  * time than the length shortens every image by the same share, so the whole movement passes; more
  * time slows nothing down (D-710).
  */
-export function movementImage(
-  movement: DescribedMovement,
+export function movementImage<Image extends { beats?: number }>(
+  movement: TimedMovement<Image>,
   passedMs: number | null,
   givenMs: number | null = null,
-): MovementImage {
+): Image {
   const { images, beatMs, repeats, still } = movement;
   if (passedMs === null) return images[still];
   const last = images[images.length - 1];

@@ -31,7 +31,21 @@ export type ThingPose = {
   turns?: QuarterTurns;
 };
 
-/** One step of a described movement: one posture and how long it lasts. */
+/**
+ * The frame of a described movement, shared by a character's and an animal's (D-710, D-834): the
+ * images, of which each may say how long it lasts, the rhythm and the picture it stands on.
+ */
+export type TimedMovement<Image extends { beats?: number }> = {
+  images: readonly [Image, ...Image[]];
+  /** Milliseconds of one beat. */
+  beatMs: number;
+  /** Whether it starts again after its last image. */
+  repeats: boolean;
+  /** The place in `images` of the one it stands on under reduced motion (D-317). */
+  still: number;
+};
+
+/** One step of a described movement of a character: one posture and how long it lasts. */
 export type MovementImage = {
   parts: { [Part in FigurePart]: PartPose<Part> };
   /** Whole pixels, the way the figure faces and up, by which the whole figure stands off its place. */
@@ -50,17 +64,10 @@ export type MovementImage = {
 /** When a movement plays: on the way, at the place of the doing, or both. */
 export type MovementWhen = "way" | "place" | "both";
 
-export type DescribedMovement = {
+export type DescribedMovement = TimedMovement<MovementImage> & {
   kind: "described";
-  images: readonly [MovementImage, ...MovementImage[]];
-  /** Milliseconds of one beat. */
-  beatMs: number;
-  /** Whether it starts again after its last image. */
-  repeats: boolean;
   /** At the place where not given. */
   when?: MovementWhen;
-  /** The place in `images` of the one it stands on under reduced motion (D-317). */
-  still: number;
   /**
    * The hands that hold a thing, each with the thing it holds unless a play gives another, or with
    * null where only a play fills it.

@@ -1,0 +1,93 @@
+// The table of the animals' movements (D-834): a row for each creature and each thing it does or meets
+// in a fight, on the frames of its own sheets, timed by the rule the character's movements share.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CREATURE_MOVEMENTS } from "../../dist/browser/sim/data/creature-movements.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { SCENE_CREATURES } from "../../dist/browser/sim/data/scene.js";
+import {
+  movementImage,
+  movementLength,
+} from "../../dist/browser/view/scene-movement.js";
+
+/** What a creature does or meets in a fight, written out. */
+const THINGS_DONE = [
+  "bite",
+  "biteHeldOff",
+  "dodge",
+  "hurt",
+  "lostTurn",
+  "threat",
+  "balanceLost",
+  "fall",
+  "runIn",
+  "runOff",
+  "blownOff",
+];
+
+test("every creature has a row for each thing it does or meets in a fight", () => {
+  // decision: D-834 "The game's data give each creature a description of its own for each thing it does or meets in a fight"
+  // decision: D-711 "An animal moves by a description of its own, made of its own frames (D-834)."
+  assert.deepEqual(
+    Object.keys(CREATURE_MOVEMENTS).toSorted(),
+    Object.keys(CREATURES).toSorted(),
+  );
+  for (const [creature, rows] of Object.entries(CREATURE_MOVEMENTS))
+    assert.deepEqual(
+      Object.keys(rows).toSorted(),
+      THINGS_DONE.toSorted(),
+      creature,
+    );
+});
+
+test("every image of every row is a frame of that creature's own sheets, moved by whole pixels", () => {
+  for (const [creature, rows] of Object.entries(CREATURE_MOVEMENTS))
+    for (const [done, { images, beatMs, still }] of Object.entries(rows)) {
+      const where = `${creature} ${done}`;
+      assert.ok(beatMs > 0, where);
+      assert.ok(Number.isInteger(still) && still >= 0, where);
+      assert.ok(still < images.length, where);
+      for (const { sheet, frame, shift } of images) {
+        const picture = SCENE_CREATURES[creature][sheet];
+        assert.ok(picture, `${where} ${sheet}`);
+        assert.ok(
+          Number.isInteger(frame) && frame >= 0 && frame < picture.frames,
+          `${where} ${sheet} ${frame}`,
+        );
+        if (shift !== undefined) {
+          assert.ok(Number.isInteger(shift.forward), where);
+          assert.ok(Number.isInteger(shift.up), where);
+        }
+      }
+    }
+});
+
+test("a bite that takes no health looks different from one that takes it", () => {
+  // decision: D-833 "A creature's bite that takes no health looks different in the scene from one that takes health"
+  for (const [creature, { bite, biteHeldOff }] of Object.entries(
+    CREATURE_MOVEMENTS,
+  ))
+    assert.notDeepEqual(biteHeldOff.images, bite.images, creature);
+});
+
+test("a row is timed by the beats of its images, as a character's movement is", () => {
+  const { fall } = CREATURE_MOVEMENTS.wolf;
+  // Four images of 70 ms, the last of them for two beats.
+  assert.equal(movementLength(fall), 350);
+  const frame = (passed, given) => movementImage(fall, passed, given).frame;
+  assert.equal(frame(69, null), 0);
+  assert.equal(frame(70, null), 1);
+  assert.equal(frame(210, null), 3);
+  assert.equal(frame(5000, null), 3, "it stands on its last image");
+  // Half the time: every image lasts half as long.
+  assert.equal(frame(35, 175), 1);
+  assert.equal(frame(null, null), 3, "the still picture of reduced motion");
+});
+
+test("a row that repeats starts again after its last image", () => {
+  const { runIn } = CREATURE_MOVEMENTS.fox;
+  // Four frames of the run sheet of 160 ms each.
+  assert.equal(movementLength(runIn), 640);
+  assert.equal(movementImage(runIn, 640).frame, 0);
+  assert.equal(movementImage(runIn, 800).frame, 1);
+});
