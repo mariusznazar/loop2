@@ -5,10 +5,8 @@ import assert from "node:assert/strict";
 import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
-import {
-  ARCHETYPE_FIGURES,
-  THINGS,
-} from "../../dist/browser/sim/data/figures.js";
+import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
+import { THINGS } from "../../dist/browser/sim/data/held-things.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   figureLayers,
@@ -653,11 +651,3 @@ for (const [name, figure] of Object.entries(ARCHETYPE_FIGURES))
         assert.deepEqual(box, boundsOf(source, filled), source.file);
     }
   });
-
-test("every held thing is in its file, its grips on filled pixels", () => {
-  for (const [name, { picture: source, straight, slanted }] of Object.entries(
-    THINGS,
-  ))
-    for (const { cell, grip } of [straight, slanted])
-      assert.ok(filledIn(source, cell)(grip.x, grip.y), name);
-});

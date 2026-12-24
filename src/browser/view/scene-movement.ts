@@ -4,8 +4,8 @@
  * the data play. The movements and the plays are arguments, and no kind of doing is named here
  * (D-18). Pure; nothing runs when the module is imported.
  */
-import { THINGS } from "../sim/data/figures.js";
 import type { Figure, Things } from "../sim/data/figures.js";
+import { THINGS } from "../sim/data/held-things.js";
 import { MOVEMENTS, PLAYS } from "../sim/data/movements.js";
 import type {
   DescribedMovement,

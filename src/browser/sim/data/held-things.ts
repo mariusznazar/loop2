@@ -1,0 +1,34 @@
+/**
+ * The things a hand can hold (D-711), by their identifiers, apart from the figures that hold them.
+ * One sheet holds them all, two cells for a thing.
+ */
+import type { CellPixel, HeldThing, Things } from "./figures.js";
+import type { ScenePicture } from "./scene.js";
+
+const HELD_WEAPONS = {
+  file: "held-weapons.png",
+  width: 20,
+  height: 20,
+  frames: 10,
+} as const satisfies ScenePicture;
+
+/** A weapon of the sheet: its straight drawing in `cell`, its slanted one in the cell after it. */
+function weapon(
+  cell: number,
+  straight: CellPixel,
+  slanted: CellPixel,
+): HeldThing {
+  return {
+    picture: HELD_WEAPONS,
+    straight: { cell, grip: straight },
+    slanted: { cell: cell + 1, grip: slanted },
+  };
+}
+
+export const THINGS: Things = {
+  stick: weapon(0, { x: 8, y: 7 }, { x: 7, y: 7 }),
+  club: weapon(2, { x: 9, y: 6 }, { x: 6, y: 6 }),
+  stoneKnife: weapon(4, { x: 9, y: 7 }, { x: 7, y: 7 }),
+  spear: weapon(6, { x: 9, y: 9 }, { x: 7, y: 7 }),
+  fangKnife: weapon(8, { x: 8, y: 7 }, { x: 7, y: 7 }),
+};

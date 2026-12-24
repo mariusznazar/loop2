@@ -24,6 +24,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/figure-parts.ts` | copy | — |
 | `src/browser/sim/data/figures.ts` | copy | — |
 | `src/browser/sim/data/former-names.ts` | copy | D-549 |
+| `src/browser/sim/data/held-things.ts` | copy | — |
 | `src/browser/sim/data/creatures.ts` | copy | — |
 | `src/browser/sim/data/gear.ts` | copy | — |
 | `src/browser/sim/data/hints.ts` | copy | — |

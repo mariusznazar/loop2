@@ -1,5 +1,5 @@
 /**
- * How each character draws the common parts of `figure-parts.ts` (D-711), and the things
+ * How each character draws the common parts of `figure-parts.ts` (D-711), and the form of a thing
  * a hand can hold. A figure made of finished frames is the same form with fewer parts: a cell with
  * the body whole stands in the place of the torso, and the parts painted into it are null.
  */
@@ -79,8 +79,6 @@ export type HeldThing = {
 };
 
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
-
-export const THINGS: Things = {};
 
 /**
  * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that

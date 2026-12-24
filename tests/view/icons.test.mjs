@@ -763,6 +763,7 @@ const PACK_OF_SPRITE = {
   "fox-idle.png": OWN_DRAWING,
   "fox-poses.png": OWN_DRAWING,
   "fox-run.png": OWN_DRAWING,
+  "held-weapons.png": OWN_DRAWING,
   "herb.png": OWN_DRAWING,
   "login-backdrop.png": "Pixel Crawler",
   "mage-bend.png": OWN_DRAWING,
