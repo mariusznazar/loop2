@@ -5,6 +5,9 @@ import {
   type ConditionTarget,
 } from "./data/conditions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { MAPS } from "./data/maps.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
+import { keptPieceByPiece } from "./pieces.js";
 import type { Action, Condition } from "./types.js";
 
 /** An action that names an item as its target. */
@@ -30,14 +33,33 @@ export function conditionTarget(kind: Condition["kind"]): ConditionTarget {
 
 /**
  * The items a kind of action takes as its target: the items of the data, in the data's order, whose
- * row holds the property the action's row names; none for a kind that takes no item. Read from the
- * tables at each call, never kept from the load, so a table the balance instrument lays over the
- * data is read too.
+ * row holds the property the action's row names, and, where the row asks it, that are kept piece by
+ * piece; none for a kind that takes no item. Read from the tables at each call, never kept from the
+ * load, so a table the balance instrument lays over the data is read too.
  */
 export function itemTargets(kind: Action["kind"]): ItemId[] {
   const targets = (ACTIONS[kind] as ActionDef).itemTargets;
   if (targets === undefined) return [];
   return (Object.keys(ITEMS) as ItemId[]).filter(
-    (id) => ITEMS[id][targets.property] !== undefined,
+    (id) =>
+      ITEMS[id][targets.property] !== undefined &&
+      (targets.keptPieceByPiece !== true || keptPieceByPiece(id)),
+  );
+}
+
+/**
+ * The resources a kind of action takes as its target: the resources of the data that lie on a map of
+ * the data, in the data's order, and, where the row asks it, that are food; none for a kind that takes
+ * no resource. Read from the tables at each call, as `itemTargets` reads them.
+ */
+export function resourceTargets(kind: Action["kind"]): ResourceId[] {
+  const targets = (ACTIONS[kind] as ActionDef).resourceTargets;
+  if (targets === undefined) return [];
+  const onMaps = new Set(
+    Object.values(MAPS).flatMap((map) => map.resources.map((each) => each.id)),
+  );
+  return (Object.keys(RESOURCES) as ResourceId[]).filter(
+    (id) =>
+      onMaps.has(id) && (targets.food !== true || ITEMS[id].food !== undefined),
   );
 }

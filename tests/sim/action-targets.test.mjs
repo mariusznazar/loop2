@@ -10,8 +10,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   itemTargets,
+  resourceTargets,
   takesItem,
 } from "../../dist/browser/sim/action-targets.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -821,4 +823,64 @@ test("„Zjedz”, „Zasil” and „Zapal” whose target is no longer in the 
         verb,
       );
   });
+});
+
+/** Runs `body` with the rows laid on the built `ACTIONS`, and takes them off again after it. */
+function withActions(rows, body) {
+  for (const id of Object.keys(rows))
+    assert.ok(
+      !Object.hasOwn(ACTIONS, id),
+      `precondition: ${id} is no action of the data`,
+    );
+  Object.assign(ACTIONS, rows);
+  try {
+    return body();
+  } finally {
+    for (const id of Object.keys(rows)) delete ACTIONS[id];
+  }
+}
+
+test("an action whose row keeps its item targets to the items kept piece by piece takes the weapons kept in pieces and no weapon counted by number", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  withActions(
+    {
+      probeCut: { itemTargets: { property: "weapon", keptPieceByPiece: true } },
+    },
+    () => {
+      // The weapons of the data kept in pieces, in the data's order: the club, the stone knife, the spear and the fang knife.
+      assert.deepEqual(itemTargets("probeCut"), [
+        "club",
+        "stoneKnife",
+        "spear",
+        "fangKnife",
+      ]);
+      assert.equal(
+        itemTargets("probeCut").includes("stick"),
+        false,
+        "the stick is counted by number",
+      );
+    },
+  );
+});
+
+test("an action whose row takes its resource targets only as food takes the berry and the mushroom of the maps and no stick, and one without the mark takes the stick", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  withActions(
+    {
+      probeEat: { resourceTargets: { food: true } },
+      probeTake: { resourceTargets: {} },
+    },
+    () => {
+      assert.deepEqual(resourceTargets("probeEat"), ["berry", "mushroom"]);
+      assert.ok(
+        resourceTargets("probeTake").includes("stick"),
+        "the stick lies on the maps and takes no food mark",
+      );
+    },
+  );
+  assert.deepEqual(
+    resourceTargets("explore"),
+    [],
+    "an action that takes no resource has none",
+  );
 });

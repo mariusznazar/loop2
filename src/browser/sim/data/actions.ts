@@ -54,7 +54,16 @@ export type ActionDef = {
    * gives it its targets, so the targets are the items whose row holds it. Absent for an action
    * that takes no item.
    */
-  itemTargets?: { property: TargetProperty };
+  itemTargets?: {
+    property: TargetProperty;
+    /** Where present, narrows the targets to the items kept piece by piece (D-469). */
+    keptPieceByPiece?: true;
+  };
+  /**
+   * Present for an action that takes a resource as its target: the resources that lie on a map of the
+   * data. `food`, where present, narrows them to the resources that are food (D-443).
+   */
+  resourceTargets?: { food?: true };
   /**
    * Present for an action that takes a target, an item or a resource: the question step 2 of the pick
    * puts above its cells, such as „Co zebrać?”. Absent for an action that takes no target.
