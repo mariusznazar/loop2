@@ -695,6 +695,77 @@ test("actions carry their labels, status texts and the fixed explore duration", 
   });
 });
 
+test("the actions the branches open carry their groups, labels, status texts and prices", () => {
+  // decision: D-773 "„Wielka odnowa”, a spell with no target that the bought branch of the same name opens, mends outside combat, in 40 game minutes and for 30 nature energy, both the weapon kept piece by piece in the main hand and the shield in the second hand."
+  // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes"
+  // decision: D-774 "„Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece"
+  // decision: D-771 "„Kopnij w łapę”, an action of combat with no target and no item that the bought branch „Kop w łapę” opens"
+  // The words, the groups and the prices written out from the task's words for each action (D-290).
+  assert.equal(ACTIONS.dismantleCampfire.label, "Rozbierz — ognisko");
+  assert.equal(ACTIONS.dismantleCampfire.group, "fire");
+  assert.equal(ACTIONS.dismantleCampfire.status, "Rozbiera ognisko");
+  assert.equal(ACTIONS.throwWeapon.label, "Rzuć");
+  assert.equal(ACTIONS.throwWeapon.group, "foodAndCombat");
+  assert.equal(ACTIONS.throwWeapon.question, "Czym rzucić?");
+  assert.equal(ACTIONS.throwWeapon.status, "Rzuca");
+  assert.equal(ACTIONS.throwWeapon.minutes, null);
+  assert.equal(
+    ACTIONS.throwWeapon.description,
+    "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
+  );
+  assert.deepEqual(ACTIONS.throwWeapon.combat, {
+    throws: "target",
+    multiplier: 3,
+  });
+  assert.equal(ACTIONS.kickPaw.label, "Kopnij w łapę");
+  assert.equal(ACTIONS.kickPaw.group, "foodAndCombat");
+  assert.equal(ACTIONS.kickPaw.combat.leaves.divisor, 3);
+  assert.equal(ACTIONS.summon.label, "Przywołaj");
+  assert.equal(ACTIONS.summon.group, "spells");
+  assert.equal(ACTIONS.summon.question, "Co przywołać?");
+  assert.equal(ACTIONS.summon.status, "Przywołuje jedzenie");
+  assert.equal(ACTIONS.summon.minutes, 5);
+  assert.equal(ACTIONS.summon.natureEnergy, 35);
+  assert.equal(
+    ACTIONS.summon.description,
+    "Czar, który sprowadza do plecaka jedzenie ze znanego kafelka w pobliżu.",
+  );
+  assert.equal(ACTIONS.greatRenewal.label, "Wielka odnowa");
+  assert.equal(ACTIONS.greatRenewal.group, "spells");
+  assert.equal(ACTIONS.greatRenewal.status, "Odnawia broń i tarczę");
+  assert.equal(ACTIONS.greatRenewal.minutes, 40);
+  assert.equal(ACTIONS.greatRenewal.natureEnergy, 30);
+  assert.equal(
+    ACTIONS.greatRenewal.description,
+    "Długi czar, który naprawia naraz broń i tarczę w rękach postaci, ale tylko do połowy zużycia.",
+  );
+});
+
+test("the condition „Napaść możliwa za mniej niż” takes its minutes from 1 to 240 in steps of 1, starting at 40, in the unit min", () => {
+  // decision: D-376 "A condition that takes a number accepts it from a minimum to a maximum, both included, on a step counted from the minimum, and holds while the value it reads is below the number and not at it"
+  // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name:"
+  // D-772 says that „Czujność” of „Unik przed ciosem” opens this condition.
+  // The range and the unit written out from the task: from 1 to 240 minutes in steps of 1, the default 40.
+  assert.equal(
+    CONDITIONS.attackPossibleWithin.label,
+    "Napaść możliwa za mniej niż",
+  );
+  assert.equal(CONDITIONS.attackPossibleWithin.group, "other");
+  assert.equal(CONDITIONS.attackPossibleWithin.unit, "min");
+  assert.equal(CONDITIONS.attackPossibleWithin.defaultValue, 40);
+  assert.equal(CONDITIONS.attackPossibleWithin.min, 1);
+  assert.equal(CONDITIONS.attackPossibleWithin.max, 240);
+  assert.equal(CONDITIONS.attackPossibleWithin.step, 1);
+  assert.deepEqual(CONDITIONS.attackPossibleWithin.revealedBy, {
+    kind: "treeDiscovered",
+    skill: "dodging",
+  });
+  assert.equal(
+    CONDITIONS.attackPossibleWithin.description,
+    "Spełniony, gdy do chwili, od której stworzenie może napaść, zostało mniej minut, niż podano.",
+  );
+});
+
 test("„Wyrzuć” is a gathering action of one game minute, revealed by a full backpack, targeting every item by its keeping property, with the trash-can icon", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”"
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć”."
@@ -812,6 +883,7 @@ test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a str
 test("each action names its group and each condition its group in the pick", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”"
   // decision: D-290 "The pick of an action sets the actions in six named groups"
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Żywność i walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Napaść możliwa za mniej niż” last in Inne."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Puste; Plecak — Zapas, Mam co najmniej; Teren — Tu leży, Zostało mniej niż — ognisko, Z dala od — ognisko; and Inne — Zawsze, Przeciwnik ma poniżej."
   assert.deepEqual(
     Object.entries(ACTIONS).map(([id, action]) => [id, action.group]),
@@ -829,10 +901,13 @@ test("each action names its group and each condition its group in the pick", () 
       ["flintCampfire", "fire"],
       ["flintItem", "fire"],
       ["feedCampfire", "fire"],
+      ["dismantleCampfire", "fire"],
       ["eat", "foodAndCombat"],
       ["tend", "foodAndCombat"],
       ["strike", "foodAndCombat"],
+      ["throwWeapon", "foodAndCombat"],
       ["kick", "foodAndCombat"],
+      ["kickPaw", "foodAndCombat"],
       ["dodge", "foodAndCombat"],
       ["spark", "foodAndCombat"],
       ["gust", "foodAndCombat"],
@@ -847,7 +922,9 @@ test("each action names its group and each condition its group in the pick", () 
       ["patch", "crafting"],
       ["wrap", "spells"],
       ["sense", "spells"],
+      ["summon", "spells"],
       ["renew", "spells"],
+      ["greatRenewal", "spells"],
     ],
   );
   const written = {
@@ -863,12 +940,18 @@ test("each action names its group and each condition its group in the pick", () 
     awayFromCampfire: "terrain",
     emptyPlace: "body",
     opponentHealthBelow: "other",
+    attackPossibleWithin: "other",
   };
   assert.deepEqual(
     Object.fromEntries(
       Object.entries(CONDITIONS).map(([id, def]) => [id, def.group]),
     ),
     written,
+  );
+  // D-290: „Napaść możliwa za mniej niż” stands last in Inne.
+  assert.deepEqual(
+    Object.keys(CONDITIONS).filter((id) => CONDITIONS[id].group === "other"),
+    ["always", "opponentHealthBelow", "attackPossibleWithin"],
   );
 });
 
@@ -1604,6 +1687,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "craftCampfire" },
           { action: "feedCampfire" },
+          { action: "dismantleCampfire" },
           { action: "craft", item: "firewood" },
           { action: "craft", item: "torch" },
         ],
@@ -1612,8 +1696,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Jedzenie",
         [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
       ],
-      ["Walka bronią jednoręczną", [{ action: "strike" }]],
-      ["Kopanie", [{ action: "kick" }]],
+      [
+        "Walka bronią jednoręczną",
+        [{ action: "strike" }, { action: "throwWeapon" }],
+      ],
+      ["Kopanie", [{ action: "kick" }, { action: "kickPaw" }]],
       ["Unik przed ciosem", [{ action: "dodge" }]],
       [
         "Opatrywanie małych ran",
@@ -1673,8 +1760,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ["Rzucanie czaru Otulina", [{ action: "wrap" }]],
       ["Rzucanie czaru Iskra", [{ action: "spark" }]],
       ["Rzucanie czaru Podmuch", [{ action: "gust" }, { action: "gale" }]],
-      ["Rzucanie czaru Wyczucie", [{ action: "sense" }]],
-      ["Rzucanie czaru Odnowa", [{ action: "renew" }]],
+      ["Rzucanie czaru Wyczucie", [{ action: "sense" }, { action: "summon" }]],
+      [
+        "Rzucanie czaru Odnowa",
+        [{ action: "renew" }, { action: "greatRenewal" }],
+      ],
       ["Rzucanie czaru Żar", [{ action: "ember" }]],
       ["Rzucanie czaru Szron", [{ action: "frost" }]],
     ],
@@ -1990,6 +2080,48 @@ const ROWS = [
     // D-150: „Zawierucha” is discovered with the tree of „Podmuch”, the tree whose branch opens it.
     event: { kind: "treeDiscovered", skill: "gustSpell" },
     actions: ["gale"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-772: the branch „Rozbiórka” opens „Rozbierz — ognisko”, which its tree reveals with it.
+    event: { kind: "treeDiscovered", skill: "campfireCrafting" },
+    actions: ["dismantleCampfire"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-772: the branch „Kop w łapę” opens „Kopnij w łapę”, which its tree reveals with it.
+    event: { kind: "treeDiscovered", skill: "kicking" },
+    actions: ["kickPaw"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-772: the branch „Rzut bronią” of this tree opens „Rzuć — {broń}”, which the tree reveals with it.
+    event: { kind: "treeDiscovered", skill: "oneHandedCombat" },
+    actions: ["throwWeapon"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-772: the branch „Czujność” opens the condition „Napaść możliwa za mniej niż”, revealed with its tree.
+    event: { kind: "treeDiscovered", skill: "dodging" },
+    actions: [],
+    conditions: ["attackPossibleWithin"],
+    items: [],
+  },
+  {
+    // D-772: the branch „Przywołanie” opens „Przywołaj — {jedzenie}”, which its tree reveals with it.
+    event: { kind: "treeDiscovered", skill: "senseSpell" },
+    actions: ["summon"],
+    conditions: [],
+    items: [],
+  },
+  {
+    // D-772: the branch „Wielka odnowa” opens the spell of the same name, revealed with its tree.
+    event: { kind: "treeDiscovered", skill: "renewSpell" },
+    actions: ["greatRenewal"],
     conditions: [],
     items: [],
   },

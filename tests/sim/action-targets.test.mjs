@@ -17,6 +17,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   createCharacter,
@@ -883,4 +884,122 @@ test("an action whose row takes its resource targets only as food takes the berr
     [],
     "an action that takes no resource has none",
   );
+});
+
+/** Runs `body` with each table's rows laid on the built table, and takes them off again after it. */
+function withLayers(layers, body) {
+  for (const [table, rows] of layers)
+    for (const id of Object.keys(rows))
+      assert.ok(
+        !Object.hasOwn(table, id),
+        `precondition: ${id} is no row of the data`,
+      );
+  for (const [table, rows] of layers) Object.assign(table, rows);
+  try {
+    return body();
+  } finally {
+    for (const [table, rows] of layers)
+      for (const id of Object.keys(rows)) delete table[id];
+  }
+}
+
+/** A weapon kept piece by piece, and a food on a map of its own: neither the game's data hold. */
+const KNUCKLE = {
+  ...WORDS,
+  name: "kość",
+  weapon: { damage: 8, blows: 10 },
+  keeping: "piece-by-piece",
+};
+const NUT = { ...WORDS, name: "orzech", food: { satiety: 20 } };
+const NUT_RESOURCE = {
+  name: "orzech",
+  gender: "masculine",
+  accusative: "orzecha",
+  instrumental: "orzechem",
+  plural: { few: "orzechy", many: "orzechów" },
+  icon: "mushrooms",
+  iconTitle: "Mushrooms icon",
+  description: "Orzech z krzaka.",
+};
+const GROVE = { resources: [{ id: "probeNut", density: 1, stock: 3 }] };
+
+test("a weapon kept piece by piece laid over the data becomes a target of „Rzuć”, and a weapon counted by number does not", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  // decision: D-774 "„Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece, the club, the stone knife, the fang knife or the spear, and never the stick, which is counted in pieces"
+  assert.deepEqual(itemTargets("throwWeapon"), [
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+  ]);
+  withLayers([[ITEMS, { probeKnuckle: KNUCKLE }]], () => {
+    assert.deepEqual(itemTargets("throwWeapon"), [
+      "club",
+      "stoneKnife",
+      "spear",
+      "fangKnife",
+      "probeKnuckle",
+    ]);
+    assert.equal(
+      itemTargets("throwWeapon").includes("stick"),
+      false,
+      "the stick is counted in pieces",
+    );
+    const checked = (action) =>
+      checkProgram(programFromRules(rule(ALWAYS, action)), null);
+    assert.deepEqual(
+      programRules(checked({ kind: "throwWeapon", item: "probeKnuckle" }))[0]
+        .action,
+      { kind: "throwWeapon", item: "probeKnuckle" },
+    );
+    for (const item of ["stick", "berry", "probeNut", "unobtainium"])
+      assert.throws(
+        () => checked({ kind: "throwWeapon", item }),
+        (error) =>
+          error instanceof ProgramCheckError && error.message.includes(item),
+        `throwWeapon with ${item}`,
+      );
+  });
+  assert.deepEqual(itemTargets("throwWeapon"), [
+    "club",
+    "stoneKnife",
+    "spear",
+    "fangKnife",
+  ]);
+});
+
+test("a food laid on a map of its own becomes a target of „Przywołaj” after the berry and the mushroom, and a thing that is no food does not", () => {
+  // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
+  // decision: D-775 "„Przywołaj — {jedzenie}”, a spell outside combat that the bought branch „Przywołanie” opens, brings into the backpack one piece of a food that lies on the map, the berry or the mushroom, and never a stick, a stone or another thing that is no food"
+  assert.deepEqual(resourceTargets("summon"), ["berry", "mushroom"]);
+  withLayers(
+    [
+      [ITEMS, { probeNut: NUT }],
+      [RESOURCES, { probeNut: NUT_RESOURCE }],
+      [MAPS, { probeGrove: GROVE }],
+    ],
+    () => {
+      assert.deepEqual(resourceTargets("summon"), [
+        "berry",
+        "mushroom",
+        "probeNut",
+      ]);
+      const checked = (action) =>
+        checkProgram(programFromRules(rule(ALWAYS, action)), null);
+      assert.deepEqual(
+        programRules(checked({ kind: "summon", resource: "probeNut" }))[0]
+          .action,
+        { kind: "summon", resource: "probeNut" },
+      );
+      for (const resource of ["stick", "stone", "probeKnuckle", "unobtainium"])
+        assert.throws(
+          () => checked({ kind: "summon", resource }),
+          (error) =>
+            error instanceof ProgramCheckError &&
+            error.message.includes(resource),
+          `summon with ${resource}`,
+        );
+    },
+  );
+  assert.deepEqual(resourceTargets("summon"), ["berry", "mushroom"]);
 });

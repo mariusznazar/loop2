@@ -45,6 +45,7 @@ const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
 const campfireLeftBelow = (value) => ({ kind: "campfireLeftBelow", value });
 const healthBelow = (value) => ({ kind: "healthBelow", value });
 const opponentHealthBelow = (value) => ({ kind: "opponentHealthBelow", value });
+const attackSoon = (value) => ({ kind: "attackPossibleWithin", value });
 const AWAY = { kind: "awayFromCampfire" };
 const hereBelow = (value) => ({ kind: "hereBelow", resource, value });
 
@@ -323,6 +324,8 @@ test("the check takes each new kind's numbers from its minimum to its maximum on
     [opponentHealthBelow, 0, 100],
     [(value) => itemBelow(firstItem, value), 0, 50],
     [campfireLeftBelow, 0, 120],
+    // D-772, the task: from 1 to 240 minutes in steps of 1.
+    [attackSoon, 1, 240],
   ];
   for (const [make, min, max] of ranges) {
     for (const value of [min, max, min + 1, max - 1]) {
@@ -346,6 +349,7 @@ test("the check refuses a number that is no finite number, for every kind that t
     (value) => itemBelow(firstItem, value),
     campfireLeftBelow,
     hereBelow,
+    attackSoon,
   ];
   for (const make of makers) {
     for (const value of [
