@@ -84,6 +84,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/run-screen.tsx`                  | copy        | —        |
 | `src/browser/view/scene-actions.ts`                | copy        | —        |
 | `src/browser/view/scene-archetype.ts`              | copy        | —        |
+| `src/browser/view/scene-closer-view.ts`            | copy        | —        |
 | `src/browser/view/scene-depth.ts`                  | copy        | —        |
 | `src/browser/view/scene-fight-plan.ts`             | copy        | —        |
 | `src/browser/view/scene-fight-frame.ts`            | copy        | —        |
