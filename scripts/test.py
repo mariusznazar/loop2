@@ -13,6 +13,7 @@ starts Docker Desktop when no daemon answers, and the directories that run at th
 start it and await it once.
 """
 
+from collections import Counter
 import concurrent.futures
 from concurrent.futures.process import BrokenProcessPool
 from contextlib import redirect_stderr, redirect_stdout
@@ -56,6 +57,18 @@ INVARIANT_PROCESSES = 4
 PROCESSES_VARIABLE = "LOOP2_INVARIANT_PROCESSES"
 # A test that needs a Docker daemon asks for it by this call (D-390).
 DOCKER_CALL = "require_daemon"
+# The file of the invariants that takes longest by far, over two thirds of the whole wait of 4
+# processes: it starts first, or the run would wait for it alone at the end.
+LONGEST_INVARIANTS = "tests/invariants/test_local_start_access.py"
+# How a test ends other than by passing, in the words and the order of the last line of `unittest`,
+# each with the name of its list in a result.
+ENDS = {
+    "failures": "failures",
+    "errors": "errors",
+    "skipped": "skipped",
+    "expected failures": "expectedFailures",
+    "unexpected successes": "unexpectedSuccesses",
+}
 # The Node test files, in the order of their names, are dealt one by one to this many shares.
 NODE_SHARES = 3
 
@@ -199,10 +212,11 @@ def invariant_processes():
 
 def run_test_files(names):
     """Run Python test files one after another in this process, a process of the pool. Gives the
-    report, the number of tests run and whether all passed."""
+    report, whether all passed, the number of tests run and, by the names `unittest` gives them, how
+    many of them ended other than by passing."""
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
-    report, ran, passed = "", 0, True
+    report, passed, ran, ends = "", True, 0, Counter()
     for name in names:
         path = ROOT / name
         started = time.monotonic()
@@ -221,37 +235,44 @@ def run_test_files(names):
             report += "It exited before producing a test result.\n"
         for test, reason in result.skipped if result else ():
             report += f"skipped: {test.id()}: {reason}\n"
+        if result:
+            ends += Counter({end: len(getattr(result, kept)) for end, kept in ENDS.items()})
         if result is None or not result.wasSuccessful():
             report += output.buffer.getvalue().decode("utf-8")
             passed = False
         ran += count
-    return report, ran, passed
+    return report, passed, ran, ends
 
 
 def split_directory(directory, names):
     """Run the test files of one directory in several processes, each taking the next file as it
     ends one, so that no list of times is kept. The files whose tests need Docker go to one process
-    together, first, so that they never run beside each other."""
+    together, first, so that they never run beside each other, and the longest file goes next."""
     docker = [n for n in names if DOCKER_CALL in (ROOT / n).read_text(encoding="utf-8")]
-    groups = ([docker] if docker else []) + [[name] for name in names if name not in docker]
+    others = sorted(set(names) - set(docker), key=lambda n: (n != LONGEST_INVARIANTS, n))
+    groups = ([docker] if docker else []) + [[name] for name in others]
     processes = min(invariant_processes(), len(groups))
     started = time.monotonic()
-    report, ran, passed = f"== {directory}, processes: {processes}\n", 0, True
+    report, passed = f"== {directory}, processes: {processes}\n", True
+    ran, ends = 0, Counter()
     # A new process and not a copy of this one, on every system: this one has threads.
     context = multiprocessing.get_context("spawn")
     with concurrent.futures.ProcessPoolExecutor(processes, mp_context=context) as pool:
         pending = {pool.submit(run_test_files, group): group for group in groups}
         for done in concurrent.futures.as_completed(pending):
             try:
-                text, count, good = done.result()
+                text, good, count, other = done.result()
             except BrokenProcessPool:
                 text = f"No result, since a process died: {', '.join(pending[done])}\n"
-                count, good = 0, False
-            report, ran, passed = report + text, ran + count, passed and good
+                good, count, other = False, 0, Counter()
+            report, passed = report + text, passed and good
+            ran, ends = ran + count, ends + other
     passed = passed and ran > 0
     # The closing lines of `unittest`, by which the tests of every directory are counted.
     report += f"\nRan {ran} tests in {time.monotonic() - started:.3f}s\n\n"
-    sys.stdout.buffer.write((report + ("OK\n" if passed else "FAILED\n")).encode())
+    counts = ", ".join(f"{name}={ends[name]}" for name in ENDS if ends[name])
+    report += ("OK" if passed else "FAILED") + (f" ({counts})" if counts else "") + "\n"
+    sys.stdout.buffer.write(report.encode())
     sys.stdout.flush()
     return 0 if passed else 1
 

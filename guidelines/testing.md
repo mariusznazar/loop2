@@ -413,14 +413,15 @@ nieśledzony nie biegnie, więc sama nazwa ani obecność na dysku nie jest
 dowodem wykonania.
 
 Pliki `tests/invariants` idą w kilku procesach naraz, domyślnie w 4 (D-951);
-proces bierze następny plik, gdy skończy poprzedni. Inną liczbę daje zmienna
-środowiska `LOOP2_INVARIANT_PROCESSES`: 1 puszcza test po teście i bierze
-najmniej pamięci, więc ustaw ją niżej, gdy na komputerze pracuje kilka sesji.
-Test niezmiennika biegnie więc obok innych: pisze tylko w swoim katalogu
+proces bierze następny plik, gdy skończy poprzedni, a najdłuższy plik,
+`LONGEST_INVARIANTS` w `scripts/test.py`, rusza na początku. Inną liczbę daje
+zmienna środowiska `LOOP2_INVARIANT_PROCESSES`: 1 puszcza test po teście i
+bierze najmniej pamięci, więc ustaw ją niżej, gdy na komputerze pracuje kilka
+sesji. Test niezmiennika biegnie więc obok innych: pisze tylko w swoim katalogu
 tymczasowym albo w kopii drzewa i bierze port od systemu. Pliki, które proszą o
 Dockera wywołaniem `require_daemon`, bramka sama puszcza w jednym procesie,
 jeden po drugim. Raport katalogu podaje czas każdego pliku, a jego ostatnie
-wiersze liczbę testów całego katalogu.
+wiersze liczbę testów całego katalogu, z pominiętymi i z porażkami oczekiwanymi.
 
 Pełny przebieg dzieli się na części, żeby na GitHubie szedł na kilku maszynach
 naraz (D-950): `npm test -- --part <nazwa>` uruchamia jedną, a co do której

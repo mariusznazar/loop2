@@ -5,9 +5,11 @@ import os
 import re
 import unittest
 
-from gate_fixture import PASSES, GateFixture
+from gate_fixture import PASSES, ROOT, GateFixture
 
 SETTING = "LOOP2_INVARIANT_PROCESSES"
+# The file of the product's invariants that takes longest by far.
+LONGEST = "local_start_access"
 
 # A test that passes only once the tests of the other files, `others` of them, have begun as well.
 MEETS = """\
@@ -130,6 +132,40 @@ class InvariantProcesses(unittest.TestCase):
         # Breaking it: hand these files out one by one as the others.
         files = {name: DOCKER for name in ("a", "b", "c")} | {"d": PASSES}
         self.assert_passed(self.run_with(files))
+
+    def test_the_longest_file_starts_first_beside_the_files_that_need_docker(self):
+        # Breaking it: hand the files out in the order of their names, so that the run ends with one
+        # process busy on the longest file and the others idle.
+        # In one process the report gives the files in the order they were started.
+        files = {"a": PASSES, LONGEST: PASSES, "b": PASSES, "needs_docker": DOCKER}
+        result = self.run_with(files, processes="1")
+        self.assert_passed(result)
+        started = re.findall(r"(?m)^tests/invariants/test_(\w+)\.py: ", result.stdout)
+        self.assertEqual(started, ["needs_docker", LONGEST, "a", "b"])
+        # A new name of the file would leave the rule without its file.
+        self.assertTrue((ROOT / f"tests/invariants/test_{LONGEST}.py").is_file())
+
+    def test_the_last_line_counts_the_ends_other_than_passing_as_unittest_does(self):
+        # Breaking it: close with a bare OK, so that a test expected to fail counts as one that passed.
+        expected = PASSES.replace("    def", "    @unittest.expectedFailure\n    def")
+        files = {
+            "expected": expected.replace("pass\n", 'self.fail("known")\n'),
+            "expected_too": expected.replace("pass\n", 'self.fail("known")\n'),
+            "skips": PASSES.replace("pass\n", 'self.skipTest("no daemon")\n'),
+        }
+        result = self.run_with(files)
+        self.assert_passed(result)
+        self.assertIn("\nOK (skipped=1, expected failures=2)\n", result.stdout)
+        files = {
+            "expected": PASSES.replace("pass\n", 'self.fail("the reason")\n'),
+            "expected_too": expected,
+            "errs": PASSES.replace("pass\n", 'raise ValueError("odd")\n'),
+        }
+        result = self.run_with(files)
+        self.assert_failed(result)
+        self.assertIn(
+            "\nFAILED (failures=1, errors=1, skipped=1, unexpected successes=1)\n", result.stdout
+        )
 
     def test_a_file_that_fails_fails_the_run_and_shows_its_report_beside_the_count_of_all_tests(
         self,
