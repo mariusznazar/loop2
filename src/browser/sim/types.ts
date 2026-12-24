@@ -235,6 +235,9 @@ export type Wrap =
   | { kind: "timed"; minutesLeft: number }
   | { kind: "lasting"; blowsLeft: number };
 
+/** A warm meal that lasts on a map run (D-58): the whole game minutes left of it, from 1 to 60. */
+export type WarmMeal = { minutesLeft: number };
+
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */
 export type CombatVerbKind =
   | "strike"
@@ -499,6 +502,8 @@ export type MapRun = {
    * from the map run before (D-58).
    */
   wrap: Wrap | null;
+  /** The warm meal that lasts; none at the start of every map run, as no Otulina is (D-58). */
+  warmMeal: WarmMeal | null;
   /** None at start. */
   campfires: Campfire[];
   /** None at start. */

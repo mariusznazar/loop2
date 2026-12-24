@@ -92,6 +92,7 @@ import type {
   Tile,
   TripEntry,
   Understanding,
+  WarmMeal,
   Wear,
   Wrap,
 } from "./types.js";
@@ -868,6 +869,17 @@ function wrap(value: unknown): Wrap | null {
   return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](value);
 }
 
+/** The longest a warm meal can have left (D-58): the range of its number, not read from the data. */
+const WARM_MEAL_MOST_MINUTES = 60;
+
+/** The warm meal that lasts, or none: its whole minutes left, from 1 to 60. */
+function warmMeal(value: unknown): WarmMeal | null {
+  if (value === null) return null;
+  const minutesLeft = identity(fields(value, ["minutesLeft"]).minutesLeft);
+  if (minutesLeft > WARM_MEAL_MOST_MINUTES) refuse();
+  return { minutesLeft };
+}
+
 /** Nature energy from 0; above the cap of the data it reads as full (D-386). */
 function natureEnergy(value: unknown): number {
   return finite(value, 0);
@@ -1336,6 +1348,7 @@ const MAP_RUN_KEYS = [
   "hasNatureEnergy",
   "figure",
   "wrap",
+  "warmMeal",
   "campfires",
   "burningItems",
   "current",
@@ -1510,6 +1523,7 @@ function plainMapRun(
     hasNatureEnergy: flag(read.hasNatureEnergy),
     figure: archetypeFigure(read.figure, onMap),
     wrap: wrap(read.wrap),
+    warmMeal: warmMeal(read.warmMeal),
     campfires,
     burningItems,
     current,

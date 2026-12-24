@@ -236,9 +236,9 @@ export type MapRunOptions = {
 
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
- * generator of pieces started from the seed (D-22), and no Otulina (D-58). The character carries
- * the given traits, entry equipment, backpack pieces, gear, gear pieces and counts of blows,
- * copied, and a new character's where none are given (D-469, D-145).
+ * generator of pieces started from the seed (D-22), and no Otulina and no warm meal (D-58). The
+ * character carries the given traits, entry equipment, backpack pieces, gear, gear pieces and
+ * counts of blows, copied, and a new character's where none are given (D-469, D-145).
  */
 export function newMapRun(
   map: MapDef,
@@ -282,6 +282,7 @@ export function newMapRun(
     hasNatureEnergy,
     figure: figure && { ...figure, at: { ...figure.at } },
     wrap: null,
+    warmMeal: null,
     campfires: [],
     burningItems: [],
     wanderRandom: streamState(seed, "wander"),

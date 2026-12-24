@@ -28,6 +28,9 @@ export const MINUTES_BY_ACTION = {
   flintItem: 0,
   sharpen: 0,
   patch: 0,
+  dismantleCampfire: 0,
+  summon: 0,
+  greatRenewal: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
@@ -53,7 +56,8 @@ export const SEEN = {
 
 /**
  * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has.
+ * optional branch the game state has. The warm meal of a map run joined version 30 without a raise:
+ * no saved game of that version exists anywhere yet.
  */
 export const DOCUMENT = {
   version: 30,
@@ -1164,6 +1168,9 @@ export const DOCUMENT = {
         flintItem: 0,
         sharpen: 0,
         patch: 0,
+        dismantleCampfire: 0,
+        summon: 0,
+        greatRenewal: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1173,6 +1180,7 @@ export const DOCUMENT = {
       pieceRandom: 2718281828,
       flintRandom: 1618033988,
       wrap: { kind: "timed", minutesLeft: 40 },
+      warmMeal: { minutesLeft: 37 },
       characterCompletedMap: false,
       pausedForTutorial: false,
     },
@@ -1634,6 +1642,7 @@ export const DOCUMENT = {
           pieceRandom: 44,
           flintRandom: 55,
           wrap: { kind: "lasting", blowsLeft: 2 },
+          warmMeal: { minutesLeft: 12 },
         },
         runNumber: 4,
         completed: 3,
@@ -2079,6 +2088,7 @@ export const HEADQUARTERS = {
           pieceRandom: 3000000000,
           flintRandom: 4000000000,
           wrap: null,
+          warmMeal: null,
         },
         runNumber: 4,
         completed: 3,

@@ -166,6 +166,8 @@ const SKIPPED = [
     "defeatedAttacks",
     "wrap",
     "wrap.kind",
+    "warmMeal",
+    "warmMeal.minutesLeft",
     "character.at",
     "character.at.q",
     "character.at.r",
