@@ -343,6 +343,7 @@ export const DOCUMENT = {
               kind: "leatherTunic",
               numbers: { insulation: 27, minutes: 910 },
               wear: 45,
+              enchantment: { kind: "warmth", value: 60 },
             },
             legs: null,
             pocket1: null,
@@ -465,7 +466,12 @@ export const DOCUMENT = {
       resurrectionUsesSpent: 2,
       resurrectionNextReturnAtMs: 1760000028800000,
       chestPieces: [
-        { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4 },
+        {
+          kind: "club",
+          numbers: { damage: 11, blows: 19 },
+          wear: 4,
+          enchantment: { kind: "flame", value: 4 },
+        },
         {
           kind: "fiberCap",
           numbers: { insulation: 9, minutes: 470 },
@@ -759,6 +765,7 @@ export const DOCUMENT = {
             kind: "club",
             numbers: { damage: 13, blows: 24 },
             wear: 0,
+            enchantment: { kind: "ember", value: 5 },
             madeHere: true,
           },
           {

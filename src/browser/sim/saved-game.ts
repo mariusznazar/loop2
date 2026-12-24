@@ -4,6 +4,7 @@ import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { CONDITIONS } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
+import { ENCHANTMENTS } from "./data/enchanting.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
 import { MAPS, type MapDef, type MapId } from "./data/maps.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
@@ -33,7 +34,9 @@ import {
 import {
   keptPieceByPiece,
   pieceNumberNames,
+  takesEnchantment,
   wearLimit,
+  type Enchantment,
   type Piece,
 } from "./pieces.js";
 import { mapRunEnded } from "./run-end.js";
@@ -732,13 +735,32 @@ const PIECE_NUMBER_BOUNDS: Record<
   uses: { least: 1, most: Number.MAX_SAFE_INTEGER },
 };
 
+/** The keys a piece holds outside a map run: the enchantment (D-791) only where it has one. */
+function pieceKeys(
+  object: object,
+): ("kind" | "numbers" | "wear" | "enchantment")[] {
+  const keys = ["kind", "numbers", "wear"] as const;
+  return Object.hasOwn(object, "enchantment")
+    ? [...keys, "enchantment"]
+    : [...keys];
+}
+
+/** The enchantment of a piece of the item: a power of the data that goes into it, and its number. */
+function enchantment(value: unknown, item: ItemId): Enchantment {
+  const read = fields(value, ["kind", "value"]);
+  const kind = oneOf(read.kind, ENCHANTMENTS);
+  if (!takesEnchantment(item, kind)) refuse();
+  return { kind, value: integer(read.value, 1) };
+}
+
 /**
  * A piece (D-469, D-471) of a kind the data mark as kept piece by piece, with exactly the numbers
- * its kind names, each within its bounds, and its wear, from 0 and below the number it breaks at
- * (`wearLimit`).
+ * its kind names, each within its bounds, its wear, from 0 and below the number it breaks at
+ * (`wearLimit`), and the enchantment it may hold (D-791).
  */
 export function piece(value: unknown): Piece {
-  const read = fields(value, ["kind", "numbers", "wear"]);
+  const object = plainObject(value);
+  const read = fields(object, pieceKeys(object));
   const kind = oneOf(read.kind, ITEMS);
   if (!keptPieceByPiece(kind)) refuse();
   const names = pieceNumberNames(kind);
@@ -752,7 +774,10 @@ export function piece(value: unknown): Piece {
   }
   const wear = count(read.wear);
   if (wear >= wearLimit({ kind, numbers })) refuse();
-  return { kind, numbers, wear };
+  const held = Object.hasOwn(object, "enchantment")
+    ? { enchantment: enchantment(read.enchantment, kind) }
+    : {};
+  return { kind, numbers, wear, ...held };
 }
 
 /**
@@ -763,9 +788,7 @@ function runPiece(value: unknown): Piece {
   const object = plainObject(value);
   if (!Object.hasOwn(object, "madeHere")) return piece(object);
   const { madeHere, ...rest } = fields(object, [
-    "kind",
-    "numbers",
-    "wear",
+    ...pieceKeys(object),
     "madeHere",
   ]);
   if (madeHere !== true) refuse();
