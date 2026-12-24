@@ -24,7 +24,6 @@ import {
   COVERED,
   EXPLORE,
   gatherBelow,
-  programOf,
   rule,
   sent,
   WANDER,
@@ -110,7 +109,7 @@ function farProgram() {
   };
 }
 
-// The covered rule 2 three rules under the rule 1 that covers it: the pair the tab bar can hide (D-811).
+// The covered rule 2 three rules under the rule 1 that covers it: the pair the tab bar can hide.
 const far = {
   ...advanceMinutes(sent(farProgram()), 60).state,
   hints: { shown: Object.keys(HINTS), restored: false },
@@ -273,7 +272,6 @@ for (const layout of Object.keys(LAYOUTS)) {
 for (const layout of Object.keys(LAYOUTS)) {
   // Catches a cause that a pair set apart puts under the bar of tabs, which stays on top of the window.
   test(`the cause of a pair set apart stays in sight under the bar of tabs in the ${layout} layout`, async () => {
-    // decision: D-811 "„Pokaż obie reguły” in the explanation of the mark of a rule that surely will not start (D-305) sets the row of that rule and the row of the rule that is the cause apart with an outline in `warning` inside the edge of each row, until the explanation is folded, and changes the background of neither row."
     await game.onPage({ layout, player: withFar }, async ({ page }) => {
       await openGame(page, game.origin(), SCREENS.run);
       await page
@@ -292,7 +290,7 @@ for (const layout of Object.keys(LAYOUTS)) {
         .evaluate((row) => {
           const box = row.getBoundingClientRect();
           return row.contains(
-            document.elementFromPoint(
+            row.ownerDocument.elementFromPoint(
               box.left + 60,
               (box.top + box.bottom) / 2,
             ),
