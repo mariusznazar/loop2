@@ -1,0 +1,16 @@
+export default {file:"landscape-dead-zone.ts",prefix:"dead-zone",konst:"DEAD_ZONE",name:"Martwa strefa",key:"deadZone",keys:["trunk-tall","trunk-forked","trunk-leaning","trunk-fallen","stump","far","crack-broad","crack-long","crack-small"],
+head:"Martwa strefa: charred trunks and cracks in cracked ash-grey earth, with no trace of snow, before ash hills\n * with the poles of a burnt forest, and the layouts of its three maps (D-314, D-622).",
+note:"Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. The wide cracks lie\n * behind the places of the props and of the figures or in front of them, so that nobody stands over a gap.",
+layouts:[
+{id:"deadZone1",say:"The forked trunk at the left edge, the tall one at the right, the broad crack in front of the clearing.",
+strips:a note of the author,
+marks:[["crack-small",222,112,103],["crack-small",66,122,114,true],["crack-broad",190,151,132]],
+things:[["trunk-leaning",206,109],["stump",128,109],["trunk-tall",304,112],["trunk-forked",50,114]],left:[48,55],right:[304,50]},
+{id:"deadZone2",say:"A fallen trunk behind the clearing, the forked one on the right and a crack running into the distance.",
+strips:a note of the author,
+marks:[["crack-long",140,151,134,true],["crack-small",264,149,138]],
+things:[["stump",306,107],["trunk-tall",112,109],["trunk-fallen",172,111],["trunk-forked",276,110],["trunk-leaning",46,115]],left:[48,62],right:[276,60]},
+{id:"deadZone3",say:"The tall trunk left of the middle, the fallen one on the right and the broad crack behind the clearing.",
+strips:a note of the author,
+marks:[["crack-broad",168,124,107,true],["crack-long",64,151,133,true],["crack-small",262,150,137]],
+things:[["trunk-tall",86,110],["trunk-forked",198,111],["trunk-fallen",270,113],["stump",36,117]],left:[86,50],right:[212,56]}]};

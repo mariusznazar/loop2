@@ -1,0 +1,205 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/scene-depth.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ the camera: the scale of the ground falls evenly from 1 at line 136 to 0 at the horizon on line 80 (2.269ms)
+✔ a tree has twice its picture in the plane of the characters, less the farther it stands, and at equal scale its picture (1.9551ms)
+✔ the snow's pattern is the frame itself on the ground line, spreads about the middle column farther away, and is even at equal scale (0.592ms)
+✖ a standing thing has its foot in the middle of its lower edge, at the size its line gives it, and at equal scale at the size of its picture (3.2684ms)
+✖ a far strip whose lower edge is the horizon has the size of its picture, its middle where the data put it (0.993ms)
+✖ a side wall has the size of its picture and stands with its outer edge on its side of the frame (0.9132ms)
+✖ a mark on the ground narrows, runs to the middle column and packs its rows with the distance (0.8528ms)
+✖ the middle of a mark is the one the data give on its near line, also where that is not the ground line (0.7368ms)
+✖ at equal scale a mark keeps the width of its picture and its middle, stretched evenly between the same two lines (0.7858ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 3
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.1084
+
+✖ failing tests:
+
+test at tests\view\scene-depth.test.mjs:56:1
+✖ a standing thing has its foot in the middle of its lower edge, at the size its line gives it, and at equal scale at the size of its picture (3.2684ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   height: 0,
+  +   left: 0,
+  +   top: 0,
+  +   width: 0
+  -   height: 28,
+  -   left: 93,
+  -   top: 66,
+  -   width: 14
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:59:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { left: 0, top: 0, width: 0, height: 0 },
+    expected: { left: 93, top: 66, width: 14, height: 28 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-depth.test.mjs:70:1
+✖ a far strip whose lower edge is the horizon has the size of its picture, its middle where the data put it (0.993ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   height: 0,
+  +   left: 0,
+  +   top: 0,
+  +   width: 0
+  -   height: 20,
+  -   left: 120,
+  -   top: 60,
+  -   width: 60
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { left: 0, top: 0, width: 0, height: 0 },
+    expected: { left: 120, top: 60, width: 60, height: 20 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-depth.test.mjs:80:1
+✖ a side wall has the size of its picture and stands with its outer edge on its side of the frame (0.9132ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   height: 0,
+  -   height: 100,
+      left: 0,
+  +   top: 0,
+  +   width: 0
+  -   top: 20,
+  -   width: 40
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { left: 0, top: 0, width: 0, height: 0 },
+    expected: { left: 0, top: 20, width: 40, height: 100 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-depth.test.mjs:88:1
+✖ a mark on the ground narrows, runs to the middle column and packs its rows with the distance (0.8528ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   down: 0,
+  +   middle: 0,
+  +   width: 0
+  -   down: 1,
+  -   middle: 268,
+  -   width: 40
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:96:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { middle: 0, width: 0, down: 0 },
+    expected: { middle: 268, width: 40, down: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-depth.test.mjs:114:1
+✖ the middle of a mark is the one the data give on its near line, also where that is not the ground line (0.7368ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   down: 0,
+  +   middle: 0,
+  +   width: 0
+  -   down: 1,
+  -   middle: 218,
+  -   width: 20
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:122:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { middle: 0, width: 0, down: 0 },
+    expected: { middle: 218, width: 20, down: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\view\scene-depth.test.mjs:130:1
+✖ at equal scale a mark keeps the width of its picture and its middle, stretched evenly between the same two lines (0.7858ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      down: 0,
+  +   middle: 0,
+  +   width: 0
+  -   middle: 268,
+  -   width: 40
+    }
+  
+      at TestContext.<anonymous> (file:///tests/view/scene-depth.test.mjs:139:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { middle: 0, width: 0, down: 0 },
+    expected: { middle: 268, width: 40, down: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

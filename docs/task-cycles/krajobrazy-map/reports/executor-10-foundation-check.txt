@@ -1,0 +1,19 @@
+tests/view/scene-host.test.mjs:736: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-look.test.mjs:61: the quotation stands in no binding sentence of `D-553`
+tests/view/scene-look.test.mjs:87: the quotation stands in no binding sentence of `D-553`
+tests/view/scene-memory.test.mjs:164: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:985: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:1004: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:1056: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:1066: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:1091: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-picture.test.mjs:1105: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-timeline-moments.test.mjs:393: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-timeline-moments.test.mjs:403: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-timeline-moments.test.mjs:415: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-timeline-moments.test.mjs:424: the quotation stands in no binding sentence of `D-316`
+tests/view/scene-timeline-moments.test.mjs:445: the quotation stands in no binding sentence of `D-316`
+foundations/invariants.md:531: `application-build-drawings` reads `test` and no test cites it: no file git tracks whose name does not end in `.md` holds a line `invariant: application-build-drawings`
+foundations/invariants.md:611: `drawings-server-access` reads `test` and no test cites it: no file git tracks whose name does not end in `.md` holds a line `invariant: drawings-server-access`
+foundations/invariants.md:1241: `sprite-file-content` reads `test` and no test cites it: no file git tracks whose name does not end in `.md` holds a line `invariant: sprite-file-content`
+18 errors

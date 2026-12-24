@@ -1,0 +1,56 @@
+{"map":"forestRavine","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 291 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.390 to 0.401
+moved pixels between consecutive frames, at most 4589 of 79800 (5.75 %), frames 99 and 100 (frame 100, +1030 ms)
+  at most 1556 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 5507 of 79800 (6.90 %), at frame 282, +2897 ms
+{"map":"forestRavine2","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 289 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.365 to 0.375
+moved pixels between consecutive frames, at most 4145 of 79800 (5.19 %), frames 177 and 178 (frame 178, +1855 ms)
+  at most 1407 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 5461 of 79800 (6.84 %), at frame 269, +2788 ms
+{"map":"slope3","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 286 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.384 to 0.400
+moved pixels between consecutive frames, at most 7067 of 79800 (8.86 %), frames 160 and 161 (frame 161, +1661 ms)
+  at most 2728 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 9549 of 79800 (11.97 %), at frame 285, +2982 ms
+{"map":"forestClearcut2","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 290 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.441 to 0.452
+moved pixels between consecutive frames, at most 7357 of 79800 (9.22 %), frames 146 and 147 (frame 147, +1521 ms)
+  at most 2745 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 9998 of 79800 (12.53 %), at frame 288, +2970 ms
+{"map":"slopeRidge3","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 291 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.218 to 0.271
+moved pixels between consecutive frames, at most 5133 of 79800 (6.43 %), frames 165 and 166 (frame 166, +1709 ms)
+  at most 1982 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 8009 of 79800 (10.04 %), at frame 281, +2891 ms
+{"map":"wastelandDen","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 288 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.320 to 0.340
+moved pixels between consecutive frames, at most 4966 of 79800 (6.22 %), frames 30 and 31 (frame 31, +315 ms)
+  at most 1710 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 6440 of 79800 (8.07 %), at frame 273, +2824 ms
+{"map":"deadZone","movesWhileGoing":true,"standsInPause":true,"standsReduced":false,"heldEqual":true,"rect":[1280,33,137,672,304]}
+
+exit 0
+frames: 270 of 800 x 450 px; region 420 x 190 at 21,86 (79800 px)
+mean relative luminance: 0.299 to 0.300
+moved pixels between consecutive frames, at most 834 of 79800 (1.05 %), frames 112 and 113 (frame 113, +1291 ms)
+  at most 729 of them in one field of 213 x 160 frame px (341 x 256 screen px at scale 0.625); WCAG 2.3.1, the source of D-317, gives 8525 frame px (21824 screen px) as the general flash threshold
+moved pixels against the first frame, at most 2595 of 79800 (3.25 %), at frame 93, +988 ms
