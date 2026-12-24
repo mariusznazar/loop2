@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
+import { THINGS } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
 import {
@@ -21,10 +22,15 @@ const chosen = (kind, target = null, phase = "place") =>
 /** What a movement shows, whatever its name: a copy under another name is the same movement. */
 const shownBy = ({ images, beatMs }) => JSON.stringify([images, beatMs]);
 
-/** The things the character holds at the action, whatever its target. */
+/**
+ * The pictures of the things the character holds at the action, whatever its target: a copy of a thing
+ * under another name is the same thing.
+ */
 const thingsOf = (kind) =>
   [null, ...Object.keys(PLAYS[kind]?.targets ?? {})].flatMap((target) =>
-    Object.values(chosen(kind, target).held).filter(Boolean),
+    Object.values(chosen(kind, target).held)
+      .filter(Boolean)
+      .map((thing) => THINGS[thing].picture.file),
   );
 
 const HOW_TO_ADD =

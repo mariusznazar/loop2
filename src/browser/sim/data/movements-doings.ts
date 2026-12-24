@@ -351,7 +351,7 @@ const LIGHTS_HEARTH: DescribedMovement = {
   holds: { far: "palmFlame" },
 };
 
-/** „Skrzesaj — ognisko”: on both knees over the hearth, strikes sparks onto a wisp of dry grass. */
+/** „Skrzesaj — ognisko”: on one knee over the hearth, strikes sparks onto a wisp of dry grass. */
 const STRIKES_OVER_HEARTH: DescribedMovement = {
   kind: "described",
   images: [
@@ -414,8 +414,9 @@ const FEEDS_FIRE: DescribedMovement = {
 };
 
 /**
- * „Zapal”: a hand comes to the end of a branch, and the branch goes up burning. It goes no higher than
- * the hat, since the badge of the action stands over the head.
+ * „Zapal”: a hand comes to the end of a branch, and the branch goes up burning. Its slanted drawing is
+ * the branch not lit yet. It goes no higher than the hat, since the badge of the action stands over the
+ * head.
  */
 const LIGHTS_BRANCH: DescribedMovement = {
   kind: "described",

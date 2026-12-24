@@ -65,12 +65,12 @@ export const DOING_THINGS = {
   burningBranch: {
     picture: {
       file: "held-burning-branch.png",
-      width: 16,
+      width: 12,
       height: 23,
       frames: 2,
     },
     straight: { cell: 0, grip: { x: 4, y: 7 } },
-    slanted: { cell: 1, grip: { x: 4, y: 3 } },
+    slanted: { cell: 1, grip: { x: 2, y: 2 } },
   },
   tinderBranch: {
     picture: {
