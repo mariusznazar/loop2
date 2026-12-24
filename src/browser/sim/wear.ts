@@ -86,8 +86,8 @@ export function repairedWear(wear: Wear, item: ItemId): Wear {
 
 /**
  * The piece with `blows` of its wear given back (D-145, D-471): its wear lowered by them, to 0 at the
- * lowest, its kind and numbers as they were. The repair with rope and the spell „Odnów” both give back
- * through it. The piece passed is not changed.
+ * lowest, its kind and numbers as they were. The repair with rope and the spells „Odnów” and „Wielka
+ * odnowa” give back through it. The piece passed is not changed.
  */
 export function lessWorn(piece: Piece, blows: number): Piece {
   return { ...piece, wear: Math.max(0, piece.wear - blows) };
