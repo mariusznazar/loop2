@@ -778,6 +778,7 @@ const PACK_OF_SPRITE = {
   "wolf-bite.png": OWN_DRAWING,
   "wolf-death.png": OWN_DRAWING,
   "wolf-idle.png": OWN_DRAWING,
+  "wolf-poses.png": OWN_DRAWING,
   "wolf-run.png": OWN_DRAWING,
 };
 

@@ -2,13 +2,18 @@
 // in a fight, on the frames of its own sheets, timed by the rule the character's movements share.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CREATURE_MOVEMENTS } from "../../dist/browser/sim/data/creature-movements.js";
+import { isDeepStrictEqual } from "node:util";
+import {
+  CREATURE_MOVEMENTS,
+  CREATURE_POSES,
+} from "../../dist/browser/sim/data/creature-movements.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { SCENE_CREATURES } from "../../dist/browser/sim/data/scene.js";
 import {
   movementImage,
   movementLength,
 } from "../../dist/browser/view/scene-movement.js";
+import { decodePng } from "./png-pixels.mjs";
 
 /** What a creature does or meets in a fight, written out. */
 const THINGS_DONE = [
@@ -24,6 +29,22 @@ const THINGS_DONE = [
   "runOff",
   "blownOff",
 ];
+
+/** The sheets of a creature, with that of its poses where it has one. */
+const sheetsOf = (creature) => ({
+  ...SCENE_CREATURES[creature],
+  poses: CREATURE_POSES[creature],
+});
+
+/** The pixels of one frame of a sheet, rows of [r, g, b, a]. */
+const framePixels = ({ file, width }, frame) =>
+  decodePng(file).pixels.map((row) =>
+    row.slice(frame * width, (frame + 1) * width),
+  );
+
+/** The row of a frame, from its top, on which the figure's lowest pixel stands. */
+const lowestRow = (pixels) =>
+  pixels.findLastIndex((row) => row.some(([, , , alpha]) => alpha > 0));
 
 test("every creature has a row for each thing it does or meets in a fight", () => {
   // decision: D-834 "The game's data give each creature a description of its own for each thing it does or meets in a fight"
@@ -48,7 +69,7 @@ test("every image of every row is a frame of that creature's own sheets, moved b
       assert.ok(Number.isInteger(still) && still >= 0, where);
       assert.ok(still < images.length, where);
       for (const { sheet, frame, shift } of images) {
-        const picture = SCENE_CREATURES[creature][sheet];
+        const picture = sheetsOf(creature)[sheet];
         assert.ok(picture, `${where} ${sheet}`);
         assert.ok(
           Number.isInteger(frame) && frame >= 0 && frame < picture.frames,
@@ -68,6 +89,56 @@ test("a bite that takes no health looks different from one that takes it", () =>
     CREATURE_MOVEMENTS,
   ))
     assert.notDeepEqual(biteHeldOff.images, bite.images, creature);
+});
+
+test("the wolf is known by a picture of its own in each thing it does or meets in a turn", () => {
+  // decision: D-833 "A creature's bite that takes no health looks different in the scene from one that takes health"
+  const done = [
+    "bite",
+    "biteHeldOff",
+    "dodge",
+    "hurt",
+    "lostTurn",
+    "threat",
+    "balanceLost",
+  ];
+  const pixelsOf = ({ sheet, frame }) =>
+    framePixels(sheetsOf("wolf")[sheet], frame);
+  const rows = done.map((id) => {
+    const { images, still } = CREATURE_MOVEMENTS.wolf[id];
+    return { id, known: pixelsOf(images[still]), shown: images.map(pixelsOf) };
+  });
+  // The picture a row stands on under reduced motion is shown in no other row, moved or not.
+  for (const { id, known } of rows)
+    for (const other of rows)
+      if (other.id !== id)
+        for (const shown of other.shown)
+          assert.ok(!isDeepStrictEqual(shown, known), `${id} in ${other.id}`);
+});
+
+test("a creature's poses stand in frames of its own size, on the row its feet stand on", () => {
+  assert.ok(CREATURE_POSES.wolf, "the wolf has a sheet of poses");
+  for (const [creature, poses] of Object.entries(CREATURE_POSES)) {
+    const { idle } = SCENE_CREATURES[creature];
+    assert.deepEqual(
+      [poses.width, poses.height],
+      [idle.width, idle.height],
+      creature,
+    );
+    const { width, height } = decodePng(poses.file);
+    assert.deepEqual(
+      [width, height],
+      [poses.width * poses.frames, poses.height],
+      poses.file,
+    );
+    const feet = lowestRow(framePixels(idle, 0));
+    for (let frame = 0; frame < poses.frames; frame++)
+      assert.equal(
+        lowestRow(framePixels(poses, frame)),
+        feet,
+        `${poses.file} ${frame}`,
+      );
+  }
 });
 
 test("a row is timed by the beats of its images, as a character's movement is", () => {
