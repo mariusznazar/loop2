@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   depthOfLine,
+  groundPoint,
   HORIZON_LINE,
   markRow,
-  snowPoint,
   stripBox,
   thingBox,
-  treeSize,
+  thingSize,
   wallBox,
 } from "../../dist/browser/view/scene-depth.js";
 
@@ -25,32 +25,32 @@ test("the camera: the scale of the ground falls evenly from 1 at line 136 to 0 a
   assert.equal(depthOfLine(94), 960);
 });
 
-// Catches a forest of one scale where the setting asks for perspective, and a wrong factor.
-test("a tree has twice its picture in the plane of the characters, less the farther it stands, and at equal scale its picture", () => {
+// Catches a landscape of one scale where the setting asks for perspective, and a wrong factor.
+test("a standing thing has twice its picture in the plane of the characters, less the farther it stands, and at equal scale its picture", () => {
   // decision: D-349 "The scene draws its landscape in perspective, what stands farther away in it smaller"
   const picture = { file: "x.png", width: 28, height: 56, frames: 1 };
-  assert.deepEqual(treeSize(picture, 136, "perspective"), {
+  assert.deepEqual(thingSize(picture, 136, "perspective"), {
     width: 56,
     height: 112,
   });
-  assert.deepEqual(treeSize(picture, 108, "perspective"), {
+  assert.deepEqual(thingSize(picture, 108, "perspective"), {
     width: 28,
     height: 56,
   });
-  assert.deepEqual(treeSize(picture, 94, "perspective"), {
+  assert.deepEqual(thingSize(picture, 94, "perspective"), {
     width: 14,
     height: 28,
   });
-  assert.deepEqual(treeSize(picture, 94, "equal"), { width: 28, height: 56 });
-  assert.deepEqual(treeSize(picture, 94), { width: 14, height: 28 });
+  assert.deepEqual(thingSize(picture, 94, "equal"), { width: 28, height: 56 });
+  assert.deepEqual(thingSize(picture, 94), { width: 14, height: 28 });
 });
 
-// Catches a snow whose pixels do not shrink away from the viewer, or grow about another column.
-test("the snow's pattern is the frame itself on the ground line, spreads about the middle column farther away, and is even at equal scale", () => {
-  assert.deepEqual(snowPoint(268, 136, "perspective"), { x: 268, y: 136 });
-  assert.deepEqual(snowPoint(268, 108, "perspective"), { x: 368, y: -104 });
-  assert.deepEqual(snowPoint(68, 108, "perspective"), { x: -32, y: -104 });
-  assert.deepEqual(snowPoint(268, 108, "equal"), { x: 268, y: 108 });
+// Catches a ground whose pixels do not shrink away from the viewer, or grow about another column.
+test("the ground's pattern is the frame itself on the ground line, spreads about the middle column farther away, and is even at equal scale", () => {
+  assert.deepEqual(groundPoint(268, 136, "perspective"), { x: 268, y: 136 });
+  assert.deepEqual(groundPoint(268, 108, "perspective"), { x: 368, y: -104 });
+  assert.deepEqual(groundPoint(68, 108, "perspective"), { x: -32, y: -104 });
+  assert.deepEqual(groundPoint(268, 108, "equal"), { x: 268, y: 108 });
 });
 
 test("a standing thing has its foot in the middle of its lower edge, at the size its line gives it, and at equal scale at the size of its picture", () => {

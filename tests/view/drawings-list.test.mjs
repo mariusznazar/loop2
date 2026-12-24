@@ -457,6 +457,30 @@ test("the backgrounds of a kind have a cell for each of its maps in the order of
   );
 });
 
+// Catches a background lit by the chosen map or by a clear noon, and a variant lit by another map than
+// the one whose layout it stands in.
+test("each background carries the hour of its own map, and a variant the one of the first map", () => {
+  const night = { time: "night", weather: "blizzard" };
+  const noon = { time: "noon", weather: "clear" };
+  const list = drawingsList(
+    {
+      ...GAME_DRAWINGS,
+      kinds: { bog: bog() },
+      layouts: { bog1: bogLayout([10]), bog2: bogLayout([20]) },
+      maps: {
+        far: { name: "Daleko", kind: "bog", layout: "bog2", ...night },
+        near: { name: "Blisko", kind: "bog", layout: "bog1", ...noon },
+      },
+    },
+    [variant("landscapes", "bog", "a", ["reed"], 4, 4)],
+  );
+  const [row] = groupOf(list, "landscapes", "bog").rows;
+  assert.deepEqual(
+    row.cells.map((cell) => cell.drawing.hour),
+    [night, noon, night],
+  );
+});
+
 // Catches a background that asks the page for the pictures of its standing things alone, and a variant that
 // keeps the present picture of another part.
 test("a background hands over its whole layout and loads the pictures of every part, and a variant redraws them all", () => {

@@ -309,7 +309,7 @@ export function addThings(
     const material = pictureMaterial(href, grey, embers);
     const geometry = geometryOf(frame, frames);
     // Flames and dust let the light through, and a spell and a sign are no solid things, so they throw no
-    // shadow. A grey fire is out: its stones and wood shade the snow as any prop does.
+    // shadow. A grey fire is out: its stones and wood shade the ground as any prop does.
     const throwsShadow = grey || mark === undefined;
     const inAir = mark === "spell" || mark === "sign";
     return {

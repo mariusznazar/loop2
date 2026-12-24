@@ -60,8 +60,9 @@ export const DEAD_ZONE = {
   mayLeave: {},
 } as const satisfies SceneKind;
 
-/** Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. The wide cracks lie
- * behind the places of the props and of the figures or in front of them, so that nobody stands over a gap. */
+/** Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. The poles of the far
+ * strip carry no light, so the strip may be mirrored. The wide cracks lie behind the places of the props and
+ * of the figures or in front of them, so that nobody stands over a wide gap. */
 export const DEAD_ZONE_LAYOUTS = {
   /** The forked trunk at the left edge, the tall one at the right, the broad crack in front of the clearing. */
   deadZone1: {

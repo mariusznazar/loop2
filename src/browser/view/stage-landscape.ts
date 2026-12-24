@@ -27,8 +27,8 @@ import type {
 } from "../sim/data/scene-landscape.js";
 import {
   FAR_SCALE,
+  groundPoint,
   markRow,
-  snowPoint,
   stripBox,
   thingBox,
   wallBox,
@@ -138,7 +138,7 @@ function groundGeometry(
     { far: end ?? FARTHEST_LINE, near: SCENE.height, columns },
     (line, column) => {
       const x = (column * SCENE.width) / columns;
-      const point = snowPoint(x, line, farScale);
+      const point = groundPoint(x, line, farScale);
       return { x, across: point.x / tile.width, up: -point.y / tile.height };
     },
   );

@@ -43,7 +43,7 @@ const SUN_DISTANCE = 1000;
 const SHADOW = { width: 2048, height: 1024, radius: 2 };
 
 /**
- * The light of the fire hangs so far above it that the snow around takes it at a slant and the lit place
+ * The light of the fire hangs so far above it that the ground around takes it at a slant and the lit place
  * has no hard middle. From `range` on there is none of it.
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
@@ -82,10 +82,10 @@ export function replacedIn(text: string, mark: string, by: string): string {
 }
 
 /**
- * Makes the shader of an upright picture light it as the snow it stands on: each column of it takes the
+ * Makes the shader of an upright picture light it as the ground it stands on: each column of it takes the
  * light of the ground right under it, whatever its sheet has below its feet. By its own face a flat
  * picture would take nothing of a light behind it, so a figure in front of the fire would stay cold, and
- * its colours would part from those of the snow.
+ * its colours would part from those of the ground.
  */
 export function lightFromGround(
   shader: Pick<WebGLProgramParametersWithUniforms, "vertexShader">,
@@ -188,7 +188,7 @@ export function addLight(
   { look, landscape }: Pick<StageParts, "look" | "landscape">,
 ): StageLight {
   const { daylightAbove, firelight } = look;
-  // The snow throws the light of the sky back, so it comes from all sides alike.
+  // The ground throws the light of the sky back, so it comes from all sides alike.
   const sky = new AmbientLight(daylightAbove.colour, daylightAbove.strength);
   const sun = sunOf(look, landscape.layout);
   const fire = new PointLight(

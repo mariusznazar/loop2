@@ -22,7 +22,7 @@ export type SceneInstant = SceneTimes & { reducedMotion: boolean };
 
 /**
  * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
- * the snow and have embers; dust, which throws no shadow; the picture of a spell or the sign of a lasting
+ * the ground and have embers; dust, which throws no shadow; the picture of a spell or the sign of a lasting
  * effect, which throw none either and stand in the air in the plane of the characters. Only the timeline
  * sets it, from the data.
  */

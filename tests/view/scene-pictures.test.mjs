@@ -75,17 +75,17 @@ const DUNES_OWN = ownOf("dunes");
 const SPRITES = new URL("../../assets/sprites/", import.meta.url);
 
 /**
- * What a map of the made-up marsh needs in the game, whose plays are described movements, so that the
- * parts and every held thing's file are in it. The still picture of the kind is not one of it.
+ * What a map of the made-up marsh needs in the game, whose described movements bring in the parts and
+ * every held thing's file. The still picture of the kind is not one of it.
  */
 const GAME_SET = [
   ...COMMON,
   "/sprites/mage-parts.png",
   "/sprites/craftsman-parts.png",
+  ...MARSH_OWN,
   ...readdirSync(SPRITES)
     .filter((name) => name.startsWith("held-"))
     .map((name) => `/sprites/${name}`),
-  ...MARSH_OWN,
 ];
 
 const BUSH = "/sprites/berry-bush.png";

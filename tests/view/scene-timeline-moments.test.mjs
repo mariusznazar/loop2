@@ -64,7 +64,7 @@ const LAST_PLAQUES = [
   [198, 56, 1],
 ];
 
-test("the plaques of a discovery come out of the forest one after another, 600 ms each and 150 ms apart", () => {
+test("the plaques of a discovery come out of the landscape one after another, 600 ms each and 150 ms apart", () => {
   // decision: D-322 "In the three moments in which time stands still, a discovery, a death and a completion, the scene plays an effect once"
   const scene = discovery();
   const start = after(scene, 0);

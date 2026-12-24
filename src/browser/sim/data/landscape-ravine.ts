@@ -65,7 +65,7 @@ export const RAVINE_LAYOUTS = {
     kind: "ravine",
     strips: [{ picture: PICTURES.bend, x: 168, y: 80, mirrored: false }],
     marks: [
-      { picture: PICTURES.stream, x: 214, near: 150, far: 91, mirrored: false },
+      { picture: PICTURES.stream, x: 214, near: 152, far: 91, mirrored: false },
     ],
     things: [
       { picture: PICTURES.slide, x: 86, y: 112, mirrored: false },
@@ -95,16 +95,16 @@ export const RAVINE_LAYOUTS = {
     groundEnd: null,
     plaques: { left: { x: 85, y: 40 }, right: { x: 270, y: 40 } },
   },
-  /** The gap on the left, with the stream running out of it to the left edge, and the great wall on the right. */
+  /** The gap on the left, with the stream running out of it to the left edge, and one long wall on the right. */
   ravine2: {
     kind: "ravine",
     strips: [{ picture: PICTURES.bend, x: 136, y: 80, mirrored: true }],
     marks: [
-      { picture: PICTURES.stream, x: 92, near: 151, far: 91, mirrored: true },
+      { picture: PICTURES.stream, x: 92, near: 152, far: 91, mirrored: true },
     ],
     things: [
-      { picture: PICTURES.slide, x: 232, y: 112, mirrored: false },
-      { picture: PICTURES.slide, x: 206, y: 106, mirrored: true },
+      { picture: PICTURES.slide, x: 275, y: 114, mirrored: false },
+      { picture: PICTURES.slide, x: 309, y: 119, mirrored: true },
     ],
     walls: [
       {
@@ -116,13 +116,7 @@ export const RAVINE_LAYOUTS = {
       {
         picture: PICTURES.wallFarRight,
         side: "right",
-        y: 103,
-        mirrored: false,
-      },
-      {
-        picture: PICTURES.wallNearRight,
-        side: "right",
-        y: 121,
+        y: 112,
         mirrored: false,
       },
     ],
@@ -134,7 +128,7 @@ export const RAVINE_LAYOUTS = {
     kind: "ravine",
     strips: [{ picture: PICTURES.bend, x: 200, y: 80, mirrored: false }],
     marks: [
-      { picture: PICTURES.stream, x: 258, near: 150, far: 91, mirrored: true },
+      { picture: PICTURES.stream, x: 258, near: 152, far: 91, mirrored: true },
     ],
     things: [
       { picture: PICTURES.slide, x: 124, y: 107, mirrored: true },

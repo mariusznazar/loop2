@@ -858,7 +858,12 @@ wariantu rysunku nie zawiera. Pokazuje:
   wymaganej passy (D-620);
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
   wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
-- wiersz tła idzie za passą, nie za mapą;
+- wiersz tła idzie za passą, nie za mapą: każda jego komórka to krajobraz jednej mapy
+  w jej własnej porze dnia i pogodzie, a wariant krajobrazu bierze porę i pogodę pierwszej
+  mapy swojego rodzaju;
+- pozostałe rysunki sceny w krajobrazie, świetle i pogodzie wybranej mapy; ruchoma
+  pogoda rusza się pod nimi, a w tłach i pod ograniczeniem ruchu stoi. Powód: rysunek
+  ocenia się w tym świetle, w którym pokazuje go gra (D-620);
 - wiersz z jedną komórką może stać obok drugiego;
 - lukę: komórkę tej samej wielkości z etykietą wariantu, nazwą tego, czego brakuje, i
   słowem, że brakuje; bez rysunku;

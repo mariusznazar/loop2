@@ -216,8 +216,9 @@ export const SCENE_FIGHT = {
 
 /**
  * The cloud of dust of a missed gathering: the eight cells of smoke of the pack Smoke & Fire Animated
- * Particle [16x16] in a row, recoloured to the browns of the scene (D-271). A miss plays it once, from
- * the whole cloud to its last scraps, within the 300 ms of an effect of an ordinary event.
+ * Particle [16x16] in a row, recoloured to a light beige body in a dark brown rim, so that one of the two
+ * stands out on light ground and on dark (D-271). A miss plays it once, from the whole cloud to its last
+ * scraps, within the 300 ms of an effect of an ordinary event.
  */
 export const SCENE_DUST = {
   file: "dust.png",
@@ -298,8 +299,8 @@ export type SceneSpeck = {
  * the middle of the first row at `centreX` and the middle of its plaques on the line `y`, `perRow` to a
  * row, the next row `rowStep` higher; a plaque is 18 pixels wide, so `step` leaves 4 between two. The
  * points a plaque comes out of belong to the layout of the map. After a completion the specks of light
- * rise over the open snow of the clearing, where the ground is the snow alone and a speck stands out
- * from it: columns 104 to 248, from line 113, under the foot of every tree, to the ground line.
+ * rise over the open ground of the clearing, where every layout leaves the ground alone so that a speck
+ * stands out from it (D-622): columns 104 to 248, from line 113 to the ground line.
  * They are placed on a fixed pattern, the same at every completion, so that the effect is one picture.
  */
 export const SCENE_MOMENTS = {
@@ -414,8 +415,8 @@ export const SCENE_PROPS = {
  * clearing, with the campfire in the middle of it, the chest to the right of the fire and, to its left,
  * the characters at the camp, standing in a row away from the fire in the order of creation
  * (D-54). The clearing is the pack Pixel Crawler's snow ground composed with its pines and saplings,
- * as the forest of the scene is (D-314), in full light and with no tint (D-315), and as wide as the
- * widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
+ * as the forest of the scene is (D-314), in full light, since the light and the warmth of a map fall
+ * on the scene alone (D-315), and as wide as the widest content, 1344 px at twice its pixels: a narrower band shows its middle. The chest is one still
  * picture, the rectangle 26 × 21 at 179, 75 of the pack's sheet of interior props with every pixel moved
  * unchanged, the same at every count of what it holds (D-271). The fire is
  * the burning fire of the scene (`SCENE_FIRE`), always burning, and a character stands in its idle sheet
