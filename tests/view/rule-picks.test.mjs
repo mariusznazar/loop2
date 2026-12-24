@@ -83,6 +83,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
   assert.deepEqual(valuesOf(groups, "other"), [
     "always",
     "opponentHealthBelow",
+    "attackPossibleWithin",
   ]);
 });
 
@@ -126,12 +127,15 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "flintCampfire",
     "flintItem",
     "feedCampfire",
+    "dismantleCampfire",
   ]);
   assert.deepEqual(valuesOf(groups, "foodAndCombat"), [
     "eat",
     "tend",
     "strike",
+    "throwWeapon",
     "kick",
+    "kickPaw",
     "dodge",
     "spark",
     "gust",
@@ -147,7 +151,13 @@ test("the actions stand in six named groups, in the order of the data", () => {
     "sharpen",
     "patch",
   ]);
-  assert.deepEqual(valuesOf(groups, "spells"), ["wrap", "sense", "renew"]);
+  assert.deepEqual(valuesOf(groups, "spells"), [
+    "wrap",
+    "sense",
+    "summon",
+    "renew",
+    "greatRenewal",
+  ]);
   assert.deepEqual(
     groups.filter((group) => group.shown).map((group) => group.id),
     ["move"],

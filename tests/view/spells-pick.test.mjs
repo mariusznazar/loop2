@@ -1,4 +1,4 @@
-// The spells in the pick of the rule panel: the group „Czary” with its three cells, the spells of combat in
+// The spells in the pick of the rule panel: the group „Czary” with its five cells, the spells of combat in
 // „Żywność i walka” in their order, each with its price in brackets, a spell's price after a rank of its
 // branch, the greyed „Zawierucha” without its branch, the target of „Wyczuj” as the resource pick gives it,
 // and the state of the program that a resource action takes with no resource to name. The view computes
@@ -79,7 +79,7 @@ function programWith(action) {
   };
 }
 
-test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj” and „Odnów” in that order", () => {
+test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with „Otul”, „Wyczuj”, „Przywołaj”, „Odnów” and „Wielka odnowa” in that order", () => {
   // decision: D-290 "The pick of an action sets the actions in six named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność i walka — „Zjedz”, „Opatrz”, „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”, „Naostrz”, „Załataj”; and Czary — „Otul”, „Wyczuj”, „Odnów”"
   const groups = actionPickGroups(runningGame(), EXPLORE);
   assert.deepEqual(
@@ -88,7 +88,7 @@ test("„Czary” is the sixth group of the pick, after „Wytwarzanie”, with 
   );
   assert.deepEqual(
     group(groups, "Czary").map((cell) => cell.value),
-    ["wrap", "sense", "renew"],
+    ["wrap", "sense", "summon", "renew", "greatRenewal"],
   );
 });
 
@@ -97,7 +97,9 @@ test("each spell of „Czary” shows its price in brackets after its name, „O
   const cells = cellsOf(actionPickGroups(runningGame(), EXPLORE));
   assert.equal(cells.wrap.label, "Otul (25 energii natury)");
   assert.equal(cells.sense.label, "Wyczuj (10 energii natury)");
+  assert.equal(cells.summon.label, "Przywołaj (35 energii natury)");
   assert.equal(cells.renew.label, "Odnów (15 energii natury)");
+  assert.equal(cells.greatRenewal.label, "Wielka odnowa (30 energii natury)");
 });
 
 test("the spells of combat stand in „Żywność i walka” after „Odskocz” and before „Ucisk”, „Żar” and „Szron” after „Zawierucha”, with „Załóż” ending the group", () => {
@@ -109,7 +111,9 @@ test("the spells of combat stand in „Żywność i walka” after „Odskocz”
       "eat",
       "tend",
       "strike",
+      "throwWeapon",
       "kick",
+      "kickPaw",
       "dodge",
       "spark",
       "gust",
