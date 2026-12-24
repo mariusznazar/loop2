@@ -20,13 +20,16 @@ function withRun(source, runOf, change) {
 }
 
 for (const [place, source, runOf] of PLACES) {
-  test(`a warm meal of 1, 37 or 60 minutes, or none, loads back in ${place}`, () => {
+  test(`a warm meal of any whole minutes from 1, or none, loads back in ${place}`, () => {
     assert.equal(source.version, SAVED_GAME_VERSION, "precondition");
     for (const warmMeal of [
       null,
       { minutesLeft: 1 },
       { minutesLeft: 37 },
       { minutesLeft: 60 },
+      // Longer than the meal of today's game (D-58): the load compares it with no data (D-386).
+      { minutesLeft: 61 },
+      { minutesLeft: 100_000 },
     ]) {
       const document = withRun(source, runOf, (run) => {
         run.warmMeal = warmMeal;
@@ -40,7 +43,6 @@ for (const [place, source, runOf] of PLACES) {
   test(`a warm meal badly formed, or no field of it, is refused in ${place}`, () => {
     for (const warmMeal of [
       { minutesLeft: 0 },
-      { minutesLeft: 61 },
       { minutesLeft: 36.5 },
       { minutesLeft: "37" },
       { minutesLeft: 37, kind: "timed" },

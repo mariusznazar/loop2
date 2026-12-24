@@ -235,7 +235,7 @@ export type Wrap =
   | { kind: "timed"; minutesLeft: number }
   | { kind: "lasting"; blowsLeft: number };
 
-/** A warm meal that lasts on a map run (D-58): the whole game minutes left of it, from 1 to 60. */
+/** A warm meal that lasts on a map run (D-58): the whole game minutes left of it, from 1. */
 export type WarmMeal = { minutesLeft: number };
 
 /** The kinds of the actions of combat: the ones only a fight carries out (D-140). */

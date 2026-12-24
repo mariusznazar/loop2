@@ -869,15 +869,16 @@ function wrap(value: unknown): Wrap | null {
   return WRAPS[oneOf(own(plainObject(value), "kind"), WRAPS)](value);
 }
 
-/** The longest a warm meal can have left (D-58): the range of its number, not read from the data. */
-const WARM_MEAL_MOST_MINUTES = 60;
-
-/** The warm meal that lasts, or none: its whole minutes left, from 1 to 60. */
+/**
+ * The warm meal that lasts, or none (D-58): its whole minutes left, from 1. How long a meal lasts is
+ * not compared, since a change of the data would otherwise refuse a save the game itself wrote
+ * (D-213, D-386).
+ */
 function warmMeal(value: unknown): WarmMeal | null {
   if (value === null) return null;
-  const minutesLeft = identity(fields(value, ["minutesLeft"]).minutesLeft);
-  if (minutesLeft > WARM_MEAL_MOST_MINUTES) refuse();
-  return { minutesLeft };
+  return {
+    minutesLeft: identity(fields(value, ["minutesLeft"]).minutesLeft),
+  };
 }
 
 /** Nature energy from 0; above the cap of the data it reads as full (D-386). */
