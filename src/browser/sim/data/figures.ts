@@ -14,6 +14,7 @@ import type {
 } from "./figure-parts.js";
 import type { ThingId } from "./movements.js";
 import { SCENE_CREATURES, SCENE_FIGHT, type ScenePicture } from "./scene.js";
+import { DOING_THINGS } from "./things-doings.js";
 
 /** A pixel of a cell, from its left and top edges. */
 export type CellPixel = { x: number; y: number };
@@ -81,7 +82,7 @@ export type HeldThing = {
 
 export type Things = Readonly<Partial<Record<ThingId, HeldThing>>>;
 
-export const THINGS: Things = {};
+export const THINGS: Things = { ...DOING_THINGS };
 
 /**
  * Every drawing of every part of the mage in its starting clothes, a cell for each. The script that
