@@ -471,15 +471,17 @@ take hold can pass every test and still move what a map measures.
 ## Threads
 
 `check-map` and `progression` count on several threads of one process (D-483): `check-map` counts
-its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a map
-candidate by candidate, and the measurement of a map with its opener's character beside the maps that
-follow the opener. A map waits for every map before it, since it is measured with what they gave, so
-`progression` measures the maps one after another; the stocks and the programs of the next map go to
-the threads before the measurements with an opener's character, which no map waits for. The manual
-runs of one candidate do not depend on the take list, so one line of them serves the stocks of every
-program of the map, each stock the one its list would get alone. Of the measurement of a map with its
-opener's character only the best program counting on the map is read, so the programs written for a
-later map are left out of it. The other commands count on one thread. The result is the same on any
+its rows side by side, and `progression` the programs of a map, the manual runs of the stocks of a
+map candidate by candidate, and the measurement of a map with its opener's character beside the maps
+that follow the opener. A map waits for every map before it, since it is measured with what they
+gave, so `progression` measures the maps one after another; the stocks and the programs of the next
+map go to the threads before the measurements with an opener's character, which no map waits for.
+The manual runs of one candidate do not depend on the take list, so one line of them serves the
+stocks of every program of the map, each stock the one its list would get alone. Of the measurement
+of a map with its opener's character only the best share among the programs counting on the map is
+read, so the programs written for a later map are left out of it, and a program is counted no
+further once its failures leave it no way past the best share found so far
+(`balance/best-share.mjs`). The other commands count on one thread. The result is the same on any
 number of threads, to the character.
 
 By default a measurement counts on the smaller of two numbers: the parallelism Node.js estimates for
@@ -518,32 +520,42 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 
 ## Timing
 
-The times of `progression` below were measured once each, through `npm run` (the build of about two
-seconds included), on this computer: 20 logical processors (6 performance cores of two threads each and
-8 efficiency cores) and 32 GB of memory, about 13 GB of it free, on 19 threads, the default, one run
-after another with no other measurement or test beside them; a browser and a notes app stayed open, a
-browser process taking up to about one core at times. The figures before the change were measured
-just before those after it, in the same conditions, by the instrument as it stood before the stocks of
-a map's programs were brought out together.
+The times below, but for those of the full run on 4 threads, which name their own conditions, were
+measured once each before the programs that can no longer have the best share with the opener's
+character were cut short (`balance/best-share.mjs`), and were not measured again since. They were
+taken through `npm run` (the build of about two seconds included), on this computer: 20 logical
+processors (6 performance cores of two threads each and 8 efficiency cores) and 32 GB of memory, about
+13 GB of it free, on 19 threads, the default, one run after another with no other measurement or test
+beside them; a browser and a notes app stayed open, a browser process taking up to about one core at
+times. Where a time says "before the stocks were brought out together", it was measured just before
+the others, in the same conditions, by the instrument as it stood before the stocks of a map's
+programs were brought out together.
 
 - A `sweep` of 500 seeds takes a few seconds.
 - `check-map` for the overlay of one map, `balance/overlays/example.json`, with all 42 reference
-  programs took 1 min 20 s on 19 threads, measured before the change, through `npm run`; with 30
+  programs took 1 min 20 s on 19 threads, before the stocks were brought out together; with 30
   programs it took 56 seconds, and on one thread 284 seconds.
-- A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 42 reference
-  programs, took 6 min 36 s. The run before the change was stopped unfinished after 33 min, counting
-  on one core at its end; earlier it had taken 26 min 1 s beside other tests. Run it in the
-  background and note its time.
+- A run of `progression` over every map, the 29 maps of the game, on seeds 1-500 with the 45
+  reference programs, `--jobs 4`, took 55 min 44 s and 9382 s of processor time of all its processes
+  together. The instrument as it stood before it cut short the programs that can no longer have the
+  best share with the opener's character took 55 min 17 s and 11983 s for the same result, to the
+  character. In this pair the processor time was 22 % less and the time on the clock the same; the
+  load beside the runs varied, so the pair does not show what the cut gives on the clock. One run
+  each, one after the other, with no other measurement beside them, while other agent sessions
+  worked on the computer with a varying load. The full run on 19 threads was not measured after this
+  cut; before it, with 42 reference programs, it took 6 min 36 s. Run it in the background and note
+  its time.
 - A run narrowed to one map still measures every map that stands before it in the data, so a map
   that stands late takes a large part of the full run's time: `--maps forestLair`, the 21st of the
-  29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the change).
+  29 maps, on seeds 1-500 took 3 min 48 s (13 min 10 s before the stocks were brought out together).
 - Tuning: `--maps deadZone --tuning-seeds 1-100`, 22 maps on seeds 1-500 and Martwa strefa and Las —
   jar on 1-100, took about 4 min, measured outside `npm run`; `--maps deadZone --seeds 1-100`, which
   gives another character (above), about 3 min 30 s.
-- `progression --maps forest` on seeds 1-100 took about 9 seconds, measured before the change. The
-  second table adds one more measurement of each map that another map opens, from its opener's
-  character: a run that names `forest` measures `forest` twice and its opener `forestEdge` once, and
-  prints the rows of `forest` only.
+- `progression --maps forest` on seeds 1-100 took about 9 seconds, before the stocks were brought
+  out together. The second table adds one more measurement of each map that another map opens, from
+  its opener's character, cut short for the programs that can no longer have the best share: a run
+  that names `forest` measures `forest` twice and its opener `forestEdge` once, and prints the rows
+  of `forest` only.
 
 A measurement on 19 threads does not run 19 times faster than on one. On this computer worker threads
 of one process count about three times the work of one thread, and no more at 19 threads than at 8:
