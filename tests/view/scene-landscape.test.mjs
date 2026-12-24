@@ -82,14 +82,10 @@ test("the forest stands in the tables of the landscapes: its kind, and a layout 
   assert.equal(SCENE_FOREST.length, 22);
 });
 
-/** The maps whose drawn layout belongs to another kind than theirs. */
+/** The maps whose layout belongs to another kind than theirs. */
 const layoutsOfAnotherKind = (maps, layouts) =>
   Object.entries(maps)
-    .filter(
-      ([, map]) =>
-        Object.hasOwn(layouts, map.layout) &&
-        layouts[map.layout].kind !== map.kind,
-    )
+    .filter(([, map]) => layouts[map.layout].kind !== map.kind)
     .map(([id]) => id);
 
 /** A layout's elements without their order and without the sources of plaques. */
@@ -111,7 +107,6 @@ function elementsOf(layout) {
 function repeatedLayouts(maps, layouts) {
   const seen = new Set();
   return Object.entries(maps)
-    .filter(([, map]) => Object.hasOwn(layouts, map.layout))
     .filter(([, map]) => {
       const look = `${map.kind} ${elementsOf(layouts[map.layout])}`;
       const repeated = seen.has(look);
@@ -121,7 +116,7 @@ function repeatedLayouts(maps, layouts) {
     .map(([id]) => id);
 }
 
-/** The drawn layouts that no map uses, or more than one. */
+/** The layouts that no map uses, or more than one. */
 const layoutsNotOfOneMap = (maps, layouts) =>
   Object.keys(layouts).filter(
     (key) =>
@@ -165,7 +160,7 @@ test("no two maps of one kind have the same elements in the same places, whateve
   assert.deepEqual(repeatedLayouts(BOG_MAPS, layouts), ["second"]);
 });
 
-test("every drawn layout is used by exactly one map", () => {
+test("every layout is used by exactly one map", () => {
   // decision: D-314 "The game's data give each map its kind, and maps of one kind share its landscape in a layout of their own."
   assert.deepEqual(layoutsNotOfOneMap(MAPS, SCENE_LAYOUTS), []);
   const layouts = { bog1: madeUpLayout(REEDS), bog2: madeUpLayout([]) };

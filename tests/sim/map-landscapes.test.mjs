@@ -10,6 +10,10 @@ import {
   SCENE_WEATHERS,
 } from "../../dist/browser/sim/data/landscape-words.js";
 import { MAPS, ROWS, composeMaps } from "../../dist/browser/sim/data/maps.js";
+import {
+  SCENE_KINDS,
+  SCENE_LAYOUTS,
+} from "../../dist/browser/sim/data/scene-landscape.js";
 
 const FALLING_SNOW = ["lightSnow", "heavySnow", "blizzard"];
 const WARMEST_SNOW = 7;
@@ -51,6 +55,21 @@ function mapsOfUnknownWords(maps) {
       .filter(([field, words]) => !words.includes(map[field]))
       .map(([field]) => `${id}: ${field}`),
   );
+}
+
+const ELEMENT_LISTS = ["strips", "marks", "things", "walls"];
+
+/** The maps whose kind the tables lack, or whose layout has no elements in them. */
+function mapsWithoutLandscape(maps, kinds, layouts) {
+  return Object.entries(maps).flatMap(([id, map]) => {
+    const elements = ELEMENT_LISTS.flatMap(
+      (list) => layouts[map.layout]?.[list] ?? [],
+    );
+    return [
+      ...(Object.hasOwn(kinds, map.kind) ? [] : [`${id}: kind`]),
+      ...(elements.length > 0 ? [] : [`${id}: layout`]),
+    ];
+  });
 }
 
 /** The maps that repeat the time and the weather of an earlier map of their kind. */
@@ -97,6 +116,30 @@ test("every row of the game gives known words, and each first map a kind that no
   assert.deepEqual(rowsOfWrongKind(ROWS), []);
   assert.deepEqual(mapsOfUnknownWords(MAPS), []);
   assert.equal(Object.keys(MAPS).length, Object.keys(ROWS).length);
+});
+
+test("every map of the game has its kind and a layout with elements in the tables of the landscapes", () => {
+  // decision: D-314 "The background of the scene shows the landscape of the kind of place the map is"
+  assert.deepEqual(mapsWithoutLandscape(MAPS, SCENE_KINDS, SCENE_LAYOUTS), []);
+});
+
+test("a map with no kind or no elements of its layout in the tables is named", () => {
+  const empty = { strips: [], marks: [], things: [], walls: [] };
+  const layouts = {
+    bog1: { ...empty, marks: [{}] },
+    bog2: empty,
+  };
+  const maps = {
+    drawn: { kind: "bog", layout: "bog1" },
+    bare: { kind: "bog", layout: "bog2" },
+    missing: { kind: "bog", layout: "bog3" },
+    noKind: { layout: "bog1" },
+  };
+  assert.deepEqual(mapsWithoutLandscape(maps, { bog: {} }, layouts), [
+    "bare: layout",
+    "missing: layout",
+    "noKind: kind",
+  ]);
 });
 
 test("no two maps of one kind of the game have the same time together with the same weather", () => {

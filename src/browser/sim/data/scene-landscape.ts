@@ -163,7 +163,7 @@ const DRAWN_KINDS = {
   deadZone: DEAD_ZONE,
   slope: SLOPE,
   ridge: RIDGE,
-} as const satisfies Partial<Record<LandscapeKind, SceneKind>>;
+} as const satisfies Record<LandscapeKind, SceneKind>;
 
 type DrawnStill = (typeof DRAWN_KINDS)[keyof typeof DRAWN_KINDS]["still"];
 
@@ -176,14 +176,12 @@ export type SceneStillFile = string extends DrawnStill
   ? "a kind widens the name of its still picture"
   : DrawnStill;
 
-/** The kinds of place, by key: all twelve are drawn, though the type lets the data lack some. */
-export const SCENE_KINDS: Readonly<Partial<Record<LandscapeKind, SceneKind>>> =
+/** The kinds of place, by key; the type asks for all of them. */
+export const SCENE_KINDS: Readonly<Record<LandscapeKind, SceneKind>> =
   DRAWN_KINDS;
 
 /** The layouts of the maps, by key; a map names its own. */
-export const SCENE_LAYOUTS: Readonly<
-  Partial<Record<LandscapeLayout, SceneLayout>>
-> = {
+export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
   forest1: {
     kind: "forest",
     strips: [],

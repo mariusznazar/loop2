@@ -37,8 +37,9 @@ Covers:
 - the licence of three.js, whose MIT terms ask for its text in every copy: `npm run build` puts
   the licence file of the installed package, byte for byte, into the served directory as a text
   file of its own;
-- the still picture of the forest: the built `main.js` holds it as a data address whose bytes
-  are those of `assets/sprites/forest-scene.png`, so it comes with the game's code (D-552).
+- the still pictures of the twelve kinds of place: the built `main.js` holds each as a data
+  address whose bytes are those of its file in `assets/sprites/`, so they come with the game's
+  code (D-552).
 
 Does NOT cover: what the compiled code does when run; files the build copies rather than compiles
 (the HTML page), but for the licence above; that the bundle is minified or which language level it targets, which are choices
@@ -126,7 +127,23 @@ SERVED_DIRECTORY = "dist/public"
 BUILT_PAGE = "dist/public/index.html"
 PACKAGE_LICENCE = "node_modules/three/LICENSE"
 SERVED_LICENCE = "dist/public/three-LICENSE.txt"
-STILL_PICTURE = "assets/sprites/forest-scene.png"
+STILL_PICTURES = tuple(
+    f"assets/sprites/{kind}-scene.png"
+    for kind in (
+        "edge",
+        "forest",
+        "deep",
+        "pack",
+        "clearcut",
+        "lair",
+        "ravine",
+        "wasteland",
+        "den",
+        "dead-zone",
+        "slope",
+        "ridge",
+    )
+)
 PNG_DATA_ADDRESS = re.compile(r"data:image/png;base64,([A-Za-z0-9+/]+={0,2})")
 # The script the built page loads, root-relative as src/browser/index.html writes it.
 PAGE_SCRIPT = re.compile(r"""<script\b[^>]*\bsrc\s*=\s*["']/([^"']+)["']""")
@@ -364,20 +381,24 @@ class BuildCompilesBothConfigurations(unittest.TestCase):
         with open(copy.file(SERVED_LICENCE), "rb") as handle:
             self.assertEqual(handle.read(), expected, f"{SERVED_LICENCE} is not the licence")
 
-    def test_the_still_picture_comes_inside_the_file_the_page_loads(self):
+    def test_the_still_pictures_come_inside_the_file_the_page_loads(self):
         # decision: D-552 "It comes with the code of the game itself, so the place of the scene is never empty"
         copy = self.fresh_copy()
         code, output = copy.npm("run", "build")
         self.assertEqual(code, 0, f"`npm run build` fails on the unchanged tree:\n{output}")
         loaded = f"{SERVED_DIRECTORY}/main.js"
-        addresses = PNG_DATA_ADDRESS.findall(support.read_text(copy.file(loaded)))
-        with open(copy.file(STILL_PICTURE), "rb") as handle:
-            picture = handle.read()
-        # Compared as a flag, so that a failure does not print the bytes.
-        self.assertTrue(
-            picture in [base64.b64decode(address) for address in addresses],
-            f"{loaded} holds no data address with the bytes of {STILL_PICTURE}",
-        )
+        held = {
+            base64.b64decode(address)
+            for address in PNG_DATA_ADDRESS.findall(support.read_text(copy.file(loaded)))
+        }
+        for relative in STILL_PICTURES:
+            with self.subTest(picture=relative):
+                with open(copy.file(relative), "rb") as handle:
+                    picture = handle.read()
+                # Compared as a flag, so that a failure does not print the bytes.
+                self.assertTrue(
+                    picture in held, f"{loaded} holds no data address with the bytes of {relative}"
+                )
 
     def test_a_build_leaves_nothing_of_an_earlier_build(self):
         # D-266: a module left by an earlier build would be served or imported silently.
