@@ -205,7 +205,9 @@ their drawings are in `src/browser/sim/data/figure-parts.ts`.
 
 Both are rows of `src/browser/sim/data/movements.ts`, and a movement is added by these two rows alone,
 with no line of the view changed (D-18). The movements of gathering stand in
-`src/browser/sim/data/movements-gathering.ts`, which `src/browser/sim/data/movements.ts` takes in.
+`src/browser/sim/data/movements-gathering.ts` and those of the other actions outside a fight in
+`src/browser/sim/data/movements-doings.ts`, with their plays; `src/browser/sim/data/movements.ts` takes
+both in. The stances they share are in `src/browser/sim/data/movement-legs.ts`.
 
 1. The movement, in `MOVEMENTS`, of `kind: "described"`:
    - `images`: each names a drawing of all six parts, with `turns` (quarter turns against the clock on
@@ -242,13 +244,33 @@ Each resource is gathered in a movement of its own (D-720, D-364), so a new reso
 `tests/view/gathering-movements.test.mjs` names a resource that lacks one, two resources with one
 movement, another doing that plays a movement of gathering, and a shift of a part of a pixel.
 
+Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement and a held thing of its
+own (D-720), so a new action adds:
+
+1. a described movement in `DOING_MOVEMENTS`, unlike every other in the whole body, with `still` naming
+   an image that shows the thing. It repeats, but where the action is one short gesture;
+2. its row in `DOING_PLAYS`, under the kind of the action. `when: "both"` in the movement plays it on
+   the way too, in place of the run;
+3. the picture of the thing and its row in `DOING_THINGS` in `src/browser/sim/data/things-doings.ts`
+   ("A thing in a hand" below), unlike every other in its shape and not in its colour alone.
+
+A character that stands at the right edge of the scene has 29 pixels from its middle to the frame, so
+what tells the action fits there. The hand and the thing leave the face free in at least a part of the
+movement; an image whose thing lies over the face names another `order` or the other hand. The badge of
+the action hides on a phone what stands higher than the mage's hat, so a raised thing stays below it.
+Sparks and flames in the hand flash at most three times a second.
+
+`tests/view/doing-movements.test.mjs` names an action that lacks a movement or a thing of its own.
+
 ### A thing in a hand
 
-A thing is a row of `THINGS` in `src/browser/sim/data/figures.ts`, under its identifier: its
+A thing is a row of `THINGS` in `src/browser/sim/data/held-things.ts`, which takes in `DOING_THINGS` of
+`src/browser/sim/data/things-doings.ts`, under its identifier: its
 `picture` and the two drawings `straight` (hangs straight down from the grip) and `slanted` (half way
 between down and forward), each a `cell` of the picture and its `grip`, the pixel it is held by, drawn
 as a figure facing right holds it. Quarter turns give the eight directions; a thing that looks the
-same both ways names one cell twice. The grip falls on the arm's `hand`, and the thing lies just
+same both ways names one cell twice, and one never held aslant may show in `slanted` another state of
+itself, such as the belt worn. The grip falls on the arm's `hand`, and the thing lies just
 behind its arm.
 
 - The movement names the hand in `holds`, with the thing's identifier or `null`.

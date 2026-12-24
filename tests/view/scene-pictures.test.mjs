@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
 import { test } from "node:test";
 import {
   createScenePictures,
@@ -71,18 +72,19 @@ const ownOf = (name) =>
 const MARSH_OWN = ownOf("marsh");
 const DUNES_OWN = ownOf("dunes");
 
+const SPRITES = new URL("../../assets/sprites/", import.meta.url);
+
 /**
  * What a map of the made-up marsh needs in the game, whose plays are described movements, so that the
- * parts and the things they put into a hand are in it. The still picture of the kind is not one of it.
+ * parts and every held thing's file are in it. The still picture of the kind is not one of it.
  */
 const GAME_SET = [
   ...COMMON,
   "/sprites/mage-parts.png",
   "/sprites/craftsman-parts.png",
-  "/sprites/held-weapons.png",
-  "/sprites/held-bandage.png",
-  "/sprites/held-poultice.png",
-  "/sprites/held-belt.png",
+  ...readdirSync(SPRITES)
+    .filter((name) => name.startsWith("held-"))
+    .map((name) => `/sprites/${name}`),
   ...MARSH_OWN,
 ];
 

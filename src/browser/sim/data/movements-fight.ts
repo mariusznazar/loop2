@@ -1,12 +1,14 @@
 /**
- * The character's movements of a fight and their plays: one for each action of a fight, one for each
- * state of the character that is no action, and „Załóż”, which a fight holds too (D-720, D-833). Each
+ * The character's movements of a fight and their plays: one for each action of a fight and one for each
+ * state of the character that is no action (D-720, D-833). „Załóż”, which a fight holds too, stands with
+ * the actions outside a fight in `movements-doings.ts`. Each
  * differs from the others by the shape of the whole body, since a hand takes a few pixels and is not
  * told apart on a phone. An action plays once and ends on the place it began at, so that the next turn
  * starts from there; a blow and a kick leap over the gap to the creature and back.
  */
 import type { TargetProperty } from "./items.js";
 import { ITEMS } from "./items.js";
+import { ASTRIDE, CROUCHED, KNEELING, STANDING } from "./movement-legs.js";
 import type {
   DescribedMovement,
   Hand,
@@ -36,29 +38,10 @@ const CHEST: Arm = { drawing: "folded" };
 
 /** Where a held thing points. */
 const HANGS: ThingPose = { drawing: "straight" };
-const BACK: ThingPose = { drawing: "straight", turns: 3 };
 const DOWN_AHEAD: ThingPose = { drawing: "slanted" };
 const UP_AHEAD: ThingPose = { drawing: "slanted", turns: 1 };
 const UP_BEHIND: ThingPose = { drawing: "slanted", turns: 2 };
 
-const STANDING: Legs = {
-  nearLeg: { drawing: "straight" },
-  farLeg: { drawing: "straight" },
-};
-const CROUCHED: Legs = {
-  nearLeg: { drawing: "bent" },
-  farLeg: { drawing: "bent" },
-};
-/** The near knee on the ground and the far foot flat ahead. */
-const KNEELING: Legs = {
-  nearLeg: { drawing: "bent", turns: 3 },
-  farLeg: { drawing: "bent" },
-};
-/** The near leg ahead and the far one behind: feet planted wide. */
-const ASTRIDE: Legs = {
-  nearLeg: { drawing: "ahead" },
-  farLeg: { drawing: "behind" },
-};
 /** The near knee lifted to the waist, and the same leg thrown out level. */
 const KNEE_UP: Legs = {
   nearLeg: { drawing: "bent" },
@@ -338,32 +321,6 @@ const PRESSES: DescribedMovement = {
   holds: { near: null },
 };
 
-/**
- * „Załóż”: draws a belt round the waist and stands with it buckled, once and within a second. The
- * slanted drawing of the belt is the belt worn. It is the movement of every place outside a fight too.
- */
-const PUTS_ON: DescribedMovement = {
-  kind: "described",
-  images: [
-    image("upright", "level", { near: LOW, far: LEVEL }, STANDING, {
-      beats: 2,
-      things: { far: HANGS },
-    }),
-    image("upright", "bowed", { near: BEHIND_LOW, far: LOW }, STANDING, {
-      beats: 2,
-      things: { far: BACK },
-    }),
-    image("upright", "level", { near: BEHIND_LOW, far: BEHIND_LOW }, STANDING, {
-      beats: 2,
-      things: { near: DOWN_AHEAD },
-    }),
-  ],
-  beatMs: 150,
-  repeats: false,
-  still: 2,
-  holds: { near: "belt", far: "belt" },
-};
-
 /** A blow taken: thrown back with the arms flung up and the chin in the air. */
 const TAKES_HIT: DescribedMovement = {
   kind: "described",
@@ -431,7 +388,6 @@ export const FIGHT_MOVEMENTS = {
   castEmber: HURLS_FIRE,
   castFrost: FREEZES,
   pressWound: PRESSES,
-  putOn: PUTS_ON,
   takeHit: TAKES_HIT,
   holdOffHit: HOLDS_OFF,
   standReady: STANDS_READY,
@@ -461,7 +417,6 @@ export const FIGHT_PLAYS = {
   ember: { movements: "castEmber" },
   frost: { movements: "castFrost" },
   pressure: { movements: "pressWound", targets: withTargetInHand("healing") },
-  equip: { movements: "putOn" },
   hitTaken: { movements: "takeHit" },
   hitHeldOff: { movements: "holdOffHit" },
   readiness: { movements: "standReady" },

@@ -41,7 +41,10 @@ export type ScenePropSpot = SceneSpot &
     across: ScenePropPlace;
   };
 
-/** A place of the mage at a prop: the left edge of its frame and the side the prop lies on. */
+/**
+ * A place of the mage at a prop or at the campfire: the left edge of its frame and the side on which
+ * what it stands at lies.
+ */
 export type ScenePropPlace = { mageAt: number; mageFaces: "right" | "left" };
 
 /**
@@ -73,6 +76,8 @@ export const SCENE = {
    * the frame of 336; the envelope of columns 20 to 44 ends at 319, with 16 pixels to spare.
    */
   rightEdgeX: 275,
+  /** The way the mage faces where it stands there: off the frame, where its way leads. */
+  rightEdgeFaces: "right",
 } as const;
 
 /**
@@ -258,11 +263,12 @@ export const SCENE_FIRE = {
   picture: { file: "fire.png", width: 32, height: 32, frames: 4 },
   place: { x: 124, y: 132 },
   mageAt: 80,
+  mageFaces: "right",
   low: {
     picture: { file: "fire-small.png", width: 32, height: 32, frames: 4 },
     lastMinutes: 20,
   },
-} as const satisfies SceneSpot & { low: SceneLowFlame };
+} as const satisfies SceneSpot & ScenePropPlace & { low: SceneLowFlame };
 
 /**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the

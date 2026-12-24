@@ -208,9 +208,24 @@ export function heldWhereItFought(
 }
 
 /**
+ * The way the mage standing still turns: toward the creature that attacks, else the way the place its
+ * action leads it to has it face (D-720), though not while the creature `lying` lies where they fought;
+ * null where neither says one.
+ */
+export function standingFaces(
+  drawing: SceneDrawing,
+  mage: Shown,
+  lying: CreatureId | null,
+): Facing | null {
+  const { goal } = drawing.mage;
+  const place = goal.kind === "at" && lying === null ? goal.faces : undefined;
+  return creatureStands(drawing, mage)?.side ?? place ?? null;
+}
+
+/**
  * The way the mage faces after a reading: toward the met archetype where it stands, though it has a
- * walk on to its next place; the way it walks; and, standing still, toward the creature that attacks,
- * keeping the way it faces after the fight and after a meeting (D-316).
+ * walk on to its next place; the way it walks; and, standing still, the way it turns there or, where
+ * nothing turns it, the way it faced before (D-316).
  */
 function facingAfter(
   drawing: SceneDrawing,
@@ -220,7 +235,7 @@ function facingAfter(
   const toMet = metFigure(drawing, mage, lying)?.mageFaces;
   if (toMet) return toMet;
   if (mage.from !== null) return mage.x > mage.from ? "right" : "left";
-  return creatureStands(drawing, mage)?.side ?? mage.facing;
+  return standingFaces(drawing, mage, lying) ?? mage.facing;
 }
 
 /**

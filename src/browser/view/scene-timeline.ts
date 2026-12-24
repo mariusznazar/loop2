@@ -31,6 +31,7 @@ import { propSide } from "./scene-gathering.js";
 import {
   creatureStands,
   heldWhereItFought,
+  standingFaces,
   walkEnded,
   warmthReturned,
 } from "./scene-memory.js";
@@ -508,20 +509,25 @@ function characterThing(
   shown: Shown,
   instant: SceneInstant,
   turnedTo: Facing | null,
+  lying: CreatureId | null,
   data: MovementData,
 ): SceneThing | SceneFigure {
   const { mage } = drawing;
+  const phase = onTheWay(shown, instant) ? "way" : "place";
   const { movement, held, turnsToProp, start, givenMs } = movementNow(
     mage.figure,
     memory.doing,
-    onTheWay(shown, instant) ? "way" : "place",
+    phase,
     shown.arrives,
     data,
   );
   const toProp = turnsToProp
     ? propSide(mage.doing?.target ?? null, shown.x)
     : null;
-  const faces = toProp ?? turnedTo ?? shown.facing;
+  // The memory turns the character at its next reading, and here it has already arrived.
+  const atPlace =
+    phase === "place" ? standingFaces(drawing, shown, lying) : null;
+  const faces = toProp ?? turnedTo ?? atPlace ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet")
     return sheetThing(mage[movement.sheet], shown.start, instant, place);
@@ -693,7 +699,15 @@ export function sceneAt(
   const character = dead
     ? fallenThing(drawing, shown, moment.passed)
     : (turns?.character ??
-      characterThing(drawing, memory, shown, instant, figure.mageFaces, data));
+      characterThing(
+        drawing,
+        memory,
+        shown,
+        instant,
+        figure.mageFaces,
+        beaten,
+        data,
+      ));
   const fight =
     turns === null
       ? creatureThings(drawing, memory, instant)

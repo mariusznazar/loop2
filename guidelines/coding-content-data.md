@@ -44,13 +44,16 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
+| `src/browser/sim/data/movement-legs.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
+| `src/browser/sim/data/movements-doings.ts` | copy | — |
 | `src/browser/sim/data/movements-fight.ts` | copy | — |
 | `src/browser/sim/data/movements-gathering.ts` | copy | — |
 | `src/browser/sim/data/revelations.ts` | copy | — |
 | `src/browser/sim/data/scene-landscape.ts` | copy | — |
 | `src/browser/sim/data/scene.ts` | copy | — |
 | `src/browser/sim/data/skills.ts` | copy | — |
+| `src/browser/sim/data/things-doings.ts` | copy | — |
 | `src/browser/sim/data/traits.ts` | copy | — |
 
 `former-names.ts` (D-549) to tabela dawnych nazw: dla każdego katalogu danych, w którym

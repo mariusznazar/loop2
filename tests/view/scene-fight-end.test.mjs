@@ -195,6 +195,21 @@ test("a defeated wolf is gone where the discovery ends with „Wznów”", () =>
   assert.equal(wolf(scene.at(7000)), undefined);
 });
 
+test("a mage that fought at the right edge faces the lying wolf until „Wznów” and then the way it goes on", () => {
+  // decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge"
+  for (const reducedMotion of [false, true]) {
+    const scene = ended("creatureDefeated", {
+      atEdge: true,
+      stop: "discovery",
+      reducedMotion,
+    });
+    // The wolf lies on the mage's left.
+    assert.equal(characterOf(scene.at(6000, 9000)).faces, "left");
+    scene.read(7000, after("creatureDefeated"));
+    assert.equal(characterOf(scene.at(7000)).faces, "right");
+  }
+});
+
 test("the wolf lies also where the fall had no time in the fight", () => {
   const scene = ended("creatureDefeated", {
     stop: "discovery",

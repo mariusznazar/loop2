@@ -11,6 +11,7 @@ import {
   type QuarterTurns,
 } from "./figure-parts.js";
 import type { ItemId } from "./items.js";
+import { DOING_MOVEMENTS, DOING_PLAYS } from "./movements-doings.js";
 import { FIGHT_MOVEMENTS, FIGHT_PLAYS } from "./movements-fight.js";
 import {
   GATHERING_MOVEMENTS,
@@ -107,6 +108,7 @@ export const MOVEMENTS = {
   run: { kind: "sheet", sheet: "run", when: "way" },
   bend: { kind: "sheet", sheet: "bend" },
   ...GATHERING_MOVEMENTS,
+  ...DOING_MOVEMENTS,
   ...FIGHT_MOVEMENTS,
 } as const satisfies Movements;
 
@@ -171,5 +173,6 @@ export const PLAYS: Plays<keyof typeof MOVEMENTS> = {
     walksAcross: true,
     targets: GATHERING_TARGETS,
   },
+  ...DOING_PLAYS,
   ...FIGHT_PLAYS,
 };

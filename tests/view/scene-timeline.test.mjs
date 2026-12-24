@@ -24,6 +24,7 @@ const EAT = { kind: "eat", item: "berry" };
 const STICKS = { kind: "gather", resource: "stick" };
 const BERRY = { kind: "gather", resource: "berry" };
 const MOSS = { kind: "gather", resource: "moss" };
+const LIGHT_FIRE = { kind: "lightCampfire" };
 const FIBER = { kind: "gather", resource: "fiber" };
 
 // The left edge of the character's frame at the sticks, at the right edge and in the clearing.
@@ -158,7 +159,7 @@ test("at a first draw the character stands at once where its activity leads it",
 
 test("the standing character changes its frame every 160 ms, over and over", () => {
   // decision: D-319 "The walk of the mage to its place lasts 640 ms and the frames of its sprite change every 160 ms"
-  const scene = sceneOf(doing(EXPLORE));
+  const scene = sceneOf(waiting());
   assert.deepEqual(
     [0, 159, 160, 330, 480, 640].map((ms) => image(scene.character(ms))),
     [0, 0, 1, 2, 3, 0].map((frame) => ["mage-idle.png", frame]),
@@ -168,7 +169,7 @@ test("the standing character changes its frame every 160 ms, over and over", () 
 test("the craftsman shows its own pictures", () => {
   const scene = sceneOf(asCraftsman(doing(STICKS)));
   assert.equal(fileOf(scene.character(0)), "craftsman-parts.png");
-  scene.read(1000, asCraftsman(doing(EXPLORE)));
+  scene.read(1000, asCraftsman(waiting()));
   assert.equal(fileOf(scene.character(1000)), "craftsman-run.png");
   assert.equal(fileOf(scene.character(1640)), "craftsman-idle.png");
 });
@@ -209,7 +210,7 @@ test("a walk goes evenly from where the character stands to its place in 640 ms,
 
 test("a walk shows the run sheet from its first frame, every 160 ms, and the standing one from its end", () => {
   // decision: D-319 "The walk of the mage to its place lasts 640 ms and the frames of its sprite change every 160 ms"
-  const scene = sceneOf(doing(STICKS)).read(1050, doing(EXPLORE));
+  const scene = sceneOf(doing(STICKS)).read(1050, waiting());
   assert.deepEqual(
     [1050, 1209, 1210, 1370, 1530, 1689].map((ms) =>
       image(scene.character(ms)),
@@ -308,7 +309,10 @@ test("a map run started places the character at once, where the same state witho
     "precondition: „Restart” returns the event of a map run started",
   );
   const placed = sceneOf(before).read(1000, state, events).character(1000);
-  assert.deepEqual([placed.x, ...image(placed)], [AT_EDGE, "mage-idle.png", 0]);
+  assert.deepEqual(
+    [placed.x, placed.faces, fileOf(placed)],
+    [AT_EDGE, "right", "mage-parts.png"],
+  );
   const walks = sceneOf(before).read(1000, state).character(1000);
   assert.deepEqual([walks.x, fileOf(walks)], [224, "mage-run.png"]);
 });
@@ -320,7 +324,7 @@ test("a reading that leads to the same place starts no walk and does not restart
   const arrived = scene.read(1700, doing(EXPLORE, { minute: 2 }));
   assert.deepEqual(
     [arrived.character(1700).x, fileOf(arrived.character(1700))],
-    [AT_EDGE, "mage-idle.png"],
+    [AT_EDGE, "mage-parts.png"],
   );
 });
 
@@ -336,9 +340,49 @@ test("a creature that attacks after the walk has ended turns the character to it
   assert.deepEqual([x, faces], [CLEARING, "right"]);
 });
 
+test("the character faces the campfire at the actions done there, though it came from the right", () => {
+  // decision: D-720 "At an action done at the campfire the character faces the campfire"
+  for (const action of [
+    { kind: "craftCampfire" },
+    { kind: "lightCampfire" },
+    { kind: "flintCampfire" },
+    { kind: "feedCampfire", item: "stick" },
+  ]) {
+    const scene = sceneOf(doing(EXPLORE)).read(1000, doing(action));
+    const facing = [1639, 1640].map((ms) => scene.character(ms).faces);
+    assert.deepEqual(facing, ["left", "right"], action.kind);
+  }
+});
+
+test("the character still faces the campfire at what it does there next, which leads it nowhere", () => {
+  const scene = sceneOf(doing(EXPLORE)).read(1000, doing(LIGHT_FIRE));
+  scene.read(2000, doing(LIGHT_FIRE, { minute: 1 }));
+  scene.read(3000, doing({ kind: "eat", item: "berry" }));
+  assert.equal(scene.character(3000).faces, "right");
+});
+
+test("the character faces right at the right edge after a fight there that turned it left", () => {
+  // decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge"
+  const fight = withRun(sent(), {
+    activeCombat: { creatureId: "wolf", attackMinute: 3 },
+    current: null,
+  });
+  for (const action of [
+    EXPLORE,
+    { kind: "wander" },
+    { kind: "walkTo", resource: "stick" },
+    { kind: "walkToCampfire" },
+  ]) {
+    const scene = sceneOf(doing(action)).read(1000, fight);
+    assert.equal(scene.character(1000).faces, "left", "precondition");
+    scene.read(5000, doing(action));
+    assert.equal(scene.character(5000).faces, "right", action.kind);
+  }
+});
+
 // --- the character gathering -----------------------------------------------------------------------
 
-test("the gathering character repeats the movement of its resource at the movement's own beat, and at nothing else", () => {
+test("the gathering character repeats the movement of its resource at the movement's own beat, and not where it has no action", () => {
   // decision: D-364 "While the character gathers"
   // decision: D-364 "The movement is a continuing occupation of the character"
   // decision: D-720 "Outside a fight a movement that repeats keeps its own beat at every pace"
@@ -356,8 +400,6 @@ test("the gathering character repeats the movement of its resource at the moveme
     );
   }
   for (const state of [
-    doing(EXPLORE),
-    doing(EAT),
     waiting(),
     withRun(sent(), { current: null }),
     doing(STICKS, { completion: { minute: 3 } }),
@@ -455,13 +497,14 @@ test("the badge has no place while waiting, in combat, after a death and after a
 test("under reduced motion everything stands at its place at once on its first frame", () => {
   // decision: D-319 "At the start of a map run, after „Restart”, after a load and under the system's setting for reduced motion the mage stands at its place at once"
   const scene = sceneOf(withFire(42), { reducedMotion: true });
-  scene.read(1000, withFire(42, doing(EXPLORE)));
+  const looks = withFire(42, doing(EXPLORE));
+  const still = torsoOf(scene.read(1000, looks).character(1000));
   for (const ms of [1000, 1200, 1900]) {
     const shown = scene.at(ms);
     const figure = characterOf(shown);
     assert.deepEqual(
-      [figure.x, ...image(figure)],
-      [AT_EDGE, "mage-idle.png", 0],
+      [figure.x, fileOf(figure), torsoOf(figure)],
+      [AT_EDGE, "mage-parts.png", still],
     );
     assert.deepEqual(image(fireOf(shown)), ["fire.png", 0]);
     assert.equal(shown.elements.badge.x, 307);
