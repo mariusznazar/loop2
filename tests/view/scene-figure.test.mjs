@@ -97,14 +97,12 @@ const PARTS = {
   baseColumn: 6,
   sink: 1,
   torso: {
-    upright: [
-      {
-        picture: TORSO,
-        cell: 1,
-        points: TORSO_POINTS,
-        box: { left: 0, top: 0, right: 2, bottom: 3 },
-      },
-    ],
+    upright: {
+      picture: TORSO,
+      cell: 1,
+      points: TORSO_POINTS,
+      box: { left: 0, top: 0, right: 2, bottom: 3 },
+    },
   },
   parts: {
     farArm: armOf("far-arm", "B", "b"),
@@ -121,7 +119,7 @@ const PARTS = {
   },
 };
 
-const bodyCell = (file, rows, legs) => ({
+const bodyCell = (file, rows) => ({
   picture: picture(file, rows),
   cell: 0,
   points: {
@@ -138,20 +136,14 @@ const bodyCell = (file, rows, legs) => ({
     right: rows[0].length - 1,
     bottom: rows.length - 1,
   },
-  ...(legs === undefined ? {} : { legs }),
 });
 
 const STANDING_BODY = bodyCell("body", ["SSS", "SSS", "SSS", "SSS", "S.S"]);
-const KICKING_BODY = bodyCell(
-  "body-kick",
-  ["KKK..", "KKK..", "KKK..", "KKKKK", "..K..", "..K.."],
-  { near: { drawing: "straight", turns: 1 }, far: { drawing: "straight" } },
-);
 
 /** A figure of body cells, with only its arms drawn apart. */
 const BODY = {
   ...PARTS,
-  torso: { upright: [STANDING_BODY, KICKING_BODY] },
+  torso: { upright: STANDING_BODY },
   parts: { ...PARTS.parts, farLeg: null, nearLeg: null, head: null },
 };
 
@@ -296,19 +288,6 @@ for (const [name, figure, image, expected] of [
     LYING,
     frameWith(10, ["...SSSSS......", "...SSAAa......", "...SSSSS......"]),
   ],
-  [
-    "the body cell of a kick",
-    BODY,
-    KICK,
-    frameWith(7, [
-      ".....KKK......",
-      ".....KKK......",
-      ".....KAK......",
-      ".....KAKKK....",
-      "......aK......",
-      ".......K......",
-    ]),
-  ],
 ]) {
   test(`${name} has its lowest row on the line, and is mirrored whole facing left`, () => {
     assert.deepEqual(drawn(layersOf(figure, image)), expected);
@@ -343,10 +322,7 @@ function drawnLeft(figure) {
   };
   const all = (drawings) =>
     Object.fromEntries(
-      Object.entries(drawings).map(([name, cell]) => [
-        name,
-        Array.isArray(cell) ? cell.map(turnedOver) : turnedOver(cell),
-      ]),
+      Object.entries(drawings).map(([name, cell]) => [name, turnedOver(cell)]),
     );
   return {
     ...figure,
@@ -373,40 +349,6 @@ test("a figure whose cells are drawn facing left looks and holds its thing as on
         drawn(layersOf(PARTS, image, faces, held)),
       );
     }
-});
-
-test("a body cell is chosen by the posture of the legs counted from the torso's own turn", () => {
-  const bodyOf = (image) => layersOf(BODY, image)[1].picture.file;
-  // Lying down and kicking: every turn is one more than in the kick that stands.
-  assert.equal(
-    bodyOf(
-      imageOf({
-        torso: { drawing: "upright", turns: 3 },
-        nearLeg: { drawing: "straight", turns: 0 },
-        farLeg: { drawing: "straight", turns: 3 },
-      }),
-    ),
-    "body-kick",
-  );
-  // The same turns of the legs under an upright torso are another posture.
-  assert.equal(
-    bodyOf(
-      imageOf({
-        torso: { drawing: "upright", turns: 1 },
-        nearLeg: { drawing: "straight", turns: 1 },
-      }),
-    ),
-    "body",
-  );
-  // The other leg kicking, and the kicking leg bent.
-  assert.equal(
-    bodyOf(imageOf({ farLeg: { drawing: "straight", turns: 1 } })),
-    "body",
-  );
-  assert.equal(
-    bodyOf(imageOf({ nearLeg: { drawing: "bent", turns: 1 } })),
-    "body",
-  );
 });
 
 const only = (layer, wanted) => {
@@ -540,22 +482,6 @@ test("each drawing a figure lacks is named once, and a part it does not draw apa
   ]);
   assert.deepEqual(lacked(PARTS, {}, imageOf(), KNEELING), []);
   assert.equal(layersOf(PARTS, stooped), null);
-});
-
-test("a torso drawn for one posture of the legs alone is lacking for another, which is named", () => {
-  const kicking = { ...BODY, torso: { upright: [KICKING_BODY] } };
-  assert.deepEqual(lacked(kicking, {}, KICK), []);
-  assert.deepEqual(lacked(kicking, {}, imageOf()), [
-    {
-      part: "torso",
-      drawing: "upright",
-      legs: {
-        near: { drawing: "straight", turns: 0 },
-        far: { drawing: "straight", turns: 0 },
-      },
-    },
-  ]);
-  assert.equal(layersOf(kicking, imageOf()), null);
 });
 
 test("a thing with no row is lacking only in the hand of an arm drawn apart", () => {
@@ -753,7 +679,7 @@ for (const [name, figure] of Object.entries({
 }))
   test(`every cell of the figure ${name} is in its file, its points on filled pixels and its box around them`, () => {
     const cells = [
-      ...Object.values(figure.torso).flat(),
+      ...Object.values(figure.torso),
       ...Object.values(figure.parts).flatMap((drawings) =>
         Object.values(drawings ?? {}),
       ),

@@ -58,9 +58,15 @@ export const doing = (action, patch) =>
 export const waiting = () => during({ kind: "wait" });
 
 const FIGURES = /^\/sprites\/(mage|craftsman)-/;
-export const fileOf = (thing) => thing.picture.href.replace("/sprites/", "");
+/** The file a thing shows, of a figure put together from parts the file of its parts. */
+export const fileOf = (thing) =>
+  "layers" in thing
+    ? thing.layers[0].picture.file
+    : thing.picture.href.replace("/sprites/", "");
 export const characterOf = (shown) =>
-  shown.things.find((thing) => FIGURES.test(thing.picture.href));
+  shown.things.find(
+    (thing) => "layers" in thing || FIGURES.test(thing.picture.href),
+  );
 
 /** The file and the frame that show. */
 export const image = (thing) => [fileOf(thing), thing.frame];
@@ -83,7 +89,12 @@ export function sceneOf(
   const data = { ...GAME_MOVEMENTS, ...movements };
   let state = first;
   let memory = firstMemory(first, events);
-  const instant = (ms, moment = 0) => ({ scene: ms, moment, reducedMotion });
+  let reduced = reducedMotion;
+  const instant = (ms, moment = 0) => ({
+    scene: ms,
+    moment,
+    reducedMotion: reduced,
+  });
   const scene = {
     read(ms, next, came = [], moment = 0) {
       const now = instant(ms, moment);
@@ -105,6 +116,11 @@ export function sceneOf(
     /** Ends everything that runs, as a scene left by the player does. */
     cut() {
       memory = runsEnded(memory);
+      return scene;
+    },
+    /** Turns the system's setting for reduced motion on or off, from the next time on. */
+    motion(isReduced) {
+      reduced = isReduced;
       return scene;
     },
     character: (ms) => characterOf(scene.at(ms)),

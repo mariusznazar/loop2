@@ -1356,7 +1356,7 @@ The game's credits hold, for every pack of pictures under `assets/sprites/` whos
 
 ## scene-picture-coverage
 
-Every resource that the game's data hold names in those data a picture for the scene that no other of them names.
+Every resource that the game's data hold names in those data a picture for the scene that no other of them names, and a movement of gathering that no other resource and no other action names.
 
 - **Method:** test
 - **Rests on:** none

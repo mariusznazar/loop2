@@ -5,7 +5,7 @@ import {
   picturesOfScene,
 } from "../../dist/browser/view/scene-pictures.js";
 
-// The set of D-552's pictures, written out: the figures of both archetypes, the creatures, the
+// The set of D-552's pictures, written out: the sheets of both archetypes, the creatures, the
 // props, both flames, the dust, the trees and the snow. The still picture of the forest is not one.
 const SET = [
   "mage-idle",
@@ -46,6 +46,13 @@ const SET = [
   "forest-sapling-snow",
   "forest-ground",
 ].map((name) => `/sprites/${name}.png`);
+
+/** The set of the game, whose plays gather in described movements, so that the parts are in it. */
+const GAME_SET = [
+  ...SET,
+  "/sprites/mage-parts.png",
+  "/sprites/craftsman-parts.png",
+];
 
 const BUSH = "/sprites/berry-bush.png";
 const WOLF = "/sprites/wolf-run.png";
@@ -103,8 +110,8 @@ const drawn = (name) => ({ picture: picture(name) });
 const FIGURES = {
   first: {
     torso: {
-      upright: [drawn("first-body")],
-      leaning: [drawn("first-body"), drawn("first-leaning")],
+      upright: drawn("first-body"),
+      leaning: drawn("first-leaning"),
     },
     parts: {
       nearArm: { straight: drawn("first-arm"), bent: drawn("first-arm") },
@@ -113,7 +120,7 @@ const FIGURES = {
     },
   },
   second: {
-    torso: { stooped: [drawn("second-body")] },
+    torso: { stooped: drawn("second-body") },
     parts: { nearArm: null, head: { level: drawn("second-head") } },
   },
 };
@@ -169,7 +176,7 @@ test("the first try asks once for every picture of the set and not for the still
   const { pictures, asked, hrefsFrom } = setUp();
   assert.equal(asked.length, 0);
   pictures.load();
-  assert.deepEqual(hrefsFrom(0).sort(), [...SET].sort());
+  assert.deepEqual(hrefsFrom(0).sort(), [...GAME_SET].sort());
 });
 
 test("a set whose every picture arrived is handed over once, each under its URL", async () => {
@@ -177,7 +184,7 @@ test("a set whose every picture arrived is handed over once, each under its URL"
   pictures.load();
   await answer();
   assert.equal(loaded.length, 1);
-  assert.equal(loaded[0].size, SET.length);
+  assert.equal(loaded[0].size, GAME_SET.length);
   assert.equal(loaded[0].get(BUSH), `picture of ${BUSH}`);
   assert.equal(waits.length, 0);
   assert.equal(failures(), 0);
@@ -187,7 +194,7 @@ test("the wait starts only when every request of the first try has ended", async
   const { pictures, asked, waits } = setUp();
   pictures.load();
   // Precondition: one request fails and the others stay on their way.
-  assert.equal(asked.length, SET.length);
+  assert.equal(asked.length, GAME_SET.length);
   asked.find(({ href }) => href === BUSH).reject(new Error("lost"));
   await settle();
   assert.equal(waits.length, 0);
@@ -203,14 +210,14 @@ test("after 3 seconds only the missing pictures are asked for again, then the se
     waits.map(({ ms }) => ms),
     [3000],
   );
-  assert.equal(asked.length, SET.length);
+  assert.equal(asked.length, GAME_SET.length);
   assert.equal(failures(), 0);
   waits[0].run();
   await settle();
-  assert.deepEqual(hrefsFrom(SET.length).sort(), [BUSH, WOLF]);
+  assert.deepEqual(hrefsFrom(GAME_SET.length).sort(), [BUSH, WOLF]);
   await answer();
   assert.equal(loaded.length, 1);
-  assert.equal(loaded[0].size, SET.length);
+  assert.equal(loaded[0].size, GAME_SET.length);
 });
 
 test("a second failure ends the try with no further wait and no further request", async () => {
@@ -223,7 +230,7 @@ test("a second failure ends the try with no further wait and no further request"
   assert.equal(failures(), 1);
   assert.equal(loaded.length, 0);
   assert.equal(waits.length, 1);
-  assert.equal(asked.length, SET.length + 1);
+  assert.equal(asked.length, GAME_SET.length + 1);
 });
 
 test("a new try keeps what has loaded and retries the missing once again", async () => {
@@ -235,24 +242,24 @@ test("a new try keeps what has loaded and retries the missing once again", async
   await answer(BUSH);
 
   pictures.load();
-  assert.deepEqual(hrefsFrom(SET.length + 1), [BUSH]);
+  assert.deepEqual(hrefsFrom(GAME_SET.length + 1), [BUSH]);
   await answer(BUSH);
   assert.equal(waits.length, 2);
   waits[1].run();
   await settle();
   await answer();
   assert.equal(loaded.length, 1);
-  assert.equal(loaded[0].size, SET.length);
+  assert.equal(loaded[0].size, GAME_SET.length);
 });
 
 test("a call while a try runs starts no second one, on the way and in the wait", async () => {
   const { pictures, asked, waits, answer } = setUp();
   pictures.load();
   pictures.load();
-  assert.equal(asked.length, SET.length);
+  assert.equal(asked.length, GAME_SET.length);
   await answer(BUSH);
   pictures.load();
-  assert.equal(asked.length, SET.length);
+  assert.equal(asked.length, GAME_SET.length);
   assert.equal(waits.length, 1);
 });
 
@@ -262,6 +269,6 @@ test("a call once the set is loaded asks for nothing", async () => {
   await answer();
   pictures.load();
   await settle();
-  assert.equal(asked.length, SET.length);
+  assert.equal(asked.length, GAME_SET.length);
   assert.equal(loaded.length, 1);
 });

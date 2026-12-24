@@ -28,6 +28,7 @@ import {
 } from "./scene-movement.js";
 import type { HeldThings, MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
+import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
 import type {
   ScenePlacedSprite,
@@ -190,15 +191,25 @@ function tintOnTheWay(start: number, instant: SceneInstant): boolean {
   return !instant.reducedMotion && sinceStart(start, instant) < TINT_RETURN_MS;
 }
 
+/** The memory with the character where its round has brought it at the instant. */
+function onRound(memory: SceneMemory, instant: SceneInstant): SceneMemory {
+  const { shown } = memory;
+  if (shown === null || memory.round === null) return memory;
+  const round = roundAt(memory.round, instant);
+  return { ...memory, round, shown: shownOnRound(shown, round, instant) };
+}
+
 /**
- * The memory with a walk and a return of the tint ended that are over at the instant. It is taken before
+ * The memory with the character where its round has brought it, and a walk and a return of the tint
+ * ended that are over at the instant. It is taken before
  * each advance: the memory by itself ends neither, and a character it holds to be walking would
  * not turn to a creature that attacks, nor a tint it holds to be returning start a new return.
  */
 export function walkSettled(
-  memory: SceneMemory,
+  before: SceneMemory,
   instant: SceneInstant,
 ): SceneMemory {
+  const memory = onRound(before, instant);
   const { shown, tint } = memory;
   const walked =
     shown === null || onTheWay(shown, instant)
@@ -306,16 +317,22 @@ function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
 /**
  * The icon of a gathered resource on its way from where it was gathered to the mage, in an arc: across
  * evenly, and eased up to a peak above the higher of its two ends and down again. Under reduced motion it
- * stands where it lands (D-317, D-365).
+ * stands where it lands (D-317, D-365). It follows a mage that goes on its round, to land where it is.
  */
 function flightOf(
   memory: SceneMemory,
+  character: SceneThing | SceneFigure,
   instant: SceneInstant,
 ): SceneIcon | null {
   const { shown, start } = memory.effects;
   const share = effectShare(start, instant);
   if (shown?.kind !== "flight" || share === null) return null;
-  const { from, to, href } = shown;
+  const { from, href } = shown;
+  const { round } = memory;
+  const to =
+    round === null || instant.scene < round.start
+      ? shown.to
+      : { ...shown.to, x: character.x + SCENE_EFFECTS.body.x };
   if (instant.reducedMotion) return { href, x: to.x, y: to.y, opacity: 1 };
   const fromY = from.y - to.y;
   const peak = Math.min(fromY, 0) - SCENE_EFFECTS.arc;
@@ -422,7 +439,10 @@ function figureThings(
   shown: Shown,
   instant: SceneInstant,
 ): { things: SceneThing[]; mageFaces: Facing | null } {
-  const mage = onTheWay(shown, instant) ? shown : { x: shown.x, from: null };
+  const mage =
+    onTheWay(shown, instant) && memory.round === null
+      ? shown
+      : { x: characterX(shown, instant), from: null };
   const standing = metFigure(drawing, mage);
   const things =
     standing === null
@@ -540,7 +560,9 @@ function characterThing(
     shown.arrives,
     data,
   );
-  const toProp = turnsToProp ? propSide(mage.doing?.target ?? null) : null;
+  const toProp = turnsToProp
+    ? propSide(mage.doing?.target ?? null, shown.x)
+    : null;
   const faces = toProp ?? turnedTo ?? shown.facing;
   const place = { x: characterX(shown, instant), y: SCENE.groundLine, faces };
   if (movement.kind === "sheet") {
@@ -683,10 +705,11 @@ function stillEffectStands(
  */
 export function sceneAt(
   drawing: SceneDrawing | null,
-  memory: SceneMemory,
+  kept: SceneMemory,
   instant: SceneInstant,
   data: MovementData = GAME_MOVEMENTS,
 ): SceneShown | null {
+  const memory = onRound(kept, instant);
   const { shown } = memory;
   if (drawing === null || shown === null) return null;
   const figure = figureThings(drawing, memory, shown, instant);
@@ -717,7 +740,7 @@ export function sceneAt(
     specks: specksAt(drawing.moment, moment.passed),
     elements: {
       badge: badgePlace(drawing, character),
-      flight: flightOf(memory, instant),
+      flight: flightOf(memory, character, instant),
       plaques:
         drawing.moment?.kind === "discovery"
           ? plaquesAt(drawing.moment.plaques, moment.passed)

@@ -29,6 +29,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/items.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |
 | `src/browser/sim/data/movements.ts` | copy | — |
+| `src/browser/sim/data/movements-gathering.ts` | copy | — |
 | `src/browser/sim/data/revelations.ts` | copy | — |
 | `src/browser/sim/data/scene-landscape.ts` | copy | — |
 | `src/browser/sim/data/scene.ts` | copy | — |
