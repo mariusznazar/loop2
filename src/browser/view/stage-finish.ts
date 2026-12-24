@@ -89,7 +89,7 @@ uniform sampler2D picture;
 uniform sampler2D glow;
 uniform float glowStrength;
 uniform float blurStrength;
-// The line of the scene at the upper edge of the canvas, and how many of its lines the canvas holds.
+// The line of the scene at the upper edge of the picture, and how many of the scene's lines it holds.
 uniform vec2 seenLines;
 uniform vec3 hue;
 uniform float hueOpacity;
