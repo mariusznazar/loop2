@@ -72,13 +72,30 @@
 }
 
 /*
+ * The heading and „✕” stand, and only the list under them scrolls, so „✕” lies on no text of the list
+ * (styleguide rule "A block over the screen closes where the click lands"): the content of the block gives
+ * its scrolling to the list.
+ */
+.credits-window .over-screen-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.credits-window .credits {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
  * The heading of the window: the name of the block, in `text-strong` in the size of the heading of a section
  * with its weight, with no belt, which the heading of a section has but this one does not (styleguide rule
  * "Section headings, group headings and cards"); the right side leaves the room of „✕”, which lies in the
- * upper right corner of the block, `--touch-target-min` wide.
+ * upper right corner of the block, `--touch-target-min` wide, and the space under it brings the list below
+ * „✕”, which is taller than the line of the heading.
  */
 .credits-window-heading {
-  margin: 0 0 var(--space-s);
+  margin: 0 0 var(--space-l);
   padding-right: var(--touch-target-min);
   font-size: var(--font-size-section);
   font-weight: var(--font-weight-emphasis);
