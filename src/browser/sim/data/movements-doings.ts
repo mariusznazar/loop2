@@ -1,7 +1,8 @@
 /**
  * The movements of the actions that are neither of a fight nor a gathering, and the plays that give
- * each action its own (D-720). Each action differs from every other by the thing in the hand and by the
- * whole body, since the hands alone are too small to be told apart on a phone.
+ * each action its own (D-720), but for the four „Zaklnij”, which repeat those of „Otul”. Each other
+ * action differs from every other by the thing in the hand and by the whole body, since the hands alone
+ * are too small to be told apart on a phone.
  */
 import {
   ASTRIDE,
