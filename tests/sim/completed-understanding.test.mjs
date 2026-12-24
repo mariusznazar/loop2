@@ -282,7 +282,8 @@ test("a held action of a named crafting brings what that crafting reveals and wh
 
 test("a held action of the crafting of any thing of a list proves no thing, and a held item no crafting", () => {
   // decision: D-548 "An action that the data reveal by the crafting of any item of a list proves no item of it, and an item held proves no crafting."
-  const lists = { actions: ["flame"], items: ["club", "tunic"] };
+  // The grip is revealed by the crafting of the club, so held it could be taken for its proof.
+  const lists = { actions: ["flame"], items: ["club", "tunic", "grip"] };
   const result = completedUnderstanding(held(lists), NOTHING, CRAFTINGS);
   assert.deepEqual(result, held(lists));
 });

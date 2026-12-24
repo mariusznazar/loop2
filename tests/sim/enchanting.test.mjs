@@ -189,8 +189,16 @@ test("„żar” and „szron” take the place of „płomyk” alone, and no p
       assert.equal(actionRefusal(holding(club(held)), action), refused);
   // A number lower than today's is still the same power.
   assert.equal(actionRefusal(holding(club(power("ember", 3))), EMBER), refused);
+  // Minute 61 ends the hour of an enchanting picked at minute 1, and not the minute before.
+  const before = after(flame, always(EMBER), 60);
+  assert.deepEqual(
+    before.character.gearPieces.mainHand,
+    flame.character.gearPieces.mainHand,
+  );
   const run = after(flame, always(EMBER), 61);
   assert.deepEqual(run.character.gearPieces.mainHand, club(power("ember", 5)));
+  const plain = after(holding(club()), always(FROST), 60);
+  assert.deepEqual(plain.character.gearPieces.mainHand, club());
   const frost = after(holding(club()), always(FROST), 61);
   assert.deepEqual(
     frost.character.gearPieces.mainHand,

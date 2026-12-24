@@ -339,7 +339,8 @@ test("one power acts in an encounter: the second enchanted weapon gives none aft
     [CLUB, EQUIP_KNIFE, KNIFE],
   );
   assert.deepEqual(powers(result, 3), ["flame", undefined, undefined]);
-  assert.equal(result.exchanges[2].creatureEffects, undefined);
+  // A burning set by the knife in the third turn would take its first turn in the fourth.
+  assert.equal(result.exchanges[3].creatureEffects, undefined);
 });
 
 test("a power that only waited is not spent and leaves the one power to a second weapon", () => {
@@ -394,6 +395,36 @@ test("a kick with an enchanted weapon in the hand carries no power", () => {
 
   assert.deepEqual(powers(result, 2), [undefined, undefined]);
   assert.deepEqual(creatureParts(result, 2), [7, 7]);
+});
+
+test("a dodge that wounds by „Kontra” with an enchanted weapon in the hand carries no power", () => {
+  const result = fight({
+    held: piece("club", 2, "flame", 4),
+    rules: [rule({ kind: "dodge" })],
+    skills: { dodging: { practice: 1000, ranks: { counter: 1 } } },
+  });
+
+  assert.equal(result.exchanges[0].characterAction.damage, 2, "precondition");
+  assert.deepEqual(powers(result, 3), [undefined, undefined, undefined]);
+  // The dodge leaves 2 of the blow of 7; „płomyk” would leave 1 of those.
+  assert.deepEqual(creatureParts(result, 3), [7, 2, 2]);
+});
+
+test("the spell „Szron” is refused while the slowing of a weapon lasts", () => {
+  // decision: D-582 "The burning or the slowing that the power of a weapon left on the creature (D-791) refuses the spell of the same effect in the same way."
+  // The piece slows for 2 turns, so the slowing still lasts when the character picks again.
+  const result = fight({
+    held: piece("club", 1, "frost", 2),
+    creature: "bear",
+    rules: [rule({ kind: "frost" }, hurt(70)), rule(CLUB)],
+  });
+
+  assert.deepEqual(
+    result.exchanges
+      .slice(0, 3)
+      .map((turn) => turn.characterAction.action.kind),
+    ["strike", "strike", "frost"],
+  );
 });
 
 test("with „Rozbłysk” a waiting power acts after the creature's last turn of the burning", () => {
