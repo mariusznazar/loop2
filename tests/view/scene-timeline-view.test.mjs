@@ -144,6 +144,13 @@ test("a discovery with no fight before it ends at once", () => {
   assert.deepEqual([shown.momentEnds, shown.view], [null, USUAL]);
 });
 
+test("a stop that comes once the camera is back ends at once", () => {
+  const scene = attacked().read(3000, fought());
+  scene.read(6000, found(fought()), DISCOVERED, 10000);
+  const shown = scene.at(6000, 10000);
+  assert.deepEqual([shown.momentEnds, shown.view], [null, USUAL]);
+});
+
 test("„Wznów” in the return lets the camera go on from where it is", () => {
   const scene = stopped().read(3000, fought(), [], 10200);
   assert.deepEqual(scene.at(3000, 10200).view, HALF);
