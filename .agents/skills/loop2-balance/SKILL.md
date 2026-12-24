@@ -221,20 +221,27 @@ map and on every map after it in the order of the data, so a program written for
 makes an earlier map look easy, and a map an overlay adds, which stands after every map of the game,
 counts every program.
 
-A reference program names the passive branches and the gear it needs in `REFERENCE_PROGRAM_NEEDS`,
-another export of the same file, by the program's identifier; the program itself
+A reference program names the passive branches, the gear and the enchantments it needs in
+`REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
 stays a program of the game:
 
 ```js
 export const REFERENCE_PROGRAM_NEEDS = {
-  <program identifier>: { branches: ["<branch id>"], gear: ["<item id>", "<item id>"] },
+  <program identifier>: {
+    branches: ["<branch id>"],
+    gear: ["<item id>", "<item id>"],
+    enchanted: { "<item id of the gear>": "<flame or warmth>" },
+  },
 };
 ```
 
-A program that needs neither has no entry, and either list may be left out. `progression` alone reads
+A program that needs none of these has no entry, and each key may be left out. `progression` alone reads
 it. Before any measurement it refuses an entry of no reference program, a branch or an item the game's
 data lack, and gear that the slots of a character cannot hold at once, such as two items of one hand,
-more items of the pockets than there are pockets, or an item that fits no slot.
+more items of the pockets than there are pockets, or an item that fits no slot. It refuses too an
+enchantment of an item outside the program's gear, and one a mage at the first level cannot put into
+the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, and neither `ember` nor
+`frost`, which branches open (D-794).
 
 - **Branches.** The passive branches named are bought with the game's `buyBranch` in one pass with the
   branches that open an action of the program's rules, in the order of the branches' data, each branch
@@ -263,10 +270,21 @@ more items of the pockets than there are pockets, or an item that fits no slot.
   opener takes the opener's stock, so it goes without the things where the opener is the meeting map
   or stands before it. `balance/craftwork.mjs` reads from the data which items these are and which map
   is the meeting map.
+- **Enchantments.** A thing the instrument made from the stock and put on takes the power
+  `enchanted` names for it, as a mage at the first level puts it: with the base numbers of the game's
+  data, no branch and no chance, through the game's own function (D-794). Each enchantment uses up one
+  wolf's fang of the stock, so the stock aims at one more fang for each, beside the ingredients of the
+  things, and counts apart the fang a recipe asks, as that of the fang knife. Without a fang in the
+  stock there is no enchantment, and the program goes with the same piece unenchanted; the stock is
+  then "not gathered in full". Nature energy is no part of the stock. Where the thing leaves the gear
+  and the list, its enchantment and fang leave with it. A thing the stock did not give, such as one
+  `--gear` puts on, is not enchanted by a map run of the measurement. Under the sentence of the first
+  table, a line names each thing worn enchanted, with its map and the program's label.
 - **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
   exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
-  program names, made from the chest, where the candidate's map stands after the meeting map.
+  program names, made from the chest and enchanted where it names an enchantment and the chest holds a
+  fang, where the candidate's map stands after the meeting map.
 
 The command `programs` lists the programs alone and shows nothing of what they name.
 
@@ -443,7 +461,7 @@ with the agent (D-428, D-429).
 ## Changes that need a full measurement before the merge
 
 A change of the curves of practice, the tiers of the branches or the prices of the branches (D-379,
-D-495, D-496, D-497, D-498, D-562, D-581), of healing — the items that heal, „Opatrz”, „Ucisk” and the
+D-495, D-496, D-497, D-498, D-562, D-581, D-793), of healing — the items that heal, „Opatrz”, „Ucisk” and the
 health a character regains by itself — or of the reference programs, `tests/sim/reference-programs.mjs`,
 needs before its merge one full run of `progression`, as a new rung does above, in which every map passes
 every condition: each `Can be solved` and each `Harder than the opener` is `yes`, and the line under
