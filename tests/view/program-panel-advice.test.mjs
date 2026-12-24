@@ -9,7 +9,10 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import { sharedConditionAdvice } from "../../dist/browser/view/shared-condition-words.js";
+import { nextShared } from "../../dist/browser/view/tutorial-shared.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const CLOCK_MS = 1_760_000_000_000;
@@ -126,6 +129,40 @@ test("folding the first fitting group moves the advice and its mark to the next 
       await click(buttonNamed(element, "Zwiń grupę"));
       assert.equal(reports.at(-1).advice.firstRuleId, 20);
       assert.deepEqual(markedRules(element), ["20"]);
+    },
+  ));
+
+// Catches the text of the step naming the condition of one group while the step stands at a rule of another.
+test("the step's text names the condition of the rule it marks, also once the first group folds", () =>
+  onPanel(
+    game(
+      program(
+        [1, rules(10, FEW_STICKS)],
+        [2, rules(20, { kind: "itemBelow", item: "stick", value: 7 })],
+      ),
+      false,
+    ),
+    "programs",
+    async (element, reports) => {
+      const assertTextNamesMarkedRule = (marked) => {
+        assert.deepEqual(markedRules(element), [marked], "precondition");
+        const condition = element.querySelector(
+          `[data-rule="${marked}"] .rule-condition`,
+        ).textContent;
+        const text = sharedConditionAdvice(
+          reports.reduce(nextShared, null).advice,
+          HINTS.sharedCondition.texts,
+        );
+        assert.ok(
+          text.includes(`„${condition}”`),
+          `the step at rule ${marked}, „${condition}”, says: ${text}`,
+        );
+      };
+      await click(element.querySelector('[data-rule="11"]'));
+      await click(buttonNamed(element, "Gotowe"));
+      assertTextNamesMarkedRule("10");
+      await click(buttonNamed(element, "Zwiń grupę"));
+      assertTextNamesMarkedRule("20");
     },
   ));
 
