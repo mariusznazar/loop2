@@ -44,8 +44,19 @@ test("a movement of an action of a fight plays once and ends where the character
   }
 });
 
-// The skin of each head in its three drawings; the face is where a head shows these colours.
-const SKIN = new Set(["219,165,131", "240,198,164"]);
+// The colours of a face in the three drawings of each head: the skin, the eyes and, on the craftsman,
+// the beard. The face is where a head shows these colours.
+const FACE = new Set([
+  // skin
+  "219,165,131",
+  "240,198,164",
+  // eyes
+  "43,28,36",
+  // beard
+  "163,165,171",
+  "205,207,210",
+  "236,237,237",
+]);
 
 /** The filled pixels of a layer, as `x,y` of the frame, with the colour of each; `sheets` keeps what is read. */
 function filled({ picture, cell, x, y, turns, mirrored }, sheets) {
@@ -87,7 +98,7 @@ test("neither a hand nor the thing in it covers the face in a fight", () => {
             picture === figure.parts.head.level.picture && heads.has(cell),
         );
         const face = [...filled(layers[at], sheets)]
-          .filter(([, colour]) => SKIN.has(colour))
+          .filter(([, colour]) => FACE.has(colour))
           .map(([place]) => place);
         assert.ok(face.length > 0, `precondition: ${character} has a face`);
         const above = new Set(

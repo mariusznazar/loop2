@@ -100,7 +100,7 @@ test("each step shows the acting side and the answer on one clock", () => {
     [KICK, ["wolf-poses.png", 6, -4, 0], "kick"],
     [
       character("gust", "balanceLost"),
-      ["wolf-poses.png", 9, -4, 0],
+      ["wolf-poses.png", 10, -4, 0],
       "castGust",
     ],
     [character("dodge", "stands"), ["wolf-idle.png", 0, 0, 0], "dodge"],

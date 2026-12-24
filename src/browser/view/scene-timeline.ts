@@ -317,9 +317,7 @@ function lyingNow(
   shown: Shown,
   instant: SceneInstant,
 ): Lying | null {
-  const creature = memory.turnsTold
-    ? lyingOf(memory.lastState.run, drawing.standing)
-    : null;
+  const creature = lyingOf(memory.lastState.run, drawing.standing);
   if (creature === null) return null;
   const place =
     memory.fight?.place.creature ??

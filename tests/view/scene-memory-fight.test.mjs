@@ -6,6 +6,7 @@ import { test } from "node:test";
 import {
   advanceMemory,
   firstMemory,
+  restartedMemory,
   runsEnded,
 } from "../../dist/browser/view/scene-memory.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
@@ -251,17 +252,21 @@ test("a flash shown shortly before a fight counts in the limit of the next one",
   assert.deepEqual(again.fight.plan.flashed, [spell.flashFrom]);
 });
 
-test("with no turns given the memory keeps nothing of a fight", () => {
-  const state = fighting();
-  const memory = advanceMemory(
-    firstMemory(state, []),
-    state,
-    sceneDrawing(state),
-    attacked(),
-    () => REACHED,
-    { scene: 0, moment: 0 },
+test("a flash shown shortly before a map run started counts in the limit of its first fight", () => {
+  const first = read(before(), fighting(), {
+    events: attacked(),
+    turns: turnsOf(SPARK),
+  });
+  const [, spell] = first.fight.plan.turns[0].steps;
+  const restarted = restartedMemory(
+    read(first, fought(), { scene: spell.flashFrom + 100 }),
+    withRun(sent(), { current: null, minute: 1 }),
   );
-  assert.deepEqual([memory.fight, memory.view], [null, null]);
+  const again = read(restarted, fighting(8, { attacked: 8 }), {
+    scene: spell.flashFrom + 500,
+    events: attacked(8),
+  });
+  assert.deepEqual(again.fight.plan.flashed, [spell.flashFrom]);
 });
 
 test("a reading that changes nothing returns the memory it was given", () => {

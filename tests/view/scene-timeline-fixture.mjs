@@ -76,7 +76,7 @@ export const image = (thing) => [fileOf(thing), thing.frame];
  * milliseconds, the moment time 0 where none is given. It is first drawn at 0, with the events given.
  * `movements` replaces parts of the game's data of movements, and `drawn` gives the drawing of a
  * state, for what no state of the game brings yet. `turns` is what each reading tells of the turns of a
- * fight, which `tells` changes; without it no reading tells any.
+ * fight, which `tells` changes; without it no reading tells of an encounter.
  */
 export function sceneOf(
   first,
@@ -85,7 +85,7 @@ export function sceneOf(
     events = [],
     movements = {},
     drawn = sceneDrawing,
-    turns,
+    turns = { kind: "noEncounter" },
   } = {},
 ) {
   const data = { ...GAME_MOVEMENTS, ...movements };

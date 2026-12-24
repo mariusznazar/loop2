@@ -10,6 +10,7 @@ import {
   advanceMemory,
   firstMemory,
   momentSettled,
+  restartedMemory,
   runsEnded,
 } from "./scene-memory.js";
 import type { MomentShown, SceneMemory } from "./scene-memory.js";
@@ -76,8 +77,7 @@ export function createReadings(
       let before: SceneMemory;
       if (memory === null) before = firstMemory(state, events);
       else if (!known && events.some((e) => e.kind === "mapRunStarted"))
-        // Its events stay new to the memory, so that a moment among them plays.
-        before = firstMemory(state, []);
+        before = restartedMemory(memory, state);
       else before = walkSettled(memory, now);
       drawing = sceneDrawing(state);
       memory = advanced(before, state, events, now);

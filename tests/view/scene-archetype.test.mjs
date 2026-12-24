@@ -46,6 +46,8 @@ const read = (memory, state, reached = memory.shown?.x) =>
     [],
     () => reached,
     NO_TIMES,
+    undefined,
+    { kind: "noEncounter" },
   );
 
 /** The memory of a scene whose mage walks from `from` to `place`, read at `state`. */
@@ -203,6 +205,8 @@ test("a map run that ends or starts anew at the stop runs no craftsman off", () 
     [{ kind: "mapRunStarted", minute: 0 }],
     () => RIGHT_EDGE,
     NO_TIMES,
+    undefined,
+    { kind: "noEncounter" },
   );
   assert.equal(anew.figureEffects.shown, null);
 });

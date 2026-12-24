@@ -14483,12 +14483,15 @@ Outside a fight a movement that repeats keeps its own beat at every pace, so at 
 
 Through the minutes of a fight the scene shows its real turns one after another: each strike, kick, dodge, spell and other action the character's program picked and each action of the creature, in the order the encounter gives them and with their outcome. It reads them from a function of the simulation that gives, at the attack, the turns the fight resolves to with the program as it stands, computed anew after every change of the program, and it invents no blow; the turns take effect when D-141 says.
 
+An attack whose end lies farther ahead than a fight lasts, which only a saved game state changed by hand holds (D-386), gets no turns from that function.
+
 The turns divide the time of the fight among them, so here a movement is played faster the more turns there are, and a turn too short to show is passed over. When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and the turns still to be shown divide the time that is left. After a load in a fight, or a return to the screen of the map run, the turns divide its whole time as usual.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-140 · narrows D-141
-- **Verification:** an agent compares a change with the decision:
+- **Relations:** derives from D-04 · derives from D-140 · derives from D-386 · narrows D-141
+- **Verification:** tests: an attack that ends farther ahead than a fight lasts getting no turns. An agent
+  compares a change with the part no invariant and no test holds:
   - complies: a fight whose chronicle tells a kick, a bite and „Iskra” showing the three in that order; a rule of the fight changed after the second of five turns, where the fourth turn comes out otherwise, and the scene going on to the third
   - violates: a blow played to fill the time of a fight the map's completion cuts off; the scene going on with the old turns after the program changed; the turns written into the save so that the scene can show them
 - **Origin:** none

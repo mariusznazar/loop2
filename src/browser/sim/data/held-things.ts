@@ -29,9 +29,9 @@ function weapon(
 
 export const THINGS: Things = {
   stick: weapon(0, { x: 8, y: 7 }, { x: 7, y: 7 }),
-  club: weapon(2, { x: 9, y: 6 }, { x: 6, y: 6 }),
+  club: weapon(2, { x: 9, y: 7 }, { x: 6, y: 6 }),
   stoneKnife: weapon(4, { x: 9, y: 7 }, { x: 7, y: 7 }),
-  spear: weapon(6, { x: 9, y: 9 }, { x: 7, y: 7 }),
+  spear: weapon(6, { x: 9, y: 10 }, { x: 7, y: 7 }),
   fangKnife: weapon(8, { x: 8, y: 7 }, { x: 7, y: 7 }),
   ...DOING_THINGS,
 };

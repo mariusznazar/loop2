@@ -266,6 +266,7 @@ function endingAt(state, resolveMinute) {
 }
 
 test("no turns are counted yet for a fight that ends farther away than a fight lasts", () => {
+  // decision: D-830 "An attack whose end lies farther ahead than a fight lasts, which only a saved game state changed by hand holds (D-386), gets no turns from that function."
   const state = attacked();
   // A fight lasts five game minutes, so an end six minutes ahead is one too far.
   assert.deepEqual(encounterTurns(endingAt(state, state.run.minute + 6)), {

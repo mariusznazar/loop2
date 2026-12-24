@@ -206,7 +206,20 @@ export const CREATURE_MOVEMENTS: Record<
   CreatureId,
   Record<CreatureDoing, CreatureMovement>
 > = {
-  wolf: { ...sheetRows(5), ...POSED_ROWS },
+  // The wolf's reared pose is close to its bite held off, so it shows for one beat, off the ground, and
+  // the chin-down pose for two.
+  wolf: {
+    ...sheetRows(5),
+    ...POSED_ROWS,
+    balanceLost: once(
+      100,
+      1,
+      at("poses", 9, -2, 2),
+      at("poses", 10, -4),
+      at("poses", 10, -3),
+      at("idle", 0, -1),
+    ),
+  },
   bear: { ...sheetRows(5), ...POSED_ROWS },
   fox: { ...sheetRows(4), ...POSED_ROWS },
 };

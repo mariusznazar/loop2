@@ -273,7 +273,7 @@ test("after a change of the program the turns from the changed one show the new 
     .tells(turnsOf(KICK, did(GUST, { damage: 0 }), KICK))
     .read(3000, fighting({ minute: 4 }));
   const cast = scene.at(4100 + 150);
-  assert.deepEqual(wolf(cast).slice(0, 2), ["wolf-poses.png", 9]);
+  assert.deepEqual(wolf(cast).slice(0, 2), ["wolf-poses.png", 10]);
   assert.deepEqual(cast.character, posed("castGust", 150));
 });
 

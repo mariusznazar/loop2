@@ -63,7 +63,7 @@ const MAGE_STANDS = Object.values(SCENE_PROPS).flatMap(({ mageAt, across }) =>
 /**
  * The characters and creatures. The figure of a character met while a creature attacks stands left of the
  * mage where it fits in the frame there; the farthest to the left is the mage itself across the fibre,
- * where it starts at column 2. A creature runs in from the right edge of the frame.
+ * where it starts at column 2. A creature runs in from the edge of the frame on the side it stands on.
  */
 const FIGURES = {
   name: "a character or a creature",
