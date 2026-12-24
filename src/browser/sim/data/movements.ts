@@ -112,6 +112,7 @@ export const MOVEMENTS = {
 const STATES = {
   hitTaken: { name: "Przyjęty cios" },
   hitHeldOff: { name: "Zatrzymany cios" },
+  readiness: { name: "Gotowość" },
 } as const;
 
 export type DoingKind = ActionId | keyof typeof STATES;
@@ -139,6 +140,12 @@ export type PlayRow<Id extends string = string> = {
    * target and repeats it there. The movement is a described one that repeats.
    */
   walksAcross?: boolean;
+  /**
+   * The hand that holds the thing the action is done with, the thing of the target's identifier, in
+   * place of the movement's own thing and the row's; the movement holds that hand. A target with no
+   * held thing leaves the hand empty (D-832).
+   */
+  targetInHand?: Hand;
 };
 
 /** The row of a kind of doing for any target, and the rows that change it for single targets. */

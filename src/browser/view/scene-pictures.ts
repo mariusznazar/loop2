@@ -64,7 +64,7 @@ export function picturesOfScene(
   { movements, plays, things }: MovementData,
   figures: Readonly<Record<string, Figure>>,
 ): ScenePicture[] {
-  const played = playedMovements(movements, plays);
+  const played = playedMovements(movements, plays, things);
   const described =
     played.length === 0
       ? []
