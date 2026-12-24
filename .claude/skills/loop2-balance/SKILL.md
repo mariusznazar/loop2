@@ -656,6 +656,10 @@ The quick one that filled the directory counted 341870 map runs and 7111 stock a
 in 3407 files. A change of the game's code that a map run loads, or of the instrument's code, makes the
 next quick measurement count everything anew. Run a measurement in the background and note its time.
 
+Each time of the table comes from one run, on a shared computer whose load was not measured. Two runs
+of the same work have differed by about a third, so a ratio of two of these times is uncertain by that
+much.
+
 The other times below were taken through `npm run` (the build of about two seconds included), once
 each, on the same computer, on 19 threads, the default, about 13 GB of memory free, with no other
 measurement or test beside them; a browser and a notes app stayed open. Those of `progression` come

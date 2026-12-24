@@ -56,7 +56,9 @@ funkcjami; reguł gry nie liczy po swojemu.
 - **Bad:** Plik przyrządu importuje plik widoku, serwera albo budowania.
 
 Plik przyrządu importuje tylko pliki przyrządu i pliki symulacji. Pliku żadnej
-innej części nie importuje.
+innej części nie importuje. Pakiet npm nie jest plikiem części repozytorium:
+`balance/fingerprint.mjs` importuje `esbuild`, którym buduje się gra, żeby dostać
+listę plików, które ładuje przejście mapy (D-981).
 
 ### Programy wzorcowe
 
@@ -133,6 +135,11 @@ ani `Math`, `Date` albo `performance` wziętych jako wartość w miejscu, które
 test nie czyta (po `||`, `&&`, `...` albo `{`, jak w `{ Math }`), ani metody,
 która czyta bieżącą chwilę, a żadna z jego postaci jej nie nazywa; te przypadki
 pilnuje recenzent.
+
+Jeden import modułu losowości test przepuszcza:
+`import { createHash } from "node:crypto"`, w osobnej instrukcji, bez zmiany
+nazwy i bez innych nazw. Liczy skrót tego, co dostaje, więc nie czyta zegara
+i nie losuje; tak importuje go `balance/fingerprint.mjs`.
 
 ## Examples
 
