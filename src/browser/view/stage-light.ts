@@ -22,7 +22,8 @@ import type {
 import { SCENE, SCENE_FIRE, SCENE_PROPS } from "../sim/data/scene.js";
 import { depthOfLine } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
-import type { SceneShown, SceneThing } from "./scene-timeline.js";
+import type { SceneShown } from "./scene-timeline.js";
+import type { SceneThing } from "./scene-thing.js";
 import { groundPlace } from "./stage-camera.js";
 import type { StageLandscape, StageParts } from "./stage.js";
 

@@ -9,7 +9,7 @@
  */
 import type { TimedMovement } from "../sim/data/movements.js";
 import { movementImage, movementLength } from "../view/scene-movement.js";
-import { FRAME_MS } from "../view/scene-timeline.js";
+import { FRAME_MS } from "../view/scene-thing.js";
 import type { DrawingCell, DrawingRow } from "./drawings-list.js";
 
 /** How long a death rests on its last frame before it starts again, in milliseconds. */

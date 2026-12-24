@@ -10,12 +10,8 @@
 import { SCENE, SCENE_EFFECTS, SCENE_FIRE } from "../sim/data/scene.js";
 import { wrapLeft } from "../sim/spells.js";
 import type { SceneSpeck } from "../sim/data/scene.js";
-import type { Figure, Things } from "../sim/data/figures.js";
-import type { MovementImage } from "../sim/data/movements.js";
 import { metFigure } from "./scene-archetype.js";
 import { scuffleCloud } from "./scene-fight.js";
-import { figureLayers } from "./scene-figure.js";
-import type { FigureLayer } from "./scene-figure.js";
 import { propSide } from "./scene-gathering.js";
 import { creatureStands, walkEnded, warmthReturned } from "./scene-memory.js";
 import type { Facing, SceneMemory, SceneTimes, Shown } from "./scene-memory.js";
@@ -26,21 +22,26 @@ import {
   movementNow,
   WALK_MS,
 } from "./scene-movement.js";
-import type { HeldThings, MovementData } from "./scene-movement.js";
+import type { MovementData } from "./scene-movement.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { roundAt, shownOnRound } from "./scene-round.js";
 import { spriteOf } from "./scene-sprite.js";
+import {
+  effectShare,
+  FRAME_MS,
+  loopFrame,
+  onceFrame,
+  ran,
+  sceneFigure,
+  sinceStart,
+  thingOf,
+} from "./scene-thing.js";
+import type { SceneFigure, SceneInstant, SceneThing } from "./scene-thing.js";
 import type {
   ScenePlacedSprite,
   ScenePoint,
   SceneSprite,
 } from "./scene-sprite.js";
-
-/** How long a frame of a sheet shows, in milliseconds, at every pace (D-319). */
-export const FRAME_MS = 160;
-
-/** How long a short effect of an ordinary event lasts, in milliseconds, at every pace (D-317). */
-export const EFFECT_MS = 300;
 
 /** How long a plaque of a discovery takes to come out of the landscape, in milliseconds. */
 const PLAQUE_MS = 600;
@@ -56,57 +57,6 @@ const WARMTH_RETURN_MS = 2000;
 
 /** The share of the character's frame, from its foot up, over which the badge stands clear of the head. */
 const BADGE_LIFT = 0.56;
-
-/** The instant asked for: its two times and whether the system's setting asks for less motion. */
-export type SceneInstant = SceneTimes & { reducedMotion: boolean };
-
-/**
- * What a thing is for the light and the shadows of the stage: a full flame or a small one, which light
- * the snow and have embers; dust, which throws no shadow; the picture of a spell or the sign of a lasting
- * effect, which throw none either and stand in the air in the plane of the characters. Only the timeline
- * sets it, from the data.
- */
-export type SceneMark =
-  "full-flame" | "small-flame" | "dust" | "spell" | "sign";
-
-/**
- * A thing the scene shows. `x` is the left edge of its frame and `y` the line it stands on, in the
- * scene's pixels, exact and not rounded. `faces` is the way it faces in the scene and `mirrored`
- * whether its picture has to be turned over for that. `mark` is set on a flame, dust, a spell and a sign
- * only.
- */
-export type SceneThing = {
-  picture: SceneSprite;
-  /** The frame of the picture that shows, counted from 0. */
-  frame: number;
-  x: number;
-  y: number;
-  faces: Facing;
-  mirrored: boolean;
-  grey: boolean;
-  mark?: SceneMark;
-};
-
-/**
- * A layer of a figure. With `part`, counted in the cell as drawn, only those pixels of the cell show, at
- * the place where they stand in the whole layer: a half of a weapon that broke.
- */
-export type SceneLayer = FigureLayer & {
-  part?: { left: number; top: number; width: number; height: number };
-};
-
-/**
- * A thing drawn as layers of pictures, the figure of a described movement, which the scene treats as
- * one (D-711). `x` is the left edge of the figure's frame and `y` the line it stands on, as of a
- * thing of one picture; `sink` rows of the frame lie below that line. Its layers, from the back to
- * the front, are placed in the frame and turned and mirrored as they show.
- */
-export type SceneFigure = Pick<SceneThing, "x" | "y" | "faces"> & {
-  width: number;
-  height: number;
-  sink: number;
-  layers: readonly SceneLayer[];
-};
 
 /** An icon on a plaque over the scene: the middle of the plaque, in the scene's pixels, and its opacity from 0 to 1. */
 export type SceneIcon = ScenePoint & { href: string; opacity: number };
@@ -155,27 +105,6 @@ export type SceneGlow = {
 
 /** A speck of light, a square of one pixel of the scene at its left edge `x` and its top `y`. */
 export type SceneSpeckShown = Pick<SceneSpeck, "x" | "y">;
-
-/** The picture alone of what is drawn with it. */
-function pictureOf({ href, width, height, frames }: SceneSprite): SceneSprite {
-  return { href, width, height, frames };
-}
-
-/** The scene time passed since `start`; a frame of the page can carry a time a little before it. */
-function sinceStart(start: number, instant: SceneInstant): number {
-  return Math.max(0, instant.scene - start);
-}
-
-/** The frame a sheet that runs over and over shows, its first one at `start`. */
-function loopFrame(
-  sheet: SceneSprite,
-  start: number,
-  instant: SceneInstant,
-): number {
-  return instant.reducedMotion
-    ? 0
-    : Math.floor(sinceStart(start, instant) / FRAME_MS) % sheet.frames;
-}
 
 /** Whether the character is on its way: a walk that has run its time, or has none, is over. */
 function onTheWay(shown: Shown, instant: SceneInstant): boolean {
@@ -237,49 +166,6 @@ export function walkSettled(
   return warmth === null || warmthOnTheWay(warmth.start, instant)
     ? walked
     : warmthReturned(walked, warmth.serial);
-}
-
-/** A thing drawn where its placed sprite stands: its first frame, facing right and in colour. */
-function thingOf(
-  sprite: ScenePlacedSprite,
-  look: Partial<Omit<SceneThing, "picture">> = {},
-): SceneThing {
-  return {
-    picture: pictureOf(sprite),
-    frame: 0,
-    x: sprite.x,
-    y: sprite.y,
-    faces: "right",
-    mirrored: false,
-    grey: false,
-    ...look,
-  };
-}
-
-/**
- * The share, from 0, of its time that a short effect started at `start` has run; null where its time is
- * over, also where no frame was drawn while it ran.
- */
-function effectShare(start: number, instant: SceneInstant): number | null {
-  const passed = sinceStart(start, instant);
-  return passed < EFFECT_MS ? passed / EFFECT_MS : null;
-}
-
-/** The frame of a sheet played once through the time of an effect; under reduced motion `still`. */
-function onceFrame(
-  sheet: SceneSprite,
-  share: number,
-  instant: SceneInstant,
-  still = 0,
-): number {
-  return instant.reducedMotion
-    ? still
-    : Math.min(Math.floor(share * sheet.frames), sheet.frames - 1);
-}
-
-/** How far a thing that runs `distance` in the time of an effect has come; nowhere under reduced motion. */
-function ran(distance: number, share: number, instant: SceneInstant): number {
-  return instant.reducedMotion ? 0 : distance * share;
 }
 
 /**
@@ -539,23 +425,6 @@ function fallenThing(
     mirrored: faces === "left",
     grey: true,
   };
-}
-
-/**
- * A figure in one image of a described movement, standing where `place` says, its `y` the line it
- * stands on. Throws where the figure lacks a drawing of the image, which the caller has ruled out.
- */
-export function sceneFigure(
-  figure: Figure,
-  image: MovementImage,
-  held: HeldThings,
-  things: Things,
-  place: Pick<SceneFigure, "x" | "y" | "faces">,
-): SceneFigure {
-  const layers = figureLayers(figure, image, held, things, place.faces);
-  if (layers === null) throw new Error("the figure cannot draw the movement");
-  const { frame, sink } = figure;
-  return { ...place, ...frame, sink, layers };
 }
 
 /**

@@ -9,8 +9,10 @@
 import { SCENE } from "../sim/data/scene.js";
 import { pageSurroundings } from "../view/scene-host.js";
 import type { SceneSurroundings } from "../view/scene-host.js";
-import { sceneFigure, shownAtRest } from "../view/scene-timeline.js";
-import type { SceneFigure, SceneShown } from "../view/scene-timeline.js";
+import { shownAtRest } from "../view/scene-timeline.js";
+import { sceneFigure } from "../view/scene-thing.js";
+import type { SceneShown } from "../view/scene-timeline.js";
+import type { SceneFigure } from "../view/scene-thing.js";
 import { STAGE_CONTEXT } from "../view/stage.js";
 import type {
   Stage,

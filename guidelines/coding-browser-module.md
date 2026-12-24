@@ -101,6 +101,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-round.ts`                  | copy        | —        |
 | `src/browser/view/scene-sheet.tsx`                 | copy        | —        |
 | `src/browser/view/scene-sprite.ts`                 | copy        | —        |
+| `src/browser/view/scene-thing.ts`                  | copy        | —        |
 | `src/browser/view/scene-timeline.ts`               | copy        | —        |
 | `src/browser/view/scene-turn-looks.ts`             | copy        | —        |
 | `src/browser/view/scene-view.tsx`                  | copy        | —        |

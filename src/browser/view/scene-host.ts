@@ -27,7 +27,8 @@ import { sceneDrawing } from "./scene-picture.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import { createScenePictures } from "./scene-pictures.js";
 import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
-import type { SceneInstant, SceneShown } from "./scene-timeline.js";
+import type { SceneShown } from "./scene-timeline.js";
+import type { SceneInstant } from "./scene-thing.js";
 import { STAGE_CONTEXT } from "./stage.js";
 import type { Stage, StageLandscape, StageOpener, StageSize } from "./stage.js";
 

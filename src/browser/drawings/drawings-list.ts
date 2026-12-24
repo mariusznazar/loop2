@@ -38,7 +38,7 @@ import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
 import { GAME_MOVEMENTS } from "../view/scene-movement.js";
 import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
-import type { SceneMark } from "../view/scene-timeline.js";
+import type { SceneMark } from "../view/scene-thing.js";
 import type { StageLandscape } from "../view/stage.js";
 import { creatureRows, signRows, spellRows, weaponRows } from "./clip-rows.js";
 import type { ClipData, ClipDrawing, ClipRow } from "./clip-rows.js";

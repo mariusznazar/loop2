@@ -28,13 +28,8 @@ import {
 } from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
 import { spriteOf, type ScenePoint } from "./scene-sprite.js";
-import type {
-  SceneFigure,
-  SceneGlow,
-  SceneLayer,
-  SceneShown,
-  SceneThing,
-} from "./scene-timeline.js";
+import type { SceneGlow, SceneShown } from "./scene-timeline.js";
+import type { SceneFigure, SceneLayer, SceneThing } from "./scene-thing.js";
 import { groundPlace } from "./stage-camera.js";
 import { EDGE_SETTLED, textureOf } from "./stage-landscape.js";
 import { lightFromGround, replacedIn } from "./stage-light.js";
