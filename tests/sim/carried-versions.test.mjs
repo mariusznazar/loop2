@@ -1,4 +1,4 @@
-// The carried versions: one full document each of versions 24 to 28 carried into a new game,
+// The carried versions: one full document each of versions 24 to 29 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents stand in `carried-documents.mjs`, whole and unchanged.
@@ -26,6 +26,7 @@ import {
   DOCUMENT_OF_26,
   DOCUMENT_OF_27,
   DOCUMENT_OF_28,
+  DOCUMENT_OF_29,
 } from "./carried-documents.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -174,10 +175,10 @@ test("a second mage with practice in the gone skill is named once beside the fir
 });
 
 /**
- * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and in version 28
- * the 1 of the loop's run too.
+ * The ropes the chest holds after the carrying: its own 2 and the 1 of the manual run, and in versions 28
+ * and 29 the 1 of the loop's run too.
  */
-const ROPES = { 27: 3, 28: 4 };
+const ROPES = { 27: 3, 28: 4, 29: 4 };
 
 /**
  * Practice and bought ranks in the craftsman's four trees. The practice earns the points the ranks cost
@@ -199,7 +200,7 @@ const CRAFTS = {
   fireStriking: { practice: 61, ranks: { quickFlint: 2, dryTinder: 1 } },
 };
 
-for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28]) {
+for (const older of [DOCUMENT_OF_27, DOCUMENT_OF_28, DOCUMENT_OF_29]) {
   test(`the document of version ${older.version} keeps its characters, skills and programs, names nothing as lost, and the ready pieces of its runs reach the chest with no mark`, () => {
     // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
     const { state, report } = carried(older);
@@ -436,6 +437,7 @@ test("the numbers at their edge are carried with no exception and pass the last 
       DOCUMENT_OF_26,
       DOCUMENT_OF_27,
       DOCUMENT_OF_28,
+      DOCUMENT_OF_29,
     ]) {
       const answer = carried(
         edited(document, (game, copy) => change(game, copy)),
