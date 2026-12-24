@@ -1070,6 +1070,18 @@ A job of GitHub Actions that is skipped reports its status as success and does n
 
 - **Source:** https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions (archived: https://web.archive.org/web/20261208015943/https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions, 2026-12-08) § Note — “A job that is skipped will report its status as "Success". It will not prevent a pull request from merging, even if it is a required check.”; read 2026-12-24
 
+## github-actions-needed-job-skip
+
+A job of GitHub Actions that needs a job that failed or was skipped is skipped too, unless it has a condition that makes it go on.
+
+- **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax (archived: https://web.archive.org/web/20261222202707/https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax, 2026-12-22) § jobs.<job_id>.needs — "If a job fails or is skipped, all jobs that need it are skipped unless the jobs use a conditional expression that causes the job to continue."; read 2026-12-24
+
+## github-actions-needed-job-result
+
+The result of a needed job that GitHub Actions gives to the job that needs it is one of `success`, `failure`, `cancelled` and `skipped`.
+
+- **Source:** https://docs.github.com/en/actions/reference/workflows-and-actions/contexts (archived: https://web.archive.org/web/20261221081843/https://docs.github.com/en/actions/reference/workflows-and-actions/contexts, 2026-12-21) § needs context, needs.<job_id>.result — "The result of a job that the current job depends on. Possible values are success, failure, cancelled, or skipped."; read 2026-12-24
+
 ## github-actions-always-condition
 
 The function `always()` in a condition of GitHub Actions returns true even when the run is canceled.

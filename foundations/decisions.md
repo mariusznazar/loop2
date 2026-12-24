@@ -1104,7 +1104,7 @@ Permanent refusal tests for font files and the local interface preview server ar
 - **Origin:** none
 
 *Rationale:* One entry point preserves the complete check while a file selection shortens diagnosis and avoids building unused JavaScript for Python tests. Keeping no whole-run limit accepts that an operation without a local limit may hang. The parts let several machines share one full gate (D-950); a part of the gate that is chosen by the same command keeps one entry point, and a part is weighed by the time its tests take, so its name says nothing of what it holds.
-*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need.
+*Rejected:* Only full runs — diagnosis repeats unrelated tests; building for a Python selection — adds work its runner does not need; adding a central limit without a concrete timing problem — adds orchestration without a demonstrated need; for the choice and the refusals of a part, unknown.
 
 ### D-78 — How is one test case shaped?
 
@@ -1733,7 +1733,7 @@ A part of the full gate (D-77) runs the stages it holds in the same order and en
 - **Origin:** none
 
 *Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them. Parts at the same time on one computer would share its memory and processor as the stages would, while separate machines share neither.
-*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order.
+*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order; for the stages of a part, unknown.
 
 ### D-406 — Does the full gate run the directories of Python tests one after another or at the same time?
 
@@ -1914,7 +1914,7 @@ When another program holds the port the local start picked for its server by the
 GitHub Actions runs the one command of tests on a pull request (D-413) on several standard machines at the same time, at most 4 for one request, each running one part of `npm test` (D-77). The job `tests` runs after the parts and passes only where every part ran and passed: it fails where a part failed, was skipped or was canceled, and is itself never skipped.
 
 - **Scope:** agent-workflow, build-tools
-- **Based on:** github-actions-concurrent-jobs · github-actions-public-runs-free · github-actions-skipped-job-status · github-actions-always-condition
+- **Based on:** github-actions-concurrent-jobs · github-actions-public-runs-free · github-actions-skipped-job-status · github-actions-needed-job-skip · github-actions-needed-job-result · github-actions-always-condition
 - **Relations:** derives from D-413 · derives from D-77
 - **Verification:** tests: the workflow of the pull request, read as text: a machine for each part of the gate and for nothing else, at most 4 of them; the job of the result waiting for the parts, running whatever they gave and passing on success alone.
 - **Origin:** none
